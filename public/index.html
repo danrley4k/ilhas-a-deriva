@@ -57,7 +57,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
   <div id="codigoL" class="ap" hidden><label for="codigo">Código da ilha</label><input id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD1234-…"></div>
   <div class="l"><button id="jogar" class="forte" disabled>Jogar</button><button id="tenho" class="sec">Já tenho uma ilha</button><button id="comAmigo" class="sec">Jogar com amigo</button><button id="gSai" class="sec" hidden>Cancelar</button><span id="carga" role="status">Carregando o mar…</span></div>
   <div id="google" hidden><div id="gIni"></div><small>Com o Google, a mesma ilha abre em qualquer aparelho. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></small></div>
-  <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Mouse</kbd>olhar</span><span><kbd>Clique</kbd>bater</span><span><kbd>E</kbd>usar</span><span><kbd>Tab</kbd>ou botão direito: selecionar pessoa</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
+  <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Arrastar</kbd>mover a câmera</span><span><kbd>Clique</kbd>bater, usar ou selecionar</span><span><kbd>E</kbd>usar</span><span><kbd>Tab</kbd>próxima pessoa</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
 </section>
 
 <style>
@@ -69,6 +69,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #dir{position:absolute;right:16px;top:16px;display:grid;justify-items:center;gap:6px;width:132px}
 #mapa{width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 4px var(--painel)}
 #rede{font-size:13px;background:var(--painel);border-radius:10px;padding:4px 10px;white-space:nowrap}
+#menuB{pointer-events:auto;background:var(--painel);font-size:15px;padding:0 18px;min-height:44px}
 #fps{pointer-events:auto;font-size:13px;background:var(--painel);border-radius:10px;padding:0 10px;white-space:nowrap;min-height:44px}
 #mare{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--painel);border-radius:14px;padding:9px 16px;text-align:center;width:230px}
 #mare b{font:400 24px/1.1 "Lilita One",Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--areia);display:block}
@@ -85,7 +86,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #bolsa button.usa{background:#ffffff33;box-shadow:inset 0 0 0 2px var(--agua)}
 #bolsa button u{position:absolute;left:4px;top:2px;font-size:13px;line-height:1;text-decoration:none;color:var(--agua)}
 #bolsa span{font-size:14px;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#dica{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:var(--areia);color:#0b2a35;border-radius:12px;padding:9px 16px 9px 10px;display:flex;gap:10px;align-items:center;font-weight:800;white-space:nowrap}
+#dica{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:var(--areia);color:#0b2a35;border-radius:12px;padding:9px 16px 9px 10px;display:flex;gap:10px;align-items:center;font-weight:800;white-space:nowrap;pointer-events:auto;cursor:pointer}
 #addA{pointer-events:auto;display:flex;gap:8px;align-items:center;margin-top:9px;font-size:15px;padding:8px 14px;min-height:42px}#addA kbd,#pedA kbd,#alvo kbd{padding:3px 7px;font-size:12px}
 #pedA{position:absolute;left:50%;top:118px;transform:translateX(-50%);background:var(--painel);border:2px solid #ffe14d;border-radius:14px;padding:12px 16px;display:grid;gap:10px;justify-items:center;text-align:center;pointer-events:auto;width:max-content;max-width:calc(100vw - 32px)}#pedA>div{display:flex;gap:10px}
 .toque #addA kbd,.toque #pedA kbd,.toque #alvo kbd{display:none}
@@ -119,7 +120,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
  #dir{width:96px;right:12px;top:12px}#mapa{width:96px;height:96px}
  #meta{left:12px;top:12px;max-width:calc(100vw - 136px);padding:9px 12px}#meta b{font-size:16px}
  #mare{left:12px;top:96px;transform:none;width:172px;padding:7px 12px}#mare b{font-size:20px}
- #alvo{left:12px;top:82px;transform:none;width:min(300px,calc(100vw - 132px))}#alvo .b{flex-wrap:wrap}#alvo:not([hidden])~#mare{top:236px}#pedA{top:34%}.toque #grupo{top:196px;right:12px;width:96px;padding:6px 8px}
+ #alvo{left:12px;top:82px;transform:none;width:min(300px,calc(100vw - 132px))}#alvo .b{flex-wrap:wrap}#alvo:not([hidden])~#mare{top:236px}#pedA{top:34%}.toque #grupo{top:246px;right:12px;width:96px;padding:6px 8px}
  #vida{left:12px;bottom:84px;width:150px;padding:8px 10px;gap:5px}
  #bolsa{bottom:10px;gap:4px;padding:6px;max-width:calc(100vw - 20px)}#bolsa button{width:44px;min-height:50px}
  #dica{bottom:auto;top:58%}
@@ -128,7 +129,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 /* celular deitado: painéis em cima, controles embaixo */
 @media(max-height:480px){
  #meta{left:12px;top:10px;max-width:226px;padding:7px 12px}#meta b{font-size:16px}#meta small{font-size:13px}#addA{margin-top:6px;min-height:38px;padding:5px 12px}
- #dir{right:12px;top:10px;width:auto;grid-template-columns:auto 88px;gap:5px 7px;justify-items:end;align-content:start}#mapa{width:88px;height:88px;grid-column:2;grid-row:1/3}#fps{grid-column:1;grid-row:1;min-height:40px}#rede{grid-column:1;grid-row:2;align-self:start}
+ #dir{right:12px;top:10px;width:auto;grid-template-columns:auto 88px;gap:4px 7px;justify-items:end;align-content:start}#mapa{width:88px;height:88px;grid-column:2;grid-row:1/4}#menuB{grid-column:1;grid-row:1;min-height:40px}#fps{grid-column:1;grid-row:2;min-height:34px}#rede{grid-column:1;grid-row:3;align-self:start}
  #alvo{left:250px;right:222px;top:10px;transform:none;width:auto;max-width:300px;padding:7px 11px;gap:5px}#alvo .b button{min-height:36px;padding:4px 9px}
  #mare{left:250px;top:10px;transform:none;width:172px;padding:6px 12px}#mare b{font-size:19px}#alvo:not([hidden])~#mare{top:auto;bottom:86px;left:12px}
  #vida{left:12px;top:74px;bottom:auto;width:128px;padding:7px 10px;gap:3px}#vida i{height:9px}#vida svg.i{width:17px;height:17px}
@@ -147,7 +148,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
   <div id="grupo" aria-label="Seu grupo" hidden></div>
   <div id="pedA" role="alertdialog" aria-labelledby="pedT" hidden><b id="pedT"></b><div><button id="pedS">Aceitar <kbd>Y</kbd></button><button id="pedN" class="sec">Recusar <kbd>N</kbd></button></div></div>
   <div id="mare" hidden><small></small><b></b><i><i></i></i></div>
-  <div id="dir"><canvas id="mapa" width="264" height="264"></canvas><button id="fps" class="sec" aria-label="Abrir log de desempenho">– fps</button><small id="rede" hidden></small></div>
+  <div id="dir"><canvas id="mapa" width="264" height="264"></canvas><button id="menuB" class="sec">Menu</button><button id="fps" class="sec" aria-label="Abrir log de desempenho">– fps</button><small id="rede" hidden></small></div>
   <div id="nebla"></div>
   <div id="faixa"><h2></h2><p></p></div>
   <div id="arr" hidden>Arrombando o baú<i><i></i></i></div>
@@ -167,37 +168,53 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 .cx p{margin:8px 0 14px}
 .cx .l{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .topo{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#bauL{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:16px;margin-bottom:14px}
-#bauL span{display:flex;gap:7px;align-items:center}
-#obras{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+#bauL{display:grid;gap:5px;margin:10px 0 16px;font-size:15px}
+#bauL>div{display:grid;grid-template-columns:minmax(0,1fr) 58px auto 46px;gap:8px;align-items:center;background:#ffffff12;border-radius:12px;padding:5px 8px 5px 12px}#bauL .cab{background:none;font-size:13px;padding-block:0;text-align:center}#bauL .cab span:first-child{text-align:left}#bauL .cab span:nth-child(3){width:168px}
+#bauL .n{display:flex;gap:9px;align-items:center;min-width:0}#bauL b{font:400 20px/1 "Lilita One",Nunito,sans-serif;color:var(--areia);text-align:center;font-variant-numeric:tabular-nums}#bauL .m{display:flex;gap:6px}#bauL .m button{width:81px;min-height:40px;padding:4px;font-size:14px}#bauL .zero .n,#bauL .zero b{opacity:.5}
+.qt{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px}
+.seg{display:inline-flex;gap:4px;background:#04222e99;border-radius:14px;padding:4px}.seg button{background:none;color:var(--texto);min-height:40px;padding:6px 16px;font-size:15px;border-radius:10px}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--areia);color:#0b2a35}
+#abas{display:flex;margin:14px 0 16px}#abas button{flex:1 1 0;padding:6px 4px}
+.cx.m{width:min(560px,100%)}.cont{font-size:14px;margin-left:auto}.x{width:44px;padding:0;flex:none}.dic{font-size:14px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-bottom:12px}.ops button{text-align:left}
+.tcl{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:14px;margin-top:20px}.tcl span{display:flex;gap:7px;align-items:center}.toque .tcl{display:none}
+#obras .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}#obras h3:first-child{margin-top:6px}
 #obras article{background:#ffffff12;border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:6px}
 #obras b{font:400 19px/1.1 "Lilita One",Nunito,sans-serif;color:var(--areia)}
 #obras p{margin:0;font-size:14px;flex:1}
 #obras .c{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
 #obras .c span{display:flex;gap:4px;align-items:center}#obras .c .f{color:#ffb4a1}
 #obras .c svg{width:18px;height:18px}
-#obras article.ok{background:#4fd8d026}
-#ficha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}#ficha div{background:#ffffff12;border-radius:12px;padding:8px 12px}#ficha small{display:block;font-size:13px}#ficha b{font:400 19px/1.15 "Lilita One",Nunito,sans-serif;color:var(--areia)}
-@media(max-width:560px){#ficha{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#obras article.ok{background:#4fd8d026}#obras article.da{box-shadow:inset 0 0 0 2px var(--coral)}
+#ficha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}#ficha div{background:#ffffff12;border-radius:12px;padding:8px 12px}#ficha small{display:block;font-size:13px}#ficha b{font:400 19px/1.15 "Lilita One",Nunito,sans-serif;color:var(--areia)}
+@media(max-width:560px){#ficha div{padding:7px 9px}#ficha b{font-size:16px}#bauL>div{grid-template-columns:minmax(0,1fr) 34px auto 34px;gap:5px;padding-left:9px}#bauL .m button{width:67px;font-size:13px}#bauL .cab span:nth-child(3){width:140px}#bauL .n{gap:5px;font-size:13px}#bauL .n svg{width:18px;height:18px}.qt span:last-child{display:none}.cont{font-size:13px;white-space:nowrap}#mesa h2{font-size:22px}}
+@media(max-height:480px){.modal{padding:10px 20px}.cx{padding:12px 18px}.cx h2{font-size:25px}.x{height:38px;min-height:38px}#abas{margin:8px 0 10px}.qt{margin-top:6px}}
 #codV{background:#ffffff12;border-radius:14px;padding:12px 14px;margin-top:14px}#codV b{display:block;font-size:17px;letter-spacing:.04em;overflow-wrap:anywhere;color:var(--areia);-webkit-user-select:text;user-select:text}#codV p{font-size:14px;margin:8px 0 12px}
 .lst{display:grid;gap:8px;font-size:15px;margin-bottom:12px}.lst>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lst span{flex:1 1 140px}.lst b{color:var(--areia)}.lst button{font-size:14px;padding:8px 12px;justify-self:start}
 #googleM{margin-top:14px;border-top:1px solid var(--linha);padding-top:6px}#googleM p{font-size:14px}#codA{-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 #perdas{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}#perdas span{display:flex;gap:6px;align-items:center}
 </style>
-<section id="base" class="tela modal" hidden role="dialog" aria-label="Sua base"><div class="cx">
-  <div class="topo"><h2>Sua base</h2><button id="fecha" class="sec">Fechar</button></div>
-  <div id="ficha"></div>
-  <h3>Baú</h3><div id="bauL"></div>
-  <div class="l"><button id="guarda">Guardar tudo</button><button id="pega" class="sec">Pegar comida e bebida</button></div>
-  <h3>Construir</h3><div id="obras"></div>
+<section id="base" class="tela modal" hidden role="dialog" aria-label="Baú"><div class="cx m">
+  <div class="topo"><h2>Baú</h2><span id="bauC" class="cont"></span><button id="fecha" class="sec x" aria-label="Fechar">✕</button></div>
+  <div class="qt"><span>Mover</span><div id="qtd" class="seg"><button data-q="1">1</button><button data-q="5">5</button><button data-q="0">Tudo</button></div><span>de cada vez</span></div>
+  <div id="bauL"></div>
+  <div class="l"><button id="guarda" class="forte">Guardar tudo</button><button id="pega" class="sec">Pegar comida</button></div>
 </div></section>
-<section id="pausa" class="tela modal" hidden role="dialog" aria-label="Menu"><div class="cx p">
-  <h2>Menu</h2><p id="pInfo"></p><p id="pMar"></p>
-  <div class="l"><button id="volta" class="forte">Continuar</button><button id="somB" class="sec">Som: ligado</button><button id="sombraB" class="sec">Sombras: ligadas</button><button id="limB" class="sec" hidden>Limite de 60 fps: ligado</button><button id="leveB" class="sec">Modo leve: desligado</button><button id="codB" class="sec">Código da minha ilha</button></div>
-  <h3>Grupo</h3><div id="grL" class="lst"></div>
-  <h3>Amigos</h3><div id="amL" class="lst"></div><div class="l"><button id="conv">Convidar amigo</button></div>
-  <div id="codV" hidden><b id="codT"></b><p>Use este código em “Já tenho uma ilha” para abrir a mesma ilha em outro aparelho. Quem tiver o código entra na sua ilha, então não mostre para ninguém.</p><p id="codA" hidden></p><button id="codC" class="sec">Copiar código</button></div>
-  <div id="googleM" hidden><p id="gTxt"></p><div id="gBt"></div></div>
+<section id="mesa" class="tela modal" hidden role="dialog" aria-label="Mesa de trabalho"><div class="cx">
+  <div class="topo"><h2>Mesa de trabalho</h2><span id="mesaC" class="cont"></span><button id="fechaM" class="sec x" aria-label="Fechar">✕</button></div>
+  <p class="dic">Usa o que está na mochila e no baú.</p>
+  <div id="obras"></div>
+</div></section>
+<section id="pausa" class="tela modal" hidden role="dialog" aria-label="Menu"><div class="cx m">
+  <div class="topo"><h2>Menu</h2><button id="fechaP" class="sec x" aria-label="Fechar">✕</button></div>
+  <div id="abas" class="seg" role="tablist"><button role="tab" data-a="jogo">Jogo</button><button role="tab" data-a="amigos" id="abAm">Amigos</button><button role="tab" data-a="ajustes">Ajustes</button><button role="tab" data-a="conta">Conta</button></div>
+  <div id="ab_jogo"><div id="ficha"></div><p id="pMar"></p><p class="dic">O mar continua enquanto você está aqui: bichos e outros jogadores não param.</p>
+    <div class="l"><button id="volta" class="forte">Continuar</button><button id="inicioB" class="sec">Tela inicial</button></div>
+    <div class="tcl"><span><kbd>Arrastar</kbd>mover a câmera</span><span><kbd>Clique</kbd>bater, usar ou selecionar</span><span><kbd>Roda</kbd>aproximar</span><span><kbd>E</kbd>usar</span><span><kbd>F</kbd>bater</span><span><kbd>Tab</kbd>próxima pessoa</span><span><kbd>1</kbd><kbd>2</kbd>beber e comer</span></div></div>
+  <div id="ab_amigos" hidden><h3>Grupo</h3><div id="grL" class="lst"></div><h3>Amigos</h3><div id="amL" class="lst"></div><div class="l"><button id="conv">Convidar amigo</button></div></div>
+  <div id="ab_ajustes" hidden><div class="ops"><button id="somB" class="sec">Som: ligado</button><button id="sombraB" class="sec">Sombras: ligadas</button><button id="limB" class="sec" hidden>Limite de 60 fps: ligado</button><button id="leveB" class="sec">Modo leve: desligado</button></div><p class="dic">Se o jogo engasgar, ligue o modo leve. Ele tira as sombras e baixa a resolução.</p></div>
+  <div id="ab_conta" hidden><div id="googleM" hidden><p id="gTxt"></p><div id="gBt"></div></div>
+    <h3>Código da ilha</h3><p class="dic">Abre a mesma ilha em outro aparelho, sem Google.</p><button id="codB" class="sec">Mostrar o código da minha ilha</button>
+    <div id="codV" hidden><b id="codT"></b><p>Use este código em “Já tenho uma ilha”. Quem tiver o código entra na sua ilha, então não mostre para ninguém.</p><p id="codA" hidden></p><button id="codC" class="sec">Copiar código</button></div></div>
 </div></section>
 <section id="caiu" class="tela modal" hidden role="dialog" aria-label="Conexão"><div class="cx p">
   <h2 id="cT"></h2><p id="cP"></p><button id="cB" class="forte"></button>

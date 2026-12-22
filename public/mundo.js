@@ -24,6 +24,8 @@
     { id: 'vulcao', n: 'Vulcão Negro', r: 58, s: 5, b: 'vulcao', per: 'Perigo alto', T: 230, cx: 7, ini: ['brasa', 'brasa', 'brasa', 'brasa', 'rei'], loot: { metal: [3, 5], perola: [1, 3] }, pl: [['seca', 26, [1.2, 9], [.8, 1.4], .4, 2.2], ['negra', 34, [.4, 13], [.7, 1.7], 1, 2.2, 1.1]] }]);
   const N_CASAS = 6, TESOUROS = [6, 7, 8, 9];
   const FIX = { bau: [4, -2.5], fogueira: [-2.5, 3.5], cabana: [-8.5, -3.5], chuva: [8.5, 3], farol: [-15, 11] };
+  // o baú fica um pouco ao lado do ponto FIX.bau; a mesa de trabalho é separada dele
+  const BAU = [3.3, -2.24], MESA = [7, -1];
   const OBST = { naufragio: [6, 4, .7, [[0, -6, 2.3], [0, -3, 3], [0, 0, 3.1], [0, 3, 2.9], [0, 6, 2.2]]], mata: [2, -4, .3, [[-4, -4, .8], [4, -4, .8], [-4, 4, .8], [4, 4, .8], [0, 0, 1.2]]], gelo: [17, 14, 1.1, [[0, 0, 2.5]]] };
 
   /* ── números ── */
@@ -95,5 +97,5 @@
   // onde a jangada fica parada, a partir do centro da ilha
   const VAGAS = [[0, -3.7], [4.6, 1], [-4.6, 1], [4.6, 7], [-4.6, 7], [4.7, -5], [-4.7, -5]];
 
-  return { MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, LUGARES, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, LUGARES, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
