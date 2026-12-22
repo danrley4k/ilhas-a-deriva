@@ -95,6 +95,7 @@ class Mar {
       case 'p': {                                                   // bater em outro jogador
         if (!pe || ag - j.golpe < 380) return; const v = this.js.get(d.id); if (!v || v === j || v.modo === 1 || !perto(v.x, v.z, 4)) return; j.golpe = ag;
         if (c.xp < M.INICIANTE || v.conta.xp < M.INICIANTE) { manda(j, { t: 'av', a: c.xp < M.INICIANTE ? 'Você ainda é iniciante' : v.conta.n + ' é iniciante', b: `A luta entre jogadores começa com ${M.INICIANTE} de experiência.` }); return; }
+        if (this.jogo.noGrupo(c, v.conta)) { manda(j, { t: 'av', a: v.conta.n + ' é do seu grupo', b: 'No grupo não há fogo amigo.' }); return; }
         v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); manda(v, { t: 'd', d: c.feitos.lanca ? 28 : 16, q: 'jogador', n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.pertoDe(j, { t: 'pf', id: v.id }); return;
       }
       case 'c': {                                                   // abrir caixa
@@ -118,6 +119,26 @@ class Mar {
       case 'a': { if (!casa || c.amarrada || c.troncos < 10 || !this.naVaga(j, casa) || !this.paga(c, { fibra: 4 })) return; c.amarrada = true; this.xp(c, 20); this.mudou(j, true); return; }
       case 'k': { if ((d.k !== 'coco' && d.k !== 'fruta') || !c.inv[d.k]) return; c.inv[d.k]--; this.mudou(j); return; }
       case 'x': return this.arromba(j, d.i);
+      case '+': {                                                   // pedir amizade: pisando na ilha da pessoa, ou com ela visitando a minha
+        if (!pe) return; const v = Number.isInteger(d.o) ? this.js.get(d.o) : null, o = v ? v.conta : inteiro(d.i, 8) ? this.ils[d.i].conta : null, cs = this.jogo.contas; if (!o || o === c) return;
+        if (!this.naIlha(j, o) && !(v && this.naIlha(v, c) && perto(v.x, v.z, 40))) return;
+        const av = (a, b) => manda(j, { t: 'av', a, b }); if (cs.saoAmigos(c, o)) return av('Vocês já são amigos', ''); if (Object.keys(c.am).length >= 50) return av('Lista cheia', 'Você já tem 50 amigos.');
+        if (c.ped.includes(o.id)) return this.amizade(c, o);          // a pessoa já tinha pedido antes
+        if (!o.ped.includes(c.id) && !(o.nao[c.id] > ag)) { o.ped.push(c.id); if (o.ped.length > 20) o.ped.shift(); cs.suja(o); if (o.j) { this.jogo.amigos(o.j); manda(o.j, { t: 'pa', n: c.n }); } }
+        return av('Pedido enviado para ' + o.n, o.j ? 'Espere a resposta.' : 'Está fora do jogo e vai ver quando entrar.');
+      }
+      case '=': {                                                   // responder a um pedido
+        const o = c.ped.includes(d.id) && this.jogo.contas.m.get(d.id); if (!o) return; if (d.s) return this.amizade(c, o);
+        c.ped = c.ped.filter(i => i !== o.id); for (const k in c.nao) if (c.nao[k] < ag) delete c.nao[k]; c.nao[o.id] = ag + 24 * HORA; this.jogo.contas.suja(c); this.jogo.amigos(j); return;
+      }
+      case 'g+': { const v = Number.isInteger(d.o) ? this.js.get(d.o) : null; return this.jogo.chama(j, v ? v.conta : typeof d.c === 'string' && Object.hasOwn(c.am, d.c) ? this.jogo.contas.m.get(d.c) : null); }
+      case 'g=': return this.jogo.responde(j, d.id, !!d.s);
+      case 'g-': return this.jogo.deixa(c);
+      case 'v': {                                                   // a vida fica no navegador; aqui só é mostrada para quem está vendo
+        const h = Number.isFinite(d.h) ? Math.round(max(0, min(100, d.h))) : 100; if (h === j.hp) return; j.hp = h; const s = JSON.stringify({ t: 'v', id: j.id, h }); for (const o of this.js.values()) if (o.ve.has(j.id)) manda(o, s);
+        if (c.gr) for (const a of c.gr.m) if (a !== c && a.j) manda(a.j, { t: 'gv', id: c.id, h }); return;
+      }
+      case '-': { const o = typeof d.id === 'string' && Object.hasOwn(c.am, d.id) && this.jogo.contas.m.get(d.id); if (!o) return; this.jogo.contas.desfaz(c, o); this.jogo.amigos(j); if (o.j) this.jogo.amigos(o.j); return; }
       case 'y': return this.paraArrombar(j);
       case 'z': {                                                   // morreu: a mochila fica no chão
         if (ag - (j.morte || 0) < 1500) return; j.morte = ag; c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); this.larga(c, j.x, j.z);
@@ -126,6 +147,10 @@ class Mar {
       }
       case 'f': { if (j.modo === 1 && hypot(j.x, j.z) > M.NEBLINA - 14 && ag - j.chegou > 4000) this.jogo.atravessa(j); return; }
     }
+  }
+  naIlha(j, conta) { const l = conta.lugar; if (!l || l.mar !== this) return false; const il = this.ils[l.i]; return hypot(j.x - il.x, j.z - il.z) < il.m.r * 1.25; }
+  amizade(a, b) {
+    this.jogo.contas.amiga(a, b); for (const [x, y] of [[a, b], [b, a]]) if (x.j) { this.jogo.amigos(x.j); manda(x.j, { t: 'av', a: `Você e ${y.n} são amigos`, b: 'Um aparece no minimapa do outro.' }); }
   }
   naVaga(j, il) { return hypot(j.x - il.x - M.VAGAS[0][0], j.z - il.z - il.m.pier.z0 - M.VAGAS[0][1]) < 9.5; }
   paga(c, custo) { for (const k in custo) if (c.inv[k] + c.bau[k] < custo[k]) return false; for (const k in custo) { const a = min(custo[k], c.inv[k]); c.inv[k] -= a; c.bau[k] -= custo[k] - a; } return true; }
@@ -147,6 +172,7 @@ class Mar {
     const nao = (a, b) => manda(j, { t: 'av', a, b });
     if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Junte ${M.INICIANTE} de experiência para poder saquear.`);
     if (dono.xp < M.INICIANTE) return nao(dono.n + ' é iniciante', 'Ilhas de iniciantes são protegidas.');
+    if (this.jogo.noGrupo(c, dono)) return nao(dono.n + ' é do seu grupo', 'Quem está no grupo não se saqueia.');
     if (dono.escudo > ag) return nao('Ilha com escudo', `Protegida por mais ${this.tempo(dono.escudo - ag)}.`);
     j.arr = { il, ate: ag + ARROMBA }; manda(j, { t: 'arr', ms: ARROMBA }); if (dono.j) manda(dono.j, { t: 'av', a: c.n + ' está arrombando seu baú!', b: dono.j.mar === this ? 'Corra para defender.' : 'Volte para o seu mar.', al: 1 });
   }
@@ -176,6 +202,8 @@ class Mar {
   lento() {      // uma vez por segundo
     const ag = Date.now(); for (const b of [...this.bolsas]) if (b.ate < ag) this.tiraBolsa(b);
     const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink)]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);
+    // onde estão os amigos e o grupo que estão neste mar, para o minimapa
+    for (const j of this.js.values()) { const a = []; for (const o of this.js.values()) if (o !== j && (this.jogo.noGrupo(j.conta, o.conta) || this.jogo.contas.saoAmigos(j.conta, o.conta))) a.push([o.conta.id, r2(o.x), r2(o.z)]); if (a.length || j.comAm) manda(j, { t: 'amp', l: a }); j.comAm = a.length > 0; }
   }
   mare(il, dt) {
     let dm = 1e9, nela = false; for (const j of this.js.values()) { const d = hypot(j.x - il.x, j.z - il.z); if (d < dm) dm = d; if (j.modo === 0 && d < il.m.r * 1.2 && M.altI(il, j.x, j.z) - il.sink > 0) nela = true; }
@@ -213,7 +241,7 @@ class Mar {
   }
   posicoes() {
     for (const j of this.js.values()) {
-      const l = []; for (const o of this.js.values()) { if (o === j || !o.d) continue; const d = hypot(o.x - j.x, o.z - j.z), via = j.ve.has(o.id); if (d < (via ? LONGE : PERTO + 40)) { if (!via) { j.ve.add(o.id); manda(j, { t: 'q', id: o.id, n: o.conta.n, s: o.cor, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0 }); } if (o.mudou || !via) l.push(o.txt); } else if (via) { j.ve.delete(o.id); manda(j, { t: 'x', id: o.id }); } }
+      const l = []; for (const o of this.js.values()) { if (o === j || !o.d) continue; const d = hypot(o.x - j.x, o.z - j.z), via = j.ve.has(o.id); if (d < (via ? LONGE : PERTO + 40)) { if (!via) { j.ve.add(o.id); manda(j, { t: 'q', id: o.id, n: o.conta.n, s: o.cor, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100 }); } if (o.mudou || !via) l.push(o.txt); } else if (via) { j.ve.delete(o.id); manda(j, { t: 'x', id: o.id }); } }
       if (l.length) manda(j, '{"t":"s","l":[' + l.join(',') + ']}');
     }
     for (const j of this.js.values()) j.mudou = false;

@@ -30,6 +30,10 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
+- amigos: é preciso ir até a ilha da pessoa e tocar em Adicionar, e ela aceitar. Amigos aparecem no minimapa, mas ainda podem se atacar
+- grupo de até 4: tocar na pessoa e "Chamar para o grupo". No grupo não há fogo amigo nem saque
+- tocar em uma pessoa seleciona: aparece nome e vida, e o ataque vai nela
+- jogar com amigo coloca a ilha no mesmo mar, nunca ao lado do amigo: cada um começa em casa e vai de jangada. O link de convite (menu) vale 7 dias
 - quando o jogo é atualizado, cada um volta para o mesmo lugar e o mar continua como estava
 
 ## Entrada

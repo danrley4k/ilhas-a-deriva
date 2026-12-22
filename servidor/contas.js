@@ -17,8 +17,8 @@ class Contas {
     for (const c of [...this.m.values()].sort((a, b) => a.criada - b.criada)) { const k = chaveNome(c.n); if (nomeVale(c.n) && !this.porNome.has(k)) this.porNome.set(k, c); }
   }
   completa(c) {
-    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || [];
-    c.lugar = null; c.volta = null; c.j = null; c.poder = this.poder(c); return c;
+    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || []; c.am = c.am || {}; c.ped = c.ped || []; c.nao = c.nao || {};
+    c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }
   cria(nome) {
     let id; do id = codigo(8); while (this.m.has(id)); const ch = codigo(16), ag = Date.now();
@@ -30,6 +30,13 @@ class Contas {
   novaChave(c) { const ch = codigo(16); c.hs.push(resumo(ch)); if (c.hs.length > 8) c.hs.shift(); this.suja(c); return this.escreve(c.id, ch); }
   livre(n, c) { const d = this.porNome.get(chaveNome(n)); return !d || d === c; }
   nomeia(c, n) { const v = chaveNome(c.n); if (this.porNome.get(v) === c) this.porNome.delete(v); c.n = n; this.porNome.set(chaveNome(n), c); this.suja(c); }
+  doNome(n) { return this.porNome.get(chaveNome(n)) || null; }
+  // amizade vale para os dois lados: só existe depois que um pede na ilha do outro e o outro aceita
+  saoAmigos(a, b) { return !!(a.am[b.id] && b.am[a.id]); }
+  amiga(a, b) { const ag = Date.now(); a.am[b.id] = ag; b.am[a.id] = ag; for (const [x, y] of [[a, b], [b, a]]) { x.ped = x.ped.filter(i => i !== y.id); delete x.nao[y.id]; this.suja(x); } }
+  desfaz(a, b) { delete a.am[b.id]; delete b.am[a.id]; this.suja(a); this.suja(b); }
+  // código do link de convite: vale 7 dias e serve só para entrar no mesmo mar
+  convite(c) { const ag = Date.now(); if (!c.cv || c.cv.ate < ag + 864e5) { c.cv = { k: codigo(8), ate: ag + 7 * 864e5 }; this.suja(c); } return c.cv.k; }
   // até 3 apelidos parecidos que ainda estão livres
   sugere(n) { const b = nomeLimpo(n).slice(0, 11), l = []; if (chaveNome(b).length < 2) return l; for (const s of ['BR', '2', 'Pro', ...Array.from({ length: 20 }, () => String(crypto.randomInt(10, 999)))]) { const v = (b + (/^\D/.test(s) || /\d$/.test(b) ? '_' : '') + s).slice(0, 14); if (this.livre(v) && !l.includes(v)) l.push(v); if (l.length === 3) break; } return l; }
   liga(c, g) { c.g = g; this.porG.set(g, c); this.suja(c); }
@@ -40,14 +47,14 @@ class Contas {
   // uma cópia por dia de todas as contas, guardando as 7 últimas
   copia() {
     const d = path.join(this.dir, 'copias'), f = path.join(d, new Date().toISOString().slice(0, 10) + '.json.gz'); fs.mkdirSync(d, { recursive: true }); if (fs.existsSync(f)) return;
-    fs.writeFileSync(f + '.novo', require('zlib').gzipSync(JSON.stringify([...this.m.values()].map(({ lugar, volta, j, poder, ...c }) => c)))); fs.renameSync(f + '.novo', f);
+    fs.writeFileSync(f + '.novo', require('zlib').gzipSync(JSON.stringify([...this.m.values()].map(({ lugar, volta, j, poder, gr, cg, ...c }) => c)))); fs.renameSync(f + '.novo', f);
     const l = fs.readdirSync(d).filter(n => n.endsWith('.json.gz')).sort(); for (const n of l.slice(0, -7)) fs.unlinkSync(path.join(d, n));
   }
   poder(c) { let p = c.troncos >= 10 && c.amarrada ? 5 : 0; for (const k in M.OBRAS) if (c.feitos[k]) p += M.OBRAS[k].p; return p + Math.min(40, (c.saques || 0) * 2); }
   suja(c) { c.poder = this.poder(c); this.sujas.add(c); }
   grava() {
     for (const c of this.sujas) {
-      const { lugar, volta, j, poder, ...d } = c, f = path.join(this.dir, c.id + '.json');
+      const { lugar, volta, j, poder, gr, cg, ...d } = c, f = path.join(this.dir, c.id + '.json');
       try { fs.writeFileSync(f + '.novo', JSON.stringify(d)); fs.renameSync(f + '.novo', f); } catch (e) { this.falhou = true; console.error('não gravou', c.id, e.code); continue; }
       this.falhou = false;
       this.sujas.delete(c);
