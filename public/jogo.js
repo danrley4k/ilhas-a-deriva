@@ -811,7 +811,16 @@ function coisaEm(x,y){
  for(const I of ISL){if(hypot(I.x-PL.x,I.z-PL.z)>I.m.r*1.8)continue;for(const n of I.nos){const D=hypot(n.x-PL.x,n.z-PL.z);if(!n.vivo||D>12)continue;const d=min(ve(n.x,n.y-I.sink+.6,n.z,1),ve(n.x,n.y-I.sink+2,n.z,1));if(d<md&&d<lim(D)){md=d;m={o:n}}}}
  return m}
 function clicou(x,y,toque,b){if(OBR){if(b==2)fechaObra();else if(toque)OBR.al=pontoEm(x,y);else colocaObra();return}if(b==2){seleciona(null);return}const c=coisaEm(x,y);if(c&&c.usa){usa(c.usa);return}if(c&&c.o.idx!==undefined&&hypot(c.o.x-PL.x,c.o.z-PL.z)>c.o.r+1.6){usa(acaoPlanta(c.o));return}if(c){PL.yaw=atan2(c.o.x-PL.x,c.o.z-PL.z);golpe()}else if(!toque)golpe()}
-cv.addEventListener('wheel',e=>{e.preventDefault();cDz=clamp(cDz+e.deltaY*.006,4,13)},{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* zoom: roda do mouse, pinça no touchpad (chega como roda com Ctrl) ou dois dedos na tela mexem na câmera, nunca no tamanho da página.
+   Se a página já estiver ampliada, a pinça para fora continua valendo, para dar para voltar ao normal */
+const ampliada=()=>!!window.visualViewport&&visualViewport.scale>1.02;
+addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){if(ampliada()&&e.deltaY>0)return;e.preventDefault();if(estado=='jogo')cDz=clamp(cDz+clamp(e.deltaY,-40,40)*.05,4,13)}else if(estado=='jogo'){e.preventDefault();cDz=clamp(cDz+clamp(e.deltaMode?e.deltaY*33:e.deltaY,-300,300)*.006,4,13)}},{passive:false});
+for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>{if(!ampliada())e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(e.touches.length>1&&!ampliada()&&e.cancelable)e.preventDefault()},{passive:false});
+{const D=new Map();let ant=0;const sai=e=>{D.delete(e.pointerId);ant=0};cv.addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){D.set(e.pointerId,[e.clientX,e.clientY]);ant=0}});for(const t of['pointerup','pointercancel'])addEventListener(t,sai);
+ cv.addEventListener('pointermove',e=>{if(!D.has(e.pointerId))return;D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size!=2)return;arr=null;const[a,b]=[...D.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(ant&&d>20)cDz=clamp(cDz*ant/d,4,13);ant=d})}
+{const e=$('lupa'),v=window.visualViewport,ve=()=>{const z=ampliada();e.hidden=!z;if(z)e.style.transform=`translate(${v.offsetLeft}px,${v.offsetTop}px) scale(${1/v.scale})`};if(v){v.addEventListener('resize',ve);v.addEventListener('scroll',ve);ve()}}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 {const j=$('joy'),n=j.firstElementChild;let id=null;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/46,y=(e.clientY-r.top-r.height/2)/46;const l=hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=-y;n.style.transform=`translate(${x*36}px,${y*36}px)`};
  j.onpointerdown=e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)};j.onpointermove=e=>{if(e.pointerId==id)mv(e)};j.onpointerup=j.onpointercancel=()=>{id=null;joy.x=joy.y=0;n.style.transform=''};
  $('bBate').onpointerdown=e=>{e.preventDefault();golpe()};$('bPula').onpointerdown=e=>{e.preventDefault();K.Space=true;setTimeout(()=>K.Space=false,120)};dica.onclick=()=>usa();$('bInt').onpointerdown=e=>{e.preventDefault();usa()}}
