@@ -38,10 +38,12 @@
     fogueira: { n: 'Fogueira', d: 'Recupera a vida de quem fica por perto.', c: { madeira: 5, pedra: 4 }, p: 5, m: 1 },
     mochila: { n: 'Mochila grande', d: 'Leva 40 itens em vez de 24.', c: { fibra: 10, metal: 4 }, p: 10 },
     lanca: { n: 'Lança de metal', d: 'Quase o dobro do dano e mais alcance.', c: { madeira: 4, metal: 8 }, p: 20 },
+    arco: { n: 'Arco', d: 'Atira de longe em quem está selecionado ou no bicho à sua frente. Vem com 8 flechas.', c: { madeira: 8, fibra: 12, metal: 2 }, p: 15 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
     cabana: { n: 'Cabana', d: 'Sua vida máxima sobe de 100 para 140.', c: { madeira: 14, fibra: 8 }, p: 15, m: 2 },
     casco: { n: 'Casco reforçado', d: 'Jangada mais veloz e com espaço para barris.', c: { madeira: 12, metal: 8 }, p: 15 },
     farol: { n: 'Farol', d: 'O grande objetivo: todo o mar vê a luz da sua ilha.', c: { pedra: 20, metal: 14, perola: 8 }, p: 40, m: 8 } };
+  const FLECHA = { c: { madeira: 2, pedra: 1, fibra: 1 }, n: 5, max: 40 }, ARCO = { alcance: 30, vel: 34, gente: 20, bicho: 34, espera: 850 };      // cada feixe faz 5 flechas; elas não ocupam a mochila
   const INICIANTE = 150;  // abaixo desta experiência ninguém ataca nem saqueia você, e você também não
   const PARTE = .2;       // quanto do baú um visitante consegue levar
   const nivel = xp => floor(sqrt(xp / 50)) + 1;
@@ -126,6 +128,14 @@
     while (l.length) { const [i, j] = l.pop(); if (abs(i) > 13 || abs(j) > 13) return true; for (const [a, b, e] of [[i + 1, j, [i + 1, j, 1]], [i - 1, j, [i, j, 1]], [i, j + 1, [i, j + 1, 0]], [i, j - 1, [i, j, 0]]]) { const w = mc.get('w' + e.join()), k = a + ',' + b; if ((w && w[0] != 'd') || vi.has(k)) continue; vi.add(k); l.push([a, b]); } }
     return false;
   }
+  // a linha reta de um ponto a outro bate em alguma parede? Pela porta e pela janela a flecha passa
+  function cruzaParede(mc, x0, z0, x1, z1) {
+    for (const [t, i, j, r] of mc.values()) {
+      if (!naBorda(t)) continue; const a = i * LADO, b = j * LADO, p = r ? x0 - a : z0 - b, q = r ? x1 - a : z1 - b; if (p * q >= 0) continue;
+      const k = p / (p - q), u = r ? z0 + (z1 - z0) * k - b : x0 + (x1 - x0) * k - a; if (u >= 0 && u <= LADO && !(t != 'w' && u > .87 && u < 2.13)) return true;
+    }
+    return false;
+  }
   // o que não tem mais apoio: parede sem piso ao lado, telhado longe de parede
   function semApoio(mc) {
     const fora = [], ok = new Set(); let f = [];
@@ -169,5 +179,5 @@
     return { y: y === null ? h : y };
   }
 
-  return { LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

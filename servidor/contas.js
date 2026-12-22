@@ -18,7 +18,7 @@ class Contas {
     for (const c of [...this.m.values()].sort((a, b) => a.criada - b.criada)) { const k = chaveNome(c.n); if (nomeVale(c.n) && !this.porNome.has(k)) this.porNome.set(k, c); }
   }
   completa(c) {
-    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || []; c.am = c.am || {}; c.ped = c.ped || []; c.nao = c.nao || {}; c.casa = Array.isArray(c.casa) ? c.casa : []; c.corpo = c.corpo || { v: maxV(c), f: 90, s: 90 };      // casa: peças; bp: lugar do baú (sem = o de fábrica, 0 = guardado)
+    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || []; c.am = c.am || {}; c.ped = c.ped || []; c.nao = c.nao || {}; c.casa = Array.isArray(c.casa) ? c.casa : []; c.fl = Math.max(0, Math.min(M.FLECHA.max, c.fl | 0)); c.corpo = c.corpo || { v: maxV(c), f: 90, s: 90 };      // casa: peças; bp: lugar do baú (sem = o de fábrica, 0 = guardado)
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }
   cria(nome) {

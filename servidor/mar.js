@@ -12,7 +12,7 @@ const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262
 
 class Mar {
   constructor(id, jogo) {
-    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.tub = []; this.vazioDesde = Date.now();
+    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.voando = []; this.tub = []; this.vazioDesde = Date.now();
     this.ils = M.LUGARES.map(([x, z], i) => ({ i, x, z, m: null, conta: null, pc: new Map(), online: false, hp: [], volta: new Map(), cxs: [], ini: [], est: 0, t: 0, sink: 0, fora: 0, fim: 0 }));
     M.tesouros(random).forEach((k, i) => { const il = this.ils[CASAS + i]; il.m = M.MOLDES[k]; this.povoa(il); });
     for (let i = 0; i < 3; i++) this.tub.push({ x: 60 * i, z: -40, yaw: i * 2, fuga: 0 });
@@ -113,14 +113,28 @@ class Mar {
       }
       case 'e': {                                                   // bater em bicho
         if (!pe || ag - j.golpe < 380 || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i], e = il.ini.find(e => e.id === d.e); if (!e || !perto(e.x, e.z, e.f.r + 4.4)) return; j.golpe = ag;
-        e.hp -= c.feitos.lanca ? 40 : 22; const dx = e.x - j.x, dz = e.z - j.z, q = hypot(dx, dz) || 1; e.rec = .18; e.kx = dx / q * 5; e.kz = dz / q * 5; e.brabo = 7; e.alvo = j.id;
-        if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); this.da(j, e.tipo === 'rei' ? { perola: 3, metal: 3 } : e.tipo === 'brasa' ? { fruta: 1, metal: 1 } : { fruta: 1 }); this.xp(c, e.f.xp); } return;
+        return this.fereBicho(j, il, e, c.feitos.lanca ? 40 : 22);
       }
       case 'p': {                                                   // bater em outro jogador
         if (!pe || ag - j.golpe < 380) return; const v = this.js.get(d.id); if (!v || v === j || v.modo === 1 || !perto(v.x, v.z, 4)) return; j.golpe = ag;
-        if (c.xp < M.INICIANTE || v.conta.xp < M.INICIANTE) { manda(j, { t: 'av', a: c.xp < M.INICIANTE ? 'Você ainda é iniciante' : v.conta.n + ' é iniciante', b: `A luta entre jogadores começa com ${M.INICIANTE} de experiência.` }); return; }
-        if (this.jogo.noGrupo(c, v.conta)) { manda(j, { t: 'av', a: v.conta.n + ' é do seu grupo', b: 'No grupo não há fogo amigo.' }); return; }
+        if (!this.podeFerir(j, v)) return;
         v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, c.feitos.lanca ? 28 : 16, 'jogador', { n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.pertoDe(j, { t: 'pf', id: v.id }); return;
+      }
+      case 'ar': {                                                  // atirar com o arco: em uma pessoa (v) ou em um bicho (i, e)
+        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na mesa de trabalho.');
+        const T = { j }; let ax, az, ay, dir = 0, vel = 0;
+        if (Number.isInteger(d.v)) { const v = this.js.get(d.v), q = v && v.d; if (!q || v === j || !this.podeFerir(j, v)) return; T.v = v; ax = v.x; az = v.z; ay = v.modo === 1 ? 1.4 : v.modo === 2 ? .2 : q[2] + 1.05; dir = v.modo === 1 ? q[10] : q[4]; vel = v.modo === 1 ? max(0, q[11]) : q[5]; }
+        else { if (!inteiro(d.i, NILHAS)) return; const il = this.ils[d.i], e = il.ini.find(e => e.id === d.e); if (!e) return; T.il = il; T.e = e; ax = e.x; az = e.z; ay = this.alt(e.x, e.z) + .5 * e.f.e; dir = e.yaw; vel = e.vs; }
+        const D = hypot(ax - j.x, az - j.z), y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35; if (D > M.ARCO.alcance) return nao('Longe demais', `O arco alcança ${M.ARCO.alcance} metros.`);
+        const ms = max(60, D / M.ARCO.vel * 1000); ax += sin(dir) * vel * ms / 1000; az += cos(dir) * vel * ms / 1000;      // mira onde o alvo vai estar: quem muda de direção escapa
+        for (let k = 1; k < 12; k++) if (this.alt(j.x + (ax - j.x) * k / 12, j.z + (az - j.z) * k / 12) > y0 + (ay - y0) * k / 12 + .25) return nao('Tem um morro no caminho');
+        for (const il of this.ils) if (il.pc.size && hypot(j.x - il.x, j.z - il.z) < 80 && M.cruzaParede(il.pc, j.x - il.x, j.z - il.z, ax - il.x, az - il.z)) return nao('Tem uma parede no caminho');
+        c.fl--; j.tiro = j.golpe = ag; this.mudou(j); this.voando.push(Object.assign(T, { x: ax, z: az, ate: ag + ms })); const m = JSON.stringify({ t: 'fl', q: j.id, d: [r2(j.x), r2(y0), r2(j.z)], p: [r2(ax), r2(ay), r2(az)], ms: Math.round(ms), v: T.v ? T.v.id : undefined, e: T.e ? T.e.id : undefined });
+        for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 160) manda(q, m); return;
+      }
+      case 'fz': {                                                  // fazer um feixe de flechas
+        if (!casa || !pe || !c.feitos.arco || !perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 3.8)) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!this.paga(c, M.FLECHA.c)) return;
+        c.fl = min(M.FLECHA.max, c.fl + M.FLECHA.n); this.mudou(j); return;
       }
       case 'c': {                                                   // abrir caixa
         if (!pe || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i], k = il.cxs[d.c]; if (!k || k.ab || !perto(il.x + k.x, il.z + k.z, 3.4)) return;
@@ -155,7 +169,7 @@ class Mar {
       case 'r': { if (!noBau) return; for (const k of ['coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c) - carga(c))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
       case 'o': {                                                   // construir
         const o = M.OBRAS[d.k]; if (!casa || !pe || !perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 3.8) || !Object.hasOwn(M.OBRAS, d.k) || c.feitos[d.k] || ((d.k === 'vela' || d.k === 'casco') && !(c.troncos >= 10 && c.amarrada)) || !this.paga(c, o.c)) return;
-        c.feitos[d.k] = 1; if (d.k === 'cabana') { c.corpo.v = min(maxV(c), c.corpo.v + 40); this.mostraCorpo(j); } this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
+        c.feitos[d.k] = 1; if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); if (d.k === 'cabana') { c.corpo.v = min(maxV(c), c.corpo.v + 40); this.mostraCorpo(j); } this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
       case 'cb': {                                                  // construir uma peça da casa
         if (!casa || !pe || !Object.hasOwn(M.PECAS, d.t) || !Number.isInteger(d.i) || !Number.isInteger(d.j) || !(d.r === 0 || d.r === 1) || !perto(casa.x + (d.i + .5) * M.LADO, casa.z + (d.j + .5) * M.LADO, 16)) return;
@@ -223,6 +237,26 @@ class Mar {
   mudou(j, ilha) { j.sujo = true; this.jogo.contas.suja(j.conta); const l = j.conta.lugar; if (ilha && l) l.mar.avisaIlha(l.mar.ils[l.i]); }
   pertoDe(j, o) { const s = JSON.stringify(o); for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 90) manda(q, s); }
 
+  fereBicho(j, il, e, dano) {
+    const c = j.conta; e.hp -= dano; const dx = e.x - j.x, dz = e.z - j.z, q = hypot(dx, dz) || 1; e.rec = .18; e.kx = dx / q * 5; e.kz = dz / q * 5; e.brabo = 7; e.alvo = j.id;
+    if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); this.da(j, e.tipo === 'rei' ? { perola: 3, metal: 3 } : e.tipo === 'brasa' ? { fruta: 1, metal: 1 } : { fruta: 1 }); this.xp(c, e.f.xp); }
+  }
+  // as regras da luta entre jogadores, iguais para golpe e flecha
+  podeFerir(j, v) {
+    const c = j.conta;
+    if (c.xp < M.INICIANTE || v.conta.xp < M.INICIANTE) { manda(j, { t: 'av', a: c.xp < M.INICIANTE ? 'Você ainda é iniciante' : v.conta.n + ' é iniciante', b: `A luta entre jogadores começa com ${M.INICIANTE} de experiência.` }); return false; }
+    if (this.jogo.noGrupo(c, v.conta)) { manda(j, { t: 'av', a: v.conta.n + ' é do seu grupo', b: 'No grupo não há fogo amigo.' }); return false; }
+    return true;
+  }
+  // a flecha chegou: acerta se o alvo ainda está onde ela foi mirada
+  flechas(ag) {
+    for (let k = this.voando.length - 1; k >= 0; k--) {
+      const f = this.voando[k]; if (f.ate > ag) continue; this.voando.splice(k, 1); const { j, v, e, il } = f; if (j.mar !== this) continue;
+      if (v) { if (v.mar !== this || hypot(v.x - f.x, v.z - f.z) > (v.modo === 1 ? 3.4 : 1.9) || this.jogo.noGrupo(j.conta, v.conta)) continue; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.ARCO.gente, 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
+      else if (il.ini.includes(e) && hypot(e.x - f.x, e.z - f.z) < e.f.r + 1.5) this.fereBicho(j, il, e, M.ARCO.bicho);
+    }
+  }
+
   /* ── janela de itens: caixa, mochila caída ou o chão de um lado, a mochila do outro ── */
   quantoCabe(c, itens) { const g = {}; let livre = cabe(c) - carga(c); for (const k of VALOR) { const n = min(itens[k] || 0, livre); if (n > 0) { g[k] = n; livre -= n; } } return g; }
   // o que está aberto para este jogador, se ainda existe e está ao alcance
@@ -287,7 +321,7 @@ class Mar {
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && il.pc.size && M.coberta(il.pc, p)) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; if (il.conta) delete il.conta.cortes[n]; this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
       if (il.i >= CASAS) { this.mare(il, dt); if (il.ini.length) this.bichos(il, dt); }
     }
-    this.tubaroes(dt);
+    if (this.voando.length) this.flechas(ag); this.tubaroes(dt);
   }
   lento() {      // uma vez por segundo
     const ag = Date.now(); for (const b of [...this.bolsas]) if (b.ate < ag) this.tiraBolsa(b);
