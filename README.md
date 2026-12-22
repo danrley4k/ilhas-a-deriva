@@ -18,6 +18,7 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - `public/mundo.js`: relevo, lugar de cada árvore, preços e números. É o mesmo arquivo no navegador e no servidor, por isso todos veem o mesmo mundo
 - `server.js`: entrega a página, recebe as conexões e confere as posições
 - `servidor/contas.js`: a ilha de cada jogador, gravada em disco (um arquivo por pessoa e uma cópia por dia)
+- `servidor/google.js`: confere a entrada com Google
 - `servidor/jogo.js`: sorteio dos mares por poder e experiência
 - `servidor/mar.js`: tudo que acontece em um mar: árvores, caixas, bichos, maré, tubarões, saques e lutas
 - `implantar/instala.sh`: prepara um Ubuntu 24.04 novo, com HTTPS e atualização automática a partir deste repositório
@@ -28,5 +29,10 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - 8 ilhas de jogadores por mar: até 6 de quem está online e 2 de quem está fora, mais 4 ilhas do tesouro
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
 - com menos de 150 de experiência ninguém ataca nem saqueia você
+- o apelido é obrigatório: aparece em cima do jogador e da ilha
+
+## Entrada
+
+Cada navegador guarda o código da própria ilha. Quem liga a ilha ao Google abre a mesma ilha em qualquer aparelho, sem código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.
 
 Cada envio para a branch `main` vai para o servidor em cerca de um minuto.

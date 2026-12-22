@@ -10,22 +10,26 @@ const nomeLimpo = v => String(v ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim()
 
 class Contas {
   constructor(dir) {
-    this.dir = dir; this.m = new Map(); this.sujas = new Set(); this.falhou = false;
+    this.dir = dir; this.m = new Map(); this.porG = new Map(); this.sujas = new Set(); this.falhou = false;
     try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (e) { this.falhou = true; console.error('sem lugar para gravar em', dir, e.code, '- as ilhas só duram enquanto o servidor estiver ligado'); return; }
-    for (const f of fs.readdirSync(dir)) if (/^[A-Z2-9]{8}\.json$/.test(f)) try { const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); this.m.set(c.id, this.completa(c)); } catch (e) { console.error('conta ilegível', f); }
+    for (const f of fs.readdirSync(dir)) if (/^[A-Z2-9]{8}\.json$/.test(f)) try { const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); this.m.set(c.id, this.completa(c)); if (c.g) this.porG.set(c.g, c); } catch (e) { console.error('conta ilegível', f); }
   }
   completa(c) {
-    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || [];
+    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || [];
     c.lugar = null; c.volta = null; c.j = null; c.poder = this.poder(c); return c;
   }
   cria(nome) {
     let id; do id = codigo(8); while (this.m.has(id)); const ch = codigo(16), ag = Date.now();
-    const c = this.completa({ id, h: resumo(ch), n: nomeLimpo(nome) || 'Náufrago ' + (1 + this.m.size % 999), criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
-    this.m.set(id, c); this.suja(c); return [c, id + '-' + ch.match(/.{4}/g).join('-')];
+    const c = this.completa({ id, h: resumo(ch), n: nomeLimpo(nome), criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
+    this.m.set(id, c); this.suja(c); return [c, this.escreve(id, ch)];
   }
+  escreve(id, ch) { return id + '-' + ch.match(/.{4}/g).join('-'); }
+  // quem entra pelo Google em outro aparelho recebe um código próprio para ele; valem os 8 últimos e o original
+  novaChave(c) { const ch = codigo(16); c.hs.push(resumo(ch)); if (c.hs.length > 8) c.hs.shift(); this.suja(c); return this.escreve(c.id, ch); }
+  liga(c, g) { c.g = g; this.porG.set(g, c); this.suja(c); }
   acha(cred) {
     const t = String(cred || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (t.length !== 24) return null;
-    const c = this.m.get(t.slice(0, 8)); if (!c) return null; const a = Buffer.from(resumo(t.slice(8))), b = Buffer.from(c.h); return a.length === b.length && crypto.timingSafeEqual(a, b) ? c : null;
+    const c = this.m.get(t.slice(0, 8)); if (!c) return null; const a = Buffer.from(resumo(t.slice(8))); return [c.h, ...c.hs].some(h => { const b = Buffer.from(h); return a.length === b.length && crypto.timingSafeEqual(a, b); }) ? c : null;
   }
   // uma cópia por dia de todas as contas, guardando as 7 últimas
   copia() {
@@ -44,7 +48,9 @@ class Contas {
     }
   }
 }
+// apelido é obrigatório; "Náufrago 12" era dado sozinho a quem deixava em branco
+const nomeVale = n => n.length >= 2 && !/^Náufrago \d+$/.test(n);
 const mascara = c => { let f = 0; for (const k in M.OBRAS) if (M.OBRAS[k].m && c.feitos[k]) f |= M.OBRAS[k].m; return f; };
 const carga = c => M.ITENS.reduce((s, k) => s + c.inv[k], 0), cabe = c => c.feitos.mochila ? 40 : 24;
 const corDe = c => [...c.id].reduce((s, l) => s + l.charCodeAt(0), 0) % 4;   // cor da roupa e da vela
-module.exports = { Contas, corDe, vazio, nomeLimpo, mascara, carga, cabe };
+module.exports = { Contas, corDe, vazio, nomeLimpo, nomeVale, mascara, carga, cabe };

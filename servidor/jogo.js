@@ -61,7 +61,7 @@ class Jogo {
     }
     de.sai(j); para.entra(j, pos); manda(j, { t: 'av', a: para === casa ? 'De volta ao seu mar' : 'Outro mar', b: para === casa ? 'Guarde o saque no baú.' : 'Para voltar, atravesse a neblina de novo.' });
   }
-  conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, es: Math.max(0, c.escudo - Date.now()) }); }
+  conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()) }); }
   passo(dt) { for (const m of this.mares.values()) if (m.js.size) m.passo(dt); }
   posicoes() { for (const m of this.mares.values()) if (m.js.size) { m.posicoes(); for (const j of m.js.values()) if (j.sujo) this.conta(j); } }
   bichos() { for (const m of this.mares.values()) if (m.js.size) m.bichosFoto(); }

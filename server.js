@@ -4,15 +4,17 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const M = require('./public/mundo.js');
-const { Contas, nomeLimpo, corDe } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js');
+const { Contas, nomeLimpo, nomeVale, corDe } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 2;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 3;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
+// número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
+const GOOGLE_ID = process.env.GOOGLE_ID ?? require('./servidor/config.json').googleId;
 const PARADO = 8 * 60e3;                              // sai do mar quem fica este tempo sem se mexer
 let versao = 'local'; try { versao = execSync('git rev-parse --short HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) {}
 
@@ -20,26 +22,29 @@ let versao = 'local'; try { versao = execSync('git rev-parse --short HEAD', { cw
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
 const arquivos = new Map();
 for (const f of fs.readdirSync(path.join(__dirname, 'public'))) {
-  const b = fs.readFileSync(path.join(__dirname, 'public', f)), ext = path.extname(f);
-  if (!TIPOS[ext]) continue;
+  const ext = path.extname(f); if (TIPOS[ext]) guarda(f, fs.readFileSync(path.join(__dirname, 'public', f)));
+}
+function guarda(f, b) {
+  const ext = path.extname(f);
   // só o motor 3D fica guardado no navegador sem perguntar; o resto é conferido a cada visita
   arquivos.set('/' + f, { b, gz: ext === '.png' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: f === 'three.min.js' || ext === '.png' });
 }
-arquivos.set('/', arquivos.get('/index.html'));
+arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arquivos.get('/privacidade.html'));
+guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';'));
 
-const contas = new Contas(DADOS), jogo = new Jogo(contas), porIp = new Map(), novas = new Map();
+const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), porIp = new Map(), novas = new Map();
 let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
 
 const servidor = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   if (url === '/saude') {
-    const c = JSON.stringify({ ok: true, versao, jogadores: jogo.jogadores, mares: jogo.mares.size, ilhas: contas.m.size, grava: contas.falhou ? 'com erro' : DADOS === PROVISORIO ? 'provisório' : 'ok', memoriaMB: Math.round(process.memoryUsage().rss / 1048576), usoCpu: Math.round(gastoMs / Math.max(1, Date.now() - desde) * 1000) / 10 + '%', ligadoMin: Math.round(process.uptime() / 60) });
+    const c = JSON.stringify({ ok: true, versao, jogadores: jogo.jogadores, mares: jogo.mares.size, ilhas: contas.m.size, grava: contas.falhou ? 'com erro' : DADOS === PROVISORIO ? 'provisório' : 'ok', google: GOOGLE_ID ? 'ligado' : 'desligado', memoriaMB: Math.round(process.memoryUsage().rss / 1048576), usoCpu: Math.round(gastoMs / Math.max(1, Date.now() - desde) * 1000) / 10 + '%', ligadoMin: Math.round(process.uptime() / 60) });
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(c); return;
   }
   const a = arquivos.get(url);
   if (!a) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Não encontrado'); return; }
-  const h = { 'content-type': a.tipo, etag: a.tag, 'cache-control': a.fixo ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding' };
+  const h = { 'content-type': a.tipo, etag: a.tag, 'cache-control': a.fixo ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', vary: 'accept-encoding' };
   if (req.headers['if-none-match'] === a.tag) { res.writeHead(304, h).end(); return; }
   const gz = a.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
   if (gz) h['content-encoding'] = 'gzip';
@@ -63,7 +68,7 @@ function posicao(j, d) {
 }
 
 /* ── conexões ── */
-const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
 servidor.on('upgrade', (req, soq, cab) => {
   const nega = c => { soq.write(`HTTP/1.1 ${c}\r\nConnection: close\r\n\r\n`); soq.destroy(); };
   if ((req.url || '').split('?')[0] !== '/ws') return nega('404 Not Found');
@@ -74,30 +79,46 @@ servidor.on('upgrade', (req, soq, cab) => {
 });
 function chega(ws, ip) {
   porIp.set(ip, (porIp.get(ip) || 0) + 1); total++;
-  const ag = Date.now(), j = { id: prox++, ws, ip, conta: null, mar: null, d: null, txt: '', x: 0, z: 0, yaw: 0, modo: 0, ep: 0, folga: 60, anda: ag, mexeu: ag, golpe: 0, ng: 0, cor: 0, h: 0, vivo: true, ficha: 50, visto: ag, sujo: false };
+  const ag = Date.now(), j = { id: prox++, ws, ip, conta: null, mar: null, d: null, txt: '', x: 0, z: 0, yaw: 0, modo: 0, ep: 0, folga: 60, anda: ag, mexeu: ag, golpe: 0, ng: 0, cor: 0, h: 0, vivo: true, ficha: 50, visto: ag, sujo: false, indo: false };
   ws.j = j; const espera = setTimeout(() => { if (!j.conta) ws.close(1008); }, 10000);
   ws.on('pong', () => { j.vivo = true; });
   ws.on('message', (b, bin) => {
     const ag = Date.now(); j.ficha = Math.min(50, j.ficha + (ag - j.visto) * .035); j.visto = ag;     // até 35 mensagens por segundo
     if (--j.ficha < 0) { if (j.ficha < -300) ws.close(1008); return; }
     if (bin) return; let d; try { d = JSON.parse(b); } catch (e) { return; } if (!d || typeof d !== 'object') return;
-    try { if (d.p) { if (j.mar) posicao(j, d); } else if (Number.isFinite(d.q)) manda(j, { t: 'pg', q: d.q }); else if (d.a === 'oi') { if (!j.conta) oi(j, d); } else if (j.mar && typeof d.a === 'string') j.mar.acao(j, d); } catch (e) { console.error('erro em mensagem', d.a || 'posição', e); }
+    try { if (d.p) { if (j.mar) posicao(j, d); } else if (Number.isFinite(d.q)) manda(j, { t: 'pg', q: d.q }); else if (d.a === 'oi') { if (!j.conta && !j.indo) { j.indo = true; oi(j, d).catch(e => console.error('erro na entrada', e)).finally(() => { j.indo = false; }); } } else if (d.a === 'google') { if (j.conta && !j.indo) { j.indo = true; ligaGoogle(j, d).catch(e => console.error('erro ao ligar', e)).finally(() => { j.indo = false; }); } } else if (j.mar && typeof d.a === 'string') j.mar.acao(j, d); } catch (e) { console.error('erro em mensagem', d.a || 'posição', e); }
   });
   ws.on('error', () => {});
   ws.on('close', () => { clearTimeout(espera); total--; const k = porIp.get(ip) - 1; if (k > 0) porIp.set(ip, k); else porIp.delete(ip); if (j.conta) jogo.sai(j); });
 }
-function oi(j, d) {
+async function oi(j, d) {
   if (d.v !== PROTOCOLO) { manda(j, { t: 'versao' }); j.ws.close(4003); return; }
-  let c;
-  if (d.c) { c = contas.acha(d.c); if (!c) { manda(j, { t: 'semconta' }); return; } if (nomeLimpo(d.n)) c.n = nomeLimpo(d.n); }
-  else {
+  const nome = nomeLimpo(d.n), daqui = d.c ? contas.acha(d.c) : null; let c = daqui, g = null;
+  if (d.g) {
+    g = await google.confere(d.g); if (j.ws.readyState !== 1 || j.conta) return; if (!g) { manda(j, { t: 'semgoogle' }); return; }
+    // a ilha já ligada a esta conta do Google; se não houver, a que está aberta neste navegador; se não houver, uma nova
+    c = contas.porG.get(g) || (daqui && !daqui.g ? daqui : null);
+  } else if (d.c && !c) { manda(j, { t: 'semconta' }); return; }
+  if (!nomeVale(nome) && !(c && nomeVale(c.n))) { manda(j, { t: 'semnome' }); return; }
+  if (c) {
+    if (nomeVale(nome)) c.n = nome; if (g && !c.g) contas.liga(c, g);
+    if (c !== daqui) manda(j, { t: 'conta', c: contas.novaChave(c), o: daqui ? 1 : 0 });
+  } else {
     const h = Math.floor(Date.now() / 3600e3), k = novas.get(j.ip), n = k && k.h === h ? k.n : 0; if (n >= NOVAS_POR_IP) { manda(j, { t: 'espera' }); j.ws.close(4004); return; }
     novas.set(j.ip, { h, n: n + 1 }); if (novas.size > 5000) for (const [i, v] of novas) if (v.h !== h) novas.delete(i);
-    const [nova, cred] = contas.cria(d.n); c = nova; manda(j, { t: 'conta', c: cred });
+    const [nova, cred] = contas.cria(nome); c = nova; if (g) contas.liga(c, g); manda(j, { t: 'conta', c: cred, o: daqui ? 1 : 0 });
   }
   if (c.j) { const v = c.j; jogo.sai(v); v.conta = null; v.mar = null; v.ws.close(4002); }              // a mesma ilha aberta em outro aparelho
   j.conta = c; j.cor = corDe(c);
   if (!jogo.entra(j)) { j.conta = null; c.j = null; manda(j, { t: 'cheio' }); j.ws.close(1013); }
+}
+// quem já está jogando liga a ilha aberta a uma conta do Google
+async function ligaGoogle(j, d) {
+  const c = j.conta, g = await google.confere(d.g), av = (a, b) => manda(j, { t: 'av', a, b }); if (!c || j.conta !== c) return;
+  if (!g) return av('O Google não confirmou', 'Tente de novo em instantes.');
+  if (c.g && c.g !== g) return av('Esta ilha já está ligada', 'Ela usa outra conta do Google.');
+  if (contas.porG.has(g) && contas.porG.get(g) !== c) return av('Essa conta já tem uma ilha', 'Cada conta do Google abre uma ilha só.');
+  if (!c.g) contas.liga(c, g); jogo.conta(j); av('Ilha ligada ao Google', 'Em outro aparelho, toque no botão do Google para abrir esta ilha.');
 }
 
 /* ── relógios ── */

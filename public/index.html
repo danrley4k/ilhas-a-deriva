@@ -26,8 +26,8 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 <style>
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
 .tela{position:fixed;inset:0;display:flex;padding:max(20px,4vw);overflow:auto}
-#inicio{flex-direction:column;justify-content:flex-end;gap:16px;background:linear-gradient(to top,#04222ef2 0,#04222eb0 34%,#04222e00 66%)}
-#inicio h1{font-size:clamp(44px,9vw,92px);text-shadow:0 4px 0 #04222e55}
+#inicio{flex-direction:column;gap:16px;background:linear-gradient(to top,#04222ef2 0,#04222eb0 34%,#04222e00 66%)}
+#inicio h1{margin-top:auto;font-size:clamp(44px,9vw,92px);text-shadow:0 4px 0 #04222e55}
 #inicio p{margin:0;max-width:54ch;font-size:17px}
 #inicio .l{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #inicio .l button{font-size:19px;padding:14px 34px}
@@ -37,17 +37,21 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 .ap{display:flex;gap:10px;align-items:center;font-weight:800}
 .ap input{font:800 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;width:180px;padding:8px 14px;border:2px solid #ffffff55;border-radius:12px;background:#04222e99;color:var(--texto);-webkit-user-select:text;user-select:text}
 .ap input::placeholder{color:#ffffff99}.ap input:focus-visible{outline:3px solid var(--agua)}
+.ap input[aria-invalid]{border-color:var(--coral);background:#5a1c10cc}
+#google{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#google small{font-size:14px;max-width:34ch}#google a{color:var(--agua)}#gIni,#gBt{min-height:44px;color-scheme:light}
 .ap #codigo{width:min(330px,62vw)}
 .toque #teclas{display:none}
+@media(max-height:480px){#inicio{gap:10px}#inicio h1{font-size:44px}#inicio p{display:none}#inicio .l button{font-size:17px;padding:10px 26px}}
 </style>
 <canvas id="c" tabindex="0" aria-label="Mundo 3D do jogo"></canvas>
 
 <section id="inicio" class="tela">
   <h1>Ilhas à Deriva</h1>
   <p>Esta ilha vai ser só sua. Monte uma jangada, saqueie ilhas do tesouro antes de a maré subir e cuidado: os outros jogadores também navegam por aqui.</p>
-  <label class="ap" for="nome">Apelido <input id="nome" maxlength="14" autocomplete="off" spellcheck="false" placeholder="opcional"></label>
+  <label class="ap" for="nome">Apelido <input id="nome" maxlength="14" autocomplete="off" spellcheck="false" required placeholder="seu nome no jogo"></label>
   <div id="codigoL" class="ap" hidden><label for="codigo">Código da ilha</label><input id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD1234-…"></div>
   <div class="l"><button id="jogar" class="forte" disabled>Jogar</button><button id="tenho" class="sec">Já tenho uma ilha</button><span id="carga" role="status">Carregando o mar…</span></div>
+  <div id="google" hidden><div id="gIni"></div><small>Com o Google, a mesma ilha abre em qualquer aparelho. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></small></div>
   <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Mouse</kbd>olhar</span><span><kbd>Clique</kbd>bater</span><span><kbd>E</kbd>usar</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
 </section>
 
@@ -144,6 +148,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #ficha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}#ficha div{background:#ffffff12;border-radius:12px;padding:8px 12px}#ficha small{display:block;font-size:13px}#ficha b{font:400 19px/1.15 "Lilita One",Nunito,sans-serif;color:var(--areia)}
 @media(max-width:560px){#ficha{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #codV{background:#ffffff12;border-radius:14px;padding:12px 14px;margin-top:14px}#codV b{display:block;font-size:17px;letter-spacing:.04em;overflow-wrap:anywhere;color:var(--areia);-webkit-user-select:text;user-select:text}#codV p{font-size:14px;margin:8px 0 12px}
+#googleM{margin-top:14px;border-top:1px solid var(--linha);padding-top:6px}#googleM p{font-size:14px}#codA{-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 #perdas{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}#perdas span{display:flex;gap:6px;align-items:center}
 </style>
 <section id="base" class="tela modal" hidden role="dialog" aria-label="Sua base"><div class="cx">
@@ -156,7 +161,8 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 <section id="pausa" class="tela modal" hidden role="dialog" aria-label="Menu"><div class="cx p">
   <h2>Menu</h2><p id="pInfo"></p><p id="pMar"></p>
   <div class="l"><button id="volta" class="forte">Continuar</button><button id="somB" class="sec">Som: ligado</button><button id="sombraB" class="sec">Sombras: ligadas</button><button id="leveB" class="sec">Modo leve: desligado</button><button id="codB" class="sec">Código da minha ilha</button></div>
-  <div id="codV" hidden><b id="codT"></b><p>Use este código em “Já tenho uma ilha” para abrir a mesma ilha em outro aparelho. Quem tiver o código entra na sua ilha, então não mostre para ninguém.</p><button id="codC" class="sec">Copiar código</button></div>
+  <div id="codV" hidden><b id="codT"></b><p>Use este código em “Já tenho uma ilha” para abrir a mesma ilha em outro aparelho. Quem tiver o código entra na sua ilha, então não mostre para ninguém.</p><p id="codA" hidden></p><button id="codC" class="sec">Copiar código</button></div>
+  <div id="googleM" hidden><p id="gTxt"></p><div id="gBt"></div></div>
 </div></section>
 <section id="caiu" class="tela modal" hidden role="dialog" aria-label="Conexão"><div class="cx p">
   <h2 id="cT"></h2><p id="cP"></p><button id="cB" class="forte"></button>
@@ -187,6 +193,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 
 <script src="three.min.js"></script>
 <script src="mundo.js"></script>
+<script src="config.js"></script>
 <script src="jogo.js"></script>
 </body>
 </html>
