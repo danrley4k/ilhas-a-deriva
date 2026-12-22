@@ -707,6 +707,10 @@ function verNome(){clearTimeout(tNome);mostraNome(null);if(nome.length<2||(conta
 /* entrou com o Google e ainda não tem ilha: o passo seguinte é escolher o apelido */
 function pintaPasso(){$('gOk').hidden=$('gSai').hidden=!gPasso;$('tenho').hidden=gPasso;$('google').hidden=gPasso||!gPronto;if(gPasso)$('codigoL').hidden=true;$('jogar').textContent=gPasso?'Criar minha ilha':conta?'Continuar':'Jogar'}
 $('gSai').onclick=()=>{gTok=null;gPasso=false;pintaPasso();mostraNome(null);recado('')};
+/* personagem: homem ou mulher. O servidor guarda a escolha e avisa quem está por perto */
+let fem=le('ilhas-fem')=='1'?1:0,femN=null;const PERS=[...document.querySelectorAll('.pers button')],pintaPers=()=>{for(const b of PERS)b.setAttribute('aria-pressed',+b.dataset.f===fem)};
+function chegaPers(f){femN=null;if(f!==fem){fem=f;grava('ilhas-fem',String(f));pintaPers()}}
+for(const b of PERS)b.onclick=()=>{const f=+b.dataset.f;if(f===fem)return;fem=f;grava('ilhas-fem',String(f));pintaPers();if(estado=='inicio')femN=f;else{manda({a:'pf',v:f});poeCor(cor,f)}};pintaPers();
 $('nome').onkeydown=e=>{if(e.key=='Enter'&&!$('jogar').disabled)$('jogar').click()};
 /* jogar com amigo: a ilha entra no mesmo mar, mas a pessoa começa em casa e vai de jangada. Vale para amigos ou com link de convite (?mar=apelido&c=código) */
 const URLP=new URLSearchParams(location.search);let amigo=limpaNome(URLP.get('mar')||''),amCod=amigo?String(URLP.get('c')||'').slice(0,12):'',meusAm=[];try{meusAm=JSON.parse(le('ilhas-amigos')||'[]').map(limpaNome).filter(Boolean).slice(0,50)}catch(e){}
@@ -983,25 +987,25 @@ function efeitos(dt){
 /* ───────── online ───────── */
 const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=6;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
-const roupa=s=>({pele:PELE[s],cam:CORES[s].cam,cal:CORES[s].cal,len:CORES[s].len,cha:CORES[s].cha,cab:CABELO[s],moc:1});
-const moldeH=s=>MHUM[s]||(MHUM[s]=moldeP({...roupa(s)}));
-const MEST=[],moldeE=s=>MEST[s]||(MEST[s]=moldeP({...roupa(s)},true));   // versão simples, para quem está longe
+const roupa=(s,f)=>({fem:!!f,pele:PELE[s],cam:CORES[s].cam,cal:CORES[s].cal,len:CORES[s].len,cha:CORES[s].cha,cab:CABELO[s],moc:1});
+const moldeH=(s,f=0)=>MHUM[s+f*4]||(MHUM[s+f*4]=moldeP(roupa(s,f)));
+const MEST=[],moldeE=(s,f=0)=>MEST[s+f*4]||(MEST[s+f*4]=moldeP(roupa(s,f),true));   // versão simples, para quem está longe
 function placa(t,c){const k=document.createElement('canvas');k.width=256;k.height=56;const x=k.getContext('2d');x.font='800 32px Nunito,system-ui,sans-serif';const w=min(240,x.measureText(t).width+34);x.fillStyle='#07394ad9';x.beginPath();x.roundRect?x.roundRect(128-w/2,4,w,48,16):x.rect(128-w/2,4,w,48);x.fill();x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,30,226);const m=new T.CanvasTexture(k);m.colorSpace=T.SRGBColorSpace;return m}
 function criaPar(id){
  const g=new T.Group(),p=boneco(moldeH(0));g.add(p.g);g.rotation.order='YXZ';
  const r=malha(moldeJ(0,0),mD);r.rotation.order='YXZ';const tag=new T.Sprite(new T.SpriteMaterial({depthTest:false,fog:false,transparent:true}));tag.renderOrder=10;tag.scale.set(3.4,.74,1);
- S.add(g,r,tag);const P={id,g,p,r,tag,det:true,buf:[],clk:0,passo:0,slot:-1,vela:-1,n:'',golpe:-1,gc:null,m:{},x:0,z:0,y:0,on:false};PAR.set(id,P);return P}
+ S.add(g,r,tag);const P={id,g,p,r,tag,det:true,buf:[],clk:0,passo:0,slot:-1,fem:0,vela:-1,n:'',golpe:-1,gc:null,m:{},x:0,z:0,y:0,on:false};PAR.set(id,P);return P}
 function tiraPar(P){if(SEL===P)seleciona(null);S.remove(P.g,P.r,P.tag);P.tag.material.map&&P.tag.material.map.dispose();P.tag.material.dispose();PAR.delete(P.id)}
-function vestePar(P,s,v,n){
- if(P.slot!==s)P.p.malha.geometry=(P.det?moldeH:moldeE)(s);
+function vestePar(P,s,v,n,f=P.fem){
+ if(P.slot!==s||P.fem!==f)P.p.malha.geometry=(P.det?moldeH:moldeE)(s,f);
  if(P.slot!==s||P.vela!==v)P.r.geometry=moldeJ(s,v);
  if(P.slot!==s||P.n!==n){P.tag.material.map&&P.tag.material.map.dispose();P.tag.material.map=placa(n,CORES[s].h);P.tag.material.needsUpdate=true}
- P.slot=s;P.vela=v;P.n=n}
-function poeCor(s){if(s===cor)return;cor=s;H.malha.geometry.dispose();H.malha.geometry=moldeP(roupa(s));jg.pano.geometry=fazJangada(CORES[s].v).pano.geometry}
+ P.slot=s;P.fem=f;P.vela=v;P.n=n}
+let femH=0;function poeCor(s,f=femH){if(s===cor&&f===femH)return;const vela=s!==cor;cor=s;femH=f;H.malha.geometry.dispose();H.malha.geometry=moldeP(roupa(s,f));if(vela)jg.pano.geometry=fazJangada(CORES[s].v).pano.geometry}
 /* chegam posições dos outros: o servidor já conferiu, aqui só entram números válidos */
 function recebeS(l){const ag=performance.now();for(const[id,a,f]of l){if(!Array.isArray(a)||a.length<12)continue;let P=PAR.get(id);if(!P)P=criaPar(id);
  if(P.slot<0)vestePar(P,0,0,'');if(P.vela!==(f&1))vestePar(P,P.slot,f&1,P.n);P.pausa=!!(f&4);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag});if(P.buf.length>24)P.buf.shift()}}}
-function recebeQ(d){let P=PAR.get(d.id);if(!P)P=criaPar(d.id);P.nv=d.v;P.c=!!d.c;P.h=d.h??100;if(SEL===P)pintaAlvo();vestePar(P,clamp(d.s|0,0,3),max(0,P.vela),limpaNome(d.n)||'Náufrago')}
+function recebeQ(d){let P=PAR.get(d.id);if(!P)P=criaPar(d.id);P.nv=d.v;P.c=!!d.c;P.h=d.h??100;if(SEL===P)pintaAlvo();vestePar(P,clamp(d.s|0,0,3),max(0,P.vela),limpaNome(d.n)||'Náufrago',d.fe?1:0)}
 const atraso=()=>{if(!RTT.length)return null;const o=[...RTT].sort((a,b)=>a-b);return round(o[o.length>>1])};
 const noMar=()=>ISL.filter(I=>I.d&&I.d.o).length+(MINHA?0:1);
 function pintaRede(){const e=$('rede'),n=noMar(),t='Mar '+marN+' · '+(n>1?n+' online':'só você');e.hidden=false;if(e.textContent!==t)e.textContent=t}
@@ -1019,7 +1023,7 @@ function pares(dt){
   let a=u.a;if(P.clk<=b[0].a[0])a=b[0].a;else if(P.clk<u.a[0]){for(let i=b.length-1;i>0;i--)if(b[i-1].a[0]<=P.clk){a=mist(b[i-1].a,b[i].a,(P.clk-b[i-1].a[0])/max(1,b[i].a[0]-b[i-1].a[0]));break}}
   else if(b.length>1){const v=b[b.length-2].a,q=u.a[0]-v[0],k=min(220,P.clk-u.a[0])/max(40,q);if(q<400){a=mist(v,u.a,1+k)}}
   const longe=hypot(a[1]-PL.x,a[3]-PL.z)>330,modo=a[6],jv=a[11]>-90;P.x=a[1];P.z=a[3];P.y=a[2];P.modo=modo;P.on=true;P.g.visible=!longe;P.r.visible=!longe&&jv;const dc=hypot(a[1]-cam.position.x,a[3]-cam.position.z);P.tag.visible=!longe&&dc>4.5&&dc<150&&!!P.n;if(longe)continue;
-  const det=dc<(leve?8:15);if(P.det!==det){P.det=det;P.p.malha.geometry=(det?moldeH:moldeE)(max(0,P.slot))}
+  const det=dc<(leve?8:15);if(P.det!==det){P.det=det;P.p.malha.geometry=(det?moldeH:moldeE)(max(0,P.slot),P.fem)}
   if(jv){const x=a[8],z=a[9],s=sin(a[10]),c=cos(a[10]),n1=ondaR(x+s*2,z+c*2),n2=ondaR(x-s*2,z-c*2),n3=ondaR(x+c*1.7,z-s*1.7),n4=ondaR(x-c*1.7,z+s*1.7);P.r.position.set(x,(n1+n2+n3+n4)/4+.16,z);P.r.rotation.set(-atan2(n1-n2,4)*.8-max(0,a[11])*.004,a[10],atan2(n3-n4,3.4)*.8);
    if(a[11]>3.5&&random()<dt*a[11])for(const k of[-1.7,1.7])solta(x+s*2.6+c*k,.2,z+c*2.6-s*k,'#f2fffd',1,{f:.8,vy:1.7,g:-8,s:.05,v:.55,e:.5})}
   P.passo+=dt*(modo==1?4:2+a[5]*1.75);if(P.gc!==null&&a[7]!==P.gc){P.golpe=0;P.no=naFrente(a[1],a[3],a[4]);P.tipo=P.no?GOLPE[TIPOS[P.no.tipo].item]:'luta';empunha(P.p,FERR[P.tipo]);P.guarda=2.2}if((P.guarda=(P.guarda||0)-dt)<0&&P.p.fer!=='fM')empunha(P.p,'fM');const vy=P.yA===undefined?0:(a[2]-P.yA)/max(dt,.004);P.yA=a[2];P.vy=lerp(P.vy||0,vy,1-Math.exp(-dt*14));P.gc=a[7];if(P.golpe>=0){P.golpe+=dt/.48;if(P.golpe>=1)P.golpe=-1}
@@ -1038,7 +1042,7 @@ let ws=null,ep=0,ligado=false,conta=le('ilhas-conta')||null,tenta=null,gTok=null
 const manda=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))};
 function conecta(){
  clearTimeout(tRec);const s=ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws');parou=0;
- s.onopen=()=>manda({a:'oi',v:PROTOCOLO,c:tenta||conta||undefined,n:gTok&&!gPasso?undefined:nome||undefined,g:gTok||undefined,am:amigo||undefined,ak:amCod||undefined});
+ s.onopen=()=>manda({a:'oi',v:PROTOCOLO,f:femN??undefined,fn:fem,c:tenta||conta||undefined,n:gTok&&!gPasso?undefined:nome||undefined,g:gTok||undefined,am:amigo||undefined,ak:amCod||undefined});
  s.onmessage=e=>{if(s!==ws)return;let d;try{d=JSON.parse(e.data)}catch(x){return}const f=CHEGA[d.t];if(f)f(d)};
  s.onclose=e=>{if(s!==ws)return;ligado=false;passando=0;$('nebla').classList.remove('on');poeArromba(0);if(parou)return;
   if(e.code==4003){if(!sessionStorage.getItem('ilhas-v')){try{sessionStorage.setItem('ilhas-v','1')}catch(x){}location.reload()}else recado('O jogo foi atualizado. Recarregue a página para entrar.');return}
@@ -1085,7 +1089,7 @@ function entraMar(d){
  const era=marN;esp=800;ligado=true;gTok=null;gPasso=false;if(amigo){amigo='';semConvite();pintaAmigo(false)}try{sessionStorage.removeItem('ilhas-v')}catch(x){}if(tenta){conta=tenta.toUpperCase();grava('ilhas-conta',conta);tenta=null}
  horaDif=d.s-Date.now();uT.value=(d.s/1000)%4000;ep=d.ep;meuId=d.eu;marN=d.id;
  for(const m of[AM,GR])for(const A of m.values())A.on=false;ultAdd='?';ultH=-1;for(const P of[...PAR.values()])tiraPar(P);for(const e of[...BI.values()])tiraB(e);for(const b of[...BOL.keys()])tiraBolsa(b);
- for(let i=0;i<NP;i++){pt[i].v=0;mP.setMatrixAt(i,zero)}DEST=OLHA=null;MINHA=d.casa==null?null:LUG[d.casa];montaMar(d.ils);poeCor(d.cor|0);poeTag();VAGA=MINHA?{x:MINHA.x+VAGAS[0][0],z:MINHA.z+MINHA.m.pier.z0+VAGAS[0][1],yaw:PI}:null;for(const b of d.bo)poeBolsa(b);
+ for(let i=0;i<NP;i++){pt[i].v=0;mP.setMatrixAt(i,zero)}DEST=OLHA=null;MINHA=d.casa==null?null:LUG[d.casa];montaMar(d.ils);chegaPers(d.fe?1:0);poeCor(d.cor|0,fem);poeTag();VAGA=MINHA?{x:MINHA.x+VAGAS[0][0],z:MINHA.z+MINHA.m.pier.z0+VAGAS[0][1],yaw:PI}:null;for(const b of d.bo)poeBolsa(b);
  const p=d.pos;Object.assign(PL,{x:p.x,z:p.z,yaw:p.y,vy:0,vel:0,nada:false,fundo:0,golpe:-1,bordo:!!p.b});cy=p.y;
  const emCasa=MINHA&&hypot(p.x-MINHA.x,p.z-MINHA.z)<MINHA.m.r*1.35;
  if(p.b)Object.assign(B,{x:p.x,z:p.z,yaw:p.y,v:0});else if(emCasa)Object.assign(B,VAGA,{v:0});else if(era!==d.id||hypot(B.x-p.x,B.z-p.z)>160){const[x,z]=aguaPerto(p.x,p.z);Object.assign(B,{x,z,yaw:p.y,v:0})}
@@ -1279,6 +1283,7 @@ function quadro(t){requestAnimationFrame(quadro);{const d=t-tQ;tQ=t;if(d>2&&d<20
 montaMar([{i:0,m:0,e:[0,0,0],d:{n:'·',o:1,f:15,p:0,v:1,s:0,c:0,b:0}},{i:8,m:6,e:[0,0,0]},{i:19,m:9,e:[0,0,0]},{i:7,m:2,e:[0,0,0],d:{n:'·',o:0,f:2,p:0,v:1,s:0,c:0,b:2}},{i:12,m:8,e:[0,0,0]}]);
 clima();mares(0);H.g.visible=jg.g.visible=fant.visible=false;vistaJangada();ferramenta();bolsa();
 {for(const I of ISL)enfeita(I);detalhe({i:8,h:[],c:[[6,6,0,0]]});const e=FB.map((_,k)=>criaB(-1-k,k,LUG[8]));poeBolsa([-1,0,0,'']);const px=[0,1,2,3].map(s=>{const P=criaPar(-1-s);vestePar(P,s,1,'·');return P});for(let s=0;s<4;s++)moldeJ(s,0);aquece();px.forEach(P=>tiraPar(P));e.forEach(tiraB);tiraBolsa(-1)}   // todos os modelos prontos antes do jogo
+{let i=0;const f=()=>{if(i>7)return;(i&1?moldeE:moldeH)(i>>1,1);i++;setTimeout(f,350)};setTimeout(f,1500)}   // os modelos dela, um de cada vez, para não travar a tela inicial
 H.g.visible=jg.g.visible=true;for(const o of[H.g,jg.g])o.position.y=-50;fant.position.y=-50;
 if(le('ilhas-leve'))poeLeve(true);
 // o chão das outras formas de ilha é preparado aos poucos, enquanto a pessoa está na tela de início

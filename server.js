@@ -109,11 +109,12 @@ async function oi(j, d) {
   let com = null; if (d.am) { com = jogo.marDe(nomeLimpo(d.am), String(d.ak || ''), c); if (com.m) { manda(j, { t: 'amigo', m: com.m, n: nomeLimpo(d.am) }); return; } }
   if (c) {
     if (c.n !== quer) contas.nomeia(c, quer); if (g && !c.g) contas.liga(c, g);
+    if (d.f === 0 || d.f === 1) contas.personagem(c, d.f);                                             // só vem quando a pessoa trocou na tela inicial
     if (c !== daqui) manda(j, { t: 'conta', c: contas.novaChave(c), o: daqui ? 1 : 0 });
   } else {
     const h = Math.floor(Date.now() / 3600e3), k = novas.get(j.ip), n = k && k.h === h ? k.n : 0; if (n >= NOVAS_POR_IP) { manda(j, { t: 'espera' }); j.ws.close(4004); return; }
     novas.set(j.ip, { h, n: n + 1 }); if (novas.size > 5000) for (const [i, v] of novas) if (v.h !== h) novas.delete(i);
-    const [nova, cred] = contas.cria(quer); c = nova; if (g) contas.liga(c, g); manda(j, { t: 'conta', c: cred, o: daqui ? 1 : 0 });
+    const [nova, cred] = contas.cria(quer); c = nova; contas.personagem(c, (d.f ?? d.fn) === 1); if (g) contas.liga(c, g); manda(j, { t: 'conta', c: cred, o: daqui ? 1 : 0 });
   }
   if (c.j) { const v = c.j; jogo.sai(v); v.conta = null; v.mar = null; v.ws.close(4002); }              // a mesma ilha aberta em outro aparelho
   j.conta = c; j.cor = corDe(c);

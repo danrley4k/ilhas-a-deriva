@@ -25,6 +25,8 @@ class Contas {
     const c = this.completa({ id, h: resumo(ch), n: '', criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
     this.m.set(id, c); this.nomeia(c, nomeLimpo(nome)); return [c, this.escreve(id, ch)];
   }
+  // personagem: 0 homem, 1 mulher
+  personagem(c, v) { v = v ? 1 : 0; if ((c.fem || 0) === v) return false; c.fem = v; this.suja(c); return true; }
   escreve(id, ch) { return id + '-' + ch.match(/.{4}/g).join('-'); }
   // quem entra pelo Google em outro aparelho recebe um código próprio para ele; valem os 8 últimos e o original
   novaChave(c) { const ch = codigo(16); c.hs.push(resumo(ch)); if (c.hs.length > 8) c.hs.shift(); this.suja(c); return this.escreve(c.id, ch); }

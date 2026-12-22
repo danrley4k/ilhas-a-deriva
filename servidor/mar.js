@@ -63,7 +63,7 @@ class Mar {
 
   entra(j, pos) {
     j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.ver = null; j.chegou = Date.now(); this.js.set(j.id, j);
-    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0 }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
+    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0 }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
     this.visao(j);
   }
   sai(j) { this.js.delete(j.id); j.arr = j.ver = null; const s = JSON.stringify({ t: 'x', id: j.id }); for (const o of this.js.values()) if (o.ve.delete(j.id)) manda(o, s); if (!this.js.size) this.vazioDesde = Date.now(); }
@@ -107,6 +107,9 @@ class Mar {
       }
       case 'w': j.ver = { chao: 1, b: this.monte(j) }; return this.janela(j);          // abrir a mochila: do outro lado fica o chão
       case 'cf': j.ver = null; return;
+      case 'pf': {                                                  // trocar de personagem
+        if (d.v !== 0 && d.v !== 1 || !this.jogo.contas.personagem(c, d.v)) return; for (const o of this.js.values()) if (o !== j && o.ve.has(j.id)) manda(o, this.quem(j)); return;
+      }
       case 'cm': {                                                  // mover um item na janela aberta (d: 1 tira da mochila, 0 põe nela)
         const v = this.dentro(j); if (!v) return this.janela(j); if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return;
         const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, v.it[d.k] || 0, cabe(c) - carga(c)); if (n <= 0) return this.janela(j); if (!d.d) return this.pega(j, v, { [d.k]: n });
@@ -175,6 +178,8 @@ class Mar {
     if (!Object.keys(g).length) return null; manda(j, { t: 'g', g, c: caixa ? 1 : 0 }); this.mudou(j); return g;
   }
   xp(c, n) { const a = c.xp; c.xp = min(1e7, c.xp + n); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE) manda(c.j, { t: 'av', a: 'Você não é mais iniciante', b: 'Agora outros jogadores podem visitar e saquear, e você também.' }); if (c.j) c.j.sujo = true; this.jogo.contas.suja(c); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE && c.lugar) c.lugar.mar.avisaIlha(c.lugar.mar.ils[c.lugar.i]); }
+  // como os outros veem uma pessoa
+  quem(o) { return { t: 'q', id: o.id, n: o.conta.n, s: o.cor, fe: o.conta.fem || 0, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100 }; }
   mudou(j, ilha) { j.sujo = true; this.jogo.contas.suja(j.conta); const l = j.conta.lugar; if (ilha && l) l.mar.avisaIlha(l.mar.ils[l.i]); }
   pertoDe(j, o) { const s = JSON.stringify(o); for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 90) manda(q, s); }
 
@@ -284,7 +289,7 @@ class Mar {
   }
   posicoes() {
     for (const j of this.js.values()) {
-      const l = []; for (const o of this.js.values()) { if (o === j || !o.d) continue; const d = hypot(o.x - j.x, o.z - j.z), via = j.ve.has(o.id); if (d < (via ? LONGE : PERTO + 40)) { if (!via) { j.ve.add(o.id); manda(j, { t: 'q', id: o.id, n: o.conta.n, s: o.cor, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100 }); } if (o.mudou || !via) l.push(o.txt); } else if (via) { j.ve.delete(o.id); manda(j, { t: 'x', id: o.id }); } }
+      const l = []; for (const o of this.js.values()) { if (o === j || !o.d) continue; const d = hypot(o.x - j.x, o.z - j.z), via = j.ve.has(o.id); if (d < (via ? LONGE : PERTO + 40)) { if (!via) { j.ve.add(o.id); manda(j, this.quem(o)); } if (o.mudou || !via) l.push(o.txt); } else if (via) { j.ve.delete(o.id); manda(j, { t: 'x', id: o.id }); } }
       if (l.length) manda(j, '{"t":"s","l":[' + l.join(',') + ']}');
     }
     for (const j of this.js.values()) j.mudou = false;
