@@ -5,6 +5,7 @@ const { Mar, manda, VISTA } = require('./mar.js'), { carga, nomeLimpo } = requir
 const { hypot, random, abs, floor, PI, sin, cos, atan2 } = Math;
 const ONLINE = 6, OFFLINE = 2, MARES = 30, POR_MAR = 14, VOLTA = 90e3, RETOMA = 180e3, GRUPO = 4, DIAS = 30 * 864e5;
 const r2 = v => Math.round(v * 100) / 100;
+const CASAS = M.CASAS, COLADO = 160;                // uma ilha não surge nem some com alguém a menos de 160 m dela
 const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online === on ? 1 : 0), 0);
 
 class Jogo {
@@ -15,10 +16,14 @@ class Jogo {
   alvo(c) { const r = random(); return r < .7 ? c.poder : r < .9 ? c.poder * 1.3 + 8 : c.poder * .7; }
   media(mar) { const on = mar.ils.filter(i => i.conta && i.online), l = on.length ? on : mar.ils.filter(i => i.conta); return l.length ? l.reduce((s, i) => s + i.conta.poder, 0) / l.length : null; }
   lugarLivre(mar) {
-    const vista = i => mar.naVista(i.x, i.z), livres = mar.ils.slice(0, 8).filter(i => !i.conta), off = mar.ils.slice(0, 8).filter(i => i.conta && !i.online && !vista(i));
-    // perto de alguém que esteja online, para as pessoas se encontrarem
-    const on = mar.ils.filter(i => i.conta && i.online), dist = i => on.length ? Math.min(...on.map(o => hypot(o.x - i.x, o.z - i.z))) : 0;
-    const a = livres.filter(i => !vista(i)).sort((x, y) => dist(x) - dist(y))[0] || livres.sort((x, y) => dist(x) - dist(y))[0]; return a || off[0] || null;
+    const casas = mar.ils.slice(0, CASAS), livres = casas.filter(i => !i.conta), off = casas.filter(i => i.conta && !i.online && !i.conta.volta && Date.now() - i.conta.visto > 300e3 && !mar.naVista(i.x, i.z, COLADO));
+    // perto de alguém que esteja online, para as pessoas se encontrarem; quem está jogando pode ficar no lugar de quem está fora
+    const c = this.vizinhanca(mar), v = i => c(i) + (i.conta ? 120 : 0), melhor = l => l.sort((x, y) => v(x) - v(y))[0]; return melhor([...livres.filter(i => !mar.naVista(i.x, i.z, COLADO)), ...off]) || melhor(livres) || null;
+  }
+  // quanto menor, melhor o lugar: distância até a ilha online mais perto, com desconto para cada vizinho colado
+  vizinhanca(mar) {
+    const casas = mar.ils.slice(0, CASAS), on = casas.filter(i => i.conta && i.online), dist = i => on.length ? Math.min(...on.map(o => hypot(o.x - i.x, o.z - i.z))) : 0;
+    return i => dist(i) - 60 * [1, CASAS - 1].filter(k => casas[(i.i + k) % CASAS].conta).length;
   }
   sorteiaCasa(c) {
     // com pouca gente, o que importa é juntar todo mundo; com muita, pesa mais a diferença de poder
@@ -32,9 +37,11 @@ class Jogo {
   completa(mar, poder, ja) {
     let falta = OFFLINE - conta(mar, false); const ag = Date.now();
     while (falta-- > 0) {
-      if (!ja && random() > .35) return; const livres = mar.ils.slice(0, 8).filter(i => !i.conta && (ja || !mar.naVista(i.x, i.z))); if (!livres.length || (!ja && mar.ils.slice(0, 8).filter(i => !i.conta).length <= 1)) return;
+      if (!ja && random() > .35) return; const casas = mar.ils.slice(0, CASAS), livres = casas.filter(i => !i.conta && (ja || !mar.naVista(i.x, i.z, COLADO))); if (!livres.length || (!ja && casas.filter(i => !i.conta).length <= 1)) return;
       const cs = [...this.contas.m.values()].filter(c => !c.j && !c.lugar && !c.volta && c.xp >= M.INICIANTE && c.escudo < ag && ag - c.visto < DIAS); if (!cs.length) return;
-      cs.sort((a, b) => abs(a.poder - poder) + random() * 25 - abs(b.poder - poder) - random() * 25); mar.poeCasa(livres[floor(random() * livres.length)].i, cs[0], false);
+      cs.sort((a, b) => abs(a.poder - poder) + random() * 25 - abs(b.poder - poder) - random() * 25);
+      // mar vazio: deixa um lugar no meio das duas para quem vai chegar; com gente jogando, vai para perto dela
+      const v = this.vizinhanca(mar), meio = i => casas.some(o => o.conta && [2, CASAS - 2].includes((o.i - i.i + CASAS) % CASAS)) ? 0 : 1, nota = new Map(livres.map(i => [i, (casas.some(o => o.online) ? v(i) + random() * 90 : meio(i)) + random() * .5])); livres.sort((a, b) => nota.get(a) - nota.get(b)); mar.poeCasa(livres[0].i, cs[0], false);
     }
   }
   // dá para entrar no mar deste amigo? devolve o mar ou o motivo de não dar (c é nulo para quem ainda não tem ilha)
@@ -96,7 +103,7 @@ class Jogo {
   perdeu(c, v) { if (carga(c)) { if (this.mares.get(v.mar.id) === v.mar) v.mar.larga(c, v.x, v.z); else { for (const k in c.inv) c.inv[k] = 0; c.comSaque = false; } c.recados.push({ caiu: 1, em: Date.now() }); } this.contas.suja(c); }
   voltaPraCasa(j) { const c = j.conta, l = c.lugar; if (j.mar !== l.mar) { j.mar.sai(j); l.mar.entra(j, this.emCasa(c)); this.avisaAmigos(c); this.avisaGrupo(c.gr); } else { const p = this.emCasa(c); j.x = p.x; j.z = p.z; j.modo = 0; j.folga = 60; manda(j, { t: 'tp', ep: ++j.ep, x: p.x, z: p.z, y: r2(p.yaw), casa: 1 }); j.mar.visao(j); } }
   atravessa(j) {
-    const c = j.conta, de = j.mar, casa = c.lugar.mar, a = atan2(j.z, j.x) + PI, pos = { x: cos(a) * 525, z: sin(a) * 525, yaw: atan2(-cos(a), -sin(a)), b: 1 }; let para = casa;
+    const c = j.conta, de = j.mar, casa = c.lugar.mar, a = Math.round((atan2(j.z, j.x) + PI) / (PI / 4)) * (PI / 4) + (random() - .5) * .16, b = M.NEBLINA - 40, pos = { x: cos(a) * b, z: sin(a) * b, yaw: atan2(-cos(a), -sin(a)), b: 1 }; let para = casa;
     if (de === casa) {
       const alvo = this.alvo(c); let q = 1e9; para = null; for (const m of this.mares.values()) { if (m === casa || m.js.size >= POR_MAR) continue; const v = abs((this.media(m) ?? alvo) - alvo) - conta(m, true) * 14 + random() * 20; if (v < q) { q = v; para = m; } }
       if (!para) { para = this.novoMar(); if (!para) { manda(j, { t: 'av', a: 'Neblina fechada', b: 'Nenhum outro mar disponível agora.' }); return; } this.completa(para, c.poder, true); }
@@ -108,11 +115,11 @@ class Jogo {
   foto() {
     const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, livre: true });
     for (const c of this.contas.m.values()) if (c.volta) vs.push({ c: c.id, m: c.volta.mar.id, x: c.volta.x, z: c.volta.z, y: c.volta.yaw, b: c.volta.b, livre: c.volta.livre, ate: c.volta.ate });
-    return { v: 1, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
+    return { v: 2, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
   }
   // quem estava jogando tem 3 minutos para voltar ao mesmo lugar; depois disso entra em casa, sem perder a mochila
   restaura(f) {
-    const ag = Date.now(); if (f.v !== 1 || ag - f.em > RETOMA) return;
+    const ag = Date.now(); if (f.v !== 2 || ag - f.em > RETOMA) return;
     try {
       for (const s of f.mares) { const m = new Mar(s.id, this); this.mares.set(s.id, m); m.restaura(s); m.vazioDesde = ag + RETOMA - 60e3; }
       for (const l of f.gs || []) { const g = { m: l.map(id => this.contas.m.get(id)).filter(c => c && !c.gr) }; if (g.m.length > 1) { for (const c of g.m) { c.gr = g; c.visto = ag; } this.grupos.add(g); } }
@@ -127,7 +134,7 @@ class Jogo {
     for (const c of this.contas.m.values()) if (c.volta && c.volta.ate < ag) { const v = c.volta; c.volta = null; if (!v.livre) this.perdeu(c, v); }
     for (const m of [...this.mares.values()]) {
       if (m.js.size) m.lento(); else if (!conta(m, true) && ag - m.vazioDesde > 60e3) { for (const i of m.ils) if (i.conta) i.conta.lugar = null; this.mares.delete(m.id); continue; }
-      const off = m.ils.slice(0, 8).filter(i => i.conta && !i.online && !i.conta.volta); if (off.length > OFFLINE) { const i = off.sort((a, b) => a.conta.visto - b.conta.visto).find(i => !m.naVista(i.x, i.z)); if (i) m.tiraCasa(i.i); } else if (m.js.size && random() < .08) this.completa(m, this.media(m) ?? 0, false);
+      const off = m.ils.slice(0, CASAS).filter(i => i.conta && !i.online && !i.conta.volta); if (off.length > OFFLINE) { const i = off.sort((a, b) => a.conta.visto - b.conta.visto).find(i => !m.naVista(i.x, i.z, COLADO)); if (i) m.tiraCasa(i.i); } else if (m.js.size && random() < .08) this.completa(m, this.media(m) ?? 0, false);
     }
   }
 }
