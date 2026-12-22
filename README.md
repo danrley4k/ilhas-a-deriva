@@ -28,6 +28,7 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 - 8 ilhas de jogadores por mar: até 6 de quem está online e 2 de quem está fora, mais 12 ilhas do tesouro: 4 por dentro do anel de jogadores e 8 por fora, para ter ilha em toda direção
 - mapa grande com M ou tocando no minimapa: mostra o que tem em cada ilha e marca o destino
+- mochila cheia: o que não cabe cai no chão e fica 4 minutos. Caixa ou mochila caída que não cabe inteira abre uma janela com os dois lados, para escolher ou arrastar. A tecla I (ou o botão da mochila) abre a mochila com o chão do outro lado
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
