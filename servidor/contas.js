@@ -2,6 +2,7 @@
 // Contas: a ilha, o baú e o progresso de cada jogador, gravados em disco (um arquivo por pessoa).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const M = require('../public/mundo.js');
+const LIMV = [8, 8, 3, 8, 8, 8];
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const codigo = n => Array.from(crypto.randomBytes(n), b => LETRAS[b & 31]).join('');
 const resumo = s => crypto.createHash('sha256').update(s).digest('hex');
@@ -25,6 +26,8 @@ class Contas {
     const c = this.completa({ id, h: resumo(ch), n: '', criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
     this.m.set(id, c); this.nomeia(c, nomeLimpo(nome)); return [c, this.escreve(id, ch)];
   }
+  // visual: [pele, cabelo, corte, camisa, calça, lenço], cada um até o tamanho da lista de cores do jogo (VLIM, em jogo.js)
+  visual(c, v) { if (!Array.isArray(v) || v.length !== LIMV.length || !v.every((x, i) => Number.isInteger(x) && x >= 0 && x < LIMV[i])) return false; if (c.vis && c.vis.every((x, i) => x === v[i])) return false; c.vis = [...v]; this.suja(c); return true; }
   // personagem: 0 homem, 1 mulher
   personagem(c, v) { v = v ? 1 : 0; if ((c.fem || 0) === v) return false; c.fem = v; this.suja(c); return true; }
   escreve(id, ch) { return id + '-' + ch.match(/.{4}/g).join('-'); }
