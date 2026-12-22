@@ -40,6 +40,22 @@ class Mar {
   bicho(il, tipo, x, z) { const f = M.BICHOS[tipo]; il.ini.push({ id: this.prox++, tipo, f, hp: f.hp, x, z, hx: x, hz: z, dx: x, dz: z, yaw: random() * 6, cd: 0, golpe: -1, bt: false, rec: 0, kx: 0, kz: 0, brabo: 0, alvo: null, esp: random() * 3, vs: 0 }); }
   alt(x, z) { let m = -12; for (const il of this.ils) if (il.m && abs(x - il.x) < il.m.r * 1.76 && abs(z - il.z) < il.m.r * 1.76) { const h = M.altI(il, x, z) - il.sink; if (h > m) m = h; } return m; }
 
+  /* ── o mar inteiro, para continuar igual depois de uma atualização do jogo ── */
+  foto() {
+    return { id: this.id, prox: this.prox, bolsas: this.bolsas, ils: this.ils.map(il => il.m ? { m: il.m.i, c: il.conta ? il.conta.id : undefined, hp: il.hp, v: [...il.volta], cxs: il.cxs, ini: il.ini.map(({ id, tipo, hp, x, z, hx, hz, yaw }) => ({ id, tipo, hp, x, z, hx, hz, yaw })), est: il.est, t: il.t, sink: il.sink, fora: il.fora, fim: il.fim } : null) };
+  }
+  restaura(f) {
+    f.ils.forEach((s, i) => {
+      const il = this.ils[i]; if (!s) return;
+      if (i < 8) { const c = this.jogo.contas.m.get(s.c); if (!c || c.lugar) return; this.poeCasa(i, c, false); }
+      else il.m = M.MOLDES[s.m];
+      if (s.hp.length !== il.m.plantas.length) { if (i >= 8) this.povoa(il); return; }      // a ilha mudou de forma na versão nova
+      il.hp = s.hp; il.volta = new Map(s.v); if (i < 8) return;
+      il.cxs = s.cxs; il.ini = []; for (const e of s.ini) { this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k];
+    });
+    this.bolsas = f.bolsas; this.prox = f.prox;
+  }
+
   /* ── envio ── */
   todos(o) { const s = JSON.stringify(o); for (const j of this.js.values()) manda(j, s); }
   quemVe(i, o) { const s = JSON.stringify(o); for (const j of this.js.values()) if (j.assin.has(i)) manda(j, s); }

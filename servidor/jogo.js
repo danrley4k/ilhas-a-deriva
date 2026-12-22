@@ -3,7 +3,7 @@
 const M = require('../public/mundo.js');
 const { Mar, manda, VISTA } = require('./mar.js'), { carga, nomeLimpo } = require('./contas.js');
 const { hypot, random, abs, floor, PI, sin, cos, atan2 } = Math;
-const ONLINE = 6, OFFLINE = 2, MARES = 30, POR_MAR = 14, VOLTA = 90e3, DIAS = 30 * 864e5;
+const ONLINE = 6, OFFLINE = 2, MARES = 30, POR_MAR = 14, VOLTA = 90e3, RETOMA = 180e3, DIAS = 30 * 864e5;
 const r2 = v => Math.round(v * 100) / 100;
 const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online === on ? 1 : 0), 0);
 
@@ -41,7 +41,7 @@ class Jogo {
     const c = j.conta; c.j = j; c.visto = Date.now(); let mar, pos = null;
     if (c.lugar) mar = c.lugar.mar; else { mar = this.sorteiaCasa(c); if (!mar) return false; const l = this.lugarLivre(mar); if (l.conta) mar.tiraCasa(l.i); mar.poeCasa(l.i, c, true); }
     const il = mar.ils[c.lugar.i]; if (!il.online) { il.online = true; mar.avisaIlha(il); }
-    if (c.volta) { const v = c.volta; c.volta = null; if (v.ate > Date.now() && this.mares.get(v.mar.id) === v.mar) { mar = v.mar; pos = v; } else this.perdeu(c, v); }
+    if (c.volta) { const v = c.volta; c.volta = null; if (v.ate > Date.now() && this.mares.get(v.mar.id) === v.mar) { mar = v.mar; pos = v; } else if (!v.livre) this.perdeu(c, v); }
     this.conta(j); if (c.recados.length) { manda(j, { t: 'rec', l: c.recados }); c.recados = []; } this.contas.suja(c); mar.entra(j, pos || this.emCasa(c)); return true;
   }
   emCasa(c) { const il = c.lugar.mar.ils[c.lugar.i]; return { x: il.x, z: il.z + 2.5, yaw: PI, b: 0 }; }
@@ -62,11 +62,25 @@ class Jogo {
     de.sai(j); para.entra(j, pos); manda(j, { t: 'av', a: para === casa ? 'De volta ao seu mar' : 'Outro mar', b: para === casa ? 'Guarde o saque no baú.' : 'Para voltar, atravesse a neblina de novo.' });
   }
   conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()) }); }
+  /* ── atualização do jogo: guarda onde cada um está e continua dali ── */
+  foto() {
+    const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, livre: true });
+    for (const c of this.contas.m.values()) if (c.volta) vs.push({ c: c.id, m: c.volta.mar.id, x: c.volta.x, z: c.volta.z, y: c.volta.yaw, b: c.volta.b, livre: c.volta.livre, ate: c.volta.ate });
+    return { v: 1, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs };
+  }
+  // quem estava jogando tem 3 minutos para voltar ao mesmo lugar; depois disso entra em casa, sem perder a mochila
+  restaura(f) {
+    const ag = Date.now(); if (f.v !== 1 || ag - f.em > RETOMA) return;
+    try {
+      for (const s of f.mares) { const m = new Mar(s.id, this); this.mares.set(s.id, m); m.restaura(s); m.vazioDesde = ag + RETOMA - 60e3; }
+      for (const p of f.vs) { const c = this.contas.m.get(p.c), mar = this.mares.get(p.m); if (c && c.lugar && mar) c.volta = { mar, x: p.x, z: p.z, yaw: p.y, b: p.b, livre: p.livre, ate: p.ate || ag + RETOMA }; }
+    } catch (e) { console.error('não deu para retomar os mares', e); this.mares.clear(); for (const c of this.contas.m.values()) c.lugar = c.volta = null; }
+  }
   passo(dt) { for (const m of this.mares.values()) if (m.js.size) m.passo(dt); }
   posicoes() { for (const m of this.mares.values()) if (m.js.size) { m.posicoes(); for (const j of m.js.values()) if (j.sujo) this.conta(j); } }
   bichos() { for (const m of this.mares.values()) if (m.js.size) m.bichosFoto(); }
   lento() {
-    const ag = Date.now(); for (const c of this.contas.m.values()) if (c.volta && c.volta.ate < ag) { const v = c.volta; c.volta = null; this.perdeu(c, v); }
+    const ag = Date.now(); for (const c of this.contas.m.values()) if (c.volta && c.volta.ate < ag) { const v = c.volta; c.volta = null; if (!v.livre) this.perdeu(c, v); }
     for (const m of [...this.mares.values()]) {
       if (m.js.size) m.lento(); else if (!conta(m, true) && ag - m.vazioDesde > 60e3) { for (const i of m.ils) if (i.conta) i.conta.lugar = null; this.mares.delete(m.id); continue; }
       const off = m.ils.slice(0, 8).filter(i => i.conta && !i.online && !i.conta.volta); if (off.length > OFFLINE) { const i = off.sort((a, b) => a.conta.visto - b.conta.visto).find(i => !m.naVista(i.x, i.z)); if (i) m.tiraCasa(i.i); } else if (m.js.size && random() < .08) this.completa(m, this.media(m) ?? 0, false);

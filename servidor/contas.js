@@ -10,9 +10,11 @@ const nomeLimpo = v => String(v ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim()
 
 class Contas {
   constructor(dir) {
-    this.dir = dir; this.m = new Map(); this.porG = new Map(); this.sujas = new Set(); this.falhou = false;
+    this.dir = dir; this.m = new Map(); this.porG = new Map(); this.porNome = new Map(); this.sujas = new Set(); this.falhou = false;
     try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (e) { this.falhou = true; console.error('sem lugar para gravar em', dir, e.code, '- as ilhas só duram enquanto o servidor estiver ligado'); return; }
     for (const f of fs.readdirSync(dir)) if (/^[A-Z2-9]{8}\.json$/.test(f)) try { const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); this.m.set(c.id, this.completa(c)); if (c.g) this.porG.set(c.g, c); } catch (e) { console.error('conta ilegível', f); }
+    // se dois já usavam o mesmo apelido, fica com quem chegou primeiro; o outro escolhe um novo ao entrar
+    for (const c of [...this.m.values()].sort((a, b) => a.criada - b.criada)) { const k = chaveNome(c.n); if (nomeVale(c.n) && !this.porNome.has(k)) this.porNome.set(k, c); }
   }
   completa(c) {
     c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || [];
@@ -20,12 +22,16 @@ class Contas {
   }
   cria(nome) {
     let id; do id = codigo(8); while (this.m.has(id)); const ch = codigo(16), ag = Date.now();
-    const c = this.completa({ id, h: resumo(ch), n: nomeLimpo(nome), criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
-    this.m.set(id, c); this.suja(c); return [c, this.escreve(id, ch)];
+    const c = this.completa({ id, h: resumo(ch), n: '', criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
+    this.m.set(id, c); this.nomeia(c, nomeLimpo(nome)); return [c, this.escreve(id, ch)];
   }
   escreve(id, ch) { return id + '-' + ch.match(/.{4}/g).join('-'); }
   // quem entra pelo Google em outro aparelho recebe um código próprio para ele; valem os 8 últimos e o original
   novaChave(c) { const ch = codigo(16); c.hs.push(resumo(ch)); if (c.hs.length > 8) c.hs.shift(); this.suja(c); return this.escreve(c.id, ch); }
+  livre(n, c) { const d = this.porNome.get(chaveNome(n)); return !d || d === c; }
+  nomeia(c, n) { const v = chaveNome(c.n); if (this.porNome.get(v) === c) this.porNome.delete(v); c.n = n; this.porNome.set(chaveNome(n), c); this.suja(c); }
+  // até 3 apelidos parecidos que ainda estão livres
+  sugere(n) { const b = nomeLimpo(n).slice(0, 11), l = []; if (chaveNome(b).length < 2) return l; for (const s of ['BR', '2', 'Pro', ...Array.from({ length: 20 }, () => String(crypto.randomInt(10, 999)))]) { const v = (b + (/^\D/.test(s) || /\d$/.test(b) ? '_' : '') + s).slice(0, 14); if (this.livre(v) && !l.includes(v)) l.push(v); if (l.length === 3) break; } return l; }
   liga(c, g) { c.g = g; this.porG.set(g, c); this.suja(c); }
   acha(cred) {
     const t = String(cred || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (t.length !== 24) return null;
@@ -48,8 +54,10 @@ class Contas {
     }
   }
 }
+// "CR7", "cr7" e "C.R 7" contam como o mesmo apelido
+const chaveNome = n => String(n || '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 // apelido é obrigatório; "Náufrago 12" era dado sozinho a quem deixava em branco
-const nomeVale = n => n.length >= 2 && !/^Náufrago \d+$/.test(n);
+const nomeVale = n => chaveNome(n).length >= 2 && !/^Náufrago \d+$/.test(n);
 const mascara = c => { let f = 0; for (const k in M.OBRAS) if (M.OBRAS[k].m && c.feitos[k]) f |= M.OBRAS[k].m; return f; };
 const carga = c => M.ITENS.reduce((s, k) => s + c.inv[k], 0), cabe = c => c.feitos.mochila ? 40 : 24;
 const corDe = c => [...c.id].reduce((s, l) => s + l.charCodeAt(0), 0) % 4;   // cor da roupa e da vela

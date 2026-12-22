@@ -476,11 +476,19 @@ $('codB').onclick=()=>{$('codT').textContent=conta||'';const o=le('ilhas-outra')
 $('codC').onclick=async()=>{try{await navigator.clipboard.writeText(conta);$('codC').textContent='Copiado'}catch(e){$('codC').textContent='Não deu para copiar'}setTimeout(()=>$('codC').textContent='Copiar código',2000)};
 $('tenho').onclick=()=>{$('codigoL').hidden=!$('codigoL').hidden;if(!$('codigoL').hidden)$('codigo').focus()};
 let nome=le('ilhas-nome')||'';const limpaNome=v=>String(v??'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);
-$('nome').value=nome;$('nome').oninput=()=>{nome=limpaNome($('nome').value);grava('ilhas-nome',nome);if(nome.length>1&&$('nome').hasAttribute('aria-invalid')){$('nome').removeAttribute('aria-invalid');recado('')}};
+$('nome').value=nome;$('nome').oninput=()=>{nome=limpaNome($('nome').value);grava('ilhas-nome',nome);if(nome.length>1&&$('nome').hasAttribute('aria-invalid')){$('nome').removeAttribute('aria-invalid');recado('')}verNome()};
 /* o apelido é obrigatório: é o que os outros veem em cima do boneco e da ilha */
-const pedeNome=()=>{recado(gTok?'Falta só o apelido, com 2 letras ou mais. Depois toque em Jogar.':'Escolha um apelido com 2 letras ou mais.');$('nome').setAttribute('aria-invalid','true');$('nome').focus()};
+const pedeNome=d=>{const ja=d&&d.m=='existe';recado('');if(ja&&nome.length<2){nome=limpaNome(d.n);$('nome').value=nome}
+ if(ja)mostraNome({n:nome,vale:true,livre:false,s:d.s||[]});else mostraNome(null,gTok?'':'Escolha um apelido com 2 letras ou mais.');if(!gTok||ja)$('nome').setAttribute('aria-invalid','true');$('nome').focus()};
+/* confere enquanto a pessoa digita se o apelido está livre */
+let tNome=0,meuNome=le('ilhas-nome-ok')||'';
+function mostraNome(d,txt){const e=$('nomeS'),l=$('sug');e.textContent=txt||(!d?'':d.livre?`“${d.n}” está livre.`:`“${d.n}” já existe no jogo. Escolha outro.`);e.className=d&&d.livre?'bom':'';l.textContent='';for(const s of d&&!d.livre?d.s:[]){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=limpaNome(s);b.onclick=()=>{$('nome').value=b.textContent;$('nome').oninput()};l.append(b)}$('nomeL').hidden=!e.textContent}
+function verNome(){clearTimeout(tNome);mostraNome(null);if(nome.length<2||(conta&&!gPasso&&nome==meuNome))return;const n=nome;tNome=setTimeout(async()=>{try{const d=await(await fetch('/nome?n='+encodeURIComponent(n))).json();if(n==nome&&estado=='inicio'&&d.vale)mostraNome(d)}catch(e){}},350)}
+/* entrou com o Google e ainda não tem ilha: o passo seguinte é escolher o apelido */
+function pintaPasso(){$('gOk').hidden=$('gSai').hidden=!gPasso;$('tenho').hidden=gPasso;$('google').hidden=gPasso||!gPronto;if(gPasso)$('codigoL').hidden=true;$('jogar').textContent=gPasso?'Criar minha ilha':conta?'Continuar':'Jogar'}
+$('gSai').onclick=()=>{gTok=null;gPasso=false;pintaPasso();mostraNome(null);recado('')};
 $('nome').onkeydown=e=>{if(e.key=='Enter'&&!$('jogar').disabled)$('jogar').click()};
-$('jogar').onclick=()=>{const c=$('codigoL').hidden?'':$('codigo').value.trim();if(!c&&!conta&&nome.length<2){pedeNome();return}ligaSom();if(c)tenta=c;$('jogar').disabled=true;$('carga').textContent='Entrando no mar…';conecta()};
+$('jogar').onclick=()=>{const c=$('codigoL').hidden?'':$('codigo').value.trim();if(!c&&(!conta||gPasso)&&nome.length<2){pedeNome();return}ligaSom();if(c)tenta=c;$('jogar').disabled=true;$('carga').textContent='Entrando no mar…';conecta()};
 const ferramenta=()=>{fer.l.visible=!!J.feitos.lanca;fer.m.visible=!J.feitos.lanca};
 
 /* ───────── controles ───────── */
@@ -657,7 +665,7 @@ function efeitos(dt){
  if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,ba=estado=='base'?-1.7:0;if(abs(ba-bt.rotation.x)>.004){bt.rotation.x=lerp(bt.rotation.x,ba,1-Math.exp(-dt*8));bt.updateMatrixWorld()}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=3;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=4;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 const roupa=s=>({pele:PELE[s],cam:CORES[s].cam,cal:CORES[s].cal,len:CORES[s].len,cha:CORES[s].cha,moc:1});
 function moldeH(s){return MHUM[s]||(MHUM[s]=gente({...roupa(s),junto:1,arma:pMachado()}))}
@@ -708,11 +716,11 @@ function poeTag(){const c=max(0,cor),k=J.n+'|'+c;if(!J.n||minhaTag.n===k)return;
 const pTmp=V();
 
 /* ───────── conexão com o servidor ───────── */
-let ws=null,ep=0,ligado=false,conta=le('ilhas-conta')||null,tenta=null,gTok=null,esp=800,horaDif=0,parou=0,tRec=0;
+let ws=null,ep=0,ligado=false,conta=le('ilhas-conta')||null,tenta=null,gTok=null,gPasso=false,gPronto=false,esp=800,horaDif=0,parou=0,tRec=0;
 const manda=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))};
 function conecta(){
  clearTimeout(tRec);const s=ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws');parou=0;
- s.onopen=()=>manda({a:'oi',v:PROTOCOLO,c:tenta||conta||undefined,n:nome||undefined,g:gTok||undefined});
+ s.onopen=()=>manda({a:'oi',v:PROTOCOLO,c:tenta||conta||undefined,n:gTok&&!gPasso?undefined:nome||undefined,g:gTok||undefined});
  s.onmessage=e=>{if(s!==ws)return;let d;try{d=JSON.parse(e.data)}catch(x){return}const f=CHEGA[d.t];if(f)f(d)};
  s.onclose=e=>{if(s!==ws)return;ligado=false;passando=0;$('nebla').classList.remove('on');poeArromba(0);if(parou)return;
   if(e.code==4003){if(!sessionStorage.getItem('ilhas-v')){try{sessionStorage.setItem('ilhas-v','1')}catch(x){}location.reload()}else recado('O jogo foi atualizado. Recarregue a página para entrar.');return}
@@ -728,7 +736,7 @@ setInterval(()=>{if(ligado&&!document.hidden)manda({q:performance.now()})},2000)
 const CHEGA={
  conta:d=>{if(d.o&&(tenta||conta))grava('ilhas-outra',tenta||conta);conta=d.c;tenta=null;grava('ilhas-conta',conta)},
  semconta:()=>{const era=tenta;tenta=null;if(era){volta0('Não achei uma ilha com esse código. Confira as letras.');return}conta=null;grava('ilhas-conta',null);$('jogar').textContent='Criar ilha nova';volta0('A ilha guardada neste navegador não existe mais.')},
- semnome:()=>{volta0('');if(estado!='inicio'){abre(null);estado='inicio';$('inicio').hidden=false;hud.classList.remove('on')}pedeNome()},semgoogle:()=>{gTok=null;volta0('O Google não confirmou a entrada. Tente de novo.')},
+ semnome:d=>{volta0('');gPasso=!!gTok;if(estado!='inicio'){abre(null);estado='inicio';$('inicio').hidden=false;hud.classList.remove('on')}pintaPasso();pedeNome(d)},semgoogle:()=>{gTok=null;gPasso=false;pintaPasso();volta0('O Google não confirmou a entrada. Tente de novo.')},
  versao:()=>{},cheio:()=>volta0('Os mares estão cheios agora. Tente de novo em instantes.'),espera:()=>volta0('Muitas ilhas novas saíram desta internet. Tente de novo mais tarde.'),
  pg:d=>{const x=performance.now()-d.q;if(x>=0&&x<5000){RTT.push(x);if(RTT.length>60)RTT.shift()}},
  mar:entraMar,ilha:d=>{const I=LUG[d.r.i],era=I.d,q=d.r.d;poeIlha(d.r,true);pintaRede();if(I===MINHA||estado!='jogo')return;const mesmo=era&&q&&era.n==q.n;if(q&&q.o&&!(mesmo&&era.o))aviso(q.n+' entrou no mar','Nível '+q.v+(q.c?', iniciante':''),2600);else if(era&&era.o&&!(mesmo&&q.o))aviso(era.n+' saiu do jogo','',2200)},det:detalhe,n:natureN,m:d=>mareS(d.l),i:fotoB,em:morreB,s:d=>recebeS(d.l),q:recebeQ,
@@ -741,19 +749,19 @@ const CHEGA={
  arr:d=>poeArromba(d.ms),ob:d=>construiu(d.k),
  pf:d=>{const P=PAR.get(d.id);if(P&&P.on)solta(P.x,P.y+1.2,P.z,'#ff8a6b',8)},
  d:d=>{if(d.q=='jogador'){const x=PL.x+sin(d.y)*.8,z=PL.z+cos(d.y)*.8;if(!PL.bordo&&abs(chaoEm(x,z)-PL.y)<.6){PL.x=x;PL.z=z}}else if(d.q=='tubarao')solta(PL.x,.1,PL.z,'#eafffb',22,{e:1.4,vy:5});machuca(d.d,d.q=='jogador'?limpaNome(d.n)+' venceu a luta.':MORTE[d.q]||'Você caiu.')},
- eu:d=>{const am=J.amarrada,ab=J.saques;Object.assign(J,{n:d.n,inv:{...vazio(),...d.inv},bau:{...vazio(),...d.bau},feitos:d.f,troncos:d.tr,amarrada:!!d.am,xp:d.xp,poder:d.p,saques:d.s,mortes:d.mo,escudo:d.es?Date.now()+d.es:0,google:!!d.gg});if(nome.length<2){nome=d.n;grava('ilhas-nome',nome);$('nome').value=nome}poeTag();if(estado=='pausa')pintaGoogle();if(J.hp>maxV())J.hp=maxV();vistaJangada();ferramenta();bolsa();if(estado=='base')pintaBase();if(!am&&J.amarrada&&estado=='jogo')aviso('Jangada pronta','Suba nela e siga o marcador até a Ilha da Mata.',4200)},
+ eu:d=>{const am=J.amarrada,ab=J.saques;Object.assign(J,{n:d.n,inv:{...vazio(),...d.inv},bau:{...vazio(),...d.bau},feitos:d.f,troncos:d.tr,amarrada:!!d.am,xp:d.xp,poder:d.p,saques:d.s,mortes:d.mo,escudo:d.es?Date.now()+d.es:0,google:!!d.gg});if(meuNome!=d.n||nome!=d.n){nome=meuNome=d.n;grava('ilhas-nome',nome);grava('ilhas-nome-ok',nome);$('nome').value=nome}poeTag();if(estado=='pausa')pintaGoogle();if(J.hp>maxV())J.hp=maxV();vistaJangada();ferramenta();bolsa();if(estado=='base')pintaBase();if(!am&&J.amarrada&&estado=='jogo')aviso('Jangada pronta','Suba nela e siga o marcador até a Ilha da Mata.',4200)},
  tp:d=>{ep=d.ep;if(d.casa){morto=false;casa();return}PL.x=d.x;PL.z=d.z;PL.y=chaoEm(d.x,d.z);PL.vy=0;if(PL.bordo){B.x=d.x;B.z=d.z;B.v=0}},
  rec:d=>{const l=d.l.map(r=>r.caiu?'Você ficou tempo demais fora do ar longe de casa e a mochila se perdeu.':r.q+' levou '+KS.filter(k=>r.g[k]).map(k=>nomeN(k,r.g[k])).join(', ')+'.');recados=l}};
 let recados=null;
 /* ───────── entrar com o Google ───────── */
-let gPronto=false;const gBotao=(e,larg)=>{if(gPronto&&!e.firstChild)google.accounts.id.renderButton(e,{type:'standard',theme:'outline',size:'large',shape:'rectangular',text:'continue_with',locale:'pt-BR',width:larg})};
+const gBotao=(e,larg)=>{if(gPronto&&!e.firstChild)google.accounts.id.renderButton(e,{type:'standard',theme:'outline',size:'large',shape:'rectangular',text:'continue_with',locale:'pt-BR',width:larg})};
 function pintaGoogle(){const on=gPronto&&ligado;$('googleM').hidden=!on;if(!on)return;$('gTxt').textContent=J.google?'Ilha ligada ao Google. Em outro aparelho, entre com a mesma conta para abrir esta ilha.':'Ligue sua ilha ao Google para abrir em qualquer aparelho, sem precisar do código.';$('gBt').hidden=J.google;if(!J.google)gBotao($('gBt'),260)}
 function comGoogle(r){if(!r||!r.credential)return;if(estado!='inicio'){manda({a:'google',g:r.credential});return}gTok=r.credential;addEventListener('pointerdown',ligaSom,{once:true});$('jogar').disabled=true;recado('Entrando com o Google…');conecta()}
 if(window.GOOGLE_ID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{try{google.accounts.id.initialize({client_id:window.GOOGLE_ID,callback:comGoogle,auto_select:false});gPronto=true;$('google').hidden=false;gBotao($('gIni'),260)}catch(e){console.error(e)}};document.head.append(s)}
 /* água funda mais perto, para deixar a jangada ao alcance de quem reconectou a pé */
 function aguaPerto(x,z){for(let d=4;d<90;d+=3)for(let a=0;a<16;a++){const X=x+cos(a*.393)*d,Z=z+sin(a*.393)*d;if(alt(X,Z)<-1.6&&!noPier(X,Z,2.5))return[X,Z]}return[x,z]}
 function entraMar(d){
- const era=marN;esp=800;ligado=true;gTok=null;try{sessionStorage.removeItem('ilhas-v')}catch(x){}if(tenta){conta=tenta.toUpperCase();grava('ilhas-conta',conta);tenta=null}
+ const era=marN;esp=800;ligado=true;gTok=null;gPasso=false;try{sessionStorage.removeItem('ilhas-v')}catch(x){}if(tenta){conta=tenta.toUpperCase();grava('ilhas-conta',conta);tenta=null}
  horaDif=d.s-Date.now();uT.value=(d.s/1000)%4000;ep=d.ep;meuId=d.eu;marN=d.id;
  for(const P of[...PAR.values()])tiraPar(P);for(const e of[...BI.values()])tiraB(e);for(const b of[...BOL.keys()])tiraBolsa(b);
  for(let i=0;i<NP;i++){pt[i].v=0;mP.setMatrixAt(i,zero)}MINHA=d.casa==null?null:LUG[d.casa];montaMar(d.ils);poeCor(d.cor|0);poeTag();VAGA=MINHA?{x:MINHA.x+VAGAS[0][0],z:MINHA.z+MINHA.m.pier.z0+VAGAS[0][1],yaw:PI}:null;for(const b of d.bo)poeBolsa(b);

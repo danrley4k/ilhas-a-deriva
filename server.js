@@ -10,7 +10,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 3;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 4;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -41,6 +41,10 @@ const servidor = http.createServer((req, res) => {
   if (url === '/saude') {
     const c = JSON.stringify({ ok: true, versao, jogadores: jogo.jogadores, mares: jogo.mares.size, ilhas: contas.m.size, grava: contas.falhou ? 'com erro' : DADOS === PROVISORIO ? 'provisório' : 'ok', google: GOOGLE_ID ? 'ligado' : 'desligado', memoriaMB: Math.round(process.memoryUsage().rss / 1048576), usoCpu: Math.round(gastoMs / Math.max(1, Date.now() - desde) * 1000) / 10 + '%', ligadoMin: Math.round(process.uptime() / 60) });
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(c); return;
+  }
+  if (url === '/nome') {                                // o apelido está livre?
+    let n = ''; try { n = nomeLimpo(new URL(req.url, 'http://x').searchParams.get('n')); } catch (e) {} const vale = nomeVale(n), livre = vale && contas.livre(n);
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ n, vale, livre, s: vale && !livre ? contas.sugere(n) : [] })); return;
   }
   const a = arquivos.get(url);
   if (!a) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Não encontrado'); return; }
@@ -99,14 +103,16 @@ async function oi(j, d) {
     // a ilha já ligada a esta conta do Google; se não houver, a que está aberta neste navegador; se não houver, uma nova
     c = contas.porG.get(g) || (daqui && !daqui.g ? daqui : null);
   } else if (d.c && !c) { manda(j, { t: 'semconta' }); return; }
-  if (!nomeVale(nome) && !(c && nomeVale(c.n))) { manda(j, { t: 'semnome' }); return; }
+  const quer = nomeVale(nome) ? nome : c && nomeVale(c.n) ? c.n : '';
+  if (!quer) { manda(j, { t: 'semnome', m: 'falta' }); return; }
+  if (!contas.livre(quer, c)) { manda(j, { t: 'semnome', m: 'existe', n: quer, s: contas.sugere(quer) }); return; }
   if (c) {
-    if (nomeVale(nome)) c.n = nome; if (g && !c.g) contas.liga(c, g);
+    if (c.n !== quer) contas.nomeia(c, quer); if (g && !c.g) contas.liga(c, g);
     if (c !== daqui) manda(j, { t: 'conta', c: contas.novaChave(c), o: daqui ? 1 : 0 });
   } else {
     const h = Math.floor(Date.now() / 3600e3), k = novas.get(j.ip), n = k && k.h === h ? k.n : 0; if (n >= NOVAS_POR_IP) { manda(j, { t: 'espera' }); j.ws.close(4004); return; }
     novas.set(j.ip, { h, n: n + 1 }); if (novas.size > 5000) for (const [i, v] of novas) if (v.h !== h) novas.delete(i);
-    const [nova, cred] = contas.cria(nome); c = nova; if (g) contas.liga(c, g); manda(j, { t: 'conta', c: cred, o: daqui ? 1 : 0 });
+    const [nova, cred] = contas.cria(quer); c = nova; if (g) contas.liga(c, g); manda(j, { t: 'conta', c: cred, o: daqui ? 1 : 0 });
   }
   if (c.j) { const v = c.j; jogo.sai(v); v.conta = null; v.mar = null; v.ws.close(4002); }              // a mesma ilha aberta em outro aparelho
   j.conta = c; j.cor = corDe(c);
@@ -121,6 +127,12 @@ async function ligaGoogle(j, d) {
   if (!c.g) contas.liga(c, g); jogo.conta(j); av('Ilha ligada ao Google', 'Em outro aparelho, toque no botão do Google para abrir esta ilha.');
 }
 
+/* ── continua de onde parou depois de uma atualização ── */
+const RETOMAR = path.join(DADOS, 'mares.json');
+try { const f = JSON.parse(fs.readFileSync(RETOMAR, 'utf8')); jogo.restaura(f); } catch (e) { if (e.code !== 'ENOENT') console.error('mares.json', e.message); }
+try { fs.unlinkSync(RETOMAR); } catch (e) {}
+const guardaMares = () => { try { fs.writeFileSync(RETOMAR + '.novo', JSON.stringify(jogo.foto())); fs.renameSync(RETOMAR + '.novo', RETOMAR); } catch (e) { console.error('não guardou os mares', e.message); } };
+
 /* ── relógios ── */
 const mede = f => { const t = process.hrtime.bigint(); try { f(); } catch (e) { console.error(e); } gastoMs += Number(process.hrtime.bigint() - t) / 1e6; };
 let antes = Date.now();
@@ -133,4 +145,4 @@ setInterval(() => { try { contas.copia(); } catch (e) { console.error('cópia', 
 setInterval(() => { const ag = Date.now(); for (const ws of wss.clients) { const j = ws.j; if (!j) continue; if (!j.vivo) { ws.terminate(); continue; } if (j.mar && ag - j.mexeu > PARADO) { ws.close(4001); continue; } j.vivo = false; try { ws.ping(); } catch (e) {} } if (ag - desde > 300e3) { desde = ag; gastoMs = 0; } }, 15000);
 
 servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em http://${HOST}:${PORTA}, ${contas.m.size} ilhas em ${DADOS}`));
-for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); });
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { guardaMares(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); });
