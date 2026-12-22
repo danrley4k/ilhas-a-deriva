@@ -209,6 +209,11 @@ class Mar {
         if (ag - (j.pediu || 0) < 1500) return; j.pediu = ag; const o = this.jogo.contas.doNome(nomeLimpo(d.n)); if (!o) return nao('Não achei esse apelido', 'Confira se está escrito igual.'); if (o === c) return nao('Esse é você');
         return this.pedeAmizade(j, o);
       }
+      case 'pe': {                                                  // perfil de alguém pelo apelido: só o que já se vê jogando, nada do que está no baú
+        if (ag - (j.viu || 0) < 300) return; j.viu = ag; const o = this.jogo.contas.doNome(nomeLimpo(d.n)); if (!o) return nao('Não achei esse perfil', 'A pessoa pode ter trocado de apelido.'); const m = o.j && o.j.mar;
+        return manda(j, { t: 'pe', n: o.n, s: corDe(o), fe: o.fem || 0, vi: o.vis, v: M.nivel(o.xp), po: o.poder, sq: o.saques || 0, mo: o.mortes || 0, em: o.criada, ini: o.xp < M.INICIANTE ? 1 : 0, ob: Object.keys(M.OBRAS).filter(k => o.feitos[k]).length, cs: o.casa.length,
+          on: m ? m === this ? 2 : 1 : 0, i: m === this ? o.j.id : undefined, id: this.jogo.contas.saoAmigos(c, o) ? o.id : undefined, pd: o.ped.includes(c.id) ? 1 : 0, gr: this.jogo.noGrupo(c, o) ? 1 : 0, eu: o === c ? 1 : 0 });
+      }
       case 'fala': return this.jogo.fala(j, d);
       case 'mm': return this.jogo.mudaMar(j, d.id);
       case '=': {                                                   // responder a um pedido
