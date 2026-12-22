@@ -1,7 +1,7 @@
 'use strict';
 // Um mar: até 8 ilhas de jogadores e 12 de tesouro. Tudo que acontece nele é decidido aqui e avisado a quem está por perto.
 const M = require('../public/mundo.js');
-const { vazio, mascara, carga, cabe, corDe, bauDe, maxV } = require('./contas.js');
+const { vazio, mascara, carga, cabe, corDe, bauDe, maxV, nomeLimpo } = require('./contas.js');
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random, exp } = Math;
 const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (b - a + 1));
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
@@ -203,11 +203,19 @@ class Mar {
       case '+': {                                                   // pedir amizade: pisando na ilha da pessoa, ou com ela visitando a minha
         if (!pe) return; const v = Number.isInteger(d.o) ? this.js.get(d.o) : null, o = v ? v.conta : inteiro(d.i, 8) ? this.ils[d.i].conta : null, cs = this.jogo.contas; if (!o || o === c) return;
         if (!this.naIlha(j, o) && !(v && this.naIlha(v, c) && perto(v.x, v.z, 40))) return;
-        const av = (a, b) => manda(j, { t: 'av', a, b }); if (cs.saoAmigos(c, o)) return av('Vocês já são amigos', ''); if (Object.keys(c.am).length >= 50) return av('Lista cheia', 'Você já tem 50 amigos.');
-        if (c.ped.includes(o.id)) return this.amizade(c, o);          // a pessoa já tinha pedido antes
-        if (!o.ped.includes(c.id) && !(o.nao[c.id] > ag)) { o.ped.push(c.id); if (o.ped.length > 20) o.ped.shift(); cs.suja(o); if (o.j) { this.jogo.amigos(o.j); manda(o.j, { t: 'pa', n: c.n }); } }
-        return av('Pedido enviado para ' + o.n, o.j ? 'Espere a resposta.' : 'Está fora do jogo e vai ver quando entrar.');
+        return this.pedeAmizade(j, o);
       }
+      case '+n': {                                                  // pedir amizade pelo apelido, na aba de amigos
+        if (ag - (j.pediu || 0) < 1500) return; j.pediu = ag; const o = this.jogo.contas.doNome(nomeLimpo(d.n)); if (!o) return nao('Não achei esse apelido', 'Confira se está escrito igual.'); if (o === c) return nao('Esse é você');
+        return this.pedeAmizade(j, o);
+      }
+      case 'pe': {                                                  // perfil de alguém pelo apelido: só o que já se vê jogando, nada do que está no baú
+        if (ag - (j.viu || 0) < 300) return; j.viu = ag; const o = this.jogo.contas.doNome(nomeLimpo(d.n)); if (!o) return nao('Não achei esse perfil', 'A pessoa pode ter trocado de apelido.'); const m = o.j && o.j.mar;
+        return manda(j, { t: 'pe', n: o.n, s: corDe(o), fe: o.fem || 0, vi: o.vis, v: M.nivel(o.xp), po: o.poder, sq: o.saques || 0, mo: o.mortes || 0, em: o.criada, ini: o.xp < M.INICIANTE ? 1 : 0, ob: Object.keys(M.OBRAS).filter(k => o.feitos[k]).length, cs: o.casa.length,
+          on: m ? m === this ? 2 : 1 : 0, i: m === this ? o.j.id : undefined, id: this.jogo.contas.saoAmigos(c, o) ? o.id : undefined, pd: o.ped.includes(c.id) ? 1 : 0, gr: this.jogo.noGrupo(c, o) ? 1 : 0, eu: o === c ? 1 : 0 });
+      }
+      case 'fala': return this.jogo.fala(j, d);
+      case 'mm': return this.jogo.mudaMar(j, d.id);
       case '=': {                                                   // responder a um pedido
         const o = c.ped.includes(d.id) && this.jogo.contas.m.get(d.id); if (!o) return; if (d.s) return this.amizade(c, o);
         c.ped = c.ped.filter(i => i !== o.id); for (const k in c.nao) if (c.nao[k] < ag) delete c.nao[k]; c.nao[o.id] = ag + 24 * HORA; this.jogo.contas.suja(c); this.jogo.amigos(j); return;
@@ -219,6 +227,13 @@ class Mar {
       case 'y': return this.paraArrombar(j);
       case 'f': { if (j.modo === 1 && hypot(j.x, j.z) > M.NEBLINA - 14 && ag - j.chegou > 4000) this.jogo.atravessa(j); return; }
     }
+  }
+  pedeAmizade(j, o) {
+    const c = j.conta, cs = this.jogo.contas, ag = Date.now();
+    const av = (a, b) => manda(j, { t: 'av', a, b }); if (cs.saoAmigos(c, o)) return av('Vocês já são amigos', ''); if (Object.keys(c.am).length >= 50) return av('Lista cheia', 'Você já tem 50 amigos.');
+    if (c.ped.includes(o.id)) return this.amizade(c, o);      // a pessoa já tinha pedido antes
+    if (!o.ped.includes(c.id) && !(o.nao[c.id] > ag)) { o.ped.push(c.id); if (o.ped.length > 20) o.ped.shift(); cs.suja(o); if (o.j) { this.jogo.amigos(o.j); manda(o.j, { t: 'pa', n: c.n }); } }
+    return av('Pedido enviado para ' + o.n, o.j ? 'Espere a resposta.' : 'Está fora do jogo e vai ver quando entrar.');
   }
   naIlha(j, conta) { const l = conta.lugar; if (!l || l.mar !== this) return false; const il = this.ils[l.i]; return hypot(j.x - il.x, j.z - il.z) < il.m.r * 1.25; }
   amizade(a, b) {
