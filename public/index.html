@@ -57,7 +57,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
   <div id="codigoL" class="ap" hidden><label for="codigo">Código da ilha</label><input id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD1234-…"></div>
   <div class="l"><button id="jogar" class="forte" disabled>Jogar</button><button id="tenho" class="sec">Já tenho uma ilha</button><button id="comAmigo" class="sec">Jogar com amigo</button><button id="gSai" class="sec" hidden>Cancelar</button><span id="carga" role="status">Carregando o mar…</span></div>
   <div id="google" hidden><div id="gIni"></div><small>Com o Google, a mesma ilha abre em qualquer aparelho. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></small></div>
-  <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Arrastar</kbd>mover a câmera</span><span><kbd>Clique</kbd>bater, usar ou selecionar</span><span><kbd>E</kbd>usar</span><span><kbd>Tab</kbd>próxima pessoa</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
+  <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Arrastar</kbd>mover a câmera</span><span><kbd>Clique</kbd>bater, usar ou selecionar</span><span><kbd>E</kbd>usar</span><span><kbd>M</kbd>mapa</span><span><kbd>Tab</kbd>próxima pessoa</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
 </section>
 
 <style>
@@ -67,7 +67,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #meta b{display:block;font:400 18px/1.15 "Lilita One",Nunito,sans-serif;color:var(--areia)}
 #meta small{font-size:14px;display:block;margin-top:3px}
 #dir{position:absolute;right:16px;top:16px;display:grid;justify-items:center;gap:6px;width:132px}
-#mapa{width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 4px var(--painel)}
+#mapaB{pointer-events:auto;position:relative;padding:0;min-height:0;background:none;border-radius:50%;width:132px;height:132px}#mapa{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 4px var(--painel)}#mapaB kbd{position:absolute;right:-2px;bottom:2px;padding:4px 7px;font-size:12px}.toque #mapaB kbd{display:none}
 #rede{font-size:13px;background:var(--painel);border-radius:10px;padding:4px 10px;white-space:nowrap}
 #menuB{pointer-events:auto;background:var(--painel);font-size:15px;padding:0 18px;min-height:44px}
 #fps{pointer-events:auto;font-size:13px;background:var(--painel);border-radius:10px;padding:0 10px;white-space:nowrap;min-height:44px}
@@ -104,7 +104,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #faixa{position:absolute;left:0;right:0;top:24%;text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 2px 12px #03222ecc;padding:0 16px}
 #faixa.on{opacity:1}#faixa h2{font-size:clamp(32px,6vw,54px)}#faixa p{margin:4px 0 0;font-size:18px}
 #marca{position:absolute;left:0;top:0;display:grid;justify-items:center;font-size:14px;font-weight:800;text-shadow:0 1px 4px #000c;will-change:transform}
-#marca::before{content:"";width:16px;height:16px;background:var(--coral);border:3px solid var(--areia);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+#marca.dest::before{background:#ff4fa0}#marca::before{content:"";width:16px;height:16px;background:var(--coral);border:3px solid var(--areia);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
 #arr{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:var(--painel);border-radius:14px;padding:10px 16px;width:250px;text-align:center;font-weight:800}
 #arr i{display:block;height:10px;border-radius:5px;background:#ffffff26;margin-top:7px;overflow:hidden}#arr i i{margin:0;height:100%;background:var(--coral);width:0}
 #nebla{position:fixed;inset:0;background:#e6eff1;opacity:0;pointer-events:none;transition:opacity .6s}#nebla.on{opacity:1}
@@ -117,8 +117,8 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #bts button+button{width:62px;height:62px}
 .toque #dica kbd{display:none}.toque #dica{pointer-events:auto;padding-left:16px}
 @media(max-width:760px){
- #dir{width:96px;right:12px;top:12px}#mapa{width:96px;height:96px}
- #meta{left:12px;top:12px;max-width:calc(100vw - 136px);padding:9px 12px}#meta b{font-size:16px}
+ #dir{width:112px;right:10px;top:10px}#mapaB{width:112px;height:112px}
+ #meta{left:12px;top:12px;max-width:calc(100vw - 150px);padding:9px 12px}#meta b{font-size:16px}
  #mare{left:12px;top:96px;transform:none;width:172px;padding:7px 12px}#mare b{font-size:20px}
  #alvo{left:12px;top:82px;transform:none;width:min(300px,calc(100vw - 132px))}#alvo .b{flex-wrap:wrap}#alvo:not([hidden])~#mare{top:236px}#pedA{top:34%}.toque #grupo{top:246px;right:12px;width:96px;padding:6px 8px}
  #vida{left:12px;bottom:84px;width:150px;padding:8px 10px;gap:5px}
@@ -129,8 +129,8 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 /* celular deitado: painéis em cima, controles embaixo */
 @media(max-height:480px){
  #meta{left:12px;top:10px;max-width:226px;padding:7px 12px}#meta b{font-size:16px}#meta small{font-size:13px}#addA{margin-top:6px;min-height:38px;padding:5px 12px}
- #dir{right:12px;top:10px;width:auto;grid-template-columns:auto 88px;gap:4px 7px;justify-items:end;align-content:start}#mapa{width:88px;height:88px;grid-column:2;grid-row:1/4}#menuB{grid-column:1;grid-row:1;min-height:40px}#fps{grid-column:1;grid-row:2;min-height:34px}#rede{grid-column:1;grid-row:3;align-self:start}
- #alvo{left:250px;right:222px;top:10px;transform:none;width:auto;max-width:300px;padding:7px 11px;gap:5px}#alvo .b button{min-height:36px;padding:4px 9px}
+ #dir{right:12px;top:10px;width:auto;grid-template-columns:auto 104px;gap:4px 7px;justify-items:end;align-content:start}#mapaB{width:104px;height:104px;grid-column:2;grid-row:1/4}#menuB{grid-column:1;grid-row:1;min-height:40px}#fps{grid-column:1;grid-row:2;min-height:34px}#rede{grid-column:1;grid-row:3;align-self:start}
+ #alvo{left:250px;right:238px;top:10px;transform:none;width:auto;max-width:300px;padding:7px 11px;gap:5px}#alvo .b button{min-height:36px;padding:4px 9px}
  #mare{left:250px;top:10px;transform:none;width:172px;padding:6px 12px}#mare b{font-size:19px}#alvo:not([hidden])~#mare{top:auto;bottom:86px;left:12px}
  #vida{left:12px;top:74px;bottom:auto;width:128px;padding:7px 10px;gap:3px}#vida i{height:9px}#vida svg.i{width:17px;height:17px}
  #grupo,.toque #grupo{left:148px;right:auto;top:74px;bottom:auto;width:94px;padding:6px 8px;gap:4px;font-size:12px}
@@ -148,7 +148,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
   <div id="grupo" aria-label="Seu grupo" hidden></div>
   <div id="pedA" role="alertdialog" aria-labelledby="pedT" hidden><b id="pedT"></b><div><button id="pedS">Aceitar <kbd>Y</kbd></button><button id="pedN" class="sec">Recusar <kbd>N</kbd></button></div></div>
   <div id="mare" hidden><small></small><b></b><i><i></i></i></div>
-  <div id="dir"><canvas id="mapa" width="264" height="264"></canvas><button id="menuB" class="sec">Menu</button><button id="fps" class="sec" aria-label="Abrir log de desempenho">– fps</button><small id="rede" hidden></small></div>
+  <div id="dir"><button id="mapaB" aria-label="Abrir o mapa grande"><canvas id="mapa" width="264" height="264"></canvas><kbd>M</kbd></button><button id="menuB" class="sec">Menu</button><button id="fps" class="sec" aria-label="Abrir log de desempenho">– fps</button><small id="rede" hidden></small></div>
   <div id="nebla"></div>
   <div id="faixa"><h2></h2><p></p></div>
   <div id="arr" hidden>Arrombando o baú<i><i></i></i></div>
@@ -191,6 +191,10 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #codV{background:#ffffff12;border-radius:14px;padding:12px 14px;margin-top:14px}#codV b{display:block;font-size:17px;letter-spacing:.04em;overflow-wrap:anywhere;color:var(--areia);-webkit-user-select:text;user-select:text}#codV p{font-size:14px;margin:8px 0 12px}
 .lst{display:grid;gap:8px;font-size:15px;margin-bottom:12px}.lst>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lst span{flex:1 1 140px}.lst b{color:var(--areia)}.lst button{font-size:14px;padding:8px 12px;justify-self:start}
 #googleM{margin-top:14px;border-top:1px solid var(--linha);padding-top:6px}#googleM p{font-size:14px}#codA{-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+#carta .cx{width:min(900px,100%);display:grid;grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}#carta .topo{grid-column:2}#cartaC{grid-row:1/3;grid-column:1;width:min(100%,calc(100dvh - 130px));aspect-ratio:1;border-radius:50%;cursor:pointer;touch-action:manipulation;justify-self:center}
+#ctI h3{margin:0 0 6px}#ctI p{font-size:15px;margin:0 0 10px}#ctL{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:14px}#ctL span{display:flex;gap:5px;align-items:center}#ctB{width:100%}#leg{display:grid;gap:5px;font-size:13px;margin-top:16px}#leg span{display:flex;gap:8px;align-items:center}#leg i{width:12px;height:12px;border-radius:50%;flex:none}
+@media(max-width:700px) and (min-height:481px){#carta{padding:12px}#carta .cx{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:14px}#carta .topo{grid-column:1;grid-row:1}#cartaC{grid-row:2;width:min(100%,calc(100dvh - 330px))}#ctI{grid-row:3;min-height:150px}#leg{display:none}}
+@media(max-height:480px){#carta .cx{grid-template-columns:minmax(0,1fr) minmax(210px,34%);gap:6px 16px;padding:8px 14px}#cartaC{width:min(100%,calc(100dvh - 38px))}#ctI p{font-size:14px;margin-bottom:6px}#ctL{margin-bottom:8px}#leg{display:none}}
 #perdas{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}#perdas span{display:flex;gap:6px;align-items:center}
 </style>
 <section id="base" class="tela modal" hidden role="dialog" aria-label="Baú"><div class="cx m">
@@ -209,12 +213,18 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
   <div id="abas" class="seg" role="tablist"><button role="tab" data-a="jogo">Jogo</button><button role="tab" data-a="amigos" id="abAm">Amigos</button><button role="tab" data-a="ajustes">Ajustes</button><button role="tab" data-a="conta">Conta</button></div>
   <div id="ab_jogo"><div id="ficha"></div><p id="pMar"></p><p class="dic">O mar continua enquanto você está aqui: bichos e outros jogadores não param.</p>
     <div class="l"><button id="volta" class="forte">Continuar</button><button id="inicioB" class="sec">Tela inicial</button></div>
-    <div class="tcl"><span><kbd>Arrastar</kbd>mover a câmera</span><span><kbd>Clique</kbd>bater, usar ou selecionar</span><span><kbd>Roda</kbd>aproximar</span><span><kbd>E</kbd>usar</span><span><kbd>F</kbd>bater</span><span><kbd>Tab</kbd>próxima pessoa</span><span><kbd>1</kbd><kbd>2</kbd>beber e comer</span></div></div>
+    <div class="tcl"><span><kbd>Arrastar</kbd>mover a câmera</span><span><kbd>Clique</kbd>bater, usar ou selecionar</span><span><kbd>Roda</kbd>aproximar</span><span><kbd>E</kbd>usar</span><span><kbd>F</kbd>bater</span><span><kbd>M</kbd>mapa</span><span><kbd>Tab</kbd>próxima pessoa</span><span><kbd>1</kbd><kbd>2</kbd>beber e comer</span></div></div>
   <div id="ab_amigos" hidden><h3>Grupo</h3><div id="grL" class="lst"></div><h3>Amigos</h3><div id="amL" class="lst"></div><div class="l"><button id="conv">Convidar amigo</button></div></div>
   <div id="ab_ajustes" hidden><div class="ops"><button id="somB" class="sec">Som: ligado</button><button id="sombraB" class="sec">Sombras: ligadas</button><button id="limB" class="sec" hidden>Limite de 60 fps: ligado</button><button id="leveB" class="sec">Modo leve: desligado</button></div><p class="dic">Se o jogo engasgar, ligue o modo leve. Ele tira as sombras e baixa a resolução.</p></div>
   <div id="ab_conta" hidden><div id="googleM" hidden><p id="gTxt"></p><div id="gBt"></div></div>
     <h3>Código da ilha</h3><p class="dic">Abre a mesma ilha em outro aparelho, sem Google.</p><button id="codB" class="sec">Mostrar o código da minha ilha</button>
     <div id="codV" hidden><b id="codT"></b><p>Use este código em “Já tenho uma ilha”. Quem tiver o código entra na sua ilha, então não mostre para ninguém.</p><p id="codA" hidden></p><button id="codC" class="sec">Copiar código</button></div></div>
+</div></section>
+<section id="carta" class="tela modal" hidden role="dialog" aria-label="Mapa"><div class="cx">
+  <canvas id="cartaC" width="600" height="600" aria-label="Mapa do mar inteiro"></canvas>
+  <div class="topo"><h2>Mapa</h2><button id="fechaC" class="sec x" aria-label="Fechar">✕</button></div>
+  <div id="ctI"><h3 id="ctT"></h3><p id="ctP"></p><div id="ctL"></div><button id="ctB" class="forte" hidden></button>
+    <div id="leg"><span><i style="background:#ff6b4a"></i>Sua ilha</span><span><i style="background:#6fe09b"></i>Dono jogando agora</span><span><i style="background:#b9c9cf"></i>Dono fora do jogo</span><span><i style="background:#ffe14d"></i>Amigo</span><span><i style="background:#7cc4ff"></i>Grupo</span></div></div>
 </div></section>
 <section id="caiu" class="tela modal" hidden role="dialog" aria-label="Conexão"><div class="cx p">
   <h2 id="cT"></h2><p id="cP"></p><button id="cB" class="forte"></button>
