@@ -106,6 +106,7 @@ async function oi(j, d) {
   const quer = nomeVale(nome) ? nome : c && nomeVale(c.n) ? c.n : '';
   if (!quer) { manda(j, { t: 'semnome', m: 'falta' }); return; }
   if (!contas.livre(quer, c)) { manda(j, { t: 'semnome', m: 'existe', n: quer, s: contas.sugere(quer) }); return; }
+  let com = null; if (d.am) { com = jogo.marDe(nomeLimpo(d.am), String(d.ak || ''), c); if (com.m) { manda(j, { t: 'amigo', m: com.m, n: nomeLimpo(d.am) }); return; } }
   if (c) {
     if (c.n !== quer) contas.nomeia(c, quer); if (g && !c.g) contas.liga(c, g);
     if (c !== daqui) manda(j, { t: 'conta', c: contas.novaChave(c), o: daqui ? 1 : 0 });
@@ -116,7 +117,7 @@ async function oi(j, d) {
   }
   if (c.j) { const v = c.j; jogo.sai(v); v.conta = null; v.mar = null; v.ws.close(4002); }              // a mesma ilha aberta em outro aparelho
   j.conta = c; j.cor = corDe(c);
-  if (!jogo.entra(j)) { j.conta = null; c.j = null; manda(j, { t: 'cheio' }); j.ws.close(1013); }
+  if (!jogo.entra(j, com)) { j.conta = null; c.j = null; manda(j, { t: 'cheio' }); j.ws.close(1013); }
 }
 // quem já está jogando liga a ilha aberta a uma conta do Google
 async function ligaGoogle(j, d) {

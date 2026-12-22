@@ -39,6 +39,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 .ap input::placeholder{color:#ffffff99}.ap input:focus-visible{outline:3px solid var(--agua)}
 .ap input[aria-invalid]{border-color:var(--coral);background:#5a1c10cc}
 #nomeL{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:15px}#nomeS{color:#ffc2b3}#nomeS.bom{color:#8ff0b4}#sug{display:flex;flex-wrap:wrap;gap:8px}#sug button{font-size:15px;padding:8px 14px}
+#amigoL{display:grid;gap:8px;font-size:15px;max-width:54ch}#amC{display:flex;flex-wrap:wrap;gap:8px}#amC button{font-size:15px;padding:8px 14px}
 #google{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#google small{font-size:14px;max-width:34ch}#google a{color:var(--agua)}#gIni,#gBt{min-height:44px;color-scheme:light}
 .ap #codigo{width:min(330px,62vw)}
 .toque #teclas{display:none}
@@ -52,15 +53,16 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
   <p id="gOk" hidden>Google confirmado. Agora escolha seu apelido: é o nome que todos vão ver em cima de você.</p>
   <label class="ap" for="nome">Apelido <input id="nome" maxlength="14" autocomplete="off" spellcheck="false" required placeholder="seu nome no jogo"></label>
   <div id="nomeL" hidden><span id="nomeS" role="status"></span><div id="sug"></div></div>
+  <div id="amigoL" hidden><span id="amT"></span><div id="amC"></div></div>
   <div id="codigoL" class="ap" hidden><label for="codigo">Código da ilha</label><input id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD1234-…"></div>
-  <div class="l"><button id="jogar" class="forte" disabled>Jogar</button><button id="tenho" class="sec">Já tenho uma ilha</button><button id="gSai" class="sec" hidden>Cancelar</button><span id="carga" role="status">Carregando o mar…</span></div>
+  <div class="l"><button id="jogar" class="forte" disabled>Jogar</button><button id="tenho" class="sec">Já tenho uma ilha</button><button id="comAmigo" class="sec">Jogar com amigo</button><button id="gSai" class="sec" hidden>Cancelar</button><span id="carga" role="status">Carregando o mar…</span></div>
   <div id="google" hidden><div id="gIni"></div><small>Com o Google, a mesma ilha abre em qualquer aparelho. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></small></div>
-  <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Mouse</kbd>olhar</span><span><kbd>Clique</kbd>bater</span><span><kbd>E</kbd>usar</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
+  <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Mouse</kbd>olhar</span><span><kbd>Clique</kbd>bater</span><span><kbd>E</kbd>usar</span><span><kbd>Tab</kbd>ou botão direito: selecionar pessoa</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
 </section>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
-#hud.on{opacity:1}
+#hud.on{opacity:1}#hud:not(.on) *{pointer-events:none!important}
 #meta{position:absolute;left:16px;top:16px;max-width:min(330px,calc(100vw - 160px));background:var(--painel);border-radius:14px;padding:12px 16px}
 #meta b{display:block;font:400 18px/1.15 "Lilita One",Nunito,sans-serif;color:var(--areia)}
 #meta small{font-size:14px;display:block;margin-top:3px}
@@ -84,6 +86,16 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #bolsa button u{position:absolute;left:4px;top:2px;font-size:13px;line-height:1;text-decoration:none;color:var(--agua)}
 #bolsa span{font-size:14px;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #dica{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:var(--areia);color:#0b2a35;border-radius:12px;padding:9px 16px 9px 10px;display:flex;gap:10px;align-items:center;font-weight:800;white-space:nowrap}
+#addA{pointer-events:auto;display:flex;gap:8px;align-items:center;margin-top:9px;font-size:15px;padding:8px 14px;min-height:42px}#addA kbd,#pedA kbd,#alvo kbd{padding:3px 7px;font-size:12px}
+#pedA{position:absolute;left:50%;top:118px;transform:translateX(-50%);background:var(--painel);border:2px solid #ffe14d;border-radius:14px;padding:12px 16px;display:grid;gap:10px;justify-items:center;text-align:center;pointer-events:auto;width:max-content;max-width:calc(100vw - 32px)}#pedA>div{display:flex;gap:10px}
+.toque #addA kbd,.toque #pedA kbd,.toque #alvo kbd{display:none}
+#alvo{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:300px;background:var(--painel);border:2px solid #ff6b4a;border-radius:14px;padding:9px 12px;display:grid;gap:7px;pointer-events:auto}#alvo.amigo{border-color:#ffe14d}#alvo.grupo{border-color:#62b0ff}
+#alvo .t{display:flex;align-items:baseline;gap:8px}#alvo .t b{font:400 20px/1.1 "Lilita One",Nunito,sans-serif;color:var(--areia)}#alvo small{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#alX{min-height:32px;width:36px;padding:0;align-self:center}
+#alvo .h{display:flex;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}#alvo .h>i,#grupo i{flex:1;height:11px;border-radius:6px;background:#ffffff24;overflow:hidden;display:block}#alH,#grupo i i{display:block;height:100%;background:#ff6b4a;transition:width .25s}
+#alvo .b{display:flex;gap:7px}#alvo .b button{flex:1 1 auto;font-size:14px;padding:6px 9px;min-height:40px;display:flex;gap:6px;align-items:center;justify-content:center}
+#alvo:not([hidden])~#mare{top:150px}
+#grupo{position:absolute;left:16px;bottom:142px;width:150px;display:grid;gap:6px;background:var(--painel);border-radius:12px;padding:8px 11px;font-size:13px}#grupo b{display:block;color:#9fd2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grupo i{height:8px;margin-top:2px}#grupo i i{background:#62b0ff;margin:0}#grupo .fora{opacity:.5}
+.toque #grupo{bottom:auto;top:250px;left:auto;right:16px;width:110px}
 #dica kbd{background:#0b2a35;color:var(--areia);font-size:15px}
 #ganhos{position:absolute;left:calc(50% + 70px);top:46%;display:grid;gap:4px;font-weight:800;text-shadow:0 1px 4px #000a}
 #ganhos div{display:flex;gap:7px;align-items:center;animation:sobe 1.9s forwards}
@@ -107,16 +119,33 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
  #dir{width:96px;right:12px;top:12px}#mapa{width:96px;height:96px}
  #meta{left:12px;top:12px;max-width:calc(100vw - 136px);padding:9px 12px}#meta b{font-size:16px}
  #mare{left:12px;top:96px;transform:none;width:172px;padding:7px 12px}#mare b{font-size:20px}
+ #alvo{left:12px;top:82px;transform:none;width:min(300px,calc(100vw - 132px))}#alvo .b{flex-wrap:wrap}#alvo:not([hidden])~#mare{top:236px}#pedA{top:34%}.toque #grupo{top:196px;right:12px;width:96px;padding:6px 8px}
  #vida{left:12px;bottom:84px;width:150px;padding:8px 10px;gap:5px}
  #bolsa{bottom:10px;gap:4px;padding:6px;max-width:calc(100vw - 20px)}#bolsa button{width:44px;min-height:50px}
  #dica{bottom:auto;top:58%}
  .toque #joy{bottom:200px;left:16px}.toque #bts{bottom:92px}
 }
+/* celular deitado: painéis em cima, controles embaixo */
+@media(max-height:480px){
+ #meta{left:12px;top:10px;max-width:226px;padding:7px 12px}#meta b{font-size:16px}#meta small{font-size:13px}#addA{margin-top:6px;min-height:38px;padding:5px 12px}
+ #dir{right:12px;top:10px;width:auto;grid-template-columns:auto 88px;gap:5px 7px;justify-items:end;align-content:start}#mapa{width:88px;height:88px;grid-column:2;grid-row:1/3}#fps{grid-column:1;grid-row:1;min-height:40px}#rede{grid-column:1;grid-row:2;align-self:start}
+ #alvo{left:250px;right:222px;top:10px;transform:none;width:auto;max-width:300px;padding:7px 11px;gap:5px}#alvo .b button{min-height:36px;padding:4px 9px}
+ #mare{left:250px;top:10px;transform:none;width:172px;padding:6px 12px}#mare b{font-size:19px}#alvo:not([hidden])~#mare{top:auto;bottom:86px;left:12px}
+ #vida{left:12px;top:74px;bottom:auto;width:128px;padding:7px 10px;gap:3px}#vida i{height:9px}#vida svg.i{width:17px;height:17px}
+ #grupo,.toque #grupo{left:148px;right:auto;top:74px;bottom:auto;width:94px;padding:6px 8px;gap:4px;font-size:12px}
+ #pedA{top:38%}#faixa{top:30%}#faixa h2{font-size:30px}#faixa p{font-size:15px}
+ #bolsa{bottom:8px}#dica{top:auto;bottom:80px}
+ .toque #joy{left:22px;bottom:16px;width:112px;height:112px}.toque #joy i{left:32px;top:32px;width:48px;height:48px}
+ .toque #bts{right:16px;bottom:14px;grid-auto-flow:column;align-items:end}#bts button{width:72px;height:72px}#bts button+button{order:-1}
+}
 </style>
 <div id="hud" aria-live="off">
   <div id="sangue"></div>
   <div id="marca" hidden><span></span></div>
-  <div id="meta"><b></b><small></small></div>
+  <div id="meta"><b></b><small></small><button id="addA" hidden><span></span><kbd>G</kbd></button></div>
+  <div id="alvo" hidden><div class="t"><b id="alN"></b><small id="alI"></small><button id="alX" class="sec" aria-label="Soltar">✕</button></div><div class="h"><i><i id="alH"></i></i><span id="alV"></span></div><div class="b"><button id="alA"><span></span><kbd>G</kbd></button><button id="alG" class="sec"><span></span><kbd>H</kbd></button></div></div>
+  <div id="grupo" aria-label="Seu grupo" hidden></div>
+  <div id="pedA" role="alertdialog" aria-labelledby="pedT" hidden><b id="pedT"></b><div><button id="pedS">Aceitar <kbd>Y</kbd></button><button id="pedN" class="sec">Recusar <kbd>N</kbd></button></div></div>
   <div id="mare" hidden><small></small><b></b><i><i></i></i></div>
   <div id="dir"><canvas id="mapa" width="264" height="264"></canvas><button id="fps" class="sec" aria-label="Abrir log de desempenho">– fps</button><small id="rede" hidden></small></div>
   <div id="nebla"></div>
@@ -151,6 +180,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 #ficha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}#ficha div{background:#ffffff12;border-radius:12px;padding:8px 12px}#ficha small{display:block;font-size:13px}#ficha b{font:400 19px/1.15 "Lilita One",Nunito,sans-serif;color:var(--areia)}
 @media(max-width:560px){#ficha{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #codV{background:#ffffff12;border-radius:14px;padding:12px 14px;margin-top:14px}#codV b{display:block;font-size:17px;letter-spacing:.04em;overflow-wrap:anywhere;color:var(--areia);-webkit-user-select:text;user-select:text}#codV p{font-size:14px;margin:8px 0 12px}
+.lst{display:grid;gap:8px;font-size:15px;margin-bottom:12px}.lst>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lst span{flex:1 1 140px}.lst b{color:var(--areia)}.lst button{font-size:14px;padding:8px 12px;justify-self:start}
 #googleM{margin-top:14px;border-top:1px solid var(--linha);padding-top:6px}#googleM p{font-size:14px}#codA{-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 #perdas{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}#perdas span{display:flex;gap:6px;align-items:center}
 </style>
@@ -164,6 +194,8 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 <section id="pausa" class="tela modal" hidden role="dialog" aria-label="Menu"><div class="cx p">
   <h2>Menu</h2><p id="pInfo"></p><p id="pMar"></p>
   <div class="l"><button id="volta" class="forte">Continuar</button><button id="somB" class="sec">Som: ligado</button><button id="sombraB" class="sec">Sombras: ligadas</button><button id="limB" class="sec" hidden>Limite de 60 fps: ligado</button><button id="leveB" class="sec">Modo leve: desligado</button><button id="codB" class="sec">Código da minha ilha</button></div>
+  <h3>Grupo</h3><div id="grL" class="lst"></div>
+  <h3>Amigos</h3><div id="amL" class="lst"></div><div class="l"><button id="conv">Convidar amigo</button></div>
   <div id="codV" hidden><b id="codT"></b><p>Use este código em “Já tenho uma ilha” para abrir a mesma ilha em outro aparelho. Quem tiver o código entra na sua ilha, então não mostre para ninguém.</p><p id="codA" hidden></p><button id="codC" class="sec">Copiar código</button></div>
   <div id="googleM" hidden><p id="gTxt"></p><div id="gBt"></div></div>
 </div></section>
