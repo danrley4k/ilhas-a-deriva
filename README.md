@@ -29,7 +29,8 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - 8 ilhas de jogadores por mar: até 6 de quem está online e 2 de quem está fora, mais 4 ilhas do tesouro
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
 - com menos de 150 de experiência ninguém ataca nem saqueia você
-- o apelido é obrigatório: aparece em cima do jogador e da ilha
+- o apelido é obrigatório e único: aparece em cima do jogador e da ilha
+- quando o jogo é atualizado, cada um volta para o mesmo lugar e o mar continua como estava
 
 ## Entrada
 

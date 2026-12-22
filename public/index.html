@@ -38,19 +38,22 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 .ap input{font:800 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;width:180px;padding:8px 14px;border:2px solid #ffffff55;border-radius:12px;background:#04222e99;color:var(--texto);-webkit-user-select:text;user-select:text}
 .ap input::placeholder{color:#ffffff99}.ap input:focus-visible{outline:3px solid var(--agua)}
 .ap input[aria-invalid]{border-color:var(--coral);background:#5a1c10cc}
+#nomeL{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:15px}#nomeS{color:#ffc2b3}#nomeS.bom{color:#8ff0b4}#sug{display:flex;flex-wrap:wrap;gap:8px}#sug button{font-size:15px;padding:8px 14px}
 #google{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#google small{font-size:14px;max-width:34ch}#google a{color:var(--agua)}#gIni,#gBt{min-height:44px;color-scheme:light}
 .ap #codigo{width:min(330px,62vw)}
 .toque #teclas{display:none}
-@media(max-height:480px){#inicio{gap:10px}#inicio h1{font-size:44px}#inicio p{display:none}#inicio .l button{font-size:17px;padding:10px 26px}}
+@media(max-height:480px){#inicio{gap:10px;background:linear-gradient(to top,#04222ef2 0,#04222ec4 70%,#04222e80 100%)}#inicio h1{font-size:44px}#inicio p:not(#gOk){display:none}#inicio #gOk{font-size:15px}#inicio .l button{font-size:17px;padding:10px 26px}}
 </style>
 <canvas id="c" tabindex="0" aria-label="Mundo 3D do jogo"></canvas>
 
 <section id="inicio" class="tela">
   <h1>Ilhas à Deriva</h1>
   <p>Esta ilha vai ser só sua. Monte uma jangada, saqueie ilhas do tesouro antes de a maré subir e cuidado: os outros jogadores também navegam por aqui.</p>
+  <p id="gOk" hidden>Google confirmado. Agora escolha seu apelido: é o nome que todos vão ver em cima de você.</p>
   <label class="ap" for="nome">Apelido <input id="nome" maxlength="14" autocomplete="off" spellcheck="false" required placeholder="seu nome no jogo"></label>
+  <div id="nomeL" hidden><span id="nomeS" role="status"></span><div id="sug"></div></div>
   <div id="codigoL" class="ap" hidden><label for="codigo">Código da ilha</label><input id="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD1234-…"></div>
-  <div class="l"><button id="jogar" class="forte" disabled>Jogar</button><button id="tenho" class="sec">Já tenho uma ilha</button><span id="carga" role="status">Carregando o mar…</span></div>
+  <div class="l"><button id="jogar" class="forte" disabled>Jogar</button><button id="tenho" class="sec">Já tenho uma ilha</button><button id="gSai" class="sec" hidden>Cancelar</button><span id="carga" role="status">Carregando o mar…</span></div>
   <div id="google" hidden><div id="gIni"></div><small>Com o Google, a mesma ilha abre em qualquer aparelho. <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></small></div>
   <div id="teclas"><span><kbd>W A S D</kbd>andar e navegar</span><span><kbd>Mouse</kbd>olhar</span><span><kbd>Clique</kbd>bater</span><span><kbd>E</kbd>usar</span><span><kbd>Shift</kbd>correr</span><span><kbd>Espaço</kbd>pular</span><span><kbd>Esc</kbd>pausar</span></div>
 </section>
