@@ -433,7 +433,7 @@ $('fecha').onclick=()=>abre(null);$('volta').onclick=()=>abre(null);
 $('somB').onclick=()=>{mudo=!mudo;$('somB').textContent='Som: '+(mudo?'desligado':'ligado');if(gMar)gMar.gain.value=mudo?0:.11};
 let sombra=true;const poeSombra=v=>{sombra=v;sol.castShadow=v;$('sombraB').textContent='Sombras: '+(v?'ligadas':'desligadas')};$('sombraB').onclick=()=>poeSombra(!sombra);
 function pausa(){if(estado!='jogo')return;const o=ISL.filter(I=>I.d&&I!==MINHA).sort((a,b)=>b.d.o-a.d.o).map(I=>I.d.n+' (nível '+I.d.v+(I.d.o?'':', fora do mar')+')');
- $('pInfo').textContent='O mar continua enquanto você está aqui: bichos e outros jogadores não param.';$('pMar').textContent=`Mar ${marN}. `+(o.length?'Ilhas por perto: '+o.join(', ')+'.':'Nenhuma outra ilha de jogador por enquanto.')+` ${fpsM} quadros por segundo`+(atraso()?`, atraso de ${atraso()} ms.`:'.');$('codV').hidden=true;$('codB').hidden=false;pintaGoogle();abre('pausa');salva()}
+ $('pInfo').textContent='O mar continua enquanto você está aqui: bichos e outros jogadores não param.';$('pMar').textContent=`Mar ${marN}. `+(o.length?'Ilhas por perto: '+o.join(', ')+'.':'Nenhuma outra ilha de jogador por enquanto.')+` ${fpsM} quadros por segundo`+(atraso()?`, atraso de ${atraso()} ms.`:'.');$('codV').hidden=true;$('codB').hidden=false;$('limB').hidden=rapidas<60;pintaLim();pintaGoogle();abre('pausa');salva()}
 /* o código da ilha: é o que abre a mesma ilha em outro aparelho */
 $('codB').onclick=()=>{$('codT').textContent=conta||'';const o=le('ilhas-outra');$('codA').hidden=!o;$('codA').textContent=o?'Outra ilha que estava neste navegador: '+o:'';$('codV').hidden=false;$('codB').hidden=true};
 $('codC').onclick=async()=>{try{await navigator.clipboard.writeText(conta);$('codC').textContent='Copiado'}catch(e){$('codC').textContent='Não deu para copiar'}setTimeout(()=>$('codC').textContent='Copiar código',2000)};
@@ -734,6 +734,8 @@ function mapa(){const s=264,c=s/2,ALC=300,e=c/ALC,C=cos(cy)*e,D=sin(cy)*e,pr=(x,
  if(J.feitos.vela){mc.save();const a=-dif(cy,vento);mc.translate(c+sin(a)*(c-24),c-cos(a)*(c-24));mc.rotate(a);mc.fillStyle='#4fd8d0';mc.beginPath();mc.moveTo(0,-13);mc.lineTo(10,9);mc.lineTo(-10,9);mc.fill();mc.restore()}}
 let tH=0,alvoM=null,ultM='',mX=-99,mY=-99,LW=innerWidth,LH=innerHeight,PH=.16,vez=0;const pj=V();
 let leve=false,trava30=false;
+// telas de 100 Hz ou mais: no celular o jogo desenha uma vez sim, outra não (120 vira 60), para esquentar menos
+let limite=le('ilhas-fps')?le('ilhas-fps')=='60':MOVEL,rapidas=0,tQ=0,iQ=0;const QI=new Float32Array(60),telaHz=()=>{const o=[...QI].filter(v=>v>2).sort((a,b)=>a-b);return o.length?round(1000/o[o.length>>2]):0};
 /* o que aparece em cada ilha depende da distância: longe só o chão e as árvores simples */
 const LONGE=()=>leve?95:165;
 function visiveis(x=PL.x,z=PL.z){for(const I of ISL){const d=hypot(x-I.x,z-I.z)-I.m.r;I.g.visible=d<560;const lg=d>LONGE();if(I.longe!==lg){I.longe=lg;const t=terreno(I.m);I.chao.geometry=lg?t.l:t.g;for(const m of I.alta)m.geometry=G[m.userData.tipo+(lg?'L':'')]}
@@ -769,25 +771,28 @@ const d1=v=>round(v*10)/10;
 function desempenho(dt){
  nF++;tF+=dt;pior=max(pior,dt*1000);if(dt>.0205)lentos++;if(tF<1)return;
  fpsM=round(nF/tF);const I=ilhaEm(PL.x,PL.z,1.25),lg=!I?'Mar':I===MINHA?'Sua ilha':I.d?'Ilha de jogador':I.m.n,c=k=>d1(TM[k]/nF);$('fps').textContent=fpsM+' fps · log';
- if(estado=='jogo'){const am=[seg(),fpsM,round(pior),lentos,c('regras'),c('inim'),c('painel'),c('mapa'),c('desenho'),gN?d1(gS/gN):-1,R.info.render.calls,round(R.info.render.triangles/1000),NIV[niv],lg,PAR.size];LOG.am.push(am);if(LOG.am.length>600)LOG.am.shift();ajusta(pior);}
+ if(estado=='jogo'){const am=[seg(),fpsM,round(pior),lentos,c('regras'),c('inim'),c('painel'),c('mapa'),c('desenho'),gN?d1(gS/gN):-1,R.info.render.calls,round(R.info.render.triangles/1000),NIV[niv],lg,PAR.size];LOG.am.push(am);if(LOG.am.length>600)LOG.am.shift();ajusta(pior,lentos);}
  nF=tF=pior=lentos=gS=gN=0;for(const k in TM)TM[k]=0}
 let testando=null,muito=0,meio=0;
 function poeLeve(v,porque){leve=v;PH=v?.3:.16;U.uLeve.value=v?1:0;trava30=false;visiveis();poeSombra(!v);const i=NIV.findIndex(x=>x<=.86);niv=v?(i<0?NIV.length-1:i):0;mede();$('leveB').textContent='Modo leve: '+(v?'ligado':'desligado');if(porque)evento('modo leve '+(v?'ligado':'desligado')+' ('+porque+')')}
+const pintaLim=()=>$('limB').textContent='Limite de 60 fps: '+(limite?'ligado':'desligado');
+$('limB').onclick=()=>{limite=!limite;grava('ilhas-fps',limite?'60':'max');pintaLim();evento('limite de 60 '+(limite?'ligado':'desligado'));ruim=bom=muito=meio=0};
 $('leveB').onclick=()=>{poeLeve(!leve,'escolha do jogador');grava('ilhas-leve',leve?'1':null);teto=0;testando=null;ruim=bom=muito=meio=0};
-function ajusta(p){
+function ajusta(p,lt){
  if(!leve){muito=fpsM<43?muito+1:0;if(muito>=3){testando=null;muito=0;poeLeve(true,fpsM+' fps');return}}
  else if(!trava30&&niv>=NIV.length-1){meio=fpsM>31&&fpsM<53?meio+1:0;if(meio>=5){trava30=true;evento('travado em 30 fps para ficar estável')}}
  if(trava30)return;
  if(testando){if(++testando.n<3)return;const g=fpsM-testando.f;if(g<2&&testando.f<50&&niv>=NIV.length-1){evento('baixar a resolução não ajudou: o limite não é a placa de vídeo');niv=testando.de;mede();teto=99;ruim=-60}testando=null}
  if(teto==99){return}
- if(fpsM<57&&!(p>70&&fpsM>52)){ruim++;bom=0}else{ruim=max(0,ruim-.5);bom++}
+ // uma travadinha sozinha não conta; muitos quadros lentos no mesmo segundo contam, mesmo com a média alta
+ if((fpsM<57&&!(p>70&&lt<=3))||lt>=9){ruim++;bom=0}else{ruim=max(0,ruim-.5);bom++}
  if(ruim>=2){ruim=0;if(niv<NIV.length-1){testando={f:fpsM,n:0,de:testando?testando.de:niv};teto=niv+1;mudaNiv(niv+1,fpsM+' fps')}else if(SQ<3){SQ=3;evento('sombras atualizadas a cada 3 quadros')}else if(!leve)poeLeve(true,fpsM+' fps')}
  else if(bom>25&&niv>teto){bom=0;mudaNiv(niv-1,'sobrando desempenho')}
  else if(bom>70&&niv>0){teto=niv-1}}
 const lenta=a=>a[1]<58||a[2]>40;
-const culpa=a=>{const cpu=a[4]+a[6]+a[8];return a[2]>60&&a[3]<=3?'travadinha isolada':cpu>9?'processador ('+(a[4]>a[8]?'regras do jogo':'envio do desenho')+')':a[9]>12||a[9]<0?'placa de vídeo':'outro app ou aquecimento'};
+const culpa=a=>{const cpu=a[4]+a[6]+a[8];return a[2]>60&&a[3]<=3?'travadinha isolada':cpu>9?'processador ('+(a[4]>a[8]?'regras do jogo':'envio do desenho')+')':a[9]<0?'placa de vídeo, outro app ou aquecimento':a[9]>12?'placa de vídeo':'outro app ou aquecimento'};
 const resumo=()=>{const a=LOG.am;if(!a.length)return null;const m=i=>a.reduce((s,x)=>s+x[i],0)/a.length;return{segundos:a.length,fpsMedio:d1(m(1)),fpsPior:min(...a.map(x=>x[1])),abaixoDe58:a.filter(x=>x[1]<58).length,piorQuadroMs:max(...a.map(x=>x[2])),quadrosLentos:a.reduce((s,x)=>s+x[3],0),regrasMs:d1(m(4)),painelMs:d1(m(6)),desenhoMs:d1(m(8)),gpuMs:a.some(x=>x[9]>=0)?d1(m(9)):null}};
-function textoLog(){const r=resumo(),am=LOG.am.slice(-240);return['LOG ILHAS À DERIVA v6',`Placa: ${GPU}`,`Aparelho: ${MOVEL?'celular':'computador'}, ${navigator.hardwareConcurrency||'?'} núcleos, tela ${innerWidth}x${innerHeight}, densidade ${DPR}, resolução em uso ${NIV[niv]}x, sombras ${sombra?'ligadas':'desligadas'}, modo leve ${leve?'ligado':'desligado'}`,r?`Resumo: ${JSON.stringify(r)}`:'Sem amostras ainda',`Online: mar ${marN}, ${noMar()} jogadores, atraso ${atraso()??'?'} ms ida e volta`,LOG.med?'Peso por parte (ms): '+LOG.med.map(m=>`\n  ${m.lugar}: total ${m.total} | `+m.partes.map(p=>p[0]+' '+p[1]).join(', ')).join(''):'Peso por parte: não medido','Eventos: '+(LOG.ev.map(e=>e.join('s ')).join('; ')||'nenhum'),'seg|fps|pior ms|lentos|regras|bichos|painel|mapa|desenho|gpu|chamadas|mil tri|res|lugar|jogadores à vista',...am.map(a=>a.join('|'))].join('\n')}
+function textoLog(){const r=resumo(),am=LOG.am.slice(-240);return['LOG ILHAS À DERIVA v7',`Placa: ${GPU}`,`Aparelho: ${MOVEL?'celular':'computador'}, ${navigator.hardwareConcurrency||'?'} núcleos, tela ${innerWidth}x${innerHeight}, densidade ${DPR}, resolução em uso ${NIV[niv]}x, sombras ${sombra?'ligadas':'desligadas'}, modo leve ${leve?'ligado':'desligado'}, tela de ${telaHz()} Hz, limite de 60 ${limite?'ligado':'desligado'}`,r?`Resumo: ${JSON.stringify(r)}`:'Sem amostras ainda',`Online: mar ${marN}, ${noMar()} jogadores, atraso ${atraso()??'?'} ms ida e volta`,LOG.med?'Peso por parte (ms): '+LOG.med.map(m=>`\n  ${m.lugar}: total ${m.total} | `+m.partes.map(p=>p[0]+' '+p[1]).join(', ')).join(''):'Peso por parte: não medido','Eventos: '+(LOG.ev.map(e=>e.join('s ')).join('; ')||'nenhum'),'seg|fps|pior ms|lentos|regras|bichos|painel|mapa|desenho|gpu|chamadas|mil tri|res|lugar|jogadores à vista',...am.map(a=>a.join('|'))].join('\n')}
 /* mede de verdade: desenha a mesma cena com e sem cada parte, esperando a placa terminar */
 const px1=new Uint8Array(4),custo=n=>{const t=performance.now();for(let i=0;i<n;i++){sombraQ();R.render(S,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px1)}return(performance.now()-t)/n},respira=()=>new Promise(r=>setTimeout(r,20));
 const PARTES=()=>[['Mar',[mar]],['Chão das ilhas',ISL.flatMap(I=>I.terr)],['Árvores',ISL.flatMap(I=>I.alta)],['Capim e arbustos',ISL.flatMap(I=>I.peq)],['Pedras e caixas',ISL.flatMap(I=>I.med)],['Bichos',[...BI.values()].map(e=>e.g)],['Outros jogadores',[...PAR.values()].flatMap(P=>[P.g,P.r])],['Você e sua jangada',[H.g,jg.g]],['Construções',ISL.filter(I=>I.casa).map(I=>I.casa)],['Céu e nuvens',[ceu,mNuv]]];
@@ -821,7 +826,7 @@ function passo(dt){
  if(passando>0&&(passando-=dt)<=0)$('nebla').classList.remove('on');
  if(estado=='jogo')anda(dt);mares(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);natureza(dt);bolsasNoChao();if(estado=='jogo')corpo(dt);efeitos(dt);particulas(dt)}
 let ult=0,tS=0,tMorto=0;
-function quadro(t){requestAnimationFrame(quadro);if(trava30&&t-ult<25)return;if(medindo){ult=t;return}const real=clamp((t-ult)/1000||.016,.001,.25);ult=t;const t0=performance.now(),n=real>.04?2:1;for(let i=0;i<n;i++)passo(min(.05,real/n));clima();pares(min(.05,real));transmite(real);const t1=performance.now();
+function quadro(t){requestAnimationFrame(quadro);{const d=t-tQ;tQ=t;if(d>2&&d<200){QI[iQ++%60]=d;if(d<10.2)rapidas++}}if(trava30&&t-ult<25||limite&&t-ult<10.2)return;if(medindo){ult=t;return}const real=clamp((t-ult)/1000||.016,.001,.25);ult=t;const t0=performance.now(),n=real>.04?2:1;for(let i=0;i<n;i++)passo(min(.05,real/n));clima();pares(min(.05,real));transmite(real);const t1=performance.now();
  if(estado=='inicio')camInicio(uT.value);else{camera(min(.05,real));if(estado=='jogo')tela(real);placas()}segue();const t2=performance.now();sombraQ();gpuIni();R.render(S,cam);gpuFim();const t3=performance.now();
  TM.regras+=t1-t0;TM.painel+=t2-t1;TM.desenho+=t3-t2;desempenho(real);if((tS+=real)>8){tS=0;if(estado=='jogo')salva()}}
 
