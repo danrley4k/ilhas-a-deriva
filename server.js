@@ -10,7 +10,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 7;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 8;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -59,13 +59,18 @@ const servidor = http.createServer((req, res) => {
 /* ── posição: nada do que um jogador manda é repassado sem conferir ── */
 // p: [relógio, x, y, z, direção, velocidade, modo (0 a pé, 1 jangada, 2 nadando), golpes, jangada x, z, direção, velocidade (-99 = não tem)]
 const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
+// quantos metros por segundo dá para andar em cada modo, com folga para a internet oscilar. TESTE_VEL só serve para os robôs de teste
+const VEL = +process.env.TESTE_VEL || 1;
+const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? ((f.vela ? 14.5 : 7.4) + (f.casco ? 3 : 0)) * 1.2 : modo === 2 ? 5 : 10.5); };
 function posicao(j, d) {
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
   const p = []; for (let i = 0; i < 12; i++) { const v = d.p[i]; if (typeof v !== 'number' || !Number.isFinite(v)) return; p.push(Math.min(LIM[i][1], Math.max(LIM[i][0], v))); }
   const ag = Date.now(), c = j.conta, dist = Math.hypot(p[1] - j.x, p[3] - j.z), tem = c.troncos >= 10 && c.amarrada;
-  j.folga = Math.min(140, j.folga + (ag - j.anda) * .024); j.anda = ag;
-  if (dist > j.folga) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
-  j.folga -= dist; p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
+  p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; } if (p[6] === 0 && j.mar.naAgua(p[1], p[3])) p[6] = 2;      // ninguém anda em cima da água
+  const v = Math.max(ritmo(j, j.modo, j.x, j.z), ritmo(j, p[6], p[1], p[3])); j.folga = Math.min(Math.max(40, v * 6), j.folga + (ag - j.anda) / 1000 * v); j.anda = ag;
+  const troca = (j.modo === 1) !== (p[6] === 1) && ag - (j.troca || 0) > 1500, salto = troca ? 15 : 0; if (troca) j.troca = ag;       // subir na jangada e descer dela são um pulo só
+  if (dist > j.folga + salto) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
+  j.folga = Math.max(0, j.folga - dist);
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
   j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
   j.txt = JSON.stringify([j.id, p, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0)]);
