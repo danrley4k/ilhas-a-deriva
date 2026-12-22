@@ -34,6 +34,7 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - casa por peças (tecla B ou botão Construir, na própria ilha): piso, parede, porta, janela e telhado grudam em uma grade de 3 m. As regras ficam em `public/mundo.js` (`podePor`, `semApoio`) e o servidor confere tudo. Remover devolve o material inteiro. Até 160 peças por ilha
 - o baú pode mudar de lugar e, vazio, pode ser removido. Ele nunca pode ficar trancado: sem porta, a última parede não entra, para o saque continuar possível
 - tocar em baú, caixa, mesa, árvore ou pedra faz o personagem andar até lá e usar
+- o servidor decide vida, fome, sede, dano, cura, morte, itens, construções e a velocidade máxima a pé, nadando e na jangada. O navegador só mostra; mudar números nele não adianta. `TESTE_VEL` afrouxa a velocidade só para robôs de teste
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
