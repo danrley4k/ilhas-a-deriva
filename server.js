@@ -1,15 +1,19 @@
 'use strict';
-// Servidor do Ilhas à Deriva: entrega a página do jogo e repassa a posição de cada jogador para quem está no mesmo mar.
+// Servidor do Ilhas à Deriva: entrega a página, guarda a ilha de cada jogador e decide tudo que acontece nos mares.
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
+const M = require('./public/mundo.js');
+const { Contas, nomeLimpo, corDe } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
-const VAGAS = 8;            // jogadores por mar
-const MARES = 25;           // mares ao mesmo tempo
-const POR_IP = 24;          // conexões por endereço
-const TICK = 1000 / 15;     // envios por segundo para cada jogador
-const ILHAS = ['mata', 'naufragio', 'gelo', 'vulcao'];
+// onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
+const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
+const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
+const PROTOCOLO = 2;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
+const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
+const PARADO = 8 * 60e3;                              // sai do mar quem fica este tempo sem se mexer
 let versao = 'local'; try { versao = execSync('git rev-parse --short HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) {}
 
 /* ── arquivos ── */
@@ -18,15 +22,19 @@ const arquivos = new Map();
 for (const f of fs.readdirSync(path.join(__dirname, 'public'))) {
   const b = fs.readFileSync(path.join(__dirname, 'public', f)), ext = path.extname(f);
   if (!TIPOS[ext]) continue;
-  arquivos.set('/' + f, { b, gz: ext === '.png' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: ext !== '.html' });
+  // só o motor 3D fica guardado no navegador sem perguntar; o resto é conferido a cada visita
+  arquivos.set('/' + f, { b, gz: ext === '.png' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: f === 'three.min.js' || ext === '.png' });
 }
 arquivos.set('/', arquivos.get('/index.html'));
+
+const contas = new Contas(DADOS), jogo = new Jogo(contas), porIp = new Map(), novas = new Map();
+let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
 
 const servidor = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   if (url === '/saude') {
-    const c = JSON.stringify({ ok: true, versao, jogadores: total, mares: mares.size, memoriaMB: Math.round(process.memoryUsage().rss / 1048576), ligadoMin: Math.round(process.uptime() / 60) });
+    const c = JSON.stringify({ ok: true, versao, jogadores: jogo.jogadores, mares: jogo.mares.size, ilhas: contas.m.size, grava: contas.falhou ? 'com erro' : DADOS === PROVISORIO ? 'provisório' : 'ok', memoriaMB: Math.round(process.memoryUsage().rss / 1048576), usoCpu: Math.round(gastoMs / Math.max(1, Date.now() - desde) * 1000) / 10 + '%', ligadoMin: Math.round(process.uptime() / 60) });
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(c); return;
   }
   const a = arquivos.get(url);
@@ -39,64 +47,69 @@ const servidor = http.createServer((req, res) => {
   res.writeHead(200, h).end(req.method === 'HEAD' ? undefined : c);
 });
 
-/* ── mares e jogadores ── */
-const mares = new Map(), porIp = new Map();
-let total = 0, prox = 1;
-const num = (v, a, b) => { v = Number(v); return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : null; };
-const LIM = [[0, 1e13], [-500, 500], [-20, 80], [-500, 500], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-500, 500], [-500, 500], [-7, 7], [-99, 30]];
-// nada do que um jogador manda é repassado sem conferir
-function confere(d) {
-  if (!d || d.j !== 1 || !Array.isArray(d.p) || d.p.length !== 12) return null;
-  const p = []; for (let i = 0; i < 12; i++) { const v = num(d.p[i], LIM[i][0], LIM[i][1]); if (v === null) return null; p.push(v); }
-  const m = {}; if (d.m && typeof d.m === 'object') for (const k of ILHAS) { const v = num(d.m[k], 0, 600); if (v !== null && d.m[k] !== undefined && d.m[k] !== null) m[k] = v; }
-  return { j: 1, p, n: String(d.n ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 14), s: num(d.s, 0, 3) ?? 0, v: d.v ? 1 : 0, h: d.h ? 1 : 0, m };
+/* ── posição: nada do que um jogador manda é repassado sem conferir ── */
+// p: [relógio, x, y, z, direção, velocidade, modo (0 a pé, 1 jangada, 2 nadando), golpes, jangada x, z, direção, velocidade (-99 = não tem)]
+const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
+function posicao(j, d) {
+  if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
+  const p = []; for (let i = 0; i < 12; i++) { const v = d.p[i]; if (typeof v !== 'number' || !Number.isFinite(v)) return; p.push(Math.min(LIM[i][1], Math.max(LIM[i][0], v))); }
+  const ag = Date.now(), c = j.conta, dist = Math.hypot(p[1] - j.x, p[3] - j.z), tem = c.troncos >= 10 && c.amarrada;
+  j.folga = Math.min(140, j.folga + (ag - j.anda) * .024); j.anda = ag;
+  if (dist > j.folga) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
+  j.folga -= dist; p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
+  if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
+  j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
+  j.txt = JSON.stringify([j.id, p, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0)]);
 }
-function achaMar() {
-  for (const m of mares.values()) if (m.js.size < VAGAS) return m;
-  if (mares.size >= MARES) return null;
-  let i = 1; while (mares.has(i)) i++;
-  const m = { id: i, js: new Map() }; mares.set(i, m); return m;
-}
-const manda = (ws, o) => { if (ws.readyState === 1 && ws.bufferedAmount < 65536) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 
-const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
+/* ── conexões ── */
+const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
 servidor.on('upgrade', (req, soq, cab) => {
   const nega = c => { soq.write(`HTTP/1.1 ${c}\r\nConnection: close\r\n\r\n`); soq.destroy(); };
   if ((req.url || '').split('?')[0] !== '/ws') return nega('404 Not Found');
   const o = req.headers.origin; try { if (o && new URL(o).host !== req.headers.host) return nega('403 Forbidden'); } catch (e) { return nega('403 Forbidden'); }
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',').pop().trim();
   if ((porIp.get(ip) || 0) >= POR_IP) return nega('429 Too Many Requests');
-  wss.handleUpgrade(req, soq, cab, ws => entra(ws, ip));
+  wss.handleUpgrade(req, soq, cab, ws => chega(ws, ip));
 });
-function entra(ws, ip) {
-  const mar = achaMar(); if (!mar) { manda(ws, { t: 'cheio' }); ws.close(1013); return; }
+function chega(ws, ip) {
   porIp.set(ip, (porIp.get(ip) || 0) + 1); total++;
-  const us = new Set([...mar.js.values()].map(j => j.n)); let n = 0; while (us.has(n)) n++;
-  const j = { id: 'j' + (prox++), n, ws, d: null, mudou: false, vivo: true, ficha: 40, visto: Date.now() };
-  mar.js.set(j.id, j);
-  manda(ws, { t: 'ola', id: j.id, n, mar: mar.id, l: [...mar.js.values()].filter(o => o !== j && o.d).map(o => [o.id, o.d]) });
+  const ag = Date.now(), j = { id: prox++, ws, ip, conta: null, mar: null, d: null, txt: '', x: 0, z: 0, yaw: 0, modo: 0, ep: 0, folga: 60, anda: ag, mexeu: ag, golpe: 0, ng: 0, cor: 0, h: 0, vivo: true, ficha: 50, visto: ag, sujo: false };
+  ws.j = j; const espera = setTimeout(() => { if (!j.conta) ws.close(1008); }, 10000);
   ws.on('pong', () => { j.vivo = true; });
   ws.on('message', (b, bin) => {
-    const ag = Date.now(); j.ficha = Math.min(40, j.ficha + (ag - j.visto) * .03); j.visto = ag;      // até 30 mensagens por segundo
+    const ag = Date.now(); j.ficha = Math.min(50, j.ficha + (ag - j.visto) * .035); j.visto = ag;     // até 35 mensagens por segundo
     if (--j.ficha < 0) { if (j.ficha < -300) ws.close(1008); return; }
-    if (bin) return; let d; try { d = JSON.parse(b); } catch (e) { return; }
-    if (d && Number.isFinite(d.q)) { manda(ws, { t: 'q', q: d.q }); return; }
-    const c = confere(d); if (c) { j.d = c; j.mudou = true; }
+    if (bin) return; let d; try { d = JSON.parse(b); } catch (e) { return; } if (!d || typeof d !== 'object') return;
+    try { if (d.p) { if (j.mar) posicao(j, d); } else if (Number.isFinite(d.q)) manda(j, { t: 'pg', q: d.q }); else if (d.a === 'oi') { if (!j.conta) oi(j, d); } else if (j.mar && typeof d.a === 'string') j.mar.acao(j, d); } catch (e) { console.error('erro em mensagem', d.a || 'posição', e); }
   });
   ws.on('error', () => {});
-  ws.on('close', () => {
-    mar.js.delete(j.id); total--; const k = porIp.get(ip) - 1; if (k > 0) porIp.set(ip, k); else porIp.delete(ip);
-    if (!mar.js.size) mares.delete(mar.id); else for (const o of mar.js.values()) manda(o.ws, { t: 'x', id: j.id });
-  });
+  ws.on('close', () => { clearTimeout(espera); total--; const k = porIp.get(ip) - 1; if (k > 0) porIp.set(ip, k); else porIp.delete(ip); if (j.conta) jogo.sai(j); });
 }
-setInterval(() => {
-  for (const mar of mares.values()) {
-    const mud = []; for (const j of mar.js.values()) if (j.mudou) { mud.push([j.id, JSON.stringify([j.id, j.d])]); j.mudou = false; }
-    if (!mud.length) continue;
-    for (const j of mar.js.values()) { const l = mud.filter(x => x[0] !== j.id); if (l.length) manda(j.ws, '{"t":"s","l":[' + l.map(x => x[1]).join(',') + ']}'); }
+function oi(j, d) {
+  if (d.v !== PROTOCOLO) { manda(j, { t: 'versao' }); j.ws.close(4003); return; }
+  let c;
+  if (d.c) { c = contas.acha(d.c); if (!c) { manda(j, { t: 'semconta' }); return; } if (nomeLimpo(d.n)) c.n = nomeLimpo(d.n); }
+  else {
+    const h = Math.floor(Date.now() / 3600e3), k = novas.get(j.ip), n = k && k.h === h ? k.n : 0; if (n >= NOVAS_POR_IP) { manda(j, { t: 'espera' }); j.ws.close(4004); return; }
+    novas.set(j.ip, { h, n: n + 1 }); if (novas.size > 5000) for (const [i, v] of novas) if (v.h !== h) novas.delete(i);
+    const [nova, cred] = contas.cria(d.n); c = nova; manda(j, { t: 'conta', c: cred });
   }
-}, TICK);
-setInterval(() => { for (const mar of mares.values()) for (const j of mar.js.values()) { if (!j.vivo) { j.ws.terminate(); continue; } j.vivo = false; try { j.ws.ping(); } catch (e) {} } }, 15000);
+  if (c.j) { const v = c.j; jogo.sai(v); v.conta = null; v.mar = null; v.ws.close(4002); }              // a mesma ilha aberta em outro aparelho
+  j.conta = c; j.cor = corDe(c);
+  if (!jogo.entra(j)) { j.conta = null; c.j = null; manda(j, { t: 'cheio' }); j.ws.close(1013); }
+}
 
-servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em http://${HOST}:${PORTA}`));
-for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const m of mares.values()) for (const j of m.js.values()) j.ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 400); });
+/* ── relógios ── */
+const mede = f => { const t = process.hrtime.bigint(); try { f(); } catch (e) { console.error(e); } gastoMs += Number(process.hrtime.bigint() - t) / 1e6; };
+let antes = Date.now();
+setInterval(() => mede(() => { const ag = Date.now(), dt = Math.min(.25, (ag - antes) / 1000); antes = ag; jogo.passo(dt); }), 50);
+setInterval(() => mede(() => jogo.posicoes()), 80);
+setInterval(() => mede(() => jogo.bichos()), 100);
+setInterval(() => mede(() => jogo.lento()), 1000);
+setInterval(() => mede(() => contas.grava()), 4000);
+setInterval(() => { try { contas.copia(); } catch (e) { console.error('cópia', e.code); } }, 3600e3);
+setInterval(() => { const ag = Date.now(); for (const ws of wss.clients) { const j = ws.j; if (!j) continue; if (!j.vivo) { ws.terminate(); continue; } if (j.mar && ag - j.mexeu > PARADO) { ws.close(4001); continue; } j.vivo = false; try { ws.ping(); } catch (e) {} } if (ag - desde > 300e3) { desde = ag; gastoMs = 0; } }, 15000);
+
+servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em http://${HOST}:${PORTA}, ${contas.m.size} ilhas em ${DADOS}`));
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); });

@@ -1,0 +1,50 @@
+'use strict';
+// Contas: a ilha, o baú e o progresso de cada jogador, gravados em disco (um arquivo por pessoa).
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const M = require('../public/mundo.js');
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const codigo = n => Array.from(crypto.randomBytes(n), b => LETRAS[b & 31]).join('');
+const resumo = s => crypto.createHash('sha256').update(s).digest('hex');
+const vazio = () => Object.fromEntries(M.ITENS.map(k => [k, 0]));
+const nomeLimpo = v => String(v ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 14);
+
+class Contas {
+  constructor(dir) {
+    this.dir = dir; this.m = new Map(); this.sujas = new Set(); this.falhou = false;
+    try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (e) { this.falhou = true; console.error('sem lugar para gravar em', dir, e.code, '- as ilhas só duram enquanto o servidor estiver ligado'); return; }
+    for (const f of fs.readdirSync(dir)) if (/^[A-Z2-9]{8}\.json$/.test(f)) try { const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); this.m.set(c.id, this.completa(c)); } catch (e) { console.error('conta ilegível', f); }
+  }
+  completa(c) {
+    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || [];
+    c.lugar = null; c.volta = null; c.j = null; c.poder = this.poder(c); return c;
+  }
+  cria(nome) {
+    let id; do id = codigo(8); while (this.m.has(id)); const ch = codigo(16), ag = Date.now();
+    const c = this.completa({ id, h: resumo(ch), n: nomeLimpo(nome) || 'Náufrago ' + (1 + this.m.size % 999), criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
+    this.m.set(id, c); this.suja(c); return [c, id + '-' + ch.match(/.{4}/g).join('-')];
+  }
+  acha(cred) {
+    const t = String(cred || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (t.length !== 24) return null;
+    const c = this.m.get(t.slice(0, 8)); if (!c) return null; const a = Buffer.from(resumo(t.slice(8))), b = Buffer.from(c.h); return a.length === b.length && crypto.timingSafeEqual(a, b) ? c : null;
+  }
+  // uma cópia por dia de todas as contas, guardando as 7 últimas
+  copia() {
+    const d = path.join(this.dir, 'copias'), f = path.join(d, new Date().toISOString().slice(0, 10) + '.json.gz'); fs.mkdirSync(d, { recursive: true }); if (fs.existsSync(f)) return;
+    fs.writeFileSync(f + '.novo', require('zlib').gzipSync(JSON.stringify([...this.m.values()].map(({ lugar, volta, j, poder, ...c }) => c)))); fs.renameSync(f + '.novo', f);
+    const l = fs.readdirSync(d).filter(n => n.endsWith('.json.gz')).sort(); for (const n of l.slice(0, -7)) fs.unlinkSync(path.join(d, n));
+  }
+  poder(c) { let p = c.troncos >= 10 && c.amarrada ? 5 : 0; for (const k in M.OBRAS) if (c.feitos[k]) p += M.OBRAS[k].p; return p + Math.min(40, (c.saques || 0) * 2); }
+  suja(c) { c.poder = this.poder(c); this.sujas.add(c); }
+  grava() {
+    for (const c of this.sujas) {
+      const { lugar, volta, j, poder, ...d } = c, f = path.join(this.dir, c.id + '.json');
+      try { fs.writeFileSync(f + '.novo', JSON.stringify(d)); fs.renameSync(f + '.novo', f); } catch (e) { this.falhou = true; console.error('não gravou', c.id, e.code); continue; }
+      this.falhou = false;
+      this.sujas.delete(c);
+    }
+  }
+}
+const mascara = c => { let f = 0; for (const k in M.OBRAS) if (M.OBRAS[k].m && c.feitos[k]) f |= M.OBRAS[k].m; return f; };
+const carga = c => M.ITENS.reduce((s, k) => s + c.inv[k], 0), cabe = c => c.feitos.mochila ? 40 : 24;
+const corDe = c => [...c.id].reduce((s, l) => s + l.charCodeAt(0), 0) % 4;   // cor da roupa e da vela
+module.exports = { Contas, corDe, vazio, nomeLimpo, mascara, carga, cabe };

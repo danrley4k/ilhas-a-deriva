@@ -1,6 +1,6 @@
 # Ilhas à Deriva
 
-Jogo 3D de sobrevivência e extração no navegador: monte uma jangada, navegue até outras ilhas, saqueie e volte antes de a maré cobrir tudo.
+Jogo 3D online de sobrevivência no navegador: monte uma jangada, saqueie ilhas do tesouro antes de a maré subir e defenda a sua ilha dos outros jogadores.
 
 **Jogar:** https://216-128-172-27.sslip.io
 
@@ -10,13 +10,23 @@ Jogo 3D de sobrevivência e extração no navegador: monte uma jangada, navegue 
 node server.js
 ```
 
-Abra http://localhost:3000 em duas abas para ver dois jogadores no mesmo mar.
+Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogadores no mesmo mar. As ilhas ficam na pasta `dados`.
 
 ## O que tem aqui
 
-- `public/index.html`: o jogo inteiro (Three.js r160 em `public/three.min.js`)
-- `server.js`: entrega a página e repassa a posição dos jogadores por WebSocket, até 8 por mar
+- `public/index.html` e `public/jogo.js`: o jogo no navegador (Three.js r160 em `public/three.min.js`)
+- `public/mundo.js`: relevo, lugar de cada árvore, preços e números. É o mesmo arquivo no navegador e no servidor, por isso todos veem o mesmo mundo
+- `server.js`: entrega a página, recebe as conexões e confere as posições
+- `servidor/contas.js`: a ilha de cada jogador, gravada em disco (um arquivo por pessoa e uma cópia por dia)
+- `servidor/jogo.js`: sorteio dos mares por poder e experiência
+- `servidor/mar.js`: tudo que acontece em um mar: árvores, caixas, bichos, maré, tubarões, saques e lutas
 - `implantar/instala.sh`: prepara um Ubuntu 24.04 novo, com HTTPS e atualização automática a partir deste repositório
-- `/saude`: mostra a versão no ar e quantos estão jogando
+- `/saude`: mostra a versão no ar, quantos estão jogando e se as ilhas estão sendo gravadas
+
+## Regras do online
+
+- 8 ilhas de jogadores por mar: até 6 de quem está online e 2 de quem está fora, mais 4 ilhas do tesouro
+- quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
+- com menos de 150 de experiência ninguém ataca nem saqueia você
 
 Cada envio para a branch `main` vai para o servidor em cerca de um minuto.

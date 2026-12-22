@@ -1,0 +1,76 @@
+'use strict';
+// Quem entra em qual mar. Prioridade: gente online com poder parecido; depois completa com até 2 ilhas de quem está offline.
+const M = require('../public/mundo.js');
+const { Mar, manda, VISTA } = require('./mar.js'), { carga, nomeLimpo } = require('./contas.js');
+const { hypot, random, abs, floor, PI, sin, cos, atan2 } = Math;
+const ONLINE = 6, OFFLINE = 2, MARES = 30, POR_MAR = 14, VOLTA = 90e3, DIAS = 30 * 864e5;
+const r2 = v => Math.round(v * 100) / 100;
+const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online === on ? 1 : 0), 0);
+
+class Jogo {
+  constructor(contas) { this.contas = contas; this.mares = new Map(); }
+  get jogadores() { let n = 0; for (const m of this.mares.values()) n += m.js.size; return n; }
+  novoMar() { if (this.mares.size >= MARES) return null; let i = 1; while (this.mares.has(i)) i++; const m = new Mar(i, this); this.mares.set(i, m); return m; }
+  // 70% das vezes procura gente parecida, 20% mais forte, 10% mais fraca
+  alvo(c) { const r = random(); return r < .7 ? c.poder : r < .9 ? c.poder * 1.3 + 8 : c.poder * .7; }
+  media(mar) { const on = mar.ils.filter(i => i.conta && i.online), l = on.length ? on : mar.ils.filter(i => i.conta); return l.length ? l.reduce((s, i) => s + i.conta.poder, 0) / l.length : null; }
+  lugarLivre(mar) {
+    const vista = i => mar.naVista(i.x, i.z), livres = mar.ils.slice(0, 8).filter(i => !i.conta), off = mar.ils.slice(0, 8).filter(i => i.conta && !i.online && !vista(i));
+    // perto de alguém que esteja online, para as pessoas se encontrarem
+    const on = mar.ils.filter(i => i.conta && i.online), dist = i => on.length ? Math.min(...on.map(o => hypot(o.x - i.x, o.z - i.z))) : 0;
+    const a = livres.filter(i => !vista(i)).sort((x, y) => dist(x) - dist(y))[0] || livres.sort((x, y) => dist(x) - dist(y))[0]; return a || off[0] || null;
+  }
+  sorteiaCasa(c) {
+    // com pouca gente, o que importa é juntar todo mundo; com muita, pesa mais a diferença de poder
+    const n = this.jogadores, junta = n < 13 ? 14 : n < 40 ? 9 : 5, alvo = this.alvo(c), novato = c.xp < M.INICIANTE; let melhor = null, custo = 1e9, dist = 0;
+    for (const mar of this.mares.values()) {
+      const on = conta(mar, true); if (on >= ONLINE || mar.js.size >= POR_MAR || !this.lugarLivre(mar)) continue; const m = this.media(mar), ini = mar.ils.filter(i => i.conta && i.online && i.conta.xp < M.INICIANTE).length;
+      const df = m === null ? 0 : abs(m - alvo), q = df - on * junta + (on && (ini > on / 2) !== novato ? 45 : 0); if (q < custo) { custo = q; melhor = mar; dist = df; }
+    }
+    if (!melhor || (n > 50 && dist > 45)) { const n = this.novoMar(); if (n) { melhor = n; this.completa(n, c.poder, true); } } return melhor;
+  }
+  completa(mar, poder, ja) {
+    let falta = OFFLINE - conta(mar, false); const ag = Date.now();
+    while (falta-- > 0) {
+      if (!ja && random() > .35) return; const livres = mar.ils.slice(0, 8).filter(i => !i.conta && (ja || !mar.naVista(i.x, i.z))); if (!livres.length || (!ja && mar.ils.slice(0, 8).filter(i => !i.conta).length <= 1)) return;
+      const cs = [...this.contas.m.values()].filter(c => !c.j && !c.lugar && !c.volta && c.xp >= M.INICIANTE && c.escudo < ag && ag - c.visto < DIAS); if (!cs.length) return;
+      cs.sort((a, b) => abs(a.poder - poder) + random() * 25 - abs(b.poder - poder) - random() * 25); mar.poeCasa(livres[floor(random() * livres.length)].i, cs[0], false);
+    }
+  }
+  entra(j) {
+    const c = j.conta; c.j = j; c.visto = Date.now(); let mar, pos = null;
+    if (c.lugar) mar = c.lugar.mar; else { mar = this.sorteiaCasa(c); if (!mar) return false; const l = this.lugarLivre(mar); if (l.conta) mar.tiraCasa(l.i); mar.poeCasa(l.i, c, true); }
+    const il = mar.ils[c.lugar.i]; if (!il.online) { il.online = true; mar.avisaIlha(il); }
+    if (c.volta) { const v = c.volta; c.volta = null; if (v.ate > Date.now() && this.mares.get(v.mar.id) === v.mar) { mar = v.mar; pos = v; } else this.perdeu(c, v); }
+    this.conta(j); if (c.recados.length) { manda(j, { t: 'rec', l: c.recados }); c.recados = []; } this.contas.suja(c); mar.entra(j, pos || this.emCasa(c)); return true;
+  }
+  emCasa(c) { const il = c.lugar.mar.ils[c.lugar.i]; return { x: il.x, z: il.z + 2.5, yaw: PI, b: 0 }; }
+  sai(j) {
+    const c = j.conta, mar = j.mar; if (mar) mar.sai(j); if (!c || c.j !== j) return; c.j = null; c.visto = Date.now(); const l = c.lugar; if (l) { const il = l.mar.ils[l.i]; il.online = false; l.mar.avisaIlha(il);
+      // fora de casa, a pessoa tem 90 segundos para reconectar; depois a mochila fica no mar
+      if (mar && (mar !== l.mar || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.35)) c.volta = { mar, x: j.x, z: j.z, yaw: j.yaw || 0, b: j.modo === 1, ate: Date.now() + VOLTA }; }
+    this.contas.suja(c);
+  }
+  perdeu(c, v) { if (carga(c)) { if (this.mares.get(v.mar.id) === v.mar) v.mar.larga(c, v.x, v.z); else { for (const k in c.inv) c.inv[k] = 0; c.comSaque = false; } c.recados.push({ caiu: 1, em: Date.now() }); } this.contas.suja(c); }
+  voltaPraCasa(j) { const c = j.conta, l = c.lugar; if (j.mar !== l.mar) { j.mar.sai(j); l.mar.entra(j, this.emCasa(c)); } else { const p = this.emCasa(c); j.x = p.x; j.z = p.z; j.modo = 0; j.folga = 60; manda(j, { t: 'tp', ep: ++j.ep, x: p.x, z: p.z, y: r2(p.yaw), casa: 1 }); j.mar.visao(j); } }
+  atravessa(j) {
+    const c = j.conta, de = j.mar, casa = c.lugar.mar, a = atan2(j.z, j.x) + PI, pos = { x: cos(a) * 525, z: sin(a) * 525, yaw: atan2(-cos(a), -sin(a)), b: 1 }; let para = casa;
+    if (de === casa) {
+      const alvo = this.alvo(c); let q = 1e9; para = null; for (const m of this.mares.values()) { if (m === casa || m.js.size >= POR_MAR) continue; const v = abs((this.media(m) ?? alvo) - alvo) - conta(m, true) * 14 + random() * 20; if (v < q) { q = v; para = m; } }
+      if (!para) { para = this.novoMar(); if (!para) { manda(j, { t: 'av', a: 'Neblina fechada', b: 'Nenhum outro mar disponível agora.' }); return; } this.completa(para, c.poder, true); }
+    }
+    de.sai(j); para.entra(j, pos); manda(j, { t: 'av', a: para === casa ? 'De volta ao seu mar' : 'Outro mar', b: para === casa ? 'Guarde o saque no baú.' : 'Para voltar, atravesse a neblina de novo.' });
+  }
+  conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, es: Math.max(0, c.escudo - Date.now()) }); }
+  passo(dt) { for (const m of this.mares.values()) if (m.js.size) m.passo(dt); }
+  posicoes() { for (const m of this.mares.values()) if (m.js.size) { m.posicoes(); for (const j of m.js.values()) if (j.sujo) this.conta(j); } }
+  bichos() { for (const m of this.mares.values()) if (m.js.size) m.bichosFoto(); }
+  lento() {
+    const ag = Date.now(); for (const c of this.contas.m.values()) if (c.volta && c.volta.ate < ag) { const v = c.volta; c.volta = null; this.perdeu(c, v); }
+    for (const m of [...this.mares.values()]) {
+      if (m.js.size) m.lento(); else if (!conta(m, true) && ag - m.vazioDesde > 60e3) { for (const i of m.ils) if (i.conta) i.conta.lugar = null; this.mares.delete(m.id); continue; }
+      const off = m.ils.slice(0, 8).filter(i => i.conta && !i.online && !i.conta.volta); if (off.length > OFFLINE) { const i = off.sort((a, b) => a.conta.visto - b.conta.visto).find(i => !m.naVista(i.x, i.z)); if (i) m.tiraCasa(i.i); } else if (m.js.size && random() < .08) this.completa(m, this.media(m) ?? 0, false);
+    }
+  }
+}
+module.exports = { Jogo, nomeLimpo };
