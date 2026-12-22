@@ -17,7 +17,7 @@ class Contas {
     for (const c of [...this.m.values()].sort((a, b) => a.criada - b.criada)) { const k = chaveNome(c.n); if (nomeVale(c.n) && !this.porNome.has(k)) this.porNome.set(k, c); }
   }
   completa(c) {
-    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || []; c.am = c.am || {}; c.ped = c.ped || []; c.nao = c.nao || {};
+    c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || []; c.am = c.am || {}; c.ped = c.ped || []; c.nao = c.nao || {}; c.casa = Array.isArray(c.casa) ? c.casa : [];      // casa: peças; bp: lugar do baú (sem = o de fábrica, 0 = guardado)
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }
   cria(nome) {
@@ -67,7 +67,8 @@ class Contas {
 const chaveNome = n => String(n || '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 // apelido é obrigatório; "Náufrago 12" era dado sozinho a quem deixava em branco
 const nomeVale = n => chaveNome(n).length >= 2 && !/^Náufrago \d+$/.test(n);
+const bauDe = c => c.bp === 0 ? null : c.bp || M.BAU;
 const mascara = c => { let f = 0; for (const k in M.OBRAS) if (M.OBRAS[k].m && c.feitos[k]) f |= M.OBRAS[k].m; return f; };
 const carga = c => M.ITENS.reduce((s, k) => s + c.inv[k], 0), cabe = c => c.feitos.mochila ? 40 : 24;
 const corDe = c => [...c.id].reduce((s, l) => s + l.charCodeAt(0), 0) % 4;   // cor da roupa e da vela
-module.exports = { Contas, corDe, vazio, nomeLimpo, nomeVale, mascara, carga, cabe };
+module.exports = { Contas, corDe, vazio, nomeLimpo, nomeVale, mascara, carga, cabe, bauDe };

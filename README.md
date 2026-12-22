@@ -31,6 +31,9 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - mochila cheia: o que não cabe cai no chão e fica 4 minutos. Caixa ou mochila caída que não cabe inteira abre uma janela com os dois lados, para escolher ou arrastar. A tecla I (ou o botão da mochila) abre a mochila com o chão do outro lado
 - barra rápida com 5 quadrados (teclas 1 a 5): coco e comida são usados na hora; os outros itens abrem a mochila. Na janela de itens dá para arrastar e escolher o que fica em cada quadrado
 - o botão de ação (tecla E) só aparece perto de algo que dá para usar, com o ícone do que está mais perto
+- casa por peças (tecla B ou botão Construir, na própria ilha): piso, parede, porta, janela e telhado grudam em uma grade de 3 m. As regras ficam em `public/mundo.js` (`podePor`, `semApoio`) e o servidor confere tudo. Remover devolve o material inteiro. Até 160 peças por ilha
+- o baú pode mudar de lugar e, vazio, pode ser removido. Ele nunca pode ficar trancado: sem porta, a última parede não entra, para o saque continuar possível
+- tocar em baú, caixa, mesa, árvore ou pedra faz o personagem andar até lá e usar
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
