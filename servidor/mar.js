@@ -110,9 +110,14 @@ class Mar {
       case 'g': {                                                   // guardar tudo no baú
         if (!noBau || !carga(c)) return; for (const k of M.ITENS) { c.bau[k] += c.inv[k]; c.inv[k] = 0; } if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
+      case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
+        if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return;
+        const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, c.bau[d.k], cabe(c) - carga(c)); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; c.bau[d.k] += d.d ? n : -n;
+        if (d.d && c.comSaque && !carga(c)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, !!d.d); return;
+      }
       case 'r': { if (!noBau) return; for (const k of ['coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c) - carga(c))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
       case 'o': {                                                   // construir
-        const o = M.OBRAS[d.k]; if (!noBau || !Object.hasOwn(M.OBRAS, d.k) || c.feitos[d.k] || ((d.k === 'vela' || d.k === 'casco') && !(c.troncos >= 10 && c.amarrada)) || !this.paga(c, o.c)) return;
+        const o = M.OBRAS[d.k]; if (!casa || !pe || !perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 5) || !Object.hasOwn(M.OBRAS, d.k) || c.feitos[d.k] || ((d.k === 'vela' || d.k === 'casco') && !(c.troncos >= 10 && c.amarrada)) || !this.paga(c, o.c)) return;
         c.feitos[d.k] = 1; this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
       case 't': { if (!casa || c.troncos >= 10 || !this.naVaga(j, casa) || !this.paga(c, { madeira: 1 })) return; c.troncos++; this.mudou(j); return; }
