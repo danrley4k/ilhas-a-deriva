@@ -76,7 +76,7 @@ class Jogo {
     const c = j.conta, ag = Date.now(), av = (a, b) => manda(j, { t: 'av', a, b: b || '' }); if (!o || o === c) return; if (this.noGrupo(c, o)) return av(o.n + ' já está no seu grupo');
     if (!o.j || !o.j.mar) return av(o.n + ' está fora do jogo'); if (o.gr) return av(o.n + ' já está em outro grupo'); if (c.gr && c.gr.m.length >= GRUPO) return av('Grupo cheio', 'Cabem até ' + GRUPO + ' pessoas.');
     if (c.cg.some(x => x.id === o.id && x.ate > ag)) return this.junta(o, c);                              // os dois se chamaram
-    o.cg = o.cg.filter(x => x.ate > ag); if (!o.cg.some(x => x.id === c.id)) { o.cg.push({ id: c.id, ate: ag + 60e3 }); if (o.cg.length > 8) o.cg.shift(); manda(o.j, { t: 'pg', id: c.id, n: c.n }); } av('Convite enviado para ' + o.n, 'Vale por 1 minuto.');
+    o.cg = o.cg.filter(x => x.ate > ag); if (!o.cg.some(x => x.id === c.id)) { o.cg.push({ id: c.id, ate: ag + 60e3 }); if (o.cg.length > 8) o.cg.shift(); manda(o.j, { t: 'chg', id: c.id, n: c.n }); } av('Convite enviado para ' + o.n, 'Vale por 1 minuto.');
   }
   responde(j, id, sim) {
     const c = j.conta, x = c.cg.find(x => x.id === id && x.ate > Date.now()), o = x && this.contas.m.get(id); c.cg = c.cg.filter(y => y.id !== id); if (!sim) { if (o && o.j) manda(o.j, { t: 'av', a: c.n + ' não quis entrar no grupo', b: '' }); return; }
