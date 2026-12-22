@@ -2,6 +2,8 @@
 
 Jogo 3D de sobrevivência e extração no navegador: monte uma jangada, navegue até outras ilhas, saqueie e volte antes de a maré cobrir tudo.
 
+**Jogar:** https://216-128-172-27.sslip.io
+
 ## Rodar no computador
 
 ```
