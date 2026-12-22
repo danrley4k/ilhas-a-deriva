@@ -35,6 +35,7 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - o baú pode mudar de lugar e, vazio, pode ser removido. Ele nunca pode ficar trancado: sem porta, a última parede não entra, para o saque continuar possível
 - tocar em baú, caixa, mesa, árvore ou pedra faz o personagem andar até lá e usar
 - o servidor decide vida, fome, sede, dano, cura, morte, itens, construções e a velocidade máxima a pé, nadando e na jangada. O navegador só mostra; mudar números nele não adianta. `TESTE_VEL` afrouxa a velocidade só para robôs de teste
+- arco: feito na mesa, vem com 8 flechas; cada feixe faz 5 (máximo 40, fora da mochila). Atira até 30 m na pessoa selecionada ou no bicho à frente. O servidor confere alcance, morro, parede e tempo entre tiros; a flecha mira onde o alvo vai estar, então mudar de direção escapa. Vale a regra do grupo e a dos iniciantes
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
