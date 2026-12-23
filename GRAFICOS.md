@@ -27,6 +27,10 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - Folha e casca de verdade (Alta): o material é o `mRe` (e o `mRef`, que fica transparente na frente da câmera). A forma precisa do atributo `aUv` (u, v, tipo): 1 galho com folhas, 2 folha de coqueiro, 3 casca, 4 tronco de coqueiro, 5 miolo da copa com folhas pintadas. As folhas são desenhadas uma vez só, em `texFolhas()`. `mAlta(tipo)` escolhe o material da árvore pela qualidade.
 - A árvore realista só aparece de perto: até 12 m no celular e 20 m no PC (`Dp`, em `instancia`). Depois disso entra a da Média. Aumentar essa distância pesa muito na mata: medir antes.
 - No `jogo.js`, `MOVEL` quer dizer "é celular". A tabela de tamanhos do `mundo.js`, que tem o mesmo nome, entra aqui como `TAMO`.
+- Pedra, reboco pintado, madeira, ferro, vidro, telha, pano e palha de verdade (Alta): o material é o `mTo` (e o `mLar`, na casa), com o relevo feito em `superf()`. A forma precisa do atributo `aS` (u, v em metros e o tipo): 1 parede de pedra, 2 reboco pintado, 3 madeira, 4 ferro, 5 vidro, 6 telha, 7 pedra solta, 8 laje do chão, 9 pano, 10 palha. Peça sem `aS` continua funcionando, só fica sem relevo.
+- Para montar peças novas da Média e da Alta, usar a `forja(alta, semente)`: `roda` (peça redonda), `caixa` e `hexa` (seis lados), `haste` (comprida), `parede` (redonda com buracos), e prontos `barrilF`, `caixoteF`, `cordaF`, `lacoF`, `roloF`, `gradeF`, `posteL`, `bandeiraF`, `janelaF`. Ela já põe o `aS` sozinha.
+- Na Alta, a casa e o farol levam no fim da mesma peça uma cópia simples só para a sombra (`userData.sb`, `sombraS`). Se criar uma construção nova em `casaGeo`, ponha a versão simples também nessa parte, senão ela fica sem sombra na Alta.
+- Farol e cais por qualidade: Leve usa `fazTorre`, `baseTorre` e `fazCais`; Média e Alta usam `torreR`, `baseR`, `farol1R` e `caisR`. Tudo lê as medidas de `FAROL` e `CAIS` (`mundo.js`). Um nível novo no farol já sai nas três; o que deixa cada um mais imponente (contrafortes, anéis, cúpula dourada, flâmulas) está em `torreR`, por `nv`.
 - O arbusto guarda a mola dele na quarta linha da matriz (`V_.B`). Só o material `mMo` sabe ler isso; não usar outro material nele.
 
 ## Já tem as três versões
@@ -34,17 +38,19 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - arbusto
 - árvore da mata
 - coqueiro
+- farol, níveis 1 a 5 (o nível 1 usa o mesmo modelo na Leve e na Média)
+- cais, níveis 1 a 4
+- estacas da casa no morro: travessas em X, corda, pedra no pé e lenha
+- cercado e curral, com a porteira (`cercaR` e `portaR`; a Leve usa `fazCerca` e `portaG`)
+- filhotes de galinha, porco e cabra (`filhoteG`): um corpo só para as três, com penugem, pele e pelo na Alta
+- galinha, porco, cabra e caranguejos: na Alta, penas, pele, pelo e casca (`peleB` e o atributo `aPl`, no material `mBi`); a forma ainda é a mesma nas três
+- casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
 
 ## Falta fazer
 
 - só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, flor, bancada, baú, peças da casa, jangada, animais, caranguejos, tubarão
+- um modelo só para todas: graveto, pedrinha, pinheiro, flor, bancada, baú, fogueira, coletor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
 - na Alta só muda a textura: pessoas
-- farol níveis 2 a 5: só tem modelo simples (`fazTorre` e `baseTorre`, em `jogo.js`). Cada nível tem que parecer mais imponente que o anterior. Medidas na seção abaixo
-- cais níveis 2 a 4: só tem modelo simples (`fazCais`, em `jogo.js`), posto por cima do cais de sempre (`PECA.pier`). Medidas na seção abaixo
-- cercado níveis 1 e 2: só tem modelo simples (`fazCerca` e `portaG`, em `jogo.js`). Medidas em `CERCA`, em `mundo.js`: 6 × 6 m no 1 e 8,4 × 7,8 m no 2, com a porteira de 1,6 m no meio da frente (+z). A cerca acompanha o chão (cada mourão pega a altura com `altM`) e a porteira é uma malha à parte, com a dobradiça na origem, porque ela abre. O 2 tem que parecer bem melhor que o 1: hoje tem abrigo, cocho e pés de pedra e um portal
-- filhotes: hoje são o animal adulto menor (`a.te`, em `chegaGado`). Um pintinho, um leitãozinho e um cabritinho de verdade ficariam melhor
-- piso em estacas: a casa agora pode ficar até 7 m acima do chão no morro. As estacas compridas estão peladas: faltam travessas em X e alguma coisa embaixo
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
