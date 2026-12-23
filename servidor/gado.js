@@ -74,7 +74,7 @@ module.exports = {
     }
     if (!meu) return; const R = this.jangadaDe(j), a = meu;
     if (d.a === 'gm') {
-      if (!R || a.jan !== R.k.id) return nao('Espere ' + nome(a) + ' subir'); if (!R.k.conta.feitos.vela) return nao('Precisa da vela', 'A corda é presa no mastro dela.'); if (this.gado.filter(o => o.mas === R.k.conta.id).length >= M.CONVES) return nao('Jangada cheia', `Cabem ${M.CONVES} animais.`);
+      if (!R || a.jan !== R.k.id) return nao('Espere ' + nome(a) + ' subir'); if (!R.k.conta.feitos.vela) return nao('Precisa da vela', 'A corda é presa no mastro dela.'); if (this.gado.filter(o => o.mas === R.k.conta.id).length >= M.CONVES(R.k.conta.feitos)) return nao('Jangada cheia', `Cabem ${M.CONVES(R.k.conta.feitos)} animais.`);
       a.jp = 0; a.mas = R.k.conta.id; a.dono = null; a.i = -1; this.arruma(a, R.k); this.salvaGado(R.k.conta); return;
     }
     if (d.a === 'gs') {
