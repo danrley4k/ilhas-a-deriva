@@ -59,6 +59,11 @@ class Mar {
 
   /* ── corpo: vida, fome e sede são decididas aqui; o navegador só mostra ── */
   naAgua(x, z) { if (this.alt(x, z) > -1.8) return false; for (const il of this.ils) if (il.m && il.m.pier && abs(x - il.x) < il.m.pier.w + .4 && z - il.z > il.m.pier.z0 - .4 && z - il.z < il.m.pier.z1) return false; return true; }
+  // carona: c = [de quem é a jangada, para o lado, para a frente, para onde olha], tudo visto de dentro dela
+  carona(j, c) {
+    if (c.length !== 4 || !c.every(Number.isFinite)) return null; const k = this.js.get(c[0]); if (!k || k === j || !k.jg || !k.d || k.d[11] <= -90) return null;
+    const u = max(-2.2, min(2.2, c[1])), w = max(-2.6, min(2.6, c[2])), s = Math.sin(k.d[10]), q = Math.cos(k.d[10]); return { id: k.id, k, x: k.jg[0] + u * q + w * s, z: k.jg[1] - u * s + w * q, u: r2(u), w: r2(w), l: r2(max(-7, min(7, c[3]))) };
+  }
   // em cima de alguma jangada: a da pessoa, a de outra ou a que ficou parada no píer
   noConves(x, z) {
     for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < 3.4) return true;
@@ -91,8 +96,8 @@ class Mar {
   naVista(x, z, r = VISTA) { for (const j of this.js.values()) if (hypot(j.x - x, j.z - z) < r) return true; return false; }
 
   entra(j, pos) {
-    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.jg = null; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
-    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0 }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
+    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.jg = null; j.car = pos.ca ? pos.ca[0] : 0; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
+    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
     this.visao(j);
   }
   sai(j) { this.js.delete(j.id); j.arr = j.ver = null; const s = JSON.stringify({ t: 'x', id: j.id }); for (const o of this.js.values()) if (o.ve.delete(j.id)) manda(o, s); if (!this.js.size) this.vazioDesde = Date.now(); }

@@ -62,6 +62,10 @@ No celular a sombra é refeita um quadro sim, outro não, quando a pessoa está 
 
 A jangada é piso: `noConves` no navegador (altura do convés) e em `servidor/mar.js` (quem está em cima não conta como nadando).
 
+### Carona
+
+Quem fica em pé na jangada de outra pessoa vai junto. A posição enviada leva `c: [dono da jangada, para o lado, para a frente, para onde olha]`, vista de dentro da jangada; o servidor (`carona`, em `servidor/mar.js`) calcula o lugar no mundo a partir da jangada do dono, e cada navegador desenha o carona preso à jangada que aparece nele (`leva` e o fim de `pares`). Quem está de carona atravessa a neblina junto, se couber no outro mar.
+
 ## Tamanho da HUD, fome e tela cheia
 
 As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celular em pé e deitado são duas `@media` que só trocam medidas. Os nomes têm tamanho fixo em pontos da tela (`poeNome`). Fome e sede: `CORPO` em `public/mundo.js`, usado pelo servidor e pelo navegador (1 h 30 e 1 h até zerar). Com o celular deitado o jogo pede tela cheia ao virar ou no primeiro toque; o iPhone não oferece isso.

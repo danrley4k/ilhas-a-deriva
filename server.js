@@ -10,7 +10,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 13;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 14;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -65,16 +65,20 @@ const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; return VEL * (modo 
 function posicao(j, d) {
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
   const p = []; for (let i = 0; i < 12; i++) { const v = d.p[i]; if (typeof v !== 'number' || !Number.isFinite(v)) return; p.push(Math.min(LIM[i][1], Math.max(LIM[i][0], v))); }
-  const ag = Date.now(), c = j.conta, dist = Math.hypot(p[1] - j.x, p[3] - j.z), tem = c.troncos >= 10 && c.amarrada;
-  p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; } if (tem && p[11] > -90 && (p[6] === 1 || !j.jg || Math.hypot(p[8] - j.jg[0], p[9] - j.jg[1]) < 6)) j.jg = [p[8], p[9]];      // onde está a jangada da pessoa
-  if (p[6] === 0 && j.mar.naAgua(p[1], p[3]) && !j.mar.noConves(p[1], p[3])) p[6] = 2;      // ninguém anda em cima da água, só em cima de uma jangada
+  const ag = Date.now(), c = j.conta, tem = c.troncos >= 10 && c.amarrada;
+  const car = Array.isArray(d.c) && Math.round(p[6]) !== 1 ? j.mar.carona(j, d.c) : null; if (car) { p[1] = car.x; p[3] = car.z; p[6] = 0; }      // de carona, quem diz onde a pessoa está é a jangada
+  const dist = Math.hypot(p[1] - j.x, p[3] - j.z), passa = (j.car || 0) !== (car ? car.id : 0);
+  p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
+  if (p[6] === 0 && !car && j.mar.naAgua(p[1], p[3]) && !j.mar.noConves(p[1], p[3])) p[6] = 2;      // ninguém anda em cima da água, só em cima de uma jangada
   const v = Math.max(ritmo(j, j.modo, j.x, j.z), ritmo(j, p[6], p[1], p[3])); j.folga = Math.min(Math.max(40, v * 6), j.folga + (ag - j.anda) / 1000 * v); j.anda = ag;
-  const troca = (j.modo === 1) !== (p[6] === 1) && ag - (j.troca || 0) > 1500, salto = troca ? 15 : 0; if (troca) j.troca = ag;       // subir na jangada e descer dela são um pulo só
-  if (dist > j.folga + salto) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
-  j.folga = Math.max(0, j.folga - dist);
+  const troca = ((j.modo === 1) !== (p[6] === 1) || passa) && ag - (j.troca || 0) > 1500, salto = troca ? 15 : 0; if (troca) j.troca = ag;       // subir na jangada e descer dela são um pulo só
+  if (!(car && !passa) && dist > j.folga + salto) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
+  if (!car || passa) j.folga = Math.max(0, j.folga - dist);
+  if (tem && p[11] > -90 && (p[6] === 1 || !j.jg || Math.hypot(p[8] - j.jg[0], p[9] - j.jg[1]) < 6)) j.jg = [p[8], p[9]];      // onde está a jangada da pessoa
+  if (passa) { j.car = car ? car.id : 0; if (car && ag - (j.avCar || 0) > 30000) { j.avCar = ag; manda(car.k, { t: 'av', a: c.n + ' subiu na sua jangada', b: '' }); } }
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
   j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
-  j.txt = JSON.stringify([j.id, p, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (d.w && c.feitos.arco ? 8 : 0)]);
+  j.txt = JSON.stringify([j.id, p, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (d.w && c.feitos.arco ? 8 : 0), car ? [car.id, car.u, car.w, car.l] : 0]);
 }
 
 /* ── conexões ── */

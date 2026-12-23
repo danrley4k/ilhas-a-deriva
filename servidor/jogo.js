@@ -8,6 +8,7 @@ const r2 = v => Math.round(v * 100) / 100;
 const CASAS = M.CASAS, COLADO = 160;                // uma ilha não surge nem some com alguém a menos de 160 m dela
 const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online === on ? 1 : 0), 0);
 
+const lugarNaJangada = q => { try { const c = JSON.parse(q.txt)[3]; return c ? [c[1], c[2], c[3]] : [.9, .7, 0]; } catch { return [.9, .7, 0]; } };
 class Jogo {
   constructor(contas) { this.contas = contas; this.mares = new Map(); this.grupos = new Set(); this.geral = []; }
   get jogadores() { let n = 0; for (const m of this.mares.values()) n += m.js.size; return n; }
@@ -127,7 +128,10 @@ class Jogo {
       const alvo = this.alvo(c); let q = 1e9; para = null; for (const m of this.mares.values()) { if (m === casa || m.js.size >= POR_MAR) continue; const v = abs((this.media(m) ?? alvo) - alvo) - conta(m, true) * 14 + random() * 20; if (v < q) { q = v; para = m; } }
       if (!para) { para = this.novoMar(); if (!para) { manda(j, { t: 'av', a: 'Neblina fechada', b: 'Nenhum outro mar disponível agora.' }); return; } this.completa(para, c.poder, true); }
     }
-    de.sai(j); para.entra(j, pos); this.avisaAmigos(c); this.avisaGrupo(c.gr); manda(j, { t: 'av', a: para === casa ? 'De volta ao seu mar' : 'Outro mar', b: para === casa ? 'Guarde o saque no baú.' : 'Para voltar, atravesse a neblina de novo.' });
+    const vao = [...de.js.values()].filter(q => q.car === j.id).map(q => [q, de.carona(q, [j.id, ...lugarNaJangada(q)])]);      // quem está de carona atravessa junto
+    de.sai(j); para.entra(j, pos); this.avisaAmigos(c); this.avisaGrupo(c.gr);
+    for (const [q, r] of vao) { if (para.js.size >= POR_MAR) { manda(q, { t: 'av', a: 'O outro mar está cheio', b: 'A jangada foi sem você.' }); continue; } de.sai(q); para.entra(q, { x: pos.x, z: pos.z, yaw: pos.yaw, b: 0, ca: [j.id, r ? r.u : .9, r ? r.w : .7] }); this.avisaAmigos(q.conta); this.avisaGrupo(q.conta.gr); manda(q, { t: 'av', a: para === q.conta.lugar.mar ? 'De volta ao seu mar' : 'Outro mar', b: 'Você veio na jangada de ' + c.n + '.' }); }
+    manda(j, { t: 'av', a: para === casa ? 'De volta ao seu mar' : 'Outro mar', b: para === casa ? 'Guarde o saque no baú.' : 'Para voltar, atravesse a neblina de novo.' });
   }
   conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', fl: c.fl, n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()) }); }
   /* ── atualização do jogo: guarda onde cada um está e continua dali ── */

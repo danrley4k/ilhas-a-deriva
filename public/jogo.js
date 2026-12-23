@@ -63,7 +63,7 @@ T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.repl
 // de noite o verde e o vermelho no escuro perdem cor e puxam para o azul; o que é quente fica como está. A força vai junto na exposição (1.12 = dia)
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 color){float k=clamp((toneMappingExposure-1.12)*8.,0.,1.);if(k>.001){float l=dot(color,vec3(.3,.59,.11));color=mix(color,l*vec3(.62,.95,1.75),k*.5*(1.-smoothstep(-.02,.3,color.r-color.b)));}return ACESFilmicToneMapping(color);}');
 const cv=$('c'), R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL?2:1,qs=0;const AR=MOVEL?32:46,sombraQ=()=>{if(++qs%(estado=='jogo'&&(PL.bordo||PL.vel>.6)?1:SQ)==0)R.shadowMap.needsUpdate=true};   // andando, a sombra é refeita em todo quadro: senão ela fica para trás e volta
+R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL?2:1,qs=0;const AR=MOVEL?32:46,sombraQ=()=>{if(++qs%(estado=='jogo'&&(PL.bordo||CAR||PL.vel>.6)?1:SQ)==0)R.shadowMap.needsUpdate=true};   // andando, a sombra é refeita em todo quadro: senão ela fica para trás e volta
 // o three só atualiza os ossos uma vez por número de quadro, e a passada da sombra gasta esse número. Sem ela, o corpo saía com a posição do quadro anterior e tremia (só no celular, que refaz a sombra um quadro sim, outro não)
 {const desenha=R.render;R.render=function(a,b){R.info.render.frame++;desenha.call(R,a,b)}}
 R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1.12;
@@ -1186,6 +1186,7 @@ function acoes(longe){
  const L=[],d=(x,z)=>hypot(PL.x-x,PL.z-z),poe=(q,max,o)=>{if(q<=(longe||max)){o.q=o.f?q:q+50;L.push(o)}};
  if(!longe&&VAGA&&!pronta()){const q=max(0,d(VAGA.x,VAGA.z)-3.2);if(q<3.3)poe(q,9,J.troncos<10?tem('madeira')?{t:`Colocar tronco (${J.troncos}/10)`,r:'Colocar',i:'madeira',f:()=>{manda({a:'t'});SOM.madeira();solta(VAGA.x,.5,VAGA.z,'#ffffff',10,{e:2.5})}}:{t:'Falta madeira para a jangada',f:0}:tem('fibra')>=4?{t:'Amarrar com 4 fibras',r:'Amarrar',i:'fibra',f:()=>{manda({a:'a'});SOM.obra();solta(VAGA.x,.6,VAGA.z,'#e8d6a0',24,{e:3})}}:{t:'Faltam fibras para amarrar (4)',f:0})}
  if(pronta())poe(max(0,d(B.x,B.z)-2.6),3.4,{t:'Subir na jangada',r:'Subir',i:'vela',a:4.6,p:{x:B.x,y:.8,z:B.z},f:()=>{PL.bordo=true;PL.nada=false;B.v=0;cy=B.yaw;SOM.madeira();cDz=max(cDz,8)}});
+ if(!CAR)for(const P of PAR.values())if(P.on&&P.r.visible&&(amNome(P.n)||grNome(P.n))){const q=P.r.position;poe(max(0,d(q.x,q.z)-2.6),3.4,{t:'Subir na jangada de '+P.n,r:'Subir',i:'vela',a:4.6,p:{x:q.x,y:.8,z:q.z},f:()=>sobeCarona(P)})}
  for(const b of BOL.values()){const l=b.it?KS.filter(k=>b.it[k]>0):0;poe(d(b.x,b.z),3.6,{t:l?'Pegar '+doChao(b.it):'Pegar a mochila de '+b.n,r:'Pegar',i:l?l.length==1?l[0]:'mao':'mochila',a:1,p:{x:b.x,y:chaoEm(b.x,b.z)+.4,z:b.z},f:()=>manda({a:'m',id:b.id})})}
  for(const I of ISL){if(hypot(PL.x-I.x,PL.z-I.z)>I.m.r*1.9)continue;
   for(const c of I.cxs)if(!c.ab&&d(c.x,c.z)<(longe||3.8)&&alt(c.x,c.z)>-1.2)poe(d(c.x,c.z),3.8,{t:'Abrir caixa',r:'Abrir',i:'bau',a:1.2,p:{x:c.x,y:alt(c.x,c.z)+.5,z:c.z},f:()=>{manda({a:'c',i:I.i,c:c.i});SOM.abre();solta(c.x,alt(c.x,c.z)+.9,c.z,'#ffd35c',14,{vy:4})}});
@@ -1197,12 +1198,13 @@ const acaoPlanta=n=>{const[r,i]=CORTE[TIPOS[n.tipo].item];return{t:'',r,i,a:n.ti
 function opcoes(){
  if(PL.bordo){if(naNeblina())return{t:MINHA?'Atravessar a neblina':'Voltar ao seu mar',r:'Entrar',i:'nuvem',f:atravessa};const q=terra();return{t:q?'Descer em terra':'Pular na água',r:q?'Descer':'Nadar',i:q?'ilha':'sede',f:()=>desce(q)}}
  let m=null;for(const o of acoes())if(!m||o.q<m.q)m=o;
+ if(CAR&&(!m||!m.f)){const q=terra(CAR.P.r.position);return{t:q?'Descer em terra':'Pular na água',r:q?'Descer':'Nadar',i:q?'ilha':'sede',f:()=>desceCarona(q)}}
  // árvore, pedra ou arbusto só quando não há mais nada para usar por perto
  if((!m||!m.f)&&!PL.nada){let n=null,q=3.2;const I=ISL.find(I=>hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.8);if(I)for(const v of I.nos)if(v.vivo){const e=hypot(PL.x-v.x,PL.z-v.z);if(e<q){q=e;n=v}}if(n){const o=acaoPlanta(n);if(m)o.t=m.t;return o}}
  return m}
 const doChao=it=>{const l=KS.filter(k=>it[k]>0);return l.length==1?nomeN(l[0],it[l[0]]):'os itens do chão'};
 const cheia=()=>{if(carga()<cap())return false;aviso('Mochila cheia','Volte e guarde o que já achou.',1800);return true};
-function terra(){let m=null,md=99;for(let a=0;a<20;a++)for(let d=2.5;d<13;d+=.75){if(d>=md)break;const x=B.x+cos(a*.314)*d,z=B.z+sin(a*.314)*d;if(chaoEm(x,z)>.1){md=d;m=[x,z]}}return m}
+function terra(B0=B){let m=null,md=99;for(let a=0;a<20;a++)for(let d=2.5;d<13;d+=.75){if(d>=md)break;const x=B0.x+cos(a*.314)*d,z=B0.z+sin(a*.314)*d;if(chaoEm(x,z)>.1){md=d;m=[x,z]}}return m}
 function desce(q){PL.bordo=false;if(q){PL.x=q[0];PL.z=q[1];PL.y=chaoEm(...q)}else{PL.x=B.x+cos(B.yaw)*3;PL.z=B.z-sin(B.yaw)*3;PL.y=-.6;SOM.agua()}PL.vy=0}
 function usa(o=opcoes()){if(estado!='jogo'||!o||!o.f)return;if(o.p&&!PL.bordo&&hypot(o.p.x-PL.x,o.p.z-PL.z)>o.a+.2){irAte(o.p.x,o.p.z,o.a,()=>executa(o));return}IR=null;executa(o)}
 function executa(o){if(o.p&&!PL.bordo)PL.yaw=atan2(o.p.x-PL.x,o.p.z-PL.z);if(!PL.bordo&&!PL.nada&&/^(Pegar|Abrir|Colocar|Amarrar|Beber)/.test(o.t)){PL.pega=/baú/.test(o.t)?-1:0;PL.tp=/^Abrir/.test(o.t)?'tampa':'chao';PL.golpe=PL.mart=-1;PL.guarda=.9;empunha(H,null);const L=[...BOL.values()].map(b=>[b.x,b.z]).concat(ISL.flatMap(I=>I.cxs.map(c=>[c.x,c.z]))).map(([x,z])=>[hypot(x-PL.x,z-PL.z),x,z]).sort((a,b)=>a[0]-b[0])[0];PL.pegaEm=null;if(L&&L[0]<3){PL.pegaEm={x:L[1],z:L[2]};PL.yaw=atan2(L[1]-PL.x,L[2]-PL.z);colhi={x:L[1],y:chaoEm(L[1],L[2])+.7,z:L[2],c:chaoEm(L[1],L[2])+.1,t:performance.now()}}}o.f()}
@@ -1241,7 +1243,7 @@ for(const[k,f]of[['obOk',colocaObra],['obG',()=>{if(OBR)OBR.r=(OBR.r+1)%8;miraOb
 const perto=t=>{let m=null,d=1e9;if(MINHA)for(const n of MINHA.nos)if(n.vivo&&n.tipo==t){const q=hypot(n.x-PL.x,n.z-PL.z);if(q<d){d=q;m=n}}return m&&{x:m.x,y:m.y+2.2,z:m.z}};
 const pBau=(q=0)=>MINHA&&MINHA.bau?{x:MINHA.bau.x,y:MINHA.bau.y+2+q,z:MINHA.bau.z}:null,pMesa=(q=0)=>MINHA&&{x:MINHA.x+MESA[0],y:altM(MINHA.m,...MESA)+2+q,z:MINHA.z+MESA[1]},pB=()=>({x:B.x,y:2.4,z:B.z}),pI=I=>I?{x:I.x,y:min(I.m.topo,9)+3-I.sink,z:I.z}:null;
 const borda=()=>{const r=hypot(PL.x,PL.z)||1;return{x:PL.x/r*NEBLINA,y:3,z:PL.z/r*NEBLINA}};
-function meta(){
+function meta(){if(CAR&&CAR.P.vj>1.5)return['Carona com '+CAR.P.n,'Aproveite a viagem',null];
  const v=J.inv.metal+J.inv.perola;
  if(perdida&&(perdida.mar!==marN||perdida.ate<Date.now()))perdida=null;
  if(perdida&&![...BOL.values()].some(b=>!b.it&&hypot(b.x-perdida.x,b.z-perdida.z)<3))perdida=null;
@@ -1267,17 +1269,30 @@ const irAte=(x,z,a,f)=>{IR={x,z,a,f,t:0,D:1e9,c:.45,d:0,l:1,n:0}};
 function vaiAte(dt){const r=IR,dx=r.x-PL.x,dz=r.z-PL.z,D=hypot(dx,dz)||1;r.t+=dt;const fim=ok=>{IR=null;PL.yaw=atan2(dx,dz);if(ok)r.f();return null};if(D<=r.a)return fim(true);
  if((r.c-=dt)<=0){r.c=.45;if(r.D-D<.3){if(++r.n>6||r.t>12)return fim(D<r.a+.8);r.d=.5;r.l=-r.l}r.D=D}let x=dx/D,z=dz/D;if(r.d>0){r.d-=dt;const k=r.l*1.3,a=x-z*k,b=z+x*k,h=hypot(a,b);x=a/h;z=b/h}return[x,z,D>4&&!PL.nada]}
 const CV=[2.05,2.45,.2];   // meia largura, meio comprimento e altura do convés
-function noConves(px,pz){let h=-99;const ve=(x,y,z,yaw,rx,rz)=>{const dx=px-x,dz=pz-z;if(abs(dx)>3.3||abs(dz)>3.3)return;const s=sin(yaw),c=cos(yaw),u=dx*c-dz*s,w=dx*s+dz*c;if(abs(u)<CV[0]&&abs(w)<CV[1])h=max(h,y+CV[2]-w*sin(rx)+u*sin(rz))};
+// ponto do mundo visto de dentro da jangada: [para o lado, para a frente]; e o contrário
+const naJan=(p,yaw,x,z)=>{const dx=x-p.x,dz=z-p.z,s=sin(yaw),c=cos(yaw);return[dx*c-dz*s,dx*s+dz*c]},doJan=(p,yaw,u,w)=>{const s=sin(yaw),c=cos(yaw);return[p.x+u*c+w*s,p.z-u*s+w*c]};
+function noConves(px,pz){let h=-99;const ve=(x,y,z,yaw,rx,rz)=>{if(abs(px-x)>3.3||abs(pz-z)>3.3)return;const[u,w]=naJan({x,z},yaw,px,pz);if(abs(u)<CV[0]&&abs(w)<CV[1])h=max(h,y+CV[2]-w*sin(rx)+u*sin(rz))};
  if(pronta())ve(B.x,B.y,B.z,B.yaw,jg.g.rotation.x,jg.g.rotation.z);for(const P of PAR.values())if(P.r.visible){const p=P.r.position,r=P.r.rotation;ve(p.x,p.y,p.z,r.y,r.x,r.z)}
  for(const I of ISL)if(I.jan&&I.jan.visible){const p=I.jan.position;ve(I.x+p.x,p.y-I.sink,I.z+p.z,I.jan.rotation.y,0,0)}return h}
 const pisa=(x,z)=>max(chaoEm(x,z),noConves(x,z));
+/* carona: em pé na jangada de outra pessoa. O que vale é o lugar dentro dela (u, w); a jangada leva a pessoa junto, vira junto e balança junto */
+let CAR=null,ESP=null,avCar=-1e9;
+function achaCarona(){if(!PL.bordo&&!PL.nada&&!morto)for(const P of PAR.values()){if(!P.on||!P.r.visible)continue;const p=P.r.position;if(abs(PL.x-p.x)>3.3||abs(PL.z-p.z)>3.3||PL.y<p.y-.2||PL.y>p.y+3.4)continue;const[u,w]=naJan(p,P.r.rotation.y,PL.x,PL.z);if(abs(u)>=CV[0]||abs(w)>=CV[1])continue;
+  if(!CAR&&performance.now()-avCar>6e4){avCar=performance.now();aviso('Na jangada de '+P.n,'Ande pelo convés à vontade.',2600)}if(!CAR||CAR.P!==P)CAR={P};CAR.u=u;CAR.w=w;CAR.r=P.r.rotation.y;return}CAR=null}
+function leva(){if(ESP){const P=PAR.get(ESP[0]);if(P&&P.on&&P.r.visible){const e=ESP;ESP=null;sobeCarona(P,[e[1],e[2]])}else if(performance.now()>ESP[3])ESP=null}
+ if(!CAR)return;const P=CAR.P,r=P.r;if(morto||PL.bordo||PAR.get(P.id)!==P||!r.visible){CAR=null;return}
+ const[x,z]=doJan(r.position,r.rotation.y,CAR.u,CAR.w),dx=x-PL.x,dz=z-PL.z,g=dif(CAR.r,r.rotation.y);if(hypot(dx,dz)>9){CAR=null;return}const y=PL.chao?noConves(x,z):-99,dy=y>-50?y-PL.y:0;
+ CAR.r=r.rotation.y;PL.x=x;PL.z=z;PL.y+=dy;PL.yaw+=g;cy+=g;alv.x+=dx;alv.y+=dy;alv.z+=dz;H.g.position.x+=dx;H.g.position.y+=dy;H.g.position.z+=dz;H.g.rotation.y=PL.yaw}
+function sobeCarona(P,q){if(!q){const o=[...PAR.values()].filter(k=>k.cr&&k.cr[0]===P.id);q=[[.95,.7],[-.95,.7],[0,1.6],[.95,-.5],[-.95,-.5]].find(s=>!o.some(k=>hypot(k.cr[1]-s[0],k.cr[2]-s[1])<.8))||[0,.6]}
+ const[x,z]=doJan(P.r.position,P.r.rotation.y,q[0],q[1]);Object.assign(PL,{x,z,y:P.r.position.y+.3,vy:0,vel:0,nada:false,chao:true});SOM.madeira();achaCarona()}
+function desceCarona(q){const r=CAR&&CAR.P.r;CAR=null;if(q){PL.x=q[0];PL.z=q[1];PL.y=chaoEm(...q)}else if(r){const[x,z]=doJan(r.position,r.rotation.y,3,0);PL.x=x;PL.z=z;PL.y=-.6;SOM.agua()}PL.vy=0;PL.chao=false}
 function anda(dt){
  const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+joy.y;let s=(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x;if(PL.bordo)s+=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);else cy-=((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*dt*2.2;
  if(PL.bordo){navega(dt,clamp(f,-1,1),clamp(s,-1,1));return}
  const ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||(joy.c=hypot(joy.x,joy.y)>(joy.c?.78:.93)))&&!PL.nada;if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
  const v=l>.1?(PL.nada?3.2:cor?8.3:5.4)*min(1,l)*(PL.golpe>=0?.45:1):0;PL.vel=lerp(PL.vel,v,1-Math.exp(-dt*12));
  if(l>.1){PL.yaw+=dif(PL.yaw,atan2(mx,mz))*(PL.golpe>=0&&PL.alvo?0:1-Math.exp(-dt*13));const st=PL.vel*dt,ux=mx/hypot(mx,mz),uz=mz/hypot(mx,mz);
-  const livre=(x,z)=>{const h=pisa(x,z);return h-PL.y<(pisoEm(x,z)>-50?1.35:.55+st*1.6)||PL.nada&&h<.9};
+  const livre=(x,z)=>{if(CAR&&PL.chao&&CAR.P.vj>1.5){const[u,w]=naJan(CAR.P.r.position,CAR.P.r.rotation.y,x,z);if(abs(u)>CV[0]-.12||abs(w)>CV[1]-.12)return false}const h=pisa(x,z);return h-PL.y<(pisoEm(x,z)>-50?1.35:.55+st*1.6)||PL.nada&&h<.9};
   if(livre(PL.x+ux*st,PL.z+uz*st)){PL.x+=ux*st;PL.z+=uz*st}else if(livre(PL.x+ux*st,PL.z))PL.x+=ux*st*.8;else if(livre(PL.x,PL.z+uz*st))PL.z+=uz*st*.8}
  for(const I of ISL){if(hypot(I.x-PL.x,I.z-PL.z)>I.m.r*1.7)continue;const q=(o,r)=>{const dx=PL.x-o.x,dz=PL.z-o.z,d=hypot(dx,dz),m=r+.38;if(d<m&&d>.001){PL.x=o.x+dx/d*m;PL.z=o.z+dz/d*m}};for(const n of I.nos)if(n.vivo&&n.tipo!='arbusto')q(n,n.r*.85);for(const c of I.col)q(c,c.r);for(const c of I.cxs)q(c,.55);if(I.bau)q(I.bau,.75)}
  paredes(ox,oz);PL.x=clamp(PL.x,-W*.96,W*.96);PL.z=clamp(PL.z,-W*.96,W*.96);
@@ -1285,7 +1300,7 @@ function anda(dt){
  if(PL.nada){if(!era){SOM.agua();solta(PL.x,ag,PL.z,'#f2fffd',22,{e:1,s:.05,vy:3.6})}PL.y=lerp(PL.y,ag-1.12,1-Math.exp(-dt*7));PL.vy=0;PL.chao=false;PL.fundo+=(-h>2.6?dt:-dt*2);PL.fundo=max(0,PL.fundo)}
  else{PL.fundo=0;if(PL.chao&&K.Space){PL.vy=6.6;PL.chao=false}PL.vy-=17*dt;PL.y+=PL.vy*dt;if(PL.y<=h||PL.chao&&PL.y-h<.5&&PL.vy<=0){PL.y=PL.y<h?lerp(PL.y,h,1-Math.exp(-dt*22)):h;if(PL.y<h-.6)PL.y=h-.6;PL.vy=0;PL.chao=true}else PL.chao=PL.y-h<.05;if(PL.y<ag-1.1&&h<ag-1.15)PL.nada=true}
 
- if(cor&&l>.1)J.fome-=dt*CORPO.corre}
+ achaCarona();if(cor&&l>.1)J.fome-=dt*CORPO.corre}
 function navega(dt,f,s){
  const fx=sin(B.yaw),fz=cos(B.yaw),ve=J.feitos.vela,ca=J.feitos.casco,fv=ve?.86+.3*cos(vento-B.yaw):1,vm=(ve?12.5:7.4)*fv+(ca?3:0);
  B.v=lerp(B.v,f>0?vm*f:f<0?vm*.35*f:0,1-Math.exp(-dt*(f?.9:.55)));B.yaw-=s*dt*(.55+.35*min(1,abs(B.v)/6))*(ca?1.25:1);B.inc=lerp(B.inc||0,-s*min(1,B.v/8)*.13,1-Math.exp(-dt*3));
@@ -1455,7 +1470,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld()}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=13;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=14;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
@@ -1473,8 +1488,8 @@ function vestePar(P,s,v,n,f=P.fem,vi=P.vis){
  P.slot=s;P.fem=f;P.vis=vi;P.vela=v;P.n=n}
 function poeCor(s,f=fem,vi=vis){if(s!==cor)jg.pano.geometry=fazJangada(CORES[s].v).pano.geometry;cor=s;H.malha.geometry=pessoaGeo(s,f,vi||visPad(s))}
 /* chegam posições dos outros: o servidor já conferiu, aqui só entram números válidos */
-function recebeS(l){const ag=performance.now();for(const[id,a,f]of l){if(!Array.isArray(a)||a.length<12)continue;let P=PAR.get(id);if(!P)P=criaPar(id);
- if(P.slot<0)vestePar(P,0,0,'');if(P.vela!==(f&1))vestePar(P,P.slot,f&1,P.n);P.pausa=!!(f&4);P.arma=!!(f&8);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag});if(P.buf.length>24)P.buf.shift()}}}
+function recebeS(l){const ag=performance.now();for(const[id,a,f,cr]of l){if(!Array.isArray(a)||a.length<12)continue;let P=PAR.get(id);if(!P)P=criaPar(id);
+ if(P.slot<0)vestePar(P,0,0,'');if(P.vela!==(f&1))vestePar(P,P.slot,f&1,P.n);P.pausa=!!(f&4);P.arma=!!(f&8);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag,c:Array.isArray(cr)&&cr.length==4&&cr.every(Number.isFinite)?cr:null});if(P.buf.length>24)P.buf.shift()}}}
 function recebeQ(d){let P=PAR.get(d.id);if(!P)P=criaPar(d.id);P.nv=d.v;P.c=!!d.c;P.h=d.h??100;if(SEL===P)pintaAlvo();vestePar(P,clamp(d.s|0,0,3),max(0,P.vela),limpaNome(d.n)||'Náufrago',d.fe?1:0,visOk(d.vi)||visPad(clamp(d.s|0,0,3)))}
 const atraso=()=>{if(!RTT.length)return null;const o=[...RTT].sort((a,b)=>a-b);return round(o[o.length>>1])};
 const noMar=()=>ISL.filter(I=>I.d&&I.d.o).length+(MINHA?0:1);
@@ -1482,8 +1497,8 @@ function pintaRede(){const e=$('rede'),n=noMar(),t='Mar '+marN+' · '+(n>1?n+' o
 const r2=v=>round(v*100)/100;
 function transmite(dt){
  if(!ligado||morto||estado=='inicio'||estado=='caiu')return;tEnv-=dt;if(tEnv>0)return;tEnv=1/12;const h=estado=='jogo'?0:1;
- const a=[0,r2(PL.x),r2(PL.y),r2(PL.z),r2(PL.yaw%(2*PI)),r2(PL.vel),PL.bordo?1:PL.nada?2:0,nGolpe,r2(B.x),r2(B.z),r2(B.yaw%(2*PI)),pronta()?r2(B.v):-99],w=ARMA?1:0,k=a.join()+h+ep+w;
- if(k===ultEnv){if(++quieto>4)return}else quieto=0;ultEnv=k;a[0]=round(performance.now());if(ws.bufferedAmount<16384)manda({p:a,h,e:ep,w})}
+ const a=[0,r2(PL.x),r2(PL.y),r2(PL.z),r2(PL.yaw%(2*PI)),r2(PL.vel),PL.bordo?1:PL.nada?2:0,nGolpe,r2(B.x),r2(B.z),r2(B.yaw%(2*PI)),pronta()?r2(B.v):-99],w=ARMA?1:0,c=CAR?[CAR.P.id,r2(CAR.u),r2(CAR.w),r2(dif(CAR.r,PL.yaw))]:undefined,k=a.join()+h+ep+w+(c||'');
+ if(k===ultEnv){if(++quieto>4)return}else quieto=0;ultEnv=k;a[0]=round(performance.now());if(ws.bufferedAmount<16384)manda({p:a,h,e:ep,w,c})}
 /* desenha os outros um pouco no passado, entre duas posições conhecidas: assim deslizam em vez de pular */
 const mist=(a,b,k)=>[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>i==4||i==10?a[i]+dif(a[i],b[i])*k:i==6||i==7?b[i]:lerp(a[i],b[i],k));
 function naFrente(x,z,yaw){let m=null,md=1e9;const fx=sin(yaw),fz=cos(yaw);for(const I of ISL){if(hypot(I.x-x,I.z-z)>I.m.r*1.8)continue;for(const n of I.nos){const dx=n.x-x,dz=n.z-z,d=hypot(dx,dz);if(d>n.r+2.1||!n.vivo&&!n.cai)continue;const s=d-(dx*fx+dz*fz)/(d||1)*1.8;if(s<md){md=s;m=n}}}return m}
@@ -1492,14 +1507,19 @@ function pares(dt){
  for(const P of PAR.values()){const b=P.buf;if(!b.length)continue;const u=b[b.length-1],alvo=u.a[0]+(ag-u.r)-ATRASO;if(abs(alvo-P.clk)>700)P.clk=alvo;else P.clk+=dt*1000+(alvo-P.clk-dt*1000)*min(1,dt*2);
   let a=u.a;if(P.clk<=b[0].a[0])a=b[0].a;else if(P.clk<u.a[0]){for(let i=b.length-1;i>0;i--)if(b[i-1].a[0]<=P.clk){a=mist(b[i-1].a,b[i].a,(P.clk-b[i-1].a[0])/max(1,b[i].a[0]-b[i-1].a[0]));break}}
   else if(b.length>1){const v=b[b.length-2].a,q=u.a[0]-v[0],k=min(220,P.clk-u.a[0])/max(40,q);if(q<400){a=mist(v,u.a,1+k)}}
+  P.cr=b[0].c;for(const e of b)if(e.a[0]<=P.clk+60)P.cr=e.c;P.vj=a[11];
   const longe=hypot(a[1]-PL.x,a[3]-PL.z)>330,modo=a[6],jv=a[11]>-90;P.x=a[1];P.z=a[3];P.y=a[2];P.modo=modo;P.on=true;P.g.visible=!longe;P.r.visible=!longe&&jv;const dc=hypot(a[1]-cam.position.x,a[3]-cam.position.z);P.tag.visible=!longe&&dc>4.5&&dc<150&&!!P.n;if(longe)continue;
   const det=dc<(leve?8:15);if(P.det!==det){P.det=det;P.p.malha.geometry=pessoaGeo(max(0,P.slot),P.fem,P.vis,!det)}
   if(jv){const x=a[8],z=a[9],s=sin(a[10]),c=cos(a[10]),n1=ondaR(x+s*2,z+c*2),n2=ondaR(x-s*2,z-c*2),n3=ondaR(x+c*1.7,z-s*1.7),n4=ondaR(x-c*1.7,z+s*1.7);P.r.position.set(x,(n1+n2+n3+n4)/4+.16,z);P.r.rotation.set(-atan2(n1-n2,4)*.8-max(0,a[11])*.004,a[10],atan2(n3-n4,3.4)*.8);
    if(a[11]>3.5&&random()<dt*a[11])for(const k of[-1.7,1.7])solta(x+s*2.6+c*k,.2,z+c*2.6-s*k,'#f2fffd',1,{f:.8,vy:1.7,g:-8,s:.05,v:.55,e:.5})}
   P.passo+=dt*(modo==1?4:2+a[5]*1.75);if(P.gc!==null&&a[7]!==P.gc){P.golpe=0;P.no=naFrente(a[1],a[3],a[4]);P.tipo=P.no?GOLPE[TIPOS[P.no.tipo].item]:'luta';empunha(P.p,FERR[P.tipo]);P.guarda=2.2}if((P.guarda=(P.guarda||0)-dt)<0&&P.p.fer!==(P.arma?'fA':'fM'))empunha(P.p,P.arma?'fA':'fM');const vy=P.yA===undefined?0:(a[2]-P.yA)/max(dt,.004);P.yA=a[2];P.vy=lerp(P.vy||0,vy,1-Math.exp(-dt*14));P.gc=a[7];aljava(P.p,!!P.arma);if(P.golpe>=0){P.golpe+=dt/(P.tipo=='arco'&&P.golpe>.5?.8:.48);if(P.golpe>=1)P.golpe=-1}if(P.mart>=0&&(P.mart+=dt/1.2)>=1)P.mart=-1;
   if(modo==1&&jv){const v=pTmp.set(0,.2,-1.38).applyEuler(P.r.rotation);P.g.position.copy(P.r.position).add(v);P.g.rotation.copy(P.r.rotation);empunha(P.p,null);P.guarda=.01;poseia(P.p,{modo:1,rem:a[5]>.1?sin(uT.value*4)*.12:0},dt)}
-  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dt)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,tipo:P.tipo,pega:-1,ar:a[2]-chaoEm(a[1],a[3])>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dt)}}
+  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dt)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,tipo:P.tipo,pega:-1,ar:P.cr?a[2]-ondaR(a[1],a[3])>1.1:a[2]-pisa(a[1],a[3])>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dt)}}
   poeNome(P.tag,P.g.position,1);P.tag.material.opacity=P.pausa?.5:1}
+ leva();
+ // quem está de carona é desenhado a partir da jangada que aparece aqui (a minha ou a de outro), não da posição que chegou: assim não escorrega
+ for(const P of PAR.values()){const c=P.cr,K=c&&P.g.visible?c[0]===meuId?jg.g:PAR.get(c[0])?.r:null;if(!K||!K.visible){P.cu=null;continue}const p=K.position,q=K.rotation,f=firme(12,dt);if(!P.cu){P.cu=naJan(p,q.y,P.g.position.x,P.g.position.z).map(v=>clamp(v,-3,3));P.cg=c[3]}
+  P.cu[0]=lerp(P.cu[0],c[1],f);P.cu[1]=lerp(P.cu[1],c[2],f);P.cg+=dif(P.cg,c[3])*f;const[x,z]=doJan(p,q.y,P.cu[0],P.cu[1]),y=p.y+CV[2]-P.cu[1]*sin(q.x)+P.cu[0]*sin(q.z);P.x=x;P.z=z;P.g.position.set(x,P.y-y>.45?P.y:y,z);P.g.rotation.set(0,q.y+P.cg,0);poeNome(P.tag,P.g.position,1)}
  minhaTag.visible=estado!='inicio'&&!morto&&!!minhaTag.n;if(minhaTag.visible)poeNome(minhaTag,H.g.position,0)
  alvos(dt)}
 /* o meu nome em cima do meu boneco, igual ao que os outros veem */
@@ -1543,10 +1563,10 @@ const CHEGA={
  av:d=>{aviso(d.a,d.b||'',d.al?5200:3600);if(d.al)SOM.alerta()},
  arr:d=>poeArromba(d.ms),ob:d=>construiu(d.k),
  pf:d=>{const P=PAR.get(d.id);if(P&&P.on)solta(P.x,P.y+1.2,P.z,'#ff8a6b',8)},
- d:d=>{if(d.q=='jogador'){const x=PL.x+sin(d.y)*.8,z=PL.z+cos(d.y)*.8;if(!PL.bordo&&abs(chaoEm(x,z)-PL.y)<.6){PL.x=x;PL.z=z}}else if(d.q=='tubarao')solta(PL.x,.1,PL.z,'#eafffb',22,{e:1.4,vy:5});machuca(d.d,d.h)},
+ d:d=>{if(d.q=='jogador'){const x=PL.x+sin(d.y)*.8,z=PL.z+cos(d.y)*.8;if(!PL.bordo&&abs(pisa(x,z)-PL.y)<.6){PL.x=x;PL.z=z}}else if(d.q=='tubarao')solta(PL.x,.1,PL.z,'#eafffb',22,{e:1.4,vy:5});machuca(d.d,d.h)},
  mo:d=>morre(d.q=='jogador'?limpaNome(d.n)+' venceu a luta.':MORTE[d.q]||'Você caiu.'),co:d=>{J.hp=d.v;J.fome=d.f;J.sede=d.s},
  eu:d=>{const am=J.amarrada,ab=J.saques;Object.assign(J,{fl:d.fl|0,n:d.n,inv:{...vazio(),...d.inv},bau:{...vazio(),...d.bau},feitos:d.f,troncos:d.tr,amarrada:!!d.am,xp:d.xp,poder:d.p,saques:d.s,mortes:d.mo,escudo:d.es?Date.now()+d.es:0,google:!!d.gg});if(meuNome!=d.n||nome!=d.n){nome=meuNome=d.n;grava('ilhas-nome',nome);grava('ilhas-nome-ok',nome);$('nome').value=nome}poeTag();if(estado=='pausa')pintaGoogle();if(J.hp>maxV())J.hp=maxV();vistaJangada();ferramenta();bolsa();if(estado=='base')pintaBau();if(estado=='mesa')pintaMesa();if(estado=='pausa')pintaFicha();if(!am&&J.amarrada&&estado=='jogo')aviso('Jangada pronta','Suba nela e siga o marcador até a Ilha da Mata.',4200)},
- tp:d=>{ep=d.ep;if(d.casa){morto=false;casa();return}PL.x=d.x;PL.z=d.z;PL.y=chaoEm(d.x,d.z);PL.vy=0;if(PL.bordo){B.x=d.x;B.z=d.z;B.v=0}},
+ tp:d=>{ep=d.ep;CAR=ESP=null;if(d.casa){morto=false;casa();return}PL.x=d.x;PL.z=d.z;PL.y=chaoEm(d.x,d.z);PL.vy=0;if(PL.bordo){B.x=d.x;B.z=d.z;B.v=0}},
  rec:d=>{const l=d.l.map(r=>r.caiu?'Você ficou tempo demais fora do ar longe de casa e a mochila se perdeu.':r.q+' levou '+KS.filter(k=>r.g[k]).map(k=>nomeN(k,r.g[k])).join(', ')+'.');recados=l}};
 let recados=null;
 /* ───────── entrar com o Google ───────── */
@@ -1564,7 +1584,7 @@ function entraMar(d){
  const p=d.pos;Object.assign(PL,{x:p.x,z:p.z,yaw:p.y,vy:0,vel:0,nada:false,fundo:0,golpe:-1,bordo:!!p.b});cy=p.y;
  const emCasa=MINHA&&hypot(p.x-MINHA.x,p.z-MINHA.z)<MINHA.m.r*1.35;
  if(p.b)Object.assign(B,{x:p.x,z:p.z,yaw:p.y,v:0});else if(emCasa)Object.assign(B,VAGA,{v:0});else if(era!==d.id||hypot(B.x-p.x,B.z-p.z)>160){const[x,z]=aguaPerto(p.x,p.z);Object.assign(B,{x,z,yaw:p.y,v:0})}
- PL.y=p.b?1:chaoEm(p.x,p.z);morto=false;area=ilhaEm(PL.x,PL.z,1.25);passando=0;hora();clima();mares(0);jangada(0);visiveis();vistaJangada();pintaRede();alv.set(PL.x,PL.y+1.45,PL.z);$('nebla').classList.remove('on');
+ PL.y=p.b?1:p.ca?.3:chaoEm(p.x,p.z);CAR=null;ESP=p.ca?[...p.ca,performance.now()+7000]:null;morto=false;area=ilhaEm(PL.x,PL.z,1.25);passando=0;hora();clima();mares(0);jangada(0);visiveis();vistaJangada();pintaRede();alv.set(PL.x,PL.y+1.45,PL.z);$('nebla').classList.remove('on');
  if(estado=='inicio'){$('inicio').hidden=true;hud.classList.add('on');cp=.42;bolsa();abre(null);if(recados)setTimeout(contaRecados,600);else if(!J.troncos&&!carga()&&!J.xp)aviso('Você naufragou','Junte madeira e monte uma jangada.',4200)}else if(estado=='caiu')abre(null)}
 function contaRecados(){if(!recados)return;const r=recados;recados=null;janela('Enquanto você estava fora','','','Continuar');const p=$('perdas');p.textContent='';for(const t of r){const l=document.createElement('span');l.textContent=t;p.append(l)}}
 /* hora do dia e vento saem do relógio do servidor: iguais para todos */
@@ -1575,7 +1595,7 @@ const alv=V(),pos=V();
 function camera(dt){
  // no celular a câmera vira devagar para trás de quem anda; mexer nela com o dedo segura por um instante. De frente para a câmera ela não gira
  if(MOVEL&&!PL.bordo){const q=estado=='jogo'&&olhou<=0&&PL.vel>1&&!OBR&&!ARMA&&PL.golpe<0?sin(dif(cy,PL.yaw))*1.05*min(1,PL.vel/5.4):0;giro=lerp(giro,q,firme(5,dt));if(abs(giro)>.002)cy+=giro*dt}
- olhou-=dt;const D=PL.bordo?cDz+5.5:cDz;cD=lerp(cD,D,1-Math.exp(-dt*4));const y=(PL.bordo?B.y+1.6:PL.y+(PL.nada?1.25:1.45));alv.lerp(pos.set(PL.x,y,PL.z),PL.bordo?1:firme(24,dt));if(alv.distanceTo(pos)>12)alv.copy(pos);
+ olhou-=dt;const D=PL.bordo?cDz+5.5:CAR&&CAR.P.vj>1?cDz+3.5:cDz;cD=lerp(cD,D,1-Math.exp(-dt*4));const y=(PL.bordo?B.y+1.6:PL.y+(PL.nada?1.25:1.45));alv.lerp(pos.set(PL.x,y,PL.z),PL.bordo?1:firme(24,dt));if(alv.distanceTo(pos)>12)alv.copy(pos);
  const p=PL.bordo?max(cp,.12):cp;let d=cD;const at=q=>pos.set(alv.x-sin(cy)*cos(p)*q,alv.y+sin(p)*q,alv.z-cos(cy)*cos(p)*q);
  for(let q=1.5;q<=cD;q+=.7){at(q);if(alt(pos.x,pos.z)>pos.y-.35){d=max(1.6,q-.6);break}}uCD.value=d-.9;at(d);pos.y=max(pos.y,alt(pos.x,pos.z)+.4,.55);cam.position.copy(pos);
  if(tremor>0){tremor-=dt;cam.position.x+=(random()-.5)*tremor*.7;cam.position.y+=(random()-.5)*tremor*.7}cam.lookAt(alv.x,alv.y+.35,alv.z);abreVista()}
