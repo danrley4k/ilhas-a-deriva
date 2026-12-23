@@ -116,7 +116,9 @@ class Mar {
   acao(j, d) {
     const c = j.conta, ag = Date.now(), casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null;
     const perto = (x, z, r) => hypot(j.x - x, j.z - z) < r, pe = j.modo === 0;
-    const me = M.lugarDe(c.mv, 'mesa'), naMesa = !!casa && !!c.feitos.mesa && perto(casa.x + me[0], casa.z + me[1], 3.8), bp = casa && bauDe(c), noBau = bp && pe && perto(casa.x + bp[0], casa.z + bp[1], 3.6), nao = (a, b = '') => manda(j, { t: 'av', a, b });
+    const me = M.lugarDe(c.mv, 'mesa'), naMesa = !!casa && !!c.feitos.mesa && perto(casa.x + me[0], casa.z + me[1], 3.8), emCasa = !!casa && perto(casa.x, casa.z, casa.m.r * 1.35),
+      // qualquer bancada serve, a própria ou a dos outros. Longe da própria ilha só vale o que está na mochila
+      emMesa = naMesa || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), noBau = bp && pe && perto(casa.x + bp[0], casa.z + bp[1], 3.6), nao = (a, b = '') => manda(j, { t: 'av', a, b });
     const emAtaque = !!casa && !!casa.atq && (casa.atq.f === 2 || casa.atq.f === 3);
     switch (d.a) {
       case 'cs': { if (casa && pe && perto(casa.x, casa.z, casa.m.r * 1.35)) this.conserta(j, casa); return; }      // consertar a casa
@@ -171,7 +173,7 @@ class Mar {
         c.fl--; j.tiro = j.golpe = ag; this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), n }, 160); return;
       }
       case 'fz': {                                                  // fazer um feixe de flechas
-        if (!naMesa || !pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!this.paga(c, M.FLECHA.c)) return;
+        if (!emMesa || !pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!paga(M.FLECHA.c)) return;
         c.fl = min(M.FLECHA.max, c.fl + M.FLECHA.n); this.mudou(j); return;
       }
       case 'c': {                                                   // abrir caixa
@@ -212,19 +214,21 @@ class Mar {
       }
       case 'r': { if (!noBau) return; for (const k of ['assada', 'coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c, k))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
       case 'o': {                                                   // construir
-        const o = Object.hasOwn(M.OBRAS, d.k) && M.OBRAS[d.k], emCasa = casa && perto(casa.x, casa.z, casa.m.r * 1.35), noCais = casa && M.NIVEIS.includes(d.k) && this.noCais(j, casa);      // melhorias da jangada também no cais, com ela lá
+        const o = Object.hasOwn(M.OBRAS, d.k) && M.OBRAS[d.k], noCais = casa && M.NIVEIS.includes(d.k) && this.noCais(j, casa);      // melhorias da jangada também no cais, com ela lá
         const ni = casa && M.NIV[d.k], fa = ni && ni[1], ali = fa && Number.isFinite(d.x) && Number.isFinite(d.z) && Number.isFinite(d.r) && perto(casa.x + d.x, casa.z + d.z, 16);      // farol e cercado: quem constrói escolhe onde
-        if (!o || !pe || !(naMesa || noCais || (o.mao || ali) && emCasa) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada)) return;
+        // o básico (mao) se faz em qualquer lugar, menos nadando; o que fica na ilha, só na bancada de casa; o resto, em qualquer bancada
+        const fixo = !!M.MOVEL[ni ? ni[0] : d.k] || !!M.NIV[d.k] || !!M.NVC[d.k]; if (o && fixo && !casa) return nao('Volte para o seu mar', 'Isto fica na sua ilha.');
+        if (!o || !(o.mao ? j.modo !== 2 : pe) || !(o.mao || noCais || (fixo ? naMesa || ali && emCasa : emMesa)) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada)) return;
         const mv = { ...c.mv }, qual = ni ? ni[0] : d.k;
         if (casa && M.MOVEL[qual]) {                                 // o lugar de fábrica pode estar com uma casa em cima
           const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c)); let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
           if (l) { const q = M.lugarMovel(casa.m, casa.pc, viva, qual, ...l, ob, bp, fa); if (q.e) return nao(q.e); } else l = M.vagaPara(casa.m, casa.pc, viva, qual, ob, bp, fa || 1, M.lugarDe(c.mv, qual));
           if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && (fa > 1 || qual === 'cercado')) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
         }
-        if (!this.paga(c, o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (qual === 'cercado' && c.cq) { delete c.cq; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
+        if (!paga(o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (qual === 'cercado' && c.cq) { delete c.cq; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
       case 'fi': {                                                  // fazer tábuas e panos na bancada, de 1 a 5 por vez. Vão para a mochila ou, se não couber, para o baú
-        const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !pe || !casa || !naMesa) return; let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if ((bp || cabe(c, d.k) > n) && this.paga(c, f)) n++; if (!n) return;
+        const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !pe || !emMesa) return; let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if ((bp && emCasa || cabe(c, d.k) > n) && paga(f)) n++; if (!n) return;
         const q = min(n, cabe(c, d.k)); c.inv[d.k] += q; c.bau[d.k] += n - q; this.mudou(j); return;
       }
       case 'cb': {                                                  // construir uma peça da casa
@@ -310,7 +314,8 @@ class Mar {
   // na água, em cima de uma jangada ou com o mar a até 4 metros
   naBeira(j) { if (j.modo !== 0 || this.noConves(j.x, j.z)) return true; for (let a = 0; a < 12; a++) if (this.alt(j.x + sin(a * PI / 6) * 4, j.z + cos(a * PI / 6) * 4) < .05) return true; return false; }
   naVaga(j, il) { return hypot(j.x - il.x - M.VAGAS[0][0], j.z - il.z - il.m.pier.z0 - M.VAGAS[0][1]) < 9.5; }
-  paga(c, custo) { for (const k in custo) if (c.inv[k] + c.bau[k] < custo[k]) return false; for (const k in custo) { const a = min(custo[k], c.inv[k]); c.inv[k] -= a; c.bau[k] -= custo[k] - a; } return true; }
+  // so: gasta só da mochila, sem tocar no baú
+  paga(c, custo, so) { for (const k in custo) if (c.inv[k] + (so ? 0 : c.bau[k]) < custo[k]) return false; for (const k in custo) { const a = min(custo[k], c.inv[k]); c.inv[k] -= a; c.bau[k] -= custo[k] - a; } return true; }
   da(j, itens, caixa) {
     const c = j.conta, g = this.quantoCabe(c, itens), s = {}; for (const k in g) c.inv[k] += g[k]; for (const k in itens) if (itens[k] > (g[k] || 0)) s[k] = itens[k] - (g[k] || 0);
     if (Object.keys(s).length) { if (!caixa) this.derruba(j, s); manda(j, { t: 'cheia', g: caixa ? undefined : s }); }          // colhendo com a mochila cheia, o que sobra cai no chão

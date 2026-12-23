@@ -165,6 +165,17 @@ São 20 quadrados (30 com a Mochila grande), e cada um leva até 20 do mesmo ite
 
 Toque rápido no ataque: atira no alvo (ação `ar`). Segurar: mira livre (`MIRA`, `miraViva`), e soltar manda `at` com o ponto onde a flecha deve cair. O caminho da flecha (`voo`) e onde ela para em morro ou parede (`paraVoo`) ficam em `public/mundo.js`, usados pela linha na tela e pelo servidor. O servidor acompanha a flecha no ar (`flechaLivre`) e acerta quem estiver no caminho naquela hora. Pular desiste do tiro.
 
+## Onde dá para criar
+
+O botão Criar aparece em qualquer lugar, até na jangada (nadando, não).
+
+- Básico (`mao: 1` em `OBRAS`: machado, picareta e bancada): em qualquer lugar. A bancada feita longe vai para a própria ilha. O baú é a exceção: a pessoa escolhe o lugar, então só em casa.
+- Ferramentas, colete, flechas, tábua, pano e melhorias da jangada: em qualquer bancada, a própria ou a de outra pessoa (`emMesa` no servidor, `naBancada` no jogo).
+- O que fica na ilha (fogueira, coletor, farol, cercado, cais): só na bancada de casa.
+- Em casa valem a mochila e o baú; fora dela, só a mochila (`paga(c, custo, so)` no servidor, `temA` e `pagaA` no jogo).
+
+Teste: `regram.js` (regras) e `criar.js` (navegador).
+
 ## Botões, barra rápida e janelas
 
 - **Atacar** (botão, clique ou F) só ataca: `golpe()`. Cortar, minerar e colher é só pelo botão de ação (`#bInt`, ou E), que chama `golpe(planta)`. Ele aparece perto de algo e some longe; fica apagado (`falta`) quando falta a ferramenta, e tocar nele diz qual. Segurar continua batendo na mesma planta (`rep`, `segurando`). Não há mais texto solto no meio da tela.
