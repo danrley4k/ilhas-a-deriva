@@ -63,7 +63,10 @@ T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.repl
 // de noite o verde e o vermelho no escuro perdem cor e puxam para o azul; o que é quente fica como está. A força vai junto na exposição (1.12 = dia)
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 color){float k=clamp((toneMappingExposure-1.12)*8.,0.,1.);if(k>.001){float l=dot(color,vec3(.3,.59,.11));color=mix(color,l*vec3(.62,.95,1.75),k*.5*(1.-smoothstep(-.02,.3,color.r-color.b)));}return ACESFilmicToneMapping(color);}');
 const cv=$('c'), R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL?2:1,qs=0;const AR=MOVEL?32:46,sombraQ=()=>{if(++qs%SQ==0)R.shadowMap.needsUpdate=true};R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1.12;
+R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL?2:1,qs=0;const AR=MOVEL?32:46,sombraQ=()=>{if(++qs%(estado=='jogo'&&(PL.bordo||PL.vel>.6)?1:SQ)==0)R.shadowMap.needsUpdate=true};   // andando, a sombra é refeita em todo quadro: senão ela fica para trás e volta
+// o three só atualiza os ossos uma vez por número de quadro, e a passada da sombra gasta esse número. Sem ela, o corpo saía com a posição do quadro anterior e tremia (só no celular, que refaz a sombra um quadro sim, outro não)
+{const desenha=R.render;R.render=function(a,b){R.info.render.frame++;desenha.call(R,a,b)}}
+R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1.12;
 const S=new T.Scene();S.fog=new T.Fog('#bfe9f2',90,560);
 const cam=new T.PerspectiveCamera(58,1,.2,1800);
 const sol=new T.DirectionalLight('#fff',3), hemi=new T.HemisphereLight('#bfe6ff','#c9b48a',1.2), brasa=new T.PointLight('#ff9a4e',0,24,1.5);
@@ -1351,17 +1354,22 @@ let vento=2.6,area=null,IR=null;
 const irAte=(x,z,a,f)=>{IR={x,z,a,f,t:0,D:1e9,c:.45,d:0,l:1,n:0}};
 function vaiAte(dt){const r=IR,dx=r.x-PL.x,dz=r.z-PL.z,D=hypot(dx,dz)||1;r.t+=dt;const fim=ok=>{IR=null;PL.yaw=atan2(dx,dz);if(ok)r.f();return null};if(D<=r.a)return fim(true);
  if((r.c-=dt)<=0){r.c=.45;if(r.D-D<.3){if(++r.n>6||r.t>12)return fim(D<r.a+.8);r.d=.5;r.l=-r.l}r.D=D}let x=dx/D,z=dz/D;if(r.d>0){r.d-=dt;const k=r.l*1.3,a=x-z*k,b=z+x*k,h=hypot(a,b);x=a/h;z=b/h}return[x,z,D>4&&!PL.nada]}
+const CV=[2.05,2.45,.2];   // meia largura, meio comprimento e altura do convés
+function noConves(px,pz){let h=-99;const ve=(x,y,z,yaw,rx,rz)=>{const dx=px-x,dz=pz-z;if(abs(dx)>3.3||abs(dz)>3.3)return;const s=sin(yaw),c=cos(yaw),u=dx*c-dz*s,w=dx*s+dz*c;if(abs(u)<CV[0]&&abs(w)<CV[1])h=max(h,y+CV[2]-w*sin(rx)+u*sin(rz))};
+ if(pronta())ve(B.x,B.y,B.z,B.yaw,jg.g.rotation.x,jg.g.rotation.z);for(const P of PAR.values())if(P.r.visible){const p=P.r.position,r=P.r.rotation;ve(p.x,p.y,p.z,r.y,r.x,r.z)}
+ for(const I of ISL)if(I.jan&&I.jan.visible){const p=I.jan.position;ve(I.x+p.x,p.y-I.sink,I.z+p.z,I.jan.rotation.y,0,0)}return h}
+const pisa=(x,z)=>max(chaoEm(x,z),noConves(x,z));
 function anda(dt){
  const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+joy.y;let s=(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x;if(PL.bordo)s+=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);else cy-=((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*dt*2.2;
  if(PL.bordo){navega(dt,clamp(f,-1,1),clamp(s,-1,1));return}
  const ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||(joy.c=hypot(joy.x,joy.y)>(joy.c?.78:.93)))&&!PL.nada;if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
  const v=l>.1?(PL.nada?3.2:cor?8.3:5.4)*min(1,l)*(PL.golpe>=0?.45:1):0;PL.vel=lerp(PL.vel,v,1-Math.exp(-dt*12));
  if(l>.1){PL.yaw+=dif(PL.yaw,atan2(mx,mz))*(PL.golpe>=0&&PL.alvo?0:1-Math.exp(-dt*13));const st=PL.vel*dt,ux=mx/hypot(mx,mz),uz=mz/hypot(mx,mz);
-  const livre=(x,z)=>{const h=chaoEm(x,z);return h-PL.y<(pisoEm(x,z)>-50?1.35:.55+st*1.6)||PL.nada&&h<.9};
+  const livre=(x,z)=>{const h=pisa(x,z);return h-PL.y<(pisoEm(x,z)>-50?1.35:.55+st*1.6)||PL.nada&&h<.9};
   if(livre(PL.x+ux*st,PL.z+uz*st)){PL.x+=ux*st;PL.z+=uz*st}else if(livre(PL.x+ux*st,PL.z))PL.x+=ux*st*.8;else if(livre(PL.x,PL.z+uz*st))PL.z+=uz*st*.8}
  for(const I of ISL){if(hypot(I.x-PL.x,I.z-PL.z)>I.m.r*1.7)continue;const q=(o,r)=>{const dx=PL.x-o.x,dz=PL.z-o.z,d=hypot(dx,dz),m=r+.38;if(d<m&&d>.001){PL.x=o.x+dx/d*m;PL.z=o.z+dz/d*m}};for(const n of I.nos)if(n.vivo&&n.tipo!='arbusto')q(n,n.r*.85);for(const c of I.col)q(c,c.r);for(const c of I.cxs)q(c,.55);if(I.bau)q(I.bau,.75)}
  paredes(ox,oz);PL.x=clamp(PL.x,-W*.96,W*.96);PL.z=clamp(PL.z,-W*.96,W*.96);
- const h=chaoEm(PL.x,PL.z),ag=ondaR(PL.x,PL.z),era=PL.nada;PL.nada=h<ag-1.15&&PL.y<ag-.6;
+ const h=pisa(PL.x,PL.z),ag=ondaR(PL.x,PL.z),era=PL.nada;PL.nada=h<ag-1.15&&PL.y<ag-.6;
  if(PL.nada){if(!era){SOM.agua();solta(PL.x,ag,PL.z,'#f2fffd',22,{e:1,s:.05,vy:3.6})}PL.y=lerp(PL.y,ag-1.12,1-Math.exp(-dt*7));PL.vy=0;PL.chao=false;PL.fundo+=(-h>2.6?dt:-dt*2);PL.fundo=max(0,PL.fundo)}
  else{PL.fundo=0;if(PL.chao&&K.Space){PL.vy=6.6;PL.chao=false}PL.vy-=17*dt;PL.y+=PL.vy*dt;if(PL.y<=h||PL.chao&&PL.y-h<.5&&PL.vy<=0){PL.y=PL.y<h?lerp(PL.y,h,1-Math.exp(-dt*22)):h;if(PL.y<h-.6)PL.y=h-.6;PL.vy=0;PL.chao=true}else PL.chao=PL.y-h<.05;if(PL.y<ag-1.1&&h<ag-1.15)PL.nada=true}
 
@@ -1583,7 +1591,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld()}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=12;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=13;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;

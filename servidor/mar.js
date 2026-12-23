@@ -59,6 +59,11 @@ class Mar {
 
   /* ── corpo: vida, fome e sede são decididas aqui; o navegador só mostra ── */
   naAgua(x, z) { if (this.alt(x, z) > -1.8) return false; for (const il of this.ils) if (il.m && il.m.pier && abs(x - il.x) < il.m.pier.w + .4 && z - il.z > il.m.pier.z0 - .4 && z - il.z < il.m.pier.z1) return false; return true; }
+  // em cima de alguma jangada: a da pessoa, a de outra ou a que ficou parada no píer
+  noConves(x, z) {
+    for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < 3.4) return true;
+    for (const il of this.ils) if (il.conta && il.m && il.m.pier && hypot(x - il.x - M.VAGAS[0][0], z - il.z - il.m.pier.z0 - M.VAGAS[0][1]) < 3.4) return true; return false;
+  }
   corpo(j, dt, ag) {
     const b = j.conta.corpo, mx = maxV(j.conta); if (j.h && ag - j.mexeu > 1500) return;                  // menu aberto e parado: o tempo do corpo para
     b.f = max(0, b.f - dt * (100 / M.CORPO.fome + (j.d && j.d[5] > 6 && j.modo === 0 ? M.CORPO.corre : 0))); b.s = max(0, b.s - dt * 100 / M.CORPO.sede);
@@ -86,7 +91,7 @@ class Mar {
   naVista(x, z, r = VISTA) { for (const j of this.js.values()) if (hypot(j.x - x, j.z - z) < r) return true; return false; }
 
   entra(j, pos) {
-    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
+    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.jg = null; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
     const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0 }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
     this.visao(j);
   }
