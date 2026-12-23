@@ -45,6 +45,13 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - Pessoa: o modelo de longe guarda chapéu, lenço, rolo da mochila, alças e o que está na mão.
 - Capim, flores, moitas, gravetos e pedras crescem do chão perto do limite da vista, em vez de aparecer de uma vez. O limite de cada um está em `some(m)`.
 
+## Movimento das pessoas (e dos piratas)
+
+- `anima()` usa curvas de passada de verdade (`PASSADA`: anda, trota, corre), com o pé rolando do calcanhar para a ponta. A altura do quadril sai da perna apoiada (`alturaP`), então o pé não fura o chão nem flutua. Parado, `apoia()` deixa os pés plantados enquanto o peso troca de perna.
+- O passo avança com `cadencia(velocidade)`: use essa função em todo `passo+=`, senão o pé patina.
+- Ossos novos em `OSSO`: dedos do pé (`dE`, `dD`), mochila (`mo`), cabelo comprido (`cR`) e ponta do lenço (`lE`). Os três últimos são molas em `balancaP`. Cabem na mesma textura de ossos (até 36).
+- Quem corre por muito tempo fica ofegante quando para (`p.can`). Curva e arrancada inclinam o corpo (`p.lw`, `p.la`), dentro de `poseia()`.
+
 ## Já tem as três versões
 
 - arbusto
