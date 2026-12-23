@@ -62,6 +62,8 @@ No celular a sombra é refeita um quadro sim, outro não, quando a pessoa está 
 
 A jangada é piso: `noConves` no navegador (altura do convés) e em `servidor/mar.js` (quem está em cima não conta como nadando).
 
+Ninguém é teleportado para subir ou descer: a pessoa pula na jangada, anda até o remo (botão Remar, só em cima da própria jangada), larga o remo (botão Levantar) e sai andando ou pulando. Largada em movimento, a jangada desliza até parar.
+
 ### Carona
 
 Quem fica em pé na jangada de outra pessoa vai junto. A posição enviada leva `c: [dono da jangada, para o lado, para a frente, para onde olha]`, vista de dentro da jangada; o servidor (`carona`, em `servidor/mar.js`) calcula o lugar no mundo a partir da jangada do dono, e cada navegador desenha o carona preso à jangada que aparece nele (`leva` e o fim de `pares`). Quem está de carona atravessa a neblina junto, se couber no outro mar.
