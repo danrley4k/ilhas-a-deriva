@@ -295,6 +295,11 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
 </div>
 
 <style>
+/* piratas: fase do ataque. Fica logo abaixo da ressaca quando as duas aparecem juntas */
+#pir{position:fixed;left:50%;top:calc(var(--bt,0px) + 62px*var(--u,1));transform:translateX(-50%) scale(var(--u,1));transform-origin:50% 0;z-index:69;pointer-events:none;display:flex;gap:9px;align-items:center;width:max-content;max-width:calc(var(--lw,100vw) - 24px);padding:6px 16px 6px 10px;border-radius:15px;background:#1c1210e0;box-shadow:inset 0 0 0 1.5px #ff7a5ca6,0 6px 18px #0006;color:var(--texto);animation:chega .35s ease-out}
+#pir[hidden]{display:none}#pir svg.i{width:30px;height:30px}#pir b{display:block;font:400 17px/1.1 Deriva,Nunito,sans-serif;color:#ffd9c9}#pir small{display:block;font-size:13px;line-height:1.25}#pir i{display:block;height:6px;border-radius:4px;background:#0008;margin-top:4px;overflow:hidden}#pir i i{margin:0;height:100%;background:var(--coral)}
+#pir.perto{background:#a02a14f0;box-shadow:inset 0 0 0 1.5px #ffd98a,0 6px 18px #0006}#ress:not([hidden])~#pir{margin-top:calc(66px*var(--u,1))}
+@media(max-width:760px) and (min-height:481px){#pir{top:calc(var(--bt,0px) + 196px*var(--u,1));transition:opacity .2s}body:has(.avisa) #pir{opacity:0}}@media(max-height:480px){body:has(.avisa) #pir{opacity:0}#pir{transition:opacity .2s;top:calc(var(--bt,0px) + 46px*var(--u,1));padding:4px 13px 4px 8px}#pir svg.i{width:24px;height:24px}#pir b{font-size:15px}#pir small{font-size:12px}}
 /* ressaca: o mar leva o que está solto no chão */
 #ress{position:fixed;left:50%;top:calc(var(--bt,0px) + 62px*var(--u,1));transform:translateX(-50%) scale(var(--u,1));transform-origin:50% 0;z-index:70;pointer-events:none;display:flex;gap:11px;align-items:center;width:max-content;max-width:calc(var(--lw,100vw) - 24px);padding:8px 18px 8px 12px;border-radius:17px;background:#06303fe0;box-shadow:inset 0 0 0 1.5px #5fe0d899,0 8px 24px #04202c80;color:var(--texto);animation:chega .35s ease-out}
 #ress svg.i{width:38px;height:38px}#ress b{display:block;font:400 19px/1.1 Deriva,Nunito,sans-serif;color:#bff6f0}#ress small{display:block;font-size:13px;line-height:1.3;text-wrap:balance}#ress strong{min-width:46px;text-align:center;font:400 46px/1 Deriva,Nunito,sans-serif;color:#fff1d2;animation:pulsa .5s ease-out}
@@ -442,6 +447,7 @@ button.it{background:#ffffff26;cursor:grab;touch-action:none}button.it:hover{bac
 #medE{white-space:nowrap;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#1d1007d9;color:var(--areia);border-radius:12px;padding:8px 18px;text-align:center;font-weight:800}#medE small{display:block;font-size:13px;color:var(--texto)}
 </style>
 <div id="ress" role="status" hidden></div>
+<div id="pir" role="status" hidden></div>
 <div id="medE" hidden><span></span><small></small></div>
 <section id="log" class="tela modal" hidden role="dialog" aria-label="Log de desempenho"><div class="cx">
   <div class="topo"><h2>Desempenho</h2><button id="lFecha" class="sec">Fechar</button></div>
