@@ -720,10 +720,10 @@ G.pedrinha=junta([P(rochedo(.27,[1.2,.78,1],.11,53,1,6),'#d2cfc4',[0,0,0],[0,.4,
  // folhas: só o lado de fora, com uma em cada quatro repetida ao contrário para a borda da copa não ficar rala. esp quantas por metro quadrado, c comprimento, l largura, pre quanto do tufo já é miolo
  folhas=(esp,c,l,sem,vira=4)=>{const k=sorteio(sem),A=V(),B=V(),D=V(),X=V();return TF.map(([x,y,z,r,cor])=>{const n=round(r*r*esp),F=[];for(let i=0;i<n;i++){const v=1-2*(i+.5)/n,a=i*2.39996+sem,h=Math.sqrt(1-v*v);D.set(cos(a)*h,v,sin(a)*h);const px=x+D.x*r*.84,py=y+D.y*r*.72,pz=z+D.z*r*.84;if(TF.some(o=>o[0]!=x&&hypot(px-o[0],(py-o[1])*1.15,pz-o[2])<o[3]*.74))continue;
    A.set(k()-.5,k()-.75,k()-.5).normalize().addScaledVector(D,.75-.45*max(0,-D.y)).normalize();X.crossVectors(A,D).normalize();B.crossVectors(X,A);const C=c*(.75+k()*.5),L_=l*(.8+k()*.4),q=(u,w,d)=>[px+A.x*u*C+X.x*w*L_+B.x*d,py+A.y*u*C+X.y*w*L_+B.y*d,pz+A.z*u*C+X.z*w*L_+B.z*d],b=q(-.12,0,0),e=q(.42,.5,-.07*C),f=q(1,0,-.05*C),g=q(.42,-.5,-.07*C);F.push(...b,...e,...f,...b,...f,...g);if(i%vira==1&&vira<9)F.push(...b,...f,...e,...b,...g,...f)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(F,3));return P(g,cor,[0,0,0],[0,0,0],1,.13,{c:0,n:[x*.6,y-.5,z*.6,.82],b:[y-r*.95,y+r*.75,'#2b7440']})})},
- miolo=(q,cor='#2f7d40')=>TF.map(([x,y,z,r],i)=>P(ico3(r*q,0),cor,[x,y,z],[i*1.3,i*2.1,0],[1,.84,1],.06,{n:[0,3.0,0,.72],b:[2.4,4.9,'#1f5c36']}));
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(F,3));return P(g,cor,[0,0,0],[0,0,0],1,.13,{c:0,n:[x*.6,y-.5,z*.6,.82],b:[y-r*.95,y+r*.55,'#3c9049']})})},
+ miolo=(q,cor='#378c46')=>TF.map(([x,y,z,r],i)=>P(ico3(r*q,0),cor,[x,y,z],[i*1.3,i*2.1,0],[1,.84,1],.06,{n:[0,3.0,0,.72],b:[2.4,4.9,'#276b3c']}));
  G.arvoreB=G.arvore;G.arvoreLB=G.arvoreL;G.arvoreXB=G.arvoreX;
- G.arvore=junta([...tronco(6,2),...miolo(.74),...folhas(48,.58,.32,5)]);G.arvoreL=junta([...tronco(3,0),...miolo(.86,'#3f8f45'),...folhas(13,.92,.58,5,9)]);G.arvoreS=junta([...tronco(4,0,.72),...folhas(24,.84,.52,5,9)])}
+ G.arvore=junta([...tronco(6,2),...miolo(.74),...folhas(48,.58,.32,5)]);G.arvoreL=junta([...tronco(3,0),...miolo(.86,'#4a9f4a'),...folhas(13,.92,.58,5,9)]);G.arvoreS=junta([...tronco(4,0,.72),...folhas(24,.84,.52,5,9)])}
 G.pinheiroS=G.pinheiroL.clone();{const p=G.pinheiroS.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*.86,p.getY(i)-(p.getY(i)>.9?.16:0),p.getZ(i)*.86)}
 // na Leve ficam os modelos simples
 const modelo=t=>leve&&G[t+'B']||G[t];
