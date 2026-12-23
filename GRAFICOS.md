@@ -69,6 +69,8 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - **piratas**: três corpos (`moldeP` com `pi` 'a', 'b' ou 'c'), cores em `PIC`, cinco visuais: `pessoaGeo(4,0,null,longe,1 a 5)`, o 5 é o capitão. Sabre no lugar da lança (`fL`), machado para a parede (`fM`), mãos livres no baú. Na Leve e de longe usam o corpo simples. Saco do roubo em `sacoR(q)`
 - **jangada dos piratas**: `moldeJ(4,3)` com a caveira na vela rasgada (`panoVela(cores,true)`) e canhão, barril e caveira no mastro (`enfeitaNavio`)
 - **pessoas**: corpo refeito em `moldeP(fem,corte,longe,pi,nv)`, com `nv` 0, 1 ou 2 (Leve, Média, Alta). Tudo é feito com `sup(f,colunas,linhas,cor,ossos)`: uma superfície lisa a partir de uma conta. `TOR` é a forma do tronco, `fora(a,y,d)` um ponto na camisa e `mecha(caminho,largura)` uma mecha de cabelo. A quantidade de pontos de cada qualidade sai de `Z(leve,média,alta,longe)`. A cabeça encolhe por `CABECA` no fim, junto com chapéu e cabelo. Os dedos têm um osso por mão (`gE`, `gD`) e abrem quando não há ferramenta
+- **ferramentas e armas**: machado, picareta, martelo, lança, arco e aljava ficam dentro de `moldeP`, feitas com `sup`. As medidas são as de sempre, então mão, golpe e mira não mudam. Materiais na Alta pelo tipo do ponto (`aT`): 9 metal, 10 madeira, 11 couro e corda. Uma ferramenta nova precisa do osso dela em `OSSO`, em `FER_` e em `empunha`
+- **só a ferramenta da mão é desenhada**: `soFer()` troca a lista de triângulos da pessoa conforme `p.fer`. Por isso `malha.geometry` pode ser uma variante: para comparar com a de `pessoaGeo()`, use `mesmoCorpo(p,geometria)`
 
 ## Falta fazer
 

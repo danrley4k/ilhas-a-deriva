@@ -339,10 +339,10 @@ mPe.customProgramCacheKey=()=>'pessoa';mPe.onBeforeCompile=s=>{s.uniforms.uPe=uP
 // cada ponto do corpo depende de no máximo 2 ossos: metade das contas do padrão
 {const ossos=(s,n)=>s.replace('#include <skinbase_vertex>','mat4 bX=getBoneMatrix(skinIndex.x),bY=getBoneMatrix(skinIndex.y);mat4 bM=bX*skinWeight.x+bY*skinWeight.y;').replace('#include <skinnormal_vertex>',n?'objectNormal=mat3(bindMatrixInverse)*(mat3(bM)*(mat3(bindMatrix)*objectNormal));':'').replace('#include <skinning_vertex>','transformed=(bindMatrixInverse*(bM*(bindMatrix*vec4(transformed,1.)))).xyz;');
  const f=mPe.onBeforeCompile;mPe.onBeforeCompile=s=>{f(s);s.vertexShader=ossos(s.vertexShader,true)};mProfP.customProgramCacheKey=()=>'pessoa';mProfP.onBeforeCompile=s=>{s.vertexShader=ossos(s.vertexShader,false)}}
-// tipo de cada ponto (aT): 1 pele, 2 cabelo, 3 camisa, 4 calça, 5 lenço, 6 palha, 8 pálpebra que pisca. Na Alta, cada um ganha a sua textura
+// tipo de cada ponto (aT): 1 pele, 2 cabelo, 3 camisa, 4 calça, 5 lenço, 6 palha, 8 pálpebra que pisca, 9 metal, 10 madeira, 11 couro e corda. Na Alta, cada um ganha a sua textura
 const peBase=mPe.onBeforeCompile;mPe.customProgramCacheKey=()=>'pessoa'+(QA.agua>1);mPe.onBeforeCompile=s=>{peBase(s);s.uniforms.uT=uT;
  s.vertexShader='uniform float uT;attribute float aT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
- if(aT>7.5){float ps=fract(uT*.21+color.r*7.3),a=1.25*smoothstep(0.,.013,ps)*(1.-smoothstep(.022,.045,ps));const vec2 oc=vec2(${(1.46+.183*CABECA).toFixed(5)},${(.16*CABECA).toFixed(5)}),oe=vec2(${(.0392*CABECA).toFixed(5)},${(.0225*CABECA).toFixed(5)});vec2 q=(transformed.yz-oc)/oe;transformed.yz=oc+vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a))*oe;}`);
+ if(aT>7.5&&aT<8.5){float ps=fract(uT*.21+color.r*7.3),a=1.25*smoothstep(0.,.013,ps)*(1.-smoothstep(.022,.045,ps));const vec2 oc=vec2(${(1.46+.183*CABECA).toFixed(5)},${(.16*CABECA).toFixed(5)}),oe=vec2(${(.0392*CABECA).toFixed(5)},${(.0225*CABECA).toFixed(5)});vec2 q=(transformed.yz-oc)/oe;transformed.yz=oc+vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a))*oe;}`);
  if(QA.agua<2)return;s.uniforms.uN=U.uN;s.vertexShader='varying float vTp;varying vec3 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vTp=aT;vGr=position;');
  s.fragmentShader='uniform sampler2D uN;varying float vTp;varying vec3 vGr;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float dP=length(vViewPosition),lP=1.-smoothstep(7.,30.,dP),pP=1.-smoothstep(1.3,4.2,dP);int tP=int(vTp+.5);
@@ -350,11 +350,14 @@ const peBase=mPe.onBeforeCompile;mPe.customProgramCacheKey=()=>'pessoa'+(QA.agua
   if(tP>2&&tP<6){vec2 u=vec2((vGr.x+vGr.z*.8)*1.5,vGr.y*2.7+vGr.x*.9);float f=texture2D(uN,u).a,f2=texture2D(uN,u*1.9+.3).a;diffuseColor.rgb*=1.+lP*((f-.5)*.42-.05*(1.-smoothstep(.0,.13,abs(f-.52)))+(f2-.5)*.16)+pP*.05*sin(vGr.y*430.)*sin((vGr.x+vGr.z)*430.);}
   else if(tP==2){float f=texture2D(uN,vec2(an*.95,vGr.y*.22)).r*.6+texture2D(uN,vec2(an*2.7+.3,vGr.y*.4)).r*.4;diffuseColor.rgb*=1.+lP*(f-.5)*.72;}
   else if(tP==6){float r=length(vGr.xz)+vGr.y;diffuseColor.rgb*=1.+lP*(1.-smoothstep(4.,11.,dP))*(.09*sin(r*300.)+.05*sin(an*70.)*sin(r*150.))+lP*(texture2D(uN,vec2(an*.6,r)).a-.5)*.16;}
-  else if(tP==0)diffuseColor.rgb*=1.+lP*(texture2D(uN,vec2(vGr.x+vGr.z*.7,vGr.y)*2.2).a-.5)*.3;}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  else if(tP==9){float f=texture2D(uN,vec2(vGr.z*2.3+vGr.x*5.,vGr.y*4.1)).a,g=texture2D(uN,vec2(vGr.z*11.,vGr.y*1.7)).r;diffuseColor.rgb*=1.+lP*((f-.5)*.34+(g-.5)*.22);}
+  else if(tP==10){float f=texture2D(uN,vec2(vGr.z*.55,(vGr.y+vGr.x)*9.)).r,g=texture2D(uN,vec2(vGr.z*1.9,(vGr.y-vGr.x)*17.)).a;diffuseColor.rgb*=1.+lP*((f-.5)*.62+(g-.5)*.30);}
+  else if(tP==0||tP==11)diffuseColor.rgb*=1.+lP*(texture2D(uN,vec2(vGr.x+vGr.z*.7,vGr.y)*2.2).a-.5)*.3;}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 #if NUM_DIR_LIGHTS>0
  {vec3 l=directionalLights[0].direction,lc=directionalLights[0].color;float nl=dot(normal,l);
   // a pele deixa passar um pouco de luz na beirada da sombra; o cabelo brilha em faixa
-  if(tP==1||tP>6)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.11,.028,.012)*lc*smoothstep(-.4,.05,nl)*smoothstep(.6,.1,nl);
+  if(tP==1||tP==7||tP==8)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.11,.028,.012)*lc*smoothstep(-.4,.05,nl)*smoothstep(.6,.1,nl);
+  else if(tP==9){vec3 v=normalize(vViewPosition),h=normalize(l+v);float s=max(dot(normal,h),0.),f=1.-max(dot(normal,v),0.);totalEmissiveRadiance+=lc*(pow(s,46.)*.85+pow(s,9.)*.10)*smoothstep(0.,.2,nl)*diffuseColor.rgb+lc*vec3(.10,.14,.17)*(f*f*f+.12*max(normal.y,0.));}
   else if(tP==2){vec3 h=normalize(l+normalize(vViewPosition)),t=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz+normal*(texture2D(uN,vec2(atan(vGr.x,vGr.z)*2.1,.3)).r-.5)*.7);float th=dot(t,h);totalEmissiveRadiance+=(diffuseColor.rgb*.5+.04)*lc*pow(max(0.,1.-th*th),26.)*.22*smoothstep(-.1,.4,nl)*lP;}}
 #endif`)};
 const mPeF=new T.MeshLambertMaterial({vertexColors:true,emissive:'#8c2a1c'});mPeF.customProgramCacheKey=mPe.customProgramCacheKey;mPeF.onBeforeCompile=mPe.onBeforeCompile;      // clarão de quem levou um golpe
@@ -671,13 +674,58 @@ function moldeP(fem,corte,longe=false,pi='',nv=1){
  if(!PR)duro([P(new T.TorusGeometry(.062,.02,4,7),'#e2cf9c',[-.215,1.07,-.25],[0,PI/2,0])],'fR');
  // de longe: o que marca a silhueta e a cor continua lá, com poucos pontos, para ninguém ver a troca
  if(longe&&!PR)duro([P(new T.CylinderGeometry(.078,.078,.5,6),'#e6d3a0',[0,1.425,-.25],[0,0,PI/2],1,.05),...[-.14,.14].map(x=>P(new T.CylinderGeometry(.084,.084,.036,6,1,true),couE,[x,1.425,-.25],[0,0,PI/2])),...[-1,1].map(k=>P(cub(.045,.12,.014),couE,[k*.09,1.21,-.366])),P(new T.TorusGeometry(.062,.022,3,5),'#e2cf9c',[-.215,1.07,-.25],[0,PI/2,0])],'mo',0);
- for(const[f,ps]of PR?[['fM',pMachado()],['fL',pSabre(CAP,longe,alta)]]:[['fM',pMachado()],['fP',pPicareta()],['fL',pLanca()],['fH',pMartelo()]])duro(ps.map(q=>({...q,p:[q.p[0]-.29,q.p[1]+.765,q.p[2]+.005]})),f,0);
- // arco: a madeira curva do punho para as pontas; a corda vai das pontas até os dedos
+ /* ferramentas e armas: o cabo aponta para +z a partir da mão e a lâmina corta para -y. Medidas iguais às de sempre, para o golpe acertar no mesmo lugar.
+    pl marca o material: 9 metal, 10 madeira, 11 couro e corda (na Alta cada um tem o seu brilho e a sua textura) */
+ {const H_=(b,x0)=>(f,nu,nw,k,o_={})=>sup((u,v)=>{const p=f(u,v);return[p[0]+x0,p[1]+.765,p[2]+.005]},nu,nw,k,[[b,1]],{...o_,c:o_.c?[o_.c[0]+x0,o_.c[1]+.765,o_.c[2]+.005]:[x0,null,.3]}),
+  pt_=(q,e)=>Math.sign(q)*pow(abs(q),e),
+  // cabo: madeira oval que engrossa na ponta e curva de leve. T_: [t, raio x, raio y, desvio y]
+  cabo_=(S_,z0,z1,T_,cor,n)=>{const c_=curva(T_);pl=10;n=max(3,n);S_((u,v)=>{const t=clamp((v*n-1)/(n-2),0,1),fim=clamp(min(v,1-v)*n,.02,1),[x,y,d]=c_(t),a=u*2*PI;return[cos(a)*x*fim,d+sin(a)*y*fim,lerp(z0,z1,t)]},Z(5,7,12,4),n,cor,{c:[0,0,(z0+z1)/2],sh:(u,v)=>.90+.10*sin(v*23)+.06*sin(u*2*PI)});pl=0},
+  // tira de couro ou corda enrolada: gomos em espiral
+  enrola=(S_,z0,z1,rx,ry,dy,cor,voltas)=>{pl=11;S_((u,v)=>{const a=u*2*PI,g=longe||!nv?0:.0022*sin(v*voltas*2*PI-a),r=.0035+g+.002*sin(PI*v);return[cos(a)*(rx+r),dy+sin(a)*(ry+r),lerp(z0,z1,v)]},Z(5,7,12,4),longe?1:max(1,round(voltas*Z(.3,1,2.2))),cor,{c:[0,dy,(z0+z1)/2],sh:(u,v)=>.86+(longe||!nv?.1:.16*sin(v*voltas*2*PI-u*2*PI))});pl=0},
+  // cabeça de ferro: anéis de y em y. T_: [t, meia grossura x, meio comprimento z, y, desvio z, curva do fio]
+  ferro_=(S_,T_,z0,n,cor,ex=.55,ez=.75,sh)=>{const c_=curva(T_);pl=9;S_((u,v)=>{const[x,l,y,d,q]=c_(v),a=u*2*PI,zz=pt_(sin(a),ez);return[pt_(cos(a),ex)*x,y+q*zz*zz,z0+d+zz*l]},Z(6,10,18,6),n,cor,{c:[0,(T_[0][3]+T_[T_.length-1][3])/2,z0],sh});pl=0},
+  AC='#5c676e',AM='#8b98a2',AF='#e4edf1',MD='#a4703f';
+  /* machado: olho forjado, gume largo e curvo, cunha na ponta do cabo */
+  {const S_=H_('fM',-.29);cabo_(S_,-.225,.640,[[0,.022,.029,-.016],[.05,.023,.031,-.013],[.13,.0165,.024,-.003],[.45,.0165,.0235,.004],[.85,.0175,.026,.001],[1,.0175,.028,0]],MD,Z(4,6,12,3));enrola(S_,-.105,.075,.0168,.0240,.001,'#5a371f',7);
+   ferro_(S_,[[0,.004,.006,.094,0,0],[.04,.023,.033,.092,0,0],[.20,.027,.036,.062,0,0],[.40,.031,.038,.004,0,0],[.56,.023,.044,-.044,-.002,0],[.74,.0135,.082,-.092,-.006,.008],[.88,.0070,.112,-.132,-.010,.020],[1,.0006,.128,-.166,-.012,.034]],.55,Z(6,9,15,5),(u,v)=>v>.80?AF:v>.60?AM:AC,.55,.80,(u,v)=>v<.7?.92+.08*sin(u*25+v*9):1);
+   if(!longe){pl=9;S_((u,v)=>[(u-.5)*.007,(v-.5)*.040,.643],1,1,AM,{c:[0,0,.3]});pl=0}}
+  if(!PR){
+   /* picareta: ponta de um lado e enxó do outro, as duas curvadas para o cabo */
+   {const S_=H_('fP',-.29);cabo_(S_,-.225,.625,[[0,.022,.026,0],[.06,.023,.027,0],[.14,.018,.022,0],[.6,.0185,.023,0],[.88,.022,.027,0],[1,.025,.031,0]],'#9b6839',Z(3,5,10,3));enrola(S_,-.105,.075,.0182,.0222,0,'#5a371f',7);
+    ferro_(S_,[[0,.0440,.0035,.334,-.052,0],[.10,.0400,.0090,.290,-.036,0],[.26,.0270,.0240,.190,-.012,0],[.42,.0330,.0360,.070,.002,0],[.50,.0400,.0440,.006,.004,0],[.58,.0330,.0370,-.060,.002,0],[.72,.0235,.0270,-.180,-.010,0],[.88,.0135,.0155,-.310,-.040,0],[1,.0012,.0014,-.394,-.072,0]],.56,Z(7,10,18,6),(u,v)=>v<.14||v>.82?AF:v<.24||v>.68?AM:AC,.62,.62,(u,v)=>.94+.06*sin(u*19+v*31));
+    enrola(S_,.500,.512,.030,.034,0,'#4a2e1b',2)}
+   /* martelo: face redonda, pescoço e a unha rachada de arrancar prego */
+   {const S_=H_('fH',-.29);cabo_(S_,-.090,.372,[[0,.0190,.0230,0],[.10,.0195,.0240,0],[.35,.0150,.0190,0],[.8,.0150,.0180,0],[1,.0170,.0210,0]],MD,Z(3,4,8,2));
+    ferro_(S_,[[0,.006,.006,-.121,0,0],[.03,.036,.036,-.119,0,0],[.14,.038,.038,-.100,0,0],[.22,.026,.026,-.084,0,0],[.36,.024,.024,-.052,0,0],[.44,.031,.034,-.036,0,0],[.64,.031,.034,.030,0,0],[.78,.026,.024,.078,-.004,0],[.92,.031,.011,.128,-.018,0],[1,.034,.003,.163,-.036,0]],.33,Z(8,10,17,6),(u,v)=>v<.16||v>.88?'#c4d0d7':v<.40?AM:AC,.72,.72);
+    if(!longe&&nv){pl=9;S_((u,v)=>[(u-.5)*.011*v,.108+.060*v,.336-.040*v*v-.012],1,2,'#2a3035',{duas:1,c:[0,.1,0]});pl=0}}
+   /* lança: haste comprida com nós, folha de aço com nervura, encaixe amarrado, fitas e contrapeso */
+   {const S_=H_('fL',-.29),nos=t=>1+.10*sino(t,.23,.014)+.09*sino(t,.61,.014)+.08*sino(t,.82,.012);{const c_=curva([[0,.0245,.0245,0],[.04,.0235,.0235,0],[.5,.0205,.0205,.003],[1,.0190,.0190,0]]);pl=10;S_((u,v)=>{const[x,y,d]=c_(v),a=u*2*PI,k=nos(v);return[cos(a)*x*k,d+sin(a)*y*k,lerp(-.555,1.150,v)]},Z(5,7,11,4),Z(3,9,22,2),'#a06a3c',{c:[0,0,.3],sh:(u,v)=>.88+.12*sin(v*31+u*3)-.22*(nos(v)-1)*8});pl=0}
+    enrola(S_,-.110,.125,.0212,.0212,.002,'#5a371f',9);
+    pl=9;S_((u,v)=>{const a=u*2*PI,r=[.004,.026,.027,.0245][min(3,floor(v*3.001))];return[cos(a)*r,sin(a)*r,-.592+.050*v]},Z(5,7,11,4),3,AM,{c:[0,0,-.57]});
+    S_((u,v)=>{const a=u*2*PI,r=lerp(.030,.017,v);return[cos(a)*r*.86,sin(a)*r,lerp(1.105,1.225,v)]},Z(5,7,11,4),Z(1,2,3,1),AC,{c:[0,0,1.16]});
+    {const w_=curva([[0,.015,.0155],[.10,.030,.0135],[.28,.0655,.0125],[.42,.0720,.0115],[.70,.0460,.0085],[.90,.0160,.0045],[1,.0006,.0006]]);for(const x of[1,-1])for(const s of[1,-1])S_((u,v)=>{const[w,g]=w_(v);return[x*g*(1-u)*(1-.35*u),s*w*u,lerp(1.215,1.665,v)]},Z(1,2,3,1),Z(4,6,12,4),(u,v)=>nv||longe?u>.5||longe?AF:'#a9b7c0':AF,{c:[-x*.02,-s*.02,1.4]})}pl=0;
+    enrola(S_,1.078,1.128,.0215,.0235,0,'#e6d3a0',4);
+    for(const[s,l,k]of[[1,.150,'#ff6b4a'],[-1,.118,'#ffd35c']])S_((u,v)=>[s*(.014+.010*sin(v*3)),-.016-l*v,1.098+(u-.5)*(.050-.012*v)+.018*sin(v*4+s)+(v>.99?-(.5-abs(u-.5))*.0:0)],Z(1,2,3,1),Z(2,3,6,1),k,{duas:1,c:[0,0,1.1]})}
+   /* arco recurvo: a mesma curva, agora roliço, com punho de couro, enrolados de cor e pontas de osso */
+   {const L_=[[.012,0,.022,.031],[.004,.075,.026,.034],[-.011,.145,.032,.019],[-.004,.230,.031,.015],[.012,.310,.029,.013],[.044,.385,.027,.012],[.080,.450,.024,.011],[.125,.505,.0215,.0105],[.165,.550,.019,.010],[.188,.582,.017,.010],[.206,.610,.015,.010],[.206,.635,.0145,.0095],[.196,.655,.014,.009],[.158,.695,.007,.005]],n_=L_.length-1,em=t=>{const x=clamp(t,0,1)*n_,i=min(n_-1,floor(x)),u=x-i,p=j=>L_[clamp(j,0,n_)],a=p(i-1),b=p(i),d=p(i+1),e=p(i+2);return[0,1,2,3].map(q=>.5*(2*b[q]+(d[q]-a[q])*u+(2*a[q]-5*b[q]+4*d[q]-e[q])*u*u+(3*b[q]-a[q]-3*d[q]+e[q])*u*u*u))},
+     osA=(x,y,z)=>{const q=z-.005,w=ss(.1,.46,abs(q));return[['fA',1-w],[q>0?'fC':'fB',w]]},co=v=>v<.135?'#5a371f':v<.165?'#3fa7a0':v<.30?'#a9662f':v<.62?'#bd7a3e':v<.70?'#d2934f':v<.76?'#f0693f':v<.84?'#d2934f':'#f3e6c4';
+    for(const s of[1,-1])for(const[v0,v1,k,m]of longe?[[0,.14,'#5a371f',11],[.14,.6,'#b5713a',10],[.6,.84,'#d2934f',10],[.84,1,'#f3e6c4',0]]:[[0,.135,0,11],[.135,.165,0,11],[.165,.70,0,10],[.70,.76,0,11],[.76,1,0,10]]){pl=m;sup((u,v)=>{const t=lerp(v0,v1,v),[y,z,w,g]=em(t),[y1,z1]=em(min(1,t+.02)),[y0,z0]=em(max(0,t-.02)),l=hypot(y1-y0,z1-z0)||1,a=u*2*PI,e=(m==11?.0028:0)*sin(PI*clamp(v*1.0,.12,.88)),X=pt_(cos(a),.75)*(w+e),G=pt_(sin(a),.75)*(g+e);return[.29+X,.765+y+(z1-z0)/l*G,.005+s*(z-(y1-y0)/l*G)]},Z(5,8,12,4),longe?max(1,round((v1-v0)*7)):max(1,round((v1-v0)*Z(9,16,34))),(u,v)=>k||co(lerp(v0,v1,v)),osA,{c:[.29,.765+em((v0+v1)/2)[0],.005+s*em((v0+v1)/2)[1]],sh:(u,v)=>m==11?.88+.14*sin(v*(v1-v0)*150):.94+.06*sin(v*19)})}pl=0;
+    // orelhas de osso onde a corda prende
+    if(!longe)for(const s of[1,-1])duro([P(new T.SphereGeometry(.0105,6,4),'#efe0bd',[.29,.765+.206,.005+s*.612])],osA,0)}
+   /* aljava: couro costurado, boca com pele de bicho, faixas e flechas de penas coloridas */
+   {const q0=OSSO.fQ,gira=(x,y,z)=>{const c1=cos(.17),s1=sin(.17),a=x*c1-y*s1,b=x*s1+y*c1,c2=cos(-.1),s2=sin(-.1);return[q0[0]+a,q0[1]+b*c2-z*s2,q0[2]+b*s2+z*c2]},A_=(f,nu,nw,k,o_={})=>sup((u,v)=>gira(...f(u,v)),nu,nw,k,[['fQ',1]],{c:gira(0,o_.cy??0,0),...o_}),rq=y=>lerp(.050,.0685,clamp((y+.23)/.46,0,1));
+    pl=11;A_((u,v)=>{const a=u*2*PI,y=lerp(-.232,.232,v);return[cos(a)*rq(y)*(1-.10*(sin(a)<0?-sin(a):0)),y,sin(a)*rq(y)*.94]},Z(6,9,15,5),Z(1,3,7,1),'#85502d',{sh:(u,v)=>.86+.14*v+.05*sin(v*17+u*5)});A_((u,v)=>[cos(u*2*PI)*.050*v,-.232-.012*(1-v*v),sin(u*2*PI)*.047*v],Z(6,9,15,5),1,'#4a2c17',{c:gira(0,.1,0)});
+    for(const[y0,y1,k,e]of longe?[[.185,.240,'#5a371f',.007]]:[[-.215,-.170,'#5a371f',.005],[.070,.108,'#e0a04a',.0045],[.185,.240,nv>1?'#cbb591':'#5a371f',.009]])A_((u,v)=>{const y=lerp(y0,y1,v),a=u*2*PI,r=rq(y)+e*sin(PI*lerp(.12,.88,v))+(y0>.18&&nv>1?.004*sin(a*13+v*9):0);return[cos(a)*r,y,sin(a)*r*.95]},Z(6,9,18,5),Z(1,2,4,1),k,{cy:(y0+y1)/2});A_((u,v)=>[cos(u*2*PI)*.066*v,.205,sin(u*2*PI)*.062*v],Z(6,8,12,5),1,'#241208',{c:gira(0,-.2,0)});
+    if(!longe&&nv){pl=0;for(let i=0;i<Z(0,5,9);i++){const y=lerp(-.15,.17,i/(Z(0,5,9)-1));duro([P(cub(.020,.005,.004),'#e6d3a0',gira(0,y,rq(y)*.94+.001),[-.1,0,.17+.5],1,.02)],'fQ')}}pl=0;
+    for(const[x,z,y,k,g]of[[-.026,.020,.000,'#f0693f',.3],[.028,.028,.050,'#fff2d8',1.1],[.004,-.030,.020,'#f0693f',2.1],...(longe?[]:[[.034,-.014,-.015,'#3fa7a0',.7],...(nv>1?[[-.034,-.016,.030,'#fff2d8',1.7]]:[])])]){pl=10;A_((u,v)=>{const a=u*2*PI;return[x+cos(a)*.0075,lerp(.17,.405,v)+y,z+sin(a)*.0075]},Z(3,4,6,3),1,'#e0bd84',{c:gira(x,.3+y,z)});pl=0;
+     for(let j=0;j<3;j++){const a=g+j*2.094,ca=cos(a),sa=sin(a);if(longe&&j==2)continue;A_((u,v)=>{const w=.034*pow(sin(PI*clamp(.10+.86*v,0,1)),.55)*u+.006;return[x+ca*w,.255+y+.135*v-.020*u,z+sa*w]},1,Z(1,3,6,1),k,{duas:1,c:gira(x,.3+y,z),sh:(u,v)=>.90+.10*u-(nv>1?.10*(.5+.5*sin(v*46+u*9)):0)})}}}
+  }
+  pl=0}
+ for(const[f,ps]of PR?[['fL',pSabre(CAP,longe,alta)]]:[])duro(ps.map(q=>({...q,p:[q.p[0]-.29,q.p[1]+.765,q.p[2]+.005]})),f,0);
+ // a corda vai das pontas do arco até os dedos
  const naMao=q=>({...q,p:[q.p[0]+.29,q.p[1]+.765,q.p[2]+.005]});
- if(!PR)duro(pArco(longe).map(naMao),(x,y,z)=>{z-=.005;return['fA',z>0?'fC':'fB',ss(.1,.46,abs(z))]},0);
- if(!PR)duro(pCorda().map(naMao),(x,y,z)=>abs(z)<.3?['fN','fN',0]:['fA',z>0?'fC':'fB',1]);
+ if(!PR)duro(pCorda().map(naMao),(x,y,z)=>abs(z)<.3?['fN','fN',0]:['fA',z>0?'fC':'fB',1],0);
  if(!PR)duro(pFlecha().map(q=>({...q,geo:naBase(q),p:[.29,.972-.4,.005],r:[PI/2,0,0],s:1})),'fF');
- if(!PR)duro(pAljava(longe).map(q=>({...q,geo:naBase(q),p:OSSO.fQ.slice(0,3),r:[-.1,0,.17],s:1})),'fQ',0);
  for(let i=0;i<pos.length/3;i++){let w=0;for(let j=0;j<2;j++)if(si[i*4+j]==iO.cab||si[i*4+j]==iO.cR)w+=sw[i*4+j];if(w>.001){const y=pos[i*3+1],e=lerp(1,CABECA,w);pos[i*3]*=e;pos[i*3+1]=1.46+(y-1.46)*e;pos[i*3+2]*=lerp(e,1,ss(1.50,1.36,y))}}
  // pontos iguais viram um só. cor: quanto da cor da peça vai em cada ponto, ou a própria cor quando é fixa
  const ml=PARTE_COR.map(k=>k?max(...c.set(MARCA[k]).toArray()):1),mp=new Map(),ix=[],o3=[[],[],[]],oi=[],ow=[],ot=[],oT=[];for(let i=0;i<pos.length/3;i++){const a=i*3,b=i*4,g=tag[i];if(g){const v=max(col[a],col[a+1],col[a+2])/ml[g];col[a]=v;col[a+1]=col[a+2]=0}let k=g+';';for(const l of[pos,nor,col])k+=round(l[a]*500)+','+round(l[a+1]*500)+','+round(l[a+2]*500)+';';k+=tip[i]+','+si[b]+','+si[b+1]+','+round(sw[b]*50);let n=mp.get(k);if(n===undefined){mp.set(k,n=mp.size);[pos,nor,col].forEach((l,j)=>o3[j].push(l[a],l[a+1],l[a+2]));ot.push(g);oT.push(tip[i]);for(let j=0;j<4;j++){oi.push(si[b+j]);ow.push(sw[b+j])}}ix.push(n)}
@@ -691,10 +739,17 @@ const MOP={},PG=new Map(),molde=(f,k,l,p='',a=1)=>{const c=f+'.'+k+(l?'L':'q'+a)
 // a forma é a mesma na memória do celular para todo mundo; cada visual só acrescenta a lista de cores
 // pi: de 1 a 5, um dos piratas de PIC
 function pessoaGeo(s,f,v,longe,pi=0){const pp=pi?PIC[pi-1]:null,al=longe?0:QL;v=pp?[0,0,pp.k,0,0,0]:v||visPad(s);const ch=s+'.'+f+'.'+v.join('.')+(longe?'L':'q'+al)+(pi?'p'+pi:'');let g=PG.get(ch);if(g)return g;
- if(PG.size>40)for(const[k,x]of PG){if(PG.size<=26)break;let usa=H.malha.geometry===x;for(const P of PAR.values())if(P.p.malha.geometry===x)usa=true;for(const e of BI.values())if(e.p&&e.p.malha.geometry===x)usa=true;if(usa)continue;PG.delete(k);for(const a in x.attributes)if(a!='color')x.deleteAttribute(a);x.index=null;x.dispose()}
+ if(PG.size>40)for(const[k,x]of PG){if(PG.size<=26)break;let usa=mesmoCorpo(H,x);for(const P of PAR.values())if(mesmoCorpo(P.p,x))usa=true;for(const e of BI.values())if(e.p&&mesmoCorpo(e.p,x))usa=true;if(usa)continue;PG.delete(k);for(const c in x.userData.v||{}){const o=x.userData.v[c];for(const a in o.attributes)o.deleteAttribute(a);o.index=null;o.dispose()}x.userData.v=null;for(const a in x.attributes)if(a!='color')x.deleteAttribute(a);x.index=null;x.dispose()}
  const m=molde(f,v[2],longe,pp?pp.m:'',al),L=(pp?['',...pp.c]:['',VCOR.pele[v[0]],VCOR.cab[v[1]],VCOR.cam[v[3]],VCOR.cal[v[4]],VCOR.len[v[5]],CHAPEU[s]]).map(h=>new T.Color(h||'#fff')),n=m.tag.length,q=new Float32Array(n*3);L.push(L[1].clone().lerp(new T.Color('#ef6f6a'),.38));
  for(let i=0;i<n;i++){const a=i*3,k=m.tag[i];if(k){const c=L[k],w=m.cor[a];q[a]=min(1,c.r*w);q[a+1]=min(1,c.g*w);q[a+2]=min(1,c.b*w)}else{q[a]=m.cor[a];q[a+1]=m.cor[a+1];q[a+2]=m.cor[a+2]}}
- g=new T.BufferGeometry();for(const k in m.at)g.setAttribute(k,m.at[k]);g.setAttribute('color',new T.BufferAttribute(q,3));g.setIndex(m.ix);g.boundingSphere=new T.Sphere(V(0,1,0),2);PG.set(ch,g);return g}
+ g=new T.BufferGeometry();for(const k in m.at)g.setAttribute(k,m.at[k]);g.setAttribute('color',new T.BufferAttribute(q,3));g.setIndex(m.ix);g.boundingSphere=new T.Sphere(V(0,1,0),2);g.userData={m};PG.set(ch,g);return g}
+/* o corpo traz todas as ferramentas; aqui sai uma lista de triângulos só com a que está na mão. Os pontos são os mesmos na memória, e a placa não perde tempo com as escondidas (nem na tela, nem na sombra) */
+const FER_=['fM','fP','fL','fH'],ARC_=['fA','fC','fB','fN','fF'];
+function soFer(g,p){const b=g.userData.base||g,m=b.userData.m,k=(p.fer||'-')+(p.alj?'Q':'');if(!m||g.userData.k===k)return g;const L_=b.userData.v||(b.userData.v={});if(L_[k])return L_[k];m.ixv=m.ixv||{};
+ if(!m.ixv[k]){const fora=new Set();for(const f of FER_)if(p.fer!=f)fora.add(iO[f]);if(p.fer!='fA')for(const f of ARC_)fora.add(iO[f]);fora.add(iO[p.alj?'fR':'fQ']);const a=m.ix.array,s=m.at.skinIndex.array,o=[];for(let i=0;i<a.length;i+=3)if(!fora.has(s[a[i]*4]))o.push(a[i],a[i+1],a[i+2]);m.ixv[k]=new T.BufferAttribute(new Uint16Array(o),1)}
+ const o=new T.BufferGeometry();for(const a in b.attributes)o.setAttribute(a,b.attributes[a]);o.setIndex(m.ixv[k]);o.boundingSphere=b.boundingSphere;o.userData={base:b,k};return L_[k]=o}
+// a mesma pessoa, com qualquer ferramenta
+const mesmoCorpo=(o,x)=>(o.malha.geometry.userData.base||o.malha.geometry)===x;
 function boneco(geo){
  const g=new T.Group(),m=new T.SkinnedMesh(geo,mPe),r={g,malha:m},L=NO.map(k=>{const[x,y,z,p]=OSSO[k],b=new T.Bone(),q=p<0?[0,0,0]:OSSO[NO[p]];b.position.set(x-q[0],y-q[1],z-q[2]);r[k]=b;return b});
  NO.forEach((k,i)=>{const p=OSSO[k][3];(p<0?m:L[p]).add(L[i])});m.castShadow=m.receiveShadow=true;m.customDepthMaterial=mProfP;m.boundingSphere=new T.Sphere(V(0,1,0),2);g.add(m);m.updateMatrixWorld(true);m.bind(new T.Skeleton(L));empunha(r,'fM');aljava(r,false);return r}
@@ -3345,7 +3400,7 @@ function poseia(p,e,dt){
   p.pouso=max(0,(p.pouso||0)-dt);const h=agac+(p.pouso>0?sin(PI*pow(p.pouso/.3,.6))*.2*p.forca:0);if(!(e.ar&&p.noAr>.05))dobra(p,h);if(p.pouso>0)p.corpo.rotation.x+=h*.9}
  {const m=e.modo==1,g=e.golpe>=0||e.mart>=0,fE=m||p.fer=='fA'||g&&p.fer!=null||e.pega>=0||e.arr,fD=m||p.fer!=null&&p.fer!='fA'||e.pega>=0||e.arr||p.fer=='fA'&&g||g&&e.tipo=='luta';p.gE.rotation.set(0,0,fE?0:.92);p.gD.rotation.set(0,0,fD?0:-.92)}
  if(!p.qA){p.qA=NG.map(k=>p[k].quaternion.clone());p.hA=p.quadril.position.y}
- const k=dt<1e-4?1:firme(e.golpe>=0||e.mart>=0?52:e.modo==0&&!e.ar&&e.vel>1?lerp(44,78,ss(2,8,e.vel)):30,dt);NG.forEach((n,i)=>{p[n].quaternion.copy(p.qA[i].slerp(p[n].quaternion,k))});p.hA=p.quadril.position.y=lerp(p.hA,p.quadril.position.y,k);p.hX=p.quadril.position.x=lerp(p.hX||0,p.quadril.position.x,k);balancaP(p,e,dt);corda(p,e)}
+ const k=dt<1e-4?1:firme(e.golpe>=0||e.mart>=0?52:e.modo==0&&!e.ar&&e.vel>1?lerp(44,78,ss(2,8,e.vel)):30,dt);NG.forEach((n,i)=>{p[n].quaternion.copy(p.qA[i].slerp(p[n].quaternion,k))});p.hA=p.quadril.position.y=lerp(p.hA,p.quadril.position.y,k);p.hX=p.quadril.position.x=lerp(p.hX||0,p.quadril.position.x,k);balancaP(p,e,dt);corda(p,e);const g=soFer(p.malha.geometry,p);if(g!==p.malha.geometry)p.malha.geometry=g}
 /* ───────── arbusto vivo: cada um é uma mola. Quem encosta empurra os ramos para fora; quando sai, eles voltam balançando. Vale nas três qualidades e só gasta quando alguém está perto ───────── */
 const MOVE=[];
 const balanca=(n,f=1)=>{const b=n.bl||(n.bl={x:0,z:0,s:0,v:0,t:0,d:false});b.t=max(b.t,f);b.v+=4*f;b.on=true};
