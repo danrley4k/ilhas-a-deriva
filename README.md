@@ -56,6 +56,20 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 A entrada (`#inicio`, `pintaEntrada`) é uma tela de título: os botões ficam direto sobre o cenário e nada rola, em nenhum tamanho de tela (`medeEntrada` encolhe o conjunto se faltar altura). Para quem já tem ilha, o próprio personagem aparece na frente do farol (`ENT`). Ela mostra só o que dá para fazer agora. Quem já tem ilha neste navegador vê o próprio rosto e “Continuar”; quem não tem entra com o Google ou sem conta. Os dois caminhos passam pela tela do personagem (`#visual`, `abreCriar`): apelido, homem ou mulher e visual. Quem entra com o Google e já tem ilha também passa por ela, preenchida: o navegador manda `ve:1` no `oi` e o servidor responde `eis`, sem entrar no mar; só o segundo `oi` entra. A mesma tela, sem o apelido, é a do botão Mudar visual dentro do jogo.
 
+## Aparelho e tamanho da tela
+
+`telaAuto`, no começo de `public/jogo.js`, mede a tela livre (já sem o furo da câmera, a barra de gestos e os cantos, lidos em `#bordas`) e escreve no CSS a escala `--u` e a largura e a altura que sobram nessa escala (`--lw`, `--lh`). O jogo (`#hud`) e os menus (`.tela.modal`) são desenhados inteiros nessa escala, então a mesma arrumação serve para qualquer aparelho:
+
+- celular: 1 em uma tela de 360 pontos de largura (em pé) ou de altura (deitado), de 0,85 a 1,22;
+- tablet: de 1,1 a 1,4; computador: de 1 a 2, conforme o tamanho da janela;
+- em Menu, Ajustes a pessoa escolhe Menor, Auto ou Maior.
+
+Nos estilos do jogo e dos menus use `var(--lw)` e `var(--lh)` no lugar de `100vw` e `100dvh`; no código, posição vinda do dedo ou da câmera se divide por `ESC`. `APA` guarda o modelo: o Android informa (os Galaxy têm o código traduzido em `nomeModelo`), o iPhone vai pelo tamanho da tela. O modelo só aparece em Ajustes e no log, e não é enviado ao servidor.
+
+## Casa e vida extra
+
+A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa fechada: telhado em cima de todo o piso, parede em volta e uma porta. Enquanto tiver, `feitos.lar` fica ligado e a vida máxima é 140 em vez de 100. Quem tinha a cabana recebeu 14 madeiras e 8 fibras no baú (`completa`, em `servidor/contas.js`).
+
 ## Letra, letreiro e ícones
 
 - **Letra "Deriva"** (`public/deriva.woff2`): títulos, botões grandes e números. É a Lilita One com as curvas trocadas por cortes retos, como madeira talhada; licença em `public/deriva-licenca.txt`. O texto corrido continua em Nunito.

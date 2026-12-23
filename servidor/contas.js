@@ -21,6 +21,9 @@ class Contas {
     c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || []; c.am = c.am || {}; c.ped = c.ped || []; c.nao = c.nao || {}; c.casa = Array.isArray(c.casa) ? c.casa : []; c.gado = Array.isArray(c.gado) ? c.gado : []; c.nav = Array.isArray(c.nav) ? c.nav : []; c.bj = { ...vazio(), ...c.bj }; if (c.amarrada) c.troncos = M.TRONCOS; c.fl = Math.max(0, Math.min(M.FLECHA.max, c.fl | 0)); c.corpo = c.corpo || { v: maxV(c), f: 90, s: 90 };      // casa: peças; bp: lugar do baú (sem = o de fábrica, 0 = guardado)
     // o jogo agora começa do zero: sem ferramentas, sem bancada e sem baú. Quem já tinha jogado antes disso continua com tudo o que vinha de fábrica
     if (!c.zero) { c.zero = 1; if (c.xp > 0 || c.troncos > 0 || M.ITENS.some(k => c.inv[k] + c.bau[k] > 0) || Object.keys(c.feitos).length) c.feitos.machado = c.feitos.picareta = c.feitos.mesa = 1; else c.bp = 0; }
+    // a cabana pronta saiu do jogo: o material volta para o baú, e a vida extra agora vem da casa construída por peças
+    if (c.feitos.cabana) { delete c.feitos.cabana; c.bau.madeira += 14; c.bau.fibra += 8; c.recados.push({ cab: 1, em: Date.now() }); }
+    if (M.temLar(M.mapaCasa(c.casa))) c.feitos.lar = 1; else delete c.feitos.lar;
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }
   cria(nome) {
@@ -57,7 +60,7 @@ class Contas {
     fs.writeFileSync(f + '.novo', require('zlib').gzipSync(JSON.stringify([...this.m.values()].map(({ lugar, volta, j, poder, gr, cg, ...c }) => c)))); fs.renameSync(f + '.novo', f);
     const l = fs.readdirSync(d).filter(n => n.endsWith('.json.gz')).sort(); for (const n of l.slice(0, -7)) fs.unlinkSync(path.join(d, n));
   }
-  poder(c) { let p = c.troncos >= M.TRONCOS && c.amarrada ? 5 : 0; for (const k in M.OBRAS) if (c.feitos[k]) p += M.OBRAS[k].p; return p + Math.min(40, (c.saques || 0) * 2); }
+  poder(c) { let p = c.troncos >= M.TRONCOS && c.amarrada ? 5 : 0; for (const k in M.OBRAS) if (c.feitos[k]) p += M.OBRAS[k].p; if (c.feitos.lar) p += 15; return p + Math.min(40, (c.saques || 0) * 2); }
   suja(c) { c.poder = this.poder(c); this.sujas.add(c); }
   grava() {
     for (const c of this.sujas) {
@@ -72,7 +75,7 @@ class Contas {
 const chaveNome = n => String(n || '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 // apelido é obrigatório; "Náufrago 12" era dado sozinho a quem deixava em branco
 const nomeVale = n => chaveNome(n).length >= 2 && !/^Náufrago \d+$/.test(n);
-const maxV = c => c.feitos.cabana ? 140 : 100;        // corpo: v vida, f fome, s sede
+const maxV = c => c.feitos.lar ? 140 : 100;        // corpo: v vida, f fome, s sede
 const bauDe = c => c.bp === 0 ? null : c.bp || M.BAU;
 const mascara = c => { let f = 0; for (const k in M.OBRAS) if (M.OBRAS[k].m && c.feitos[k]) f |= M.OBRAS[k].m; return f; };
 const carga = c => M.ITENS.reduce((s, k) => s + c.inv[k], 0), cabe = (c, k) => M.cabeMais(c.inv, k, M.quadrados(c.feitos), c.feitos);      // cabe: quantos deste item ainda entram na mochila
