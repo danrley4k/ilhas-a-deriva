@@ -38,7 +38,7 @@
   const BICHOS = { caranguejo: { k: 0, hp: 40, v: 2.8, d: 8, ag: 9, al: 1.5, r: .7, xp: 4, e: 1 }, gelado: { k: 1, hp: 60, v: 3.2, d: 11, ag: 11, al: 1.6, r: .75, xp: 7, e: 1.1 }, brasa: { k: 2, hp: 85, v: 3.7, d: 15, ag: 13, al: 1.7, r: .8, xp: 10, e: 1.2 }, rei: { k: 3, hp: 260, v: 3.5, d: 24, ag: 18, al: 2.8, r: 1.4, xp: 40, e: 2.1 },
     // piratas (servidor/piratas.js): vida e dano de verdade dependem do nível do dono da ilha
     pirata: { k: 4, pir: 1, hp: 90, v: 2.7, d: 9, ag: 9, al: 1.7, r: .45, xp: 12, e: 1 }, capitao: { k: 5, pir: 1, hp: 180, v: 2.5, d: 13, ag: 9, al: 1.9, r: .5, xp: 40, e: 1.12 } };
-  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano'];
+  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro'];
   // mao: dá para fazer em qualquer lugar da própria ilha, sem a bancada
   const OBRAS = {
     machado: { n: 'Machado', d: 'Corta palmeiras: muito mais madeira, fibra e coco.', c: { madeira: 3, pedra: 2 }, p: 0, mao: 1 },
@@ -46,11 +46,12 @@
     mesa: { n: 'Bancada', d: 'Perto dela dá para fazer todo o resto.', c: { madeira: 8, pedra: 4 }, p: 0, m: 16, mao: 1 },
     cantil: { n: 'Cantil', d: 'Encha no mar e beba até 3 vezes.', c: { coco: 1, fibra: 3 }, p: 0 },
     vela: { n: 'Vela', d: 'Nível 2. A jangada cresce, fica bem mais rápida e pode levar animais.', c: { tabua: 8, pano: 8 }, p: 12 },
-    fogueira: { n: 'Fogueira', d: 'Recupera a vida de quem fica por perto.', c: { madeira: 5, pedra: 4 }, p: 5, m: 1 },
+    fogueira: { n: 'Fogueira', d: 'Assa a carne e recupera a vida de quem fica por perto.', c: { madeira: 5, pedra: 4 }, p: 5, m: 1 },
     mochila: { n: 'Mochila grande', d: 'Mochila de 30 quadrados em vez de 20.', c: { fibra: 10, metal: 4 }, p: 10 },
     lanca: { n: 'Lança de metal', d: 'Quase o dobro do dano e mais alcance.', c: { madeira: 4, metal: 8 }, p: 20 },
     arco: { n: 'Arco', d: 'Atira de longe em quem está selecionado ou no bicho à sua frente. Vem com 8 flechas.', c: { madeira: 8, fibra: 12, metal: 2 }, p: 15 },
     corda: { n: 'Corda', d: 'Amarra um animal para levar. Na jangada, prenda na vela.', c: { fibra: 8 }, p: 6 },
+    colete: { n: 'Colete de couro', d: 'Cada golpe que você leva tira um quinto a menos de vida.', c: { couro: 6, fibra: 8 }, p: 10 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
     cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Guarde a mochila inteira no baú sem sair do cais.', c: { madeira: 30, pedra: 20, fibra: 10 }, p: 6, m: 512 },
     cercado: { n: 'Cercado', d: 'Nível 1. Os animais ficam presos nele e a ilha passa a ter lugar para 12. Dois do mesmo tipo dão filhote.', c: { madeira: 30, fibra: 12 }, p: 8, m: 4096 },
@@ -68,7 +69,7 @@
   // jangada: meia largura, meio comprimento e altura do convés; com a vela ela cresce por inteiro
   const JAN = { l: 2.05, c: 2.45, a: .2, vela: 1.22 };
   // animais mansos: velocidade, corrida, altura do pescoço (onde vai a corda), o que dão em casa e onde aparecem
-  const GADO = [{ n: 'galinha', o: 'a', v: 1, c: 4.4, h: .5, da: 'ovos', fi: 'pintinho' }, { n: 'porco', o: 'o', v: .8, c: 4, h: .55, da: 'trufas', fi: 'leitãozinho' }, { n: 'cabra', o: 'a', v: 1.1, c: 5.2, h: .85, da: 'leite', fi: 'cabritinho' }];
+  const GADO = [{ n: 'galinha', o: 'a', v: 1, c: 4.4, h: .5, da: 'ovos', hp: 40, ab: { carne: 1 }, fi: 'pintinho' }, { n: 'porco', o: 'o', v: .8, c: 4, h: .55, da: 'trufas', hp: 100, ab: { carne: 3, couro: 1 }, fi: 'leitãozinho' }, { n: 'cabra', o: 'a', v: 1.1, c: 5.2, h: .85, da: 'leite', hp: 80, ab: { carne: 2, couro: 2 }, fi: 'cabritinho' }];
   const MANSOS = { tropical: [0, 0, 1], praia: [0, 0], mata: [1, 2, 0], gelo: [2] }, LEITE = 360, CASTRO = f => f.cercado2 ? 16 : f.cercado ? 12 : 8, CRIA = 1200, CRESCE = 600, CONVES = f => f.leme ? 5 : 3, BAUJ = f => f.leme ? 30 : 20;      // LEITE: segundos por comida em casa (junta até 4); CASTRO: quantos cabem numa ilha; CRIA: segundos para dois do mesmo tipo darem filhote no cercado; CRESCE: segundos até o filhote virar adulto; CONVES: quantos numa jangada
   // mochila em quadrados: cada um leva até PILHA do mesmo item. Ferramenta não empilha: ocupa um quadrado inteiro
   // jangada: quantos troncos e fibras para ficar pronta, e a ordem das melhorias (cada uma pede a anterior)
@@ -81,6 +82,8 @@
   const INICIANTE = 150;  // abaixo desta experiência ninguém ataca nem saqueia você, e você também não
   // metros por segundo a pé, correndo e nadando. LIDA: segundos de cada golpe em árvore, pedra e arbusto
   const ANDA = { passo: 4, corre: 6.3, nado: 2.6 }, LIDA = .85;
+  // carne: segundos para assar cada uma, e o que a assada devolve. COLETE: quanto do golpe passa por quem usa o colete
+  const ASSA = 2.5, COMIDA = { fome: 45, sede: 0, vida: 15 }, COLETE = .8;
   const CORPO = { fome: 5400, sede: 3600, corre: .005 };   // segundos até zerar: 1 h 30 e 1 h; correr gasta um pouco mais de fome
   const PARTE = .2;       // quanto do baú um visitante consegue levar
   const nivel = xp => floor(sqrt(xp / 50)) + 1;
@@ -157,7 +160,11 @@
   // dano em bicho e em gente de cada arma de mão. Sem dizer qual (ou sem ter), vale a melhor que a pessoa tem
   const DANO = { lanca: [40, 28], machado: [22, 16], picareta: [18, 13], soco: [12, 8] }, armaDe = (f, w) => w !== 'soco' && DANO[w] && f[w] ? w : f.lanca ? 'lanca' : f.machado ? 'machado' : 'soco';
   const VIDA = { w: 300, j: 220, d: 180 }, estrago = h => !(h < 100) ? 0 : h > 66 ? 1 : h > 33 ? 2 : 3;
-  function conserto(dn, qb) { const c = {}; for (const k in dn) c.madeira = (c.madeira || 0) + ceil(2 * (1 - dn[k] / 100)); for (const p of qb || []) for (const k in PECAS[p[0]].c) c[k] = (c[k] || 0) + PECAS[p[0]].c[k]; return c; }
+  // cerca: vida de cada lado (0 frente, 1 direita, 2 fundo, 3 esquerda), por nível. cq: % que resta de cada um; furos: os lados caídos, em bits
+  const VCERCA = [0, 140, 210], furos = cq => cq ? cq.reduce((s, h, i) => h > 0 ? s : s | 1 << i, 0) : 0, estCerca = h => !(h < 100) ? 0 : h > 66 ? 1 : h > 33 ? 2 : h > 0 ? 3 : 4;
+  const consertoCerca = (nv, h) => { const f = 1 - h / 100, c = {}; if (f > 0) { c.madeira = ceil((nv > 1 ? 8 : 5) * f); c.fibra = ceil(2 * f); } return c; };
+  function conserto(dn, qb, cq, nv) { if (cq) { const c = conserto(dn, qb); for (const h of cq) { const q = consertoCerca(nv, h); for (const k in q) c[k] = (c[k] || 0) + q[k]; } return c; }
+    const c = {}; for (const k in dn) c.madeira = (c.madeira || 0) + ceil(2 * (1 - dn[k] / 100)); for (const p of qb || []) for (const k in PECAS[p[0]].c) c[k] = (c[k] || 0) + PECAS[p[0]].c[k]; return c; }
   const naBorda = t => t == 'w' || t == 'd' || t == 'j', chavePeca = (t, i, j, r) => naBorda(t) ? 'w' + i + ',' + j + ',' + r : t + i + ',' + j;
   const mapaCasa = l => new Map((l || []).map(p => [chavePeca(...p), p]));
   const bordasDe = (i, j) => [[i, j, 0], [i, j + 1, 0], [i, j, 1], [i + 1, j, 1]], ladosDe = (i, j, r) => r ? [[i, j], [i - 1, j]] : [[i, j], [i, j - 1]], vizinhas = (i, j) => [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]];
@@ -224,9 +231,9 @@
   // o ponto está dentro do retângulo do objeto? q: folga
   const noObjeto = (k, A, nv, x, z, q = 0) => { const s = tamanho(k, nv), [a, b] = praFarol(A, x, z); return abs(a) < s.l + q && b > -s.t - q && b < s.f + q; };
   // cerca: de (a0, b0) para (a, b), contados do meio dela. Segura na cerca e deixa passar pela porteira
-  function paredeCerca(C, a0, b0, a, b) {
+  function paredeCerca(C, a0, b0, a, b, q = 0) {
     const r = .4, lado = (n0, n, u, meia, vao) => { if (abs(u) > meia + r || vao && abs(u) < PORTEIRA) return n; const s = n0 >= 0 ? 1 : -1; return n * s < r && n * s > -r - .5 || n * s < 0 && abs(n0) < 1 ? s * r : n; };
-    a = C.l + lado(a0 - C.l, a - C.l, b, C.f, false); a = -C.l + lado(a0 + C.l, a + C.l, b, C.f, false); b = C.f + lado(b0 - C.f, b - C.f, a, C.l, true); b = -C.t + lado(b0 + C.t, b + C.t, a, C.l, false); return [a, b];
+    if (!(q & 2)) a = C.l + lado(a0 - C.l, a - C.l, b, C.f, false); if (!(q & 8)) a = -C.l + lado(a0 + C.l, a + C.l, b, C.f, false); if (!(q & 1)) b = C.f + lado(b0 - C.f, b - C.f, a, C.l, true); if (!(q & 4)) b = -C.t + lado(b0 + C.t, b + C.t, a, C.l, false); return [a, b];
   }
   // dois objetos se encostam? (retângulos girados)
   function juntos(ka, A, kb, B, na, nb) {
@@ -358,5 +365,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { ANDA, LIDA, DANO, armaDe, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

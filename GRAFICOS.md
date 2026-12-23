@@ -80,9 +80,14 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - Caranguejo: `poseB` e `pisaP`. A pancada continua em meio segundo, que é quando o servidor tira a vida. O dedo de cima da garra é o que abre (`pE` e `pD`, giro negativo abre).
 - Ossos novos: `f1b`, `f1c` (canela e pé, e o mesmo para `f2`, `t1`, `t2`), `tr` (garupa), `ros` (cabeça), `boc` (queixo), `oE`, `oD` (orelhas) e, no caranguejo, `mE0` a `mD3` (canela). A coleira e a corda continuam presas em `cab`.
 
+- Morte e golpe: `cedeG` solta as pernas, o pescoço e as asas na queda de `tombaG`; o susto de quem apanha (`a.dor`) está em `poseG`.
+
 ## Falta fazer
 
 - **parede, porta e janela machucadas pelos piratas**: três estágios de estrago (1 rachada, 2 com buracos, 3 quase caindo), em cada uma das três qualidades. Hoje é uma versão só, simples: `larGeo(l,m,dn)` corta as tábuas ao meio e abre um buraco (procure `tábua quebrada`). O estágio vem de `estrago(dn[chave])`; a troca é feita por `refazParedes(I)`, só quando muda de estágio. As lascas e a poeira de cada pancada estão em `racha(d)`
+- **cercado machucado pelos piratas**: hoje `tombaCerca(I,g)` só entorta a cerca (três estágios) e deita o lado que caiu, girando os pontos do modelo de vocês. Funciona nas três qualidades sem mexer em nada. Se quiser tábua quebrada de verdade, o estágio de cada lado (frente, direita, fundo, esquerda) vem de `I.cq.map(estCerca)`: 0 inteiro, 1 a 3 machucado, 4 no chão
+- **carne, carne assada e couro no chão** (`SOLTOS.carne`, `SOLTOS.assada`, `SOLTOS.couro`) e o **espeto na frente da fogueira** (`espeto`, em `assando`): modelos simples, uma versão só
+- **colete de couro no corpo**: ainda não aparece. Quem tem: eu `J.feitos.colete`, os outros `P.col`
 - **tábua e pano soltos no chão** (`SOLTOS.tabua` e `SOLTOS.pano`): modelos simples
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, tubarão
