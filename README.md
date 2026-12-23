@@ -208,6 +208,10 @@ Um navio grande que chega, ancora no meio do mar por 15 minutos, vai embora e vo
 - **Desenho e tripulação em `public/navio.js`.** A tripulação só existe na tela de cada um; o servidor não sabe dela.
 - **Para testar:** `NAVIO=5` faz ele chegar em 5 segundos, e `NAVIO_FICA=60` encurta a visita.
 
+## Próximas atualizações
+
+A aba "Próximas atualizações", na janela do botão de atualizações, vem de `proximas.json` (nome, descrição e `f: 1` no que está sendo feito). Ao publicar uma parte, tire-a da lista e marque a seguinte.
+
 ## Qualidade automática
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.
