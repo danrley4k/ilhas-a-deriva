@@ -25,7 +25,7 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - Bancada, fogueira, coletor e farol mudam de lugar. A posição vem de `I.lg` (`lg.mesa`, `lg.fogueira`, `lg.chuva`, `lg.farol`: x, z, giro, altura), e não mais de `FIX` ou `MESA`. O tamanho de cada um para o encaixe está em `MOVEL`, em `mundo.js`: se um modelo novo ficar maior ou menor, ajuste lá.
 - `pessoaGeo` aceita visual vazio de propósito. Sem isso, quem tem conta antiga não consegue abrir o jogo.
 - Folha e casca de verdade (Alta): o material é o `mRe` (e o `mRef`, que fica transparente na frente da câmera). A forma precisa do atributo `aUv` (u, v, tipo): 1 galho com folhas, 2 folha de coqueiro, 3 casca, 4 tronco de coqueiro, 5 miolo da copa com folhas pintadas. As folhas são desenhadas uma vez só, em `texFolhas()`. `mAlta(tipo)` escolhe o material da árvore pela qualidade.
-- A árvore realista só aparece de perto: até 12 m no celular e 20 m no PC (`Dp`, em `instancia`). Depois disso entra a da Média. Aumentar essa distância pesa muito na mata: medir antes.
+- A árvore completa da Alta aparece até 12 m no celular e 20 m no PC (`Dp`, em `instancia`). Depois disso entra `arvoreLA`/`palmaLA`: a mesma forma, as mesmas folhas e a mesma cor, com menos pontos, então a troca não aparece. As duas saem da mesma conta (`lg` no bloco de `G.arvoreA`): se mudar uma, a outra muda junto. O arbusto troca em 18 m e 26 m, e o baú em 22 m e 60 m (`bausPerto`).
 - No `jogo.js`, `MOVEL` quer dizer "é celular". A tabela de tamanhos do `mundo.js`, que tem o mesmo nome, entra aqui como `TAMO`.
 - Pedra, reboco pintado, madeira, ferro, vidro, telha, pano e palha de verdade (Alta): o material é o `mTo` (e o `mLar`, na casa), com o relevo feito em `superf()`. A forma precisa do atributo `aS` (u, v em metros e o tipo): 1 parede de pedra, 2 reboco pintado, 3 madeira, 4 ferro, 5 vidro, 6 telha, 7 pedra solta, 8 laje do chão, 9 pano, 10 palha. Peça sem `aS` continua funcionando, só fica sem relevo.
 - Para montar peças novas da Média e da Alta, usar a `forja(alta, semente)`: `roda` (peça redonda), `caixa` e `hexa` (seis lados), `haste` (comprida), `parede` (redonda com buracos), e prontos `barrilF`, `caixoteF`, `cordaF`, `lacoF`, `roloF`, `gradeF`, `posteL`, `bandeiraF`, `janelaF`. Ela já põe o `aS` sozinha.
@@ -44,7 +44,7 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - cercado e curral, com a porteira (`cercaR` e `portaR`; a Leve usa `fazCerca` e `portaG`)
 - filhotes de galinha, porco e cabra (`filhoteG`): um corpo só para as três, com penugem, pele e pelo na Alta
 - galinha, porco, cabra e caranguejos: na Alta, penas, pele, pelo e casca (`peleB` e o atributo `aPl`, no material `mBi`); a forma ainda é a mesma nas três
-- bancada, fogueira, coletor de chuva e baú (`mesaR`, `fogR`, `chuvaR`, `bauR`; a Leve usa `PECA.*` e `gB`/`gT`). O baú detalhado só aparece a menos de 22 m (`bausPerto`), porque cada ilha tem vários
+- bancada, fogueira, coletor de chuva e baú (`mesaR`, `fogR`, `chuvaR`, `bauR`; a Leve usa `PECA.*` e `gB`/`gT`). O baú detalhado só aparece de perto (`bausPerto`), porque cada ilha tem vários
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
 
 ## Falta fazer

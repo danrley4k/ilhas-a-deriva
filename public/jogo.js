@@ -906,7 +906,7 @@ G.pinheiroS=G.pinheiroL.clone();{const p=G.pinheiroS.attributes.position;for(let
   return une(G_)};
  G.arbustoA=real({aneis:[[11,.12,1.05,0],[10,.46,1.03,.3],[8,.82,1,.1],[5,1.16,.98,.4],[1,1.5,.97,0]],nf:6,c:.37,l:.255,R0:.78,sem:77});
  // na Alta, de perto o realista e de longe o da Média
- G.arbustoLA=G.arbustoXA=G.arbusto;
+ {const g=G.arbustoLA=G.arbustoXA=G.arbusto.clone(),p=g.attributes.position.array,c=g.attributes.color.array;for(let i=0;i<c.length;i+=3){if(c[i]>c[i+1]*1.6)continue;const q=lerp(.50,.86,ss(.08,.9,p[i+1]));c[i]*=q;c[i+1]*=q;c[i+2]*=q}}   // escurecido por baixo, para a troca não aparecer
  // a sombra usa o simples, um pouco menor, para não riscar as folhas
  G.arbustoL=G.arbustoX=G.arbustoB;G.arbustoS=G.arbustoB.clone().scale(.88,.88,.88)}
 // coqueiro: a Leve fica com o de nove folhas; a Média ganha treze, em três alturas
@@ -923,42 +923,42 @@ G.palmaB=G.palma;{const ps=[];let x=0,y=0;const N=7;for(let i=0;i<N;i++){const n
    return Array.from({length:n+1},(_,j)=>{const t=j/n*2*PI,q=onda?onda(t,y):1,e=[A_.x*cos(t)+B_.x*sin(t),A_.y*cos(t)+B_.y*sin(t),A_.z*cos(t)+B_.z*sin(t)];return[[x+e[0]*r*q,y+e[1]*r*q,z+e[2]*r*q],e,c,[j/n,d,tipo]]})});
   for(let i=0;i<R_.length-1;i++)for(let j=0;j<n;j++){tri(S_,R_[i][j],R_[i][j+1],R_[i+1][j+1]);tri(S_,R_[i][j],R_[i+1][j+1],R_[i+1][j])}};
  const mist=(a,b,k,m=1)=>cA.set(a).lerp(cB.set(b),clamp(k,0,1)).multiplyScalar(m).toArray();
+ // lg: o modelo de longe sai da mesma conta e do mesmo sorteio, só com menos pontos. Assim a troca não aparece
+ for(const lg of[0,1]){
  /* árvore da mata */
  {const S_=nova(),k=sorteio(911),TF=[[0,3.62,0,1.3],[1.12,3.2,.4,1.02],[-1.08,3.26,-.38,1.04],[.1,3.12,1.08,.9],[-.1,3.2,-1.08,.88],[.28,4.45,.08,.98],[-.64,4.02,.6,.74],[.72,4.0,-.62,.7]],cor=(y,f)=>mist('#54402e','#8d7355',ss(-.2,1.6,y)-.2*f);
-  casca(S_,[[0,-.3,0,.40],[.02,.02,.01,.325],[.04,.35,.02,.262],[.05,.8,.03,.232],[-.03,1.25,.05,.212],[-.06,1.7,.06,.195],[0,2.2,.03,.17],[.05,2.7,0,.142],[.1,3.3,0,.10],[.13,3.9,0,.05]],11,3,cor,(t,y)=>1+.24*Math.exp(-max(0,y+.1)*3.2)*cos(t*5+.6)+.05*sin(t*3+y*2.4));
-  for(let i=0;i<5;i++){const a=i/5*2*PI+.52+(k()-.5)*.3,c=cos(a),s=sin(a),L=.62+k()*.25;casca(S_,[[c*.16,.34,s*.16,.12],[c*.36,.12,s*.36,.10],[c*(L*.8),.0,s*(L*.8),.065],[c*(L+.25),-.12,s*(L+.25),.02]],6,3,cor)}
+  casca(S_,[[0,-.3,0,.40],[.02,.02,.01,.325],[.04,.35,.02,.262],[.05,.8,.03,.232],[-.03,1.25,.05,.212],[-.06,1.7,.06,.195],[0,2.2,.03,.17],[.05,2.7,0,.142],[.1,3.3,0,.10],[.13,3.9,0,.05]].filter((q,i)=>!lg||i%2==0||i==1||i==9),lg?6:11,3,cor,(t,y)=>1+.24*Math.exp(-max(0,y+.1)*3.2)*cos(t*5+.6)+.05*sin(t*3+y*2.4));
+  for(let i=0;i<5;i++){const a=i/5*2*PI+.52+(k()-.5)*.3,c=cos(a),s=sin(a),L=.62+k()*.25;casca(S_,[[c*.16,.34,s*.16,.12],[c*.36,.12,s*.36,.10],[c*(L*.8),.0,s*(L*.8),.065],[c*(L+.25),-.12,s*(L+.25),.02]].filter((q,i)=>!lg||i!=1),lg?3:6,3,cor)}
   // um galho para cada tufo
-  TF.forEach(([x,y,z,r],i)=>{const y0=[2.5,1.75,1.95,2.1,1.85,3.1,2.7,2.55][i],t=y0/3.9,bx=.1*t,q=.5+k()*.2;if(!i)return;casca(S_,[[bx,y0,0,.095-.012*(y0-1.7)],[x*.32+bx*.5,y0+(y-y0)*.34,z*.32,.066],[x*q+.03,y0+(y-y0)*.66,z*q-.03,.046],[x*.86,y-.12,z*.86,.026]],6,3,(h,f)=>mist('#6d5640','#93795a',.3+f*.7));
-   for(const s of[-1,1]){const a=Math.atan2(z,x)+s*(.7+k()*.4);casca(S_,[[x*.55,y0+(y-y0)*.62,z*.55,.034],[x*.62+cos(a)*r*.4,y0+(y-y0)*.8,z*.62+sin(a)*r*.4,.02],[x*.66+cos(a)*r*.75,y+.05,z*.66+sin(a)*r*.75,.008]],4,3,()=>mist('#7a6148','#93795a',.6))}});
+  TF.forEach(([x,y,z,r],i)=>{const y0=[2.5,1.75,1.95,2.1,1.85,3.1,2.7,2.55][i],t=y0/3.9,bx=.1*t,q=.5+k()*.2;if(!i)return;casca(S_,[[bx,y0,0,.095-.012*(y0-1.7)],[x*.32+bx*.5,y0+(y-y0)*.34,z*.32,.066],[x*q+.03,y0+(y-y0)*.66,z*q-.03,.046],[x*.86,y-.12,z*.86,.026]].filter((q,i)=>!lg||i!=1),lg?3:6,3,(h,f)=>mist('#6d5640','#93795a',.3+f*.7));
+   for(const s of[-1,1]){const a=Math.atan2(z,x)+s*(.7+k()*.4);if(!lg)casca(S_,[[x*.55,y0+(y-y0)*.62,z*.55,.034],[x*.62+cos(a)*r*.4,y0+(y-y0)*.8,z*.62+sin(a)*r*.4,.02],[x*.66+cos(a)*r*.75,y+.05,z*.66+sin(a)*r*.75,.008]],4,3,()=>mist('#7a6148','#93795a',.6))}});
   // ramos: cada cartão é um ramo com umas quinze folhas, dobrado no meio e caindo na ponta
   const CT=[];for(const[x,y,z,r]of TF){const n=round(r*r*25),a0=k()*6;for(let i=0;i<n;i++){const v=1-1.86*(i+.5)/n,a=a0+i*2.39996,h=Math.sqrt(max(0,1-v*v));O_.set(cos(a)*h,v,sin(a)*h);const q=.40+k()*.26,p=[x+O_.x*r*q,y+O_.y*r*q*.84,z+O_.z*r*q];if(TF.some(o=>o[0]!=x&&hypot(x+O_.x*r-o[0],(y+O_.y*r*.84-o[1])*1.15,z+O_.z*r-o[2])<o[3]*.62))continue;
     D.set(k()-.5,k()-.5,k()-.5).multiplyScalar(1.1).addScaledVector(O_,1);D.y-=.30*(1-max(0,O_.y));D.normalize();Q.copy(O_).multiplyScalar(.7);Q.y+=.75;X.crossVectors(D,Q);if(X.lengthSq()<.02)X.set(1,0,0);X.normalize().multiplyScalar(k()<.5?-1:1);N.crossVectors(X,D);if(N.dot(Q)<0)N.negate();
     const L=.70+k()*.30,w=L*(.54+k()*.08),fr=ss(2.3,4.9,p[1]+D.y*L),lu=clamp(.18+fr*.62+(k()-.5)*.42,0,1),pt=(u,s,dn)=>{const l=[p[0]+D.x*L*u+X.x*w*s-N.x*dn,p[1]+D.y*L*u+X.y*w*s-N.y*dn,p[2]+D.z*L*u+X.z*w*s-N.z*dn];Q.set(l[0]*.8,l[1]-2.7,l[2]*.8).normalize().multiplyScalar(.75).addScaledVector(N,.42).addScaledVector(X,s*.18).normalize();return[l,Q.toArray(),mist('#2b6a30','#8cc64a',lu,.55+.5*u),[.5+s*.48,.015+u*.97,1]]},
-    a1=pt(0,-1,.05),b1=pt(0,0,0),c1=pt(0,1,.05),a2=pt(1,-1,.20),b2=pt(1,0,.11),c2=pt(1,1,.20);CT.push([hypot(b2[0][0],b2[0][1]-3.4,b2[0][2]),a1,b1,b2,a1,b2,a2,b1,c1,c2,b1,c2,b2])}}CT.sort((a,b)=>b[0]-a[0]);for(const[,...v]of CT)tri(S_,...v);
+    a1=pt(0,-1,.05),b1=pt(0,0,0),c1=pt(0,1,.05),a2=pt(1,-1,.20),b2=pt(1,0,.11),c2=pt(1,1,.20);CT.push([hypot(b2[0][0],b2[0][1]-3.4,b2[0][2]),...(lg?[a1,c1,c2,a1,c2,a2]:[a1,b1,b2,a1,b2,a2,b1,c1,c2,b1,c2,b2])])}}CT.sort((a,b)=>b[0]-a[0]);for(const[,...v]of CT)tri(S_,...v);
   // miolo: fecha a copa por dentro; vem por último, para as folhas da frente esconderem sem custo; leva folhas pintadas (tipo 5), para parecer folhagem na sombra
-  TF.forEach(([x,y,z,r],i)=>{const u0=S_.u.length;poe(S_,junta([P(ico3(r*.40,1),'#4f9a48',[x,y,z],[i,i*2,0],[1,.8,1],.06,{n:[0,3,0,.8],b:[2.5,4.8,'#3a7a3c']})]));
+  TF.forEach(([x,y,z,r],i)=>{const u0=S_.u.length;poe(S_,junta([P(ico3(r*(lg?.43:.40),lg?0:1),'#4f9a48',[x,y,z],[i,i*2,0],[1,.8,1],.06,{n:[0,3,0,.8],b:[2.5,4.8,'#3a7a3c']})]));
    for(let q=u0;q<S_.u.length;q+=9){const a=[0,3,6].map(e=>[S_.p[q+e]-x,S_.p[q+e+1]-y,S_.p[q+e+2]-z]),m=[0,1,2].map(e=>abs(a[0][e]+a[1][e]+a[2][e])),e=m.indexOf(max(...m)),A=(e+1)%3,B=(e+2)%3;a.forEach((v,w)=>{S_.u[q+w*3]=v[A]*1.7+.5+i*.37;S_.u[q+w*3+1]=v[B]*1.7+.5+i*.61;S_.u[q+w*3+2]=5})}});
-  G.arvoreA=fecha(S_)}
+  G[lg?'arvoreLA':'arvoreA']=fecha(S_)}
  /* coqueiro: mesma curva e mesma coroa do outro, para os cocos caírem no lugar certo */
  {const S_=nova(),k=sorteio(417),CX=1.25,CY=5.74,M=15,tr=[];for(let i=0;i<=M;i++){const t=i/M;tr.push([CX*t*t,CY*t-(i?0:.3),0,.142+.125*Math.exp(-t*8)+.018*(1-t)+(t>.9?.03*ss(.9,1,t):0)])}
-  casca(S_,tr,11,4,(y,f)=>mist('#6b5a47','#ab9676',ss(-.2,1.4,y),1-.25*ss(.86,1,f)),(t,y)=>1+.10*Math.exp(-max(0,y)*4)*cos(t*7));
+  casca(S_,tr.filter((q,i)=>!lg||i<2||i%3==0),lg?6:11,4,(y,f)=>mist('#6b5a47','#ab9676',ss(-.2,1.4,y),1-.25*ss(.86,1,f)),(t,y)=>1+.10*Math.exp(-max(0,y)*4)*cos(t*7));
   // bainhas e fibra na coroa
-  poe(S_,junta(Array.from({length:7},(_,i)=>{const a=i*.9+.3,c=cos(a),s=sin(a);return P(galho([[CX+c*.10,CY-.42,s*.10,.10],[CX+c*.17,CY-.12,s*.17,.075],[CX+c*.24,CY+.16,s*.24,.012]],5),['#8a6a42','#75582f','#9b7d4c'][i%3],[0,0,0],[0,0,0],1,.12,{b:[CY-.5,CY+.1,'#4b371f']})})));
+  poe(S_,junta(Array.from({length:7},(_,i)=>{const a=i*.9+.3,c=cos(a),s=sin(a);return P(galho([[CX+c*.10,CY-.42,s*.10,.10],[CX+c*.17,CY-.12,s*.17,.075],[CX+c*.24,CY+.16,s*.24,.012]].filter((q,i)=>!lg||i!=1),lg?3:5),['#8a6a42','#75582f','#9b7d4c'][i%3],[0,0,0],[0,0,0],1,.12,{b:[CY-.5,CY+.1,'#4b371f']})})));
   // folha: nervura que verga com o peso e folíolos caídos dos dois lados. e0: ângulo na saída; verga: quanto cai até a ponta; aba: quanto os folíolos pendem
   const fronde=(az,e0,L,verga,aba,c0,c1,gira)=>{const NS=8,c=cos(az),s=sin(az);let r=.08,y=CY+.02,an=e0;const E=[];for(let i=0;i<=NS;i++){const t=i/NS;if(i){an=e0-verga*pow((i-.5)/NS,1.25);r+=cos(an)*L/NS;y+=sin(an)*L/NS}const af=i?e0-verga*pow(t,1.25):e0,fw=[cos(af)*c,sin(af),cos(af)*s],up=[-sin(af)*c,cos(af),-sin(af)*s],sd=[-s,0,c],w=L*.30*pow(sin(PI*(.12+.80*pow(t,.85))),.7)*(t<.1?.12:1)*(1-.8*ss(.72,1,t)),ab=aba*(.75+.5*t),cw=mist(c0,c1,.15+.8*t+(k()-.5)*.1,.55+.5*ss(0,.3,t));
     E.push([-1,-.5,0,.5,1].map(q=>{const m=abs(q),z=Math.sign(q),ca=ab*(m>.6?1:.62),ho=w*m*cos(ca)*z,ba=-w*m*sin(ca)+gira*w*q*.4,l=[CX+c*r+sd[0]*ho+up[0]*ba,y+sd[1]*ho+up[1]*ba,s*r+sd[2]*ho+up[2]*ba];N.set(up[0]+sd[0]*z*sin(ca)*.8,up[1],up[2]+sd[2]*z*sin(ca)*.8).normalize().multiplyScalar(.7);Q.set(l[0]-CX,l[1]-CY+1.7,l[2]).normalize();N.addScaledVector(Q,.45).normalize();return[l,N.toArray(),cw,[clamp(.01+t*.98,0,1),.012+m*.975,2]]}))}
-   for(let i=0;i<NS;i++)for(let j=0;j<4;j++){const a=E[i][j],b=E[i][j+1],d=E[i+1][j+1],e=E[i+1][j];tri(S_,a,b,d);tri(S_,a,d,e)}
+   {const u=lg?2:1;for(let i=0;i<NS;i+=u)for(let j=0;j<4;j+=u){const a=E[i][j],b=E[i][j+u],d=E[i+u][j+u],e=E[i+u][j];tri(S_,a,b,d);tri(S_,a,d,e)}}if(lg)return;
    // talo grosso perto da coroa
    const pz=E.slice(0,4).map((q,i)=>[q[2][0][0],q[2][0][1]-.012,q[2][0][2],[.045,.034,.024,.012][i]]);poe(S_,junta([P(galho(pz,3),c1==c0?'#8d6f43':'#b9b85a',[0,0,0],[0,0,0],1,.05)]))};
   const NF=17;for(let i=0;i<NF;i++){const t=i/(NF-1);fronde(i*2.39996+.3+(k()-.5)*.2,1.18-1.26*t+(k()-.5)*.12,2.75+.55*sin(PI*min(1,t+.25))+(k()-.5)*.25,1.15+.55*t+(k()-.5)*.2,.48+.62*t,['#86b946','#5f9d3a','#4c8a34'][min(2,floor(t*3))],['#a4cf58','#7fba48','#76a53d'][min(2,floor(t*3))],(k()-.5)*.8)}
   // folhas secas penduradas
   for(const[a,e,l]of[[2.1,-1.0,2.0],[5.1,-1.1,1.8]])fronde(a,e,l,.55,1.15,'#a5814c','#a5814c',.3);
-  G.palmaA=fecha(S_)}
- // de longe, na Alta, os da Média
- G.arvoreLA=G.arvore;G.palmaLA=G.palma}
+  G[lg?'palmaLA':'palmaA']=fecha(S_)}}}
 // três versões de cada coisa: B é a da Leve, sem letra é a da Média, A é a da Alta. Quando falta uma, vale a da Média
 const modelo=t=>G[t+['B','','A'][QL]]||G[t];
-function trocaModelos(){for(const I of ISL)for(const l of[I.alta,I.med,I.peq])for(const m of l){const t=m.userData.tipo;if(!G[t+'B']&&!G[t+'A'])continue;m.geometry=modelo(t);if(ALTAS.includes(t)){const b=mAlta(t);m.material=I.furo?FURA.get(b):b}const f=m.userData.V.longe;if(f)f.geometry=modelo(t+(I.longe?'X':'L'))}}
+function trocaModelos(){for(const I of ISL)for(const l of[I.alta,I.med,I.peq])for(const m of l){const t=m.userData.tipo;if(!G[t+'B']&&!G[t+'A'])continue;m.geometry=modelo(t);if(ALTAS.includes(t)){const b=mAlta(t);m.material=I.furo?FURA.get(b):b}const f=m.userData.V.longe;if(f){f.geometry=modelo(t+(I.longe?'X':'L'));if(ALTAS.includes(t))f.material=mAlta(t)}}}
 const ALTAS=['palma','arvore','pinheiro','seca'],PEDRAS=['rocha','negra','cristal'],doChaoP=n=>!!TIPOS[n.tipo].mao;
 const vA=V(),vB=V(),qA=new T.Quaternion(),qB=new T.Quaternion();
 function mat4(x,y,z,ry,e,tx=0,tz=0){qA.setFromEuler(EU.set(0,ry,0));if(tx||tz)qA.premultiply(qB.setFromEuler(EU.set(tx,0,tz)));return M4.compose(vA.set(x,y,z),qA,vB.set(e,e,e))}
@@ -974,7 +974,7 @@ const RAIO_P={palma:[3.2,3.7],arvore:[2.6,3.2],pinheiro:[2.6,2.9],seca:[2,2],roc
 function instancia(I,tipo,n,mat,grupo,som){
  const novo=(g,c)=>{const m=new T.InstancedMesh(g,mat,n);m.matrixAutoUpdate=false;m.frustumCulled=false;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor=c||new T.InstancedBufferAttribute(new Float32Array(n*3),3);if(!c)m.instanceColor.setUsage(T.DynamicDrawUsage);return m},m=novo(modelo(tipo));
  if(grupo=='peq')m.layers.set(1);m.userData.enf=!som;m.userData.tipo=tipo;m.receiveShadow=true;const V_=m.userData.V={n,M:new Float32Array(n*16),C:new Float32Array(n*3),P:new Float32Array(n*4),K:new Uint8Array(n),N:new Uint8Array(n),B:tipo=='arbusto'?new Float32Array(n*4):null,L:null,longe:null,som:null,cs:0,suja:true};
- if(ALTAS.includes(tipo)||tipo=='arbusto'){const f=V_.longe=novo(modelo(tipo+'L'));if(mat===mRe)f.material=tipo=='palma'?mT:mT1;f.receiveShadow=true;m.add(f)}
+ if(ALTAS.includes(tipo)||tipo=='arbusto'){const f=V_.longe=novo(modelo(tipo+'L'));f.receiveShadow=true;m.add(f)}
  // esta cópia só aparece na passada da sombra: na imagem ela tem zero plantas
  if(som){const s=V_.som=novo(G[SOMB[tipo]||tipo],m.instanceColor);s.castShadow=true;s.customDepthMaterial=mProf;s.onBeforeShadow=()=>{s.count=V_.cs};s.onBeforeRender=()=>{s.count=0};m.add(s)}
  I[grupo].push(m);I.g.add(m);return m}
@@ -989,7 +989,7 @@ function enquadra(tudo=false){
  eR.crossVectors(eF,eY).normalize();eU.crossVectors(eR,eF);const vw=cam.view&&cam.view.enabled?cam.view:null,t0=Math.tan(cam.fov*PI/360),mv=Math.atan(t0*(1+(vw?2*abs(vw.offsetY)/LH:0))),av=mv+.12,ah=Math.atan(t0*cam.aspect*(1+(vw?2*abs(vw.offsetX)/LW:0)))+.12,tv=Math.tan(av),sv=1/cos(av),th=Math.tan(ah),sh=1/cos(ah),L=U.uSol.value,D=QA.perto,ra=AR+1;
  eA.crossVectors(eY,L).normalize();eB.crossVectors(L,eA);if(mexeu&&man)MAF.length=0;
  for(const I of ISL){if(!I.g.visible)continue;const Y=-I.sink,X=I.x,Z=I.z;for(const l of[I.alta,I.med,I.peq])for(const m of l){const V_=m.userData.V;if(!V_)continue;if(!m.visible){V_.suja=true;continue}if(!mexeu&&!V_.suja)continue;V_.suja=false;const mn=mexeu&&man&&V_.L;
-   const{P,K,N,M,C,longe:F,som:s}=V_,A=m.instanceMatrix.array,Ac=m.instanceColor.array,B_=F&&F.instanceMatrix.array,Bc=F&&F.instanceColor.array,W_=s&&s.instanceMatrix.array,gd=m.userData.enf?QA.gd:1e9,coc=m.userData.tipo=='palma'&&iCoc===I,Dp=V_.B?(leve?1e9:QL==2?15:min(20,D*.7)):QL==2&&G[m.userData.tipo+'A']?(MOVEL?12:20):D;let a=0,b=0,w=0,k=0;
+   const{P,K,N,M,C,longe:F,som:s}=V_,A=m.instanceMatrix.array,Ac=m.instanceColor.array,B_=F&&F.instanceMatrix.array,Bc=F&&F.instanceColor.array,W_=s&&s.instanceMatrix.array,gd=m.userData.enf?QA.gd:1e9,coc=m.userData.tipo=='palma'&&iCoc===I,Dp=V_.B?(leve?1e9:QL==2?(MOVEL?18:26):min(20,D*.7)):QL==2&&G[m.userData.tipo+'A']?(MOVEL?12:20):D;let a=0,b=0,w=0,k=0;
    for(let i=0;i<V_.n;i++){if(!K[i])continue;const x=P[i*4]+X,y=P[i*4+1]+Y,z=P[i*4+2]+Z,r=P[i*4+3],j=i*16;
     if(s&&sombra){const u=x-o.x,v=z-o.z;if(abs(u*eA.x+y*eA.y+v*eA.z)<ra+r&&abs(u*eB.x+y*eB.y+v*eB.z)<ra+r){for(let q=0;q<16;q++)W_[w*16+q]=M[j+q];w++}}
     const u=x-c.x,e=y-c.y,v=z-c.z,t=u*eF.x+e*eF.y+v*eF.z,R_=r+.7;if(!tudo&&(t<-R_||abs(u*eR.x+v*eR.z)>t*th+R_*sh||-(u*eU.x+e*eU.y+v*eU.z)>t*tv+R_*sv||!ref&&u*eU.x+e*eU.y+v*eU.z>t*tv+R_*sv))continue;const d=hypot(u,v);if(d>gd+r)continue;if(mn&&d<(QA.som?26:44)&&MAF.length<NMA)MAF.push(V_.L[i]);
@@ -1033,7 +1033,7 @@ cxT=(()=>{const ps=[],n=6,X=.575,k=['#a86d38','#c4874c','#d0965a','#c98f55','#c4
    const[a,b]=pt(i,1.045),[c,d]=pt(i+1,1.045),x0=s*.4-.0525,x1=x0+.105;q([x0,a,b],[x1,a,b],[x1,c,d],[x0,c,d],'#56707d')}}
  ps.push(P(cub(1.17,.065,.05),'#7c4f2a',[0,.02,.79],[0,0,0],1,.03),P(cub(.17,.2,.05),'#ffd35c',[0,-.03,.825],[0,0,0],1,.02),P(cub(.09,.05,.03),'#c98f2c',[0,-.09,.86],[0,0,0],1,.02));return ps})();
 const gB=assenta(junta(cxB),0,.6,.62),gT=junta(cxT);
-const caixa=()=>{const g=new T.Group(),b=malha(gB),t=malha(gT,mS,false);vesteBau(b,t,false);t.position.set(0,.66,-.4);g.add(b,t);g.userData.t=t;return g};
+const caixa=()=>{const g=new T.Group(),b=malha(gB),t=malha(gT,mS,false);vesteBau(b,t,0);t.position.set(0,.66,-.4);g.add(b,t);g.userData.t=t;return g};
 
 /* ───────── construções: as mesmas peças servem para a ilha de qualquer jogador ───────── */
 // viga redonda de um ponto a outro; chapa: face plana com a altura seguindo o telhado
@@ -1155,7 +1155,7 @@ const CAISG=[],caisG=nv=>CAISG[nv]||(CAISG[nv]=fazCais(nv));
    roda: peça redonda feita de um perfil [raio, altura]; hexa e caixa: peças de seis lados; haste: peça comprida e redonda; parede: parede redonda com buracos de porta e janela.
    aS (só na Alta): onde ler o relevo, em metros, e o tipo: 1 parede de pedra, 2 reboco pintado, 3 madeira, 4 ferro, 5 vidro, 6 telha, 7 pedra solta, 8 laje do chão */
 const novaGeo=()=>new T.BufferGeometry();
-function forja(alta,sem){
+function forja(alta,sem,rel=alta){
  const p=[],n=[],c=[],g=[],u=[],k=sorteio(sem),cA=new T.Color(),F={alta,k,so:null},sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],som=(a,b,q=1)=>[a[0]+b[0]*q,a[1]+b[1]*q,a[2]+b[2]*q],cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],un=a=>{const l=hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
  const cor=F.cor=(h,j=0,m=1)=>{const q=m*(1+(k()-.5)*2*j);cA.set(h);return[min(1,cA.r*q),min(1,cA.g*q),min(1,cA.b*q)]};
  // ponto: [lugar, normal, cor, [u, v], tipo, luz]
@@ -1181,7 +1181,7 @@ function forja(alta,sem){
  // junta uma lista de peças do jeito antigo (lanterna, viga...)
  F.poe=(l,tipo=4)=>{const q=junta(l).attributes,P_=q.position.array,N_=q.normal.array,C_=q.color.array;for(let i=0;i<P_.length;i+=3){if(i%9==0&&F.so){const m=[0,1,2].map(e=>(P_[i+e]+P_[i+3+e]+P_[i+6+e])/3);if(!F.so(m,[N_[i],N_[i+1],N_[i+2]])){i+=6;continue}}for(let e=0;e<3;e++){p.push(P_[i+e]);n.push(N_[i+e]);c.push(C_[i+e])}u.push(P_[i]+P_[i+2],P_[i+1],tipo);g.push(q.aG.array[i/3])}};
  F.conta=()=>p.length/3;
- F.fecha=()=>{const q=new T.BufferGeometry();for(const[a,v,t]of[['position',p,3],['normal',n,3],['color',c,3],['aG',g,1],...(alta?[['aS',u,3]]:[])])q.setAttribute(a,new T.Float32BufferAttribute(v,t));q.computeBoundingSphere();return q};
+ F.fecha=()=>{const q=new T.BufferGeometry();for(const[a,v,t]of[['position',p,3],['normal',n,3],['color',c,3],['aG',g,1],...(rel?[['aS',u,3]]:[])])q.setAttribute(a,new T.Float32BufferAttribute(v,t));q.computeBoundingSphere();return q};
  // monta uma parte em volta do meio e depois leva para o lugar, com giro
  F.em=(x,y,z,r,f)=>{const i=p.length,C=cos(r),S_=sin(r);f();for(let q=i;q<p.length;q+=3){let a=p[q],b=p[q+2];p[q]=x+a*C+b*S_;p[q+1]+=y;p[q+2]=z+b*C-a*S_;a=n[q];b=n[q+2];n[q]=a*C+b*S_;n[q+2]=b*C-a*S_}};
  F.L={p,n,c,g,u};
@@ -1510,7 +1510,7 @@ function chuvaR(alta){const F=forja(alta,430),{caixa,haste,k}=F,N=alta?20:10;
   const g=alta?10:4;for(const[a0,b0,a1,b1]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])for(let i=0;i<g;i++){const p=t=>{const a=lerp(a0,a1,t),b=lerp(b0,b1,t);return[a*1.335,Y(a,b),b*1.335]};haste(p(i/g),p((i+1)/g),.013,alta?5:3,'#dccb98',3)}}
  return F.fecha()}
 /* baú em duas peças: corpo e tampa. A tampa gira em (0, .66, -.4), como a do modelo simples */
-function bauR(alta){const F=forja(alta,440),{caixa,haste,hexa,k}=F,X=.565,Z=.39,TB_=['#b57f4b','#a3703f','#c18c57'];
+function bauR(alta,rel=alta){const F=forja(alta,440,rel),{caixa,haste,hexa,k}=F,X=.565,Z=.39,TB_=['#b57f4b','#a3703f','#c18c57'];
  for(let i=0;i<3;i++){const y=.165+i*.18,h=.09-(alta?.005:.002);for(const s of[-1,1])caixa([0,y,s*(Z-.022)],[X,0,0],[0,h,0],[0,0,.022],TB_[(i+(s>0))%3],3,{j:.06});for(const s of[-1,1])caixa([s*(X-.022),y,0],[0,0,Z-.044],[0,h,0],[s*.022,0,0],TB_[(i+2)%3],3,{j:.06,tira:'13'})}
  for(const[y,h,w,c]of[[.042,.042,.022,'#6e4a2b'],[.622,.038,.022,'#7f5632']]){for(const s of[-1,1]){caixa([0,y,s*(Z+w-.012)],[X+w,0,0],[0,h,0],[0,0,w],c,3);caixa([s*(X+w-.012),y,0],[0,0,Z],[0,h,0],[s*w,0,0],c,3,{tira:'13'})}}
  // cintas de ferro com rebites, alças dos lados e fechadura
@@ -1521,7 +1521,7 @@ function bauR(alta){const F=forja(alta,440),{caixa,haste,hexa,k}=F,X=.565,Z=.39,
  {const n=alta?14:7,H=(x,z)=>.56+.12*max(0,1-(x/.5)**2)*max(0,1-(z/.34)**2),U=[0,1,0];for(let i=0;i<n;i++)for(let j=0;j<(alta?8:4);j++){const m=alta?8:4,x=a=>lerp(-X+.045,X-.045,a/n),z=b=>lerp(-Z+.045,Z-.045,b/m),v=(a,b)=>{const p=[x(a),H(x(a),z(b)),z(b)],q=.5*p[0],w=.9*p[2],l=hypot(q,1,w);return[p,[q/l,1/l,w/l],F.cor('#8f6218',.22),[p[0]*3,p[2]*3],7]};F.quad(v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1))}
   for(let i=0;i<(alta?38:9);i++){const x=(k()-.5)*.92,z=(k()-.5)*.58,y=H(x,z)+.008,a=k()*6.28,b=(k()-.5)*1.1,d=[sin(b)*cos(a)*.007,cos(b)*.007,sin(b)*sin(a)*.007],q=alta?7:6;haste([x-d[0],y-d[1],z-d[2]],[x+d[0],y+d[1],z+d[2]],alta?.036:.055,q,i%4?'#e8b84a':'#f2cf6e',4,{topo:i%4?'#eec25a':'#f7da86'})}
   F.poe([P(new T.SphereGeometry(.042,alta?12:7,alta?9:5),'#fbf3f0',[.14,H(.14,.1)+.03,.1],[0,0,0],1,0)],5);F.poe([P(new T.OctahedronGeometry(.042,0),'#c8354a',[-.2,H(-.2,.12)+.02,.12],[.3,.6,.2]),P(new T.OctahedronGeometry(.036,0),'#2f8f6f',[-.05,H(-.05,-.14)+.02,-.14],[.7,.2,.5])],5)}
- const nB=F.conta();if(alta)F.junta(gB);const corpo=F.fecha(),G_=forja(alta,441),n=alta?8:6,X2=.575,pt=(i,r=1)=>{const a=PI*i/n;return[.235*r*sin(a),.4+.405*r*cos(a)]};
+ const nB=F.conta();if(alta)F.junta(gB);const corpo=F.fecha(),G_=forja(alta,441,rel),n=alta?8:6,X2=.575,pt=(i,r=1)=>{const a=PI*i/n;return[.235*r*sin(a),.4+.405*r*cos(a)]};
  // tampa: ripas curvas, forro, laterais e cintas
  for(let i=0;i<n;i++){const[y0,z0]=pt(i),[y1,z1]=pt(i+1),[a0,b0]=pt(i,.92),[a1,b1]=pt(i+1,.92),g=alta?.004:0;G_.hexa([[-X2,y0+g*cos(PI*i/n),z0],[X2,y0+g*cos(PI*i/n),z0],[X2,y1,z1],[-X2,y1,z1]],[[-X2,a0,b0],[X2,a0,b0],[X2,a1,b1],[-X2,a1,b1]],TB_[i%3],3,{j:.06,tira:alta?'':'02'});
   for(const s of[-1,1]){const N_=[s,0,0],K=G_.cor(TB_[1],.02,.9);G_.tri([[s*(X2-.02),0,.4],N_,K,[.4,0],3],[[s*(X2-.02),a0,b0],N_,K,[b0,a0],3],[[s*(X2-.02),a1,b1],N_,K,[b1,a1],3]);
@@ -1530,8 +1530,9 @@ function bauR(alta){const F=forja(alta,440),{caixa,haste,hexa,k}=F,X=.565,Z=.39,
  if(alta)corpo.userData.sb=[nB,F.conta()-nB];return{b:corpo,t:G_.fecha()}}
 const MOVR={},movR=k=>MOVR[k+QL]||(MOVR[k+QL]={mesa:mesaR,fogueira:fogR,chuva:chuvaR,bau:bauR}[k](QL>1));
 // veste um baú (b: corpo, t: tampa) com o modelo da qualidade de agora. As ilhas têm muitos: de longe, fica o simples
-const vesteBau=(b,t,perto=true)=>{const q=QL&&perto?movR('bau'):null,m=QL>1&&perto?mTo:mS;if(!b.userData.sm){b.userData.sm=1;sombraS(b)}b.geometry=q?q.b:gB;t.geometry=q?q.t:gT;b.material=t.material=m};
-function bausPerto(I){const v=(o,x,z,b,t,forca)=>{const p=hypot(PL.x-x,PL.z-z)<(o.pt?26:22);if(o.pt!==p||forca){o.pt=p;vesteBau(b,t,p)}};for(const c of I.cxs)v(c,c.x,c.z,c.g.children[0],c.t);if(I.bauG&&I.bau)v(I.bauG.userData,I.bau.x,I.bau.z,I.bauG.children[0],I.bauG.children[1])}
+const vesteBau=(b,t,nv=2)=>{const q=!QL||!nv?null:nv>1?movR('bau'):MOVR['bauM'+QL]||(MOVR['bauM'+QL]=bauR(false,QL>1)),m=QL>1&&q?mTo:mS;if(!b.userData.sm){b.userData.sm=1;sombraS(b)}b.geometry=q?q.b:gB;t.geometry=q?q.t:gT;b.material=t.material=m};
+// nv: 2 de perto, 1 a meia distância, 0 longe. A folga de 3 m evita ficar trocando na beirada
+function bausPerto(I){const v=(o,x,z,b,t)=>{const d=hypot(PL.x-x,PL.z-z),p=d<(o.pt>1?25:22)?2:d<(o.pt>0?63:60)?1:0;if(o.pt!==p){o.pt=p;vesteBau(b,t,p)}};for(const c of I.cxs)v(c,c.x,c.z,c.g.children[0],c.t);if(I.bauG&&I.bau)v(I.bauG.userData,I.bau.x,I.bau.z,I.bauG.children[0],I.bauG.children[1])}
 const TORRES={},torre=(nv,q=QL)=>TORRES[nv+'q'+q]||(TORRES[nv+'q'+q]=q?torreR(nv,q>1):fazTorre(nv));
 // altura do terreno em volta do farol, no eixo dele
 const chaoF=(m,A)=>(a,b)=>altM(m,...doFarol(A,a,b))-A[3];
@@ -1803,7 +1804,7 @@ function sombraCasa(l,te){const p=[],q=(a,b,c,d)=>p.push(...a,...b,...c,...a,...
  const n=p.length/3;if(te)for(let i=0;i<te.length;i++)p.push(te[i]);if(!p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeBoundingSphere();g.userData.n=n;return g}
 function poePecas(I,l){if(!I.m||!I.m.casa)return;const t=JSON.stringify(l);if(t===I.ps)return;I.ps=t;I.pl=l;I.pc=mapaCasa(l);for(const[k,g]of[['lar',larGeo(l,I.m)],['telha',telhaGeo(l)]]){if(I[k]){I.g.remove(I[k]);I[k].geometry.dispose();I[k]=null}if(g){const o=I[k]=new T.Mesh(g,mLar);o.receiveShadow=true;o.renderOrder=-1;I.g.add(o)}}if(I.somb){I.g.remove(I.somb);I.somb.geometry.dispose();I.somb=null}{const g=sombraCasa(l,I.telha&&I.telha.geometry.userData.te);if(g){const o=I.somb=new T.Mesh(g,mD);o.castShadow=true;o.onBeforeShadow=()=>g.setDrawRange(0,I.telha&&I.telha.visible?Infinity:g.userData.n);o.onBeforeRender=()=>g.setDrawRange(0,-1);I.g.add(o)}}if(I.casa)obras(I);grama(I);poeBau(I);I.g.updateMatrixWorld(true);if(estado!='inicio')visiveis()}
 function poeBau(I){const u=I.d?I.d.u:undefined,b=u===0?null:u||BAU;if(!b){if(I.bauG)I.bauG.visible=false;I.bau=I.tampa=null;return}
- if(!I.bauG){const g=I.bauG=new T.Group(),c=new T.Mesh(gB,mS),t=new T.Mesh(gT,mS);vesteBau(c,t,false);c.castShadow=c.receiveShadow=t.receiveShadow=true;t.position.set(0,.66,-.4);g.scale.setScalar(1.12);g.add(c,t);I.g.add(g)}
+ if(!I.bauG){const g=I.bauG=new T.Group(),c=new T.Mesh(gB,mS),t=new T.Mesh(gT,mS);vesteBau(c,t,0);c.castShadow=c.receiveShadow=t.receiveShadow=true;t.position.set(0,.66,-.4);g.scale.setScalar(1.12);g.add(c,t);I.g.add(g)}
  const y=max(altM(I.m,b[0],b[1]),pisoDe(I.pc,b[0],b[1])??-99);I.bauG.position.set(b[0],y,b[1]);I.bauG.rotation.y=b[2];I.bauG.visible=true;I.tampa=I.bauG.children[1];I.bau={x:I.x+b[0],z:I.z+b[1],y};I.bauG.updateMatrixWorld(true)}
 {const q=new T.Mesh(gB,mLar);q.scale.setScalar(1e-4);q.castShadow=q.receiveShadow=true;q.visible=false;S.add(q)}   // só para preparar o material antes do jogo
 // parede não deixa passar; a porta tem o vão no meio
