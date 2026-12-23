@@ -109,7 +109,7 @@ class Mar {
     if (c.gr) for (const a of c.gr.m) if (a !== c && a.j) manda(a.j, { t: 'gv', id: c.id, h });
   }
   morre(j, q, n) {                                                  // a mochila fica no chão e a pessoa acorda em casa
-    const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; manda(j, { t: 'mo', q, n }); this.larga(c, j.x, j.z);
+    const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; manda(j, { t: 'mo', q, n }); this.larga(c, j.x, j.z, j.d ? j.d[2] : undefined);
     const f = j.ferido; j.ferido = null; if (f && ag - f.em < 8000 && f.por.mar === this) { this.xp(f.por.conta, 25); manda(f.por, { t: 'av', a: 'Você venceu ' + c.n, b: 'A mochila ficou no chão.' }); this.mudou(f.por); }
     b.v = maxV(c); b.f = max(b.f, 60); b.s = max(b.s, 60); this.mudou(j); this.jogo.voltaPraCasa(j); j.mar.mostraCorpo(j); j.mar.vidaMudou(j);
   }
@@ -405,10 +405,10 @@ class Mar {
   }
 
   /* ── coisas no chão: a mochila de quem caiu ou itens soltos (s) ── */
-  desenho(b) { return [b.id, r2(b.x), r2(b.z), b.n, b.s ? b.itens : 0]; }
-  monte(j) { let m = null, md = 3.5; for (const b of this.bolsas) { const d = hypot(b.x - j.x, b.z - j.z); if (b.s && d < md) { md = d; m = b; } } return m; }
+  desenho(b) { const l = [b.id, r2(b.x), r2(b.z), b.n, b.s ? b.itens : 0]; if (Number.isFinite(b.h)) l.push(r2(b.h)); return l; }
+  monte(j) { let m = null, md = 3.5; for (const b of this.bolsas) { const d = hypot(b.x - j.x, b.z - j.z); if (b.s && d < md && !(j.d && abs((b.h ?? j.d[2]) - j.d[2]) > 2.4)) { md = d; m = b; } } return m; }
   derruba(j, itens, em) {
-    let b = em || this.monte(j); if (!b) { b = { id: this.prox++, x: j.x + sin(j.yaw) * .9, z: j.z + cos(j.yaw) * .9, itens: vazio(), n: '', s: 1, de: j.conta.id, ate: 0 }; this.poeNoChao(b); } if (j.ver && j.ver.chao) j.ver.b = b;
+    let b = em || this.monte(j); if (!b) { b = { id: this.prox++, x: j.x + sin(j.yaw) * .9, z: j.z + cos(j.yaw) * .9, h: j.d ? j.d[2] : undefined, itens: vazio(), n: '', s: 1, de: j.conta.id, ate: 0 }; this.poeNoChao(b); } if (j.ver && j.ver.chao) j.ver.b = b;
     for (const k in itens) b.itens[k] += itens[k]; this.todos({ t: 'bo', b: this.desenho(b) }); this.mostra(b);
   }
   /* ── ressaca: 10 minutos depois de alguém deixar algo no chão, o mar leva tudo o que está solto. Avisa 1 minuto antes e conta os últimos 10 segundos.
@@ -421,7 +421,7 @@ class Mar {
     let n = 0; for (const b of l) for (const k in b.itens) n += b.itens[k]; this.todos({ t: 'rs', s: 0, n }); for (const b of l) this.tiraBolsa(b); this.res = 0; this.resA = false;
   }
   poeNoChao(b) { this.bolsas.push(b); if (this.bolsas.length > 60) this.tiraBolsa(this.bolsas.find(b => b.s) || this.bolsas[0]); }
-  larga(c, x, z) { if (carga(c)) { const b = { id: this.prox++, x, z, itens: { ...c.inv }, n: c.n, de: c.id, ate: Date.now() + 300e3 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); } c.inv = vazio(); c.comSaque = false; this.jogo.contas.suja(c); }
+  larga(c, x, z, h) { if (carga(c)) { const b = { id: this.prox++, x, z, h, itens: { ...c.inv }, n: c.n, de: c.id, ate: Date.now() + 300e3 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); } c.inv = vazio(); c.comSaque = false; this.jogo.contas.suja(c); }
   tiraBolsa(b) { const i = this.bolsas.indexOf(b); if (i >= 0) { this.bolsas.splice(i, 1); this.todos({ t: 'bx', id: b.id }); this.mostra(b); } }
 
   /* ── saquear a ilha de alguém ── */

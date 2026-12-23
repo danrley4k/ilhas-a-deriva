@@ -187,7 +187,7 @@
   // o que tem nível e lugar: de qual objeto é a obra e qual nível ela dá. nvDe: em que nível está
   const NIV = { cercado: ['cercado', 1], cercado2: ['cercado', 2] }; for (const k in NV) NIV[k] = ['farol', NV[k]]; const nvDe = (k, f) => k == 'farol' ? nvFarol(f) : k == 'cercado' ? nvCerca(f) : 1;
   // degrau de fora: altura e fundo. INI: ângulo em que a escada começa (0 é a porta). PLAT: que fração da volta tem piso lá em cima. VAO: meia porta. EIXO: a coluna do meio
-  const ESPELHO = .3, PISADA = .42, INI = .6, PLAT = .4, VAO = .7, EIXO = .28, volta = v => v - floor(v);
+  const ESPELHO = .3, PISADA = .42, INI = .6, PLAT = .4, VAO = .7, EIXO = .28, ABRE = 1.16, volta = v => v - floor(v);
   const praFarol = ([x, z, r], X, Z) => { const s = Math.sin(r), c = cos(r), a = X - x, b = Z - z; return [a * c - b * s, a * s + b * c]; }, doFarol = ([x, z, r], a, b) => { const s = Math.sin(r), c = cos(r); return [x + a * c + b * s, z + b * c - a * s]; };
   const tamanho = (k, nv = 1) => k == 'farol' ? FAROL[nv] : k == 'cercado' ? CERCA[nv || 1] : MOVEL[k];
   // o que já está construído na ilha: [nome, [x, z, giro], nível]. f: a máscara das obras (OBRAS.m)
@@ -211,7 +211,10 @@
   function paredeFarol(T, a0, b0, a, b, y) {
     const r = .34, d0 = hypot(a0, b0), cima = y > T.H - 1; let d = hypot(a, b); if (y < -1.4 || d > T.Rg + 1 && !cima) return [a, b];
     if (d < EIXO + r) { const n = (EIXO + r) / (d || 1); a = d ? a * n : EIXO + r; b *= n; d = EIXO + r; }
-    if (d > T.Ri - r && d < T.Re + r) {
+    // no alto dos faróis redondos (3 em diante), o lado que tem piso é aberto (ABRE para cada lado da porta); a mureta só fecha a volta do buraco da escada
+    if (cima && !T.sac) {
+      if (d > T.Ri - r && d < T.Re + r) { const L = ABRE - r / d, an = Math.atan2(a, b); if (abs(an) > L) { if (d0 > T.Ri - r + .02 && d0 < T.Re + r - .02 && abs(Math.atan2(a0, b0)) < ABRE) { a = Math.sign(an) * Math.sin(L) * d; b = cos(L) * d; } else { const n = (d0 < (T.Ri + T.Re) / 2 ? T.Ri - r : T.Re + r) / d; a *= n; b *= n; } } }
+    } else if (d > T.Ri - r && d < T.Re + r) {
       if (b > 0 && (cima || y < 1.7) && (abs(a) < VAO || abs(a0) < VAO && b0 > 0 && d0 > T.Ri - r + .02 && d0 < T.Re + r - .02)) a = clamp(a, r - VAO - .06, VAO - r + .06);
       else { const n = (d0 < (T.Ri + T.Re) / 2 ? T.Ri - r : T.Re + r) / d; a *= n; b *= n; }
     }
@@ -365,5 +368,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

@@ -133,7 +133,7 @@ class Jogo {
       if (mar && (mar !== l.mar || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.35)) c.volta = { mar, x: j.x, z: j.z, yaw: j.yaw || 0, b: j.modo === 1, ...ju, livre: j.parado || undefined, ate: Date.now() + (j.parado ? DESCANSO : VOLTA) }; }
     this.contas.suja(c); this.avisaAmigos(c); this.avisaGrupo(c.gr);
   }
-  perdeu(c, v) { if (carga(c)) { if (this.mares.get(v.mar.id) === v.mar) v.mar.larga(c, v.x, v.z); else { for (const k in c.inv) c.inv[k] = 0; c.comSaque = false; } c.recados.push({ caiu: 1, em: Date.now() }); } this.contas.suja(c); }
+  perdeu(c, v) { if (carga(c)) { if (this.mares.get(v.mar.id) === v.mar) v.mar.larga(c, v.x, v.z, v.h); else { for (const k in c.inv) c.inv[k] = 0; c.comSaque = false; } c.recados.push({ caiu: 1, em: Date.now() }); } this.contas.suja(c); }
   voltaPraCasa(j) { const c = j.conta, l = c.lugar; if (j.mar !== l.mar) { j.mar.sai(j); l.mar.entra(j, this.emCasa(c)); this.avisaAmigos(c); this.avisaGrupo(c.gr); } else { const p = this.emCasa(c); j.x = p.x; j.z = p.z; j.modo = 0; j.folga = 60; manda(j, { t: 'tp', ep: ++j.ep, x: p.x, z: p.z, y: r2(p.yaw), casa: 1 }); j.mar.visao(j); } }
   atravessa(j) {
     const c = j.conta, de = j.mar, casa = c.lugar.mar, b = M.NEBLINA - 40, livre = a => Math.min(...M.LUGARES.map(([x, z]) => hypot(cos(a) * b - x, sin(a) * b - z))), a = [...Array(24).keys()].map(k => atan2(j.z, j.x) + PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .035).find(a => livre(a) > 135) ?? PI / 18, pos = { x: cos(a) * b, z: sin(a) * b, yaw: atan2(-cos(a), -sin(a)), b: 1 }; let para = casa;

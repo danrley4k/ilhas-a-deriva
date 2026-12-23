@@ -190,6 +190,7 @@ Teste: `regram.js` (regras) e `criar.js` (navegador).
 
 ## Botões, barra rápida e janelas
 
+- **Mouse:** o clique esquerdo só ataca, virado para quem estiver embaixo dele (`alvoEm`); não abre baú nem usa nada. O direito seleciona a pessoa. No toque, tocar em algo continua usando.
 - **Atacar** (botão, clique ou F) só ataca: `golpe()`. Cortar, minerar e colher é só pelo botão de ação (`#bInt`, ou E), que chama `golpe(planta)`. Ele aparece perto de algo e some longe; fica apagado (`falta`) quando falta a ferramenta, e tocar nele diz qual. Segurar continua batendo na mesma planta (`rep`, `segurando`). Não há mais texto solto no meio da tela.
 - A barra rápida (`BAR`) guarda itens e ferramentas (`FERRA`). Arrasta-se da mochila para ela, de um quadrado para outro e para fora (tira). `MAO` é a arma escolhida na barra; o servidor confere e usa o dano dela (`DANO` e `armaDe`, em `mundo.js`).
 - Mochila e baú nunca rolam: `tamBolsa` testa cada número de colunas e fica com o maior quadrado que cabe. Quem mudar o cabeçalho, os títulos ou o rodapé dessa janela precisa ajustar as medidas fixas lá (há uma rede de segurança que encolhe se passar).
@@ -245,6 +246,7 @@ Quem está de carona continua na jangada mesmo com o jogo parado:
 
 - **Aba escondida ou celular bloqueado:** o servidor leva a pessoa junto (`levaParado`), e na volta o jogo a põe onde a jangada está agora (`leva`, `tVolta`).
 - **Usar algo em cima da jangada andando:** no andar automático, o alvo pode ter `p.em`, que diz onde ele está agora (baú e remo na jangada, animais). `segueP` atualiza o ponto a cada quadro. Se o alvo sumir, ou depois de 20 s, a pessoa para.
+- **Mochila caída:** guarda `h`, a altura em que a pessoa caiu. No farol ou na casa, fica no piso daquele andar (`chaoB`) e só quem está perto dessa altura vê o botão de pegar. Na água, boia (`altoB`).
 - **Altura:** `lugarJ` guarda também `h`, a altura da pessoa, e ela volta no mesmo andar do farol ou da casa. Ao perguntar o chão embaixo de alguém, passe sempre a altura (`pisa(x, z, y, y)`): sem ela, no farol vale o térreo.
 - **Conexão caiu ou o jogo foi atualizado:** `lugarJ` guarda a posição em relação à jangada (`dono`, `u`, `w` na carona; `j` e `em` na própria), e `posDe` devolve a pessoa ao mesmo ponto do convés. Se o dono ainda não voltou, ela sobe assim que ele entrar (`chamaCarona`, mensagem `ca`).
 - Quem sai por ficar 8 minutos parado tem 10 minutos para voltar ao mesmo lugar e não perde a mochila.
