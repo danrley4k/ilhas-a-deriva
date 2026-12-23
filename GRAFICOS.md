@@ -58,13 +58,12 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - galinha, porco, cabra e caranguejos: na Alta, penas, pele, pelo e casca (`peleB` e o atributo `aPl`, no material `mBi`); a forma ainda é a mesma nas três
 - bancada, fogueira, coletor de chuva e baú (`mesaR`, `fogR`, `chuvaR`, `bauR`; a Leve usa `PECA.*` e `gB`/`gT`). O baú detalhado só aparece de perto (`bausPerto`), porque cada ilha tem vários
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
+- **piratas**: três corpos (`moldeP` com `pi` 'a', 'b' ou 'c'), cores em `PIC`, cinco visuais: `pessoaGeo(4,0,null,longe,1 a 5)`, o 5 é o capitão. Sabre no lugar da lança (`fL`), machado para a parede (`fM`), mãos livres no baú. Na Leve e de longe usam o corpo simples. Saco do roubo em `sacoR(q)`
+- **jangada dos piratas**: `moldeJ(4,3)` com a caveira na vela rasgada (`panoVela(cores,true)`) e canhão, barril e caveira no mastro (`enfeitaNavio`)
 
 ## Falta fazer
 
 - **parede, porta e janela machucadas pelos piratas**: três estágios de estrago (1 rachada, 2 com buracos, 3 quase caindo), em cada uma das três qualidades. Hoje é uma versão só, simples: `larGeo(l,m,dn)` corta as tábuas ao meio e abre um buraco (procure `tábua quebrada`). O estágio vem de `estrago(dn[chave])`; a troca é feita por `refazParedes(I)`, só quando muda de estágio. As lascas e a poeira de cada pancada estão em `racha(d)`
-- **pirata e capitão**: hoje são o boneco das pessoas com roupa escura (`criaPi`, `PIV`), iguais nas três qualidades. Faltam o jeito de pirata (lenço, tapa-olho, chapéu do capitão, espada) e a versão realista. A pose é a de `poseia`, com `tipo` 'lenha' quando batem na parede e `arr` quando abrem o baú
-- **jangada dos piratas**: hoje é a de sempre com a vela preta (`moldeJ(4,3)`, cores em `CORES[4]`). Ela afunda quando eles perdem (`navios`)
-- **saco do roubo** (`gSac`), nas costas de quem leva o que tirou do baú
 - **tábua e pano soltos no chão** (`SOLTOS.tabua` e `SOLTOS.pano`): modelos simples
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
