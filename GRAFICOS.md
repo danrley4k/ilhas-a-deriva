@@ -97,6 +97,9 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
+- **Topo do farol (níveis 3 a 5):** o lado que tem piso agora é aberto (`ABRE`, em mundo.js, 1,16 rad para cada lado da porta) e a mureta fecha só a volta do buraco da escada. Ela faz parte do `fuste`, para aparecer a quem está em cima. No nível 2 a mureta fica embaixo da parede da sala. Está simples nas três qualidades; pode ser refeita, sem mudar a abertura.
+- **Não pôr dois pisos na mesma altura:** a sacada e o piso da torre se cruzavam em `H` e piscavam. A ponta de dentro da sacada fica 1,4 cm mais baixa.
+
 O nível 1 é o farol de sempre e continua maciço. Do 2 em diante o personagem entra, sobe a escada em caracol e sai na sacada. Quem anda usa os números de `FAROL`, em `mundo.js`. **O modelo pode mudar à vontade, menos nestas medidas**, senão a pessoa pisa no ar ou atravessa a parede. Em metros; origem no meio da base, na altura do chão de dentro; porta em +z.
 
 | | nível 2 | nível 3 | nível 4 | nível 5 |

@@ -127,6 +127,14 @@ Ao colocar ou mudar o baú de lugar, `encosta` (`mundo.js`) põe as costas dele 
 
 O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `public/jogo.js`): ilha por ilha, das mais perto para as mais longe; depois tudo vai para a placa de vídeo; por fim a câmera dá uma volta escondida e a tela só abre quando os quadros ficam iguais. O que o servidor manda nesse meio tempo espera em uma fila (`CARR`). A resolução que deu certo fica guardada no aparelho (`ilhas-niv`). Voltar para o mesmo mar depois de uma queda não mostra a tela. O desenho é HTML e CSS no começo de `public/index.html`; ele só usa `transform`, para não parar enquanto o jogo trabalha.
 
+### Log: por que o fps caiu
+
+O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada quadro atrasado. `QF`, no `jogo.js`, guarda os últimos 16 quadros com o tempo de cada parte: regras, telas, minimapa, desenho, montagem, mensagens do servidor, navegador (arrumar e pintar a página) e placa. `culpaQ` escolhe a causa. Com a placa pesada, o navegador fica parado esperando por ela, e esse tempo conta como placa.
+
+`FATOS` são as coisas que acontecem de vez em quando (sombra das construções refeita, minimapa, mensagem grande, chuva...). O log compara quantos quadros atrasam com e sem cada uma: é isso que mostra o que derruba de verdade. Coisa nova que rode de vez em quando e pese entra nessa lista.
+
+Não animar `box-shadow` nem `filter` sem parar: o navegador repinta a tela em todo quadro. Para piscar, uma camada com `opacity` (`acende`).
+
 ## Qualidade automática
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.
@@ -190,6 +198,7 @@ Teste: `regram.js` (regras) e `criar.js` (navegador).
 
 ## Botões, barra rápida e janelas
 
+- **Mouse:** o clique esquerdo só ataca, virado para quem estiver embaixo dele (`alvoEm`); não abre baú nem usa nada. O direito seleciona a pessoa. No toque, tocar em algo continua usando.
 - **Atacar** (botão, clique ou F) só ataca: `golpe()`. Cortar, minerar e colher é só pelo botão de ação (`#bInt`, ou E), que chama `golpe(planta)`. Ele aparece perto de algo e some longe; fica apagado (`falta`) quando falta a ferramenta, e tocar nele diz qual. Segurar continua batendo na mesma planta (`rep`, `segurando`). Não há mais texto solto no meio da tela.
 - A barra rápida (`BAR`) guarda itens e ferramentas (`FERRA`). Arrasta-se da mochila para ela, de um quadrado para outro e para fora (tira). `MAO` é a arma escolhida na barra; o servidor confere e usa o dano dela (`DANO` e `armaDe`, em `mundo.js`).
 - Mochila e baú nunca rolam: `tamBolsa` testa cada número de colunas e fica com o maior quadrado que cabe. Quem mudar o cabeçalho, os títulos ou o rodapé dessa janela precisa ajustar as medidas fixas lá (há uma rede de segurança que encolhe se passar).
@@ -245,6 +254,7 @@ Quem está de carona continua na jangada mesmo com o jogo parado:
 
 - **Aba escondida ou celular bloqueado:** o servidor leva a pessoa junto (`levaParado`), e na volta o jogo a põe onde a jangada está agora (`leva`, `tVolta`).
 - **Usar algo em cima da jangada andando:** no andar automático, o alvo pode ter `p.em`, que diz onde ele está agora (baú e remo na jangada, animais). `segueP` atualiza o ponto a cada quadro. Se o alvo sumir, ou depois de 20 s, a pessoa para.
+- **Mochila caída:** guarda `h`, a altura em que a pessoa caiu. No farol ou na casa, fica no piso daquele andar (`chaoB`) e só quem está perto dessa altura vê o botão de pegar. Na água, boia (`altoB`).
 - **Altura:** `lugarJ` guarda também `h`, a altura da pessoa, e ela volta no mesmo andar do farol ou da casa. Ao perguntar o chão embaixo de alguém, passe sempre a altura (`pisa(x, z, y, y)`): sem ela, no farol vale o térreo.
 - **Conexão caiu ou o jogo foi atualizado:** `lugarJ` guarda a posição em relação à jangada (`dono`, `u`, `w` na carona; `j` e `em` na própria), e `posDe` devolve a pessoa ao mesmo ponto do convés. Se o dono ainda não voltou, ela sobe assim que ele entrar (`chamaCarona`, mensagem `ca`).
 - Quem sai por ficar 8 minutos parado tem 10 minutos para voltar ao mesmo lugar e não perde a mochila.
