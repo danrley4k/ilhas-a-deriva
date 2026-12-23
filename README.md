@@ -24,6 +24,10 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - `implantar/instala.sh`: prepara um Ubuntu 24.04 novo, com HTTPS e atualização automática a partir deste repositório
 - `/saude`: mostra a versão no ar, quantos estão jogando e se as ilhas estão sendo gravadas
 
+## Gráficos
+
+Tudo que aparece na tela tem três versões (Leve, Média e Alta). As regras e o que falta estão em [GRAFICOS.md](GRAFICOS.md).
+
 ## Regras do online
 
 - 20 ilhas de jogadores por mar, em dois anéis (8 por dentro e 12 por fora, uns 250 m entre vizinhos), mais 24 ilhas do tesouro. Todas podem ser de gente online; enquanto sobra lugar, até 4 são de quem está fora. Cabem 26 pessoas por mar, contando visitas, em até 12 mares. As posições ficam em `LUGARES` (`public/mundo.js`), sempre em múltiplos de 5 m

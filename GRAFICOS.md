@@ -1,0 +1,35 @@
+# Recado entre os chats: gráficos
+
+Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na tela tem três versões, uma por qualidade, e a da Alta é bem realista.** Vale para os dois chats.
+
+| Qualidade | Para quem | Como deve ser |
+|---|---|---|
+| Leve | celular simples (Mali-G57) | o mais simples que ainda fica bonito, sem sombra de verdade e sem textura |
+| Média | celular e PC comuns | formas completas, sombra de verdade |
+| Alta | celular forte (Adreno 825) e PC com placa de vídeo | bem realista: textura, relevo, brilho, reflexo |
+
+## Quem faz o quê
+
+- O chat dos gráficos faz as três versões de cada modelo.
+- O outro chat cuida de regras, telas e servidor. Se precisar de um objeto novo, pode pôr um modelo simples só para funcionar e anotar em "Falta fazer", no fim deste arquivo.
+
+## Como fazer no código (`public/jogo.js`)
+
+- O nome diz a versão: `G.arbustoB` é a da Leve, `G.arbusto` a da Média e `G.arbustoA` a da Alta. Se faltar uma, o jogo usa a da Média.
+- `modelo('arbusto')` devolve a versão certa. `trocaModelos()` troca tudo quando a pessoa muda a qualidade; ela só olha os tipos que têm a versão `B`.
+- De longe: `L` no nome (`G.arbustoL`). Na Alta, `G.arbustoLA` pode ser a da Média.
+- `QL` é a qualidade de agora (0 Leve, 1 Média, 2 Alta) e `leve` é o mesmo que `QL==0`. Textura e brilho só entram com `QA.agua>1`, que é a Alta.
+- Cada tipo de planta, bicho ou objeto continua sendo uma chamada de desenho só.
+- Não tirar o `R.info.render.frame++` do `R.render`: é ele que impede o boneco e os bichos de tremerem.
+- `pessoaGeo` aceita visual vazio de propósito. Sem isso, quem tem conta antiga não consegue abrir o jogo.
+- O arbusto guarda a mola dele na quarta linha da matriz (`V_.B`). Só o material `mMo` sabe ler isso; não usar outro material nele.
+
+## Já tem as três versões
+
+- arbusto
+
+## Falta fazer
+
+- só Leve e Média, falta a Alta realista: pedra grande, árvore da mata
+- um modelo só para todas: graveto, pedrinha, coqueiro, pinheiro, flor, bancada, baú, peças da casa, jangada, animais, caranguejos, tubarão
+- na Alta só muda a textura: pessoas
