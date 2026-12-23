@@ -54,6 +54,6 @@ No jogo, `fps · log` embaixo do minimapa. São 9 cenários fixos (`CENAS`, em `
 
 ## Entrada
 
-Cada navegador guarda o código da própria ilha. Quem liga a ilha ao Google abre a mesma ilha em qualquer aparelho, sem código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.
+Cada navegador guarda uma chave da própria ilha e entra sozinho. Para abrir a mesma ilha em outro aparelho, é preciso ligar ao Google (menu, aba Conta, ou na tela inicial). Não há mais tela para digitar ou copiar código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.
 
 Cada envio para a branch `main` vai para o servidor em cerca de um minuto.

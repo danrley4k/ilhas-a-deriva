@@ -952,7 +952,7 @@ $('volta').onclick=()=>abre(null);
 $('somB').onclick=()=>{mudo=!mudo;$('somB').textContent='Som: '+(mudo?'desligado':'ligado');if(gMar)gMar.gain.value=mudo?0:.11};
 let sombra=true;const poeSombra=v=>{sombra=v;sol.castShadow=v;$('sombraB').textContent='Sombras: '+(v?'ligadas':'desligadas')};$('sombraB').onclick=()=>poeSombra(!sombra);
 function pausa(){if(estado!='jogo')return;const o=ISL.filter(I=>I.d&&I!==MINHA).sort((a,b)=>b.d.o-a.d.o).map(I=>I.d.n+' (nível '+I.d.v+(I.d.o?'':', fora do mar')+')');
- $('pMar').textContent=`Mar ${marN}. `+(o.length?'Ilhas por perto: '+o.join(', ')+'.':'Nenhuma outra ilha de jogador por enquanto.')+` ${fpsM} quadros por segundo`+(atraso()?`, atraso de ${atraso()} ms.`:'.');$('codV').hidden=true;$('codB').hidden=false;$('limB').hidden=rapidas<60;pintaLim();pintaGoogle();pintaFicha();poeAba('jogo');abre('pausa')}
+ $('pMar').textContent=`Mar ${marN}. `+(o.length?'Ilhas por perto: '+o.join(', ')+'.':'Nenhuma outra ilha de jogador por enquanto.')+` ${fpsM} quadros por segundo`+(atraso()?`, atraso de ${atraso()} ms.`:'.');$('outraB').hidden=!le('ilhas-outra');$('limB').hidden=rapidas<60;pintaLim();pintaGoogle();pintaFicha();poeAba('jogo');abre('pausa')}
 /* ───────── amigos ───────── */
 const AM=new Map(),PEDI=new Set();let PED=[],convK='';
 const amNome=n=>{for(const a of AM.values())if(a.n==n)return a;return null},linha=(t,s,...bs)=>{const d=document.createElement('div'),x=document.createElement('span'),b=document.createElement('b');b.textContent=t;x.append(b);if(s)x.append(' '+s);d.append(x,...bs);return d},botao=(t,c,f)=>{const b=document.createElement('button');b.type='button';b.className=c;b.textContent=t;b.onclick=()=>f(b);return b};
@@ -1034,9 +1034,8 @@ function proxima(){const l=[...PAR.values()].filter(P=>P.on&&P.g.visible&&P.n&&h
 function alvos(dt){anel.visible=!!SEL&&SEL.on&&SEL.g.visible&&estado!='inicio';if(anel.visible){anel.position.copy(SEL.g.position);anel.position.y+=.1;anel.scale.setScalar(1+sin(uT.value*4)*.05)}
  if((tH2+=dt)<.2)return;tH2=0;if(rato.x>=0&&estado=='jogo'){const c=arr&&arr.m>6?'grabbing':pessoaEm(rato.x,rato.y,30)||coisaEm(rato.x,rato.y)?'pointer':'';if(cv.style.cursor!=c)cv.style.cursor=c}if(SEL&&(!SEL.on||hypot(SEL.x-PL.x,SEL.z-PL.z)>130))seleciona(null);else if(SEL)pintaAlvo();const h=morto?0:round(clamp(J.hp/maxV()*100,1,100));}
 /* o código da ilha: é o que abre a mesma ilha em outro aparelho */
-$('codB').onclick=()=>{$('codT').textContent=conta||'';const o=le('ilhas-outra');$('codA').hidden=!o;$('codA').textContent=o?'Outra ilha que estava neste navegador: '+o:'';$('codV').hidden=false;$('codB').hidden=true};
-$('codC').onclick=async()=>{try{await navigator.clipboard.writeText(conta);$('codC').textContent='Copiado'}catch(e){$('codC').textContent='Não deu para copiar'}setTimeout(()=>$('codC').textContent='Copiar código',2000)};
-$('tenho').onclick=()=>{$('codigoL').hidden=!$('codigoL').hidden;if(!$('codigoL').hidden)$('codigo').focus()};
+// quem entrou com um Google que já tinha outra ilha pode voltar para a que estava neste navegador
+$('outraB').onclick=()=>{const o=le('ilhas-outra');if(!o)return;grava('ilhas-outra',conta);grava('ilhas-conta',o);grava('ilhas-nome',null);location.href=location.pathname};
 let nome=le('ilhas-nome')||'';const limpaNome=v=>String(v??'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);
 $('nome').value=nome;$('nome').oninput=()=>{nome=limpaNome($('nome').value);grava('ilhas-nome',nome);if(nome.length>1&&$('nome').hasAttribute('aria-invalid')){$('nome').removeAttribute('aria-invalid');recado('')}verNome()};
 /* o apelido é obrigatório: é o que os outros veem em cima do boneco e da ilha */
@@ -1047,7 +1046,7 @@ let tNome=0,meuNome=le('ilhas-nome-ok')||'';
 function mostraNome(d,txt){const e=$('nomeS'),l=$('sug');e.textContent=txt||(!d?'':d.livre?`“${d.n}” está livre.`:`“${d.n}” já existe no jogo. Escolha outro.`);e.className=d&&d.livre?'bom':'';l.textContent='';for(const s of d&&!d.livre?d.s:[]){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=limpaNome(s);b.onclick=()=>{$('nome').value=b.textContent;$('nome').oninput()};l.append(b)}$('nomeL').hidden=!e.textContent}
 function verNome(){clearTimeout(tNome);mostraNome(null);if(nome.length<2||(conta&&!gPasso&&nome==meuNome))return;const n=nome;tNome=setTimeout(async()=>{try{const d=await(await fetch('/nome?n='+encodeURIComponent(n))).json();if(n==nome&&estado=='inicio'&&d.vale)mostraNome(d)}catch(e){}},350)}
 /* entrou com o Google e ainda não tem ilha: o passo seguinte é escolher o apelido */
-function pintaPasso(){$('gOk').hidden=$('gSai').hidden=!gPasso;$('tenho').hidden=gPasso;$('google').hidden=gPasso||!gPronto;if(gPasso)$('codigoL').hidden=true;$('jogar').textContent=gPasso?'Criar minha ilha':conta?'Continuar':'Jogar'}
+function pintaPasso(){$('gOk').hidden=$('gSai').hidden=!gPasso;$('google').hidden=gPasso||!gPronto;$('jogar').textContent=gPasso?'Criar minha ilha':conta?'Continuar':'Jogar'}
 $('gSai').onclick=()=>{gTok=null;gPasso=false;pintaPasso();mostraNome(null);recado('')};
 /* personagem: homem ou mulher. O servidor guarda a escolha e avisa quem está por perto */
 let fem=le('ilhas-fem')=='1'?1:0,femN=null,vis=null,visN=null;try{vis=visOk(JSON.parse(le('ilhas-vis')||'null'))}catch(e){}
@@ -1088,7 +1087,7 @@ const semConvite=()=>{amCod='';if(location.search)history.replaceState(null,'',l
 function pintaAmigo(v){v=v&&!!amigo;$('amigoL').hidden=!v;if(!v)return;const l=$('amC'),b=document.createElement('button');l.textContent='';b.type='button';b.className='sec';b.textContent='Entrar sem o convite';b.onclick=()=>{amigo='';semConvite();recado('');pintaAmigo(false)};l.append(b);$('amT').textContent=`Convite de ${amigo}. Sua ilha vai aparecer no mesmo mar; até a ilha dele, é de jangada.`}
 if(amigo)pintaAmigo(true);
 const AMIGO={nao:n=>`Não achei ninguém chamado “${n}”.`,voce:()=>'Esse convite é seu. Mande o link para o seu amigo.',naoamigo:n=>`Você e “${n}” ainda não são amigos. Vá até a ilha dele e toque em Adicionar, ou peça um link de convite.`,vencido:n=>`Este convite venceu. Peça outro para “${n}”.`,fora:n=>`“${n}” não está jogando agora. Chame seu amigo e tente de novo.`,cheio:n=>`O mar de “${n}” está cheio. Tente de novo em alguns minutos.`,volta:()=>'Você saiu longe de casa há pouco. Entre primeiro sem o amigo para buscar sua mochila.',visita:()=>'Tem alguém perto da sua ilha agora, e ela não pode mudar de mar. Tente de novo em instantes.'};
-$('jogar').onclick=()=>{const c=$('codigoL').hidden?'':$('codigo').value.trim();if(!c&&(!conta||gPasso)&&nome.length<2){pedeNome();return}ligaSom();if(c)tenta=c;$('jogar').disabled=true;$('carga').textContent='Entrando no mar…';conecta()};
+$('jogar').onclick=()=>{if((!conta||gPasso)&&nome.length<2){pedeNome();return}ligaSom();$('jogar').disabled=true;$('carga').textContent='Entrando no mar…';conecta()};
 // parado, segura a lança se já tiver uma; ao bater, troca pela ferramenta certa
 let ARMA=false;const ferBase=()=>ARMA?'fA':J.feitos.lanca?'fL':'fM',ferramenta=()=>empunha(H,ferBase());
 
@@ -1492,11 +1491,11 @@ function poeTag(){const c=max(0,cor),k=J.n+'|'+c;if(!J.n||minhaTag.n===k)return;
 const pTmp=V();
 
 /* ───────── conexão com o servidor ───────── */
-let ws=null,ep=0,ligado=false,conta=le('ilhas-conta')||null,tenta=null,gTok=null,gPasso=false,gPronto=false,esp=800,horaDif=0,parou=0,tRec=0;
+let ws=null,ep=0,ligado=false,conta=le('ilhas-conta')||null,gTok=null,gPasso=false,gPronto=false,esp=800,horaDif=0,parou=0,tRec=0;
 const manda=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))};
 function conecta(){
  clearTimeout(tRec);const s=ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws');parou=0;
- s.onopen=()=>manda({a:'oi',v:PROTOCOLO,f:femN??undefined,fn:fem,vi:visN||undefined,c:tenta||conta||undefined,n:gTok&&!gPasso?undefined:nome||undefined,g:gTok||undefined,am:amigo||undefined,ak:amCod||undefined});
+ s.onopen=()=>manda({a:'oi',v:PROTOCOLO,f:femN??undefined,fn:fem,vi:visN||undefined,c:conta||undefined,n:gTok&&!gPasso?undefined:nome||undefined,g:gTok||undefined,am:amigo||undefined,ak:amCod||undefined});
  s.onmessage=e=>{if(s!==ws)return;let d;try{d=JSON.parse(e.data)}catch(x){return}const f=CHEGA[d.t];if(f)f(d)};
  s.onclose=e=>{if(s!==ws)return;ligado=false;passando=0;$('nebla').classList.remove('on');poeArromba(0);if(parou)return;
   if(e.code==4003){if(!sessionStorage.getItem('ilhas-v')){try{sessionStorage.setItem('ilhas-v','1')}catch(x){}location.reload()}else recado('O jogo foi atualizado. Recarregue a página para entrar.');return}
@@ -1510,8 +1509,8 @@ function caiu(t,p,b){$('cT').textContent=t;$('cP').textContent=p;$('cB').hidden=
 $('cB').onclick=()=>{$('cB').hidden=true;$('cP').textContent='Entrando no mar…';conecta()};
 setInterval(()=>{if(ligado&&!document.hidden)manda({q:performance.now()})},2000);
 const CHEGA={
- conta:d=>{if(d.o&&(tenta||conta))grava('ilhas-outra',tenta||conta);conta=d.c;tenta=null;grava('ilhas-conta',conta)},
- semconta:()=>{const era=tenta;tenta=null;if(era){volta0('Não achei uma ilha com esse código. Confira as letras.');return}conta=null;grava('ilhas-conta',null);$('jogar').textContent='Criar ilha nova';volta0('A ilha guardada neste navegador não existe mais.')},
+ conta:d=>{if(d.o&&conta)grava('ilhas-outra',conta);conta=d.c;grava('ilhas-conta',conta)},
+ semconta:()=>{conta=null;grava('ilhas-conta',null);$('jogar').textContent='Criar ilha nova';volta0('A ilha guardada neste navegador não existe mais.')},
  gr:chegaGrupo,chg:chamado,gv:d=>{const a=GR.get(d.id);if(a){a.h=d.h;if(a.el)a.el.style.width=d.h+'%'}},v:d=>{const P=PAR.get(d.id);if(P){P.h=d.h;if(SEL===P)pintaAlvo()}},ams:chegaAmigos,amp:d=>ondeAmigos(d.l),pa:()=>SOM.pega(),
  amigo:d=>{const t=(AMIGO[d.m]||AMIGO.nao)(limpaNome(d.n));if(estado!='inicio'){amigo='';volta0(t);return}volta0(t);if(d.m=='vencido'||d.m=='voce'){amigo='';semConvite()}pintaAmigo(true)},
  semnome:d=>{volta0('');gPasso=!!gTok;if(estado!='inicio'){abre(null);estado='inicio';$('inicio').hidden=false;hud.classList.remove('on')}pintaPasso();pedeNome(d)},semgoogle:()=>{gTok=null;gPasso=false;pintaPasso();volta0('O Google não confirmou a entrada. Tente de novo.')},
@@ -1535,13 +1534,13 @@ const CHEGA={
 let recados=null;
 /* ───────── entrar com o Google ───────── */
 const gBotao=(e,larg)=>{if(gPronto&&!e.firstChild)google.accounts.id.renderButton(e,{type:'standard',theme:'outline',size:'large',shape:'rectangular',text:'continue_with',locale:'pt-BR',width:larg})};
-function pintaGoogle(){const on=gPronto&&ligado;$('googleM').hidden=!on;if(!on)return;$('gTxt').textContent=J.google?'Ilha ligada ao Google. Em outro aparelho, entre com a mesma conta para abrir esta ilha.':'Ligue sua ilha ao Google para abrir em qualquer aparelho, sem precisar do código.';$('gBt').hidden=J.google;if(!J.google)gBotao($('gBt'),260)}
+function pintaGoogle(){const on=gPronto&&ligado;$('googleM').hidden=!on;$('gSem').hidden=on;if(!on)return;$('gTxt').textContent=J.google?'Ilha ligada ao Google. Em outro aparelho, entre com a mesma conta para abrir esta ilha.':'Sem o Google, sua ilha só abre neste navegador, e se perde se você limpar os dados dele. Ligue para abrir em qualquer aparelho.';$('gBt').hidden=J.google;if(!J.google)gBotao($('gBt'),260)}
 function comGoogle(r){if(!r||!r.credential)return;if(estado!='inicio'){manda({a:'google',g:r.credential});return}gTok=r.credential;addEventListener('pointerdown',ligaSom,{once:true});$('jogar').disabled=true;recado('Entrando com o Google…');conecta()}
 if(window.GOOGLE_ID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{try{google.accounts.id.initialize({client_id:window.GOOGLE_ID,callback:comGoogle,auto_select:false});gPronto=true;$('google').hidden=false;gBotao($('gIni'),260)}catch(e){console.error(e)}};document.head.append(s)}
 /* água funda mais perto, para deixar a jangada ao alcance de quem reconectou a pé */
 function aguaPerto(x,z){for(let d=4;d<90;d+=3)for(let a=0;a<16;a++){const X=x+cos(a*.393)*d,Z=z+sin(a*.393)*d;if(alt(X,Z)<-1.6&&!noPier(X,Z,2.5))return[X,Z]}return[x,z]}
 function entraMar(d){
- const era=marN;esp=800;ligado=true;gTok=null;gPasso=false;if(amigo){amigo='';semConvite();pintaAmigo(false)}try{sessionStorage.removeItem('ilhas-v')}catch(x){}if(tenta){conta=tenta.toUpperCase();grava('ilhas-conta',conta);tenta=null}
+ const era=marN;esp=800;ligado=true;gTok=null;gPasso=false;if(amigo){amigo='';semConvite();pintaAmigo(false)}try{sessionStorage.removeItem('ilhas-v')}catch(x){}
  horaDif=d.s-Date.now();uT.value=(d.s/1000)%4000;ep=d.ep;meuId=d.eu;marN=d.id;
  for(const m of[AM,GR])for(const A of m.values())A.on=false;ultAdd='?';ultH=-1;for(const P of[...PAR.values()])tiraPar(P);for(const e of[...BI.values()])tiraB(e);for(const b of[...BOL.keys()])tiraBolsa(b);
  for(let i=0;i<NP;i++){pt[i].v=0;mP.setMatrixAt(i,zero)}DEST=OLHA=null;MINHA=d.casa==null?null:LUG[d.casa];montaMar(d.ils);chegaPers(d.fe?1:0,d.vi);poeCor(d.cor|0);poeTag();VAGA=MINHA?{x:MINHA.x+VAGAS[0][0],z:MINHA.z+MINHA.m.pier.z0+VAGAS[0][1],yaw:PI}:null;for(const b of d.bo)poeBolsa(b);
