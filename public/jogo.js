@@ -2187,7 +2187,7 @@ function obras(I,f=I.f){
 function poeIlha(r,nova){
  const I=LUG[r.i];if(r.m<0){if(I.m&&nova&&hypot(PL.x-I.x,PL.z-I.z)<W)I.some=true;else desfaz(I);ISL=LUG.filter(I=>I.m);return I}
  const m=MOLDES[r.m];if(I.m!==m||I.some){desfaz(I);faz(I,m);if(nova&&hypot(PL.x-I.x,PL.z-I.z)<W){I.sobe=I.sink=m.topo+4;I.g.position.y=-I.sink;I.g.updateMatrixWorld(true)}}
- I.d=r.d||null;I.est=r.e[0];I.t=r.e[1];I.mare=r.e[2];ISL=LUG.filter(I=>I.m);veste(I);return I}
+ I.d=r.d||null;I.est=r.e[0];I.t=r.e[1];I.mare=r.e[2];I.pn=r.e[3]||0;ISL=LUG.filter(I=>I.m);veste(I);return I}
 /* o que só interessa a quem está perto: árvores cortadas e caixas */
 function detalhe(d){
  const I=LUG[d.i];if(!I||!I.m)return;I.det=true;const h=new Map(d.h);for(const n of I.nos){const v=h.has(n.idx)?h.get(n.idx):TIPOS[n.tipo].hp;n.hp=v;n.vivo=v>0;n.k=n.vivo?1:0;n.cai=n.nasce=n.sac=n.murcha=0;n.tx=n.tz=0;poe(n)}
@@ -3792,7 +3792,9 @@ function mares(dt){
   for(const c of I.cxs){const a=c.ab?1:0;if(a!==c.k||c.mv){if(!c.mv)c.mv={a:c.k*1.9};c.k=a;if(!mola(c.mv,a*1.9,dt)){c.mv.a=a*1.9;c.t.rotation.x=-c.mv.a;c.mv=null}else c.t.rotation.x=-c.mv.a;c.g.updateMatrixWorld();SPA.suja=true}}}
  // a água só precisa saber das 4 ilhas afundadas mais próximas
  const l=ISL.filter(I=>I.sink>0).sort((a,b)=>hypot(a.x-PL.x,a.z-PL.z)-hypot(b.x-PL.x,b.z-PL.z));U.uSk.value=l.length?1:0;for(let i=0;i<4;i++){const I=l[i];if(I)U.uI.value[i].set(I.x,I.z,I.m.r*1.75,I.sink);else U.uI.value[i].set(1e5,1e5,0,0)}}
-function mareS(l){for(const[i,est,t,sink]of l){const I=LUG[i];if(!I||!I.m||!I.m.T)continue;if(est==1&&I.est!=1&&estado!='inicio'&&hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.3){aviso(I.m.n,`${I.m.per}. A maré cobre tudo em ${floor((I.m.T-t)/60)} min ${floor((I.m.T-t)%60)?floor((I.m.T-t)%60)+' s':''}.`,4200);SOM.alerta()}
+// o perigo de uma ilha do tesouro. pn: o nível dela agora, a média de quem está lá
+const perigoDe=I=>I.m.per+(I.pn>2?', nível '+I.pn:'');
+function mareS(l){for(const[i,est,t,sink,nv=0]of l){const I=LUG[i];if(!I||!I.m||!I.m.T)continue;const aq=estado!='inicio'&&hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.3;if(est==1&&I.est==1&&nv>I.pn&&aq&&nv>2)aviso('A ilha ficou mais perigosa',`Chegou gente mais forte. Agora ela é de nível ${nv}.`,3600);I.pn=est==1?nv:0;if(est==1&&I.est!=1&&estado!='inicio'&&hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.3){aviso(I.m.n,`${perigoDe(I)}. A maré cobre tudo em ${floor((I.m.T-t)/60)} min ${floor((I.m.T-t)%60)?floor((I.m.T-t)%60)+' s':''}.`,4200);SOM.alerta()}
  if(est!=I.est||abs(t-I.t)>1.2)I.t=t;I.est=est;if(est!=1&&abs(I.mare-sink)>1)I.mare=sink}}
 /* ── braços por alvo: a mão vai até um ponto e o cotovelo se ajeita sozinho ── */
 const mR_=new T.Matrix4(),vR_=V(),qT=new T.Quaternion(),qU=new T.Quaternion(),mB=new T.Matrix4(),i1=V(),i2=V(),i3=V(),i4=V(),i5=V(),OMB={E:V(.262,.39,0),D:V(-.262,.39,0)},LB=.2615,LA=.295;
@@ -4359,7 +4361,7 @@ function pintaInfo(){const I=OLHA&&OLHA.m?OLHA:null,b=$('ctB'),vb=vigia(),gente=
  if(!I&&vb){const n=vb.l.length,q=inimigos().filter(e=>e.am).length;t='Vigia do farol';p=(n?gente(n,'inimigo')+' à vista'+(q?`, ${q} perto da sua ilha`:'')+'. ':'Nenhum inimigo à vista. ')+(vb.nv<5?`O círculo mostra até onde ele alcança.`:'Ele vê o mar inteiro.');l=vb.m.slice(0,6).map(([i,n,f,v])=>`<span>Mar ${i}: ${n} jogando, o mais forte é ${limpo(f)} (nível ${v})</span>`).join('')}
  if(I){const d=hypot(I.x-PL.x,I.z-PL.z);t=nomeIlha(I);p=d<I.m.r*1.15?'Você está aqui.':`A ${round(d)} m, para o ${rumo(I)}. `;
   if(I.d){if(I!==MINHA)p+=`Nível ${I.d.v}. `+(I.d.c?'Iniciante: ilha protegida.':I.d.s>0?'Protegida por escudo.':I.d.o?'O dono está jogando agora.':'O dono está fora.')}
-  else{p+=I.m.per+'. '+(I.est==2||I.sink>2.9?'Está debaixo d’água, volta daqui a pouco.':I.est==1?`A maré cobre tudo em ${tempoMare(I)}.`:`${I.m.cx} caixas, ${floor(I.m.T/60)} min ${I.m.T%60?I.m.T%60+' s ':''}até a maré cobrir.`);if(vb&&vb.nv>2){const n=vb.b.filter(q=>q[0]<9&&hypot(q[1]-I.x,q[2]-I.z)<I.m.r*1.3).length,g=inimigos().filter(e=>hypot(e.x-I.x,e.z-I.z)<I.m.r*1.6).length;if(n)p+=` O farol vê ${gente(n,'bicho')} nela.`;if(g)p+=` Tem ${gente(g,'inimigo')} lá agora!`}l=Object.keys(I.m.loot).map(k=>`<span>${ico(k)}${nomeN(k,2).replace(/^\d+ /,'')}</span>`).join('')}}
+  else{p+=perigoDe(I)+'. '+(I.est?'':'Fica mais difícil, e rende mais, conforme o nível de quem pisa nela. ')+(I.est==2||I.sink>2.9?'Está debaixo d’água, volta daqui a pouco.':I.est==1?`A maré cobre tudo em ${tempoMare(I)}.`:`${I.m.cx} caixas, ${floor(I.m.T/60)} min ${I.m.T%60?I.m.T%60+' s ':''}até a maré cobrir.`);if(vb&&vb.nv>2){const n=vb.b.filter(q=>q[0]<9&&hypot(q[1]-I.x,q[2]-I.z)<I.m.r*1.3).length,g=inimigos().filter(e=>hypot(e.x-I.x,e.z-I.z)<I.m.r*1.6).length;if(n)p+=` O farol vê ${gente(n,'bicho')} nela.`;if(g)p+=` Tem ${gente(g,'inimigo')} lá agora!`}l=Object.keys(I.m.loot).map(k=>`<span>${ico(k)}${nomeN(k,2).replace(/^\d+ /,'')}</span>`).join('')}}
  const q=t+p+l+(DEST===I);if(q===ultInfo)return;ultInfo=q;$('ctT').textContent=t;$('ctP').textContent=p;$('ctL').innerHTML=l;b.hidden=!I;b.textContent=I&&DEST===I?'Tirar o destino':'Marcar como destino';b.classList.toggle('sec',!!I&&DEST===I);b.classList.toggle('forte',!(I&&DEST===I))}
 $('mapaB').onclick=abreCarta;$('fechaC').onclick=()=>abre(null);
 $('cartaC').onclick=ev=>{const c=cc.canvas,r=c.getBoundingClientRect(),q=NEBLINA+34,x=((ev.clientX-r.left)/r.width*2-1)*q,z=((ev.clientY-r.top)/r.height*2-1)*q;let m=null,md=max(75,34/r.width*2*q);for(const I of ISL){const d=hypot(I.x-x,I.z-z)-I.m.r*.4;if(d<md){md=d;m=I}}OLHA=m;pintaCarta();pintaInfo()};
