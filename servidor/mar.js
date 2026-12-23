@@ -74,11 +74,12 @@ class Mar {
   /* onde a pessoa está em relação a uma jangada, para voltar igual se a conexão cair ou o jogo for atualizado.
      h: a altura (andar do farol ou da casa); j: a própria, no lugar onde ficou; em: 1 se a pessoa está em pé nela; dono, u, w: de carona na jangada de quem, e em que ponto do convés */
   lugarJ(j) {
+    if (!j.d && j.veio) return j.veio;          // voltou agora e ainda não mandou onde está: continua valendo o lugar guardado
     const o = {}, k = j.cc && this.js.get(j.cc[0]); if (j.d) o.h = r2(j.d[2]); if (j.jg && j.d && j.d[11] > -90) o.j = [r2(j.jg[0]), r2(j.jg[1]), r2(j.d[10])]; if (k && j.modo === 0) { o.dono = k.conta.id; o.u = j.cc[1]; o.w = j.cc[2]; } else if (o.j && j.modo === 0) { const R = this.jangadaDe(j); if (R && R.k === j) { const dx = j.x - j.jg[0], dz = j.z - j.jg[1], s = sin(j.d[10]), c = cos(j.d[10]); o.em = [r2(dx * c - dz * s), r2(dx * s + dz * c)]; } } return o;
   }
   // de volta: se o dono da jangada está no mar, a pessoa já volta em cima dela; senão, sobe assim que ele chegar (chamaCarona)
   posDe(j, v) {
-    const p = { x: v.x, z: v.z, yaw: v.yaw, b: v.b, j: v.j, em: v.em, h: v.h }; if (!v.dono) return p; const c = this.jogo.contas.m.get(v.dono), k = c && c.j; j.espC = null;
+    const p = { x: v.x, z: v.z, yaw: v.yaw, b: v.b, j: v.j, em: v.em, h: v.h, v: { j: v.j, em: v.em, h: v.h, dono: v.dono, u: v.u, w: v.w } }; if (!v.dono) return p; const c = this.jogo.contas.m.get(v.dono), k = c && c.j; j.espC = null;
     if (k && k.mar === this && k.jg) { const r = this.carona(j, [k.id, v.u, v.w, 0]); if (r) return { ...p, x: r.x, z: r.z, ca: [k.id, v.u, v.w] }; } j.espC = { dono: v.dono, u: v.u, w: v.w, ate: Date.now() + 120e3 }; return p;
   }
   chamaCarona(k) { for (const j of this.js.values()) { const e = j.espC; if (!e || e.dono !== k.conta.id) continue; if (e.ate < Date.now()) { j.espC = null; continue; } if (!k.jg || j.modo === 1 || j.cc || hypot(j.x - k.jg[0], j.z - k.jg[1]) > 60) continue; j.espC = null; manda(j, { t: 'ca', c: [k.id, e.u, e.w] }); } }
@@ -120,7 +121,7 @@ class Mar {
   naVista(x, z, r = VISTA) { for (const j of this.js.values()) if (hypot(j.x - x, j.z - z) < r) return true; return false; }
 
   entra(j, pos) {
-    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.jg = pos.j ? [pos.j[0], pos.j[1]] : null; j.car = pos.ca ? pos.ca[0] : 0; j.cc = pos.ca ? [pos.ca[0], pos.ca[1], pos.ca[2], 0] : null; j.parado = false; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.assa = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
+    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.veio = pos.v || null; j.jg = pos.j ? [pos.j[0], pos.j[1]] : null; j.car = pos.ca ? pos.ca[0] : 0; j.cc = pos.ca ? [pos.ca[0], pos.ca[1], pos.ca[2], 0] : null; j.parado = false; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.assa = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
     const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca, j: pos.j, em: pos.em, h: pos.h }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
     this.gadoEntra(j); this.visao(j);
   }
