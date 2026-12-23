@@ -126,6 +126,15 @@ O modelo está em `public/navio.js`, em três versões, e quem monta e veste é 
 - O guarda usa também a armadura de ferro, e o `colete`, o colete de couro, pelos mesmos `arm` e `col` dos jogadores.
 - Para um traje novo: um bloco `if(tr=='nome')` em `moldePP`, e `tr:'nome'` na lista de `navio.js`.
 
+## Telhado e piso da casa
+
+- **Telhado (`telhaPassos`):** a forma sai da distância até a beirada (`dist`, `pt`), igual nas três qualidades. Leve: duas camadas lisas. Média e Alta: fiadas de palha com a ponta desfiada (`palhaR`, `mechas`), cumeeira e espigões amarrados (`capaR`), varas cruzadas, pico (`pico`), barrotes e caibros embaixo do beiral.
+- **Só refaz o que mudou:** cada quadro de 3 m fica guardado em `I.tc`, e o nome dele diz as distâncias e os vizinhos em volta. Durante o jogo o quadro novo aparece simples na hora, e `telhaDepois` põe a palha detalhada em passos.
+- **De longe:** a versão simples vai no fim da mesma malha (`userData.lg`). Acima de 60 m é ela que aparece (`telhaM`), sem chamada a mais.
+- **Sombra:** continua sendo a de `sombraCasa`, com os triângulos lisos de `userData.te`.
+- **Piso (em `larPassos`, tipo `p`):** Média com 10 tábuas por quadro e Alta com 12, com fresta, emenda desencontrada, quina gasta e pregos. O nível onde se pisa é o de sempre.
+- `canteiro` ganhou `tipo`, para trocar o relevo da Alta no meio da mesma malha (3 madeira, 10 palha).
+
 ## Ao publicar
 
 Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador entender). O servidor avisa quem está jogando com uma contagem de 15 segundos e mostra essas frases.
@@ -133,11 +142,11 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 ## Falta fazer
 
 - só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, telhado e piso da casa, tubarão
+- um modelo só para todas: graveto, pedrinha, pinheiro, tubarão
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
-- **Topo do farol (níveis 3 a 5):** o lado que tem piso agora é aberto (`ABRE`, em mundo.js, 1,16 rad para cada lado da porta) e a mureta fecha só a volta do buraco da escada. Ela faz parte do `fuste`, para aparecer a quem está em cima. No nível 2 a mureta fica embaixo da parede da sala. Está simples nas três qualidades; pode ser refeita, sem mudar a abertura.
+- **Topo do farol (níveis 3 a 5):** o lado que tem piso agora é aberto (`ABRE`, em mundo.js, 1,16 rad para cada lado da porta) e a mureta fecha só a volta do buraco da escada. Ela faz parte do `fuste`, para aparecer a quem está em cima. No nível 2 a mureta fica embaixo da parede da sala. Do 3 em diante ela tem rodapé, capa de pedra, pilares e, nas pontas, um pinhão de latão; a corda da escada acompanha a capa. Pode mudar tudo, menos a abertura.
 - **Não pôr dois pisos na mesma altura:** a sacada e o piso da torre se cruzavam em `H` e piscavam. A ponta de dentro da sacada fica 1,4 cm mais baixa.
 
 O nível 1 é o farol de sempre e continua maciço. Do 2 em diante o personagem entra, sobe a escada em caracol e sai na sacada. Quem anda usa os números de `FAROL`, em `mundo.js`. **O modelo pode mudar à vontade, menos nestas medidas**, senão a pessoa pisa no ar ou atravessa a parede. Em metros; origem no meio da base, na altura do chão de dentro; porta em +z.
