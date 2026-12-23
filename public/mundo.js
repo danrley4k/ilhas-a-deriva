@@ -119,6 +119,34 @@
   const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'cantil', 'lanca', 'espada', 'arco', 'corda'], quadrados = f => f.mochila ? 30 : 20;
   const usados = (inv, f) => ITENS.reduce((s, k) => s + Math.ceil((inv[k] || 0) / PILHA), 0) + (f ? FERRA.filter(k => f[k]).length : 0);
   const cabeMais = (inv, k, total, f) => max(0, total - usados(inv, f)) * PILHA + (PILHA - (inv[k] || 0) % PILHA) % PILHA;      // quantos deste item ainda entram
+  /* ── missões e itens raros ── */
+  // f fácil, n normal, d difícil. espera: segundos até a próxima depois de receber o prêmio; troca: depois de trocar; po: quantos Pós de Estrela; amuleto: chance de 1 em
+  const MI = { f: { n: 'Fácil', nv: 1, moedas: 15, xp: 15, po: 0, espera: 180, troca: 60 }, n: { n: 'Normal', nv: 3, moedas: 50, xp: 40, po: 1, espera: 720, troca: 240 }, d: { n: 'Difícil', nv: 6, moedas: 150, xp: 120, po: 3, amuleto: 40, espera: 2400, troca: 600 } };
+  // [tipo (c coletar, m matar, f fabricar), o quê, quanto, a partir de que nível, …o que precisa ter]
+  const MISSOES = {
+    f: [['c', 'madeira', 20, 1], ['c', 'pedra', 15, 1], ['c', 'fibra', 12, 1], ['c', 'fruta', 5, 1], ['c', 'coco', 4, 1, 'machado'], ['m', 'animal', 2, 1], ['m', 'caranguejo', 4, 1, 'jangada'], ['f', 'tabua', 4, 1, 'mesa'], ['f', 'pano', 4, 1, 'mesa'], ['f', 'assada', 3, 1, 'fogueira'], ['f', 'flecha', 10, 1, 'arco', 'mesa']],
+    n: [['c', 'madeira', 70, 3, 'machado'], ['c', 'pedra', 60, 3, 'picareta'], ['c', 'fibra', 45, 3], ['c', 'metal', 12, 3, 'jangada'], ['c', 'perola', 4, 3, 'jangada'], ['c', 'couro', 6, 3, 'jangada'], ['c', 'ferro', 10, 3, 'jangada', 'picareta2'], ['c', 'caixa', 8, 3, 'jangada'],
+      ['m', 'caranguejo', 12, 3, 'jangada'], ['m', 'bicho', 20, 3, 'jangada'], ['m', 'animal', 5, 3, 'jangada'], ['m', 'lobo', 5, 4, 'jangada'], ['m', 'cobra', 5, 4, 'jangada'], ['m', 'urso', 1, 5, 'jangada'], ['m', 'chefe', 1, 5, 'jangada'],
+      ['f', 'tabua', 20, 3, 'mesa'], ['f', 'pano', 15, 3, 'mesa'], ['f', 'assada', 10, 3, 'fogueira'], ['f', 'flecha', 25, 3, 'arco', 'mesa'], ['f', 'metal', 8, 3, 'forja', 'picareta2']],
+    d: [['c', 'madeira', 200, 6, 'machado'], ['c', 'pedra', 180, 6, 'picareta'], ['c', 'metal', 40, 6, 'jangada'], ['c', 'perola', 12, 6, 'jangada'], ['c', 'couro', 20, 6, 'jangada'], ['c', 'ferro', 35, 6, 'jangada', 'picareta2'], ['c', 'ouro', 15, 6, 'jangada', 'picareta2'], ['c', 'obsidiana', 10, 6, 'jangada', 'picareta3'], ['c', 'caixa', 25, 6, 'jangada'],
+      ['m', 'bicho', 60, 6, 'jangada'], ['m', 'lobo', 15, 6, 'jangada'], ['m', 'cobra', 15, 6, 'jangada'], ['m', 'urso', 5, 7, 'jangada'], ['m', 'chefe', 3, 7, 'jangada'],
+      ['f', 'tabua', 60, 6, 'mesa'], ['f', 'pano', 45, 6, 'mesa'], ['f', 'assada', 30, 6, 'fogueira'], ['f', 'metal', 30, 6, 'forja', 'picareta2']] };
+  // por quais alvos de missão vale cada bicho derrubado
+  const VALE = { animal: ['animal'], caranguejo: ['caranguejo', 'bicho'], gelado: ['caranguejo', 'bicho'], brasa: ['caranguejo', 'bicho'], rei: ['caranguejo', 'chefe', 'bicho'], lobo: ['lobo', 'bicho'], cobra: ['cobra', 'bicho'], urso: ['urso', 'bicho'], capitao: ['chefe', 'bicho'], colosso: ['chefe', 'bicho'], almirante: ['chefe', 'bicho'], polvo: ['chefe', 'bicho'] };
+  /* itens raros. em: a chance é de 1 em tantos; de: o bicho que dá (caixa e minério do meteoro são tratados à parte); o: onde achar; d: para que vai servir; grito: todo mundo fica sabendo.
+     Ficam guardados na conta (c.raros), fora da mochila. As armas e o aprimoramento de +1 a +5 vão usar estes itens */
+  const RAROS = {
+    coracao: { n: 'Coração do Colosso', de: 'colosso', em: 100, o: 'Cai do Colosso, na ilha de evento', d: 'Para um martelo de fogo', grito: 1 },
+    bussola: { n: 'Bússola do Almirante', de: 'almirante', em: 100, o: 'Cai do Almirante Fantasma, na ilha de evento', d: 'Para um sabre pirata', grito: 1 },
+    olho: { n: 'Olho do Polvo', de: 'polvo', em: 150, o: 'Cai do polvo gigante, em mar aberto', d: 'Para um arpão', grito: 1 },
+    presa: { n: 'Presa do Lobo Branco', de: 'lobo', em: 500, o: 'Cai dos lobos, na Ilha da Mata', d: 'Para uma adaga rápida', grito: 1 },
+    garra: { n: 'Garra do Urso Ancião', de: 'urso', em: 300, o: 'Cai do urso, na Ilha Gelada', d: 'Para um machado de guerra', grito: 1 },
+    veneno: { n: 'Veneno Puro', de: 'cobra', em: 500, o: 'Cai das cobras, na Praia do Naufrágio', d: 'Para flechas e lança com veneno', grito: 1 },
+    negra: { n: 'Pérola Negra', em: 1000, o: 'Em qualquer caixa das ilhas do tesouro', d: 'Para a arma mais forte do jogo', grito: 1 },
+    po: { n: 'Pó de Estrela', em: 1, o: 'Prêmio das missões normais e difíceis', d: 'Para aprimorar armas até +3' },
+    meteoro: { n: 'Fragmento de Meteoro', em: 50, o: 'Minérios e caixas da Cratera do Meteoro', d: 'Para aprimorar armas em +4 e +5' },
+    lagrima: { n: 'Lágrima de Fantasma', de: 'fantasma', em: 300, o: 'Cai dos fantasmas, no Navio Fantasma', d: 'Aumenta a chance de o aprimoramento dar certo', grito: 1 },
+    amuleto: { n: 'Amuleto do Náufrago', em: 40, o: 'Prêmio muito raro das missões difíceis', d: 'Se o aprimoramento falhar, a arma não perde nível', grito: 1 } };
   const INICIANTE = 150;  // abaixo desta experiência ninguém ataca nem saqueia você, e você também não
   // metros por segundo a pé, correndo e nadando. LIDA: segundos de cada golpe em árvore, pedra e arbusto
   const ANDA = { passo: 4, corre: 6.3, nado: 2.6 }, LIDA = .85;
@@ -412,5 +440,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

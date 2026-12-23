@@ -186,6 +186,17 @@ Montar ilha: `obraPassos` faz tudo em passos curtos, até a torre do farol. Fun�
 
 Não animar `box-shadow` nem `filter` sem parar: o navegador repinta a tela em todo quadro. Para piscar, uma camada com `opacity` (`acende`).
 
+## Missões, moedas e itens raros
+
+Botão ao lado do de amigos (tecla J). Cada pessoa tem três missões ao mesmo tempo: fácil, normal (nível 3) e difícil (nível 6), de coletar, matar ou fabricar.
+
+- **As listas ficam em `public/mundo.js`:** `MI` (prêmio e espera de cada dificuldade), `MISSOES` (o que pode sair, a partir de que nível e o que a pessoa precisa ter), `VALE` (por quais alvos conta cada bicho) e `RAROS` (nome, onde achar e a chance, 1 em `em`).
+- **As regras ficam em `servidor/missoes.js`.** Quem conta é o servidor, na hora de colher (`colheu`), derrubar (`derrubou`), fabricar ou abrir caixa (`mis`). Tirar do baú, pegar do chão e pôr de volta na caixa não contam.
+- **Guardado na conta:** `moedas`, `raros` e `mi`. Não ocupam a mochila e não se perdem na morte nem em saque. Vão para a tela junto com o `eu` (`moe`, `ra`, `mi`).
+- **Mensagens:** `mr` recebe o prêmio e `mt` troca a missão. O servidor responde com `mf` (completou), `mr` (prêmio) e `ra` (achou um item raro). Os itens com `grito` são anunciados para todo mundo.
+- **Ainda sem uso:** as moedas e os itens raros. Vão servir para as armas especiais e para o aprimoramento de +1 a +5, com chance de falhar.
+- **Para testar:** `MISSAO=5` encurta a espera entre as missões e `SORTE=50` multiplica a chance dos raros.
+
 ## Qualidade automática
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.

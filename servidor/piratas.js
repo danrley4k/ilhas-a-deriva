@@ -218,7 +218,7 @@ module.exports = {
   devolve(il) { const A = il.atq, c = il.conta; if (A && A.leva && c) for (const k in A.leva) c.bau[k] += A.leva[k]; if (A) A.leva = null; if (c) { delete c.lp; this.jogo.contas.suja(c); if (c.j) c.j.sujo = true; } },
   // um pirata caiu
   caiPirata(j, il, e) {
-    const A = il.atq, c = il.conta, cap = e.tipo === 'capitao'; il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); this.da(j, cap ? { perola: 2, metal: 3, pano: 2 } : random() < .5 ? { metal: 1, pano: 1 } : { metal: 1, tabua: 1 }); this.xp(j.conta, e.f.xp);
+    const A = il.atq, c = il.conta, cap = e.tipo === 'capitao'; il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); const g = cap ? { perola: 2, metal: 3, pano: 2 } : random() < .5 ? { metal: 1, pano: 1 } : { metal: 1, tabua: 1 }; this.da(j, g); this.colheu(j, g); this.derrubou(j, e.tipo); this.xp(j.conta, e.f.xp);
     if (e.saco && A.leva) { if (e.bordo) { this.devolve(il); if (c.j) manda(c.j, { t: 'av', a: 'Saque recuperado', b: 'Tudo voltou para o seu baú.' }); } else { this.soltaP(e.x, e.z, A.leva, c); A.leva = null; delete c.lp; if (c.j) manda(c.j, { t: 'av', a: 'O saco do roubo caiu', b: 'Pegue do chão e guarde no baú.' }); } }
     if (!il.ini.length) this.venceram(il);
   },
