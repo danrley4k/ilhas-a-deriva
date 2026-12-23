@@ -1,12 +1,8 @@
 [
   {
-    "n": "Plantação",
-    "d": "Canteiros na sua ilha: plante, regue e colha comida e algodão",
-    "f": 1
-  },
-  {
     "n": "Pesca",
-    "d": "Vara de pescar e vários peixes, do comum ao raro"
+    "d": "Vara de pescar e vários peixes, do comum ao raro",
+    "f": 1
   },
   {
     "n": "Iluminação e cama",

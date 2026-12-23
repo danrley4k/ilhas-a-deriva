@@ -8,7 +8,7 @@
 const M = require('../public/mundo.js');
 const { random, floor, min, max } = Math, ESPERA = +process.env.MISSAO || 0, SORTE = +process.env.SORTE || 1;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
-const tem = (c, k) => k === 'jangada' ? c.troncos >= M.TRONCOS && !!c.amarrada : !!c.feitos[k];
+const tem = (c, k) => k === 'horta' ? !!c.co && c.co.some(o => M.COISAS[o.k].horta) : k === 'jangada' ? c.troncos >= M.TRONCOS && !!c.amarrada : !!c.feitos[k];
 
 // uma missão que a pessoa consegue fazer: primeiro o tipo, depois qual, sem repetir a última
 function sorteia(c, d, u) {
