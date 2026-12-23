@@ -147,6 +147,14 @@ Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo
 
 `servidor/gado.js` cuida dos animais mansos (as funções entram na classe `Mar`): nascem nas ilhas do tesouro só com todo mundo longe, seguem quem puxa a corda, viajam presos na vela (até 3) e moram na ilha de quem os soltou lá (até 8), juntando comida. Os de casa ficam na conta em `gado`, os presos na jangada em `nav`, então ninguém perde animal ao sair. Quais animais e em que ilha: `GADO` e `MANSOS`, em `public/mundo.js`. Na tela: `moldeG` (modelo com ossos), `poseG` (movimento) e `corda3` (corda), em `public/jogo.js`.
 
+### Caça, carne e couro
+
+Todo animal tem vida e deixa coisas (`hp` e `ab` em `GADO`): galinha 1 carne; porco 3 carnes e 1 couro; cabra 2 e 2; filhote 1 carne. O golpe (`golpe()`, ação `gb`) só escolhe um animal quando não há inimigo por perto, e nos da própria ilha a pessoa precisa estar de frente. Vale também a flecha (`ar` com `g`, e a mira livre). Quem apanha foge; 15 s sem apanhar e ele sara.
+
+De quem se pode caçar (`podeCacar`): bicho sem dono e os próprios, sempre. Os dos outros em qualquer lugar (solto, no cercado, na corda ou na jangada), menos os de amigo, do grupo, de iniciante e de quem está com escudo. Depois de perder 2 animais, a pessoa tem trégua de 1 hora (8 horas se estiver fora do jogo): `abate` na conta.
+
+Fogueira: com carne na mochila aparece "Assar" (ação `as`). O servidor assa uma a cada `ASSA` segundos enquanto a pessoa fica perto (`j.assa`). A assada dá 45 de fome e 15 de vida (`COMIDA`); a crua não se come. O couro serve para o colete (`OBRAS.colete`), que tira um quinto de cada golpe (`COLETE`, em `fere`).
+
 A jangada cresce 22% com a vela (`JAN` em `mundo.js`): tudo que mede o convés multiplica pela escala dela. O casco reforçado traz um baú de 20 quadrados (`bj` na conta); abre quem está no convés e é o dono ou do grupo.
 
 ## Mochila
@@ -175,11 +183,13 @@ Bots do servidor (`servidor/piratas.js`; o cabeçalho explica os campos). Atacam
 - Fases (`il.atq.f`): 1 vindo pelo mar, 2 em terra, 3 fugindo, 4 indo embora, 5 derrotados.
 - O caminho é um campo só para todos (`campo`): quadrados de 1 m, a partir do baú, com o custo de andar, escalar e quebrar cada parede. É refeito quando uma peça cai ou a casa muda (`atq.suja`).
 - Cada peça da casa tem vida (`VIDA`, em `mundo.js`: parede 300, janela 220, porta 180; cada pancada tira 10, e a do capitão 17). `c.dn` guarda a % das machucadas e `c.qb` as que caíram. `estrago(h)` dá o estágio (1 a 3) e o navegador só redesenha as paredes quando o estágio muda (`refazParedes`). "Consertar" (ação `cs`) arruma tudo de uma vez.
+- Com animais na ilha, um ou dois piratas são caçadores (`e.caca`): vão ao animal mais perto, dentro ou fora do cercado, e só depois ao baú. Matam no máximo de 1 a 3 (`atq.mata`, pelo nível), nunca filhote, e a carne fica no chão. Se o baú já foi roubado, ainda têm uns 58 segundos antes de fugir.
+- Cercado: cada lado tem a sua vida (`VCERCA`; `c.cq`: % da frente, direita, fundo e esquerda). Ninguém pula a cerca: quem precisa passar derruba o lado que está no caminho. Lado caído (`furos`) deixa passar gente e bicho, e com ele caído não nasce filhote. "Consertar" arruma junto com a casa. No navegador, `tombaCerca` gira os pontos do próprio modelo do cercado em volta da linha do chão, então vale para as três qualidades.
 - Levam 10% do baú. Quem carrega tem o saco nas costas: derrubado em terra, o saco cai no chão; no mar, tudo volta para o baú.
 - Força pelo nível do dono: de 2 a 5 piratas, um capitão a partir do nível 5 e até 2 a mais se tiver gente do grupo ajudando.
 - No navegador eles entram em `BI` como os caranguejos (golpe, flecha e barra de vida valem sozinhos), com o boneco das pessoas (`criaPi`, `pirata`). A jangada deles está em `NAV`.
 
-Testes: `simpir.js` e `simluta.js` rodam só o servidor; `piratas.js` faz o ataque inteiro no navegador.
+Testes: `simpir.js` e `simluta.js` rodam só o servidor; `simgado.js` põe piratas contra os animais; `regrag.js` confere quem pode caçar o quê; `caca.js`, `pirgado.js` e `piratas.js` rodam no navegador.
 
 ## Ossos e sombra
 
