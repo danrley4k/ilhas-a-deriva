@@ -11,8 +11,8 @@
   const sorteio = s => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
   const CEL = 1.5, LAVA = [.4, 2.3, 4.4], C = 'caranguejo';
-  const MAR = 740;        // metade do lado do mapa
-  const NEBLINA = 680;    // a partir daqui a jangada atravessa para outro mar
+  const MAR = 950;        // metade do lado do mapa
+  const NEBLINA = 880;    // a partir daqui a jangada atravessa para outro mar
 
   /* ── formas de ilha ── */
   // T: segundos até a maré cobrir; cx: caixas; ini: bichos; pl: plantas [tipo, quantas, altura, tamanho, raio, espaço, inclinação]
@@ -108,17 +108,20 @@
   const caixaOk = (m, x, z) => { const h = altM(m, x, z); return h > 1.3 && h < 6.5 && abs(altM(m, x + 1, z) - h) < .6 && abs(altM(m, x, z + 1) - h) < .6 && !lavaM(m, x, z) && !lavaM(m, x + 2, z) && !lavaM(m, x, z + 2) && !lavaM(m, x - 2, z) && !lavaM(m, x, z - 2); };
   function lugarCaixa(m, outras, rnd) { for (let q = 0; q < 900; q++) { const a = rnd() * 6.283, d = sqrt(rnd()) * m.r * .85, x = cos(a) * d, z = sin(a) * d; if (caixaOk(m, x, z) && !m.ocupa.some(o => hypot(o.x - x, o.z - z) < o.r + .7) && !outras.some(c => hypot(c.x - x, c.z - z) < 9)) return [x, z]; } return [m.r * .5, 0]; }
 
-  /* ── desenho do mar: anel com 8 ilhas de jogadores, 4 tesouros por dentro e 8 por fora ── */
-  // lugares 0 a 7: jogadores; 8 a 11: tesouros de dentro; 12 a 19: tesouros de fora.
-  // Assim cada jogador tem vizinhos dos dois lados, tesouro na frente e tesouros atrás, todos entre 200 e 290 m.
-  const CASAS = 8, LUGARES = [], lugar = (a, r) => LUGARES.push([Math.round(cos(a) * r), Math.round(sin(a) * r)]);
-  for (let i = 0; i < CASAS; i++) lugar(i * PI / 4, 330);
-  for (let i = 0; i < 4; i++) lugar(PI / 8 + i * PI / 2, 140);
-  for (let i = 0; i < 8; i++) lugar(PI / 8 + i * PI / 4 + (hash(i, 7) - .5) * .11, 545 + (hash(i, 3) - .5) * 36);      // um pouco fora do alinhamento, para não parecer desenhado com compasso
-  // qual tesouro vai em cada lugar: perto de toda ilha de jogador há sempre uma Mata, um Naufrágio e uma ilha difícil
+  /* ── desenho do mar: 20 ilhas de jogadores em dois anéis (8 por dentro, 12 por fora) e 24 tesouros espalhados entre elas ── */
+  // lugares 0 a 7: anel de dentro; 8 a 19: anel de fora; 20 em diante: tesouros. Todo múltiplo de 5 m (o fundo do mar depende disso, veja assa em jogo.js).
+  // Entre vizinhos são uns 250 m; de qualquer ilha de jogador ao tesouro mais perto, uns 200 m. A água entre duas ilhas nunca tem menos de 100 m.
+  const CASAS = 20, DENTRO = 8, LUGARES = [
+    [330, 0], [235, 235], [0, 330], [-235, 235], [-330, 0], [-235, -235], [0, -330], [235, -235],
+    [430, 385], [175, 510], [-70, 605], [-380, 425], [-515, 165], [-600, -70], [-430, -380], [-165, -510], [70, -610], [380, -430], [505, -175], [610, 65],
+    [130, 55], [-55, 130], [-130, -55], [55, -130],
+    [430, 175], [655, 320], [470, 575], [290, 690], [75, 750], [-180, 430], [-325, 665], [-590, 470], [-700, 290], [-750, 75],
+    [-425, -180], [-665, -320], [-475, -580], [-290, -700], [-85, -745], [185, -435], [315, -660], [590, -475], [690, -280], [745, -75]];
+  // qual tesouro vai em cada lugar: 0 e 1 são os fáceis, 2 e 3 os difíceis. Escolhido para toda ilha ter um fácil e um difícil por perto, e iguais longe um do outro
+  const TIPO_T = [3, 0, 2, 0, 1, 3, 2, 0, 1, 3, 2, 1, 0, 3, 1, 2, 3, 0, 1, 2, 3, 1, 0, 2];
   function tesouros(rnd) {
-    const f = [...TESOUROS], t = (a, b) => { if (rnd() < .5) [f[a], f[b]] = [f[b], f[a]]; }; t(0, 1); t(2, 3); const [a, c, b, d] = f, fora = [a, b, c, d];
-    return [c, a, c, a, ...fora, ...fora];
+    const f = [...TESOUROS], t = (a, b) => { if (rnd() < .5) [f[a], f[b]] = [f[b], f[a]]; }; t(0, 1); t(2, 3);
+    const q = floor(rnd() * 4), gira = (l, n) => l.slice(n * q).concat(l.slice(0, n * q)); return [...gira(TIPO_T.slice(0, 4), 1), ...gira(TIPO_T.slice(4), 5)].map(k => f[k]);      // cada mar sai girado de um jeito
   }
   // onde a jangada fica parada, a partir do centro da ilha
   const VAGAS = [[0, -3.7], [4.6, 1], [-4.6, 1], [4.6, 7], [-4.6, 7], [4.7, -5], [-4.7, -5]];
@@ -199,5 +202,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { DENTRO, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
