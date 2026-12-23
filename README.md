@@ -127,6 +127,14 @@ Ao colocar ou mudar o baú de lugar, `encosta` (`mundo.js`) põe as costas dele 
 
 O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `public/jogo.js`): ilha por ilha, das mais perto para as mais longe; depois tudo vai para a placa de vídeo; por fim a câmera dá uma volta escondida e a tela só abre quando os quadros ficam iguais. O que o servidor manda nesse meio tempo espera em uma fila (`CARR`). A resolução que deu certo fica guardada no aparelho (`ilhas-niv`). Voltar para o mesmo mar depois de uma queda não mostra a tela. O desenho é HTML e CSS no começo de `public/index.html`; ele só usa `transform`, para não parar enquanto o jogo trabalha.
 
+### Log: por que o fps caiu
+
+O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada quadro atrasado. `QF`, no `jogo.js`, guarda os últimos 16 quadros com o tempo de cada parte: regras, telas, minimapa, desenho, montagem, mensagens do servidor, navegador (arrumar e pintar a página) e placa. `culpaQ` escolhe a causa. Com a placa pesada, o navegador fica parado esperando por ela, e esse tempo conta como placa.
+
+`FATOS` são as coisas que acontecem de vez em quando (sombra das construções refeita, minimapa, mensagem grande, chuva...). O log compara quantos quadros atrasam com e sem cada uma: é isso que mostra o que derruba de verdade. Coisa nova que rode de vez em quando e pese entra nessa lista.
+
+Não animar `box-shadow` nem `filter` sem parar: o navegador repinta a tela em todo quadro. Para piscar, uma camada com `opacity` (`acende`).
+
 ## Qualidade automática
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.

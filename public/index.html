@@ -191,7 +191,7 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
 .sl svg.i{width:66%;height:66%;filter:drop-shadow(0 2px 1.5px #0006)}.sl u{position:absolute;left:6px;top:5px;font-size:11px;line-height:1;text-decoration:none;color:#ffffffa6}
 .sl b{position:absolute;right:3px;bottom:3px;padding:2px 5px;border-radius:7px;background:#031d27d9;font:800 12.5px/1 Nunito,sans-serif!important;color:#fff!important;font-variant-numeric:tabular-nums}
 .sl.fe{--t:#ffcf6b}.sl.co{--t:#ff9f80}.sl.vz{background:#00161f4d;box-shadow:inset 0 0 0 1.5px #ffffff1c}
-.sl.zero svg{opacity:.36;filter:grayscale(.6)}.sl.usa,.sl.mao{box-shadow:inset 0 0 0 2.5px var(--ouro),0 3px 14px #ffcf6b8c}#bolsa .sl.mao{transform:translateY(-6px)}.sl.pede{animation:pede 1s ease-in-out infinite alternate}@keyframes pede{from{box-shadow:inset 0 0 0 1.5px #ff8a6b59}to{box-shadow:inset 0 0 0 3px #ff8a6b,0 0 12px #ff8a6b99}}
+.sl.zero svg{opacity:.36;filter:grayscale(.6)}.sl.usa,.sl.mao{box-shadow:inset 0 0 0 2.5px var(--ouro),0 3px 14px #ffcf6b8c}#bolsa .sl.mao{transform:translateY(-6px)}/* o brilho fica parado e só a transparência muda: animar box-shadow fazia o navegador repintar a tela em todo quadro */.sl.pede{box-shadow:inset 0 0 0 1.5px #ff8a6b59}.sl.pede::before,#fazB.luz::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;will-change:opacity;animation:acende 1s ease-in-out infinite alternate}.sl.pede::before{box-shadow:inset 0 0 0 3px #ff8a6b,0 0 12px #ff8a6b99}@keyframes acende{from{opacity:0}to{opacity:1}}
 .toque #bolsa .sl u{display:none}
 #mocB{position:absolute;left:calc(50% + 170px);bottom:14px;width:56px;height:56px;display:grid;place-content:center;justify-items:center;gap:0;font-size:12px;line-height:1.15;font-variant-numeric:tabular-nums}#mocB svg.i{width:27px;height:27px}#mocB kbd{position:absolute;right:-5px;top:-4px;padding:3px 6px;font-size:11px}#mocB.cheia{background:#a83419d9!important}
 #ganhos{position:absolute;left:calc(50% + 64px);top:46%;display:grid;gap:3px;font-size:14px;font-weight:800;text-shadow:0 1px 4px #000a}
@@ -207,7 +207,7 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
 #nebla{position:absolute;inset:var(--ft,0) var(--fr,0) var(--fb,0) var(--fl,0);background:#e6eff1;opacity:0;pointer-events:none;transition:opacity .6s}#nebla.on{opacity:1}
 #sangue{position:absolute;inset:var(--ft,0) var(--fr,0) var(--fb,0) var(--fl,0);box-shadow:inset 0 0 130px 40px #c3200fcc;opacity:0;will-change:opacity}
 /* construir e criar */
-#fazB.luz{animation:luzC 1.1s ease-in-out infinite alternate}@keyframes luzC{from{box-shadow:0 0 0 0 #ffcf6b}to{box-shadow:0 0 0 6px #ffcf6b99,0 0 18px 6px #ffcf6b88}}#fazB{left:calc(50% - 286px)!important}.bq{margin:0 0 8px!important;color:#ffd9a8}
+#fazB.luz::before{box-shadow:0 0 0 6px #ffcf6b99,0 0 18px 6px #ffcf6b88}#fazB{left:calc(50% - 286px)!important}.bq{margin:0 0 8px!important;color:#ffd9a8}
 #obA,#fazB{position:absolute;left:calc(50% - 220px);bottom:18px;width:56px;height:56px;display:grid;place-content:center;justify-items:center;gap:0;font-size:9.5px;line-height:1.15;touch-action:none}:is(#obA,#fazB) svg.i{width:27px;height:27px}.toque :is(#obA,#fazB) svg.i{width:30px;height:30px}:is(#obA,#fazB) kbd{position:absolute;right:-5px;top:-4px;padding:3px 6px;font-size:11px}.toque :is(#obA,#fazB) :is(kbd,span){display:none}
 #obra,#obB{display:none}#hud.obra #obra{display:grid;justify-items:center;gap:6px;position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}#hud.obra #obB{display:block}#hud.obra :is(#bolsa,#mocB,#bts,#bInt,#obA,#fazB){display:none}
 #obP{gap:5px}#obP .sl{height:58px;align-content:center;gap:1px;touch-action:none}#obP .sl svg.i{width:27px;height:27px}#obP .sl small{font-size:10.5px;line-height:1;font-weight:800}
@@ -467,7 +467,7 @@ button.it.fer{background:#ffcf6b33;box-shadow:inset 0 0 0 1.5px #ffcf6b73}button
   <div id="lCen"></div>
   <div class="l"><button id="lMede" class="forte">Medir</button><button id="lCopia" class="sec">Copiar log</button><button id="lTudo" class="sec">Desmarcar todos</button><span id="lEst" role="status"></span></div>
   <h3>Resultado</h3><div id="lBar"><p>Ainda não medido neste aparelho.</p></div>
-  <h3>Quedas registradas</h3><ul id="lQue"></ul>
+  <h3>O que derrubou o fps</h3><ul id="lPor"></ul><h3>Piores momentos</h3><ul id="lQue"></ul>
   <p style="font-size:14px">O log guarda modelo da placa de vídeo, tamanho da tela e tempos do jogo. Ele fica só neste navegador: use “Copiar log” para enviar.</p>
 </div></section>
 
