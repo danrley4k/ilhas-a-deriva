@@ -134,7 +134,7 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 ### Sem piscar e sem travar
 
 - **Trocar o tamanho do desenho apaga a tela.** `mede()` marca `tamSujo`, e o `quadro()` desenha de novo antes de o navegador mostrar. Quem chamar `R.setSize` durante o jogo precisa passar por `mede()`. Prova: `pisca.js` conta os quadros vazios.
-- Durante o jogo, quando o navegador informa o tempo da placa e ele está abaixo de 10 ms, o ajuste automático (`ajusta`) não baixa a resolução: quem perdeu o quadro foi o processador ou outro programa. Tentativa de subir que não aguenta dobra a espera (`esp`). Prova: `ajuste.js` passa um log de verdade pela função.
+- Durante o jogo, quando o navegador informa o tempo da placa e ele está abaixo de 10 ms, o ajuste automático (`ajusta`) não baixa a resolução: quem perdeu o quadro foi o processador ou outro programa. Tentativa de subir que não aguenta dobra a espera (`pausaR`). Prova: `ajuste.js` passa um log de verdade pela função.
 - As construções de uma ilha saem em passos (`casaPassos`). Na tela de carregamento, tudo de uma vez (`casaGeo`); no jogo, um passo por quadro (`aosPoucos`), e o modelo antigo fica até o novo ficar pronto (`I.pend`).
 - Os corpos dos outros jogadores ficam prontos na tela de carregamento, na qualidade em uso.
 - Coisa pesada que entrar no jogo: ponha `FEZ.push('nome')` no começo. Quando um quadro passa de 45 ms, o log mostra "travou N ms (nome)". `entra.js` mede quanto custa gente e ilha chegando.

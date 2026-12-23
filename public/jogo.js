@@ -4217,12 +4217,12 @@ const pintaLim=()=>$('limB').textContent='Limite de 60 fps: '+(limite?'ligado':'
 $('limB').onclick=()=>{limite=!limite;grava('ilhas-fps',limite?'60':'max');pintaLim();evento('limite de 60 '+(limite?'ligado':'desligado'));ruim=bom=muito=meio=0};
 // pesou na alta: antes de borrar a imagem, a sombra passa a usar um mapa menor. Fica guardado para a próxima vez
 function sombraMenor(porque){if(!sombra||QA.mapa<=2048)return false;QA.mapa=2048;grava('ilhas-sombra','2048');medeSombra();segue();R.shadowMap.needsUpdate=true;evento('mapa de sombra em 2048 ('+porque+')');return true}
-// esp: segundos bons antes de tentar uma resolução maior; dobra a cada tentativa que não aguenta
-let avF=0,esp=70,subiu=-99;function ajusta(p,lt,g=-1){
+// pausaR: segundos bons antes de tentar uma resolução maior; dobra a cada tentativa que não aguenta
+let avF=0,pausaR=70,subiu=-99;function ajusta(p,lt,g=-1){
  // g: ms da placa por quadro (-1 quando o navegador não informa). Com ela folgada, quem perdeu o quadro foi o processador ou outro programa, e baixar a resolução só borraria a imagem
  const folga_=g>=0&&g<10,prev=niv?g*(NIV[niv-1]/NIV[niv])**2:99;      // prev: quanto a placa levaria um degrau acima
  if(folga_&&!trava30&&(prev<10||prev<13&&niv>teto)){if(++sobra>(prev<10?12:25)){sobra=0;testando=null;teto=ruim=0;mudaNiv(niv-1,'placa folgada: '+g+' ms');return}}else sobra=0;
- if(folga_&&!testando){if(fpsM<57&&seg()-avF>60){avF=seg();evento(`${fpsM} fps com a placa folgada (${g} ms): foi o processador ou outro programa`)}ruim=alto=0;if(fpsM<57)bom=0;else if(++bom>esp&&niv)teto=niv-1;if(fpsM>=43||leve)return}
+ if(folga_&&!testando){if(fpsM<57&&seg()-avF>60){avF=seg();evento(`${fpsM} fps com a placa folgada (${g} ms): foi o processador ou outro programa`)}ruim=alto=0;if(fpsM<57)bom=0;else if(++bom>pausaR&&niv)teto=niv-1;if(fpsM>=43||leve)return}
  // na automática, a alta primeiro perde resolução; se mesmo assim ficar 6 segundos abaixo de 47 fps, passa para a média
  if(QL==2&&QESC=='a'){alto=fpsM<47&&niv>=min(3,NIV.length-1)?alto+1:max(0,alto-.5);if(alto>=6){alto=0;desceQual(fpsM+' fps na alta');return}}
  if(!leve){muito=fpsM<(QL==2&&QESC=='a'&&niv<3?30:43)?muito+1:0;if(muito>=3){testando=null;muito=0;if(desceQual(fpsM+' fps'))return}}
@@ -4232,9 +4232,9 @@ let avF=0,esp=70,subiu=-99;function ajusta(p,lt,g=-1){
  if(teto==99){return}
  // uma travadinha sozinha não conta; muitos quadros lentos no mesmo segundo contam, mesmo com a média alta
  if((fpsM<57&&!(p>70&&lt<=3))||lt>=9){ruim++;bom=0}else{ruim=max(0,ruim-.5);bom++}
- if(ruim>=2){ruim=0;if(sombraMenor(fpsM+' fps')){alto=0}else if(niv<NIV.length-1){if(!niv)fIni=fpsM;testando={f:fpsM,n:0,de:testando?testando.de:niv};teto=niv+1;if(seg()-subiu<9)esp=min(900,esp*2);mudaNiv(niv+1,fpsM+' fps')}else if(QL==1&&SQ<3){SQ=3;evento('sombras atualizadas a cada 3 quadros')}else if(!leve)desceQual(fpsM+' fps')}
+ if(ruim>=2){ruim=0;if(sombraMenor(fpsM+' fps')){alto=0}else if(niv<NIV.length-1){if(!niv)fIni=fpsM;testando={f:fpsM,n:0,de:testando?testando.de:niv};teto=niv+1;if(seg()-subiu<9)pausaR=min(900,pausaR*2);mudaNiv(niv+1,fpsM+' fps')}else if(QL==1&&SQ<3){SQ=3;evento('sombras atualizadas a cada 3 quadros')}else if(!leve)desceQual(fpsM+' fps')}
  else if(bom>25&&niv>teto){bom=0;subiu=seg();mudaNiv(niv-1,'sobrando desempenho')}
- else if(bom>esp&&niv>0){teto=niv-1}}
+ else if(bom>pausaR&&niv>0){teto=niv-1}}
 const lenta=a=>a[1]<58||a[2]>40;
 const culpa=a=>{const cpu=a[4]+a[6]+a[8];return a[2]>60&&a[3]<=3?'travadinha isolada':cpu>9?'processador ('+(a[4]>a[8]?'regras do jogo':'envio do desenho')+')':a[9]<0?'placa de vídeo, outro app ou aquecimento':a[9]>12?'placa de vídeo':'outro app ou aquecimento'};
 const resumo=()=>{const a=LOG.am;if(!a.length)return null;const m=i=>a.reduce((s,x)=>s+x[i],0)/a.length;return{segundos:a.length,fpsMedio:d1(m(1)),fpsPior:min(...a.map(x=>x[1])),abaixoDe58:a.filter(x=>x[1]<58).length,piorQuadroMs:max(...a.map(x=>x[2])),quadrosLentos:a.reduce((s,x)=>s+x[3],0),regrasMs:d1(m(4)),painelMs:d1(m(6)),desenhoMs:d1(m(8)),gpuMs:a.some(x=>x[9]>=0)?d1(m(9)):null}};
