@@ -2911,13 +2911,16 @@ function tiraBolsa(id){const b=BOL.get(id);if(b){S.remove(b.m);BOL.delete(id)}}
 function bolsasNoChao(){for(const b of BOL.values()){const D=hypot(PL.x-b.x,PL.z-b.z),v=D<140,m=b.m;if(m.visible!==v)m.visible=v;if(v){const q=QL&&D<QA.gente*(QL>1?.8:1)+(m.userData.q?1:0)?QL:0;if(q!==m.userData.q){m.userData.q=q;m.geometry=monteG(listaS(b.it),q);m.material=q>1?mTo:mS}const c=chaoEm(b.x,b.z),a=ondaR(b.x,b.z)-.25;m.position.y=max(c,a);m.rotation.y=uT.value*.6}}}
 
 /* ───────── som ───────── */
-let ac,mudo=false,gMar;
-function ligaSom(){if(ac){ac.resume&&ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();const n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);let u=0;for(let i=0;i<d.length;i++){u=u*.97+(random()*2-1)*.03;d[i]=u*6}ligaSom.n=n;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=n;s.loop=true;f.type='lowpass';f.frequency.value=620;gMar=ac.createGain();gMar.gain.value=.11;l.frequency.value=.13;lg.gain.value=.05;l.connect(lg).connect(gMar.gain);s.connect(f).connect(gMar).connect(ac.destination);s.start();l.start()}catch(e){ac=null}}
-function tom(a,b,d,t='sine',v=.12,at=0){if(!ac||mudo)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
-function chiado(d,f,v=.3){if(!ac||mudo)return;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=ligaSom.n;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(q).connect(g).connect(ac.destination);s.start(n,random()*2,d)}
+// gTudo: o volume geral. Todo som passa por ele; desligar o som é zerar só ele. (Zerar o volume do mar não bastava: a onda que o faz subir e descer é somada por cima)
+let ac,mudo=le('ilhas-som')=='0',gMar,gTudo;
+const valeSom=()=>{if(!ac)return;gTudo.gain.value=mudo?0:1;const p=mudo||document.hidden?ac.suspend&&ac.suspend():ac.resume&&ac.resume();p&&p.catch&&p.catch(()=>{})},pintaSom=()=>$('somB').textContent='Som: '+(mudo?'desligado':'ligado');pintaSom();
+document.addEventListener('visibilitychange',valeSom);
+function ligaSom(){if(ac){valeSom();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();gTudo=ac.createGain();gTudo.connect(ac.destination);const n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);let u=0;for(let i=0;i<d.length;i++){u=u*.97+(random()*2-1)*.03;d[i]=u*6}ligaSom.n=n;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=n;s.loop=true;f.type='lowpass';f.frequency.value=620;gMar=ac.createGain();gMar.gain.value=.11;l.frequency.value=.13;lg.gain.value=.05;l.connect(lg).connect(gMar.gain);s.connect(f).connect(gMar).connect(gTudo);s.start();l.start();valeSom()}catch(e){ac=null}}
+function tom(a,b,d,t='sine',v=.12,at=0){if(!ac||mudo)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(gTudo);o.start(n);o.stop(n+d)}
+function chiado(d,f,v=.3){if(!ac||mudo)return;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=ligaSom.n;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(q).connect(g).connect(gTudo);s.start(n,random()*2,d)}
 // voz: nota com tremor e um filtro que abre e fecha, como uma boca. f: frequência em cada momento
 function voz(f,d,{t='sawtooth',v=.05,tr=0,tf=9,q=900,q2=q,Q=3,at=0}={}){if(!ac||mudo||v<.002)return;const o=ac.createOscillator(),g=ac.createGain(),b=ac.createBiquadFilter(),n=ac.currentTime+at;o.type=t;f.forEach((x,i)=>i?o.frequency.linearRampToValueAtTime(x,n+d*i/(f.length-1)):o.frequency.setValueAtTime(x,n));b.type='bandpass';b.Q.value=Q;b.frequency.setValueAtTime(q,n);b.frequency.linearRampToValueAtTime(q2,n+d);
- g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+min(.03,d*.25));g.gain.setValueAtTime(v,n+d*.6);g.gain.exponentialRampToValueAtTime(.0005,n+d);if(tr){const l=ac.createOscillator(),k=ac.createGain();l.frequency.value=tf;k.gain.value=tr;l.connect(k).connect(o.frequency);l.start(n);l.stop(n+d)}o.connect(b).connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}
+ g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+min(.03,d*.25));g.gain.setValueAtTime(v,n+d*.6);g.gain.exponentialRampToValueAtTime(.0005,n+d);if(tr){const l=ac.createOscillator(),k=ac.createGain();l.frequency.value=tf;k.gain.value=tr;l.connect(k).connect(o.frequency);l.start(n);l.stop(n+d)}o.connect(b).connect(g).connect(gTudo);o.start(n);o.stop(n+d+.02)}
 const SOM={
  // có, có, có, cocó
  cacareja:(k=1,i=0)=>{const a=1+(i%5)*.05,n=2+floor(random()*3);let t=0;for(let j=0;j<n;j++){voz([430*a,560*a,380*a],.085,{t:'square',v:.075*k,q:1250,q2:900,Q:2.2,at:t});t+=.15+random()*.09}if(random()<.55)voz([470*a,760*a,690*a,420*a],.34,{t:'square',v:.08*k,q:1300,q2:1500,Q:2.2,at:t})},
@@ -3050,7 +3053,7 @@ $('bauMv').onclick=()=>{abre(null);abreObra('bau')};$('bauRm').onclick=()=>{mand
 /* clicar fora da janela fecha */
 for(const id of['base','mesa','pausa','carta','chat','log'])$(id).addEventListener('click',e=>{if(e.target===e.currentTarget&&performance.now()-soltou>200&&estado==id&&!medindo)abre(null)});
 $('volta').onclick=()=>abre(null);
-$('somB').onclick=()=>{mudo=!mudo;$('somB').textContent='Som: '+(mudo?'desligado':'ligado');if(gMar)gMar.gain.value=mudo?0:.11};
+$('somB').onclick=()=>{mudo=!mudo;grava('ilhas-som',mudo?'0':null);pintaSom();valeSom()};
 let sombra=QA.som;
 function pausa(aba='jogo'){if(estado!='jogo')return;const o=ISL.filter(I=>I.d&&I!==MINHA).sort((a,b)=>b.d.o-a.d.o).map(I=>I.d.n+' (nível '+I.d.v+(I.d.o?'':', fora do mar')+')');
  $('pMar').textContent=`Mar ${marN}. `+(o.length?'Ilhas neste mar: '+o.slice(0,6).join(', ')+(o.length>6?` e mais ${o.length-6}`:'')+'.':'Nenhuma outra ilha de jogador por enquanto.')+` ${fpsM} quadros por segundo`+(atraso()?`, atraso de ${atraso()} ms.`:'.');$('outraB').hidden=!le('ilhas-outra');$('limB').hidden=rapidas<60;pintaLim();pintaGoogle();pintaFicha();poeAba(aba);abre('pausa')}
@@ -3536,9 +3539,10 @@ const pisa=(x,z,y0,y1)=>max(chaoEm(x,z,y0,y1),noConves(x,z));
 let CAR=null,ESP=null,avCar=-1e9;
 function achaCarona(){if(!PL.bordo&&!PL.nada&&!morto)for(const P of PAR.values()){if(!P.on||!P.r.visible)continue;const p=P.r.position;if(abs(PL.x-p.x)>4.1||abs(PL.z-p.z)>4.1||PL.y<p.y-.2||PL.y>p.y+3.4)continue;const[u,w]=naJan(p,P.r.rotation.y,PL.x,PL.z);const k=P.r.scale.x;if(abs(u)>=CV[0]*k||abs(w)>=CV[1]*k)continue;
   if(!CAR&&performance.now()-avCar>6e4){avCar=performance.now();aviso('Na jangada de '+P.n,'Ande pelo convés à vontade.',2600)}if(!CAR||CAR.P!==P)CAR={P};CAR.u=u;CAR.w=w;CAR.r=P.r.rotation.y;return}CAR=null}
-function leva(){if(ESP){const P=PAR.get(ESP[0]);if(P&&P.on&&P.r.visible){const e=ESP;ESP=null;sobeCarona(P,[e[1],e[2]])}else if(performance.now()>ESP[3])ESP=null}
+let tLeva=0,tVolta=-1e9;      // tVolta: quando o jogo voltou a rodar depois de ficar parado
+function leva(){const ag=performance.now();if(ag-tLeva>700)tVolta=ag;tLeva=ag;if(ESP){const P=PAR.get(ESP[0]);if(P&&P.on&&P.r.visible){const e=ESP;ESP=null;sobeCarona(P,[e[1],e[2]])}else if(performance.now()>ESP[3])ESP=null}
  if(!CAR)return;const P=CAR.P,r=P.r;if(morto||PL.bordo||PAR.get(P.id)!==P||!r.visible){CAR=null;return}
- const[x,z]=doJan(r.position,r.rotation.y,CAR.u,CAR.w),dx=x-PL.x,dz=z-PL.z,g=dif(CAR.r,r.rotation.y);if(hypot(dx,dz)>90){CAR=null;return}const y=PL.chao?noConves(x,z):-99,dy=y>-50?y-PL.y:0;
+ const[x,z]=doJan(r.position,r.rotation.y,CAR.u,CAR.w),dx=x-PL.x,dz=z-PL.z,g=dif(CAR.r,r.rotation.y);if(hypot(dx,dz)>90&&ag-tVolta>4000){CAR=null;return}const y=PL.chao?noConves(x,z):-99,dy=y>-50?y-PL.y:0;
  CAR.r=r.rotation.y;PL.x=x;PL.z=z;PL.y+=dy;PL.yaw+=g;cy+=g;alv.x+=dx;alv.y+=dy;alv.z+=dz;H.g.position.x+=dx;H.g.position.y+=dy;H.g.position.z+=dz;H.g.rotation.y=PL.yaw}
 function sobeCarona(P,q){ const[x,z]=doJan(P.r.position,P.r.rotation.y,q[0],q[1]);Object.assign(PL,{x,z,y:P.r.position.y+.35,vy:0,vel:0,nada:false,chao:true});SOM.madeira();achaCarona()}
 function anda(dt){
@@ -3870,7 +3874,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld();SPA.suja=true}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=32;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=33;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
@@ -3909,7 +3913,7 @@ function pares(dt){
   let a=u.a;if(P.clk<=b[0].a[0])a=b[0].a;else if(P.clk<u.a[0]){for(let i=b.length-1;i>0;i--)if(b[i-1].a[0]<=P.clk){a=mist(b[i-1].a,b[i].a,(P.clk-b[i-1].a[0])/max(1,b[i].a[0]-b[i-1].a[0]));break}}
   else if(b.length>1){const v=b[b.length-2].a,q=u.a[0]-v[0],k=min(220,P.clk-u.a[0])/max(40,q);if(q<400){a=mist(v,u.a,1+k)}}
   P.cr=b[0].c;for(const e of b)if(e.a[0]<=P.clk+60)P.cr=e.c;P.vj=a[11];
-  const longe=hypot(a[1]-PL.x,a[3]-PL.z)>330,modo=a[6],jv=a[11]>-90;P.x=a[1];P.z=a[3];P.y=a[2];P.modo=modo;P.on=true;P.g.visible=!longe;P.r.visible=!longe&&jv;const dc=hypot(a[1]-cam.position.x,a[3]-cam.position.z);P.tag.visible=!longe&&dc>4.5&&dc<150&&!!P.n;if(longe)continue;
+  const longe=!(CAR&&CAR.P===P)&&hypot(a[1]-PL.x,a[3]-PL.z)>330,modo=a[6],jv=a[11]>-90;P.x=a[1];P.z=a[3];P.y=a[2];P.modo=modo;P.on=true;P.g.visible=!longe;P.r.visible=!longe&&jv;const dc=hypot(a[1]-cam.position.x,a[3]-cam.position.z);P.tag.visible=!longe&&dc>4.5&&dc<150&&!!P.n;if(longe)continue;
   const rk=P.rk||0,det=dc<QA.gente&&rk<RP[0],po=rk<RP[1]||(vP+P.id)%2==0,dp=(P.dp||0)+dt;P.dp=po?0:dp;if(P.det!==det&&(P.det===undefined||vDet!==vP)){vDet=vP;P.det=det;P.p.malha.geometry=pessoaGeo(max(0,P.slot),P.fem,P.vis,!det)}
   if(jv){const x=a[8],z=a[9],s=sin(a[10]),c=cos(a[10]),n1=ondaR(x+s*2,z+c*2),n2=ondaR(x-s*2,z-c*2),n3=ondaR(x+c*1.7,z-s*1.7),n4=ondaR(x-c*1.7,z+s*1.7);P.r.position.set(x,(n1+n2+n3+n4)/4+.16,z);P.r.rotation.set(-atan2(n1-n2,4)*.8-max(0,a[11])*.004,a[10],atan2(n3-n4,3.4)*.8);
    if(a[11]>3.5&&random()<dt*a[11])for(const k of[-1.7,1.7])solta(x+s*2.6+c*k,.2,z+c*2.6-s*k,'#f2fffd',1,{f:.8,vy:1.7,g:-8,s:.05,v:.55,e:.5})}
@@ -3980,7 +3984,7 @@ const CHEGA={
  d:d=>{if(d.q=='jogador'){const x=PL.x+sin(d.y)*.8,z=PL.z+cos(d.y)*.8;if(!PL.bordo&&abs(pisa(x,z)-PL.y)<.6){PL.x=x;PL.z=z}}else if(d.q=='tubarao')solta(PL.x,.1,PL.z,'#eafffb',22,{e:1.4,vy:5});machuca(d.d,d.h)},
  mo:d=>morre(d.q=='jogador'?limpaNome(d.n)+' venceu a luta.':MORTE[d.q]||'Você caiu.'),co:d=>{J.hp=d.v;J.fome=d.f;J.sede=d.s},
  eu:d=>{const am=J.amarrada,ab=J.saques;Object.assign(J,{agua:d.ag??-1,fl:d.fl|0,n:d.n,inv:{...vazio(),...d.inv},bau:{...vazio(),...d.bau},feitos:d.f,troncos:d.tr,amarrada:!!d.am,xp:d.xp,poder:d.p,saques:d.s,mortes:d.mo,escudo:d.es?Date.now()+d.es:0,google:!!d.gg});grava('ilhas-g',d.gg?'1':null);if(meuNome!=d.n||nome!=d.n){nome=meuNome=d.n;grava('ilhas-nome',nome);grava('ilhas-nome-ok',nome);$('nome').value=nome}poeTag();if(estado=='pausa')pintaGoogle();if(J.hp>maxV())J.hp=maxV();vistaJangada();ferramenta();bolsa();if(estado=='base')pintaBau();if(estado=='mesa')pintaMesa();if(estado=='pausa')pintaFicha();if(!am&&J.amarrada&&estado=='jogo')aviso('Jangada pronta','Suba nela e siga o marcador até a Ilha da Mata.',4200)},
- tp:d=>{ep=d.ep;CAR=ESP=null;if(d.casa){morto=false;casa();return}PL.x=d.x;PL.z=d.z;PL.y=chaoEm(d.x,d.z);PL.vy=0;if(PL.bordo){B.x=d.x;B.z=d.z;B.v=0}},
+ ca:d=>{if(!PL.bordo&&!CAR&&!naMinha())ESP=[...d.c,performance.now()+8000]},tp:d=>{ep=d.ep;CAR=ESP=null;if(d.casa){morto=false;casa();return}PL.x=d.x;PL.z=d.z;PL.y=chaoEm(d.x,d.z);PL.vy=0;if(PL.bordo){B.x=d.x;B.z=d.z;B.v=0}},
  rs:d=>ressaca(d.s|0,d.n|0),
  rec:d=>{const l=d.l.map(r=>r.cab?'A cabana saiu da ilha: agora você constrói a sua própria casa, e é ela que aumenta a sua vida. 14 madeiras e 8 fibras voltaram para o seu baú.':r.caiu?'Você ficou tempo demais fora do ar longe de casa e a mochila se perdeu.':r.bi?r.q+' matou '+r.bi+' na sua ilha.':r.q+' levou '+KS.filter(k=>r.g[k]).map(k=>nomeN(k,r.g[k])).join(', ')+'.');recados=l}};
 /* ressaca: de tempos em tempos o mar leva o que está solto no chão. s: segundos que faltam; 0 = passou, levando n itens; -1 = não vem mais */
@@ -4006,8 +4010,11 @@ function chegaMar(d,era){
  chegaPers(d.fe?1:0,d.vi);poeCor(d.cor|0);poeTag();VAGA=MINHA?{x:MINHA.x+VAGAS[0][0],z:MINHA.z+MINHA.m.pier.z0+VAGAS[0][1],yaw:PI}:null;for(const b of d.bo)poeBolsa(b);
  const p=d.pos;Object.assign(PL,{x:p.x,z:p.z,yaw:p.y,vy:0,vel:0,nada:false,fundo:0,golpe:-1,bordo:!!p.b});cy=p.y;
  const emCasa=MINHA&&hypot(p.x-MINHA.x,p.z-MINHA.z)<MINHA.m.r*1.35;
- if(p.b)Object.assign(B,{x:p.x,z:p.z,yaw:p.y,v:0});else if(emCasa)Object.assign(B,VAGA,{v:0});else if(era!==d.id||hypot(B.x-p.x,B.z-p.z)>160){const[x,z]=aguaPerto(p.x,p.z);Object.assign(B,{x,z,yaw:p.y,v:0})}
- PL.y=p.b?1:p.ca?.3:chaoEm(p.x,p.z);CAR=null;ESP=p.ca?[...p.ca,performance.now()+15000]:null;morto=false;area=ilhaEm(PL.x,PL.z,1.25);passando=0;hora();clima();mares(0);jangada(0);visiveis();vistaJangada();pintaRede();alv.set(PL.x,PL.y+1.45,PL.z);$('nebla').classList.remove('on');
+ if(p.b)Object.assign(B,{x:p.x,z:p.z,yaw:p.y,v:0});else if(p.j)Object.assign(B,{x:p.j[0],z:p.j[1],yaw:p.j[2],v:0});else if(emCasa)Object.assign(B,VAGA,{v:0});else if(era!==d.id||hypot(B.x-p.x,B.z-p.z)>160){const[x,z]=aguaPerto(p.x,p.z);Object.assign(B,{x,z,yaw:p.y,v:0})}
+ PL.y=p.b?1:p.ca?.3:chaoEm(p.x,p.z);CAR=null;ESP=p.ca?[...p.ca,performance.now()+15000]:null;morto=false;area=ilhaEm(PL.x,PL.z,1.25);passando=0;hora();clima();mares(0);jangada(0);
+ // estava em pé na própria jangada: volta para o convés
+ if(p.em&&p.j){const[x,z]=doJan(B,B.yaw,clamp(p.em[0],-1.6,1.6),clamp(p.em[1],-2,2));Object.assign(PL,{x,z,y:B.y+CV[2]*jg.g.scale.x+.05,chao:true,nada:false})}
+ visiveis();vistaJangada();pintaRede();alv.set(PL.x,PL.y+1.45,PL.z);$('nebla').classList.remove('on');
  if(estado=='inicio'){ENT=null;H.g.rotation.set(0,PL.yaw,0);H.malha.geometry=pessoaGeo(cor,fem,vis);$('inicio').hidden=true;trava(false);recado('');cam.clearViewOffset();mede();hud.classList.add('on');cp=.42;bolsa();abre(null);cgA=()=>{if(recados)setTimeout(contaRecados,300);else if(!J.troncos&&!carga()&&!J.xp)aviso('Você naufragou','Não sobrou nada. Junte o que está no chão para recomeçar.',4600)}}else if(estado=='caiu')abre(null)}
 /* tela de carregamento. CARR guarda o que o servidor manda enquanto o mar é montado; depois tudo é aplicado na ordem em que chegou */
 const DICAS=['Guarde o saque no <b>baú da sua ilha</b>. O que está na mochila cai no chão se você for derrotado.','A maré começa a subir quando alguém pisa em uma <b>ilha do tesouro</b>. Fique de olho no relógio.','Com a <b>vela</b>, a jangada anda bem mais rápido e leva até 3 animais.','Com o <b>arco</b> na mão, segure o ataque para mirar e solte para atirar.','Toque no <b>mapa</b>, escolha uma ilha e marque o destino.','Quem é do seu <b>grupo</b> não se machuca nem se saqueia.','Amigos no mesmo mar podem ter <b>ilhas vizinhas</b>. Veja na aba Amigos.','Perto da <b>fogueira</b> a vida volta mais depressa.','Tubarões só atacam quem está <b>nadando</b>. Em cima da jangada você está a salvo.','O <b>Vulcão Negro</b> tem mais pérolas, e também mais perigo.','A <b>neblina</b> na borda do mapa leva para outro mar.'];

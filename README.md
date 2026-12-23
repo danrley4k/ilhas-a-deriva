@@ -139,6 +139,10 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - Os corpos dos outros jogadores ficam prontos na tela de carregamento, na qualidade em uso.
 - Coisa pesada que entrar no jogo: ponha `FEZ.push('nome')` no começo. Quando um quadro passa de 45 ms, o log mostra "travou N ms (nome)". `entra.js` mede quanto custa gente e ilha chegando.
 
+## Som
+
+Todo som passa por `gTudo`, o volume geral. Som novo liga nele, nunca direto na saída (`ac.destination`). O botão em Ajustes zera só esse volume, para o áudio e guarda a escolha (`ilhas-som`); com a aba escondida o áudio também para. Teste: `som.js` mede o que sai para a caixa de som.
+
 ## Ritmo
 
 Em `mundo.js`: `ANDA` (a pé 4 m/s, correndo 6,3, nadando 2,6) e `LIDA` (0,85 s por golpe em árvore, pedra e arbusto; golpe em inimigo continua em 0,48 s). O servidor usa os mesmos números para o limite de distância (`ritmo`) e para o tempo mínimo entre golpes. Mudou a velocidade, reveja os bichos (`v` em `BICHOS` e `GADO`) e os limites da animação de corrida (`anima`). As plantas voltam em 45 min (palmeira), 60 min (outras árvores) e 40 min (arbusto), em `TIPOS`.
@@ -236,6 +240,14 @@ O chão junta as duas em `sombraDois()`. Quem mexer em algo dentro de `I.g` (por
 A leitura do mapa usa a comparação da própria placa de vídeo (`sombraH`): 4 leituras no lugar de 16, com a mesma conta do `PCFSoft`. Na abertura, `PCFH` testa se o aparelho faz isso certo; se não fizer, volta ao jeito antigo. O teste dos limites é escrito como `c.x>=0.&&...` de propósito: com número inválido (acontece nas frutinhas) ele tem que dar "sem sombra".
 
 As árvores realistas de perto são desenhadas em duas passadas: `PRE` grava só a profundidade e os furos da folha, e o material de verdade só pinta o que fica visível. Trocar o material de uma árvore é sempre com `matAlta(m,mat)`.
+
+Quem está de carona continua na jangada mesmo com o jogo parado:
+
+- **Aba escondida ou celular bloqueado:** o servidor leva a pessoa junto (`levaParado`), e na volta o jogo a põe onde a jangada está agora (`leva`, `tVolta`).
+- **Conexão caiu ou o jogo foi atualizado:** `lugarJ` guarda a posição em relação à jangada (`dono`, `u`, `w` na carona; `j` e `em` na própria), e `posDe` devolve a pessoa ao mesmo ponto do convés. Se o dono ainda não voltou, ela sobe assim que ele entrar (`chamaCarona`, mensagem `ca`).
+- Quem sai por ficar 8 minutos parado tem 10 minutos para voltar ao mesmo lugar e não perde a mochila.
+
+Teste: `volta.js` passa por todos os casos com dois jogadores.
 
 ## Tamanho da HUD, fome e tela cheia
 
