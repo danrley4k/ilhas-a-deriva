@@ -98,17 +98,21 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 - Morte e golpe: `cedeG` solta as pernas, o pescoço e as asas na queda de `tombaG`; o susto de quem apanha (`a.dor`) está em `poseG`.
 
+## Ilhas de evento
+
+- **Enfeite grande:** `EVD` diz, por `id` do molde, onde fica e quem monta (`metP` o meteoro, `navP` o navio fantasma). `decP(m)` monta em passos durante o aviso do evento e guarda em `EVG[id+QL]`; `vesteDec(I)` põe na ilha e troca quando a qualidade muda. Ilha sem `EVD` usa `DEC`, como antes.
+- **Meteoro:** a pedra fica dentro do lago de lava, e os pedaços, fora da cratera e longe dos rios. Tudo em uma malha. As rachaduras são do material (`mMet`), e `aG` diz o quanto cada ponto está quente. A bola de fogo que cai (`bolaF`) usa a mesma pedra, com fogo de `mFogoM`.
+- **Navio fantasma:** cabe nos mesmos círculos de colisão do Naufrágio (`OBST`); não aumente. Em `mNavF`, `aG` acima de 1 é luz e abaixo de 0 é pano, o quanto balança. Na Alta os rasgos da vela são do desenho (`discard`); na Leve e na Média, da forma. A neblina e o brilho das lanternas são uma malha só (`nevG`, `mNev`), que não existe na Leve.
+- **Chão do navio fantasma:** `palDe(m)` procura primeiro a paleta pelo `id` (`PAL.fantasma`) e depois pelo tipo da ilha.
+- **Caranguejo colosso (k 11):** é a receita dos caranguejos com `col`: cor própria em `CB[11]`, pedras, musgo, cracas, coral, alga e um mastro quebrado. Os ossos e o tamanho são os do rei.
+- `terrenoP` monta o chão com `yield` a cada poucas fileiras. Mantenha os `yield` se mexer ali.
+- O que solta brasa e fogo-fátuo é `evVivo(dt)`, só fora da qualidade leve automática.
+
 ## Ao publicar
 
 Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador entender). O servidor avisa quem está jogando com uma contagem de 15 segundos e mostra essas frases.
 
 ## Falta fazer
-
-- **Parte 4, ilhas de evento (`id` meteoro, fantasma e colosso, no fim de `MOLDES`):** hoje usam o chão e os enfeites do vulcão e da praia.
-  - `meteoro`: cratera. Falta a pedra do meteoro no meio, ainda em brasa, e pedaços espalhados. A bola de fogo que cai é `bolaF` (três formas lisas) e o movimento está em `meteoro(dt)`
-  - `fantasma`: usa o navio do Naufrágio (`dec`). Merece um navio próprio, inteiro e fantasmagórico, com luz esverdeada e neblina baixa. Os fantasmas são o corpo do pirata com outro material (`mFanta`)
-  - `colosso`: o caranguejo gigante (k 11) é o modelo do rei aumentado 3,7 vezes. Merece um próprio, com cracas, algas e pedras nas costas
-  - o chão agora é montado por um gerador (`terrenoP`), com `yield` a cada poucas fileiras; `terreno(m)` continua montando de uma vez. Mantenha os `yield` se mexer ali
 
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, telhado e piso da casa, tubarão
