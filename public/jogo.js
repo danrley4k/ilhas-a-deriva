@@ -3418,10 +3418,14 @@ $('ofG').addEventListener('click',e=>{const b=e.target.closest('button');if(b){O
 /* ───────── abas do menu ───────── */
 /* histórico de atualizações (servidor/atualizacoes.js), agrupado por dia, na hora do aparelho */
 let ATZ=[];const diaDe=(t,g)=>{const d=new Date(t),h=new Date(),o=new Date(h);o.setDate(o.getDate()-1);const s=d.toDateString();return s==h.toDateString()?g?'Hoje':'hoje':s==o.toDateString()?g?'Ontem':'ontem':d.toLocaleDateString('pt-BR',g?{day:'numeric',month:'long'}:{day:'2-digit',month:'2-digit'})},horaDe=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-async function pegaAtz(){try{const l=await(await fetch('/atualizacoes')).json();if(!Array.isArray(l))return;ATZ=l}catch(e){return}if(ATZ[0])$('atzU').textContent=`Última: ${diaDe(ATZ[0].em)} às ${horaDe(ATZ[0].em)}`;pintaAtz()}
-function pintaAtz(){const e=$('atzL');if(!ATZ.length){e.innerHTML='<p class="vz">Não deu para carregar agora. Tente de novo em instantes.</p>';return}const g=[];for(const a of ATZ){const d=diaDe(a.em,1);if(!g.length||g[g.length-1][0]!=d)g.push([d,[]]);g[g.length-1][1].push(a)}e.innerHTML=g.map(([d,l])=>`<section><h3>${d}</h3>${l.map(a=>`<article><time>${horaDe(a.em)}</time><ul>${a.t.map(t=>`<li>${limpo(t)}</li>`).join('')}</ul></article>`).join('')}</section>`).join('')}
-function fechaAtz(){abre('pausa');poeAba('ajustes')}
-$('atzB').onclick=()=>{pintaAtz();abre('atz');$('atzL').scrollTop=0;pegaAtz()};$('fechaAz').onclick=fechaAtz;$('atz').addEventListener('click',e=>{if(e.target===$('atz'))fechaAtz()});
+async function pegaAtz(){try{const l=await(await fetch('/atualizacoes')).json();if(!Array.isArray(l))return;ATZ=l}catch(e){return}pintaNovas();if(ATZ[0])$('atzU').textContent=`Última: ${diaDe(ATZ[0].em)} às ${horaDe(ATZ[0].em)}`;pintaAtz()}
+// novidades que a pessoa ainda não abriu: o número no botão ao lado da engrenagem. Quem nunca abriu começa pelas do último dia; quem chegou agora no jogo, por nenhuma. atzV: até onde já tinha visto quando abriu
+let atzV=0,atzDe='jogo';const vistoAtz=()=>{let v=+le('ilhas-atz');if(!v){v=J.xp>0?Date.now()-864e5:Date.now();if(J.n)grava('ilhas-atz',''+v)}return v};
+function pintaNovas(){const v=vistoAtz(),n=ATZ.filter(a=>a.em>v).length,t=n>9?'9+':''+n;for(const k of['atzN','atzM']){$(k).hidden=!n;$(k).textContent=t}$('atzH').setAttribute('aria-label','Atualizações'+(n?`, ${n} ${n==1?'nova':'novas'}`:''))}
+async function abreAtz(){atzDe=estado=='pausa'?'pausa':'jogo';atzV=vistoAtz();pintaAtz();abre('atz');$('atzL').scrollTop=0;await pegaAtz();if(ATZ[0])grava('ilhas-atz',''+ATZ[0].em);pintaNovas()}
+function pintaAtz(){const e=$('atzL');if(!ATZ.length){e.innerHTML='<p class="vz">Não deu para carregar agora. Tente de novo em instantes.</p>';return}const g=[];for(const a of ATZ){const d=diaDe(a.em,1);if(!g.length||g[g.length-1][0]!=d)g.push([d,[]]);g[g.length-1][1].push(a)}e.innerHTML=g.map(([d,l])=>`<section><h3>${d}</h3>${l.map(a=>`<article${a.em>atzV?' class="nv"':''}><time>${horaDe(a.em)}</time><ul>${a.t.map(t=>`<li>${limpo(t)}</li>`).join('')}</ul></article>`).join('')}</section>`).join('')}
+function fechaAtz(){if(atzDe=='pausa'){abre('pausa');poeAba('ajustes')}else abre(null)}
+$('atzB').onclick=abreAtz;$('atzH').onclick=()=>{if(estado=='jogo')abreAtz()};$('fechaAz').onclick=fechaAtz;$('atz').addEventListener('click',e=>{if(e.target===$('atz'))fechaAtz()});
 function poeAba(a){if(a=='ajustes')pegaAtz();for(const b of $('abas').children){const on=b.dataset.a==a;b.setAttribute('aria-selected',on);$('ab_'+b.dataset.a).hidden=!on}}
 $('abas').addEventListener('click',e=>{const b=e.target.closest('button');if(b)poeAba(b.dataset.a)});
 $('obras').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(b&&!b.disabled)constroi(b.dataset.o,+b.dataset.n||1)});
@@ -3589,7 +3593,7 @@ let ATU=0,atT_=0,atF=0;
 function mostraAtu(s,t,p,l,bt){$('atS').textContent=s;$('atT').textContent=t;$('atP').textContent=p;$('atN').textContent='';$('atL').innerHTML=(l||[]).map(x=>`<li>${limpo(x)}</li>`).join('');const b=$('atu').querySelector('.l');b.classList.toggle('v',!!bt);$('atR').hidden=bt!='recarrega';$('atD').textContent=bt=='recarrega'?'Depois':'Entendi';clearTimeout(atF);$('atu').hidden=false;if(bt=='ok')atF=setTimeout(fechaAtu,14000)}
 function fechaAtu(){clearInterval(atT_);clearTimeout(atF);$('atu').hidden=true}
 function contaAtu(d){ATU=performance.now()+d.s*1000;mostraAtu('ATUALIZAÇÃO','O jogo vai atualizar',`Procure um lugar seguro. Ele volta sozinho em poucos segundos e nada se perde.`,d.l);let u=-1;const f=()=>{const n=max(0,ceil((ATU-performance.now())/1000));if(n===u)return;u=n;$('atN').textContent=n;if(n&&n<6)tom(620,620,.09,'square',.05)};clearInterval(atT_);f();atT_=setInterval(f,200);SOM.alerta()}
-function versao_(d){const n=d.n||{},era=le('ilhas-nov');fechaAtu();ATU=0;
+function versao_(d){pegaAtz();const n=d.n||{},era=le('ilhas-nov');fechaAtu();ATU=0;
  if(window.PAGINA&&d.v&&d.v!==window.PAGINA){mostraAtu('JOGO ATUALIZADO','Tem versão nova!','Recarregue a página para jogar com ela. Você volta para o mesmo lugar.',n.t,'recarrega');return}
  if(!n.id||n.id===era)return;grava('ilhas-nov',n.id);if(era||J.xp>0)mostraAtu('JOGO ATUALIZADO','O que mudou','',n.t,'ok')}
 $('atR').onclick=()=>location.reload();$('atD').onclick=fechaAtu;
