@@ -193,7 +193,7 @@ class Mar {
       case 'o': {                                                   // construir
         const o = Object.hasOwn(M.OBRAS, d.k) && M.OBRAS[d.k], emCasa = casa && perto(casa.x, casa.z, casa.m.r * 1.35), noCais = casa && M.NIVEIS.includes(d.k) && this.noCais(j, casa);      // melhorias da jangada também no cais, com ela lá
         if (!o || !pe || !(naMesa || noCais || o.mao && emCasa) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada) || !this.paga(c, o.c)) return;
-        c.feitos[d.k] = 1; if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); if (d.k === 'cabana') { c.corpo.v = min(maxV(c), c.corpo.v + 40); this.mostraCorpo(j); } this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
+        c.feitos[d.k] = 1; if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
       case 'fi': {                                                  // fazer tábuas e panos, de 1 a 5 por vez. Vão para a mochila ou, se não couber, para o baú
         const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !pe || !casa || !(naMesa || this.noCais(j, casa))) return; let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if ((bp || cabe(c, d.k) > n) && this.paga(c, f)) n++; if (!n) return;
@@ -366,7 +366,13 @@ class Mar {
   }
   noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 3.8; }
   arrombado(il) { for (const q of this.js.values()) if (q.arr && q.arr.il === il) return true; return false; }
-  casaMudou(j, il) { il.pc = M.mapaCasa(il.conta.casa); this.mudou(j); this.quemVe(il.i, { t: 'pc', i: il.i, l: il.conta.casa }); }
+  casaMudou(j, il) {
+    const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa);
+    if (M.temLar(il.pc) !== tinha) {
+      if (tinha) delete c.feitos.lar; else c.feitos.lar = 1; c.corpo.v = tinha ? min(maxV(c), c.corpo.v) : c.corpo.v + 40; this.jogo.conta(j); this.mostraCorpo(j); this.vidaMudou(j);
+      manda(j, tinha ? { t: 'av', a: 'A casa ficou aberta', b: 'Feche o telhado, as paredes e a porta para ter 140 de vida de novo.' } : { t: 'av', a: 'Sua casa está pronta', b: 'Sua vida máxima subiu para 140.' });
+    }
+    this.mudou(j); this.quemVe(il.i, { t: 'pc', i: il.i, l: il.conta.casa }); }
   paraArrombar(j) { if (j.arr) { j.arr = null; manda(j, { t: 'arr', ms: 0 }); } }
   tempo(ms) { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.ceil(m / 60) + ' h' : m + ' min'; }
   conclui(j) {

@@ -25,7 +25,8 @@
     { id: 'gelo', n: 'Ilha Gelada', r: 50, s: 4, b: 'gelo', per: 'Perigo médio', T: 240, cx: 6, ini: ['gelado', 'gelado', 'gelado', 'gelado'], loot: { metal: [2, 3], pedra: [1, 3], perola: [0, 2] }, pl: [['pinheiro', 34, [1.5, 11], [.85, 1.4], .5, 2.4], ['cristal', 14, [.8, 14], [.8, 1.7], .7, 2], ['rocha', 10, [.4, 12], [.7, 1.4], 1.05, 2]] },
     { id: 'vulcao', n: 'Vulcão Negro', r: 58, s: 5, b: 'vulcao', per: 'Perigo alto', T: 230, cx: 7, ini: ['brasa', 'brasa', 'brasa', 'brasa', 'rei'], loot: { metal: [3, 5], perola: [1, 3] }, pl: [['seca', 26, [1.2, 9], [.8, 1.4], .4, 2.2], ['negra', 34, [.4, 13], [.7, 1.7], 1, 2.2, 1.1]] }]);
   const N_CASAS = 6, TESOUROS = [6, 7, 8, 9];
-  const FIX = { bau: [4, -2.5], fogueira: [-2.5, 3.5], cabana: [-8.5, -3.5], chuva: [8.5, 3], farol: [-15, 11] };
+  const FIX = { bau: [4, -2.5], fogueira: [-2.5, 3.5], clareira: [-8.5, -3.5], chuva: [8.5, 3], farol: [-15, 11] };
+  // clareira: chão plano e sem árvores, bom para começar a casa
   // o baú fica um pouco ao lado do ponto FIX.bau; a mesa de trabalho é separada dele
   const BAU = [3.3, -2.24, .35], MESA = [7, -1];      // BAU é o lugar de fábrica: o jogador pode levar o baú para outro ponto da ilha dele
   const OBST = { naufragio: [6, 4, .7, [[0, -6, 2.3], [0, -3, 3], [0, 0, 3.1], [0, 3, 2.9], [0, 6, 2.2]]], mata: [2, -4, .3, [[-4, -4, .8], [4, -4, .8], [-4, 4, .8], [4, 4, .8], [0, 0, 1.2]]], gelo: [17, 14, 1.1, [[0, 0, 2.5]]] };
@@ -49,7 +50,6 @@
     arco: { n: 'Arco', d: 'Atira de longe em quem está selecionado ou no bicho à sua frente. Vem com 8 flechas.', c: { madeira: 8, fibra: 12, metal: 2 }, p: 15 },
     corda: { n: 'Corda', d: 'Amarra um animal para levar. Na jangada, prenda na vela.', c: { fibra: 8 }, p: 6 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
-    cabana: { n: 'Cabana', d: 'Sua vida máxima sobe de 100 para 140.', c: { madeira: 14, fibra: 8 }, p: 15, m: 2 },
     casco: { n: 'Casco reforçado', d: 'Nível 3. Mais veloz e com um baú de 20 quadrados para o saque.', c: { tabua: 15, metal: 10 }, p: 15 },
     leme: { n: 'Leme e proa', d: 'Nível 4. Vira mais depressa, anda ainda mais, leva 5 animais e o baú passa a ter 30 quadrados.', c: { tabua: 20, pano: 12, metal: 14, perola: 3 }, p: 22 },
     farol: { n: 'Farol', d: 'O grande objetivo: todo o mar vê a luz da sua ilha.', c: { pedra: 20, metal: 14, perola: 8 }, p: 40, m: 8 } };
@@ -142,7 +142,7 @@
   const naBorda = t => t == 'w' || t == 'd' || t == 'j', chavePeca = (t, i, j, r) => naBorda(t) ? 'w' + i + ',' + j + ',' + r : t + i + ',' + j;
   const mapaCasa = l => new Map((l || []).map(p => [chavePeca(...p), p]));
   const bordasDe = (i, j) => [[i, j, 0], [i, j + 1, 0], [i, j, 1], [i + 1, j, 1]], ladosDe = (i, j, r) => r ? [[i, j], [i - 1, j]] : [[i, j], [i, j - 1]], vizinhas = (i, j) => [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]];
-  const FIXO = [['fogueira', 1.2], ['cabana', 3], ['chuva', 1.5], ['farol', 3]].map(([k, r]) => [...FIX[k], r]).concat([[MESA[0], MESA[1], 1.4]]);
+  const FIXO = [['fogueira', 1.2], ['chuva', 1.5], ['farol', 3]].map(([k, r]) => [...FIX[k], r]).concat([[MESA[0], MESA[1], 1.4]]);
   // distância de um ponto até a célula e até a borda
   const ateCelula = (x, z, i, j) => hypot(max(i * LADO - x, 0, x - (i + 1) * LADO), max(j * LADO - z, 0, z - (j + 1) * LADO));
   const ateBorda = (x, z, i, j, r) => { const a = i * LADO, b = j * LADO; return r ? hypot(x - a, z - clamp(z, b, b + LADO)) : hypot(x - clamp(x, a, a + LADO), z - b); };
@@ -153,6 +153,19 @@
   function aberto(mc, x, z) {
     const vi = new Set(), l = [[floor(x / LADO), floor(z / LADO)]]; vi.add(l[0].join());
     while (l.length) { const [i, j] = l.pop(); if (abs(i) > 13 || abs(j) > 13) return true; for (const [a, b, e] of [[i + 1, j, [i + 1, j, 1]], [i - 1, j, [i, j, 1]], [i, j + 1, [i, j + 1, 0]], [i, j - 1, [i, j, 0]]]) { const w = mc.get('w' + e.join()), k = a + ',' + b; if ((w && w[0] != 'd') || vi.has(k)) continue; vi.add(k); l.push([a, b]); } }
+    return false;
+  }
+  // tem uma casa fechada? É um cômodo com telhado em cima de todo o piso, parede em volta e porta. Enquanto existir, a vida máxima é maior
+  function temLar(mc) {
+    const vi = new Set();
+    for (const p of mc.values()) {
+      if (p[0] !== 'p' || vi.has(p[1] + ',' + p[2])) continue; let ok = true, porta = false; const l = [[p[1], p[2]]]; vi.add(p[1] + ',' + p[2]);
+      while (l.length) {
+        const [i, j] = l.pop(); if (!mc.has('t' + i + ',' + j)) ok = false;
+        for (const [a, b, e] of [[i + 1, j, [i + 1, j, 1]], [i - 1, j, [i, j, 1]], [i, j + 1, [i, j + 1, 0]], [i, j - 1, [i, j, 0]]]) { const w = mc.get('w' + e.join()), k = a + ',' + b; if (w) { if (w[0] === 'd') porta = true; } else if (!mc.has('p' + k)) ok = false; else if (!vi.has(k)) { vi.add(k); l.push([a, b]); } }
+      }
+      if (ok && porta) return true;
+    }
     return false;
   }
   // a linha reta de um ponto a outro bate em alguma parede? Pela porta e pela janela a flecha passa
@@ -210,5 +223,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
