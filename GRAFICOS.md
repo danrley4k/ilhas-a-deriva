@@ -70,12 +70,13 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - objetos soltos no chão (todos os de `SOLTOS`), mochila de quem caiu e espeto da fogueira: `itemG(k,q)`, `mochilaR` e `espetoR(q)`, montados por `pecaG(q,faz)`. De longe é o da Leve; quem troca é `bolsasNoChao`. Item novo sem modelo aparece como madeira: basta pôr a receita em `SOLTOS`
 - colete de couro: está em todos os corpos e `soFer()` só desenha em quem tem (`p.col`). Os pontos do colete têm `aT` 12; o bolso da camisa (`aT` 13) some embaixo dele
 - parede, porta e janela da casa, inteiras e machucadas (`larGeo`): `tab` faz uma tábua, reta ou com a ponta lascada; `tabuas` decide quais quebram, soltam ou racham, em volta do ponto do golpe; `solta` cuida das folhas da porta e da janela (torta, pendurada, no chão). O estágio continua vindo de `estrago(dn[chave])`
+- jangadas (a sua, a dos outros e a dos piratas): `receitaJ(F,v,pir)` faz a base por nível (`v`: 1 vela, 2 casco, 4 leme e proa) e `velaJ` faz o pano por cor; `moldeJP` soma as duas e `moldeJ(s,v,longe)` entrega a certa. Tudo é uma peça só: cada ponto leva o número do seu osso (`aOs`, lista `OSJ`). Na sua (`jg.m`, material `mJp`) a placa de vídeo gira verga, pano, remo, lemes e tampa do baú; `jg.vela`, `jg.remo`, `jg.folhas`, `jg.tampa` são só nós sem desenho, e `jg.ossos()` manda a posição deles. Nas outras (`mJa`) só o pano e a flâmula batem. Montando, aparecem só as toras já entregues. A sombra usa a cópia da Leve guardada no fim da peça (`userData.sb`). Convés, escala, `BAUP`, mastro e lemes estão no mesmo lugar; o remo descansa de lado (`REMO`), e `rema` põe as mãos nele
 - cercado machucado: `tombaCerca` só esconde a cerca inteira (muda a lista de triângulos, não os pontos) e `cercaP(m,A,nv,q,es)` desenha a quebrada em `I.cerq`, em passos, uma chamada a mais só enquanto há estrago; a de antes fica até a nova estar pronta. `es` é o estágio de cada lado (`estCerca`)
 - a mancha escura do porco e da cabra é feita no material, nas três qualidades: `aPl` = tipo da pele - .4 + .8 x mancha
 - bancada, fogueira, coletor de chuva e baú (`mesaR`, `fogR`, `chuvaR`, `bauR`; a Leve usa `PECA.*` e `gB`/`gT`). O baú detalhado só aparece de perto (`bausPerto`), porque cada ilha tem vários
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
 - **piratas**: três corpos (`moldeP` com `pi` 'a', 'b' ou 'c'), cores em `PIC`, cinco visuais: `pessoaGeo(4,0,null,longe,1 a 5)`, o 5 é o capitão. Sabre no lugar da lança (`fL`), machado para a parede (`fM`), mãos livres no baú. Na Leve e de longe usam o corpo simples. Saco do roubo em `sacoR(q)`
-- **jangada dos piratas**: `moldeJ(4,3)` com a caveira na vela rasgada (`panoVela(cores,true)`) e canhão, barril e caveira no mastro (`enfeitaNavio`)
+- **jangada dos piratas**: `moldeJ(4,3)` com a caveira na vela rasgada (`velaJ(F,cores,true)`) e canhão, barril e caveira no mastro (`navioReceita`)
 - **pessoas**: corpo refeito em `moldeP(fem,corte,longe,pi,nv)`, com `nv` 0, 1 ou 2 (Leve, Média, Alta). Tudo é feito com `sup(f,colunas,linhas,cor,ossos)`: uma superfície lisa a partir de uma conta. `TOR` é a forma do tronco, `fora(a,y,d)` um ponto na camisa e `mecha(caminho,largura)` uma mecha de cabelo. A quantidade de pontos de cada qualidade sai de `Z(leve,média,alta,longe)`. A cabeça encolhe por `CABECA` no fim, junto com chapéu e cabelo. Os dedos têm um osso por mão (`gE`, `gD`) e abrem quando não há ferramenta
 - **ferramentas e armas**: machado, picareta, martelo, lança, arco e aljava ficam dentro de `moldeP`, feitas com `sup`. As medidas são as de sempre, então mão, golpe e mira não mudam. Materiais na Alta pelo tipo do ponto (`aT`): 9 metal, 10 madeira, 11 couro e corda. Uma ferramenta nova precisa do osso dela em `OSSO`, em `FER_` e em `empunha`
 - **só a ferramenta da mão é desenhada**: `soFer()` troca a lista de triângulos da pessoa conforme `p.fer`. Por isso `malha.geometry` pode ser uma variante: para comparar com a de `pessoaGeo()`, use `mesmoCorpo(p,geometria)`
@@ -92,7 +93,7 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 ## Falta fazer
 
 - só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, flor, telhado e piso da casa, jangada, tubarão
+- um modelo só para todas: graveto, pedrinha, pinheiro, flor, telhado e piso da casa, tubarão
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
