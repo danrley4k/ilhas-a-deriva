@@ -18,6 +18,7 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - O nome diz a versão: `G.arbustoB` é a da Leve, `G.arbusto` a da Média e `G.arbustoA` a da Alta. Se faltar uma, o jogo usa a da Média.
 - `modelo('arbusto')` devolve a versão certa. `trocaModelos()` troca tudo quando a pessoa muda a qualidade; ela só olha os tipos que têm a versão `B`.
 - De longe: `L` no nome (`G.arbustoL`). Na Alta, `G.arbustoLA` pode ser a da Média.
+- O mapa de sombra da Alta é de 4096 só em PC com placa de vídeo separada. Em placa junto do processador (`JUNTA`: Intel UHD, Radeon de notebook) é de 2048: medido em uma Intel UHD, o de 4096 custava 9,5 ms por quadro e o de 2048 custa 2,5. Não aumentar sem medir.
 - `QL` é a qualidade de agora (0 Leve, 1 Média, 2 Alta) e `leve` é o mesmo que `QL==0`. Textura e brilho só entram com `QA.agua>1`, que é a Alta.
 - Cada tipo de planta, bicho ou objeto continua sendo uma chamada de desenho só.
 - Não tirar o `R.info.render.frame++` do `R.render`: é ele que impede o boneco e os bichos de tremerem.

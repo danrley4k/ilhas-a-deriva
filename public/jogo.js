@@ -124,11 +124,13 @@ const PLACA=(()=>{const g=R.getContext(),d=g.getExtension('WEBGL_debug_renderer_
 function indicada(){const p=PLACA,ad=+(/Adreno\D*(\d{3})/.exec(p)||[])[1],ma=+(/Mali-G(\d+)/.exec(p)||[])[1];
  if(ad)return ad>=740?2:ad>=640?1:0;if(/Immortalis/.test(p))return 2;if(ma)return ma>=70&&ma<100||ma>=610?1:0;if(/Mali|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(p))return 0;
  if(MOVEL)return 1;if(/Intel/.test(p))return/Arc/.test(p)?2:1;return/NVIDIA|GeForce|RTX|Radeon (RX|Pro)|Apple/i.test(p)?2:1}
+// placa de vídeo junto do processador (Intel UHD e Iris, Radeon de notebook). Nela, refazer um mapa de sombra de 4096 custa 9 ms por quadro; um de 2048 custa 2,5
+const JUNTA=!MOVEL&&(/Intel/.test(PLACA)&&!/Arc/.test(PLACA)||/Radeon(\(TM\))? (Vega \d+ )?Graphics|Vega \d+|Radeon \d{3}M/.test(PLACA));
 // sombra: ar é a metade do lado da área com sombra, em metros. perto: até onde a árvore é a detalhada. gente: até onde a pessoa é a detalhada
 const QUALS=[
  {n:'Leve',d:'Mais fluida: sombra simples embaixo de cada coisa, menos capim e água mais simples.',som:false,ar:30,mapa:512,suave:0,perto:15,grama:.5,gd:34,gente:7,agua:0,res:MOVEL?[1.5,1.3,1.15,1,.85,.72]:[1.3,1,.8]},
  {n:'Média',d:'Sombras de verdade, árvores e capim completos e água com luz e espuma.',som:true,ar:MOVEL?30:40,mapa:MOVEL?1024:2048,suave:0,perto:MOVEL?26:38,grama:1,gd:MOVEL?50:70,gente:MOVEL?10:15,agua:1,res:MOVEL?[1.5,1.3,1.15,1,.85,.72]:[2,1.6,1.3,1,.8]},
- {n:'Alta',d:'Sombras macias em todo quadro, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa.',som:true,ar:MOVEL?38:52,mapa:MOVEL?2048:4096,suave:1,perto:MOVEL?70:100,grama:MOVEL?2.2:2.8,gd:MOVEL?70:95,gente:32,agua:2,res:MOVEL?[2,1.75,1.5,1.3,1.15,1,.85]:[2,1.6,1.3,1,.8]}];
+ {n:'Alta',d:'Sombras macias em todo quadro, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa.',som:true,ar:MOVEL?38:52,mapa:MOVEL||JUNTA||le('ilhas-sombra')=='2048'?2048:4096,suave:1,perto:MOVEL?70:100,grama:MOVEL?2.2:2.8,gd:MOVEL?70:95,gente:32,agua:2,res:MOVEL?[2,1.75,1.5,1.3,1.15,1,.85]:[2,1.6,1.3,1,.8]}];
 let QESC=le('ilhas-qual')||(le('ilhas-leve')?'0':'a');if(!/^[a012]$/.test(QESC))QESC='a';// se já desceu sozinha neste aparelho nos últimos 7 dias, começa de onde parou
 const inicial=()=>{const[q,t]=(le('ilhas-auto')||'9,0').split(',').map(Number);return Date.now()-t<6048e5&&q>=0?min(q,indicada()):indicada()};
 let QL=QESC=='a'?inicial():+QESC,QA=QUALS[QL],AR=QA.ar;
@@ -2767,7 +2769,7 @@ function tela(dt){
 const DPR=window.devicePixelRatio||1,resDe=()=>QA.res.map(v=>min(v,DPR)).filter((v,i,a)=>!i||v<a[i-1]);let NIV=resDe();
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('toque');
 // começa na resolução que deu certo da última vez neste aparelho, em vez de descobrir de novo no começo de cada partida
-let niv=(()=>{const v=(le('ilhas-niv')||'').split(':');return v[0]==QL&&v[1]==DPR&&NIV[v[2]]?+v[2]:0})(),fpsM='–',nF=0,tF=0,ruim=0,bom=0,teto=niv,medindo=false;const TM={regras:0,painel:0,desenho:0,inim:0,mapa:0};
+let niv=(()=>{const v=(le('ilhas-niv')||'').split(':');return v[3]=='s'&&v[0]==QL&&v[1]==DPR&&NIV[v[2]]?+v[2]:0})(),fpsM='–',nF=0,tF=0,ruim=0,bom=0,teto=niv,medindo=false;const TM={regras:0,painel:0,desenho:0,inim:0,mapa:0};
 function mede(){telaAuto();const w=innerWidth,h=innerHeight;LW=w;LH=h;R.setPixelRatio(NIV[niv]);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?70:58;cam.updateProjectionMatrix()}
 addEventListener('resize',mede);mede();
 /* celular deitado: tela cheia sozinha. O navegador só deixa ao virar a tela ou em um toque, então tenta nos dois; em pé, volta ao normal */
@@ -2777,7 +2779,7 @@ if(MOVEL){const D=document,E=D.documentElement,pede=E.requestFullscreen||E.webki
  if(so&&so.addEventListener)so.addEventListener('change',virou);else addEventListener('orientationchange',virou);
  addEventListener('touchend',enche,{capture:true,passive:true});addEventListener('click',enche,true);
  for(const e of['fullscreenchange','webkitfullscreenchange'])D.addEventListener(e,()=>{if(!cheia())minha=false;mede()})}
-const mudaNiv=(n,porque)=>{niv=n;grava('ilhas-niv',QL+':'+DPR+':'+n);mede();evento(`resolução ${NIV[n]}x (${porque})`)};
+const mudaNiv=(n,porque)=>{niv=n;grava('ilhas-niv',QL+':'+DPR+':'+n+':s');mede();evento(`resolução ${NIV[n]}x (${porque})`)};
 
 /* ───────── log de desempenho ───────── */
 const LOG={am:[],ev:[],med:null},T0=performance.now(),seg=()=>round((performance.now()-T0)/1000);
@@ -2812,6 +2814,8 @@ $('conv').onclick=async()=>{const l=location.origin+'/?mar='+encodeURIComponent(
 const pintaFps=()=>{const v=le('ilhas-fpsv')=='1';document.body.classList.toggle('verfps',v);$('fpsB').textContent='Mostrar fps na tela: '+(v?'sim':'não')};pintaFps();$('fpsB').onclick=()=>{grava('ilhas-fpsv',le('ilhas-fpsv')=='1'?null:'1');pintaFps()};$('logB').onclick=()=>{abre(null);$('fps').onclick()};
 const pintaLim=()=>$('limB').textContent='Limite de 60 fps: '+(limite?'ligado':'desligado');
 $('limB').onclick=()=>{limite=!limite;grava('ilhas-fps',limite?'60':'max');pintaLim();evento('limite de 60 '+(limite?'ligado':'desligado'));ruim=bom=muito=meio=0};
+// pesou na alta: antes de borrar a imagem, a sombra passa a usar um mapa menor. Fica guardado para a próxima vez
+function sombraMenor(porque){if(!sombra||QA.mapa<=2048)return false;QA.mapa=2048;grava('ilhas-sombra','2048');if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null}sol.shadow.mapSize.set(2048,2048);segue();R.shadowMap.needsUpdate=true;evento('mapa de sombra em 2048 ('+porque+')');return true}
 function ajusta(p,lt){
  // na automática, a alta só fica se segurar 60: 5 segundos abaixo disso e o jogo passa para a média
  if(QL==2&&QESC=='a'){alto=fpsM<56?alto+1:max(0,alto-.5);if(alto>=5){alto=0;desceQual(fpsM+' fps na alta');return}}
@@ -2822,13 +2826,13 @@ function ajusta(p,lt){
  if(teto==99){return}
  // uma travadinha sozinha não conta; muitos quadros lentos no mesmo segundo contam, mesmo com a média alta
  if((fpsM<57&&!(p>70&&lt<=3))||lt>=9){ruim++;bom=0}else{ruim=max(0,ruim-.5);bom++}
- if(ruim>=2){ruim=0;if(niv<NIV.length-1){if(!niv)fIni=fpsM;testando={f:fpsM,n:0,de:testando?testando.de:niv};teto=niv+1;mudaNiv(niv+1,fpsM+' fps')}else if(QL==1&&SQ<3){SQ=3;evento('sombras atualizadas a cada 3 quadros')}else if(!leve)desceQual(fpsM+' fps')}
+ if(ruim>=2){ruim=0;if(sombraMenor(fpsM+' fps')){alto=0}else if(niv<NIV.length-1){if(!niv)fIni=fpsM;testando={f:fpsM,n:0,de:testando?testando.de:niv};teto=niv+1;mudaNiv(niv+1,fpsM+' fps')}else if(QL==1&&SQ<3){SQ=3;evento('sombras atualizadas a cada 3 quadros')}else if(!leve)desceQual(fpsM+' fps')}
  else if(bom>25&&niv>teto){bom=0;mudaNiv(niv-1,'sobrando desempenho')}
  else if(bom>70&&niv>0){teto=niv-1}}
 const lenta=a=>a[1]<58||a[2]>40;
 const culpa=a=>{const cpu=a[4]+a[6]+a[8];return a[2]>60&&a[3]<=3?'travadinha isolada':cpu>9?'processador ('+(a[4]>a[8]?'regras do jogo':'envio do desenho')+')':a[9]<0?'placa de vídeo, outro app ou aquecimento':a[9]>12?'placa de vídeo':'outro app ou aquecimento'};
 const resumo=()=>{const a=LOG.am;if(!a.length)return null;const m=i=>a.reduce((s,x)=>s+x[i],0)/a.length;return{segundos:a.length,fpsMedio:d1(m(1)),fpsPior:min(...a.map(x=>x[1])),abaixoDe58:a.filter(x=>x[1]<58).length,piorQuadroMs:max(...a.map(x=>x[2])),quadrosLentos:a.reduce((s,x)=>s+x[3],0),regrasMs:d1(m(4)),painelMs:d1(m(6)),desenhoMs:d1(m(8)),gpuMs:a.some(x=>x[9]>=0)?d1(m(9)):null}};
-function textoLog(){const r=resumo(),am=LOG.am.slice(-240);return['LOG ILHAS À DERIVA v11',`Placa: ${GPU}`,`Aparelho: ${APA.tipo}, ${nomeApa()}, ${navigator.hardwareConcurrency||'?'} núcleos, memória ${navigator.deviceMemory?navigator.deviceMemory+' GB ou mais':'?'}, botões em ${round(ESC*100)}%, tela ${innerWidth}x${innerHeight}, densidade ${DPR}, resolução em uso ${NIV[niv]}x, qualidade ${nomeQ()}, tela de ${telaHz()} Hz, limite de 60 ${limite?'ligado':'desligado'}`,r?`Resumo: ${JSON.stringify(r)}`:'Sem amostras ainda',`Online: mar ${marN}, ${noMar()} jogadores, atraso ${atraso()??'?'} ms ida e volta`,LOG.med?'Cenários: '+LOG.med.map(m=>`\n  ${m.lugar}: ${m.fps} fps, pior ${m.pior} ms | quadro ${m.total} ms, meia resolução ${m.meiaResolucao} ms, ${m.chamadas} desenhos, ${m.milTriangulos} mil tri | `+m.partes.map(p=>p[0]+' '+p[1]).join(', ')).join(''):'Cenários: não medidos','Eventos: '+(LOG.ev.map(e=>e.join('s ')).join('; ')||'nenhum'),'seg|fps|pior ms|lentos|regras|bichos|painel|mapa|desenho|gpu|chamadas|mil tri|res|lugar|jogadores à vista|tela Hz',...am.map(a=>a.join('|'))].join('\n')}
+function textoLog(){const r=resumo(),am=LOG.am.slice(-240);return['LOG ILHAS À DERIVA v11',`Placa: ${GPU}`,`Aparelho: ${APA.tipo}, ${nomeApa()}, ${navigator.hardwareConcurrency||'?'} núcleos, memória ${navigator.deviceMemory?navigator.deviceMemory+' GB ou mais':'?'}, botões em ${round(ESC*100)}%, tela ${innerWidth}x${innerHeight}, densidade ${DPR}, resolução em uso ${NIV[niv]}x, qualidade ${nomeQ()}, sombra ${sombra?QA.mapa:'simples'}, tela de ${telaHz()} Hz, limite de 60 ${limite?'ligado':'desligado'}`,r?`Resumo: ${JSON.stringify(r)}`:'Sem amostras ainda',`Online: mar ${marN}, ${noMar()} jogadores, atraso ${atraso()??'?'} ms ida e volta`,LOG.med?'Cenários: '+LOG.med.map(m=>`\n  ${m.lugar}: ${m.fps} fps, pior ${m.pior} ms | quadro ${m.total} ms, meia resolução ${m.meiaResolucao} ms, ${m.chamadas} desenhos, ${m.milTriangulos} mil tri | `+m.partes.map(p=>p[0]+' '+p[1]).join(', ')).join(''):'Cenários: não medidos','Eventos: '+(LOG.ev.map(e=>e.join('s ')).join('; ')||'nenhum'),'seg|fps|pior ms|lentos|regras|bichos|painel|mapa|desenho|gpu|chamadas|mil tri|res|lugar|jogadores à vista|tela Hz',...am.map(a=>a.join('|'))].join('\n')}
 /* mede de verdade: desenha a mesma cena com e sem cada parte, esperando a placa terminar */
 const px1=new Uint8Array(4),custo=n=>{const t=performance.now();for(let i=0;i<n;i++){sombraQ();pinta();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px1)}return(performance.now()-t)/n},respira=()=>new Promise(r=>setTimeout(r,20));
 const PARTES=()=>[['Mar',[mar]],['Chão das ilhas',ISL.flatMap(I=>I.terr)],['Árvores',[...ISL.flatMap(I=>I.alta),mCoc]],['Capim e arbustos',ISL.flatMap(I=>I.peq)],['Pedras e caixas',ISL.flatMap(I=>I.med)],['Bichos',[...BI.values()].map(e=>e.g)],['Outros jogadores',[...PAR.values()].flatMap(P=>[P.g,P.r])],['Você e sua jangada',[H.g,jg.g]],['Construções',ISL.filter(I=>I.casa).flatMap(I=>[I.casa,I.claro])],['Casa por peças',ISL.flatMap(I=>[I.lar,I.telha]).filter(Boolean)],['Baús e itens no chão',[...ISL.map(I=>I.bauG),...[...BOL.values()].map(b=>b.m)].filter(Boolean)],['Céu e nuvens',[ceu,mNuv,muro]],['Espuma, clarão e gaivotas',[mRas,mAro,mGai]]];
