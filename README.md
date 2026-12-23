@@ -162,6 +162,14 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 - **Histórico:** `GET /atualizacoes` (servidor/atualizacoes.js) guarda a hora em que cada `id` de `novidades.json` chegou ao servidor e aparece em Menu, Ajustes, Atualizações. Se o `id` não mudou, entra a frase do commit.
 - Quem voltou com a página antiga aberta (`PAGINA` diferente) recebe um convite para recarregar. Mudança que quebra a página antiga continua pedindo `PROTOCOLO` novo.
 
+### Sons (public/som.js)
+
+- Todo som é gerado na hora, sem arquivo. `som.js` tem o motor e a lista `SOM`; `jogo.js` só diz quando tocar. Passos, nado, queda, bichos e o som de fundo saem de `sons(dt)`.
+- `SOM.nome()` toca no centro; `sonoro('nome', x, z, alcance, ...)` toca vindo daquele lugar (baixo e abafado de longe, do lado certo). Atraso sempre com `at`, nunca com setTimeout.
+- `Som.ambiente({...})` diz quanto de cada som contínuo (mar, vento, chuva, fogo, casco, vulcão, grilos) deve estar tocando; em zero, ele é desligado de verdade.
+- Volume: `ilhas-volE` e `ilhas-volA` (0 a 100, 70 é o normal). `Som.quieto(ms)`: não tocou nada nesse tempo (passos e fundo não contam); serve para o clique e o aviso não tocarem em cima de outro som.
+- Para trocar um som por gravação: carregue o arquivo em `BUF` e toque com `ru({ b: 'nome', ... })` ou uma peça nova.
+
 ### Log: por que o fps caiu
 
 O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada quadro atrasado. `QF`, no `jogo.js`, guarda os últimos 16 quadros com o tempo de cada parte: regras, telas, minimapa, desenho, montagem, mensagens do servidor, navegador (arrumar e pintar a página) e placa. `culpaQ` escolhe a causa. Com a placa pesada, o navegador fica parado esperando por ela, e esse tempo conta como placa.
