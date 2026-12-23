@@ -13,7 +13,7 @@ module.exports = {
   novoGado(k, x, z, mais) { const a = { id: this.prox++, k, x, z, yaw: random() * 6, vs: 0, i: -1, dono: null, jp: 0, mas: null, jan: 0, u: 0, w: 0, t: random() * 4, tx: x, tz: z, foge: 0, p: Date.now(), ...mais }; this.gado.push(a); return a; },
   // um lugar de terra firme na ilha, longe da água e da lava
   pastoEm(il) { for (let n = 0; n < 40; n++) { const a = random() * 2 * PI, d = Math.sqrt(random()) * il.m.r * .85, x = cos(a) * d, z = sin(a) * d; if (M.altM(il.m, x, z) > .9 && !M.lavaM(il.m, x, z)) return [il.x + x, il.z + z]; } return null; },
-  mansosDe(il) { return M.MANSOS[il.m.b] || []; },
+  mansosDe(il) { return il.m.ev ? [] : M.MANSOS[il.m.b] || []; },
   povoaGado(il) { this.gado = this.gado.filter(a => a.i !== il.i || a.jp); const l = this.mansosDe(il); for (const k of l) if (random() < .7) { const p = this.pastoEm(il); if (p) this.novoGado(k, p[0], p[1], { i: il.i }); } il.gt = 90 + random() * 120; },
   // de vez em quando nasce mais um, só com todo mundo longe da ilha
   nasceGado() {

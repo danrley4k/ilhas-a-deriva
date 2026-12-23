@@ -6,13 +6,13 @@ const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random, exp } = Math;
 const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (b - a + 1));
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const VALOR = ['obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'tabua', 'pano', 'couro', 'assada', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
-const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length;
+const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 
 class Mar {
   constructor(id, jogo) {
-    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.res = 0; this.resA = false; this.voando = []; this.gado = []; this.tub = []; this.mol = { i: NILHAS, mol: 1, x: 0, z: 0, ini: [] }; this.polvos = []; this.vazioDesde = Date.now();
+    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.res = 0; this.resA = false; this.voando = []; this.gado = []; this.tub = []; this.mol = { i: NILHAS, mol: 1, x: 0, z: 0, ini: [] }; this.polvos = []; this.ev = null; this.evProx = Date.now() + M.EV_1; this.vazioDesde = Date.now();
     this.ils = M.LUGARES.map(([x, z], i) => ({ i, x, z, m: null, conta: null, pc: new Map(), online: false, hp: [], volta: new Map(), cxs: [], ini: [], est: 0, t: 0, sink: 0, fora: 0, fim: 0 }));
     M.tesouros(random).forEach((k, i) => { const il = this.ils[CASAS + i]; il.m = M.MOLDES[k]; this.povoa(il); });
     for (let i = 0; i < 3; i++) this.tub.push({ x: 60 * i, z: -40, yaw: i * 2, fuga: 0 });
@@ -36,14 +36,14 @@ class Mar {
   povoa(il) {
     il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.cxs = []; il.ini = []; il.nv = 0;
     for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = ri(...il.m.loot[q]); il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
-    il.m.ini.forEach((tipo, k) => { const c = il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
+    il.m.ini.forEach((tipo, k) => { const c = M.BICHOS[tipo].chefe ? { x: il.m.chefe[0], z: il.m.chefe[1] } : il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
     this.povoaGado(il);
   }
   /* a ilha do tesouro fica do tamanho de quem pisa nela: n é a média dos níveis. Só cresce (chegou gente mais forte), e quem já apanhou continua com a mesma parte da vida.
      As caixas que ninguém mexeu também rendem mais */
   fortalece(il, n) {
     const era = il.nv || 1; il.nv = n; for (const e of il.ini) { const f = M.forca(e.tipo, n); e.hp = e.hp / e.f.hp * f.hp; e.f = f; }
-    const mais = M.extras(n) - M.extras(era), tipos = il.m.ini.filter(q => q !== 'rei'), js = [...this.js.values()];
+    const mais = M.extras(n) - M.extras(era), tipos = il.m.ini.filter(q => q !== 'rei' && !M.BICHOS[q].chefe), js = [...this.js.values()];
     for (let k = 0; k < mais; k++) for (let v = 0; v < 24; v++) { const c = il.cxs[(k + v) % il.cxs.length], a = random() * 6.28, r = 3 + random() * 8, x = c.x + cos(a) * r, z = c.z + sin(a) * r; if (M.altI(il, il.x + x, il.z + z) - il.sink < .6 || M.lavaM(il.m, x, z) || js.some(j => hypot(j.x - il.x - x, j.z - il.z - z) < 13)) continue; this.bicho(il, tipos[(k + v) % tipos.length], il.x + x, il.z + z); break; }
     this.poeFeras(il, M.feras(il.m.id, n) - M.feras(il.m.id, era)); const q = M.fartura(n); for (const k of il.cxs) { if (k.ab || k.u && k.u !== JSON.stringify(k.loot)) continue; k.b = k.b || { ...k.loot }; for (const i in k.b) if (k.b[i]) k.loot[i] = Math.floor(k.b[i] * q + random() * .99); if (n > 4 && !k.p && random() < min(.6, .08 * (n - 4))) { k.p = 1; k.b.perola = (k.b.perola || 0) + 1; k.loot.perola = (k.loot.perola || 0) + 1; } k.u = JSON.stringify(k.loot); }
   }
@@ -54,13 +54,14 @@ class Mar {
 
   /* ── o mar inteiro, para continuar igual depois de uma atualização do jogo ── */
   foto() {
-    return { id: this.id, prox: this.prox, bolsas: this.bolsas, gado: this.fotoDoGado(), ils: this.ils.map(il => il.m ? { m: il.m.i, c: il.conta ? il.conta.id : undefined, hp: il.hp, v: [...il.volta], cxs: il.cxs, ini: il.ini.map(({ id, tipo, hp, x, z, hx, hz, yaw }) => ({ id, tipo, hp, x, z, hx, hz, yaw })), est: il.est, t: il.t, sink: il.sink, fora: il.fora, fim: il.fim, nv: il.nv || 0 } : null) };
+    return { id: this.id, prox: this.prox, bolsas: this.bolsas, gado: this.fotoDoGado(), ils: this.ils.map(il => il.m ? { m: il.m.i, c: il.conta ? il.conta.id : undefined, hp: il.hp, v: [...il.volta], cxs: il.cxs, ini: il.ini.map(({ id, tipo, f, hp, x, z, hx, hz, yaw }) => ({ id, tipo, hp: f.chefe ? hp / f.hp * M.forca(tipo, il.nv).hp : hp, x, z, hx, hz, yaw })), est: il.est, t: il.t, sink: il.sink, fora: il.fora, fim: il.fim, nv: il.nv || 0 } : null), ev: this.ev, evp: max(0, this.evProx - Date.now()) };
   }
   restaura(f) {
+    if (f.ev && f.ils[f.ev.i]) this.ev = f.ev; if (f.evp !== undefined) this.evProx = Date.now() + f.evp;
     f.ils.forEach((s, i) => {
       const il = this.ils[i]; if (!s) return;
       if (i < CASAS) { const c = this.jogo.contas.m.get(s.c); if (!c || c.lugar) return; this.poeCasa(i, c, false); }
-      else il.m = M.MOLDES[s.m];
+      else { if (i >= EVENTOS && !this.ev) return; il.m = M.MOLDES[s.m]; }
       if (s.hp.length !== il.m.plantas.length) { if (i >= CASAS) this.povoa(il); return; }      // a ilha mudou de forma na versão nova
       il.hp = s.hp; il.volta = new Map(s.v); if (i < CASAS) return;
       il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k];
@@ -133,7 +134,7 @@ class Mar {
 
   entra(j, pos) {
     j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.veio = pos.v || null; j.jg = pos.j ? [pos.j[0], pos.j[1]] : null; j.car = pos.ca ? pos.ca[0] : 0; j.cc = pos.ca ? [pos.ca[0], pos.ca[1], pos.ca[2], 0] : null; j.parado = false; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set([NILHAS]); j.ven = 0; j.fundo = 0; j.arr = null; j.assa = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
-    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca, j: pos.j, em: pos.em, h: pos.h }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
+    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca, j: pos.j, em: pos.em, h: pos.h }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)), ev: this.fotoEvento() });
     this.gadoEntra(j); this.visao(j);
   }
   sai(j) { this.gadoSai(j); this.js.delete(j.id); j.arr = j.ver = null; const s = JSON.stringify({ t: 'x', id: j.id }); for (const o of this.js.values()) if (o.ve.delete(j.id)) manda(o, s); if (!this.js.size) this.vazioDesde = Date.now(); }
@@ -362,7 +363,7 @@ class Mar {
   fereBicho(j, il, e, dano) {
     const c = j.conta; e.hp -= dano; const dx = e.x - j.x, dz = e.z - j.z, q = hypot(dx, dz) || 1; { const g = 1 - (e.f.firme || 0); e.rec = .18 * g; e.kx = dx / q * 5 * g; e.kz = dz / q * 5 * g; } e.brabo = 7; e.alvo = j.id; e.esc = 0; if (e.pir) { e.kx *= .6; e.kz *= .6; e.golpe = -1; }
     if (e.hp <= 0 && e.pir) return this.caiPirata(j, il, e);
-    if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); if (e.tipo !== 'polvo') this.da(j, M.SOLTA[e.tipo] || { fruta: 1 }); this.xp(c, e.f.xp); }
+    if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); if (e.f.chefe) return this.caiChefe(j, il, e); if (e.tipo !== 'polvo') this.da(j, M.SOLTA[e.tipo] || { fruta: 1 }); this.xp(c, e.f.xp); } else if (e.f.chefe) this.feriuChefe(j, il, e);
     if (e.po) this.feriuPolvo(j, e);
   }
   // as regras da luta entre jogadores, iguais para golpe e flecha
@@ -479,13 +480,13 @@ class Mar {
     for (const il of this.ils) {
       if (!il.m) continue;
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && M.ocupada(il.pc, il.conta.mv, mascara(il.conta), p)) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; if (il.conta) delete il.conta.cortes[n]; this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
-      if (il.i >= CASAS) { this.mare(il, dt); if (il.ini.length) this.bichos(il, dt); } else if (il.atq) this.passoPiratas(il, dt, ag);
+      if (il.i >= CASAS) { if (il.i >= EVENTOS) this.mareEvento(il, dt); else this.mare(il, dt); if (!il.m) continue; if (il.ini.length) this.bichos(il, dt); } else if (il.atq) this.passoPiratas(il, dt, ag);
     }
     if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.tubaroes(dt); if (this.polvos.length) this.passoPolvos(dt, ag);
   }
   lento() {      // uma vez por segundo
     if ([...this.js.values()].some(j => j.espC)) for (const k of this.js.values()) if (k.jg && k.d) this.chamaCarona(k);
-    this.nasceGado(); this.criaGado(Date.now()); this.chamaPiratas(Date.now()); this.chamaPolvo();
+    this.nasceGado(); this.criaGado(Date.now()); this.chamaPiratas(Date.now()); this.chamaPolvo(); this.eventos(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
     const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink), i.nv || 0]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);
@@ -525,7 +526,7 @@ class Mar {
       const e = il.ini[k], f = e.f; let a = null, da = 1e9; for (const j of js) { if (j.modo !== 0 || j.d && j.d[2] - this.alt(j.x, j.z) > 2.6) continue; const d = hypot(j.x - e.x, j.z - e.z) - (e.brabo > 0 && e.alvo === j.id ? 6 : 0); if (d < da) { da = d; a = j; } }
       const d = a ? hypot(a.x - e.x, a.z - e.z) : 1e9, ag_ = f.nt && escuro ? f.ag * f.nt : f.ag, ve = d < ag_ || (e.brabo > 0 && d < ag_ * 2); if (e.esc ? !this.salta(e, d) : f.esc && this.enterra(e, ve, dt)) continue; if (f.roda) this.uiva(il, e, ve && a); let v = 0, tx = 0, tz = 0; e.cd -= dt; e.brabo = max(0, e.brabo - dt); const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - exp(-dt * q)); };
       if (e.rec > 0) { e.rec -= dt; this.anda(il, e, e.kx * dt, e.kz * dt); }
-      else if (e.golpe >= 0) { e.golpe += dt * (f.ritmo || 1); if (!e.bt && e.golpe > .5) { e.bt = true; if (a && d < f.al + .7) this.pega_(a, e); } if (e.golpe > .85) { e.golpe = -1; e.cd = (.55 + random() * .5) * (f.espera || 1) / (f.ritmo || 1); } }
+      else if (e.golpe >= 0) { e.golpe += dt * (f.ritmo || 1); if (!e.bt && e.golpe > .5) { e.bt = true; if (f.area) this.pancada(il, e); else if (a && d < f.al + .7) this.pega_(a, e); } if (e.golpe > .85) { e.golpe = -1; e.cd = (.55 + random() * .5) * (f.espera || 1) / (f.ritmo || 1); } }
       else if (ve) { gira(atan2(a.x - e.x, a.z - e.z), 9); if (f.roda && e.cd > .25 && d < 6) { const q = atan2(e.x - a.x, e.z - a.z) + (e.id & 1 ? .7 : -.7); v = f.v * .7; tx = a.x + sin(q) * 3.7; tz = a.z + cos(q) * 3.7; } else if (d < f.al && e.cd <= 0) { e.golpe = 0; e.bt = false; } else if (d > f.al * .85) { v = f.v; tx = a.x; tz = a.z; } }
       else { e.esp -= dt; const q = hypot(e.dx - e.x, e.dz - e.z); if (q > 1 && e.esp < 6) { v = f.v * .38; tx = e.dx; tz = e.dz; gira(atan2(tx - e.x, tz - e.z), 5); } if (e.esp <= 0) { e.esp = 4 + random() * 6; const b = random() * 6.28, r = random() * 7; e.dx = e.hx + cos(b) * r; e.dz = e.hz + sin(b) * r; } }
       if (v) {
@@ -557,7 +558,7 @@ class Mar {
   bichosFoto() {
     const cache = new Map(), k = Date.now();
     for (const j of this.js.values()) {
-      const l = []; for (let i = CASAS; i < NILHAS; i++) { const il = this.ils[i]; if (hypot(j.x - il.x, j.z - il.z) > il.m.r + 105) continue; if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), Math.ceil(e.hp / e.f.hp * 100), e.esc ? -2 : e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10])])); l.push(cache.get(i)); }
+      const l = []; for (let i = CASAS; i < NILHAS; i++) { const il = this.ils[i]; if (!il.m || hypot(j.x - il.x, j.z - il.z) > il.m.r + 105) continue; if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), Math.ceil(e.hp / e.f.hp * 100), e.esc ? -2 : e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, ...(e.f.gen ? [r2(this.alt(e.x, e.z)), 0] : [])])])); l.push(cache.get(i)); }
       this.fotoPolvos(j, l); const u = this.tub.map((s, i) => [i, r2(s.x), r2(s.z), r2(s.yaw)]).filter(s => hypot(s[1] - j.x, s[2] - j.z) < 120);
       const n = []; this.fotoPiratas(j, l, n, cache);
       if (l.length || u.length || n.length || j.tinha) manda(j, `{"t":"i","k":${k},"l":[${l.join(',')}],"u":${JSON.stringify(u)}${n.length ? ',"n":' + JSON.stringify(n) : ''}}`); j.tinha = l.length || u.length || n.length;
@@ -565,5 +566,5 @@ class Mar {
     if (this.vezG = !this.vezG) this.mostraGado();
   }
 }
-for (const f of ['./gado.js', './piratas.js', './feras.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
+for (const f of ['./gado.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
 module.exports = { Mar, manda, VISTA };
