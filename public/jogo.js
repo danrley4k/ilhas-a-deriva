@@ -1736,11 +1736,12 @@ function pintaEntrada(){
  $('semB').textContent=g?'Jogar sem conta':'Jogar';$('semB').className='hero '+(g?'sec':'forte');$('gDic').textContent=!tem?'Sua ilha abre em qualquer aparelho e não se perde.':lig?'Entre com outra conta para trocar de ilha.':'Ligue sua ilha ao Google: ela não se perde e abre em qualquer aparelho.';
  if(tem){$('enN').textContent=meuNome||nome||'Náufrago';$('enR').innerHTML=retrato({vi:vis,fe:fem,s:+le('ilhas-cor')||0})}poeEnt();medeEntrada()}
 /* quem já tem ilha aparece na frente do farol, de frente para a câmera e do lado do sol; arrastar gira o boneco */
-let ENT=null;function poeEnt(){
- if(!conta||VIS||estado!='inicio'||!ISL[0]){if(ENT){ENT=null;if(!VIS){H.g.position.y=-50;H.g.rotation.set(0,PL.yaw,0);cam.clearViewOffset();mede()}}return}
+// mundoOk: o mundo da entrada já está montado. O Google pode chegar antes disso e chamar pintaEntrada no meio do carregamento
+let ENT=null,mundoOk=false;function poeEnt(){
+ if(!mundoOk)return;if(!conta||VIS||estado!='inicio'||!ISL[0]){if(ENT){ENT=null;if(!VIS){H.g.position.y=-50;H.g.rotation.set(0,PL.yaw,0);cam.clearViewOffset();mede()}}return}
  H.malha.geometry=pessoaGeo(+le('ilhas-cor')||0,fem,vis);empunha(H,null);if(ENT)return;const I=ISL[0],F=FIX.farol,fx=I.x+F[0],fz=I.z+F[1],s=atan2(U.uSol.value.x,U.uSol.value.z);let m=null,n=1e9;
  for(let k=0;k<72;k++)for(const d of[20,22,24,26,28,30])for(const w of[.15,.2]){const az=s+k*PI/36,x=fx+sin(az-w)*d,z=fz+cos(az-w)*d,y=alt(x,z);if(y<.8)continue;let c=(1-cos(az-s))*6+abs(d-25)*.2+max(0,alt((x+fx)/2,(z+fz)/2)-y-1)*2;for(const o of[...I.col,...I.nos])for(let t=-3;t<=8;t+=.5){const e=hypot(x+sin(az)*t-o.x,z+cos(az)*t-o.z)-(o.r||.5);if(e<(t<0?1.1:1.5))c+=t<0?1.2:2.4}if(c<n){n=c;m={az,x,z}}}
- if(!m)return;ENT={...m,g:0,arr:null};H.g.visible=true;H.g.position.set(m.x,chaoEm(m.x,m.z),m.z)}
+ if(!m)return;ENT={...m,y:chaoEm(m.x,m.z),g:0,arr:null};H.g.visible=true}
 {const q=$('inicio');q.addEventListener('pointerdown',e=>{if(!ENT||e.target.closest('button,a,#gIni,#ajuda'))return;ENT.arr={id:e.pointerId,x:e.clientX};try{q.setPointerCapture(e.pointerId)}catch(_){}});q.addEventListener('pointermove',e=>{const a=ENT&&ENT.arr;if(a&&a.id==e.pointerId){ENT.g+=(e.clientX-a.x)*.012;a.x=e.clientX}});for(const n of['pointerup','pointercancel'])q.addEventListener(n,()=>{if(ENT)ENT.arr=null})}
 const trava=v=>{for(const k of['jogar','semB','mudaB','vPronto'])$(k).disabled=v};
 const quantos=()=>{if(estado!='inicio'||document.hidden)return;fetch('/saude').then(r=>r.json()).then(d=>{const n=d.jogadores|0;$('onl').textContent=n?n+' jogando agora':''}).catch(()=>{})};quantos();setInterval(quantos,20000);
@@ -2506,7 +2507,7 @@ const vFr=V();function abreVista(){cam.getWorldDirection(vFr);const c=cam.positi
  for(const I of ISL){if(!I.alta.length)continue;let b=false;if(estado!='inicio'&&hypot(c.x-I.x,c.z-I.z)<I.m.r*1.4+9)for(const n of I.nos){if(!n.vivo)continue;const x=n.x-c.x,z=n.z-c.z;if(abs(x)>15||abs(z)>15||!ALTAS.includes(n.tipo)&&n.tipo!='palma')continue;const y=n.y-I.sink+3.5*n.s-c.y,t=x*vFr.x+y*vFr.y+z*vFr.z;if(t>-2&&t<L&&x*x+y*y+z*z-t*t<8.7){b=true;break}}
   if(!!I.furo!==b){I.furo=b;for(const q of I.alta){const m=(b?FURA:SEMFURO).get(q.material);if(m)q.material=m}}}mCoc.material=iCoc&&iCoc.furo?mTf:mT;for(const I of ISL)if(I.telha)I.telha.visible=I.tv&&!embaixo(I)}
 function camInicio(t,dt){uCD.value=0;
- if(ENT){const p=H.g.position,E=ENT,[x0,y0,x1,y1]=livreR,F=36,k=2*Math.tan(F*PI/360),pe=LW<LH*1.05,e=LH/innerHeight,px=min((y1-y0)*(pe?.96:.6),(x1-x0)*(pe?.95:.9))*e,D=clamp(1.9*LH/(k*max(60,px)),3.4,14),a=E.az+(calmo?0:sin(t*.17)*.09),y=p.y+1;if(!E.arr)E.g*=1-min(1,dt*.5);H.g.rotation.set(0,E.az+E.g-.12,0);
+ if(ENT){const E=ENT,p=H.g.position.set(E.x,E.y,E.z),[x0,y0,x1,y1]=livreR,F=36,k=2*Math.tan(F*PI/360),pe=LW<LH*1.05,e=LH/innerHeight,px=min((y1-y0)*(pe?.96:.6),(x1-x0)*(pe?.95:.9))*e,D=clamp(1.9*LH/(k*max(60,px)),3.4,14),a=E.az+(calmo?0:sin(t*.17)*.09),y=p.y+1;if(!E.arr)E.g*=1-min(1,dt*.5);H.g.rotation.set(0,E.az+E.g-.12,0);
   poseia(H,{modo:0,vel:0,passo:0,golpe:-1,pega:-1,t:uT.value,x:p.x,y:p.y,z:p.z,vy:0},dt);const X=p.x+sin(a)*D,Z=p.z+cos(a)*D;cam.position.set(X,max(p.y+1.25+D*.03,alt(X,Z)+.6),Z);cam.lookAt(p.x,y,p.z);cam.fov=F;cam.setViewOffset(LW,LH,LW/2-(x0+x1)/2*e,LH/2-(pe?(y0+y1)/2:y0+(y1-y0)*.62)*e,LW,LH);minhaTag.visible=false;return}
  const a=(calmo?1.9:1.9+t*.045),I=ISL[0];cam.position.set(I.x+cos(a)*50,13+sin(t*.13)*2,I.z+sin(a)*50-6);cam.lookAt(I.x,3.2,I.z-4);if(livreE[0]||livreE[1])cam.setViewOffset(LW,LH,livreE[0],livreE[1],LW,LH);else if(cam.view)cam.clearViewOffset()}
 function segue(){const o=VIS?H.g.position:estado=='inicio'?ISL[0]:PL,x=o.x,z=o.z,q=2*AR/sol.shadow.mapSize.x*8,ax=round(x/q)*q,az=round(z/q)*q;sol.target.position.set(ax,0,az);sol.position.set(ax,0,az).addScaledVector(U.uSol.value,120);
@@ -2750,7 +2751,7 @@ H.g.visible=jg.g.visible=true;for(const o of[H.g,jg.g])o.position.y=-50;fant.pos
 PH=leve?.3:.16;pintaQual();evento('qualidade '+nomeQ());
 // o chão das outras formas de ilha é preparado aos poucos, enquanto a pessoa está na tela de início
 {let i=0;const f=()=>{if(cgP)return;if(i<MOLDES.length){const m=MOLDES[i++];terreno(m);moldeA(m);enfeiteDe(m);setTimeout(f,60)}};setTimeout(f,400)}
-poeCarga(1);await folga();recado('');trava(false);pintaEntrada();fechaCarga();addEventListener('keydown',e=>{if(e.key=='Enter'&&estado=='inicio'&&!VIS&&conta&&!$('jogar').disabled&&!$('en').hidden&&document.activeElement===document.body){e.preventDefault();$('jogar').click()}});
+poeCarga(1);await folga();mundoOk=true;recado('');trava(false);pintaEntrada();fechaCarga();addEventListener('keydown',e=>{if(e.key=='Enter'&&estado=='inicio'&&!VIS&&conta&&!$('jogar').disabled&&!$('en').hidden&&document.activeElement===document.body){e.preventDefault();$('jogar').click()}});
 window.ilhas={carr:()=>!!CARR||cgP,GD,pisa,dest:()=>DEST,sel:()=>SEL,pessoaEm,seleciona,poe:poeIlha,PAR,BI,BOL,LUG,J,PL,B,K,U,S,R,cam,FIX,LOG,ilhas:()=>ISL,minha:()=>MINHA,vaga:()=>VAGA,marN:()=>marN,conta:()=>conta,atraso,poeQual,qual:()=>QL,leve:()=>leve,quadro,sombraQ,visiveis,passo,camera,clima,segue,tela,placas,pares,transmite,golpe,usa,opcoes,constroi,guarda,meta,alt,chaoEm,abre,medirTudo,texto:textoLog,niv:()=>niv,estado:()=>estado,ws:()=>ws,manda,olhar:(a,b)=>{cy=a;cp=b},desenha:pinta,noMar};
 if(!window.semCiclo)requestAnimationFrame(quadro)}
 }
