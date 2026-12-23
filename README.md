@@ -56,6 +56,13 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 A entrada (`#inicio`, `pintaEntrada`) é uma tela de título: os botões ficam direto sobre o cenário e nada rola, em nenhum tamanho de tela (`medeEntrada` encolhe o conjunto se faltar altura). Para quem já tem ilha, o próprio personagem aparece na frente do farol (`ENT`). Ela mostra só o que dá para fazer agora. Quem já tem ilha neste navegador vê o próprio rosto e “Continuar”; quem não tem entra com o Google ou sem conta. Os dois caminhos passam pela tela do personagem (`#visual`, `abreCriar`): apelido, homem ou mulher e visual. Quem entra com o Google e já tem ilha também passa por ela, preenchida: o navegador manda `ve:1` no `oi` e o servidor responde `eis`, sem entrar no mar; só o segundo `oi` entra. A mesma tela, sem o apelido, é a do botão Mudar visual dentro do jogo.
 
+## Letra, letreiro e ícones
+
+- **Letra "Deriva"** (`public/deriva.woff2`): títulos, botões grandes e números. É a Lilita One com as curvas trocadas por cortes retos, como madeira talhada; licença em `public/deriva-licenca.txt`. O texto corrido continua em Nunito.
+- **Letreiro** (`public/logo.svg` em duas linhas e `public/logo-linha.svg` em uma): desenhado a partir da letra. A jangada ao lado é separada, para balançar.
+- A pasta `letra/` tem os programas que geram os dois (`talha.py` e `logo.py`, Python com fonttools, brotli e shapely).
+- **Ícones**: todos em `ICO`, no começo de `public/jogo.js`, viewBox 24, contorno `#2a1508`, duas ou três cores chapadas e um brilho. Na página, `<svg class="i" data-i="nome">` já recebe o desenho; no código, `ico('nome')`.
+
 ## Tela de carregamento
 
 O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `public/jogo.js`): ilha por ilha, das mais perto para as mais longe; depois tudo vai para a placa de vídeo; por fim a câmera dá uma volta escondida e a tela só abre quando os quadros ficam iguais. O que o servidor manda nesse meio tempo espera em uma fila (`CARR`). A resolução que deu certo fica guardada no aparelho (`ilhas-niv`). Voltar para o mesmo mar depois de uma queda não mostra a tela. O desenho é HTML e CSS no começo de `public/index.html`; ele só usa `transform`, para não parar enquanto o jogo trabalha.
