@@ -173,7 +173,7 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
  #pedA{top:34%}#faixa{top:30%}#faixa h2{font-size:30px}#faixa p{font-size:15px}
  #bolsa{bottom:5px;gap:4px}.sl{width:45px;height:45px}.sl svg.i{width:26px;height:26px}.sl b{font-size:14px}#dica{bottom:154px;padding:6px 14px;font-size:14px}.toque #dica{bottom:80px}
  #mocB{left:calc(50% + 152px);width:56px;height:56px;bottom:10px;font-size:12px}#mocB svg.i{width:22px;height:22px}
- .toque #obA{left:148px;bottom:14px;width:56px;height:56px;font-size:10.5px}#obA svg.i{width:22px;height:22px}#hud.obra #obra{bottom:5px;gap:4px}#obP .sl{width:44px;height:50px}#obP .sl svg.i{width:23px;height:23px}#obP .sl small{font-size:9.5px}#obP .sl u{display:none}#obP{gap:3px}#obT{font-size:13px;padding:5px 12px}#obOk{right:12px;bottom:12px;width:80px;height:80px;font-size:14.5px!important}#obX{right:98px;bottom:12px;width:52px;height:52px;font-size:13px}#obG{right:82px;bottom:72px;width:52px;height:52px;font-size:13px}
+ .toque #obA{left:146px;bottom:12px;width:62px;height:62px;font-size:10px}#obA svg.i{width:22px;height:22px}#hud.obra #obra{bottom:5px;gap:4px}#obP .sl{width:44px;height:50px}#obP .sl svg.i{width:23px;height:23px}#obP .sl small{font-size:9.5px}#obP .sl u{display:none}#obP{gap:3px}#obT{font-size:13px;padding:5px 12px}#obOk{right:12px;bottom:12px;width:80px;height:80px;font-size:14.5px!important}#obX{right:98px;bottom:12px;width:52px;height:52px;font-size:13px}#obG{right:82px;bottom:72px;width:52px;height:52px;font-size:13px}
  .toque #joy{left:20px;bottom:12px;width:118px;height:118px}.toque #joy i{left:35px;top:35px;width:48px;height:48px}
  .toque #bts{right:12px;bottom:10px;width:170px;height:150px}#bBate{width:82px;height:82px;font-size:15px!important}#bPula{right:90px;width:54px;height:54px;font-size:13px}#bInt{width:66px;height:66px;margin-left:-33px;bottom:84px}.toque #bInt{margin:0;right:96px;bottom:70px;width:66px;height:66px;font-size:12px}#bInt svg.i{width:30px;height:30px}
  .toque #mocB{right:14px;bottom:94px;width:52px;height:52px}
@@ -322,13 +322,18 @@ button.it{background:#ffffff24;cursor:grab;touch-action:none}.it svg.i{width:30p
 #log .b span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums}
 #log ul{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:5px}
 #log li{background:#ffffff0d;border-radius:9px;padding:6px 10px}
-#lEst{font-size:14px}
+#lEst{font-size:14px}#lCen{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}#lCen button{font-size:14px;padding:7px 12px;min-height:40px}#lCen .sec{opacity:.75;text-decoration:line-through}
+#lBar .cen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:baseline;margin:16px 0 7px;font-weight:800}#lBar .cen b{font:400 21px/1 "Lilita One",Nunito,sans-serif}#lBar .cen small{grid-column:1/-1;font-size:13px;font-weight:600}.bom{color:#8ff0b4}.medio{color:#ffcf6b}.ruim{color:#ff9c80}
+#medE{white-space:nowrap;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#1d1007d9;color:var(--areia);border-radius:12px;padding:8px 18px;text-align:center;font-weight:800}#medE small{display:block;font-size:13px;color:var(--texto)}
 </style>
+<div id="medE" hidden><span></span><small></small></div>
 <section id="log" class="tela modal" hidden role="dialog" aria-label="Log de desempenho"><div class="cx">
   <div class="topo"><h2>Desempenho</h2><button id="lFecha" class="sec">Fechar</button></div>
   <div class="n" id="lNum"></div>
-  <div class="l"><button id="lMede" class="forte">Medir o que pesa</button><button id="lCopia" class="sec">Copiar log</button><span id="lEst" role="status"></span></div>
-  <h3>O que pesa em cada quadro</h3><div id="lBar"><p>Toque em “Medir o que pesa”. O jogo pausa por alguns segundos e testa cada parte ligada e desligada neste aparelho.</p></div>
+  <h3>Cenários de teste</h3><p class="dic">Toque para marcar ou desmarcar. Cada um leva uns 5 segundos, com o jogo parado. A casa grande, as pessoas e as ilhas de teste só aparecem para você e somem no fim.</p>
+  <div id="lCen"></div>
+  <div class="l"><button id="lMede" class="forte">Medir</button><button id="lCopia" class="sec">Copiar log</button><button id="lTudo" class="sec">Desmarcar todos</button><span id="lEst" role="status"></span></div>
+  <h3>Resultado</h3><div id="lBar"><p>Ainda não medido neste aparelho.</p></div>
   <h3>Quedas registradas</h3><ul id="lQue"></ul>
   <p style="font-size:14px">O log guarda modelo da placa de vídeo, tamanho da tela e tempos do jogo. Ele fica só neste navegador: use “Copiar log” para enviar.</p>
 </div></section>

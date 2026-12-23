@@ -48,6 +48,10 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - jogar com amigo coloca a ilha no mesmo mar, nunca ao lado do amigo: cada um começa em casa e vai de jangada. O link de convite (menu) vale 7 dias
 - quando o jogo é atualizado, cada um volta para o mesmo lugar e o mar continua como estava
 
+## Medir o fps
+
+No jogo, `fps · log` embaixo do minimapa. São 9 cenários fixos (`CENAS`, em `public/jogo.js`): cada um roda 2,5 segundos de verdade, com a câmera girando, e depois mede quanto cada parte pesa. A casa, as pessoas e as ilhas de teste só existem na tela de quem mede. Peça nova que aparece na tela entra em `PARTES`.
+
 ## Entrada
 
 Cada navegador guarda o código da própria ilha. Quem liga a ilha ao Google abre a mesma ilha em qualquer aparelho, sem código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.
