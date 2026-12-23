@@ -150,7 +150,7 @@ class Jogo {
   /* ── atualização do jogo: guarda onde cada um está e continua dali ── */
   foto() {
     const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, ju: m.lugarJ(j), livre: true });
-    for (const c of this.contas.m.values()) if (c.volta) vs.push({ c: c.id, m: c.volta.mar.id, x: c.volta.x, z: c.volta.z, y: c.volta.yaw, b: c.volta.b, ju: (({ j, em, dono, u, w }) => ({ j, em, dono, u, w }))(c.volta), livre: c.volta.livre, ate: c.volta.ate });
+    for (const c of this.contas.m.values()) if (c.volta) vs.push({ c: c.id, m: c.volta.mar.id, x: c.volta.x, z: c.volta.z, y: c.volta.yaw, b: c.volta.b, ju: (({ j, em, dono, u, w, h }) => ({ j, em, dono, u, w, h }))(c.volta), livre: c.volta.livre, ate: c.volta.ate });
     return { v: 3, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
   }
   // quem estava jogando tem 3 minutos para voltar ao mesmo lugar; depois disso entra em casa, sem perder a mochila

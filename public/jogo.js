@@ -3997,7 +3997,7 @@ function pares(dt){
    if(a[11]>3.5&&random()<dt*a[11])for(const k of[-1.7,1.7])solta(x+s*2.6+c*k,.2,z+c*2.6-s*k,'#f2fffd',1,{f:.8,vy:1.7,g:-8,s:.05,v:.55,e:.5})}
   P.passo+=dt*(modo==1?4:cadencia(a[5]));if(P.gc!==null&&a[7]!==P.gc){P.golpe=0;P.no=naFrente(a[1],a[3],a[4]);P.tipo=P.no?GOLPE[TIPOS[P.no.tipo].item]:'luta';empunha(P.p,P.tipo=='luta'&&!P.mac?null:FERR[P.tipo]);P.guarda=2.2}if((P.guarda=(P.guarda||0)-dt)<0&&P.p.fer!==(P.arma?'fA':P.mac?'fM':null))empunha(P.p,P.arma?'fA':P.mac?'fM':null);const vy=P.yA===undefined?0:(a[2]-P.yA)/max(dt,.004);P.yA=a[2];P.vy=lerp(P.vy||0,vy,1-Math.exp(-dt*14));P.gc=a[7];aljava(P.p,!!P.arma);if(P.dor>0)P.dor-=dt*1.8;if(P.golpe>=0){P.golpe+=dt/(P.tipo=='arco'&&P.golpe>.5?.8:P.no?LIDA:.48);if(P.golpe>=1)P.golpe=-1}if(P.mart>=0&&(P.mart+=dt/1.2)>=1)P.mart=-1;
   if(modo==1&&jv){const v=pTmp.set(0,.2,-1.38).multiplyScalar(P.r.scale.x).applyEuler(P.r.rotation);P.g.position.copy(P.r.position).add(v);P.g.rotation.copy(P.r.rotation);empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:1,rem:a[5]>.1?sin(uT.value*4)*.12:0},dp)}
-  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3],a[2])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dp)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}if(po)poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,dor:P.dor,tipo:P.tipo,pega:-1,ar:P.cr?a[2]-ondaR(a[1],a[3])>1.1:a[2]-pisa(a[1],a[3])>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dp)}}
+  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3],a[2])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dp)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}if(po)poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,dor:P.dor,tipo:P.tipo,pega:-1,ar:a[2]-max(pisa(a[1],a[3],a[2],a[2]),P.cr?ondaR(a[1],a[3])+.8:-99)>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dp)}}
   poeNome(P.tag,P.g.position,1);P.tag.material.opacity=P.pausa?.5:1}
  leva();
  // quem está de carona é desenhado a partir da jangada que aparece aqui (a minha ou a de outro), não da posição que chegou: assim não escorrega
@@ -4089,7 +4089,8 @@ function chegaMar(d,era){
  const p=d.pos;Object.assign(PL,{x:p.x,z:p.z,yaw:p.y,vy:0,vel:0,nada:false,fundo:0,golpe:-1,bordo:!!p.b});cy=p.y;
  const emCasa=MINHA&&hypot(p.x-MINHA.x,p.z-MINHA.z)<MINHA.m.r*1.35;
  if(p.b)Object.assign(B,{x:p.x,z:p.z,yaw:p.y,v:0});else if(p.j)Object.assign(B,{x:p.j[0],z:p.j[1],yaw:p.j[2],v:0});else if(emCasa)Object.assign(B,VAGA,{v:0});else if(era!==d.id||hypot(B.x-p.x,B.z-p.z)>160){const[x,z]=aguaPerto(p.x,p.z);Object.assign(B,{x,z,yaw:p.y,v:0})}
- PL.y=p.b?1:p.ca?.3:chaoEm(p.x,p.z);CAR=null;ESP=p.ca?[...p.ca,performance.now()+15000]:null;morto=false;area=ilhaEm(PL.x,PL.z,1.25);passando=0;hora();clima();mares(0);jangada(0);
+ {const h=Number.isFinite(p.h)?p.h+.3:undefined;PL.y=p.b?1:p.ca?.3:chaoEm(p.x,p.z,h,h)}CAR=null;   // h: em que andar a pessoa estava
+ ESP=p.ca?[...p.ca,performance.now()+15000]:null;morto=false;area=ilhaEm(PL.x,PL.z,1.25);passando=0;hora();clima();mares(0);jangada(0);
  // estava em pé na própria jangada: volta para o convés
  if(p.em&&p.j){const[x,z]=doJan(B,B.yaw,clamp(p.em[0],-1.6,1.6),clamp(p.em[1],-2,2));Object.assign(PL,{x,z,y:B.y+CV[2]*jg.g.scale.x+.05,chao:true,nada:false})}
  visiveis();vistaJangada();pintaRede();alv.set(PL.x,PL.y+1.45,PL.z);$('nebla').classList.remove('on');
