@@ -66,6 +66,8 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - galinha, porco, cabra, filhotes e os quatro caranguejos: `moldeG(k,v,nv)`, `filhoteG(k,v,nv)` e `moldeB(k,nv)`, feitos por `carne()`. A forma é uma só e `nv` (0, 1, 2) diz em quantos pedaços ela é cortada; o de longe é o da Leve. Quem escolhe pela distância são `gados` e `bichos` (`a.det`), e `prepara()` monta o de perto antes da hora. Na Alta, penas em fileiras, couro, pelo, chifre, crista, olho e casca (atributos `aPl` e `aU`, no material `mBi`)
 - objetos soltos no chão (todos os de `SOLTOS`), mochila de quem caiu e espeto da fogueira: `itemG(k,q)`, `mochilaR` e `espetoR(q)`, montados por `pecaG(q,faz)`. De longe é o da Leve; quem troca é `bolsasNoChao`. Item novo sem modelo aparece como madeira: basta pôr a receita em `SOLTOS`
 - colete de couro: está em todos os corpos e `soFer()` só desenha em quem tem (`p.col`). Os pontos do colete têm `aT` 12; o bolso da camisa (`aT` 13) some embaixo dele
+- parede, porta e janela da casa, inteiras e machucadas (`larGeo`): `tab` faz uma tábua, reta ou com a ponta lascada; `tabuas` decide quais quebram, soltam ou racham, em volta do ponto do golpe; `solta` cuida das folhas da porta e da janela (torta, pendurada, no chão). O estágio continua vindo de `estrago(dn[chave])`
+- cercado machucado: `tombaCerca` só esconde a cerca inteira (muda a lista de triângulos, não os pontos) e `cercaQ(m,A,nv,q,es)` desenha a quebrada em `I.cerq`, uma chamada a mais só enquanto há estrago. `es` é o estágio de cada lado (`estCerca`)
 - a mancha escura do porco e da cabra é feita no material, nas três qualidades: `aPl` = tipo da pele - .4 + .8 x mancha
 - bancada, fogueira, coletor de chuva e baú (`mesaR`, `fogR`, `chuvaR`, `bauR`; a Leve usa `PECA.*` e `gB`/`gT`). O baú detalhado só aparece de perto (`bausPerto`), porque cada ilha tem vários
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
@@ -86,10 +88,8 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 ## Falta fazer
 
-- **parede, porta e janela machucadas pelos piratas**: três estágios de estrago (1 rachada, 2 com buracos, 3 quase caindo), em cada uma das três qualidades. Hoje é uma versão só, simples: `larGeo(l,m,dn)` corta as tábuas ao meio e abre um buraco (procure `tábua quebrada`). O estágio vem de `estrago(dn[chave])`; a troca é feita por `refazParedes(I)`, só quando muda de estágio. As lascas e a poeira de cada pancada estão em `racha(d)`
-- **cercado machucado pelos piratas**: hoje `tombaCerca(I,g)` só entorta a cerca (três estágios) e deita o lado que caiu, girando os pontos do modelo de vocês. Funciona nas três qualidades sem mexer em nada. Se quiser tábua quebrada de verdade, o estágio de cada lado (frente, direita, fundo, esquerda) vem de `I.cq.map(estCerca)`: 0 inteiro, 1 a 3 machucado, 4 no chão
 - só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, tubarão
+- um modelo só para todas: graveto, pedrinha, pinheiro, flor, telhado e piso da casa, jangada, tubarão
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
