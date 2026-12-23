@@ -32,7 +32,7 @@ function guarda(f, b) {
 }
 arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arquivos.get('/privacidade.html'));
 // PAGINA: muda quando a página muda; quem ficou com a antiga aberta é convidado a recarregar
-const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/som.js', '/mundo.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
+const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/som.js', '/mundo.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
 guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';window.PAGINA=' + JSON.stringify(PAGINA) + ';'));
 /* novidades.json: { id, t: [frases curtas] }. Quem publica troca o id e as frases; cada jogador vê uma vez. É lido do disco também na hora de desligar, quando os arquivos novos já chegaram */
 const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)) }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();

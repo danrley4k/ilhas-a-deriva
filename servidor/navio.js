@@ -23,14 +23,15 @@ module.exports = {
   /* ── loja ── */
   daVisita(c) { if (!c.loj || c.loj.v !== this.nv.id) c.loj = { v: this.nv.id, s: 0, p: 0 }; return c.loj; },
   fotoLoja(c) { const l = c.loj && c.loj.v === this.nv.id ? c.loj : null; return l ? [l.s, l.p] : [0, 0]; },
-  compra(j, k) {
-    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (!this.aBordo(j)) return; let q = null; for (const a of ['mat', 'com', 'rar']) q = q || M.LOJA[a].l.find(o => o[0] === k); if (!q) return; const [, n, preco] = q, l = this.daVisita(c);
+  compra(j, k, aba) {
+    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (!this.aBordo(j)) return; let q = null; const sem = aba === 'sem'; for (const a of sem ? ['sem'] : ['mat', 'com', 'rar']) q = q || M.LOJA[a].l.find(o => o[0] === k); if (!q) return; const [, n, preco] = q, l = this.daVisita(c);
     if ((c.moedas | 0) < preco) return nao('Faltam moedas', 'Faça missões ou venda alguma coisa.');
-    if (k === 'banquete') { const b = c.corpo; if (b.v >= maxV(c) && b.f > 97 && b.s > 97) return nao('Você já está satisfeito'); b.v = maxV(c); b.f = b.s = 100; j.ven = 0; this.mostraCorpo(j); this.vidaMudou(j); }
+    if (sem) { if ((c.sem && c.sem[k] || 0) + n > 99) return nao('Você já tem muitas dessas sementes'); this.daSemente(j, k, n); }
+    else if (k === 'banquete') { const b = c.corpo; if (b.v >= maxV(c) && b.f > 97 && b.s > 97) return nao('Você já está satisfeito'); b.v = maxV(c); b.f = b.s = 100; j.ven = 0; this.mostraCorpo(j); this.vidaMudou(j); }
     else if (k === 'flecha') { if (!c.feitos.arco) return nao('Você não tem arco'); if (c.fl + n > M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); c.fl += n; }
     else if (k === 'po') { if (l.p >= M.LIM) return nao('Acabou o Pó de Estrela', 'Chega mais na próxima visita.'); l.p++; this.acha(j, 'po', n); }
     else { if (cabe(c, k) < n) return nao('Mochila cheia', 'Libere espaço e tente de novo.'); c.inv[k] += n; }
-    c.moedas -= preco; manda(j, { t: 'lj', k, n, p: preco }); this.mudou(j);
+    c.moedas -= preco; manda(j, { t: 'lj', k, n, p: preco, s: sem ? 1 : undefined }); this.mudou(j);
   },
   vende(j, k) {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (!this.aBordo(j)) return; const q = M.LOJA.ven.l.find(o => o[0] === k); if (!q) return; const [, n, paga] = q, l = this.daVisita(c);

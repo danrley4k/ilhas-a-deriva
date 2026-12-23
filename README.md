@@ -208,6 +208,17 @@ Um navio grande que chega, ancora no meio do mar por 15 minutos, vai embora e vo
 - **Desenho e tripulação em `public/navio.js`.** A tripulação só existe na tela de cada um; o servidor não sabe dela.
 - **Para testar:** `NAVIO=5` faz ele chegar em 5 segundos, e `NAVIO_FICA=60` encurta a visita.
 
+## Plantação
+
+Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 12). Em cada um se planta uma semente, que se rega com o cantil e se colhe.
+
+- **Listas em `public/mundo.js`:** `COISAS` (o que se põe na terra: tamanho, custo e limite), `PLANTA` (tempo e o que dá), `COME` (o que cada comida devolve), `SEM_ARB` e `SEM_CX` (sementes achadas em arbustos e em caixas). `podeCoisa` diz se cabe no lugar.
+- **Regras em `servidor/horta.js`:** `pc` põe, `tc` tira, `pl` planta, `rg` rega (um gole molha tudo em volta) e `hc` colhe tudo que está pronto por perto. O servidor manda `hr` com a lista da ilha e `sm` quando a pessoa ganha semente.
+- **Guardado na conta:** `co` (as coisas, com quanto cada planta já cresceu) e `sem` (sementes, fora da mochila). A planta cresce com a pessoa fora do jogo; sem água, na metade da velocidade.
+- **Quem mexe:** o dono e o grupo dele. Visitante e pirata não colhem.
+- `COISAS` serve também para o que vier depois (lampião, cama, mudas).
+- **Para testar:** `HORTA=60` faz tudo crescer 60 vezes mais rápido.
+
 ## Próximas atualizações
 
 A aba "Próximas atualizações", na janela do botão de atualizações, vem de `proximas.json` (nome, descrição e `f: 1` no que está sendo feito). Ao publicar uma parte, tire-a da lista e marque a seguinte.

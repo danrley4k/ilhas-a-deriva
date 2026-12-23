@@ -45,11 +45,15 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 @media(max-width:640px){#rank .cx{padding:12px 12px 10px;gap:9px}#rkA button{padding:6px 12px}#rkC{display:grid;grid-template-columns:repeat(3,1fr)}#rkC button{justify-content:center;padding:4px 6px;font-size:13px}#rkL th:nth-child(n+3):not(.at),#rkL td:nth-child(n+3):not(.at){display:none}#rkL th.at,#rkL td.at{border-radius:0 11px 11px 0}}
 @media(max-height:480px){#rank .cx{gap:6px;height:100%}#rkC button{min-height:30px;padding:2px 9px 2px 6px;font-size:12.5px}#rkL td{height:34px;padding-top:2px;padding-bottom:2px}.rkP svg{width:26px;height:26px}#rkA button{min-height:32px}}
 #vols{grid-column:1/-1}#vols>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 20px}#vols label{display:grid;grid-template-columns:74px minmax(0,1fr) 44px;align-items:center;gap:10px;min-height:40px;font-weight:700;font-size:14.5px}#vols input{width:100%;height:28px;margin:0;accent-color:#ffd23f;cursor:pointer;touch-action:pan-y}#vols b{text-align:right;font:800 14px/1 Nunito,sans-serif;color:var(--texto);font-variant-numeric:tabular-nums}
+/* escolher a semente */
+#sem .cx{display:flex;flex-direction:column;gap:10px;overflow:hidden;max-height:100%;background:#07313ff5!important}#smL{min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}#smL button{display:flex;align-items:center;gap:11px;min-height:56px;padding:7px 13px 7px 10px;border-radius:14px;background:#ffffff1a;color:var(--texto);text-align:left}#smL svg.i{flex:none;width:38px;height:38px}#smL span{flex:1;min-width:0}#smL b{display:block;font:800 16px/1.25 Nunito,sans-serif;color:#ffe3ae}#smL small{display:block;font-size:12.5px;font-weight:600;line-height:1.3;opacity:.9}#smL em{font:800 19px/1 Nunito,sans-serif;color:#ffd23f}#smL .nao{background:#ffffff0b;opacity:.75}#smL .nao svg.i{filter:grayscale(1);opacity:.5}#smL .nao em{color:inherit}#smT{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:700;font-size:14.5px;cursor:pointer}#smT[hidden]{display:none}#smC{width:22px;height:22px;flex:none;accent-color:#ffd23f}
+@media(max-height:480px){#sem .cx{gap:6px}#smL button{min-height:46px;padding:4px 12px 4px 9px}#smL svg.i{width:30px;height:30px}#smL b{font-size:14.5px}#smL small{font-size:11.5px}#smT{min-height:30px;font-size:13.5px}}
+#obP .pag{box-shadow:inset 0 0 0 1.5px #8fe6a5;color:#c9ffd6}
 /* loja do Navio Mercante */
 #loja .cx{width:min(720px,100%);height:min(560px,100%);display:flex;flex-direction:column;gap:10px;overflow:hidden;background:#07313ff5!important}#loja .topo,#ljA,#ljF{flex:none}#ljM{display:flex;align-items:center;gap:6px;font:800 18px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums}#ljM svg.i{width:26px;height:26px}#ljA{align-self:flex-start;max-width:100%}#ljA button{padding:6px 16px}#ljF{margin:0;min-height:1.4em;font-size:14.5px;line-height:1.4;color:#ffe3ae}
 #ljL{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;overscroll-behavior:contain}#ljL ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ljL li{display:flex;align-items:center;gap:11px;padding:8px 9px 8px 11px;border-radius:14px;background:#ffffff17;min-width:0}#ljL li>svg.i{flex:none;width:38px;height:38px}#ljL li span{flex:1;min-width:0}#ljL li b{display:block;font:800 15.5px/1.25 Nunito,sans-serif;color:var(--texto)}#ljL li small{display:block;font-size:12.5px;line-height:1.3;opacity:.85}
 #ljL li button{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:76px;min-height:42px;padding:5px 11px;font-size:16px;font-variant-numeric:tabular-nums}#ljL li button svg.i{width:21px;height:21px}#ljL .nao{background:#ffffff0b}#ljL .nao>svg.i{opacity:.55}
-@media(max-width:640px){#loja .cx{padding:12px;height:min(640px,100%)}#ljL ul{grid-template-columns:minmax(0,1fr)}#ljA{align-self:stretch}#ljA button{flex:1 1 0;padding:6px 2px;font-size:13.5px}}
+@media(max-width:640px){#loja .cx{padding:12px;height:min(640px,100%)}#ljL ul{grid-template-columns:minmax(0,1fr)}#ljA{align-self:stretch}#ljA button{flex:1 1 auto;padding:6px 1px;font-size:13px}}
 @media(max-height:480px){#loja .cx{gap:6px;padding:8px 12px}#loja h2{font-size:21px}#ljA button{min-height:32px;padding:4px 14px;font-size:14px}#ljF{font-size:13px}#ljL li{padding:5px 8px 5px 10px}#ljL li>svg.i{width:30px;height:30px}#ljL li b{font-size:14px}#ljL li small{font-size:11.5px}#ljL li button{min-height:36px;min-width:68px;font-size:14.5px}}
 /* missões: três cartões, um por dificuldade; e a coleção de itens raros */
 #mis .cx{width:min(820px,100%);display:flex;flex-direction:column;gap:12px;overflow:hidden;max-height:100%;background:#07313ff5!important}#mis .cx.ra{height:min(620px,100%)}#mis .topo{flex:none}#msA button{padding:6px 18px}#msM{margin-left:auto;display:flex;align-items:center;gap:6px;font:800 18px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums}#msM svg.i{width:26px;height:26px}
@@ -287,7 +291,7 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
  #grupo{left:auto;right:5px;top:150px;width:88px;padding:4px 7px}#hud #grupo b{font-size:11px}
  #bolsa{--s:49px;bottom:7px;gap:5px;padding:5px}
  .toque :is(#obA,#fazB){left:20px;bottom:258px;width:46px;height:46px}.toque #fazB{left:16px!important;width:54px;height:54px;bottom:194px}
- #obP{gap:3px;padding:5px}#obP .sl{width:43px;height:50px}#obP .sl svg.i{width:22px;height:22px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12.5px}#obOk{right:12px;bottom:122px;width:74px;height:74px}#obX{right:94px;bottom:122px;width:48px;height:48px}#obG{right:80px;bottom:178px;width:48px;height:48px}#hud.obra #joy{bottom:122px}
+ #obP{gap:3px;padding:5px}#obP .sl{width:min(43px,calc((var(--lw,100vw) - 38px)/8));height:50px}#obP .sl svg.i{width:22px;height:22px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12.5px}#obOk{right:12px;bottom:122px;width:74px;height:74px}#obX{right:94px;bottom:122px;width:48px;height:48px}#obG{right:80px;bottom:178px;width:48px;height:48px}#hud.obra #joy{bottom:122px}
 }
 /* celular deitado: painéis em cima, controles embaixo */
 @media(max-height:480px){
@@ -307,7 +311,7 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
  .toque #joy{left:22px;bottom:14px}.toque :is(#obA,#fazB){left:140px;bottom:14px;width:46px;height:46px}.toque #fazB{left:136px!important;bottom:68px;width:52px;height:52px}
  .toque #bts{right:14px;bottom:12px}#bBate{width:70px;height:70px}#bPula{right:78px;width:46px;height:46px}
  #bInt{width:56px;height:56px;margin-left:-28px;bottom:66px}.toque #bInt{right:92px;bottom:66px;width:56px;height:56px;font-size:11px}#bInt svg.i{width:30px;height:30px}.toque #mocB{right:26px;bottom:92px;width:46px;height:46px}
- #hud.obra #obra{bottom:4px;gap:3px}#obP{gap:3px;padding:4px}#obP .sl{width:42px;height:46px}#obP .sl svg.i{width:20px;height:20px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12px;padding:3px 11px}#obOk{right:14px;bottom:12px;width:70px;height:70px;font-size:13px!important}#obX{right:92px;bottom:12px;width:46px;height:46px;font-size:12px}#obG{right:80px;bottom:66px;width:46px;height:46px;font-size:12px}
+ #hud.obra #obra{bottom:4px;gap:3px}#obP{gap:3px;padding:4px}#obP .sl{width:39px;height:46px}#obP .sl svg.i{width:20px;height:20px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12px;padding:3px 11px}#obOk{right:14px;bottom:12px;width:70px;height:70px;font-size:13px!important}#obX{right:92px;bottom:12px;width:46px;height:46px;font-size:12px}#obG{right:80px;bottom:66px;width:46px;height:46px;font-size:12px}
 }
 </style>
 <div id="hud" aria-live="off">
@@ -494,6 +498,11 @@ button.it.fer{background:#ffcf6b33;box-shadow:inset 0 0 0 1.5px #ffcf6b73}button
   <div class="topo"><div id="atzA" class="seg" role="tablist"><button role="tab" data-a="ja">Já chegou</button><button role="tab" data-a="vem">Próximas<span> atualizações</span></button></div><button id="fechaAz" class="sec x" aria-label="Voltar aos ajustes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
   <div id="atzL"></div>
 </div></section>
+<section id="sem" class="tela modal" hidden role="dialog" aria-label="Escolher a semente"><div class="cx m">
+  <div class="topo"><h2>O que plantar?</h2><button id="fechaSm" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
+  <div id="smL"></div>
+  <label id="smT"><input id="smC" type="checkbox"><span id="smN"></span></label>
+</div></section>
 <section id="loja" class="tela modal" hidden role="dialog" aria-label="Loja do Navio Mercante"><div class="cx">
   <div class="topo"><h2 id="ljT"></h2><b id="ljM" aria-label="Suas moedas"></b><button id="fechaLj" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
   <div id="ljA" class="seg" role="tablist"></div>
@@ -548,6 +557,7 @@ button.it.fer{background:#ffcf6b33;box-shadow:inset 0 0 0 1.5px #ffcf6b73}button
 <script src="config.js"></script>
 <script src="som.js"></script>
 <script src="navio.js"></script>
+<script src="horta.js"></script>
 <script src="jogo.js"></script>
 </body>
 </html>
