@@ -35,22 +35,24 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - só Leve e Média, falta a Alta realista: pedra grande, árvore da mata
 - um modelo só para todas: graveto, pedrinha, coqueiro, pinheiro, flor, bancada, baú, peças da casa, jangada, animais, caranguejos, tubarão
 - na Alta só muda a textura: pessoas
-- farol níveis 2 e 3: só tem modelo simples (`fazTorre` e `baseTorre`, em `jogo.js`). Medidas na seção abaixo
+- farol níveis 2 a 5: só tem modelo simples (`fazTorre` e `baseTorre`, em `jogo.js`). Cada nível tem que parecer mais imponente que o anterior. Medidas na seção abaixo
+- cais níveis 2 a 4: só tem modelo simples (`fazCais`, em `jogo.js`), posto por cima do cais de sempre (`PECA.pier`). Medidas na seção abaixo
 - piso em estacas: a casa agora pode ficar até 7 m acima do chão no morro. As estacas compridas estão peladas: faltam travessas em X e alguma coisa embaixo
 
-## Farol que dá para entrar (níveis 2 e 3)
+## Farol que dá para entrar (níveis 2 a 5)
 
-O nível 1 é o farol de sempre e continua maciço. No 2 e no 3 o personagem entra, sobe a escada em caracol e sai na sacada. Quem anda usa os números de `FAROL`, em `mundo.js`. **O modelo pode mudar à vontade, menos nestas medidas**, senão a pessoa pisa no ar ou atravessa a parede. Em metros; origem no meio da base, na altura do chão de dentro; porta em +z.
+O nível 1 é o farol de sempre e continua maciço. Do 2 em diante o personagem entra, sobe a escada em caracol e sai na sacada. Quem anda usa os números de `FAROL`, em `mundo.js`. **O modelo pode mudar à vontade, menos nestas medidas**, senão a pessoa pisa no ar ou atravessa a parede. Em metros; origem no meio da base, na altura do chão de dentro; porta em +z.
 
-| | nível 2 | nível 3 |
-|---|---|---|
-| `B` raio da base de pedra | 3,2 | 3,8 |
-| `Ri` raio por dentro da parede | 2,1 | 2,4 |
-| `Re` raio por fora da parede, em cima (embaixo pode ser mais largo, até `B`) | 2,45 | 2,8 |
-| `H` altura do piso de cima | 5,44 | 15,04 |
-| voltas da escada (3,2 m de subida por volta) | 1,7 | 4,7 |
-| `Rg` até onde vai a sacada | 4, só na frente, 3,4 de largura | 4,2, em volta toda |
-| `luz` altura da lâmpada | 11,4 | 16,9 |
+| | nível 2 | nível 3 | nível 4 | nível 5 |
+|---|---|---|---|---|
+| nome | Farol alto | Grande farol | Farol mestre | Farol dos mares |
+| `B` raio da base de pedra | 3,2 | 3,8 | 4,2 | 4,7 |
+| `Ri` raio por dentro da parede | 2,1 | 2,4 | 2,6 | 2,9 |
+| `Re` raio por fora da parede, em cima (embaixo pode ser mais largo, até `B`) | 2,45 | 2,8 | 3,1 | 3,45 |
+| `H` altura do piso de cima | 5,44 | 15,04 | 21,44 | 27,84 |
+| voltas da escada (3,2 m de subida por volta) | 1,7 | 4,7 | 6,7 | 8,7 |
+| `Rg` até onde vai a sacada | 4, só na frente, 3,4 de largura | 4,2, em volta toda | 4,7, em volta | 5,2, em volta |
+| `luz` altura da lâmpada | 11,4 | 16,9 | 23,3 | 29,7 |
 
 - Porta: 1,4 de largura e 2,4 de altura, em +z, embaixo e no piso de cima.
 - Escada: vai da coluna do meio (raio 0,28) até a parede. Começa no ângulo 0,6 rad a partir da porta e sobe no sentido de +z para +x: `x = sen(a)·r`, `z = cos(a)·r`, altura = `(a − 0,6) / 2π × 3,2`.
@@ -59,3 +61,16 @@ O nível 1 é o farol de sempre e continua maciço. No 2 e no 3 o personagem ent
 - São três peças: **base** (sempre aparece: pedra, degraus de fora, sacada e grade), **fora** (casca, janelas, telhado e lâmpada: some para quem está dentro ou na sacada) e **dentro** (parede vista só pelo lado de dentro, escada, coluna e piso de cima). Tudo que fica acima de `H` vai em **fora**, para não tapar o personagem lá em cima.
 - A parede de **dentro** só pode ter a face virada para o meio. É isso que deixa a câmera, do lado de fora, ver o personagem na escada.
 - Para um farol maior, mude os números em `FAROL` e tudo acompanha: andar, escada, porta e encaixe. Mantenha 3,2 m por volta e `Ri` de 2,1 para cima, senão não cabe.
+
+## Cais (níveis 2 a 4)
+
+Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sempre tem 2,7 de largura (x de −1,35 a 1,35) e vai de z 0 a 13,5: não mude. A jangada para em (0, −3,7), virada para o mar, então nada pode ocupar z menor que 1,2 além do que já existe.
+
+| | o que tem | onde a pessoa pisa além do deque (`CAIS[nv].plat`, em `mundo.js`) |
+|---|---|---|
+| 2, Cais reforçado | portal com placa e bandeirolas na entrada (z 12,3), lanternas, barril e caixa ao lado | nada |
+| 3, Porto | plataforma atravessada na ponta, cobertura de palha de um lado e guindaste do outro | x de −4,4 a 4,4, z de 1,4 a 5,2 |
+| 4, Grande porto | pilares de pedra, postes de ferro, toldo azul e branco, mastro com bandeira | x de −4,8 a 4,8, z de 1,4 a 5,6 |
+
+- A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
+- As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.

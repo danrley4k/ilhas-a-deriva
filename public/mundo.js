@@ -50,11 +50,16 @@
     arco: { n: 'Arco', d: 'Atira de longe em quem está selecionado ou no bicho à sua frente. Vem com 8 flechas.', c: { madeira: 8, fibra: 12, metal: 2 }, p: 15 },
     corda: { n: 'Corda', d: 'Amarra um animal para levar. Na jangada, prenda na vela.', c: { fibra: 8 }, p: 6 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
+    cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Guarde a mochila inteira no baú sem sair do cais.', c: { madeira: 30, pedra: 20, fibra: 10 }, p: 6, m: 512 },
     casco: { n: 'Casco reforçado', d: 'Nível 3. Mais veloz e com um baú de 20 quadrados para o saque.', c: { tabua: 15, metal: 10 }, p: 15 },
     leme: { n: 'Leme e proa', d: 'Nível 4. Vira mais depressa, anda ainda mais, leva 5 animais e o baú passa a ter 30 quadrados.', c: { tabua: 20, pano: 12, metal: 14, perola: 3 }, p: 22 },
-    farol: { n: 'Farol', d: 'Nível 1. Todo o mar vê a luz da sua ilha. Você escolhe o lugar.', c: { pedra: 20, metal: 14, perola: 8 }, p: 40, m: 8 },
-    farol2: { n: 'Farol alto', d: 'Nível 2. Maior e oco por dentro: entre, suba a escada e olhe da sacada da frente.', c: { pedra: 30, tabua: 20, metal: 12 }, p: 20, m: 32 },
-    farol3: { n: 'Grande farol', d: 'Nível 3. O mais alto de todos: a escada vai até o topo, com o mar inteiro em volta.', c: { pedra: 40, tabua: 30, metal: 24, perola: 6 }, p: 25, m: 64 } };
+    cais3: { n: 'Porto', d: 'Nível 3. Plataforma larga na ponta, com cobertura e guindaste. Traz a sua jangada de volta de onde ela estiver.', c: { tabua: 30, pedra: 40, pano: 8, metal: 10 }, p: 12, m: 1024 },
+    farol: { n: 'Farol', d: 'Nível 1. O mapa mostra quem pisa na sua ilha, mesmo com você longe. Você escolhe o lugar.', c: { pedra: 20, metal: 14, perola: 8 }, p: 40, m: 8 },
+    farol2: { n: 'Farol alto', d: 'Nível 2. Avisa quando um inimigo chega perto da sua ilha. Dá para entrar e subir até a sacada.', c: { pedra: 30, tabua: 20, metal: 12 }, p: 20, m: 32 },
+    farol3: { n: 'Grande farol', d: 'Nível 3. O mapa mostra os inimigos até as ilhas vizinhas, os tubarões e os caranguejos. A escada vai até o topo.', c: { pedra: 40, tabua: 30, metal: 24, perola: 6 }, p: 25, m: 64 },
+    farol4: { n: 'Farol mestre', d: 'Nível 4. Vigia quase o mar todo e mostra o nome, o nível e quem está carregando saque.', c: { pedra: 60, tabua: 40, metal: 40, perola: 12 }, p: 30, m: 128 },
+    farol5: { n: 'Farol dos mares', d: 'Nível 5. Vigia o mar inteiro, avisa quem chega pela neblina e conta quem está nos outros mares.', c: { pedra: 80, tabua: 60, pano: 20, metal: 60, perola: 24 }, p: 40, m: 256 },
+    cais4: { n: 'Grande porto', d: 'Nível 4. De pedra e ferro. A até 200 m dele a sua jangada anda 25% mais rápido.', c: { tabua: 50, pedra: 80, metal: 30, perola: 6 }, p: 20, m: 2048 } };
   const FLECHA = { c: { madeira: 2, pedra: 1, fibra: 1 }, n: 5, max: 40 }, ARCO = { alcance: 30, vel: 34, gente: 20, bicho: 34, espera: 850 };      // cada feixe faz 5 flechas; elas não ocupam a mochila
   // jangada: meia largura, meio comprimento e altura do convés; com a vela ela cresce por inteiro
   const JAN = { l: 2.05, c: 2.45, a: .2, vela: 1.22 };
@@ -63,7 +68,7 @@
   const MANSOS = { tropical: [0, 0, 1], praia: [0, 0], mata: [1, 2, 0], gelo: [2] }, LEITE = 360, CASTRO = 8, CONVES = f => f.leme ? 5 : 3, BAUJ = f => f.leme ? 30 : 20;      // LEITE: segundos por comida em casa (junta até 4); CASTRO: quantos cabem numa ilha; CONVES: quantos numa jangada
   // mochila em quadrados: cada um leva até PILHA do mesmo item. Ferramenta não empilha: ocupa um quadrado inteiro
   // jangada: quantos troncos e fibras para ficar pronta, e a ordem das melhorias (cada uma pede a anterior)
-  const TRONCOS = 20, AMARRA = 8, NIVEIS = ['vela', 'casco', 'leme'], ANTES = { farol2: 'farol', farol3: 'farol2' }, podeNivel = (k, f, pronta) => { if (ANTES[k]) return !!f[ANTES[k]]; const i = NIVEIS.indexOf(k); return i < 0 || pronta && (!i || !!f[NIVEIS[i - 1]]); };
+  const TRONCOS = 20, AMARRA = 8, NIVEIS = ['vela', 'casco', 'leme'], ANTES = { farol2: 'farol', farol3: 'farol2', farol4: 'farol3', farol5: 'farol4', cais3: 'cais2', cais4: 'cais3' }, podeNivel = (k, f, pronta) => { if (ANTES[k]) return !!f[ANTES[k]]; const i = NIVEIS.indexOf(k); return i < 0 || pronta && (!i || !!f[NIVEIS[i - 1]]); };
   // peças feitas na mesa ou no cais: do que são feitas
   const FEITIO = { tabua: { madeira: 3 }, pano: { fibra: 4 } };
   const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'cantil', 'lanca', 'arco', 'corda'], quadrados = f => f.mochila ? 30 : 20;
@@ -150,11 +155,14 @@
   const PADRAO = { mesa: [...MESA, -.5], fogueira: [...FIX.fogueira, 0], chuva: [...FIX.chuva, 0], farol: [...FIX.farol, 0] }, OBJETOS = Object.keys(PADRAO), lugarDe = (mv, k) => mv && mv[k] || PADRAO[k];
   /* farol, por nível. O 1 é maciço; do 2 em diante dá para entrar e subir.
      B: raio da base (o chão de dentro fica na altura dela). Ri, Re: raio por dentro e por fora da parede. voltas x passo = H, a altura do piso de cima.
-     Rg: até onde vai a sacada (sac: meia largura dela, só na frente; sem isso ela dá a volta toda). luz: altura da lâmpada */
-  const FAROL = [null, { l: 2.6, f: 2.6, t: 2.6, q: 3, p: 3, luz: 10.6 },
-    { l: 3.2, f: 4.2, t: 3.2, q: 3.6, p: 3.4, B: 3.2, Ri: 2.1, Re: 2.45, voltas: 1.7, passo: 3.2, H: 5.44, Rg: 4, sac: 1.7, luz: 11.4 },
-    { l: 3.8, f: 4.8, t: 3.8, q: 4.2, p: 4, B: 3.8, Ri: 2.4, Re: 2.8, voltas: 4.7, passo: 3.2, H: 15.04, Rg: 4.2, luz: 16.9 }];
-  const nvFarol = f => f < 0 ? 1 : !(f & 8) ? 0 : f & 64 ? 3 : f & 32 ? 2 : 1, NV = { farol: 1, farol2: 2, farol3: 3 };
+     Rg: até onde vai a sacada (sac: meia largura dela, só na frente; sem isso ela dá a volta toda). luz: altura da lâmpada.
+     vigia: até que distância da ilha ele mostra os inimigos ao dono (`vigia`, no servidor) */
+  const FAROL = [null, { l: 2.6, f: 2.6, t: 2.6, q: 3, p: 3, luz: 10.6, vigia: 80 },
+    { l: 3.2, f: 4.2, t: 3.2, q: 3.6, p: 3.4, B: 3.2, Ri: 2.1, Re: 2.45, voltas: 1.7, passo: 3.2, H: 5.44, Rg: 4, sac: 1.7, luz: 11.4, vigia: 200 },
+    { l: 3.8, f: 4.8, t: 3.8, q: 4.2, p: 4, B: 3.8, Ri: 2.4, Re: 2.8, voltas: 4.7, passo: 3.2, H: 15.04, Rg: 4.2, luz: 16.9, vigia: 420 },
+    { l: 4.2, f: 5.2, t: 4.2, q: 4.6, p: 4.4, B: 4.2, Ri: 2.6, Re: 3.1, voltas: 6.7, passo: 3.2, H: 21.44, Rg: 4.7, luz: 23.3, vigia: 800 },
+    { l: 4.7, f: 5.7, t: 4.7, q: 5.1, p: 4.9, B: 4.7, Ri: 2.9, Re: 3.45, voltas: 8.7, passo: 3.2, H: 27.84, Rg: 5.2, luz: 29.7, vigia: 3000 }];
+  const nvFarol = f => f < 0 ? 1 : !(f & 8) ? 0 : f & 256 ? 5 : f & 128 ? 4 : f & 64 ? 3 : f & 32 ? 2 : 1, NV = { farol: 1, farol2: 2, farol3: 3, farol4: 4, farol5: 5 };
   // degrau de fora: altura e fundo. INI: ângulo em que a escada começa (0 é a porta). PLAT: que fração da volta tem piso lá em cima. VAO: meia porta. EIXO: a coluna do meio
   const ESPELHO = .3, PISADA = .42, INI = .6, PLAT = .4, VAO = .7, EIXO = .28, volta = v => v - floor(v);
   const praFarol = ([x, z, r], X, Z) => { const s = Math.sin(r), c = cos(r), a = X - x, b = Z - z; return [a * c - b * s, a * s + b * c]; }, doFarol = ([x, z, r], a, b) => { const s = Math.sin(r), c = cos(r); return [x + a * c + b * s, z + b * c - a * s]; };
@@ -189,6 +197,12 @@
   }
   // os quatro cantos de um objeto, com o giro dele; e: aumenta ou diminui
   const cantos = (k, [x, z, r = 0], e = 1, nv) => { const q = tamanho(k, nv), s = Math.sin(r), c = cos(r); return [[-q.l, -q.t], [q.l, -q.t], [q.l, q.f], [-q.l, q.f]].map(([a, b]) => [x + (a * c + b * s) * e, z + (b * c - a * s) * e]); };
+  /* cais, por nível. O deque de sempre (m.pier) não muda; do 3 em diante tem uma plataforma atravessada na ponta.
+     plat: [meia largura, onde começa, onde termina], contado da ponta do cais. PORTO: até onde o cais 4 empurra a jangada, e quanto */
+  const CAIS = [null, {}, {}, { plat: [4.4, 1.4, 5.2] }, { plat: [4.8, 1.4, 5.6] }], NVC = { cais2: 2, cais3: 3, cais4: 4 }, PORTO = [200, 1.25];
+  const nvCais = f => f < 0 ? 1 : f & 2048 ? 4 : f & 1024 ? 3 : f & 512 ? 2 : 1;
+  // o ponto (contado da ilha) está em cima do cais? q: folga
+  const noDeque = (m, nv, x, z, q = 0) => { const p = m.pier, c = p && CAIS[nv].plat; return !!p && (abs(x) < p.w + q && z > p.z0 - q && z < p.z1 || !!c && abs(x) < c[0] + q && z > p.z0 + c[1] - q && z < p.z0 + c[2] + q); };
   // vinte e cinco pontos espalhados pelo objeto, para conferir o chão embaixo dele
   const pontos = (k, [x, z, r = 0], e = 1, nv) => { const q = tamanho(k, nv), s = Math.sin(r), c = cos(r), l = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const a = q.l * (i / 2 - 1) * e, b = (-q.t + (q.t + q.f) * j / 4) * e; l.push([x + a * c + b * s, z + b * c - a * s]); } return l; };
   // dois objetos se encostam? (retângulos girados)
@@ -318,5 +332,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

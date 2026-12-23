@@ -92,9 +92,15 @@ Baú, bancada, fogueira, coletor de chuva e farol podem ir para onde o dono quis
 
 ## Farol em níveis
 
-São três obras: `farol`, `farol2` e `farol3`, uma pedindo a anterior (`ANTES`). Quem constrói escolhe o lugar; ao aumentar, o padrão é o mesmo lugar. O 1 é maciço, o 2 tem escada até a sacada da frente e o 3 vai até o topo, com sacada em volta.
+São cinco obras, de `farol` a `farol5`, uma pedindo a anterior (`ANTES`). Na página Criar elas aparecem como um item só, que mostra o próximo nível (`fichaDe`). Quem constrói escolhe o lugar; ao aumentar, o padrão é o mesmo lugar. O 1 é maciço, o 2 tem escada até a sacada da frente e os outros vão até o topo, com sacada em volta.
 As medidas estão em `FAROL`, em `mundo.js`, e valem para andar e para o modelo. `pisoFarol` diz em que altura se pisa (chão, volta da escada, piso de cima, sacada ou degrau de fora), `tetoFarol` o que está acima da cabeça e `paredeFarol` segura na parede redonda, deixa passar pela porta e prende na grade. `baseFarol` acha a altura da base e quantos degraus a porta precisa.
 Na escada a câmera gira junto (`torreAnda`), então basta andar para a frente. Quem está dentro não vê a casca (`noTorre`, `PL.tor`). Bicho não alcança quem está no alto.
+
+Cada nível também vigia em volta da ilha (`vigia`, em `mar.js`, uma vez por segundo) e conta ao dono, mesmo com ele longe: 1, quem pisa na ilha (80 m); 2, avisa quem chega perto (200 m); 3, vizinhas, tubarões e caranguejos (420 m); 4, nome, nível e quem leva saque (800 m); 5, o mar inteiro, quem sai da neblina e quantos estão nos outros mares. O que sai do servidor é só o que aquele farol vê, então não dá para espiar. Amigo e grupo não contam como inimigo. O mesmo inimigo só gera outro aviso depois de 90 segundos longe.
+
+## Cais em níveis
+
+`cais2`, `cais3` e `cais4` são feitos na bancada e mudam o visual do cais de casa. O 2 deixa guardar a mochila inteira no baú sem sair do cais (ação `g`), o 3 traz a jangada de volta (ação `tj`) e o 4 faz a jangada andar 25% mais rápido a até 200 m dele (`PORTO`, conferido em `ritmo`, no `server.js`). `noDeque` diz onde se pisa.
 
 ## Casa no morro
 
@@ -147,7 +153,7 @@ Ninguém é teleportado para subir ou descer: a pessoa pula na jangada, anda at�
 
 ### Níveis da jangada
 
-1: 20 troncos (5 por toque) e 8 fibras. 2: vela. 3: casco reforçado com baú. 4: leme e proa. Cada nível pede o anterior (`NIVEIS`, `podeNivel`) e leva tábuas (3 madeiras) e panos (4 fibras), feitos na mesa ou no cais (`FEITIO`, ação `fi`). No píer de casa, com a jangada encostada, o botão Melhorar abre a mesma mesa só com o que é da jangada (`CAIS`). Quem já tinha jangada antes da mudança continua com ela.
+1: 20 troncos (5 por toque) e 8 fibras. 2: vela. 3: casco reforçado com baú. 4: leme e proa. Cada nível pede o anterior (`NIVEIS`, `podeNivel`) e leva tábuas (3 madeiras) e panos (4 fibras), feitos só na bancada (`FEITIO`, ação `fi`). No píer de casa, com a jangada encostada, o botão Melhorar abre a mesma mesa só com o que é da jangada (`CAIS`). Quem já tinha jangada antes da mudança continua com ela.
 
 ### Carona
 
