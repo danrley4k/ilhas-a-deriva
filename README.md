@@ -98,6 +98,10 @@ Na escada a câmera gira junto (`torreAnda`), então basta andar para a frente. 
 
 Cada nível também vigia em volta da ilha (`vigia`, em `mar.js`, uma vez por segundo) e conta ao dono, mesmo com ele longe: 1, quem pisa na ilha (80 m); 2, avisa quem chega perto (200 m); 3, vizinhas, tubarões e caranguejos (420 m); 4, nome, nível e quem leva saque (800 m); 5, o mar inteiro, quem sai da neblina e quantos estão nos outros mares. O que sai do servidor é só o que aquele farol vê, então não dá para espiar. Amigo e grupo não contam como inimigo. O mesmo inimigo só gera outro aviso depois de 90 segundos longe.
 
+## Cercado e filhotes
+
+`cercado` e `cercado2` são feitos na bancada, com lugar escolhido (`NIV` diz de qual objeto é cada obra e o nível dela). Limite de animais por ilha (`CASTRO`): 8 sem cercado, 12 no nível 1 e 16 no 2. Quem mora na ilha anda até a porteira e fica dentro (`passoGado`, `cercaDe`); preso no caminho por 25 s, ou sem ninguém olhando, já aparece lá. Dois adultos do mesmo tipo dão um filhote a cada 20 minutos (`CRIA`, `criaGado`), até encher; o filhote cresce em 10 minutos (`CRESCE`) e antes disso não dá comida nem vai na corda. A ação `gt` colhe de todos de uma vez. `paredeCerca` segura a pessoa na cerca; pulando, ela passa por cima.
+
 ## Cais em níveis
 
 `cais2`, `cais3` e `cais4` são feitos na bancada e mudam o visual do cais de casa. O 2 deixa guardar a mochila inteira no baú sem sair do cais (ação `g`), o 3 traz a jangada de volta (ação `tj`) e o 4 faz a jangada andar 25% mais rápido a até 200 m dele (`PORTO`, conferido em `ritmo`, no `server.js`). `noDeque` diz onde se pisa.

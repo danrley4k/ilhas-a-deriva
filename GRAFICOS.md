@@ -42,6 +42,8 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - na Alta só muda a textura: pessoas
 - farol níveis 2 a 5: só tem modelo simples (`fazTorre` e `baseTorre`, em `jogo.js`). Cada nível tem que parecer mais imponente que o anterior. Medidas na seção abaixo
 - cais níveis 2 a 4: só tem modelo simples (`fazCais`, em `jogo.js`), posto por cima do cais de sempre (`PECA.pier`). Medidas na seção abaixo
+- cercado níveis 1 e 2: só tem modelo simples (`fazCerca` e `portaG`, em `jogo.js`). Medidas em `CERCA`, em `mundo.js`: 6 × 6 m no 1 e 8,4 × 7,8 m no 2, com a porteira de 1,6 m no meio da frente (+z). A cerca acompanha o chão (cada mourão pega a altura com `altM`) e a porteira é uma malha à parte, com a dobradiça na origem, porque ela abre. O 2 tem que parecer bem melhor que o 1: hoje tem abrigo, cocho e pés de pedra e um portal
+- filhotes: hoje são o animal adulto menor (`a.te`, em `chegaGado`). Um pintinho, um leitãozinho e um cabritinho de verdade ficariam melhor
 - piso em estacas: a casa agora pode ficar até 7 m acima do chão no morro. As estacas compridas estão peladas: faltam travessas em X e alguma coisa embaixo
 
 ## Farol que dá para entrar (níveis 2 a 5)

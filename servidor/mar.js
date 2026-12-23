@@ -145,7 +145,7 @@ class Mar {
         c.fl--; j.tiro = j.golpe = ag; this.mudou(j); this.voando.push(Object.assign(T, { x: ax, z: az, ate: ag + ms })); const m = JSON.stringify({ t: 'fl', q: j.id, d: [r2(j.x), r2(y0), r2(j.z)], p: [r2(ax), r2(ay), r2(az)], ms: Math.round(ms), v: T.v ? T.v.id : undefined, e: T.e ? T.e.id : undefined });
         for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 160) manda(q, m); return;
       }
-      case 'gp': case 'gs': case 'gm': case 'gl': return this.acaoGado(j, d);
+      case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
         if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na bancada.');
         const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (D < .5 || D > M.ARCO.alcance + 3) return;
@@ -196,13 +196,13 @@ class Mar {
       case 'r': { if (!noBau) return; for (const k of ['coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c, k))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
       case 'o': {                                                   // construir
         const o = Object.hasOwn(M.OBRAS, d.k) && M.OBRAS[d.k], emCasa = casa && perto(casa.x, casa.z, casa.m.r * 1.35), noCais = casa && M.NIVEIS.includes(d.k) && this.noCais(j, casa);      // melhorias da jangada também no cais, com ela lá
-        const fa = casa && M.NV[d.k], ali = fa && Number.isFinite(d.x) && Number.isFinite(d.z) && Number.isFinite(d.r) && perto(casa.x + d.x, casa.z + d.z, 16);      // farol: quem constrói escolhe onde
+        const ni = casa && M.NIV[d.k], fa = ni && ni[1], ali = fa && Number.isFinite(d.x) && Number.isFinite(d.z) && Number.isFinite(d.r) && perto(casa.x + d.x, casa.z + d.z, 16);      // farol e cercado: quem constrói escolhe onde
         if (!o || !pe || !(naMesa || noCais || (o.mao || ali) && emCasa) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada)) return;
-        const mv = { ...c.mv }, qual = fa ? 'farol' : d.k;
+        const mv = { ...c.mv }, qual = ni ? ni[0] : d.k;
         if (casa && M.MOVEL[qual]) {                                 // o lugar de fábrica pode estar com uma casa em cima
           const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c)); let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
           if (l) { const q = M.lugarMovel(casa.m, casa.pc, viva, qual, ...l, ob, bp, fa); if (q.e) return nao(q.e); } else l = M.vagaPara(casa.m, casa.pc, viva, qual, ob, bp, fa || 1, M.lugarDe(c.mv, qual));
-          if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && fa > 1) return nao('Não cabe aqui', 'O farol precisa de mais espaço livre.');
+          if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && (fa > 1 || qual === 'cercado')) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
         }
         if (!this.paga(c, o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
@@ -229,9 +229,9 @@ class Mar {
         const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, 'bau', d.x, d.z, d.r, M.presentes(c.mv, mascara(c))); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 madeiras.');
         c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2))]; this.mudou(j, true); return;
       }
-      case 'mo': {                                                  // mudar de lugar a bancada, a fogueira, o coletor de chuva ou o farol
-        if (!casa || !pe || !['mesa', 'fogueira', 'chuva', 'farol'].includes(d.k) || !c.feitos[d.k] || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return;
-        const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, d.k, d.x, d.z, d.r, M.presentes(c.mv, mascara(c)), bp, d.k === 'farol' ? M.nvFarol(mascara(c)) : 1); if (q.e) return nao(q.e);
+      case 'mo': {                                                  // mudar de lugar a bancada, a fogueira, o coletor de chuva, o farol ou o cercado
+        if (!casa || !pe || !['mesa', 'fogueira', 'chuva', 'farol', 'cercado'].includes(d.k) || !c.feitos[d.k] || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return;
+        const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, d.k, d.x, d.z, d.r, M.presentes(c.mv, mascara(c)), bp, M.nvDe(d.k, mascara(c))); if (q.e) return nao(q.e);
         c.mv = { ...c.mv, [d.k]: [r2(d.x), r2(d.z), r2(d.r % (PI * 2))] }; this.limpaLugar(j, casa); this.mudou(j, true); return;
       }
       case 'b-': {                                                  // guardar o baú: só vazio
@@ -423,7 +423,7 @@ class Mar {
     if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.tubaroes(dt);
   }
   lento() {      // uma vez por segundo
-    this.nasceGado();
+    this.nasceGado(); this.criaGado(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
     const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink)]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);

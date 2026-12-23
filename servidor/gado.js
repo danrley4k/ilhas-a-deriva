@@ -1,8 +1,8 @@
 'use strict';
 /* animais mansos: aparecem nas ilhas do tesouro quando não há ninguém perto, seguem quem os puxa pela corda, viajam presos na vela e moram na ilha de quem os soltou lá.
-   a = { id, k (qual animal), x, z, yaw, vs, i (ilha, ou -1), dono (conta, só em casa), jp (jogador que puxa a corda), mas (conta da jangada em que está preso), jan (jogador dono da jangada em que está), u, w (lugar dentro dela), p (desde quando junta comida) }
+   a = { id, k (qual animal), x, z, yaw, vs, i (ilha, ou -1), dono (conta, só em casa), jp (jogador que puxa a corda), mas (conta da jangada em que está preso), jan (jogador dono da jangada em que está), u, w (lugar dentro dela), p (desde quando junta comida), n (quando nasceu, só filhote) }
    Em casa ficam na conta (c.gado), na jangada em c.nav: assim não somem quando a pessoa sai. Estas funções entram na classe Mar. */
-const M = require('../public/mundo.js'), { cabe } = require('./contas.js');
+const M = require('../public/mundo.js'), { cabe, mascara } = require('./contas.js');
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random } = Math, r2 = v => Math.round(v * 100) / 100, CASAS = M.CASAS;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const esc = j => j.conta.feitos.vela ? M.JAN.vela : 1, nome = a => (M.GADO[a.k].o === 'a' ? 'a ' : 'o ') + M.GADO[a.k].n, Nome = a => { const n = nome(a); return n[0].toUpperCase() + n.slice(1); };
@@ -19,8 +19,8 @@ module.exports = {
     for (let i = CASAS; i < this.ils.length; i++) { const il = this.ils[i]; if (!il.m || il.est) continue; if (il.gt === undefined) il.gt = 5 + random() * 30; const l = this.mansosDe(il); if (!l.length || this.gado.filter(a => a.i === i && !a.jp && !a.mas).length >= l.length) continue;
       if ((il.gt -= 1) > 0) continue; if (this.naVista(il.x, il.z, il.m.r + 70)) continue; const p = this.pastoEm(il); if (p) this.novoGado(l[floor(random() * l.length)], p[0], p[1], { i }); il.gt = 150 + random() * 150; }
   },
-  gadoDeCasa(il) { for (const g of il.conta.gado || []) if (M.GADO[g.k]) this.novoGado(g.k, il.x + g.x, il.z + g.z, { i: il.i, dono: il.conta.id, p: g.p || Date.now() }); },
-  salvaGado(c) { if (!c) return; const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (il) c.gado = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas).map(a => ({ k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p })); if (c.j && c.j.mar === this) c.nav = this.gado.filter(a => a.mas === c.id).map(a => a.k); this.jogo.contas.suja(c); },
+  gadoDeCasa(il) { for (const g of il.conta.gado || []) if (M.GADO[g.k]) this.novoGado(g.k, il.x + g.x, il.z + g.z, { i: il.i, dono: il.conta.id, p: g.p || Date.now(), n: g.n }); },
+  salvaGado(c) { if (!c) return; const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (il) c.gado = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas).map(a => ({ k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n })); if (c.j && c.j.mar === this) c.nav = this.gado.filter(a => a.mas === c.id).map(a => a.k); this.jogo.contas.suja(c); },
   gadoEntra(j) { for (const k of j.conta.nav || []) if (M.GADO[k]) this.novoGado(k, j.x, j.z, { mas: j.conta.id, jan: j.id }); j.gUlt = ''; },
   gadoSai(j) { const c = j.conta; for (const a of [...this.gado]) if (a.jp === j.id) this.escapa(a, true); c.nav = this.gado.filter(a => a.mas === c.id).map(a => a.k); this.gado = this.gado.filter(a => a.mas !== c.id); this.jogo.contas.suja(c); },
   // a ilha em que está pisando
@@ -34,7 +34,24 @@ module.exports = {
   escapa(a, quieto) {
     const j = this.js.get(a.jp); a.jp = 0; const k = a.jan && this.js.get(a.jan); if (k) { a.mas = k.conta.id; this.arruma(a, k); this.salvaGado(k.conta); return; }
     const il = this.terraDe(a.x, a.z); if (!il) { this.gado.splice(this.gado.indexOf(a), 1); if (!quieto && j) manda(j, { t: 'av', a: Nome(a) + ' escapou', b: 'A corda soltou no mar.' }); return; }
-    a.jan = 0; a.i = il.i; a.dono = il.conta && j && il.conta === j.conta ? j.conta.id : a.dono && il.conta && il.conta.id === a.dono ? a.dono : null; if (il.i < CASAS && !a.dono) { this.gado.splice(this.gado.indexOf(a), 1); return; } if (a.dono) this.salvaGado(il.conta); if (!quieto && j) manda(j, { t: 'av', a: 'A corda soltou', b: Nome(a) + ' ficou para trás.' });
+    a.jan = 0; a.i = il.i; a.dono = il.conta && j && il.conta === j.conta ? j.conta.id : a.dono && il.conta && il.conta.id === a.dono ? a.dono : null; if (il.conta && a.dono === il.conta.id && this.gado.filter(o => o !== a && o.dono === a.dono && o.i === il.i && !o.jp && !o.mas).length >= M.CASTRO(il.conta.feitos)) a.dono = null; if (il.i < CASAS && !a.dono) { this.gado.splice(this.gado.indexOf(a), 1); return; } if (a.dono) this.salvaGado(il.conta); if (!quieto && j) manda(j, { t: 'av', a: 'A corda soltou', b: Nome(a) + ' ficou para trás.' });
+  },
+  /* cercado: [lugar dele, tamanho], ou nulo. Quem mora na ilha fica dentro; quem está fora vai andando até a porteira */
+  cercaDe(il) { const c = il && il.conta, nv = c ? M.nvCerca(mascara(c)) : 0; return nv ? [M.lugarDe(c.mv, 'cercado'), M.CERCA[nv]] : null; },
+  crescido(a) { return !a.n || Date.now() - a.n > M.CRESCE * 1000; },
+  noCercado(il) { const C = [M.lugarDe(il.conta.mv, 'cercado'), M.CERCA[M.nvCerca(mascara(il.conta))]], q = .6; for (let i = 0; i < 20; i++) { const [x, z] = M.doFarol(C[0], (random() * 2 - 1) * (C[1].l - q), (random() * 2 - 1) * (C[1].f - q)); if (M.altM(il.m, x, z) > .5) return [il.x + x, il.z + z]; } return [il.x + C[0][0], il.z + C[0][1]]; },
+  // dois adultos do mesmo tipo no cercado: um filhote a cada CRIA segundos, enquanto houver lugar. Vale com o dono fora, mas só um por vez
+  criaGado(ag) {
+    for (const il of this.ils) {
+      const c = il.conta; if (!c || !c.feitos.cercado) continue; const l = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas), j = c.j && c.j.mar === this ? c.j : null, lota = l.length >= M.CASTRO(c.feitos);
+      M.GADO.forEach((g, k) => {
+        if (lota || l.filter(a => a.k === k && this.crescido(a)).length < 2) { delete c.cria[k]; return; }
+        if (!c.cria[k]) { c.cria[k] = ag; this.jogo.contas.suja(c); if (j) manda(j, { t: 'av', a: `${g.o === 'a' ? 'Duas' : 'Dois'} ${g.n}s no cercado`, b: `Ficando aí, nasce um ${g.fi} em ${Math.round(M.CRIA / 60)} minutos.` }); return; }
+        if (ag - c.cria[k] < M.CRIA * 1000 || l.length >= M.CASTRO(c.feitos)) return;
+        const [x, z] = this.noCercado(il), a = this.novoGado(k, x, z, { i: il.i, dono: c.id, n: ag, p: ag + M.CRESCE * 1000 }); l.push(a); c.cria[k] = ag; this.salvaGado(c);
+        if (j) { this.xp(c, 10); manda(j, { t: 'av', a: 'Nasceu um ' + g.fi, b: l.length >= M.CASTRO(c.feitos) ? 'O cercado ficou cheio.' : `${l.length} de ${M.CASTRO(c.feitos)} animais na ilha.` }); }
+      });
+    }
   },
   arruma(a, k) { const usados = this.gado.filter(o => o !== a && o.mas === k.conta.id).map(o => o.lug), n = LUGARES.findIndex((_, i) => !usados.includes(i)); a.lug = n < 0 ? 0 : n; a.jan = k.id; },
   passoGado(dt, ag) {
@@ -55,20 +72,31 @@ module.exports = {
       }
       // solto na ilha: pasta, passeia e foge de quem chega correndo
       const il = this.ils[a.i]; if (!il || !il.m) { this.gado.splice(this.gado.indexOf(a), 1); continue; } if (M.altI(il, a.x, a.z) - il.sink < -.6) { this.gado.splice(this.gado.indexOf(a), 1); continue; }
-      let pj = null, pd = 70; for (const j of this.js.values()) { const d = hypot(j.x - a.x, j.z - a.z); if (d < pd) { pd = d; pj = j; } } if (!pj) continue;
+      let pj = null, pd = 70; for (const j of this.js.values()) { const d = hypot(j.x - a.x, j.z - a.z); if (d < pd) { pd = d; pj = j; } }
+      const C = a.dono && this.cercaDe(il); let la = null; if (C) { la = M.praFarol(C[0], a.x - il.x, a.z - il.z); const den = abs(la[0]) < C[1].l - .35 && abs(la[1]) < C[1].f - .35;
+        if (den) { a.vai = 0; if (a.t > 20 || !M.noObjeto('cercado', C[0], M.nvCerca(mascara(il.conta)), a.tx - il.x, a.tz - il.z, -.5)) { [a.tx, a.tz] = this.noCercado(il); a.t = 2 + random() * 5; } }
+        else if (!pj || (a.vai = (a.vai || 0) + dt) > 25) { [a.x, a.z] = this.noCercado(il); a.tx = a.x; a.tz = a.z; a.vai = 0; }      // ninguém olhando, ou preso no caminho
+        else {      // dá a volta pela frente e entra pela porteira
+          const [u, w] = la, { l, f } = C[1], s = u < 0 ? -1 : 1, p = abs(u) < l && abs(w) < f ? [u * .7, w * .7] : abs(u) < .7 && w > 0 ? [0, f - 1.6] : w > f + .7 ? [0, f + 1] : abs(u) > l + .9 ? [s * (l + 1.3), f + 1.4] : [s * (l + 1.3), w], [x, z] = M.doFarol(C[0], ...p); a.tx = il.x + x; a.tz = il.z + z; a.t = 1; } }
+      if (!pj) continue;
       if (pd < 5 && pj.d && pj.d[5] > 6.5 && !(a.foge > 0) && !a.dono) { const q = atan2(a.x - pj.x, a.z - pj.z) + (random() - .5); a.foge = 1.4; a.tx = a.x + sin(q) * 8; a.tz = a.z + cos(q) * 8; a.t = 1.4; }
       a.t -= dt; if (a.foge > 0) a.foge -= dt; const dx = a.tx - a.x, dz = a.tz - a.z, d = hypot(dx, dz);
-      if (d > .3) { const v = a.foge > 0 ? g.c : g.v, nx = a.x + dx / d * v * dt, nz = a.z + dz / d * v * dt; if (M.altI(il, nx, nz) < .5 || M.lavaM(il.m, nx - il.x, nz - il.z) || (il.pc.size && M.cruzaParede(il.pc, a.x - il.x, a.z - il.z, nx - il.x, nz - il.z))) { a.tx = a.x; a.tz = a.z; } else { a.x = nx; a.z = nz; a.vs = v; const q = atan2(dx, dz) - a.yaw; a.yaw += atan2(sin(q), cos(q)) * min(1, dt * 6); } }
-      if (a.t <= 0) { a.t = 3 + random() * 6; if (random() < .7) { const q = random() * 2 * PI, r = 2 + random() * 6; a.tx = a.x + sin(q) * r; a.tz = a.z + cos(q) * r; } else { a.tx = a.x; a.tz = a.z; } }
+      if (d > .3) { const v = a.foge > 0 ? g.c : a.vai ? g.v * 2.4 : g.v, nx = a.x + dx / d * v * dt, nz = a.z + dz / d * v * dt; if (M.altI(il, nx, nz) < .5 || M.lavaM(il.m, nx - il.x, nz - il.z) || (il.pc.size && M.cruzaParede(il.pc, a.x - il.x, a.z - il.z, nx - il.x, nz - il.z))) { a.tx = a.x; a.tz = a.z; } else { a.x = nx; a.z = nz; a.vs = v; const q = atan2(dx, dz) - a.yaw; a.yaw += atan2(sin(q), cos(q)) * min(1, dt * 6); } }
+      if (a.t <= 0) { a.t = 3 + random() * 6; if (C && !a.vai) { if (random() < .6) [a.tx, a.tz] = this.noCercado(il); else { a.tx = a.x; a.tz = a.z; } } else if (random() < .7) { const q = random() * 2 * PI, r = 2 + random() * 6; a.tx = a.x + sin(q) * r; a.tz = a.z + cos(q) * r; } else { a.tx = a.x; a.tz = a.z; } }
     }
   },
-  leiteDe(a) { return a.dono && !a.jp && !a.mas ? min(4, floor((Date.now() - a.p) / 1000 / M.LEITE)) : 0; },
+  leiteDe(a) { return a.dono && !a.jp && !a.mas ? max(0, min(4, floor((Date.now() - a.p) / 1000 / M.LEITE))) : 0; },
   acaoGado(j, d) {
     const c = j.conta, nao = (a, b) => manda(j, { t: 'av', a, b: b || '' }), meu = this.gado.find(a => a.jp === j.id); if (j.modo !== 0) return;
+    if (d.a === 'gt') {      // colher tudo de quem está no cercado
+      const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null, C = this.cercaDe(il); if (!C || !M.noObjeto('cercado', C[0], M.nvCerca(mascara(c)), j.x - il.x, j.z - il.z, 3)) return; let s = 0, falta = 0;
+      for (const a of this.gado) { if (a.dono !== c.id || a.i !== il.i) continue; const t = this.leiteDe(a); if (!t) continue; const n = min(t, cabe(c, 'fruta') - s); if (n < t) falta += t - max(0, n); if (n <= 0) continue; s += n; a.p = n < t ? a.p + n * M.LEITE * 1000 : Date.now(); }
+      if (!s) return nao(falta ? 'Mochila cheia' : 'Nada para colher ainda'); this.da(j, { fruta: s }); this.mudou(j); this.salvaGado(c); if (falta) nao('Mochila cheia', `Ficaram ${falta} no cercado.`); return;
+    }
     if (d.a === 'gp' || d.a === 'gl') {
       const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || hypot(a.x - j.x, a.z - j.z) > 5) return;
       if (d.a === 'gl') { const n = min(this.leiteDe(a), cabe(c, 'fruta')); if (a.dono !== c.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = Date.now(); this.da(j, { fruta: n }); this.mudou(j); this.salvaGado(c); return; }
-      if (!c.feitos.corda) return nao('Falta a corda', 'Faça na mesa de trabalho, com 8 fibras.'); if (meu) return nao('A corda já está ocupada'); if (a.dono && a.dono !== c.id) return nao('Este animal tem dono');
+      if (!c.feitos.corda) return nao('Falta a corda', 'Faça na mesa de trabalho, com 8 fibras.'); if (meu) return nao('A corda já está ocupada'); if (a.dono && a.dono !== c.id) return nao('Este animal tem dono'); if (!this.crescido(a)) return nao('Ainda é filhote', 'Espere crescer para levar.');
       if (a.mas) { const R = this.jangadaDe(j); if (!R || R.k.id !== a.jan) return; const k = this.js.get(a.jan); a.mas = null; a.lug = undefined; a.jp = j.id; if (k) this.salvaGado(k.conta); return; }
       a.jp = j.id; a.foge = 0; if (a.dono) this.salvaGado(c); return;
     }
@@ -80,15 +108,15 @@ module.exports = {
     if (d.a === 'gs') {
       if (R || a.jan) return nao('Prenda na vela', 'Ou leve ' + nome(a) + ' para terra firme.'); const il = this.terraDe(a.x, a.z); if (!il) return nao('Leve para terra firme');
       if (il.conta && il.conta !== c && !this.jogo.contas.saoAmigos(c, il.conta) && !this.jogo.noGrupo(c, il.conta)) return nao('Esta ilha é de ' + il.conta.n, 'Só dá para soltar na sua ilha, na de um amigo ou nas do tesouro.');
-      if (il.conta && this.gado.filter(o => o.dono === il.conta.id && o.i === il.i && o !== a).length >= M.CASTRO) return nao('Ilha cheia', `Cabem ${M.CASTRO} animais.`);
+      if (il.conta && this.gado.filter(o => o.dono === il.conta.id && o.i === il.i && o !== a).length >= M.CASTRO(il.conta.feitos)) return nao('Não cabe mais animal', il.conta.feitos.cercado2 ? `O limite é ${M.CASTRO(il.conta.feitos)}. Dê de presente a um amigo.` : `Cabem ${M.CASTRO(il.conta.feitos)}. ${il.conta.feitos.cercado ? 'Aumente o cercado' : 'Faça um cercado'} para ter mais.`);
       const antes = a.dono; a.jp = 0; a.i = il.i; a.tx = a.x; a.tz = a.z; a.dono = il.conta ? il.conta.id : null; if (antes !== a.dono) a.p = Date.now(); if (il.conta) this.salvaGado(il.conta); if (antes && antes !== a.dono) this.salvaGado(c);
       if (il.conta === c && antes !== c.id) nao(Nome(a) + ' mora na sua ilha', `Volte de vez em quando para pegar ${M.GADO[a.k].da}.`); else if (il.conta && il.conta !== c) { nao('Presente para ' + il.conta.n); if (il.conta.j) manda(il.conta.j, { t: 'av', a: c.n + ' trouxe um presente', b: Nome(a) + ' agora mora na sua ilha.' }); }
     }
   },
   mostraGado() {
-    for (const j of this.js.values()) { const l = []; for (const a of this.gado) if (hypot(a.x - j.x, a.z - j.z) < 125) l.push([a.id, a.k, r2(a.x), r2(a.z), r2(a.yaw), Math.round(a.vs * 10) / 10, a.jp, a.jan, r2(a.u), r2(a.w), a.dono === j.conta.id ? this.leiteDe(a) : 0, a.dono ? a.dono === j.conta.id ? 1 : 2 : 0, a.mas ? 1 : 0]); const s = JSON.stringify(l); if (s === j.gUlt || (!l.length && !j.gUlt)) continue; j.gUlt = s; manda(j, `{"t":"gd","l":${s}}`); }
+    for (const j of this.js.values()) { const l = []; for (const a of this.gado) if (hypot(a.x - j.x, a.z - j.z) < 125) l.push([a.id, a.k, r2(a.x), r2(a.z), r2(a.yaw), Math.round(a.vs * 10) / 10, a.jp, a.jan, r2(a.u), r2(a.w), a.dono === j.conta.id ? this.leiteDe(a) : 0, a.dono ? a.dono === j.conta.id ? 1 : 2 : 0, a.mas ? 1 : 0, ...(a.n && !this.crescido(a) ? [r2((Date.now() - a.n) / 1000 / M.CRESCE)] : [])]); const s = JSON.stringify(l); if (s === j.gUlt || (!l.length && !j.gUlt)) continue; j.gUlt = s; manda(j, `{"t":"gd","l":${s}}`); }
   },
   // para continuar igual depois de uma atualização: os de casa e os presos na vela já estão nas contas
-  fotoDoGado() { const l = []; for (const a of this.gado) { if (a.mas || (a.dono && !a.jp)) continue; if (a.jp) { const j = this.js.get(a.jp), k = a.jan && this.js.get(a.jan), il = this.terraDe(a.x, a.z); if (k) { k.conta.nav = [...this.gado.filter(o => o.mas === k.conta.id).map(o => o.k), a.k]; this.jogo.contas.suja(k.conta); continue; } if (!il || (il.conta && il.conta !== (j && j.conta))) continue; if (il.conta) { il.conta.gado = [...(il.conta.gado || []), { k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p }]; this.jogo.contas.suja(il.conta); continue; } l.push([a.k, r2(a.x), r2(a.z), il.i]); } else if (a.i >= CASAS) l.push([a.k, r2(a.x), r2(a.z), a.i]); } return l; },
+  fotoDoGado() { const l = []; for (const a of this.gado) { if (a.mas || (a.dono && !a.jp)) continue; if (a.jp) { const j = this.js.get(a.jp), k = a.jan && this.js.get(a.jan), il = this.terraDe(a.x, a.z); if (k) { k.conta.nav = [...this.gado.filter(o => o.mas === k.conta.id).map(o => o.k), a.k]; this.jogo.contas.suja(k.conta); continue; } if (!il || (il.conta && il.conta !== (j && j.conta))) continue; if (il.conta) { il.conta.gado = [...(il.conta.gado || []), { k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n }]; this.jogo.contas.suja(il.conta); continue; } l.push([a.k, r2(a.x), r2(a.z), il.i]); } else if (a.i >= CASAS) l.push([a.k, r2(a.x), r2(a.z), a.i]); } return l; },
   restauraGado(l) { this.gado = this.gado.filter(a => a.dono); for (const [k, x, z, i] of l) if (M.GADO[k] && this.ils[i] && this.ils[i].m) this.novoGado(k, x, z, { i }); },
 };
