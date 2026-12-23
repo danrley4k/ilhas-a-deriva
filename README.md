@@ -52,6 +52,10 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 No jogo, `fps · log` embaixo do minimapa. São 9 cenários fixos (`CENAS`, em `public/jogo.js`): cada um roda 2,5 segundos de verdade, com a câmera girando, e depois mede quanto cada parte pesa. A casa, as pessoas e as ilhas de teste só existem na tela de quem mede. Peça nova que aparece na tela entra em `PARTES`.
 
+A HUD também entra na conta (log v9): barras mudam por `transform` (função `barra`), textos só quando mudam (`poeTxt`), e o minimapa usa ilhas já desenhadas (`carimboMapa`) sobre um aro fixo. Nada de `width`, `filter` ou `drop-shadow` em coisa que muda durante o jogo: no celular isso pesa mais que o 3D.
+
+Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos.
+
 ## Entrada
 
 Cada navegador guarda uma chave da própria ilha e entra sozinho. Para abrir a mesma ilha em outro aparelho, é preciso ligar ao Google (menu, aba Conta, ou na tela inicial). Não há mais tela para digitar ou copiar código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.
