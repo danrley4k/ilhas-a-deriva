@@ -198,7 +198,7 @@ let texFo_=null;function texFolhas(){if(texFo_)return texFo_;const H_=512,W_=102
   c.fillStyle='rgb(236,232,150)';c.fillRect(514,490,508,22);m.fillRect(514,492,508,20)}
  const a=c.getImageData(0,0,W_,H_).data,b=m.getImageData(0,0,W_,H_).data,d=new Uint8Array(W_*H_*4);for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const i=(y*W_+x)*4,j=((H_-1-y)*W_+x)*4;d[j]=a[i];d[j+1]=a[i+1];d[j+2]=a[i+2];d[j+3]=b[i+3]}
  const t=new T.DataTexture(d,W_,H_,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;return texFo_=t}
-const realista=fura=>{const m=vegetal(true,T.DoubleSide,fura),f=m.onBeforeCompile;m.alphaToCoverage=true;m.customProgramCacheKey=()=>'real'+(fura?'f':'')+QA.agua;m.onBeforeCompile=s=>{f(s);if(QA.agua<2)return;s.fragmentShader=s.fragmentShader.replace('float lg=1.-smoothstep(12.,60.,length(vViewPosition));','float lg=vFl.z>.5&&vFl.z<2.5?0.:1.-smoothstep(12.,60.,length(vViewPosition));');s.uniforms.uFo={value:texFolhas()};s.uniforms.uN=U.uN;
+const realista=fura=>{const m=vegetal(true,T.DoubleSide,fura),f=m.onBeforeCompile;m.alphaToCoverage=true;m.customProgramCacheKey=()=>'real'+(fura?'f':'')+QA.agua;m.onBeforeCompile=s=>{f(s);if(QA.agua<2)return;s.fragmentShader=s.fragmentShader.replace('float lg=1.-smoothstep(12.,60.,length(vViewPosition));','float lg=(vFl.z>.5&&vFl.z<2.5)||vFl.z>4.5?0.:1.-smoothstep(12.,60.,length(vViewPosition));');s.uniforms.uFo={value:texFolhas()};s.uniforms.uN=U.uN;
  s.vertexShader='attribute vec3 aUv;varying vec3 vFl;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  vFl=aUv;if(aUv.z>.5&&aUv.z<2.5){float w=dot(position,vec3(2.7,1.9,3.3));transformed+=objectNormal*sin(uT*2.2+w)*.022+vec3(sin(uT*1.3+w*.4),0.,cos(uT*1.1+w*.5))*.018;}`);
  s.fragmentShader=`uniform sampler2D uFo;varying vec3 vFl;float aF_=1.;
@@ -208,11 +208,14 @@ void main() {`).replace('#include <color_fragment>',`#include <color_fragment>
  int tF=int(vFl.z+.5);float dF=length(vViewPosition),hF=0.;
  if(tF==1||tF==2){vec2 u=vFl.xy,q=vec2((clamp(u.x,.004,.996)+float(tF-1))*.5,u.y);vec4 f=texture2D(uFo,q);vec2 a=dFdx(q)*vec2(1024.,512.),b=dFdy(q)*vec2(1024.,512.);float l=.5*log2(max(max(dot(a,a),dot(b,b)),1.));
   f.a*=1.+l*(tF==2?.09:.26);aF_=clamp((f.a-.45)/max(fwidth(f.a),.02)+.5,0.,1.);if(aF_<.04)discard;diffuseColor.rgb*=f.rgb*1.75;}
+ else if(tF==5){vec2 u=vFl.xy,a=vec2(.5,1.);vec4 f=textureGrad(uFo,vec2(clamp(fract(u.x),.02,.98)*.5,fract(u.y)),dFdx(u)*a,dFdy(u)*a);float e=smoothstep(.3,.6,f.a);vec3 c=vec3(.36);
+  if(dF<9.&&e<1.){vec2 w=u.yx*1.13+vec2(.37,.21);vec4 g=textureGrad(uFo,vec2(clamp(fract(w.x),.02,.98)*.5,fract(w.y)),dFdx(u).yx*1.13*a,dFdy(u).yx*1.13*a);c=mix(c,g.rgb*1.25,smoothstep(.3,.6,g.a));}
+  diffuseColor.rgb*=mix(c,f.rgb*1.9,e);}
  else if(tF>2){hF=altC(tF,vFl.xy);diffuseColor.rgb*=.42+1.02*hF;if(tF==3){float mu=smoothstep(.52,.70,texture2D(uN,vec2(vFl.x*1.,vFl.y*.4+.6)).a)*smoothstep(1.7,.1,vFl.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.19,.045)*(.6+.8*hF),mu*.75);}}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- if(tF>2&&dF<22.){vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),tx=normalize(cross(up,normal)+1e-4),ty=cross(normal,tx);float k=1.-smoothstep(9.,22.,dF);normal=normalize(normal+k*(tx*(hF-altC(tF,vFl.xy+vec2(.014,0.)))+ty*(hF-altC(tF,vFl.xy+vec2(0.,.022))))*1.5);}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ if(tF>2&&tF<5&&dF<22.){vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),tx=normalize(cross(up,normal)+1e-4),ty=cross(normal,tx);float k=1.-smoothstep(9.,22.,dF);normal=normalize(normal+k*(tx*(hF-altC(tF,vFl.xy+vec2(.014,0.)))+ty*(hF-altC(tF,vFl.xy+vec2(0.,.022))))*1.5);}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS>0
  // folha: brilho de cera só onde o sol chega
- if(tF==1||tF==2){vec3 L=directionalLights[0].direction;float n=max(dot(normal,L),0.),so=clamp(reflectedLight.directDiffuse.g/max(diffuseColor.g*directionalLights[0].color.g*n*RECIPROCAL_PI,1e-3),0.,1.);totalEmissiveRadiance+=directionalLights[0].color*vec3(.9,1.,.8)*pow(max(dot(normal,normalize(L+normalize(vViewPosition))),0.),22.)*.045*so;}
+ if(tF==1||tF==2){vec3 L=directionalLights[0].direction;float n=max(dot(normal,L),0.),so=clamp(reflectedLight.directDiffuse.g/max(diffuseColor.g*directionalLights[0].color.g*n*RECIPROCAL_PI,1e-3),0.,1.);totalEmissiveRadiance+=directionalLights[0].color*vec3(.62,1.,.42)*pow(max(dot(normal,normalize(L+normalize(vViewPosition))),0.),22.)*.036*so;}
 #endif`).replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=aF_;')};return m};
 const mRe=realista(false),mRef=realista(true);FURA.set(mRe,mRef);SEMFURO.set(mRef,mRe);
 // material de cada árvore alta: o realista só quando ela tem a versão da Alta
@@ -881,13 +884,14 @@ G.palmaB=G.palma;{const ps=[];let x=0,y=0;const N=7;for(let i=0;i<N;i++){const n
   // um galho para cada tufo
   TF.forEach(([x,y,z,r],i)=>{const y0=[2.5,1.75,1.95,2.1,1.85,3.1,2.7,2.55][i],t=y0/3.9,bx=.1*t,q=.5+k()*.2;if(!i)return;casca(S_,[[bx,y0,0,.095-.012*(y0-1.7)],[x*.32+bx*.5,y0+(y-y0)*.34,z*.32,.066],[x*q+.03,y0+(y-y0)*.66,z*q-.03,.046],[x*.86,y-.12,z*.86,.026]],6,3,(h,f)=>mist('#6d5640','#93795a',.3+f*.7));
    for(const s of[-1,1]){const a=Math.atan2(z,x)+s*(.7+k()*.4);casca(S_,[[x*.55,y0+(y-y0)*.62,z*.55,.034],[x*.62+cos(a)*r*.4,y0+(y-y0)*.8,z*.62+sin(a)*r*.4,.02],[x*.66+cos(a)*r*.75,y+.05,z*.66+sin(a)*r*.75,.008]],4,3,()=>mist('#7a6148','#93795a',.6))}});
-  // miolo: escuro e pequeno, só para a luz não atravessar reto
-  poe(S_,junta(TF.map(([x,y,z,r],i)=>P(ico3(r*.44,1),'#2c5c30',[x,y,z],[i,i*2,0],[1,.8,1],.05,{n:[0,3,0,.8],b:[2.5,4.8,'#16361f']}))));
   // ramos: cada cartão é um ramo com umas quinze folhas, dobrado no meio e caindo na ponta
   const CT=[];for(const[x,y,z,r]of TF){const n=round(r*r*25),a0=k()*6;for(let i=0;i<n;i++){const v=1-1.86*(i+.5)/n,a=a0+i*2.39996,h=Math.sqrt(max(0,1-v*v));O_.set(cos(a)*h,v,sin(a)*h);const q=.40+k()*.26,p=[x+O_.x*r*q,y+O_.y*r*q*.84,z+O_.z*r*q];if(TF.some(o=>o[0]!=x&&hypot(x+O_.x*r-o[0],(y+O_.y*r*.84-o[1])*1.15,z+O_.z*r-o[2])<o[3]*.62))continue;
     D.set(k()-.5,k()-.5,k()-.5).multiplyScalar(1.1).addScaledVector(O_,1);D.y-=.30*(1-max(0,O_.y));D.normalize();Q.copy(O_).multiplyScalar(.7);Q.y+=.75;X.crossVectors(D,Q);if(X.lengthSq()<.02)X.set(1,0,0);X.normalize().multiplyScalar(k()<.5?-1:1);N.crossVectors(X,D);if(N.dot(Q)<0)N.negate();
     const L=.70+k()*.30,w=L*(.54+k()*.08),fr=ss(2.3,4.9,p[1]+D.y*L),lu=clamp(.18+fr*.62+(k()-.5)*.42,0,1),pt=(u,s,dn)=>{const l=[p[0]+D.x*L*u+X.x*w*s-N.x*dn,p[1]+D.y*L*u+X.y*w*s-N.y*dn,p[2]+D.z*L*u+X.z*w*s-N.z*dn];Q.set(l[0]*.8,l[1]-2.7,l[2]*.8).normalize().multiplyScalar(.75).addScaledVector(N,.42).addScaledVector(X,s*.18).normalize();return[l,Q.toArray(),mist('#2b6a30','#8cc64a',lu,.55+.5*u),[.5+s*.48,.015+u*.97,1]]},
     a1=pt(0,-1,.05),b1=pt(0,0,0),c1=pt(0,1,.05),a2=pt(1,-1,.20),b2=pt(1,0,.11),c2=pt(1,1,.20);CT.push([hypot(b2[0][0],b2[0][1]-3.4,b2[0][2]),a1,b1,b2,a1,b2,a2,b1,c1,c2,b1,c2,b2])}}CT.sort((a,b)=>b[0]-a[0]);for(const[,...v]of CT)tri(S_,...v);
+  // miolo: fecha a copa por dentro; vem por último, para as folhas da frente esconderem sem custo; leva folhas pintadas (tipo 5), para parecer folhagem na sombra
+  TF.forEach(([x,y,z,r],i)=>{const u0=S_.u.length;poe(S_,junta([P(ico3(r*.40,1),'#4f9a48',[x,y,z],[i,i*2,0],[1,.8,1],.06,{n:[0,3,0,.8],b:[2.5,4.8,'#3a7a3c']})]));
+   for(let q=u0;q<S_.u.length;q+=9){const a=[0,3,6].map(e=>[S_.p[q+e]-x,S_.p[q+e+1]-y,S_.p[q+e+2]-z]),m=[0,1,2].map(e=>abs(a[0][e]+a[1][e]+a[2][e])),e=m.indexOf(max(...m)),A=(e+1)%3,B=(e+2)%3;a.forEach((v,w)=>{S_.u[q+w*3]=v[A]*1.7+.5+i*.37;S_.u[q+w*3+1]=v[B]*1.7+.5+i*.61;S_.u[q+w*3+2]=5})}});
   G.arvoreA=fecha(S_)}
  /* coqueiro: mesma curva e mesma coroa do outro, para os cocos caírem no lugar certo */
  {const S_=nova(),k=sorteio(417),CX=1.25,CY=5.74,M=15,tr=[];for(let i=0;i<=M;i++){const t=i/M;tr.push([CX*t*t,CY*t-(i?0:.3),0,.142+.125*Math.exp(-t*8)+.018*(1-t)+(t>.9?.03*ss(.9,1,t):0)])}
