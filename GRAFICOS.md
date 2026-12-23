@@ -64,7 +64,10 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - estacas da casa no morro: travessas em X, corda, pedra no pé e lenha
 - cercado e curral, com a porteira (`cercaR` e `portaR`; a Leve usa `fazCerca` e `portaG`)
 - filhotes de galinha, porco e cabra (`filhoteG`): um corpo só para as três, com penugem, pele e pelo na Alta
-- galinha, porco, cabra e caranguejos: na Alta, penas, pele, pelo e casca (`peleB` e o atributo `aPl`, no material `mBi`); a forma ainda é a mesma nas três
+- galinha, porco, cabra, filhotes e os quatro caranguejos: `moldeG(k,v,nv)`, `filhoteG(k,v,nv)` e `moldeB(k,nv)`, feitos por `carne()`. A forma é uma só e `nv` (0, 1, 2) diz em quantos pedaços ela é cortada; o de longe é o da Leve. Quem escolhe pela distância são `gados` e `bichos` (`a.det`), e `prepara()` monta o de perto antes da hora. Na Alta, penas em fileiras, couro, pelo, chifre, crista, olho e casca (atributos `aPl` e `aU`, no material `mBi`)
+- objetos soltos no chão (todos os de `SOLTOS`), mochila de quem caiu e espeto da fogueira: `itemG(k,q)`, `mochilaR` e `espetoR(q)`, montados por `pecaG(q,faz)`. De longe é o da Leve; quem troca é `bolsasNoChao`. Item novo sem modelo aparece como madeira: basta pôr a receita em `SOLTOS`
+- colete de couro: está em todos os corpos e `soFer()` só desenha em quem tem (`p.col`). Os pontos do colete têm `aT` 12; o bolso da camisa (`aT` 13) some embaixo dele
+- a mancha escura do porco e da cabra é feita no material, nas três qualidades: `aPl` = tipo da pele - .4 + .8 x mancha
 - bancada, fogueira, coletor de chuva e baú (`mesaR`, `fogR`, `chuvaR`, `bauR`; a Leve usa `PECA.*` e `gB`/`gT`). O baú detalhado só aparece de perto (`bausPerto`), porque cada ilha tem vários
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
 - **piratas**: três corpos (`moldeP` com `pi` 'a', 'b' ou 'c'), cores em `PIC`, cinco visuais: `pessoaGeo(4,0,null,longe,1 a 5)`, o 5 é o capitão. Sabre no lugar da lança (`fL`), machado para a parede (`fM`), mãos livres no baú. Na Leve e de longe usam o corpo simples. Saco do roubo em `sacoR(q)`
@@ -73,16 +76,21 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - **ferramentas e armas**: machado, picareta, martelo, lança, arco e aljava ficam dentro de `moldeP`, feitas com `sup`. As medidas são as de sempre, então mão, golpe e mira não mudam. Materiais na Alta pelo tipo do ponto (`aT`): 9 metal, 10 madeira, 11 couro e corda. Uma ferramenta nova precisa do osso dela em `OSSO`, em `FER_` e em `empunha`
 - **só a ferramenta da mão é desenhada**: `soFer()` troca a lista de triângulos da pessoa conforme `p.fer`. Por isso `malha.geometry` pode ser uma variante: para comparar com a de `pessoaGeo()`, use `mesmoCorpo(p,geometria)`
 
+## Movimento dos animais e dos caranguejos
+
+- O pé pisa em um ponto do chão e fica ali enquanto o corpo passa. `passoG` diz onde o pé está em cada parte do passo, `pisaG` dobra joelho e jarrete para chegar lá. O ciclo (`a.fa`) anda na medida do chão percorrido, então mudar a velocidade no servidor não faz o pé escorregar.
+- Porco e cabra: andam (um pé de cada vez), trotam perto de 2 m/s e galopam acima de 3,5 m/s. A galinha corre acima de 2,5 m/s.
+- Caranguejo: `poseB` e `pisaP`. A pancada continua em meio segundo, que é quando o servidor tira a vida. O dedo de cima da garra é o que abre (`pE` e `pD`, giro negativo abre).
+- Ossos novos: `f1b`, `f1c` (canela e pé, e o mesmo para `f2`, `t1`, `t2`), `tr` (garupa), `ros` (cabeça), `boc` (queixo), `oE`, `oD` (orelhas) e, no caranguejo, `mE0` a `mD3` (canela). A coleira e a corda continuam presas em `cab`.
+
+- Morte e golpe: `cedeG` solta as pernas, o pescoço e as asas na queda de `tombaG`; o susto de quem apanha (`a.dor`) está em `poseG`.
+
 ## Falta fazer
 
 - **parede, porta e janela machucadas pelos piratas**: três estágios de estrago (1 rachada, 2 com buracos, 3 quase caindo), em cada uma das três qualidades. Hoje é uma versão só, simples: `larGeo(l,m,dn)` corta as tábuas ao meio e abre um buraco (procure `tábua quebrada`). O estágio vem de `estrago(dn[chave])`; a troca é feita por `refazParedes(I)`, só quando muda de estágio. As lascas e a poeira de cada pancada estão em `racha(d)`
 - **cercado machucado pelos piratas**: hoje `tombaCerca(I,g)` só entorta a cerca (três estágios) e deita o lado que caiu, girando os pontos do modelo de vocês. Funciona nas três qualidades sem mexer em nada. Se quiser tábua quebrada de verdade, o estágio de cada lado (frente, direita, fundo, esquerda) vem de `I.cq.map(estCerca)`: 0 inteiro, 1 a 3 machucado, 4 no chão
-- **carne, carne assada e couro no chão** (`SOLTOS.carne`, `SOLTOS.assada`, `SOLTOS.couro`) e o **espeto na frente da fogueira** (`espeto`, em `assando`): modelos simples, uma versão só
-- **animal morrendo** (`tombaG`): hoje tomba de lado e some. Falta a queda com as pernas e o clarão do golpe
-- **colete de couro no corpo**: ainda não aparece. Quem tem: eu `J.feitos.colete`, os outros `P.col`
-- **tábua e pano soltos no chão** (`SOLTOS.tabua` e `SOLTOS.pano`): modelos simples
 - só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
+- um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, tubarão
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
