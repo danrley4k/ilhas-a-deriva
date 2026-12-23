@@ -244,6 +244,7 @@ As árvores realistas de perto são desenhadas em duas passadas: `PRE` grava só
 Quem está de carona continua na jangada mesmo com o jogo parado:
 
 - **Aba escondida ou celular bloqueado:** o servidor leva a pessoa junto (`levaParado`), e na volta o jogo a põe onde a jangada está agora (`leva`, `tVolta`).
+- **Usar algo em cima da jangada andando:** no andar automático, o alvo pode ter `p.em`, que diz onde ele está agora (baú e remo na jangada, animais). `segueP` atualiza o ponto a cada quadro. Se o alvo sumir, ou depois de 20 s, a pessoa para.
 - **Conexão caiu ou o jogo foi atualizado:** `lugarJ` guarda a posição em relação à jangada (`dono`, `u`, `w` na carona; `j` e `em` na própria), e `posDe` devolve a pessoa ao mesmo ponto do convés. Se o dono ainda não voltou, ela sobe assim que ele entrar (`chamaCarona`, mensagem `ca`).
 - Quem sai por ficar 8 minutos parado tem 10 minutos para voltar ao mesmo lugar e não perde a mochila.
 

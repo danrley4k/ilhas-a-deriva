@@ -3479,17 +3479,17 @@ function acoes(longe){
  if(!longe&&VAGA&&!pronta()){const q=max(0,d(VAGA.x,VAGA.z)-3.2);if(q<3.3)poe(q,9,J.troncos<TRONCOS?tem('madeira')?{t:`Colocar troncos (${J.troncos} de ${TRONCOS})`,r:'Colocar',i:'madeira',f:()=>{manda({a:'t'});SOM.madeira();solta(VAGA.x,.5,VAGA.z,'#ffffff',10,{e:2.5})}}:{t:'Falta madeira para a jangada',f:0}:tem('fibra')>=AMARRA?{t:`Amarrar com ${AMARRA} fibras`,r:'Amarrar',i:'fibra',f:()=>{manda({a:'a'});SOM.obra();solta(VAGA.x,.6,VAGA.z,'#e8d6a0',24,{e:3})}}:{t:`Faltam fibras para amarrar (${tem('fibra')} de ${AMARRA})`,f:0})}
  // na jangada: remar (só na própria), baú, corda na vela. Puxando um animal, primeiro se prende a corda
  const lev=levando(),J0=naMinha()?{id:meuId,r:jg.g,v:J.feitos.vela,c:J.feitos.casco}:CAR?{id:CAR.P.id,r:CAR.P.r,v:CAR.P.vela&1,c:CAR.P.vela&2}:null;
- if(J0){const em=(u,w)=>doJan(J0.r.position,J0.r.rotation.y,u*J0.r.scale.x,w*J0.r.scale.x),y=J0.r.position.y+.6;
+ if(J0){const em=(u,w)=>doJan(J0.r.position,J0.r.rotation.y,u*J0.r.scale.x,w*J0.r.scale.x),y=J0.r.position.y+.6,la=(u,w)=>()=>(J0.id===meuId?naMinha():CAR&&CAR.P.id===J0.id)?em(u,w):null;
   if(lev){if(lev.jan===J0.id)poe(.05,9,J0.v?{t:'Prender a corda na vela',r:'Prender',i:'corda',f:()=>{manda({a:'gm'});SOM.madeira()}}:{t:'Precisa da vela para prender a corda',f:0})}
-  else if(J0.id===meuId){const[x,z]=em(0,-1.38);poe(d(x,z)*.8,9,{t:'Remar',r:'Remar',i:'vela',a:.35,p:{x,y,z},f:pegaRemo})}
-  if(J0.c&&!lev&&(J0.id===meuId||grNome(CAR.P.n))){const[x,z]=em(BAUP[0]-.75,BAUP[2]),[X,Z]=em(BAUP[0],BAUP[2]);poe(d(x,z),2.4,{t:'Abrir o baú da jangada',r:'Abrir',i:'bau',a:.6,p:{x:X,y,z:Z},f:()=>{manda({a:'wj'});SOM.abre()}})}}
+  else if(J0.id===meuId){const[x,z]=em(0,-1.38);poe(d(x,z)*.8,9,{t:'Remar',r:'Remar',i:'vela',a:.35,p:{x,y,z,em:la(0,-1.38)},f:pegaRemo})}
+  if(J0.c&&!lev&&(J0.id===meuId||grNome(CAR.P.n))){const[x,z]=em(BAUP[0]-.75,BAUP[2]),[X,Z]=em(BAUP[0],BAUP[2]);poe(d(x,z),2.4,{t:'Abrir o baú da jangada',r:'Abrir',i:'bau',a:.6,p:{x:X,y,z:Z,em:la(BAUP[0],BAUP[2])},f:()=>{manda({a:'wj'});SOM.abre()}})}}
 
  if(!longe&&!J0&&!lev&&MINHA&&MINHA.cv>1&&noDeque(MINHA.m,MINHA.cv,PL.x-MINHA.x,PL.z-MINHA.z,.4)){
   if(MINHA.bau&&carga())poe(1.1,9,{t:'Guardar tudo no baú',r:'Guardar',i:'bau',f:()=>{SOM.abre();manda({a:'g'});aviso('Guardado no baú','',1500)}});
   if(MINHA.cv>2&&pronta()&&VAGA&&hypot(B.x-VAGA.x,B.z-VAGA.z)>16)poe(1,9,{t:'Trazer a jangada',r:'Trazer',i:'vela',f:()=>{manda({a:'tj'});SOM.madeira()}})}
  if(!J0&&pronta()&&!longe){if(!lev&&MINHA&&NIVEIS.some(k=>!J.feitos[k])&&abs(PL.x-MINHA.x)<MINHA.m.pier.w+.5&&abs(PL.z-MINHA.z-MINHA.m.pier.z0-1.5)<4&&hypot(B.x-MINHA.x,B.z-MINHA.z-MINHA.m.pier.z0)<12)poe(1.2,9,{t:'Melhorar a jangada',r:'Melhorar',i:'martelo',f:()=>{abreMesa(1);SOM.madeira()}});
   poe(max(0,d(B.x,B.z)-2.6*jg.g.scale.x),2.6,{t:'Pule na jangada para remar',f:0})}
- for(const a of GD.values()){const q=d(a.x,a.z);if(q>(longe||4.2)||a.jp)continue;const g=GADO[a.k],p={x:a.x,y:a.y+.5,z:a.z},nm=g.o+' '+g.n;if(a.fi||(a.mas?!J0||a.jan!==J0.id:a.dn===2))continue;
+ for(const a of GD.values()){const q=d(a.x,a.z);if(q>(longe||4.2)||a.jp)continue;const g=GADO[a.k],p={x:a.x,y:a.y+.5,z:a.z,em:()=>{const b=GD.get(a.id);return b?[b.x,b.z]:null}},nm=g.o+' '+g.n;if(a.fi||(a.mas?!J0||a.jan!==J0.id:a.dn===2))continue;
   if(a.lt>0)poe(q+.2,4.2,{t:`Pegar ${g.da} (${a.lt} de comida)`,r:'Pegar',i:'fruta',a:1.6,p,f:()=>{if(cheia())return;manda({a:'gl',id:a.id})}});
   else if(!lev)poe(q+(a.dn?1.4:.2)+(a.mas?.6:0),J.feitos.corda?4.2:2.6,J.feitos.corda?{t:(a.mas?'Pegar a corda d':'Amarrar ')+nm,r:a.mas?'Soltar':'Amarrar',i:'corda',a:2.4,p,f:()=>{manda({a:'gp',id:a.id});SOM.pega()}}:{t:'Faça uma corda para levar '+nm,f:0,falta:'Precisa de uma corda',b:'Faça em Criar, aba Equipar.',r:'Amarrar',i:'corda'})}
  // no cercado: colher de todos de uma vez
@@ -3523,7 +3523,7 @@ let desv=[0,0,0];   // a câmera desliza até o novo centro em vez de pular
 function pegaRemo(){desv=[PL.x-B.x,PL.y-B.y-.15,PL.z-B.z];PL.bordo=true;PL.nada=false;CAR=null;olhou=0;SOM.madeira();cDz=max(cDz,8)}
 function levanta(){PL.bordo=false;const[x,z]=doJan(B,B.yaw,0,-1.38*jg.g.scale.x);Object.assign(PL,{x,z,y:B.y+CV[2]*jg.g.scale.x+.02,yaw:B.yaw,vy:0,vel:0,nada:false,chao:true});desv=[B.x-x,B.y+.15-PL.y,B.z-z];SOM.madeira()}
 const naMinha=()=>{if(PL.bordo||PL.nada||morto||!pronta()||PL.y<B.y-.2||PL.y>B.y+3.4)return false;const[u,w]=naJan(B,B.yaw,PL.x,PL.z);const k=jg.g.scale.x;return abs(u)<CV[0]*k&&abs(w)<CV[1]*k};
-function usa(o=opcoes()){if(estado!='jogo'||!o||!o.f)return;if(o.p&&!PL.bordo&&hypot(o.p.x-PL.x,o.p.z-PL.z)>o.a+.2){irAte(o.p.x,o.p.z,o.a,()=>executa(o));return}IR=null;executa(o)}
+function usa(o=opcoes()){if(estado!='jogo'||!o||!o.f)return;if(o.p&&!PL.bordo){if(!segueP(o.p))return;if(hypot(o.p.x-PL.x,o.p.z-PL.z)>o.a+.2){irAte(o.p,o.a,()=>executa(o));return}}IR=null;executa(o)}
 function executa(o){if(o.p&&!PL.bordo)PL.yaw=atan2(o.p.x-PL.x,o.p.z-PL.z);if(!PL.bordo&&!PL.nada&&/^(Pegar|Abrir|Colocar|Amarrar|Beber)/.test(o.t)){PL.pega=/baú/.test(o.t)?-1:0;PL.tp=/^Abrir/.test(o.t)?'tampa':'chao';PL.golpe=PL.mart=-1;PL.guarda=.9;empunha(H,null);const L=(o.no?[[o.no.x,o.no.z]]:[...BOL.values()].map(b=>[b.x,b.z]).concat(ISL.flatMap(I=>I.cxs.map(c=>[c.x,c.z])))).map(([x,z])=>[hypot(x-PL.x,z-PL.z),x,z]).sort((a,b)=>a[0]-b[0])[0];PL.pegaEm=null;if(L&&L[0]<3){PL.pegaEm={x:L[1],z:L[2]};PL.yaw=atan2(L[1]-PL.x,L[2]-PL.z);colhi={x:L[1],y:chaoEm(L[1],L[2])+.7,z:L[2],c:chaoEm(L[1],L[2])+.1,t:performance.now()}}}o.f()}
 let arromba=null;
 function poeArromba(ms){arromba=ms?{ini:performance.now(),ms}:null;const e=$('arr');e.hidden=!ms;if(ms){const b=e.querySelector('i i');b.style.transition='none';b.style.width='0';b.offsetWidth;b.style.transition=`width ${ms}ms linear`;b.style.width='100%';SOM.madeira()}}
@@ -3601,8 +3601,10 @@ function meta(){{const c=comeco();if(c)return c}if(CAR&&CAR.P.vj>1.5)return['Car
 /* ───────── simulação ───────── */
 let vento=2.6,area=null,IR=null;
 /* vai andando até encostar no que o jogador tocou e só então usa. Mexer no direcional cancela; se travar em algo, tenta dar a volta */
-const irAte=(x,z,a,f)=>{IR={x,z,a,f,t:0,D:1e9,c:.45,d:0,l:1,n:0}};
-function vaiAte(dt){const r=IR,dx=r.x-PL.x,dz=r.z-PL.z,D=hypot(dx,dz)||1;r.t+=dt;const fim=ok=>{IR=null;PL.yaw=atan2(dx,dz);if(ok)r.f();return null};if(D<=r.a)return fim(true);
+const irAte=(p,a,f)=>{IR={p,a,f,t:0,D:1e9,c:.45,d:0,l:1,n:0}};
+// onde o alvo está agora. p.em: o alvo se move (baú e remo na jangada, animais); nulo: não dá mais para chegar nele
+const segueP=p=>{if(!p.em)return true;const q=p.em();if(!q)return false;[p.x,p.z]=q;return true};
+function vaiAte(dt){const r=IR;r.t+=dt;if(!segueP(r.p)||r.t>20){IR=null;return null}const dx=r.p.x-PL.x,dz=r.p.z-PL.z,D=hypot(dx,dz)||1;const fim=ok=>{IR=null;PL.yaw=atan2(dx,dz);if(ok)r.f();return null};if(D<=r.a)return fim(true);
  if((r.c-=dt)<=0){r.c=.45;if(r.D-D<.3){if(++r.n>6||r.t>12)return fim(D<r.a+.8);r.d=.5;r.l=-r.l}r.D=D}let x=dx/D,z=dz/D;if(r.d>0){r.d-=dt;const k=r.l*1.3,a=x-z*k,b=z+x*k,h=hypot(a,b);x=a/h;z=b/h}return[x,z,D>4&&!PL.nada]}
 const CV=[JAN.l,JAN.c,JAN.a];   // meia largura, meio comprimento e altura do convés, sem a vela. Cada jangada multiplica pela própria escala (com vela é maior)
 // ponto do mundo visto de dentro da jangada: [para o lado, para a frente]; e o contrário
