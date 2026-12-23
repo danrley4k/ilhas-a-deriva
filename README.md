@@ -137,6 +137,10 @@ O log da partida é guardado quando a página fecha ou recarrega (`ilhas-loga`) 
 
 Nada de montar modelo por `setTimeout` com a pessoa jogando: o que pode aparecer depois entra na lista `MONTA`, feita na tela de início e, o que sobrar, na de carregamento.
 
+A sombra das construções fica guardada e só é refeita quando algo muda. Não marcar `SPA.suja` a cada quadro: a maré fazia isso e a sombra inteira era refeita 60 vezes por segundo (metade dos quadros de um log de 5 minutos).
+
+Montar ilha: `obraPassos` faz tudo em passos curtos, até a torre do farol. Função pesada nova vira gerador (`function*`), com `yield` entre as partes, e a versão de uma vez é `(...a)=>tudo(gerador(...a))`.
+
 Não animar `box-shadow` nem `filter` sem parar: o navegador repinta a tela em todo quadro. Para piscar, uma camada com `opacity` (`acende`).
 
 ## Qualidade automática
