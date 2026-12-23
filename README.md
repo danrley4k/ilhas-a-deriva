@@ -56,6 +56,10 @@ A HUD também entra na conta (log v9): barras mudam por `transform` (função `b
 
 Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos.
 
+## Tamanho da HUD, fome e tela cheia
+
+As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celular em pé e deitado são duas `@media` que só trocam medidas. Os nomes têm tamanho fixo em pontos da tela (`poeNome`). Fome e sede: `CORPO` em `public/mundo.js`, usado pelo servidor e pelo navegador (25 e 20 minutos até zerar). Com o celular deitado o jogo pede tela cheia ao virar ou no primeiro toque; o iPhone não oferece isso.
+
 ## Entrada
 
 Cada navegador guarda uma chave da própria ilha e entra sozinho. Para abrir a mesma ilha em outro aparelho, é preciso ligar ao Google (menu, aba Conta, ou na tela inicial). Não há mais tela para digitar ou copiar código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.

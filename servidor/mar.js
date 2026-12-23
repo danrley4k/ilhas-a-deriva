@@ -61,7 +61,7 @@ class Mar {
   naAgua(x, z) { if (this.alt(x, z) > -1.8) return false; for (const il of this.ils) if (il.m && il.m.pier && abs(x - il.x) < il.m.pier.w + .4 && z - il.z > il.m.pier.z0 - .4 && z - il.z < il.m.pier.z1) return false; return true; }
   corpo(j, dt, ag) {
     const b = j.conta.corpo, mx = maxV(j.conta); if (j.h && ag - j.mexeu > 1500) return;                  // menu aberto e parado: o tempo do corpo para
-    b.f = max(0, b.f - dt * (100 / 560 + (j.d && j.d[5] > 6 && j.modo === 0 ? .05 : 0))); b.s = max(0, b.s - dt * 100 / 430);
+    b.f = max(0, b.f - dt * (100 / M.CORPO.fome + (j.d && j.d[5] > 6 && j.modo === 0 ? M.CORPO.corre : 0))); b.s = max(0, b.s - dt * 100 / M.CORPO.sede);
     if (b.f <= 0 || b.s <= 0) { b.v -= dt * 1.6; if (b.v <= 0) return this.morre(j, b.s <= 0 ? 'sede' : 'fome'); } else if (b.f > 45 && b.s > 45) b.v = min(mx, b.v + dt * 1.1);
     if (j.modo !== 0) return; const il = this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); if (!il) return;
     if (il.conta && il.conta.feitos.fogueira && hypot(j.x - il.x - M.FIX.fogueira[0], j.z - il.z - M.FIX.fogueira[1]) < 5) b.v = min(mx, b.v + dt * 7);
