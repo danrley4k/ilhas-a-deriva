@@ -113,6 +113,7 @@ async function oi(j, d) {
     // a ilha já ligada a esta conta do Google; se não houver, a que está aberta neste navegador; se não houver, uma nova
     c = contas.porG.get(g) || (daqui && !daqui.g ? daqui : null);
   } else if (d.c && !c) { manda(j, { t: 'semconta' }); return; }
+  if (g && d.ve) { if (c) { manda(j, { t: 'eis', n: c.n, f: c.fem || 0, vi: c.vis, s: corDe(c), nv: M.nivel(c.xp) }); return; } manda(j, { t: 'semnome', m: 'falta' }); return; }      // a tela do personagem vem antes de entrar
   const quer = nomeVale(nome) ? nome : c && nomeVale(c.n) ? c.n : '';
   if (!quer) { manda(j, { t: 'semnome', m: 'falta' }); return; }
   if (!contas.livre(quer, c)) { manda(j, { t: 'semnome', m: 'existe', n: quer, s: contas.sugere(quer) }); return; }
