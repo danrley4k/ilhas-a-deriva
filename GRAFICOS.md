@@ -96,6 +96,11 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 ## Falta fazer
 
+- **Parte 3, predadores (modelos simples, feitos com o mesmo `carneP` dos animais; as três qualidades só mudam o número de lados):**
+  - `feraP(k,nv)`: 6 lobo, 7 urso polar, 8 cobra, 9 tentáculo do polvo, 10 cabeça do polvo. Pode refazer à vontade, uma receita para cada qualidade, mantendo os ossos de `OSSOF` (nomes e lugares), que são o que `poseF` (lobo, urso e cobra) e `bichoM` (polvo) mexem. O tamanho para bater está em `BICHOS`, no `mundo.js` (`r`, `ht` e `e`)
+  - o urso podia ter a cabeça maior e o focinho mais bem feito; o lobo, pelo no pescoço e no rabo; a cobra, escamas de verdade e, enterrada (`e.esc`), um montinho de areia em cima
+  - o polvo: água agitada em volta de cada tentáculo e a sombra dele embaixo da jangada antes de subir
+
 - **Parte 2, minérios e forja (modelos simples, um só para as três qualidades, tudo em `jogo.js`):**
   - pedras de minério `G.ferro`, `G.ouro` e `G.obsidiana` (feitas por `minerio`), que ficam nas ilhas do tesouro. Pode criar as versões `B` e `A` de cada uma. O tamanho para bater está em `r`, na lista `pl` de cada ilha
   - `PECA.forja`, ao lado da bancada (o lugar vem de `noForno`). Entra em `casaPassos` junto com a mesa. A brasa podia ter luz, como a fogueira
