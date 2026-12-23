@@ -108,18 +108,29 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - `terrenoP` monta o chão com `yield` a cada poucas fileiras. Mantenha os `yield` se mexer ali.
 - O que solta brasa e fogo-fátuo é `evVivo(dt)`, só fora da qualidade leve automática.
 
+## Navio Mercante
+
+O modelo está em `public/navio.js`, em três versões, e quem monta e veste é `nvoGeo`, `nvoVeste` e `nvoMonta`, em `jogo.js`.
+
+- **Medidas:** as de `NAVIO` e `pisoNavio`, em `mundo.js`. Convés a 4,2 m, popa a 7, proa a 6, cais a 0,88, vão da prancha entre w 0 e 2,5. Objeto que barra o caminho precisa estar em `NAVIO.obst`; o resto é enfeite baixo ou encostado na amurada.
+- **Partes:** `madeira` (casco, convés, barracas, cais) e `panos` (velas, toldos, bandeiras), uma malha cada. `luzes` diz onde ficam as lanternas, e a luz delas é pintada nos pontos (`banhaP`). Velas só acima de 13 m.
+- **Sombra e distância:** Média e Alta levam no fim da malha uma cópia da Leve (`userData.sb`). É ela que faz a sombra e que aparece quando o navio está longe (`NVG.longe`). Não custa chamada a mais.
+- **`indexa`:** os dois triângulos de cada quadro dividem dois pontos. Um terço a menos para a placa calcular.
+- **Panos:** `mPano` balança os pontos com `aG` abaixo de 0 e deixa passar o sol por trás.
+- **Mantenha os `yield`:** ele é montado durante o jogo, no minuto em que está chegando.
+
+### Roupas da tripulação
+
+- Cada pessoa de `gente` pode ter um traje (`tr`): `capitao`, `guarda`, `ferreiro`, `marujo`, `avental`, `cozinha`, `vidente` ou `colete`.
+- As peças são o grupo 40 de `moldePP` (`eq` 2). `moldeTP` costura tudo no corpo de sempre, sem o chapéu de palha (grupo 30) e sem a mochila (grupo 31), então a pessoa continua sendo uma chamada só.
+- O guarda usa também a armadura de ferro, e o `colete`, o colete de couro, pelos mesmos `arm` e `col` dos jogadores.
+- Para um traje novo: um bloco `if(tr=='nome')` em `moldePP`, e `tr:'nome'` na lista de `navio.js`.
+
 ## Ao publicar
 
 Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador entender). O servidor avisa quem está jogando com uma contagem de 15 segundos e mostra essas frases.
 
 ## Falta fazer
-
-- **Navio Mercante (`public/navio.js`, modelo simples, um só para as três qualidades):** casco, castelos, mastros, velas, barracas, cais, boias e lanternas. Pode refazer tudo ali, em Leve, Média e Alta. Mantenha:
-  - as medidas de `NAVIO` e `pisoNavio` em `mundo.js`: convés a 4,2 m, popa a 7, proa a 6, cais a 0,88, vão da prancha entre w 0 e 2,5, escadas de popa em u 3,2 a 5,4 e da proa até u 1,5. Os obstáculos (mastros, balcões, caixotes) estão em `NAVIO.obst`
-  - `yield` a cada pedaço, porque ele é montado durante o jogo
-  - velas a partir de 13 m, para não tapar a câmera de quem está no convés
-  - `luzes`, que acendem a madeira em volta e o brilho de noite
-  - a tripulação (`gente`) usa o corpo dos jogadores. O ferreiro, o capitão e os guardas merecem roupa própria
 
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, telhado e piso da casa, tubarão
