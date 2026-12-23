@@ -35,6 +35,16 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - Farol e cais por qualidade: Leve usa `fazTorre`, `baseTorre` e `fazCais`; Média e Alta usam `torreR`, `baseR`, `farol1R` e `caisR`. Tudo lê as medidas de `FAROL` e `CAIS` (`mundo.js`). Um nível novo no farol já sai nas três; o que deixa cada um mais imponente (contrafortes, anéis, cúpula dourada, flâmulas) está em `torreR`, por `nv`.
 - O arbusto guarda a mola dele na quarta linha da matriz (`V_.B`). Só o material `mMo` sabe ler isso; não usar outro material nele.
 
+## Troca de perto e de longe sem pulo
+
+O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mesmas cores e as mesmas peças do de perto, só com menos pontos.
+
+- Árvores, pinheiro, seca e moita: `L` (na mesma ilha) e `X` (ilha a mais de 120 m, ou 95 m na Leve) saem da mesma conta do modelo de perto. Se mudar a copa de perto, mude as duas junto.
+- Casa, cais, bancada, curral e farol: não têm mais modelo de longe feito à mão. `casaGeo(m,f,l,lg)` com `l` 1 (mais de 65 m da ilha) ou 2 (mais de 150 m) usa `enxuga()`, que tira do próprio modelo de perto só os triângulos menores que um ponto na tela. **Construção nova já ganha a versão de longe sozinha.** `I.cl` agora é 0, 1 ou 2.
+- Jangada: `moldeJ(s,v,l)`, com `l` 1 depois de 34 m (20 m na Leve) e 2 depois de 85 m.
+- Pessoa: o modelo de longe guarda chapéu, lenço, rolo da mochila, alças e o que está na mão.
+- Capim, flores, moitas, gravetos e pedras crescem do chão perto do limite da vista, em vez de aparecer de uma vez. O limite de cada um está em `some(m)`.
+
 ## Já tem as três versões
 
 - arbusto
