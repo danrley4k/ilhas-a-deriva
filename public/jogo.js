@@ -843,7 +843,7 @@ const nomeIlha=I=>I===MINHA?'Sua ilha':I.d?'Ilha de '+I.d.n:I.m.n;
 const PAL={tropical:['#f0d392','#72bb3f','#3f9836','#a08f78','#a9c451'],mata:['#e3c886','#559f39','#2a7836','#76806f','#88a946'],praia:['#f3d898','#abb955','#e5c680','#ad9c7e','#d3c26e'],gelo:['#cfdde8','#ffffff','#e4f0fa','#86adc6','#eef6fc'],vulcao:['#5a5054','#53484d','#393035','#66372f','#564c50']};
 /* trilha de areia entre o píer, o baú e a fogueira */
 function trilha(m,x,z){if(!m.pier)return 0;const L=m.tril||(m.tril=[[0,m.pier.z1-1.5],[.6,-9],[2.6,-1.4],[-.4,3.4]]);let d=9;for(let i=0;i<3;i++){const[a,b]=L[i],[c,e]=L[i+1],ux=c-a,uz=e-b,k=clamp(((x-a)*ux+(z-b)*uz)/(ux*ux+uz*uz),0,1);d=min(d,hypot(x-a-ux*k,z-b-uz*k))}return ss(2.1,.7,d+(ruido(x*.8,z*.8)-.5)*1.1)}
-const tomChao=(m,x,z)=>ss(.36,.62,fbm(x*.09+m.s+z*.03,z*.09-x*.04));
+const tomMacio=(m,x,z)=>m.b=='praia'?tomChao(m,x,z):.20+.62*ss(.26,.72,fbm(x*.09+m.s+z*.03,z*.09-x*.04)),tomChao=(m,x,z)=>ss(.36,.62,fbm(x*.09+m.s+z*.03,z*.09-x*.04));
 const BR=new T.Color();
 /* lava, no mesmo lugar em que ela queima (veja lavaM em mundo.js): três rios que nascem na borda da cratera e descem para os dois lados, e um lago dentro dela. aL: [lado, metros desde a nascente, 0 rio ou 1 lago, calor] */
 const LAVA_A=[.4,2.3,4.4],lagoY=m=>m.topo-3.45;
@@ -858,12 +858,10 @@ function rioDeLava(m,geo){const pos=[],al=[],col=[],Q=[-1.22,-.92,-.5,0,.5,.92,1
  for(let r=0;r<NR_;r++)for(let i=0;i<NA;i++){const a=pt(i,r),b=pt(i+1,r),c=pt(i,r+1),d=pt(i+1,r+1);por(a,b,c,d)}
  const g=geo(pos,null,col);g.setAttribute('aL',new T.Float32BufferAttribute(al,4));g.userData.Y=Y;return g}
 /* chão: um desenho só, feito uma vez, que se repete a cada 2,7 m. r: claro e escuro das folhas de grama vistas de cima, em tufos · g: folha verde ou amarelada · b: areia com ondinhas do vento e grão · a: altura das folhas (é ela que faz a beirada da grama entrar na areia em pontas) */
-let texCh_=null;function texChao(){if(texCh_)return texCh_;const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d',{willReadFrequently:true}),k=sorteio(7321);c.fillStyle='rgb(70,110,30)';c.fillRect(0,0,N,N);c.lineCap='round';
- // fundo: folhinhas soltas, escuras
- const risco=(x,y,a,l,w,L,h,z)=>{for(const X of x<48?[0,N]:x>N-48?[0,-N]:[0])for(const Y of y<48?[0,N]:y>N-48?[0,-N]:[0]){const cv_=(k()-.5)*.7,mx=x+X+cos(a)*l*.5,my=y+Y+sin(a)*l*.5,ex=mx+cos(a+cv_)*l*.5,ey=my+sin(a+cv_)*l*.5;c.strokeStyle=`rgb(${L*.62|0},${h|0},${z*.6|0})`;c.lineWidth=w;c.beginPath();c.moveTo(x+X,y+Y);c.lineTo(mx,my);c.stroke();c.strokeStyle=`rgb(${L|0},${h|0},${z|0})`;c.lineWidth=w*.62;c.beginPath();c.moveTo(mx,my);c.lineTo(ex,ey);c.stroke()}};
- for(let i=0;i<1300;i++)risco(k()*N,k()*N,k()*6.283,9+k()*13,2.2+k()*1.8,62+k()*52,90+k()*60,40+k()*50);
- // tufos: cada um cai mais para um lado, e um cobre a beirada do outro
- for(let i=0;i<330;i++){const x=k()*N,y=k()*N,e=.62+k()*.62,L0=92+k()*52,h=70+k()*110,ru_=k()*6.283,ab=1.1+k()*1.5,n=9+k()*7|0;for(let q=0;q<n;q++){const a=ru_+(k()+k()-1)*ab,r=k()*9,b=k()*6.283;risco(x+cos(b)*r,y+sin(b)*r,a,(9+k()*19)*e,2.0+k()*1.6,min(255,L0+k()*78),h+k()*40,80+k()*165)}}
+let texCh_=null;function texChao(){if(texCh_)return texCh_;const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d',{willReadFrequently:true}),k=sorteio(7321);c.fillStyle='rgb(92,120,60)';c.fillRect(0,0,N,N);c.lineCap='round';
+ // folhinhas finas e curtas, em camadas: as de baixo mais escuras, as de cima só um pouco mais claras, para o chão ficar macio e não riscado
+ const risco=(x,y,a,l,w,L,h,z)=>{for(const X of x<40?[0,N]:x>N-40?[0,-N]:[0])for(const Y of y<40?[0,N]:y>N-40?[0,-N]:[0]){const b=a+(k()-.5)*.8,mx=x+X+cos(a)*l*.5,my=y+Y+sin(a)*l*.5;c.strokeStyle=`rgba(${L|0},${h|0},${z|0},.62)`;c.lineWidth=w;c.beginPath();c.moveTo(x+X,y+Y);c.quadraticCurveTo(mx,my,mx+cos(b)*l*.5,my+sin(b)*l*.5);c.stroke()}};
+ for(let e=0;e<3;e++)for(let i=0;i<2100;i++){const x=k()*N,y=k()*N,r=sin(x/N*6.283*2+e)*1.3+cos(y/N*6.283*2-e*2)*1.3;risco(x,y,r+(k()+k()-1)*2.2,8+k()*11,1.3+k()*1.2,88+e*20+k()*34,85+k()*80,60+e*48+k()*60)}
  const s=c.getImageData(0,0,N,N).data,d=new Uint8Array(N*N*4),rede=m=>{const q=new Float32Array(m*m),a=new Float32Array(N*N),X=new Uint16Array(N),X1=new Uint16Array(N),W=new Float32Array(N);for(let i=0;i<m*m;i++)q[i]=k();for(let i=0;i<N;i++){const x=i/N*m,b=floor(x);X[i]=b;X1[i]=(b+1)%m;W[i]=ss(0,1,x-b)}for(let j=0;j<N;j++){const y0=X[j]*m,y1=X1[j]*m,w=W[j];for(let i=0;i<N;i++){const u=W[i],A=q[y0+X[i]],B=q[y0+X1[i]],C=q[y1+X[i]],D=q[y1+X1[i]];a[j*N+i]=(A+(B-A)*u)*(1-w)+(C+(D-C)*u)*w}}return a},R6=rede(6),R37=rede(37),SI=new Float32Array(1024).map((_,i)=>sin(i/1024*6.283)),OX=new Float32Array(N).map((_,i)=>SI[i*2]*.22);let me=0;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const e=j*N+i,o=e*4,n1=R6[e],n2=R37[e],g=k(),on=SI[((j/N*9+n1*1.5+OX[i])*1024&1023)],A=.50+.16*on*(.45+.55*n1)+.20*(n2-.5)+.26*(g-.5);d[o]=s[o];me+=s[o];d[o+1]=s[o+1];d[o+2]=255*min(1,max(0,A+(g>.985?.35:g<.012?-.35:0)));d[o+3]=s[o+2]}
  // a média fica em meio-tom: de longe, onde o desenho se desfaz, a cor é a mesma
@@ -877,11 +875,11 @@ const matChao=b=>{const m=new T.MeshLambertMaterial({vertexColors:true});m.custo
  float ds=length(vViewPosition),mo=0.;vec2 uC_=vG*.37;vec4 tC=${b==2&&!q?'texture2D(uN,vG*.16)':'texture2D(uCh,uC_)'};
  ${q?'vec4 gr=texture2D(uN,vG/21.);':''}
  ${al?'{vec2 u2=vec2(vG.x*.8+vG.y*.6,vG.y*.8-vG.x*.6)*.21+.37;tC=mix(tC,texture2D(uCh,u2),smoothstep(.40,.62,gr.r*.6+gr.g*.4));}':''}
- ${b==0?`float wG=smoothstep(.34,.58,vV.a*1.16-.08+(tC.a-.5)*.66);
- vec3 gc=vV.rgb*vV.rgb*(.50+1.0*tC.r);gc*=mix(vec3(.90,1.,1.06),vec3(1.24,1.04,.62),clamp(tC.g*1.5-.35,0.,1.));${q?'gc*=.84+.32*gr.a;gc=mix(gc,gc*vec3(1.20,.96,.66),smoothstep(.42,.72,gr.g)*.45);':''}${al?'gc=mix(vec3(dot(gc,vec3(.3,.59,.11))),gc,.88);':''}
- vec3 ar=diffuseColor.rgb*(.76+.44*tC.b)*(1.-.30*smoothstep(.02,.30,vV.a)*(1.-wG));${q?'ar*=.93+.14*gr.r;':''}
+ ${b==0?`float wG=smoothstep(.22,.74,vV.a*1.10-.05+(tC.a-.5)*.50);
+ vec3 gc=vV.rgb*vV.rgb*(.60+.70*tC.r);gc*=mix(vec3(.96,1.,1.02),vec3(1.12,1.02,.80),clamp(tC.g*1.5-.35,0.,1.));${q?'gc*=.82+.30*gr.a;gc=mix(gc,gc*vec3(1.14,.98,.76),smoothstep(.35,.80,gr.g)*.35);':''}${al?'gc=mix(vec3(dot(gc,vec3(.3,.59,.11))),gc,.88);':''}
+ vec3 ar=diffuseColor.rgb*(.84+.30*tC.b)*(1.-.16*smoothstep(.02,.40,vV.a)*(1.-wG));${q?'ar*=.93+.14*gr.r;':''}
  diffuseColor.rgb=mix(ar,gc,wG);`:b==1?`float wG=0.;{float o=tC.b;diffuseColor.rgb*=mix(vec3(.80,.88,.98),vec3(1.06,1.05,1.03),smoothstep(.22,.72,o${q?'*.7+gr.a*.3':''}));}`
- :`float wG=0.;{float o=tC.b;${q?'float ra=texture2D(uN,vG*.16+gr.rg*.05).b;diffuseColor.rgb*=(.62+.50*o+.30*gr.a)*(1.-.55*smoothstep(.25,.75,ra));':'diffuseColor.rgb*=(.74+.52*tC.a)*(1.-.55*smoothstep(.25,.75,o));'}}`}
+ :`float wG=0.;{float o=tC.b;${q?'float ra=texture2D(uN,vG*.16+gr.rg*.05).b;diffuseColor.rgb*=(.62+.50*o+.30*gr.a)*(1.-.42*smoothstep(.18,.90,ra));':'diffuseColor.rgb*=(.74+.52*tC.a)*(1.-.42*smoothstep(.18,.90,o));'}}`}
  ${q?`mo=1.-smoothstep(.12,.42,vY+(gr.r-.5)*.3-.07*sin(uT*.9+gr.a*9.));mo*=1.-wG;diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.63,.62),mo);`:''}
  ${al?`if(vY<.1){float ca=min(texture2D(uN,vG*.1476+uT*vec2(.021,.013)).b,texture2D(uN,vG*.1238-uT*vec2(.017,.024)).b);diffuseColor.rgb*=1.+ca*2.6*uLuz*smoothstep(.1,-.35,vY)*smoothstep(-5.,-.8,vY);}
  diffuseColor.rgb*=1.-.20*uLuz*smoothstep(.48,.72,texture2D(uN,vG*.0105+uT*.0021).a);
@@ -917,7 +915,7 @@ function*terrenoP(m){
  // cor e luz de cada ponto da grade, com passagem suave de uma cor para a outra
  const QE=m.b=='vulcao'?new Float32Array(n*n):null,GV=new Uint8Array(n*n*4),cG=new T.Color(),CO=new Float32Array(n*n*3),NO=new Float32Array(n*n*3),h_=(i,j)=>m.H[clamp(j,0,n-1)*n+clamp(i,0,n-1)];
  for(let j=0;j<n;j++,j%6?0:yield)for(let i=0;i<n;i++){const k=j*n+i,h=m.H[k];if(h<-9)continue;const x=m.x0+i*CEL,z=m.x0+j*CEL;Nn.set(h_(i-1,j)-h_(i+1,j),2*CEL,h_(i,j-1)-h_(i,j+1)).normalize();NO[k*3]=Nn.x;NO[k*3+1]=Nn.y;NO[k*3+2]=Nn.z;
-  const lim=1.25+(ruido(x*.3,z*.3)-.5)*.8,q=tomChao(m,x,z);let g=ss(lim-.3,lim+.3,h);if(m.b=='praia')g*=ss(.35,.7,q);
+  const lim=1.25+(ruido(x*.3,z*.3)-.5)*.8,q=tomMacio(m,x,z);let g=ss(lim-.45,lim+.45,h);if(m.b=='praia')g*=ss(.35,.7,q);
   c.copy(p[0]);if(h<.5)c.multiplyScalar(lerp(.76,1,ss(.12,.5,h)));if(h<0)c.lerp(fundo,clamp(-h/4.5,0,.8));
   if(g>0){A.set(p[2].r,p[2].g,p[2].b).lerp(B.set(p[1].r,p[1].g,p[1].b),q).lerp(B.set(p[4].r,p[4].g,p[4].b),ss(lim+1,lim,h)*.55)}else A.set(p[1].r,p[1].g,p[1].b);cG.setRGB(A.x,A.y,A.z)
   const tr=g>0?trilha(m,x,z):0,ro=ss(.82,.7,Nn.y)*(h>0?1:.3);g*=1-tr*.95;
@@ -925,12 +923,12 @@ function*terrenoP(m){
   const v=ao[k]*(1+(hash(x,z)-.5)*.07);CO[k*3]=c.r*v;CO[k*3+1]=c.g*v;CO[k*3+2]=c.b*v;[cG.r,cG.g,cG.b].forEach((w,e)=>{GV[k*4+e]=255*Math.sqrt(clamp(w*v,0,1))});GV[k*4+3]=255*g}
  const faz=function*(pa,face){const pos=[],nor=[],col=[],qe=[],gv=[],ix=[],ja=new Map(),at=(i,j)=>min(j,n-1)*n+min(i,n-1),px=k=>[m.x0+k%n*CEL,m.H[k],m.x0+floor(k/n)*CEL];
   const tri=(i,j,k)=>{const a=px(i),b=px(j),d=px(k);if(max(a[1],b[1],d[1])<-6.5)return;A.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);B.set(d[0]-a[0],d[1]-a[1],d[2]-a[2]);Nn.crossVectors(A,B).normalize();
-   const f=max(face,ss(.86,.74,Nn.y));for(const[q,v]of[[i,a],[j,b],[k,d]]){A.set(lerp(NO[q*3],Nn.x,f),lerp(NO[q*3+1],Nn.y,f),lerp(NO[q*3+2],Nn.z,f)).normalize();
+   const f=max(face,ss(.84,.66,Nn.y)*.7);for(const[q,v]of[[i,a],[j,b],[k,d]]){A.set(lerp(NO[q*3],Nn.x,f),lerp(NO[q*3+1],Nn.y,f),lerp(NO[q*3+2],Nn.z,f)).normalize();
     // o mesmo ponto com quase a mesma luz é usado de novo: a placa calcula cada um uma vez só
     const ch=q*40401+round((A.x+1)*100)*201+round((A.z+1)*100);let k_=ja.get(ch);const novo=k_===undefined;if(novo){ja.set(ch,k_=pos.length/3);pos.push(...v)}ix.push(k_);if(novo){nor.push(A.x,A.y,A.z);col.push(CO[q*3],CO[q*3+1],CO[q*3+2]);gv.push(GV[q*4],GV[q*4+1],GV[q*4+2],GV[q*4+3]);if(QE)qe.push(QE[q])}}};
   for(let j=0;j<n-1;j+=pa,j%6?0:yield)for(let i=0;i<n-1;i+=pa){const a=at(i,j),b=at(i+pa,j),d=at(i,j+pa),e=at(i+pa,j+pa);tri(a,d,b);tri(b,d,e)}
   const g=geo(pos,nor,col);g.setIndex(ix);g.setAttribute('aV',new T.BufferAttribute(new Uint8Array(gv),4,true));if(pa<2)emFila(g,4);if(QE)g.setAttribute('aQ',new T.Float32BufferAttribute(qe,1));return g};
- const r={g:yield*faz(1,.3),l:yield*faz(3,.15)};yield;if(m.b=='vulcao')r.lava=rioDeLava(m,geo);
+ const r={g:yield*faz(1,.04),l:yield*faz(3,.04)};yield;if(m.b=='vulcao')r.lava=rioDeLava(m,geo);
  return TER[m.i]=r}
 
 /* ───────── mar e céu ───────── */
@@ -1366,7 +1364,7 @@ const enfeiteDe=m=>ENFP[m.i]||(ENFP[m.i]=(ENF[m.b]||[]).map(([tipo,n,h0,h1,e0,e1
   for(let q=0;q<n*40&&L.length<n;q++){const a=rnd()*6.283,d=Math.sqrt(rnd())*m.r*1.1,x=cos(a)*d,z=sin(a)*d,h=altM(m,x,z);if(tipo!='concha'&&m.pier&&(trilha(m,x,z)>.3||hypot(x-FIX.farol[0],z-FIX.farol[1])<2.9||hypot(x-FIX.fogueira[0],z-FIX.fogueira[1])<1.1))continue;if(tipo=='capim'&&ruido(x*.22+m.s,z*.22)<.36||tipo=='lasca'&&LAVA_A.some(l=>abs(dif(l,atan2(z,x)+sin(d*.22)*.12))*d<2.7))continue;if(h>h0&&h<h1&&max(abs(altM(m,x+.8,z)-h),abs(altM(m,x,z+.8)-h),abs(altM(m,x-.8,z)-h))<(tipo=='neve'?.2:tipo=='lasca'?.5:.75))L.push([x,h-(tipo=='neve'?.09:.05),z,rnd()*6.283,e0+rnd()*(e1-e0)])}return[tipo,L]}));
 function enfeita(I){FEZ.push('capim de uma ilha');
  if(I.enf)return;I.enf=true;const m=I.m,l=enfeiteDe(m);
- for(const[tipo,L]of l){const q=instancia(I,tipo,L.length,tipo=='concha'?mSI:/capim|samambaia|flor/.test(tipo)?mF:mT,'peq',false);q.userData.L=L;L.forEach((p,i)=>{crava(q,i,p,I);if(tipo=='capim'){const c=PAL[m.b];cJ.set(c[2]).lerp(cI.set(c[1]),tomChao(m,p[0],p[2]));if(m.b=='praia')cJ.set('#98ab48');tinge(q,i,varia(p[0],p[2],.22).multiply(cJ).multiplyScalar(1.04))}else tinge(q,i,tipo=='flor'?cI.set(FLOR[floor(hash(floor(p[0]/6),floor(p[2]/6)+3)*5)]):varia(p[0],p[2],.2))});q.visible=false}I.g.updateMatrixWorld(true)}
+ for(const[tipo,L]of l){const q=instancia(I,tipo,L.length,tipo=='concha'?mSI:/capim|samambaia|flor/.test(tipo)?mF:mT,'peq',false);q.userData.L=L;L.forEach((p,i)=>{crava(q,i,p,I);if(tipo=='capim'){const c=PAL[m.b];cJ.set(c[2]).lerp(cI.set(c[1]),tomMacio(m,p[0],p[2]));if(m.b=='praia')cJ.set('#98ab48');tinge(q,i,varia(p[0],p[2],.22).multiply(cJ).multiplyScalar(1.04))}else tinge(q,i,tipo=='flor'?cI.set(FLOR[floor(hash(floor(p[0]/6),floor(p[2]/6)+3)*5)]):varia(p[0],p[2],.2))});q.visible=false}I.g.updateMatrixWorld(true)}
 const lado4=(a,b,c,d)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([a,b,c,a,c,d].flat(),3));return g};
 const cxB=(()=>{const ps=[],k=['#c4874c','#b0763d','#d0965a'],X=.565,Z=.39,q=(a,b,c,d,h,j=.03,o=null)=>ps.push(P(lado4(a,b,c,d),h,[0,0,0],[0,0,0],1,j,o)),
  // faixa em volta das quatro paredes, de y a w; n põe também a face de cima
@@ -3957,7 +3955,7 @@ function mares(dt){
   // a ilha de evento sobe empurrando a jangada de quem esperava em cima do lugar
   if(m.ev&&I.sobe>0&&!I.some){const dx=B.x-I.x,dz=B.z-I.z,D=hypot(dx,dz)||1,R_=m.r*1.25+8;if(D<R_&&pronta()){const q=min(R_-D,15*dt);B.x+=dx/D*q;B.z+=dz/D*q;B.v=0}}
   if(m.T){if(I.est==1){I.t=min(m.T,I.t+dt);I.mare=afunda(m,I.t);if(!I.av&&m.T-I.t<60&&m.T-I.t>5){I.av=1;if(hypot(PL.x-I.x,PL.z-I.z)<m.r*1.4){aviso('Falta 1 minuto','Corra para a jangada!',3000);SOM.alerta()}}}else if(I.est==2)I.mare=max(0,I.mare-dt*m.topo/9);else{I.mare=0;I.av=0}}
-  if(I.some){I.sobe+=dt*m.topo/5;if(I.sobe>m.topo+4){desfaz(I);ISL=LUG.filter(I=>I.m);continue}}else if(I.sobe>0)I.sobe=max(0,I.sobe-dt*m.topo/6);
+  if(I.some){I.sobe+=dt*m.topo/5;if(I.sobe>m.topo+4){desfaz(I);ISL=LUG.filter(I=>I.m);continue}}else if(I.sobe>0)I.sobe=max(0,I.sobe-dt*(m.ev?(m.topo+4)/7:m.topo/6));
   I.sink=I.mare+I.sobe;if(I.g.position.y!==-I.sink){/* com a maré, a ilha desce um pouquinho por quadro: a sombra só é refeita a cada 4 cm. Refazer sempre custava a sombra inteira em todo quadro */if(abs(I.sink-(I.sS??1e9))>.04&&hypot(I.x-SPA.x,I.z-SPA.z)<AR*1.5+I.m.r*2&&performance.now()-SPA.t>150){SPA.suja=true;I.sS=I.sink}I.g.position.y=-I.sink;I.g.updateMatrixWorld(true)}
   for(const c of I.cxs){const a=c.ab?1:0;if(a!==c.k||c.mv){if(!c.mv)c.mv={a:c.k*1.9};c.k=a;if(!mola(c.mv,a*1.9,dt)){c.mv.a=a*1.9;c.t.rotation.x=-c.mv.a;c.mv=null}else c.t.rotation.x=-c.mv.a;c.g.updateMatrixWorld();SPA.suja=true}}}
  // a água só precisa saber das 4 ilhas afundadas mais próximas
