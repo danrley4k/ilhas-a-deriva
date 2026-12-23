@@ -67,6 +67,7 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
 - **piratas**: três corpos (`moldeP` com `pi` 'a', 'b' ou 'c'), cores em `PIC`, cinco visuais: `pessoaGeo(4,0,null,longe,1 a 5)`, o 5 é o capitão. Sabre no lugar da lança (`fL`), machado para a parede (`fM`), mãos livres no baú. Na Leve e de longe usam o corpo simples. Saco do roubo em `sacoR(q)`
 - **jangada dos piratas**: `moldeJ(4,3)` com a caveira na vela rasgada (`panoVela(cores,true)`) e canhão, barril e caveira no mastro (`enfeitaNavio`)
+- **pessoas**: corpo refeito em `moldeP(fem,corte,longe,pi,nv)`, com `nv` 0, 1 ou 2 (Leve, Média, Alta). Tudo é feito com `sup(f,colunas,linhas,cor,ossos)`: uma superfície lisa a partir de uma conta. `TOR` é a forma do tronco, `fora(a,y,d)` um ponto na camisa e `mecha(caminho,largura)` uma mecha de cabelo. A quantidade de pontos de cada qualidade sai de `Z(leve,média,alta,longe)`. A cabeça encolhe por `CABECA` no fim, junto com chapéu e cabelo. Os dedos têm um osso por mão (`gE`, `gD`) e abrem quando não há ferramenta
 
 ## Falta fazer
 
@@ -74,7 +75,6 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - **tábua e pano soltos no chão** (`SOLTOS.tabua` e `SOLTOS.pano`): modelos simples
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
-- na Alta só muda a textura: pessoas
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
