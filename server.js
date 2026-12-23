@@ -19,7 +19,7 @@ const PARADO = 8 * 60e3;                              // sai do mar quem fica es
 let versao = 'local'; try { versao = execSync('git rev-parse --short HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) {}
 
 /* ── arquivos ── */
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const arquivos = new Map();
 for (const f of fs.readdirSync(path.join(__dirname, 'public'))) {
   const ext = path.extname(f); if (TIPOS[ext]) guarda(f, fs.readFileSync(path.join(__dirname, 'public', f)));
@@ -27,7 +27,7 @@ for (const f of fs.readdirSync(path.join(__dirname, 'public'))) {
 function guarda(f, b) {
   const ext = path.extname(f);
   // só o motor 3D fica guardado no navegador sem perguntar; o resto é conferido a cada visita
-  arquivos.set('/' + f, { b, gz: ext === '.png' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: f === 'three.min.js' || ext === '.png' });
+  arquivos.set('/' + f, { b, gz: ext === '.png' || ext === '.woff2' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: f === 'three.min.js' || ext === '.png' });
 }
 arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arquivos.get('/privacidade.html'));
 guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';'));
