@@ -23,6 +23,7 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - O mapa de sombra da Alta é de 4096 só em PC com placa de vídeo separada. Em placa junto do processador (`JUNTA`: Intel UHD, Radeon de notebook) é de 2048: medido em uma Intel UHD, o de 4096 custava 9,5 ms por quadro e o de 2048 custa 2,5. Não aumentar sem medir.
 - `QL` é a qualidade de agora (0 Leve, 1 Média, 2 Alta) e `leve` é o mesmo que `QL==0`. Textura e brilho só entram com `QA.agua>1`, que é a Alta.
 - Cada tipo de planta, bicho ou objeto continua sendo uma chamada de desenho só.
+- Modelo novo e pesado: monte na tela de carregamento ou em passos, nunca de uma vez no meio do jogo. `caisR`, `baseR`, `cercaR`, `torreR`, `solda`, `enxuga` e `banha` agora são geradores por dentro (`caisP`, `baseP`, `cercaRP`, `torreP`, `soldaP`, `enxugaP`, `banhaP`), com um `yield` antes de cada bloco: ao mexer neles, mantenha. Em `casaPassos` há um `yield` entre as partes; parte nova que demore ganha o seu. Corpo novo de jogador entra na lista do fim de `constroiMar`, na qualidade em uso (`QL`): antes ela só preparava a da Média, e na Alta cada pessoa que chegava travava o jogo por uns 100 ms.
 - Chão e mar não desenham o que está atrás da câmera: `emFila(g,n)` põe os triângulos em fila por direção e `cortaFila(malha)` escolhe o pedaço a cada quadro (`setDrawRange`). A imagem é idêntica (`fila2.py` compara). Quem usar a geometria do chão em outra malha precisa de `cortaFila` também, senão ela pode aparecer pela metade.
 - Modelo novo e pesado: monte na tela de carregamento ou em passos, nunca de uma vez no meio do jogo. Em `casaPassos` há um `yield` entre as partes; parte nova que demore ganha o seu. Corpo novo de jogador entra na lista do fim de `constroiMar`, na qualidade em uso (`QL`): antes ela só preparava a da Média, e na Alta cada pessoa que chegava travava o jogo por uns 100 ms.
 - Fila de modelos: `prepara(chave, nome no log, tem, passos, pressa, fim)` recebe uma função geradora e `preparando()` faz uns 2,5 ms dela por quadro, depois das construções das ilhas. `carneP`, `moldeGP`, `filhoteP`, `moldeBP`, `itemP`, `monteP`, `espetoP`, `larPassos` e `cercaP` são geradoras (`yield` entre as partes); as de nome antigo (`moldeG`, `moldeB`, `larGeo`...) fazem tudo de uma vez com `tudo()`. Quem troca o modelo de perto pergunta antes com `temG`, `temB` ou `preparaI`: se não está pronto, elas pedem com pressa e o modelo simples fica até lá. Não chamar a versão inteira na qualidade `QL` no meio do jogo.
@@ -94,6 +95,13 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - Morte e golpe: `cedeG` solta as pernas, o pescoço e as asas na queda de `tombaG`; o susto de quem apanha (`a.dor`) está em `poseG`.
 
 ## Falta fazer
+
+- **Parte 2, minérios e forja (modelos simples, um só para as três qualidades, tudo em `jogo.js`):**
+  - pedras de minério `G.ferro`, `G.ouro` e `G.obsidiana` (feitas por `minerio`), que ficam nas ilhas do tesouro. Pode criar as versões `B` e `A` de cada uma. O tamanho para bater está em `r`, na lista `pl` de cada ilha
+  - `PECA.forja`, ao lado da bancada (o lugar vem de `noForno`). Entra em `casaPassos` junto com a mesa. A brasa podia ter luz, como a fogueira
+  - espada, espada de obsidiana, escudo, armadura de ferro e de obsidiana: `PEQ()`. São peças soltas presas nos ossos (`equipa` e `empunha`). Podem entrar no corpo, como o colete, para não custar um desenho a mais por pessoa: `p.nvE`, `p.kEq`, `P.mac=='fE'`
+  - picareta de ferro e de ouro, e machado de ferro: hoje usam o mesmo modelo dos comuns. O nível está em `J.feitos` (dos outros jogadores ainda não vem)
+  - itens no chão `SOLTOS.ferro`, `ouro` e `obsidiana`: são a pedra, com outra cor
 
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, telhado e piso da casa, tubarão

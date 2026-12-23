@@ -127,6 +127,17 @@ Ao colocar ou mudar o baú de lugar, `encosta` (`mundo.js`) põe as costas dele 
 
 O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `public/jogo.js`): ilha por ilha, das mais perto para as mais longe; depois tudo vai para a placa de vídeo; por fim a câmera dá uma volta escondida e a tela só abre quando os quadros ficam iguais. O que o servidor manda nesse meio tempo espera em uma fila (`CARR`). A resolução que deu certo fica guardada no aparelho (`ilhas-niv`). Voltar para o mesmo mar depois de uma queda não mostra a tela. O desenho é HTML e CSS no começo de `public/index.html`; ele só usa `transform`, para não parar enquanto o jogo trabalha.
 
+### Dificuldade das ilhas do tesouro
+
+Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá: `nivelNa` tira a média dos níveis e `fortalece` aplica (`forca`, `extras` e `fartura`, em `mundo.js`). Até o nível 2 é igual a antes. Daí em diante há mais bichos, com mais vida e dano, mais rápidos, que recuam menos com o golpe, e as caixas em que ninguém mexeu rendem mais. Chegou gente mais forte: a ilha cresce. Ela não encolhe até a maré levar tudo. O nível vai na mensagem `m` (5º valor) e na receita (`e[3]`); no jogo é `I.pn`. Para acertar os números, `forca` é o único lugar.
+
+### Minérios, forja e equipamento
+
+- Minérios só nas ilhas do tesouro: ferro em todas, ouro no Gelo e no Vulcão, obsidiana só no Vulcão. `TIPOS[..].pic` é o nível da picareta que quebra (`nvPic`): 2 a de ferro, 3 a de ouro.
+- A **forja** (`feitos.forja`, bit 16384) fica ao lado da bancada. `fo: 1` nas `OBRAS` e `DERRETE` pedem uma bancada com forja, da própria ilha ou da de outro. Derreter: 2 minérios de ferro e 1 madeira dão 1 metal.
+- `danoDe` dá o dano da arma na mão e `protege` quanto do golpe passa (colete, armadura e escudo). A tranca dobra o tempo de arrombar.
+- No Criar, `PROX` junta os níveis da mesma coisa em um botão só.
+
 ### Log: por que o fps caiu
 
 O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada quadro atrasado. `QF`, no `jogo.js`, guarda os últimos 16 quadros com o tempo de cada parte: regras, telas, minimapa, desenho, montagem, mensagens do servidor, navegador (arrumar e pintar a página) e placa. `culpaQ` escolhe a causa. Com a placa pesada, o navegador fica parado esperando por ela, e esse tempo conta como placa.
@@ -136,6 +147,10 @@ O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada qu
 O log da partida é guardado quando a página fecha ou recarrega (`ilhas-loga`) e vai no fim do próximo “Copiar log”.
 
 Nada de montar modelo por `setTimeout` com a pessoa jogando: o que pode aparecer depois entra na lista `MONTA`, feita na tela de início e, o que sobrar, na de carregamento.
+
+A sombra das construções fica guardada e só é refeita quando algo muda. Não marcar `SPA.suja` a cada quadro: a maré fazia isso e a sombra inteira era refeita 60 vezes por segundo (metade dos quadros de um log de 5 minutos).
+
+Montar ilha: `obraPassos` faz tudo em passos curtos, até a torre do farol. Função pesada nova vira gerador (`function*`), com `yield` entre as partes, e a versão de uma vez é `(...a)=>tudo(gerador(...a))`.
 
 Não animar `box-shadow` nem `filter` sem parar: o navegador repinta a tela em todo quadro. Para piscar, uma camada com `opacity` (`acende`).
 
