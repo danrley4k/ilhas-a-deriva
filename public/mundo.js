@@ -43,7 +43,7 @@
   const OBRAS = {
     machado: { n: 'Machado', d: 'Corta palmeiras: muito mais madeira, fibra e coco.', c: { madeira: 3, pedra: 2 }, p: 0, mao: 1 },
     picareta: { n: 'Picareta', d: 'Quebra as pedras grandes.', c: { madeira: 3, pedra: 3 }, p: 0, mao: 1 },
-    mesa: { n: 'Bancada', d: 'Perto dela dá para fazer todo o resto.', c: { madeira: 8, pedra: 4 }, p: 0, m: 16, mao: 1 },
+    mesa: { n: 'Bancada', d: 'Perto de qualquer bancada, sua ou dos outros, dá para fazer o resto.', c: { madeira: 8, pedra: 4 }, p: 0, m: 16, mao: 1 },
     cantil: { n: 'Cantil', d: 'Encha no mar e beba até 3 vezes.', c: { coco: 1, fibra: 3 }, p: 0 },
     vela: { n: 'Vela', d: 'Nível 2. A jangada cresce, fica bem mais rápida e pode levar animais.', c: { tabua: 8, pano: 8 }, p: 12 },
     fogueira: { n: 'Fogueira', d: 'Assa a carne e recupera a vida de quem fica por perto.', c: { madeira: 5, pedra: 4 }, p: 5, m: 1 },
