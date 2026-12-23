@@ -215,7 +215,7 @@ class Mar {
       }
       case 'bm': {                                                  // levar o baú para outro lugar, ou pôr um novo
         if (!casa || !pe || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return; if (this.arrombado(casa)) return nao('Estão arrombando seu baú!');
-        const q = M.lugarBau(casa.m, casa.pc, n => casa.hp[n] > 0, d.x, d.z); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 madeiras.');
+        const q = M.lugarBau(casa.m, casa.pc, n => casa.hp[n] > 0, d.x, d.z, d.r); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 madeiras.');
         c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2))]; this.mudou(j, true); return;
       }
       case 'b-': {                                                  // guardar o baú: só vazio

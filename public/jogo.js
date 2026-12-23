@@ -69,7 +69,7 @@ else jogo().catch(e=>{semCarga();$('carga').textContent='Este navegador não con
 async function jogo(){
 /* ───────── utilidades ───────── */
 const {sin,cos,PI,hypot,max,min,floor,abs,pow,atan2,round,ceil,random}=Math;
-const {GOLES,CASAS:NCASA,TRONCOS,AMARRA,NIVEIS,podeNivel,FEITIO,PILHA,FERRA,usados,cabeMais,quadrados,JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarBau,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,MESA,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
+const {GOLES,CASAS:NCASA,TRONCOS,AMARRA,NIVEIS,podeNivel,FEITIO,PILHA,FERRA,usados,cabeMais,quadrados,JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarBau,encosta,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,MESA,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
 // quanto andar até um alvo que se mexe: com esta conta o atraso é sempre 1/k, dure o quadro 11 ou 33 ms (com 1-exp ele mudava e o boneco tremia)
 const firme=(k,dt)=>k*dt/(1+k*dt);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -2106,16 +2106,19 @@ let tFO=-1e4;addEventListener('click',e=>{if(performance.now()-tFO<450){e.stopPr
 function fechaObra(){if(!OBR)return;OBR=null;tFO=performance.now();hud.classList.remove('obra');fanO.visible=false}
 const faltamTxt=c=>{const l=Object.entries(c).filter(([k,n])=>tem(k)<n);return(l.length>1||l[0]&&l[0][1]-tem(l[0][0])>1?'Faltam ':'Falta ')+faltaDe(c)};
 const faltaDe=c=>Object.entries(c).filter(([k,n])=>tem(k)<n).map(([k,n])=>nomeN(k,n-tem(k))).join(' e ');
+// até onde vai a linha de A a B (contados da ilha) antes de bater em uma parede: apontar para a parede é apontar para o pé dela, do lado de cá. de: ignora o que está mais perto que isso
+function ateParede(I,A,B,de=0){let m=1;for(const[t,i,j,r,y]of I.pl){if(!naBorda(t))continue;const a=i*3,b=j*3,p=r?A[0]-a:A[2]-b,q=r?B[0]-a:B[2]-b;if(p*q>=0)continue;const s=p/(p-q),h=A[1]+(B[1]-A[1])*s,u=r?A[2]+(B[2]-A[2])*s-b:A[0]+(B[0]-A[0])*s-a;if(s<de||s>m||u<0||u>3||h<y-.3||h>y+2.7)continue;m=s}
+ if(m<1)m=max(0,m-.3/(hypot(B[0]-A[0],B[2]-A[2])||1));return[A[0]+(B[0]-A[0])*m,A[2]+(B[2]-A[2])*m]}
 function miraObra(){
- const I=MINHA,o=OBR,mouse=!document.body.classList.contains('toque');if(!o||!I)return;let p=mouse?pontoEm(rato.x,rato.y):o.al;if(!p)p=[PL.x+sin(cy)*3.4,PL.z+cos(cy)*3.4];let x=p[0]-PL.x,z=p[1]-PL.z;const h=hypot(x,z);if(h>12){x*=12/h;z*=12/h}x+=PL.x-I.x;z+=PL.z-I.z;
- const viva=n=>!!(I.nos[n]&&I.nos[n].vivo),bau=I.bau&&[I.bau.x-I.x,I.bau.z-I.z],i=floor(x/3),j=floor(z/3),t=o.t;let a=null,custo=null;
+ const I=MINHA,o=OBR,mouse=!document.body.classList.contains('toque');if(!o||!I)return;let p=mouse?pontoEm(rato.x,rato.y):o.al;const doDedo=!p;if(!p)p=[PL.x+sin(cy)*3.4,PL.z+cos(cy)*3.4];if(o.t=='bau'&&I.pl.length){const c=doDedo?{x:PL.x,y:PL.y+1,z:PL.z}:cam.position,y=doDedo?PL.y+1:chaoEm(p[0],p[1]),q=ateParede(I,[c.x-I.x,c.y,c.z-I.z],[p[0]-I.x,y,p[1]-I.z],doDedo?0:hypot(c.x-PL.x,c.z-PL.z)/(hypot(c.x-p[0],c.z-p[1])||1)-.06);p=[q[0]+I.x,q[1]+I.z]}let x=p[0]-PL.x,z=p[1]-PL.z;const h=hypot(x,z);if(h>12){x*=12/h;z*=12/h}x+=PL.x-I.x;z+=PL.z-I.z;
+ const viva=n=>!!(I.nos[n]&&I.nos[n].vivo),bau=I.bau&&[I.bau.x-I.x,I.bau.z-I.z,I.bauG.rotation.y],i=floor(x/3),j=floor(z/3),t=o.t;let a=null,custo=null;
  if(t=='x'){let m=1.5;for(const q of I.pl){const d=naBorda(q[0])?ateBorda(x,z,q[1],q[2],q[3]):q[1]==i&&q[2]==j?q[0]=='t'?.7:.9:9;if(d<m){m=d;a={t:q[0],i:q[1],j:q[2],r:q[3],y:q[4]}}}if(!a)a={t:'p',i,j,r:0,e:'Aponte para uma peça da casa'}}
- else if(t=='bau'){x=round(x*4)/4;z=round(z*4)/4;a={t,x,z,ry:BAU[2]+o.r*PI/4,...lugarBau(I.m,I.pc,viva,x,z)};custo=I.bau?null:DEVOLVE_BAU}
+ else if(t=='bau'){const e=encosta(I.pc,x,z,o.r,atan2(PL.x-I.x-x,PL.z-I.z-z)),ry=e?e.ry:BAU[2]+o.r*PI/4;x=e?e.x:round(x*4)/4;z=e?e.z:round(z*4)/4;a={t,x,z,ry,par:e&&e.par,...lugarBau(I.m,I.pc,viva,x,z,ry)};custo=I.bau?null:DEVOLVE_BAU}
  else if(naBorda(t)){let m=1e9;for(const[u,v,r]of bordasDe(i,j)){const q=podePor(I.m,I.pc,viva,bau,t,u,v,r),d=ateBorda(x,z,u,v,r)+(q.e?1.2:0);if(d<m){m=d;a={t,i:u,j:v,r,...q}}}custo=PECAS[t].c}
  else{a={t,i,j,r:0,...podePor(I.m,I.pc,viva,bau,t,i,j,0)};custo=PECAS[t].c}
  if(!a.e&&custo&&!paga(custo))a.e=faltamTxt(custo);o.at=a;
  fanO.geometry=fanGeo(a.t,a.t=='bau'?0:a.r);fanO.visible=!(t=='x'&&a.e);mFan.color.set(t=='x'||a.e?'#ff5a3c':'#7dff9a');const X=I.x+(a.t=='bau'?a.x:a.i*3),Z=I.z+(a.t=='bau'?a.z:a.j*3);fanO.position.set(X,a.y??max(altM(I.m,x,z),pisoDe(I.pc,x,z)??-99)+.35,Z);fanO.rotation.y=a.t=='bau'?a.ry:0;fanO.scale.setScalar(t=='x'?1.03:1);
- const n=OBS.find(q=>q[0]==t)[2],txt=a.e||(t=='x'?'Remover '+PECAS[a.t].n.toLowerCase()+': o material volta':n+(custo?': '+Object.entries(custo).map(([k,q])=>nomeN(k,q)).join(' e '):': escolha o lugar')),ch=t+txt+!!a.e;
+ const n=OBS.find(q=>q[0]==t)[2],txt=a.e||(t=='x'?'Remover '+PECAS[a.t].n.toLowerCase()+': o material volta':n+(custo?': '+Object.entries(custo).map(([k,q])=>nomeN(k,q)).join(' e '):a.par?' encostado na parede':': escolha o lugar')),ch=t+txt+!!a.e;
  if(ch!==ultOb){ultOb=ch;$('obT').textContent=txt;$('obT').classList.toggle('nao',!!a.e);$('obOk').classList.toggle('nao',!!a.e);$('obOk').innerHTML=ico(t=='x'?'lixo':'certo')+`<span>${t=='x'?'Remover':'Colocar'}</span>`;$('obG').hidden=t!='bau';for(const b of $('obP').children)b.classList.toggle('usa',b.dataset.o==t)}}
 function obraViva(dt){if(!OBR)return;if(PL.bordo||PL.nada||area!==MINHA){fechaObra();return}if(hypot(joy.x,joy.y)>.25)OBR.al=null;if((tOb-=dt)<=0){tOb=.07;miraObra()}}
 function colocaObra(){if(!OBR)return;miraObra();const a=OBR.at,I=MINHA;if(!a||a.e){SOM.alerta();return}const bau=a.t=='bau',X=I.x+(bau?a.x:(a.i+.5)*3),Z=I.z+(bau?a.z:(a.j+.5)*3);PL.yaw=atan2(X-PL.x,Z-PL.z);

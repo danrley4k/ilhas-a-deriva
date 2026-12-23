@@ -86,6 +86,10 @@ Nos estilos do jogo e dos menus use `var(--lw)` e `var(--lh)` no lugar de `100vw
 
 A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa fechada: telhado em cima de todo o piso, parede em volta e uma porta. Enquanto tiver, `feitos.lar` fica ligado e a vida máxima é 140 em vez de 100. Quem tinha a cabana recebeu 14 madeiras e 8 fibras no baú (`completa`, em `servidor/contas.js`).
 
+## Encaixe do baú na casa
+
+Ao colocar ou mudar o baú de lugar, `encosta` (`mundo.js`) põe as costas dele na parede mais perto, vira a frente para dentro do cômodo e deixa deslizar alinhado, prendendo nos cantos e no meio. Longe da parede, mas em cima do piso, ele fica reto com a casa. Girar vai de quarto em quarto de volta. `bateBau` confere, no navegador e no servidor, se ele atravessa uma parede ou tapa a porta. Apontar para a parede vale como apontar para o pé dela (`ateParede`, em `jogo.js`).
+
 ## Letra, letreiro e ícones
 
 - **Letra "Deriva"** (`public/deriva.woff2`): títulos, botões grandes e números. É a Lilita One com as curvas trocadas por cortes retos, como madeira talhada; licença em `public/deriva-licenca.txt`. O texto corrido continua em Nunito.
