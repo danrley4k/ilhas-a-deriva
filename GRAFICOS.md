@@ -41,15 +41,16 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - farol, níveis 1 a 5 (o nível 1 usa o mesmo modelo na Leve e na Média)
 - cais, níveis 1 a 4
 - estacas da casa no morro: travessas em X, corda, pedra no pé e lenha
+- cercado e curral, com a porteira (`cercaR` e `portaR`; a Leve usa `fazCerca` e `portaG`)
+- filhotes de galinha, porco e cabra (`filhoteG`): um corpo só para as três, com penugem, pele e pelo na Alta
+- galinha, porco, cabra e caranguejos: na Alta, penas, pele, pelo e casca (`peleB` e o atributo `aPl`, no material `mBi`); a forma ainda é a mesma nas três
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
 
 ## Falta fazer
 
 - só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, flor, bancada, baú, fogueira, coletor, formas da casa, jangada, animais, caranguejos, tubarão
+- um modelo só para todas: graveto, pedrinha, pinheiro, flor, bancada, baú, fogueira, coletor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
 - na Alta só muda a textura: pessoas
-- cercado níveis 1 e 2: só tem modelo simples (`fazCerca` e `portaG`, em `jogo.js`). Medidas em `CERCA`, em `mundo.js`: 6 × 6 m no 1 e 8,4 × 7,8 m no 2, com a porteira de 1,6 m no meio da frente (+z). A cerca acompanha o chão (cada mourão pega a altura com `altM`) e a porteira é uma malha à parte, com a dobradiça na origem, porque ela abre. O 2 tem que parecer bem melhor que o 1: hoje tem abrigo, cocho e pés de pedra e um portal
-- filhotes: hoje são o animal adulto menor (`a.te`, em `chegaGado`). Um pintinho, um leitãozinho e um cabritinho de verdade ficariam melhor
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
