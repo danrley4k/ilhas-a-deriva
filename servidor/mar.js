@@ -110,12 +110,14 @@ class Mar {
   acao(j, d) {
     const c = j.conta, ag = Date.now(), casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null;
     const perto = (x, z, r) => hypot(j.x - x, j.z - z) < r, pe = j.modo === 0;
-    const bp = casa && bauDe(c), noBau = bp && pe && perto(casa.x + bp[0], casa.z + bp[1], 3.6), nao = (a, b = '') => manda(j, { t: 'av', a, b });
+    const naMesa = !!casa && !!c.feitos.mesa && perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 3.8), bp = casa && bauDe(c), noBau = bp && pe && perto(casa.x + bp[0], casa.z + bp[1], 3.6), nao = (a, b = '') => manda(j, { t: 'av', a, b });
     switch (d.a) {
       case 'b': {                                                   // bater em planta ou pedra
         if (!pe || ag - j.golpe < 380 || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i]; if (!il.m || !inteiro(d.n, il.hp.length) || il.hp[d.n] <= 0) return;
         const p = il.m.plantas[d.n], x = il.x + p.x, z = il.z + p.z; if (!perto(x, z, p.r + 3.4)) return; j.golpe = ag;
-        const t = M.TIPOS[p.tipo], fim = --il.hp[d.n] <= 0, g = {};
+        const t = M.TIPOS[p.tipo], g = {}; if (!t.mao && (t.item === 'madeira' && !c.feitos.machado || t.item === 'pedra' && !c.feitos.picareta)) return nao(t.item === 'pedra' ? 'Precisa de uma picareta' : 'Precisa de um machado', 'Faça em Criar.');
+        const fim = --il.hp[d.n] <= 0;
+        if (t.mao) g[t.item] = 1; else
         if (t.item === 'madeira') { g.madeira = fim ? 2 : 1; if (fim && p.tipo === 'palma') { g.fibra = 1; g.coco = 1; } else if (fim && p.tipo === 'arvore') g.fibra = 1; }
         else if (t.item === 'pedra') { g.pedra = fim ? 2 : 1; if (fim && p.tipo === 'negra' && random() < .4) g.metal = 1; }
         else { g.fibra = 2; g.fruta = 1; }
@@ -124,15 +126,15 @@ class Mar {
       }
       case 'e': {                                                   // bater em bicho
         if (!pe || ag - j.golpe < 380 || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i], e = il.ini.find(e => e.id === d.e); if (!e || !perto(e.x, e.z, e.f.r + 4.4)) return; j.golpe = ag;
-        return this.fereBicho(j, il, e, c.feitos.lanca ? 40 : 22);
+        return this.fereBicho(j, il, e, c.feitos.lanca ? 40 : c.feitos.machado ? 22 : 12);
       }
       case 'p': {                                                   // bater em outro jogador
         if (!pe || ag - j.golpe < 380) return; const v = this.js.get(d.id); if (!v || v === j || v.modo === 1 || !perto(v.x, v.z, 4)) return; j.golpe = ag;
         if (!this.podeFerir(j, v)) return;
-        v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, c.feitos.lanca ? 28 : 16, 'jogador', { n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.pertoDe(j, { t: 'pf', id: v.id }); return;
+        v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, c.feitos.lanca ? 28 : c.feitos.machado ? 16 : 8, 'jogador', { n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.pertoDe(j, { t: 'pf', id: v.id }); return;
       }
       case 'ar': {                                                  // atirar com o arco: em uma pessoa (v) ou em um bicho (i, e)
-        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na mesa de trabalho.');
+        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na bancada.');
         const T = { j }; let ax, az, ay, dir = 0, vel = 0;
         if (Number.isInteger(d.v)) { const v = this.js.get(d.v), q = v && v.d; if (!q || v === j || !this.podeFerir(j, v)) return; T.v = v; ax = v.x; az = v.z; ay = v.modo === 1 ? 1.4 : v.modo === 2 ? .2 : q[2] + 1.05; dir = v.modo === 1 ? q[10] : q[4]; vel = v.modo === 1 ? max(0, q[11]) : q[5]; }
         else { if (!inteiro(d.i, NILHAS)) return; const il = this.ils[d.i], e = il.ini.find(e => e.id === d.e); if (!e) return; T.il = il; T.e = e; ax = e.x; az = e.z; ay = this.alt(e.x, e.z) + .5 * e.f.e; dir = e.yaw; vel = e.vs; }
@@ -145,14 +147,14 @@ class Mar {
       }
       case 'gp': case 'gs': case 'gm': case 'gl': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
-        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na mesa de trabalho.');
+        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na bancada.');
         const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (D < .5 || D > M.ARCO.alcance + 3) return;
         const a = [j.x, y0, j.z].map(r2), b = [d.c[0], max(-6, min(y0 + 30, d.c[1])), d.c[2]].map(r2), casas = this.ils.filter(il => il.pc.size && hypot(j.x - il.x, j.z - il.z) < 80);
         const kf = M.paraVoo(a, b, (x, z) => this.alt(x, z), (u, q) => casas.some(il => M.cruzaParede(il.pc, u[0] - il.x, u[2] - il.z, q[0] - il.x, q[2] - il.z))), T = max(60, D / M.ARCO.vel * 1000), n = this.nFle = (this.nFle || 0) % 1e6 + 1;
         c.fl--; j.tiro = j.golpe = ag; this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), n }, 160); return;
       }
       case 'fz': {                                                  // fazer um feixe de flechas
-        if (!casa || !pe || !c.feitos.arco || !perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 3.8)) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!this.paga(c, M.FLECHA.c)) return;
+        if (!naMesa || !pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!this.paga(c, M.FLECHA.c)) return;
         c.fl = min(M.FLECHA.max, c.fl + M.FLECHA.n); this.mudou(j); return;
       }
       case 'c': {                                                   // abrir caixa
@@ -189,19 +191,21 @@ class Mar {
       }
       case 'r': { if (!noBau) return; for (const k of ['coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c, k))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
       case 'o': {                                                   // construir
-        const o = Object.hasOwn(M.OBRAS, d.k) && M.OBRAS[d.k], naMesa = casa && perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 3.8), noCais = casa && M.NIVEIS.includes(d.k) && this.noCais(j, casa);      // melhorias da jangada também no cais, com ela lá
-        if (!o || !pe || !(naMesa || noCais) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada) || !this.paga(c, o.c)) return;
+        const o = Object.hasOwn(M.OBRAS, d.k) && M.OBRAS[d.k], emCasa = casa && perto(casa.x, casa.z, casa.m.r * 1.35), noCais = casa && M.NIVEIS.includes(d.k) && this.noCais(j, casa);      // melhorias da jangada também no cais, com ela lá
+        if (!o || !pe || !(naMesa || noCais || o.mao && emCasa) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada) || !this.paga(c, o.c)) return;
         c.feitos[d.k] = 1; if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); if (d.k === 'cabana') { c.corpo.v = min(maxV(c), c.corpo.v + 40); this.mostraCorpo(j); } this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
       case 'fi': {                                                  // fazer tábuas e panos, de 1 a 5 por vez. Vão para a mochila ou, se não couber, para o baú
-        const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !pe || !casa || !(perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 3.8) || this.noCais(j, casa))) return; let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if (this.paga(c, f)) n++; if (!n) return;
+        const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !pe || !casa || !(naMesa || this.noCais(j, casa))) return; let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if ((bp || cabe(c, d.k) > n) && this.paga(c, f)) n++; if (!n) return;
         const q = min(n, cabe(c, d.k)); c.inv[d.k] += q; c.bau[d.k] += n - q; this.mudou(j); return;
       }
       case 'cb': {                                                  // construir uma peça da casa
         if (!casa || !pe || !Object.hasOwn(M.PECAS, d.t) || !Number.isInteger(d.i) || !Number.isInteger(d.j) || !(d.r === 0 || d.r === 1) || !perto(casa.x + (d.i + .5) * M.LADO, casa.z + (d.j + .5) * M.LADO, 16)) return;
         const q = M.podePor(casa.m, casa.pc, n => casa.hp[n] > 0, bp, d.t, d.i, d.j, d.r); if (q.e) return nao(q.e); if (!q.troca && c.casa.length >= M.MAX_PECAS) return nao('Casa no limite', `Cabem ${M.MAX_PECAS} peças em cada ilha.`);
         if (!this.paga(c, M.PECAS[d.t].c)) return nao('Falta material'); if (q.troca) { c.casa.splice(c.casa.indexOf(q.troca), 1); this.da(j, M.PECAS[q.troca[0]].c); }
-        c.casa.push([d.t, d.i, d.j, M.naBorda(d.t) ? d.r : 0, r2(q.y)]); this.casaMudou(j, casa); return;
+        c.casa.push([d.t, d.i, d.j, M.naBorda(d.t) ? d.r : 0, r2(q.y)]); this.casaMudou(j, casa);
+        if (d.t === 'p') for (const p of casa.m.plantas) { const t = M.TIPOS[p.tipo]; if (t.mao && casa.hp[p.idx] > 0 && M.coberta(casa.pc, p)) { casa.hp[p.idx] = 0; casa.volta.set(p.idx, 20); this.quemVe(casa.i, { t: 'n', i: casa.i, n: p.idx, h: 0, y: 0, q: j.id }); this.da(j, { [t.item]: 1 }); } }      // o que estava no chão embaixo do piso vai para a mochila
+        return;
       }
       case 'cr': {                                                  // tirar uma peça: o material volta inteiro, e o que ficou sem apoio sai junto
         if (!casa || !pe || !Number.isInteger(d.i) || !Number.isInteger(d.j) || !Object.hasOwn(M.PECAS, d.t) || !perto(casa.x + (d.i + .5) * M.LADO, casa.z + (d.j + .5) * M.LADO, 16)) return;
@@ -223,8 +227,10 @@ class Mar {
       case 'k': { if ((d.k !== 'coco' && d.k !== 'fruta') || !c.inv[d.k]) return; const b = c.corpo, coco = d.k === 'coco'; if ((coco ? b.s : b.f) > 97) return this.mudou(j);
         c.inv[d.k]--; b.f = min(100, b.f + (coco ? 8 : 26)); b.s = min(100, b.s + (coco ? 32 : 5)); this.mostraCorpo(j); this.mudou(j); return; }
       case 'ag': {                                                  // beber no coletor de chuva de qualquer ilha
-        if (!pe) return; for (const il of this.ils) if (il.conta && il.conta.feitos.chuva && perto(il.x + M.FIX.chuva[0], il.z + M.FIX.chuva[1], 3.8)) { c.corpo.s = 100; return this.mostraCorpo(j); } return;
+        if (!pe) return; for (const il of this.ils) if (il.conta && il.conta.feitos.chuva && perto(il.x + M.FIX.chuva[0], il.z + M.FIX.chuva[1], 3.8)) { c.corpo.s = 100; if (c.feitos.cantil) { c.agua = M.GOLES; this.mudou(j); } return this.mostraCorpo(j); } return;
       }
+      case 'en': { if (!c.feitos.cantil || (c.agua | 0) >= M.GOLES || !this.naBeira(j)) return; c.agua = M.GOLES; this.mudou(j); return; }      // encher o cantil no mar
+      case 'bk': { const b = c.corpo; if (!c.feitos.cantil || !((c.agua | 0) > 0) || b.s > 97) return this.mudou(j); c.agua--; b.s = min(100, b.s + 35); this.mostraCorpo(j); this.mudou(j); return; }
       case 'x': return this.arromba(j, d.i);
       case '+': {                                                   // pedir amizade: pisando na ilha da pessoa, ou com ela visitando a minha
         if (!pe) return; const v = Number.isInteger(d.o) ? this.js.get(d.o) : null, o = v ? v.conta : inteiro(d.i, 8) ? this.ils[d.i].conta : null, cs = this.jogo.contas; if (!o || o === c) return;
@@ -266,6 +272,8 @@ class Mar {
     this.jogo.contas.amiga(a, b); for (const [x, y] of [[a, b], [b, a]]) if (x.j) { this.jogo.amigos(x.j); manda(x.j, { t: 'av', a: `Você e ${y.n} são amigos`, b: 'Um aparece no minimapa do outro.' }); }
   }
   noCais(j, il) { const p = il.m.pier; return abs(j.x - il.x) < p.w + 1.6 && j.z - il.z > p.z0 - 7 && j.z - il.z < p.z0 + 9 && !!j.jg && hypot(j.jg[0] - il.x, j.jg[1] - il.z - p.z0) < 13; }      // no píer de casa, com a jangada encostada
+  // na água, em cima de uma jangada ou com o mar a até 4 metros
+  naBeira(j) { if (j.modo !== 0 || this.noConves(j.x, j.z)) return true; for (let a = 0; a < 12; a++) if (this.alt(j.x + sin(a * PI / 6) * 4, j.z + cos(a * PI / 6) * 4) < .05) return true; return false; }
   naVaga(j, il) { return hypot(j.x - il.x - M.VAGAS[0][0], j.z - il.z - il.m.pier.z0 - M.VAGAS[0][1]) < 9.5; }
   paga(c, custo) { for (const k in custo) if (c.inv[k] + c.bau[k] < custo[k]) return false; for (const k in custo) { const a = min(custo[k], c.inv[k]); c.inv[k] -= a; c.bau[k] -= custo[k] - a; } return true; }
   da(j, itens, caixa) {
@@ -406,7 +414,7 @@ class Mar {
       else { e.esp -= dt; const q = hypot(e.dx - e.x, e.dz - e.z); if (q > 1 && e.esp < 6) { v = f.v * .38; tx = e.dx; tz = e.dz; gira(atan2(tx - e.x, tz - e.z), 5); } if (e.esp <= 0) { e.esp = 4 + random() * 6; const b = random() * 6.28, r = random() * 7; e.dx = e.hx + cos(b) * r; e.dz = e.hz + sin(b) * r; } }
       if (v) {
         const q = hypot(tx - e.x, tz - e.z) || 1; if (!this.anda(il, e, (tx - e.x) / q * v * dt, (tz - e.z) / q * v * dt)) { v = 0; e.esp = min(e.esp, .4); }
-        il.m.plantas.forEach((n, i) => { if (il.hp[i] <= 0 || n.tipo === 'arbusto') return; const ax = e.x - il.x - n.x, az = e.z - il.z - n.z; if (abs(ax) > 3 || abs(az) > 3) return; const D = hypot(ax, az), m = n.r * .8 + f.r * .7; if (D < m && D > .01) { e.x = il.x + n.x + ax / D * m; e.z = il.z + n.z + az / D * m; } });
+        il.m.plantas.forEach((n, i) => { if (il.hp[i] <= 0 || n.tipo === 'arbusto' || M.TIPOS[n.tipo].mao) return; const ax = e.x - il.x - n.x, az = e.z - il.z - n.z; if (abs(ax) > 3 || abs(az) > 3) return; const D = hypot(ax, az), m = n.r * .8 + f.r * .7; if (D < m && D > .01) { e.x = il.x + n.x + ax / D * m; e.z = il.z + n.z + az / D * m; } });
         for (const o of il.ini) if (o !== e) { const ax = e.x - o.x, az = e.z - o.z, D = hypot(ax, az), m = (f.r + o.f.r) * .8; if (D < m && D > .01) { e.x += ax / D * dt * 2; e.z += az / D * dt * 2; } }
       }
       e.vs = v; if (M.altI(il, e.x, e.z) - il.sink < -.9) { il.ini.splice(k, 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id, a: 1 }); }

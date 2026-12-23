@@ -19,11 +19,13 @@ class Contas {
   }
   completa(c) {
     c.inv = { ...vazio(), ...c.inv }; c.bau = { ...vazio(), ...c.bau }; c.feitos = c.feitos || {}; c.cortes = c.cortes || {}; c.recados = c.recados || []; c.hs = c.hs || []; c.am = c.am || {}; c.ped = c.ped || []; c.nao = c.nao || {}; c.casa = Array.isArray(c.casa) ? c.casa : []; c.gado = Array.isArray(c.gado) ? c.gado : []; c.nav = Array.isArray(c.nav) ? c.nav : []; c.bj = { ...vazio(), ...c.bj }; if (c.amarrada) c.troncos = M.TRONCOS; c.fl = Math.max(0, Math.min(M.FLECHA.max, c.fl | 0)); c.corpo = c.corpo || { v: maxV(c), f: 90, s: 90 };      // casa: peças; bp: lugar do baú (sem = o de fábrica, 0 = guardado)
+    // o jogo agora começa do zero: sem ferramentas, sem bancada e sem baú. Quem já tinha jogado antes disso continua com tudo o que vinha de fábrica
+    if (!c.zero) { c.zero = 1; if (c.xp > 0 || c.troncos > 0 || M.ITENS.some(k => c.inv[k] + c.bau[k] > 0) || Object.keys(c.feitos).length) c.feitos.machado = c.feitos.picareta = c.feitos.mesa = 1; else c.bp = 0; }
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }
   cria(nome) {
     let id; do id = codigo(8); while (this.m.has(id)); const ch = codigo(16), ag = Date.now();
-    const c = this.completa({ id, h: resumo(ch), n: '', criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0 });
+    const c = this.completa({ id, h: resumo(ch), n: '', criada: ag, visto: ag, molde: crypto.randomInt(M.N_CASAS), troncos: 0, amarrada: false, xp: 0, saques: 0, mortes: 0, escudo: 0, zero: 1, bp: 0 });
     this.m.set(id, c); this.nomeia(c, nomeLimpo(nome)); return [c, this.escreve(id, ch)];
   }
   // visual: [pele, cabelo, corte, camisa, calça, lenço], cada um até o tamanho da lista de cores do jogo (VLIM, em jogo.js)
