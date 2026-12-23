@@ -145,6 +145,15 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 - **Polvo:** aparece para quem comanda a jangada no mar aberto, longe das ilhas, do nível 4 em diante, a cada 2 a 5 minutos de mar aberto (de noite, antes). A cabeça e os quatro tentáculos ficam em `this.mol.ini`, uma "ilha" de número `NILHAS` que é o próprio mar. A jangada presa anda a 18% (`presa()`). O tentáculo marca onde a pessoa está quando levanta, e bate ali: quem sai do lugar escapa.
 - Para testar o polvo: `POLVO=3` faz ele aparecer depois de 3 segundos no mar aberto.
 
+### Ilhas de evento (servidor/eventos.js)
+
+- A cada 18 a 28 minutos (o primeiro, 6 minutos depois que o mar abre), se há alguém no mar, todos recebem um aviso (`ev`) e um minuto depois surge uma ilha em um dos 4 lugares vazios (`LUGARES`, de `EVENTOS` = 44 em diante). Fica 10 minutos (`T`) e só começa a afundar nos últimos 3.
+- Três tipos, sem repetir o último: **Cratera do Meteoro** (ouro e obsidiana), **Navio Fantasma** (almirante e 5 fantasmas) e **Ilha do Colosso** (caranguejo gigante).
+- **Chefes** (`chefe: 1` em `BICHOS`): a vida cresce 60% por pessoa a mais na ilha (`reforca`) e o prêmio inteiro vai para cada um que bateu nele (`caiChefe`). O golpe do colosso pega todos em volta (`area`); pular na hora escapa.
+- O evento em andamento e o tempo até o próximo são guardados com o mar e voltam depois de uma atualização.
+- Quem estava com a jangada em cima do lugar é empurrado para fora enquanto a ilha sobe (`mares`, no jogo.js).
+- Para testar: `EVENTO=5` (segundos até surgir o aviso) e `EVK=meteoro`, `fantasma` ou `colosso`.
+
 ### Log: por que o fps caiu
 
 O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada quadro atrasado. `QF`, no `jogo.js`, guarda os últimos 16 quadros com o tempo de cada parte: regras, telas, minimapa, desenho, montagem, mensagens do servidor, navegador (arrumar e pintar a página) e placa. `culpaQ` escolhe a causa. Com a placa pesada, o navegador fica parado esperando por ela, e esse tempo conta como placa.

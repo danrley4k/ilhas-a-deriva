@@ -23,13 +23,20 @@
     { id: 'mata', n: 'Ilha da Mata', r: 46, s: 2, b: 'mata', per: 'Perigo baixo', T: 270, cx: 5, ini: [C, C, C], loot: { fibra: [3, 5], fruta: [1, 2], metal: [1, 2] }, pl: [['arvore', 46, [1.6, 11], [.9, 1.5], .5, 2.3], ['palma', 12, [.7, 1.9], [.9, 1.25], .42, 2.4], ['arbusto', 18, [1.5, 9], [.9, 1.4], .6, 1.6], ['rocha', 12, [.4, 9], [.7, 1.5], 1.05, 2], ['ferro', 4, [1.5, 11], [.75, 1.05], .85, 2.2]] },
     { id: 'naufragio', n: 'Praia do Naufrágio', r: 46, s: 3, b: 'praia', per: 'Perigo médio', T: 250, cx: 6, ini: [C, C, C, C], loot: { metal: [2, 4], coco: [0, 1], perola: [0, 1] }, pl: [['palma', 16, [.9, 4], [.85, 1.25], .42, 2.6], ['arbusto', 9, [1.4, 4], [.9, 1.2], .6, 1.8], ['rocha', 12, [.3, 4], [.6, 1.4], 1.05, 2], ['ferro', 5, [.6, 4], [.75, 1.05], .85, 2.2]] },
     { id: 'gelo', n: 'Ilha Gelada', r: 50, s: 4, b: 'gelo', per: 'Perigo médio', T: 240, cx: 6, ini: ['gelado', 'gelado', 'gelado', 'gelado'], loot: { metal: [2, 3], pedra: [1, 3], perola: [0, 2] }, pl: [['pinheiro', 34, [1.5, 11], [.85, 1.4], .5, 2.4], ['cristal', 14, [.8, 14], [.8, 1.7], .7, 2], ['rocha', 10, [.4, 12], [.7, 1.4], 1.05, 2], ['ferro', 6, [1, 13], [.8, 1.1], .85, 2.2], ['ouro', 3, [3, 16], [.75, 1], .8, 2.2, 1]] },
-    { id: 'vulcao', n: 'Vulcão Negro', r: 58, s: 5, b: 'vulcao', per: 'Perigo alto', T: 230, cx: 7, ini: ['brasa', 'brasa', 'brasa', 'brasa', 'rei'], loot: { metal: [3, 5], perola: [1, 3] }, pl: [['seca', 26, [1.2, 9], [.8, 1.4], .4, 2.2], ['negra', 34, [.4, 13], [.7, 1.7], 1, 2.2, 1.1], ['ferro', 4, [.8, 12], [.85, 1.2], .85, 2.2, 1.1], ['ouro', 5, [1.5, 15], [.8, 1.05], .8, 2.2, 1.1], ['obsidiana', 6, [2, 17], [.85, 1.2], .8, 2.2, 1.1]] }]);
+    { id: 'vulcao', n: 'Vulcão Negro', r: 58, s: 5, b: 'vulcao', per: 'Perigo alto', T: 230, cx: 7, ini: ['brasa', 'brasa', 'brasa', 'brasa', 'rei'], loot: { metal: [3, 5], perola: [1, 3] }, pl: [['seca', 26, [1.2, 9], [.8, 1.4], .4, 2.2], ['negra', 34, [.4, 13], [.7, 1.7], 1, 2.2, 1.1], ['ferro', 4, [.8, 12], [.85, 1.2], .85, 2.2, 1.1], ['ouro', 5, [1.5, 15], [.8, 1.05], .8, 2.2, 1.1], ['obsidiana', 6, [2, 17], [.85, 1.2], .8, 2.2, 1.1]] },
+    /* ilhas de evento (servidor/eventos.js): surgem nos lugares EVENTOS em diante, ficam T segundos e afundam. ev: 1; chefe: onde ele nasce; dec: o enfeite grande, igual ao de outra ilha */
+    { id: 'meteoro', n: 'Cratera do Meteoro', r: 42, s: 9, b: 'vulcao', ev: 1, per: 'Evento, perigo alto', T: 600, cx: 4, ini: ['brasa', 'brasa', 'brasa', 'brasa', 'brasa'], loot: { metal: [4, 6], perola: [1, 2], ouro: [1, 3], obsidiana: [0, 2] }, pl: [['negra', 16, [.4, 7], [.8, 1.6], 1, 2.2, 1.1], ['obsidiana', 9, [.9, 8], [.9, 1.3], .8, 2.2, 1.1], ['ouro', 8, [.8, 8], [.85, 1.15], .8, 2.2, 1.1], ['ferro', 8, [.6, 7], [.85, 1.2], .85, 2.2, 1.1]] },
+    { id: 'fantasma', n: 'Navio Fantasma', r: 42, s: 13, b: 'praia', ev: 1, dec: 'naufragio', chefe: [-7, -5], per: 'Evento, perigo alto', T: 600, cx: 6, ini: ['almirante', 'fantasma', 'fantasma', 'fantasma', 'fantasma', 'fantasma'], loot: { metal: [3, 5], perola: [1, 3], ouro: [1, 2], pano: [1, 3] }, pl: [['seca', 22, [.8, 4], [.8, 1.4], .4, 2.4], ['rocha', 12, [.3, 4], [.6, 1.4], 1.05, 2], ['ferro', 4, [.6, 4], [.75, 1.05], .85, 2.2]] },
+    { id: 'colosso', n: 'Ilha do Colosso', r: 46, s: 21, b: 'praia', ev: 1, chefe: [0, 0], per: 'Evento, perigo muito alto', T: 600, cx: 5, ini: ['colosso', C, C, C], loot: { metal: [3, 6], perola: [2, 3], ouro: [1, 3] }, pl: [['palma', 12, [.7, 2.2], [.9, 1.3], .42, 2.6], ['arbusto', 10, [1, 3], [.9, 1.2], .6, 1.8], ['rocha', 10, [.3, 3], [.7, 1.4], 1.05, 2], ['ouro', 3, [.6, 4], [.75, 1], .8, 2.2, 1]] }]);
+  const EVENTO = MOLDES.filter(m => m.ev);
   const N_CASAS = 6, TESOUROS = [6, 7, 8, 9];
   const FIX = { bau: [4, -2.5], fogueira: [-2.5, 3.5], clareira: [-8.5, -3.5], chuva: [8.5, 3], farol: [-15, 11] };
   // clareira: chão plano e sem árvores, bom para começar a casa
   // o baú fica um pouco ao lado do ponto FIX.bau; a mesa de trabalho é separada dele
   const BAU = [3.3, -2.24, .35], MESA = [7.25, -.87];      // BAU é o lugar de fábrica: o jogador pode levar o baú para outro ponto da ilha dele
   const OBST = { naufragio: [6, 4, .7, [[0, -6, 2.3], [0, -3, 3], [0, 0, 3.1], [0, 3, 2.9], [0, 6, 2.2]]], mata: [2, -4, .3, [[-4, -4, .8], [4, -4, .8], [-4, 4, .8], [4, 4, .8], [0, 0, 1.2]]], gelo: [17, 14, 1.1, [[0, 0, 2.5]]] };
+
+  EVENTO.forEach(m => { if (m.dec) OBST[m.id] = OBST[m.dec]; });
 
   /* ── números ── */
   // hp: batidas até cair; volta: segundos até nascer de novo (arbusto 12 min, palmeira 15, árvore e pedra 20)
@@ -45,15 +52,19 @@
     lobo: { k: 6, fera: 1, hp: 42, v: 4.5, d: 7, ag: 9, al: 1.7, r: .6, xp: 7, e: 1.1, ht: 1.2, nt: 1.9, roda: 1, espera: 2.2 }, urso: { k: 7, fera: 1, hp: 170, v: 3.8, d: 20, ag: 12, al: 2.5, r: 1.1, xp: 32, e: 1.2, ht: 2, emp: 2.2, espera: 1.5 },
     cobra: { k: 8, fera: 1, hp: 26, v: 3.3, d: 6, ag: 4, al: 1.8, r: .45, xp: 7, e: 1.25, ht: .6, esc: 1, ven: 8, espera: 2.4 },
     // polvo do mar aberto (servidor/feras.js): quatro tentáculos em volta da jangada e a cabeça atrás
-    tentaculo: { k: 9, fera: 1, mol: 1, hp: 34, v: 0, d: 13, ag: 0, al: 6, r: .7, xp: 6, e: 1, ht: 3 }, polvo: { k: 10, fera: 1, mol: 1, hp: 110, v: 0, d: 0, ag: 0, al: 0, r: 1.3, xp: 25, e: 1, ht: 1.3 } };
+    tentaculo: { k: 9, fera: 1, mol: 1, hp: 34, v: 0, d: 13, ag: 0, al: 6, r: .7, xp: 6, e: 1, ht: 3 }, polvo: { k: 10, fera: 1, mol: 1, hp: 110, v: 0, d: 0, ag: 0, al: 0, r: 1.3, xp: 25, e: 1, ht: 1.3 },
+    // ilhas de evento. chefe: a vida cresce com quantas pessoas estão na ilha, e o prêmio é de todos que bateram nele; area: o golpe pega todo mundo em volta; chama: chama caranguejos quando perde um terço da vida; gen: corpo de gente
+    colosso: { k: 11, chefe: 1, hp: 1500, v: 3.1, d: 28, ag: 26, al: 4.6, r: 2.5, xp: 120, e: 3.7, ht: 4.2, area: 1, emp: 3, chama: 1, espera: 1.9 }, fantasma: { k: 12, gen: 1, hp: 65, v: 3.1, d: 9, ag: 12, al: 1.9, r: .5, xp: 12, e: 1, ht: 1.85 }, almirante: { k: 13, gen: 1, chefe: 1, hp: 700, v: 3, d: 18, ag: 18, al: 2.4, r: .7, xp: 80, e: 1.35, ht: 2.5, emp: 1.5 } };
   // quantas feras há em cada ilha, pelo nível de quem está nela
   const FERA_DE = { mata: 'lobo', naufragio: 'cobra', gelo: 'urso' }, feras = (id, n) => !FERA_DE[id] || n < 3 ? 0 : id === 'mata' ? n < 5 ? 2 : n < 8 ? 3 : n < 12 ? 4 : 5 : id === 'naufragio' ? Math.min(6, 3 + Math.floor((n - 3) / 3)) : n < 4 ? 0 : n < 15 ? 1 : 2,
-    SOLTA = { rei: { perola: 3, metal: 3 }, brasa: { fruta: 1, metal: 1 }, lobo: { carne: 2, couro: 1 }, urso: { carne: 5, couro: 4 }, cobra: { carne: 1, couro: 1 }, tentaculo: { carne: 1 } },
+    SOLTA = { rei: { perola: 3, metal: 3 }, brasa: { fruta: 1, metal: 1 }, lobo: { carne: 2, couro: 1 }, urso: { carne: 5, couro: 4 }, cobra: { carne: 1, couro: 1 }, tentaculo: { carne: 1 }, colosso: { perola: 4, ouro: 5, obsidiana: 2, metal: 6 }, almirante: { ouro: 4, perola: 4, metal: 6, pano: 4 }, fantasma: { metal: 1, pano: 1 } },
     noite = ms => (ms / 660e3) % 1 > .67;      // a mesma conta do relógio da tela
   /* dificuldade das ilhas do tesouro. n: a média do nível de quem está nela. Até o nível 2 tudo fica como sempre foi; daí em diante os bichos têm mais vida e dano, andam mais rápido,
      percebem de mais longe, atacam mais depressa (ritmo) e recuam menos com o golpe (firme). extras: quantos aparecem a mais; fartura: quanto as caixas rendem a mais */
   const forca = (tipo, n) => { const f = BICHOS[tipo], k = max(0, Math.min(30, n || 1) - 2); return !k || f.pir ? f : { ...f, hp: Math.round(f.hp * (1 + .24 * k)), d: Math.round(f.d * Math.min(2, 1 + .075 * k)), v: f.v * Math.min(f.fera ? 1.3 : 1.35, 1 + .03 * k), ag: f.ag * Math.min(1.3, 1 + .03 * k), xp: Math.round(f.xp * (1 + .12 * k)), ritmo: Math.min(1.5, 1 + .04 * k), firme: Math.min(.7, .12 * k) }; },
     extras = n => max(0, Math.min(5, Math.floor((n - 1) / 2))), fartura = n => Math.min(3, 1 + .12 * max(0, n - 2));
+  // eventos (ms): o primeiro depois que o mar abre, o intervalo entre um e outro [de, até] e o aviso antes. EVENTO=segundos, no servidor, é para testar
+  const EV_T = typeof process !== 'undefined' && +process.env.EVENTO * 1e3 || 0, EV_1 = EV_T || 6 * 60e3, EV_ENTRE = EV_T ? [EV_T, EV_T] : [18 * 60e3, 28 * 60e3], EV_AVISO = EV_T ? 14e3 : 60e3;
   const VENENO = 1.25, LENTO = .62;      // veneno: vida por segundo; LENTO: a velocidade do golpe do tentáculo
   const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana'];
   // mao: dá para fazer em qualquer lugar da própria ilha, sem a bancada
@@ -125,6 +136,7 @@
     const n = fbm(x * .06 + m.s * 11, z * .06 + 50) - .5, q = ss(.14, .45, k); let h = 1.35 * (1 - Math.exp(-b * .17));
     if (m.b == 'tropical') { h += q * (1 + n * 1.6) + 4.2 * Math.exp(-((x + 15) ** 2 + (z - 11) ** 2) / 60); h = lerp(h, 2.3, 1 - ss(8, 14, d)); }
     else if (m.b == 'mata') h += q * (1.8 + n * 6) + ss(.5, .85, k) * 4;
+    else if (m.id == 'meteoro') h += q * (.8 + n * 2.4) + 5.2 * Math.exp(-(((d - 15) / 5.5) ** 2)) - 1.4 * Math.exp(-((d / 9) ** 2));      // cratera: borda alta e o meio fundo
     else if (m.b == 'praia') h += q * (.6 + n * 3);
     else if (m.b == 'gelo') h += q * (1.2 + n * 3.5) + pow(ss(.42, 1, k), 1.2) * 13;
     else { const c = clamp((k - .4) / .45, 0, 1); h += q * (1 + n * 2.4) + pow(c, 1.3) * 20; if (k > .85) h -= (k - .85) / .15 * 8; }
@@ -137,7 +149,8 @@
   }
   const altI = (I, x, z) => altM(I.m, x - I.x, z - I.z), lavaEm = (I, x, z) => lavaM(I.m, x - I.x, z - I.z);
   // quanto a ilha afundou depois de t segundos de maré
-  const afunda = (m, t) => { const f = clamp(t / m.T, 0, 1); return f < .78 ? 3 * pow(f / .78, 1.7) : lerp(3, m.topo + 4, pow((f - .78) / .22, 1.4)); };
+  const afunda = (m, t) => { const f = m.ev ? clamp((t / m.T - .72) / .28, 0, 1) : clamp(t / m.T, 0, 1);      // a de evento só começa a afundar no fim
+    return f < .78 ? 3 * pow(f / .78, 1.7) : lerp(3, m.topo + 4, pow((f - .78) / .22, 1.4)); };
 
   MOLDES.forEach((m, i) => {
     m.i = i; const h = ceil(m.r * 1.75 / CEL); m.N = 2 * h + 1; m.x0 = -h * CEL; m.H = new Float32Array(m.N * m.N); m.topo = 0;
@@ -169,7 +182,8 @@
     [430, 385], [175, 510], [-70, 605], [-380, 425], [-515, 165], [-600, -70], [-430, -380], [-165, -510], [70, -610], [380, -430], [505, -175], [610, 65],
     [130, 55], [-55, 130], [-130, -55], [55, -130],
     [430, 175], [655, 320], [470, 575], [290, 690], [75, 750], [-180, 430], [-325, 665], [-590, 470], [-700, 290], [-750, 75],
-    [-425, -180], [-665, -320], [-475, -580], [-290, -700], [-85, -745], [185, -435], [315, -660], [590, -475], [690, -280], [745, -75]];
+    [-425, -180], [-665, -320], [-475, -580], [-290, -700], [-85, -745], [185, -435], [315, -660], [590, -475], [690, -280], [745, -75],
+    [-775, -150], [-165, 770], [770, 170], [165, -770]], EVENTOS = 44;      // de EVENTOS em diante: lugares vazios onde surgem as ilhas de evento
   // qual tesouro vai em cada lugar: 0 e 1 são os fáceis, 2 e 3 os difíceis. Escolhido para toda ilha ter um fácil e um difícil por perto, e iguais longe um do outro
   const TIPO_T = [3, 0, 2, 0, 1, 3, 2, 0, 1, 3, 2, 1, 0, 3, 1, 2, 3, 0, 1, 2, 3, 1, 0, 2];
   function tesouros(rnd) {
@@ -398,5 +412,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

@@ -97,6 +97,12 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 ## Falta fazer
 
+- **Parte 4, ilhas de evento (`id` meteoro, fantasma e colosso, no fim de `MOLDES`):** hoje usam o chão e os enfeites do vulcão e da praia.
+  - `meteoro`: cratera. Falta a pedra do meteoro no meio, ainda em brasa, e pedaços espalhados. A bola de fogo que cai é `bolaF` (três formas lisas) e o movimento está em `meteoro(dt)`
+  - `fantasma`: usa o navio do Naufrágio (`dec`). Merece um navio próprio, inteiro e fantasmagórico, com luz esverdeada e neblina baixa. Os fantasmas são o corpo do pirata com outro material (`mFanta`)
+  - `colosso`: o caranguejo gigante (k 11) é o modelo do rei aumentado 3,7 vezes. Merece um próprio, com cracas, algas e pedras nas costas
+  - o chão agora é montado por um gerador (`terrenoP`), com `yield` a cada poucas fileiras; `terreno(m)` continua montando de uma vez. Mantenha os `yield` se mexer ali
+
 - **Parte 2, minérios e forja (modelos simples, um só para as três qualidades, tudo em `jogo.js`):**
   - pedras de minério `G.ferro`, `G.ouro` e `G.obsidiana` (feitas por `minerio`), que ficam nas ilhas do tesouro. Pode criar as versões `B` e `A` de cada uma. O tamanho para bater está em `r`, na lista `pl` de cada ilha
   - `PECA.forja`, ao lado da bancada (o lugar vem de `noForno`). Entra em `casaPassos` junto com a mesa. A brasa podia ter luz, como a fogueira
