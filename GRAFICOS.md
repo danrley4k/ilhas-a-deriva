@@ -95,6 +95,10 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 - Morte e golpe: `cedeG` solta as pernas, o pescoço e as asas na queda de `tombaG`; o susto de quem apanha (`a.dor`) está em `poseG`.
 
+## Ao publicar
+
+Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador entender). O servidor avisa quem está jogando com uma contagem de 15 segundos e mostra essas frases.
+
 ## Falta fazer
 
 - **Parte 4, ilhas de evento (`id` meteoro, fantasma e colosso, no fim de `MOLDES`):** hoje usam o chão e os enfeites do vulcão e da praia.

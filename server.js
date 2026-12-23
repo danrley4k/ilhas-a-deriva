@@ -4,13 +4,14 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const M = require('./public/mundo.js');
+const { ranking } = require('./servidor/ranking.js');
 const { Contas, nomeLimpo, nomeVale, corDe } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 37;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 38;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -30,7 +31,11 @@ function guarda(f, b) {
   arquivos.set('/' + f, { b, gz: ext === '.png' || ext === '.woff2' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: f === 'three.min.js' || ext === '.png' });
 }
 arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arquivos.get('/privacidade.html'));
-guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';'));
+// PAGINA: muda quando a página muda; quem ficou com a antiga aberta é convidado a recarregar
+const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/mundo.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
+guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';window.PAGINA=' + JSON.stringify(PAGINA) + ';'));
+/* novidades.json: { id, t: [frases curtas] }. Quem publica troca o id e as frases; cada jogador vê uma vez. É lido do disco também na hora de desligar, quando os arquivos novos já chegaram */
+const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)) }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();
 
 const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), porta = new Porta(DADOS, contas), porIp = new Map(), novas = new Map();
 let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
@@ -42,6 +47,7 @@ const servidor = http.createServer((req, res) => {
     const c = JSON.stringify({ ok: true, versao, jogadores: jogo.jogadores, mares: jogo.mares.size, ilhas: contas.m.size, grava: contas.falhou ? 'com erro' : DADOS === PROVISORIO ? 'provisório' : 'ok', google: GOOGLE_ID ? 'ligado' : 'desligado', aberto: !porta.fechado, dono: porta.dono ? 'ok' : 'não achado', memoriaMB: Math.round(process.memoryUsage().rss / 1048576), usoCpu: Math.round(gastoMs / Math.max(1, Date.now() - desde) * 1000) / 10 + '%', ligadoMin: Math.round(process.uptime() / 60) });
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(c); return;
   }
+  if (url === '/ranking') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(ranking(contas, jogo)); return; }
   if (url === '/nome') {                                // o apelido está livre?
     let n = ''; try { n = nomeLimpo(new URL(req.url, 'http://x').searchParams.get('n')); } catch (e) {} const vale = nomeVale(n), livre = vale && contas.livre(n);
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ n, vale, livre, s: vale && !livre ? contas.sugere(n) : [] })); return;
@@ -93,7 +99,7 @@ servidor.on('upgrade', (req, soq, cab) => {
 });
 function chega(ws, ip) {
   porIp.set(ip, (porIp.get(ip) || 0) + 1); total++;
-  const ag = Date.now(), j = { id: prox++, ws, ip, conta: null, mar: null, d: null, txt: '', x: 0, z: 0, yaw: 0, modo: 0, ep: 0, folga: 60, anda: ag, mexeu: ag, golpe: 0, ng: 0, cor: 0, h: 0, vivo: true, ficha: 50, visto: ag, sujo: false, indo: false };
+  const ag = Date.now(), j = { id: prox++, ws, ip, conta: null, mar: null, d: null, txt: '', x: 0, z: 0, yaw: 0, modo: 0, ep: 0, folga: 60, anda: ag, mexeu: ag, golpe: 0, ng: 0, cor: 0, h: 0, vivo: true, desde: ag, ficha: 50, visto: ag, sujo: false, indo: false };
   ws.j = j; const espera = setTimeout(() => { if (!j.conta) ws.close(1008); }, 10000);
   ws.on('pong', () => { j.vivo = true; });
   ws.on('message', (b, bin) => {
@@ -132,6 +138,7 @@ async function oi(j, d) {
   j.conta = c; j.cor = corDe(c);
   if (!jogo.entra(j, com)) { j.conta = null; c.j = null; manda(j, { t: 'cheio' }); j.ws.close(1013); return; }
   if (porta.eDono(c)) manda(j, { t: 'dono', f: porta.fechado ? 1 : 0 });
+  manda(j, { t: 'ver', v: PAGINA, n: NOV }); if (fecha_) manda(j, avisoFim());
 }
 // o dono abre ou fecha o jogo para os outros
 function abreOuFecha(j, fecha) {
@@ -165,4 +172,11 @@ setInterval(() => { try { contas.copia(); } catch (e) { console.error('cópia', 
 setInterval(() => { const ag = Date.now(); for (const ws of wss.clients) { const j = ws.j; if (!j) continue; if (!j.vivo) { ws.terminate(); continue; } if (j.mar && ag - j.mexeu > PARADO) { j.parado = true; ws.close(4001); continue; } j.vivo = false; try { ws.ping(); } catch (e) {} } if (ag - desde > 300e3) { desde = ag; gastoMs = 0; } }, 15000);
 
 servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em http://${HOST}:${PORTA}, ${contas.m.size} ilhas em ${DADOS}`));
-for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { guardaMares(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); });
+/* atualização: quem está jogando recebe um aviso grande com contagem e só depois o servidor desliga. O systemd espera (até 90 s) */
+const AVISO = process.env.AVISO !== undefined ? +process.env.AVISO : process.env.NODE_ENV === 'production' ? 15 : 0; let fecha_ = 0, novas_ = null;
+const avisoFim = () => ({ t: 'atu', s: Math.max(1, Math.round((fecha_ - Date.now()) / 1000)), l: novas_ && novas_.id !== NOV.id ? novas_.t : undefined });
+const desliga = () => { guardaMares(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => {
+  if (fecha_) return; const l = [...wss.clients].map(w => w.j).filter(j => j && j.mar); fecha_ = Date.now() + AVISO * 1e3; if (!AVISO || !l.length) return desliga();
+  novas_ = leNovidades(); for (const j of l) manda(j, avisoFim()); setTimeout(desliga, AVISO * 1e3);
+});
