@@ -179,6 +179,48 @@ const mLar=new T.MeshLambertMaterial({vertexColors:true});acende(mLar);{const f=
 
 const mF=vegetal(false),mT=vegetal(true),mT1=vegetal(true,T.FrontSide),mTf=vegetal(true,T.DoubleSide,true),mT1f=vegetal(true,T.FrontSide,true),FURA=new Map([[mT,mTf],[mT1,mT1f]]),SEMFURO=new Map([[mTf,mT],[mT1f,mT1]]);mT1f.shadowSide=T.DoubleSide;
 mT1.shadowSide=T.DoubleSide;// pessoas: corpo único com articulações, luz de preenchimento à noite e um contorno suave da cor do céu
+// Alta: textura com um ramo de folhas (metade esquerda) e meia folha de coqueiro (metade direita), desenhada uma vez só, quando a Alta é usada
+let texFo_=null;function texFolhas(){if(texFo_)return texFo_;const H_=512,W_=1024,cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const ms=document.createElement('canvas');ms.width=W_;ms.height=H_;const c=cv.getContext('2d',{willReadFrequently:true}),m=ms.getContext('2d',{willReadFrequently:true}),k=sorteio(5151),tom=(r,g,b,q)=>`rgb(${r*q|0},${g*q|0},${b*q|0})`;
+ c.fillStyle='rgb(120,160,90)';c.fillRect(0,0,W_,H_);m.fillStyle='#fff';m.strokeStyle='#fff';
+ // folha oval com nervuras; x,y: pé; a: rumo; L: comprimento; w: largura
+ const folha=(x,y,a,L,w,q)=>{const r=165+k()*42,g=214+k()*34,b=112+k()*34,cam=o=>{o.beginPath();o.moveTo(0,0);o.bezierCurveTo(L*.14,-w*.62,L*.62,-w*.66,L,0);o.bezierCurveTo(L*.62,w*.66,L*.14,w*.62,0,0);o.closePath()};
+  for(const o of[c,m]){o.save();o.translate(x,y);o.rotate(a)}
+  c.shadowColor='rgba(20,40,15,.75)';c.shadowBlur=10;c.shadowOffsetX=2;c.shadowOffsetY=5;cam(c);c.fillStyle=tom(r,g,b,q*.86);c.fill();c.shadowColor='transparent';c.save();cam(c);c.clip();
+  // metade de cima mais clara, como se a folha dobrasse na nervura
+  const gr=c.createLinearGradient(0,-w*.6,0,w*.6);gr.addColorStop(0,tom(r,g,b,q*1.02));gr.addColorStop(.48,tom(r,g,b,q*.9));gr.addColorStop(.52,tom(r,g,b,q*.74));gr.addColorStop(1,tom(r,g,b,q*.88));c.fillStyle=gr;c.fillRect(0,-w,L,w*2);
+  c.strokeStyle=tom(250,255,190,min(1,q*1.05));c.lineWidth=max(1.2,L*.011);c.globalAlpha=.5;for(let i=1;i<8;i++){const u=i/8.5*L;for(const s of[-1,1]){c.beginPath();c.moveTo(u,0);c.quadraticCurveTo(u+L*.07,s*w*.26,u+L*.17,s*w*.55);c.stroke()}}c.globalAlpha=.9;c.lineWidth=max(2,L*.022);c.beginPath();c.moveTo(0,0);c.lineTo(L*.96,0);c.stroke();c.restore();cam(m);m.fill();for(const o of[c,m])o.restore()};
+ // ramo: talo de baixo para cima e folhas alternadas, das de trás para as da frente
+ {c.strokeStyle='rgb(120,96,66)';for(const o of[c,m])o.lineCap='round';const talo=(x,y,a,L,w,n,f0)=>{const dx=cos(a),dy=sin(a),cv_=(k()-.5)*.5,pt=t=>[x+dx*L*t-dy*L*cv_*t*t,y+dy*L*t+dx*L*cv_*t*t];for(const o of[c,m]){o.lineWidth=w;o.beginPath();o.moveTo(x,y);const q=pt(.5),r=pt(1);o.quadraticCurveTo(q[0],q[1],r[0],r[1]);o.stroke()}
+   for(let i=0;i<n;i++){const t=f0+(1-f0)*i/(n-1),[px,py]=pt(t),s_=i%2?1:-1,l=(86+k()*34)*(1.08-.22*t);folha(px,py,i==n-1?a+cv_*1.2:a+cv_*t+s_*(.95+k()*.5),l,l*(.52+k()*.12),.74+.26*k())}};
+  talo(256,512,-PI/2-.5,300,5,8,.28);talo(256,512,-PI/2+.52,290,5,8,.28);talo(250,420,-PI/2-1.12,190,4,5,.3);talo(262,410,-PI/2+1.15,185,4,5,.3);talo(256,512,-PI/2+.02,430,7,13,.2)}
+ // meia folha de coqueiro: nervura embaixo, folíolos compridos inclinados para a ponta
+ {const NL=25;for(let i=0;i<NL;i++){const t=(i+.5)/NL,x=512+8+t*492,q=.72+k()*.28,L=470+k()*34,in_=(80+80*t)*(.75+k()*.5),w=8.6+k()*2.4;for(const o of[c,m]){o.save();o.beginPath();o.rect(513,0,510,512);o.clip();o.beginPath();o.moveTo(x-w*.75,512);o.bezierCurveTo(x+in_*.12-w,512-L*.32,x+in_*.5-w*.55,512-L*.7,x+in_,512-L);o.bezierCurveTo(x+in_*.5+w*.55,512-L*.7,x+in_*.12+w,512-L*.32,x+w*.75,512);o.closePath()}
+   c.fillStyle=tom(172+k()*36,216+k()*30,112+k()*30,q);c.shadowColor='rgba(20,40,15,.7)';c.shadowBlur=7;c.shadowOffsetX=4;c.fill();c.shadowColor='transparent';c.strokeStyle=tom(245,255,190,q);c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.moveTo(x,512);c.quadraticCurveTo(x+in_*.35,512-L*.5,x+in_*.98,512-L*.97);c.stroke();c.globalAlpha=1;m.fill();c.restore();m.restore()}
+  c.fillStyle='rgb(236,232,150)';c.fillRect(514,490,508,22);m.fillRect(514,492,508,20)}
+ const a=c.getImageData(0,0,W_,H_).data,b=m.getImageData(0,0,W_,H_).data,d=new Uint8Array(W_*H_*4);for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const i=(y*W_+x)*4,j=((H_-1-y)*W_+x)*4;d[j]=a[i];d[j+1]=a[i+1];d[j+2]=a[i+2];d[j+3]=b[i+3]}
+ const t=new T.DataTexture(d,W_,H_,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;return texFo_=t}
+const realista=fura=>{const m=vegetal(true,T.DoubleSide,fura),f=m.onBeforeCompile;m.alphaToCoverage=true;m.customProgramCacheKey=()=>'real'+(fura?'f':'')+QA.agua;m.onBeforeCompile=s=>{f(s);if(QA.agua<2)return;s.fragmentShader=s.fragmentShader.replace('float lg=1.-smoothstep(12.,60.,length(vViewPosition));','float lg=(vFl.z>.5&&vFl.z<2.5)||vFl.z>4.5?0.:1.-smoothstep(12.,60.,length(vViewPosition));');s.uniforms.uFo={value:texFolhas()};s.uniforms.uN=U.uN;
+ s.vertexShader='attribute vec3 aUv;varying vec3 vFl;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ vFl=aUv;if(aUv.z>.5&&aUv.z<2.5){float w=dot(position,vec3(2.7,1.9,3.3));transformed+=objectNormal*sin(uT*2.2+w)*.022+vec3(sin(uT*1.3+w*.4),0.,cos(uT*1.1+w*.5))*.018;}`);
+ s.fragmentShader=`uniform sampler2D uFo;varying vec3 vFl;float aF_=1.;
+`+s.fragmentShader.replace('void main() {',`float altC(int t,vec2 u){if(t==3){vec4 a=texture2D(uN,vec2(u.x*2.,u.y*.21)),b=texture2D(uN,vec2(u.x*5.,u.y*.62+.3));return .55*(1.-smoothstep(.15,.75,a.b))+.30*b.r+.15*a.a;}
+ float f=fract(u.y*5.2+.05*sin(u.x*12.57)+.10*texture2D(uN,vec2(u.x*2.,u.y*.3)).a);return .62*smoothstep(0.,.16,f)*(1.-.45*f)+.38*texture2D(uN,vec2(u.x*9.,u.y*.35)).r;}
+void main() {`).replace('#include <color_fragment>',`#include <color_fragment>
+ int tF=int(vFl.z+.5);float dF=length(vViewPosition),hF=0.;
+ if(tF==1||tF==2){vec2 u=vFl.xy,q=vec2((clamp(u.x,.004,.996)+float(tF-1))*.5,u.y);vec4 f=texture2D(uFo,q);vec2 a=dFdx(q)*vec2(1024.,512.),b=dFdy(q)*vec2(1024.,512.);float l=.5*log2(max(max(dot(a,a),dot(b,b)),1.));
+  f.a*=1.+l*(tF==2?.09:.26);aF_=clamp((f.a-.45)/max(fwidth(f.a),.02)+.5,0.,1.);if(aF_<.04)discard;diffuseColor.rgb*=f.rgb*1.75;}
+ else if(tF==5){vec2 u=vFl.xy,a=vec2(.5,1.);vec4 f=textureGrad(uFo,vec2(clamp(fract(u.x),.02,.98)*.5,fract(u.y)),dFdx(u)*a,dFdy(u)*a);float e=smoothstep(.3,.6,f.a);vec3 c=vec3(.36);
+  if(dF<9.&&e<1.){vec2 w=u.yx*1.13+vec2(.37,.21);vec4 g=textureGrad(uFo,vec2(clamp(fract(w.x),.02,.98)*.5,fract(w.y)),dFdx(u).yx*1.13*a,dFdy(u).yx*1.13*a);c=mix(c,g.rgb*1.25,smoothstep(.3,.6,g.a));}
+  diffuseColor.rgb*=mix(c,f.rgb*1.9,e);}
+ else if(tF>2){hF=altC(tF,vFl.xy);diffuseColor.rgb*=.42+1.02*hF;if(tF==3){float mu=smoothstep(.52,.70,texture2D(uN,vec2(vFl.x*1.,vFl.y*.4+.6)).a)*smoothstep(1.7,.1,vFl.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.19,.045)*(.6+.8*hF),mu*.75);}}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ if(tF>2&&tF<5&&dF<22.){vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),tx=normalize(cross(up,normal)+1e-4),ty=cross(normal,tx);float k=1.-smoothstep(9.,22.,dF);normal=normalize(normal+k*(tx*(hF-altC(tF,vFl.xy+vec2(.014,0.)))+ty*(hF-altC(tF,vFl.xy+vec2(0.,.022))))*1.5);}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS>0
+ // folha: brilho de cera só onde o sol chega
+ if(tF==1||tF==2){vec3 L=directionalLights[0].direction;float n=max(dot(normal,L),0.),so=clamp(reflectedLight.directDiffuse.g/max(diffuseColor.g*directionalLights[0].color.g*n*RECIPROCAL_PI,1e-3),0.,1.);totalEmissiveRadiance+=directionalLights[0].color*vec3(.62,1.,.42)*pow(max(dot(normal,normalize(L+normalize(vViewPosition))),0.),22.)*.036*so;}
+#endif`).replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=aF_;')};return m};
+const mRe=realista(false),mRef=realista(true);FURA.set(mRe,mRef);SEMFURO.set(mRef,mRe);
+// material de cada árvore alta: o realista só quando ela tem a versão da Alta
+const mAlta=t=>QL==2&&G[t+'A']?mRe:t=='palma'?mT:mT1;
 // arbusto: a mola de cada um vem escondida na quarta linha da matriz (x e z de quem empurra, força e tremor)
 const mMo=vegetal(true);{const f=mMo.onBeforeCompile;mMo.customProgramCacheKey=()=>'moita'+QA.agua;mMo.onBeforeCompile=s=>{f(s);const ALT=QA.agua>1;if(ALT){s.uniforms.uN=U.uN;s.uniforms.uHor=U.uHor;s.uniforms.uTop=U.uTop}s.vertexShader=(ALT?'attribute vec3 aFo;varying vec3 vFo;\n':'')+'attribute vec3 aGa;attribute vec3 aBg;varying float vBg;vec3 tomba(vec3 v,vec2 d,float a){float c=cos(a),s=sin(a),h=dot(v.xz,d),g=h*c+v.y*s;v.y=v.y*c-h*s;v.xz+=d*(g-h);return v;}\n'+s.vertexShader.replace('void main() {',`void main() {
 #ifdef USE_INSTANCING
@@ -822,9 +864,56 @@ G.pinheiroS=G.pinheiroL.clone();{const p=G.pinheiroS.attributes.position;for(let
  G.arbustoLA=G.arbustoXA=G.arbusto;
  // a sombra usa o simples, um pouco menor, para não riscar as folhas
  G.arbustoL=G.arbustoX=G.arbustoB;G.arbustoS=G.arbustoB.clone().scale(.88,.88,.88)}
+// coqueiro: a Leve fica com o de nove folhas; a Média ganha treze, em três alturas
+G.palmaB=G.palma;{const ps=[];let x=0,y=0;const N=7;for(let i=0;i<N;i++){const nx=1.25*pow((i+1)/N,2),h=.82;ps.push(P(tubo(.135-.008*i,(i?.205:.27)-.01*i,h+.08,7),i%2?'#a3805a':'#b8956a',[(x+nx)/2,y+h/2,0],[0,0,-atan2(nx-x,h)],1,.06,{b:[-.2,1.6,'#6d4a2c']}));x=nx;y+=h}
+ for(let i=0;i<13;i++){const q=i<4?.42:i<9?.06:-.26,L=(i<4?2.5:3)+(i%3)*.2;ps.push(P(folha(L,.6),i<4?'#8ccb4c':['#5cae3e','#4b9d3c','#6fbb45'][i%3],[x,y+.02,0],[0,i*2.39996+.2,q+(i%2)*.1],1,.08,{c:1,n:[x,y-2.6,0,.5],b:[0,1,'#1f6a37'],f:(a,b,c)=>hypot(a-x,c)/2.3}))}
+ for(const a of[.6,3.5])ps.push(P(ico3(.24,0),'#7d5433',[x+.27*cos(a),y-.42,.27*sin(a)],[0,a,0],[1,1.15,1],.08));G.palma=junta(ps)}
+/* ───────── árvores realistas da Alta: tronco com casca em relevo, ramos com folhas desenhadas em textura e folhas de coqueiro com folíolos. aUv: onde ler a textura e o tipo (1 ramo, 2 folha de coqueiro, 3 casca, 4 tronco de coqueiro) ───────── */
+{const nova=()=>({p:[],n:[],c:[],u:[]}),A_=V(),B_=V(),D=V(),X=V(),N=V(),O_=V(),Q=V(),cA=new T.Color(),cB=new T.Color();
+ const fecha=S_=>{const g=new T.BufferGeometry();for(const[at,q,t]of[['position',S_.p,3],['normal',S_.n,3],['color',S_.c,3],['aUv',S_.u,3]])g.setAttribute(at,new T.Float32BufferAttribute(q,t));g.setAttribute('aG',new T.Float32BufferAttribute(new Float32Array(S_.p.length/3),1));return g};
+ const tri=(S_,...l)=>{for(const v of l){S_.p.push(...v[0]);S_.n.push(...v[1]);S_.c.push(...v[2]);S_.u.push(...v[3])}};
+ const poe=(S_,g)=>{const a=g.attributes,n=a.position.count;for(const v of a.position.array)S_.p.push(v);for(const v of a.normal.array)S_.n.push(v);for(const v of a.color.array)S_.c.push(v);for(let i=0;i<n*3;i++)S_.u.push(0)};
+ // tubo com casca. pts: [x,y,z,raio]; cor em função da altura; onda: engrossa em alguns lados
+ const casca=(S_,pts,n,tipo,cor,onda=null,v0=0)=>{let d=v0;const R_=pts.map(([x,y,z,r],i)=>{const a=pts[max(0,i-1)],b=pts[min(pts.length-1,i+1)];if(i)d+=hypot(x-pts[i-1][0],y-pts[i-1][1],z-pts[i-1][2]);D.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();A_.set(0,0,1).addScaledVector(D,-D.z);if(A_.lengthSq()<.02)A_.set(1,0,0).addScaledVector(D,-D.x);A_.normalize();B_.crossVectors(D,A_);const c=cor(y,i/(pts.length-1));
+   return Array.from({length:n+1},(_,j)=>{const t=j/n*2*PI,q=onda?onda(t,y):1,e=[A_.x*cos(t)+B_.x*sin(t),A_.y*cos(t)+B_.y*sin(t),A_.z*cos(t)+B_.z*sin(t)];return[[x+e[0]*r*q,y+e[1]*r*q,z+e[2]*r*q],e,c,[j/n,d,tipo]]})});
+  for(let i=0;i<R_.length-1;i++)for(let j=0;j<n;j++){tri(S_,R_[i][j],R_[i][j+1],R_[i+1][j+1]);tri(S_,R_[i][j],R_[i+1][j+1],R_[i+1][j])}};
+ const mist=(a,b,k,m=1)=>cA.set(a).lerp(cB.set(b),clamp(k,0,1)).multiplyScalar(m).toArray();
+ /* árvore da mata */
+ {const S_=nova(),k=sorteio(911),TF=[[0,3.62,0,1.3],[1.12,3.2,.4,1.02],[-1.08,3.26,-.38,1.04],[.1,3.12,1.08,.9],[-.1,3.2,-1.08,.88],[.28,4.45,.08,.98],[-.64,4.02,.6,.74],[.72,4.0,-.62,.7]],cor=(y,f)=>mist('#54402e','#8d7355',ss(-.2,1.6,y)-.2*f);
+  casca(S_,[[0,-.3,0,.40],[.02,.02,.01,.325],[.04,.35,.02,.262],[.05,.8,.03,.232],[-.03,1.25,.05,.212],[-.06,1.7,.06,.195],[0,2.2,.03,.17],[.05,2.7,0,.142],[.1,3.3,0,.10],[.13,3.9,0,.05]],11,3,cor,(t,y)=>1+.24*Math.exp(-max(0,y+.1)*3.2)*cos(t*5+.6)+.05*sin(t*3+y*2.4));
+  for(let i=0;i<5;i++){const a=i/5*2*PI+.52+(k()-.5)*.3,c=cos(a),s=sin(a),L=.62+k()*.25;casca(S_,[[c*.16,.34,s*.16,.12],[c*.36,.12,s*.36,.10],[c*(L*.8),.0,s*(L*.8),.065],[c*(L+.25),-.12,s*(L+.25),.02]],6,3,cor)}
+  // um galho para cada tufo
+  TF.forEach(([x,y,z,r],i)=>{const y0=[2.5,1.75,1.95,2.1,1.85,3.1,2.7,2.55][i],t=y0/3.9,bx=.1*t,q=.5+k()*.2;if(!i)return;casca(S_,[[bx,y0,0,.095-.012*(y0-1.7)],[x*.32+bx*.5,y0+(y-y0)*.34,z*.32,.066],[x*q+.03,y0+(y-y0)*.66,z*q-.03,.046],[x*.86,y-.12,z*.86,.026]],6,3,(h,f)=>mist('#6d5640','#93795a',.3+f*.7));
+   for(const s of[-1,1]){const a=Math.atan2(z,x)+s*(.7+k()*.4);casca(S_,[[x*.55,y0+(y-y0)*.62,z*.55,.034],[x*.62+cos(a)*r*.4,y0+(y-y0)*.8,z*.62+sin(a)*r*.4,.02],[x*.66+cos(a)*r*.75,y+.05,z*.66+sin(a)*r*.75,.008]],4,3,()=>mist('#7a6148','#93795a',.6))}});
+  // ramos: cada cartão é um ramo com umas quinze folhas, dobrado no meio e caindo na ponta
+  const CT=[];for(const[x,y,z,r]of TF){const n=round(r*r*25),a0=k()*6;for(let i=0;i<n;i++){const v=1-1.86*(i+.5)/n,a=a0+i*2.39996,h=Math.sqrt(max(0,1-v*v));O_.set(cos(a)*h,v,sin(a)*h);const q=.40+k()*.26,p=[x+O_.x*r*q,y+O_.y*r*q*.84,z+O_.z*r*q];if(TF.some(o=>o[0]!=x&&hypot(x+O_.x*r-o[0],(y+O_.y*r*.84-o[1])*1.15,z+O_.z*r-o[2])<o[3]*.62))continue;
+    D.set(k()-.5,k()-.5,k()-.5).multiplyScalar(1.1).addScaledVector(O_,1);D.y-=.30*(1-max(0,O_.y));D.normalize();Q.copy(O_).multiplyScalar(.7);Q.y+=.75;X.crossVectors(D,Q);if(X.lengthSq()<.02)X.set(1,0,0);X.normalize().multiplyScalar(k()<.5?-1:1);N.crossVectors(X,D);if(N.dot(Q)<0)N.negate();
+    const L=.70+k()*.30,w=L*(.54+k()*.08),fr=ss(2.3,4.9,p[1]+D.y*L),lu=clamp(.18+fr*.62+(k()-.5)*.42,0,1),pt=(u,s,dn)=>{const l=[p[0]+D.x*L*u+X.x*w*s-N.x*dn,p[1]+D.y*L*u+X.y*w*s-N.y*dn,p[2]+D.z*L*u+X.z*w*s-N.z*dn];Q.set(l[0]*.8,l[1]-2.7,l[2]*.8).normalize().multiplyScalar(.75).addScaledVector(N,.42).addScaledVector(X,s*.18).normalize();return[l,Q.toArray(),mist('#2b6a30','#8cc64a',lu,.55+.5*u),[.5+s*.48,.015+u*.97,1]]},
+    a1=pt(0,-1,.05),b1=pt(0,0,0),c1=pt(0,1,.05),a2=pt(1,-1,.20),b2=pt(1,0,.11),c2=pt(1,1,.20);CT.push([hypot(b2[0][0],b2[0][1]-3.4,b2[0][2]),a1,b1,b2,a1,b2,a2,b1,c1,c2,b1,c2,b2])}}CT.sort((a,b)=>b[0]-a[0]);for(const[,...v]of CT)tri(S_,...v);
+  // miolo: fecha a copa por dentro; vem por último, para as folhas da frente esconderem sem custo; leva folhas pintadas (tipo 5), para parecer folhagem na sombra
+  TF.forEach(([x,y,z,r],i)=>{const u0=S_.u.length;poe(S_,junta([P(ico3(r*.40,1),'#4f9a48',[x,y,z],[i,i*2,0],[1,.8,1],.06,{n:[0,3,0,.8],b:[2.5,4.8,'#3a7a3c']})]));
+   for(let q=u0;q<S_.u.length;q+=9){const a=[0,3,6].map(e=>[S_.p[q+e]-x,S_.p[q+e+1]-y,S_.p[q+e+2]-z]),m=[0,1,2].map(e=>abs(a[0][e]+a[1][e]+a[2][e])),e=m.indexOf(max(...m)),A=(e+1)%3,B=(e+2)%3;a.forEach((v,w)=>{S_.u[q+w*3]=v[A]*1.7+.5+i*.37;S_.u[q+w*3+1]=v[B]*1.7+.5+i*.61;S_.u[q+w*3+2]=5})}});
+  G.arvoreA=fecha(S_)}
+ /* coqueiro: mesma curva e mesma coroa do outro, para os cocos caírem no lugar certo */
+ {const S_=nova(),k=sorteio(417),CX=1.25,CY=5.74,M=15,tr=[];for(let i=0;i<=M;i++){const t=i/M;tr.push([CX*t*t,CY*t-(i?0:.3),0,.142+.125*Math.exp(-t*8)+.018*(1-t)+(t>.9?.03*ss(.9,1,t):0)])}
+  casca(S_,tr,11,4,(y,f)=>mist('#6b5a47','#ab9676',ss(-.2,1.4,y),1-.25*ss(.86,1,f)),(t,y)=>1+.10*Math.exp(-max(0,y)*4)*cos(t*7));
+  // bainhas e fibra na coroa
+  poe(S_,junta(Array.from({length:7},(_,i)=>{const a=i*.9+.3,c=cos(a),s=sin(a);return P(galho([[CX+c*.10,CY-.42,s*.10,.10],[CX+c*.17,CY-.12,s*.17,.075],[CX+c*.24,CY+.16,s*.24,.012]],5),['#8a6a42','#75582f','#9b7d4c'][i%3],[0,0,0],[0,0,0],1,.12,{b:[CY-.5,CY+.1,'#4b371f']})})));
+  // folha: nervura que verga com o peso e folíolos caídos dos dois lados. e0: ângulo na saída; verga: quanto cai até a ponta; aba: quanto os folíolos pendem
+  const fronde=(az,e0,L,verga,aba,c0,c1,gira)=>{const NS=8,c=cos(az),s=sin(az);let r=.08,y=CY+.02,an=e0;const E=[];for(let i=0;i<=NS;i++){const t=i/NS;if(i){an=e0-verga*pow((i-.5)/NS,1.25);r+=cos(an)*L/NS;y+=sin(an)*L/NS}const af=i?e0-verga*pow(t,1.25):e0,fw=[cos(af)*c,sin(af),cos(af)*s],up=[-sin(af)*c,cos(af),-sin(af)*s],sd=[-s,0,c],w=L*.30*pow(sin(PI*(.12+.80*pow(t,.85))),.7)*(t<.1?.12:1)*(1-.8*ss(.72,1,t)),ab=aba*(.75+.5*t),cw=mist(c0,c1,.15+.8*t+(k()-.5)*.1,.55+.5*ss(0,.3,t));
+    E.push([-1,-.5,0,.5,1].map(q=>{const m=abs(q),z=Math.sign(q),ca=ab*(m>.6?1:.62),ho=w*m*cos(ca)*z,ba=-w*m*sin(ca)+gira*w*q*.4,l=[CX+c*r+sd[0]*ho+up[0]*ba,y+sd[1]*ho+up[1]*ba,s*r+sd[2]*ho+up[2]*ba];N.set(up[0]+sd[0]*z*sin(ca)*.8,up[1],up[2]+sd[2]*z*sin(ca)*.8).normalize().multiplyScalar(.7);Q.set(l[0]-CX,l[1]-CY+1.7,l[2]).normalize();N.addScaledVector(Q,.45).normalize();return[l,N.toArray(),cw,[clamp(.01+t*.98,0,1),.012+m*.975,2]]}))}
+   for(let i=0;i<NS;i++)for(let j=0;j<4;j++){const a=E[i][j],b=E[i][j+1],d=E[i+1][j+1],e=E[i+1][j];tri(S_,a,b,d);tri(S_,a,d,e)}
+   // talo grosso perto da coroa
+   const pz=E.slice(0,4).map((q,i)=>[q[2][0][0],q[2][0][1]-.012,q[2][0][2],[.045,.034,.024,.012][i]]);poe(S_,junta([P(galho(pz,3),c1==c0?'#8d6f43':'#b9b85a',[0,0,0],[0,0,0],1,.05)]))};
+  const NF=17;for(let i=0;i<NF;i++){const t=i/(NF-1);fronde(i*2.39996+.3+(k()-.5)*.2,1.18-1.26*t+(k()-.5)*.12,2.75+.55*sin(PI*min(1,t+.25))+(k()-.5)*.25,1.15+.55*t+(k()-.5)*.2,.48+.62*t,['#86b946','#5f9d3a','#4c8a34'][min(2,floor(t*3))],['#a4cf58','#7fba48','#76a53d'][min(2,floor(t*3))],(k()-.5)*.8)}
+  // folhas secas penduradas
+  for(const[a,e,l]of[[2.1,-1.0,2.0],[5.1,-1.1,1.8]])fronde(a,e,l,.55,1.15,'#a5814c','#a5814c',.3);
+  G.palmaA=fecha(S_)}
+ // de longe, na Alta, os da Média
+ G.arvoreLA=G.arvore;G.palmaLA=G.palma}
 // três versões de cada coisa: B é a da Leve, sem letra é a da Média, A é a da Alta. Quando falta uma, vale a da Média
 const modelo=t=>G[t+['B','','A'][QL]]||G[t];
-function trocaModelos(){for(const I of ISL)for(const l of[I.alta,I.med,I.peq])for(const m of l){const t=m.userData.tipo;if(!G[t+'B'])continue;m.geometry=modelo(t);const f=m.userData.V.longe;if(f)f.geometry=modelo(t+(I.longe?'X':'L'))}}
+function trocaModelos(){for(const I of ISL)for(const l of[I.alta,I.med,I.peq])for(const m of l){const t=m.userData.tipo;if(!G[t+'B']&&!G[t+'A'])continue;m.geometry=modelo(t);if(ALTAS.includes(t)){const b=mAlta(t);m.material=I.furo?FURA.get(b):b}const f=m.userData.V.longe;if(f)f.geometry=modelo(t+(I.longe?'X':'L'))}}
 const ALTAS=['palma','arvore','pinheiro','seca'],PEDRAS=['rocha','negra','cristal'],doChaoP=n=>!!TIPOS[n.tipo].mao;
 const vA=V(),vB=V(),qA=new T.Quaternion(),qB=new T.Quaternion();
 function mat4(x,y,z,ry,e,tx=0,tz=0){qA.setFromEuler(EU.set(0,ry,0));if(tx||tz)qA.premultiply(qB.setFromEuler(EU.set(tx,0,tz)));return M4.compose(vA.set(x,y,z),qA,vB.set(e,e,e))}
@@ -840,7 +929,7 @@ const RAIO_P={palma:[3.2,3.7],arvore:[2.6,3.2],pinheiro:[2.6,2.9],seca:[2,2],roc
 function instancia(I,tipo,n,mat,grupo,som){
  const novo=(g,c)=>{const m=new T.InstancedMesh(g,mat,n);m.matrixAutoUpdate=false;m.frustumCulled=false;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor=c||new T.InstancedBufferAttribute(new Float32Array(n*3),3);if(!c)m.instanceColor.setUsage(T.DynamicDrawUsage);return m},m=novo(modelo(tipo));
  if(grupo=='peq')m.layers.set(1);m.userData.enf=!som;m.userData.tipo=tipo;m.receiveShadow=true;const V_=m.userData.V={n,M:new Float32Array(n*16),C:new Float32Array(n*3),P:new Float32Array(n*4),K:new Uint8Array(n),N:new Uint8Array(n),B:tipo=='arbusto'?new Float32Array(n*4):null,L:null,longe:null,som:null,cs:0,suja:true};
- if(ALTAS.includes(tipo)||tipo=='arbusto'){const f=V_.longe=novo(modelo(tipo+'L'));f.receiveShadow=true;m.add(f)}
+ if(ALTAS.includes(tipo)||tipo=='arbusto'){const f=V_.longe=novo(modelo(tipo+'L'));if(mat===mRe)f.material=tipo=='palma'?mT:mT1;f.receiveShadow=true;m.add(f)}
  // esta cópia só aparece na passada da sombra: na imagem ela tem zero plantas
  if(som){const s=V_.som=novo(G[SOMB[tipo]||tipo],m.instanceColor);s.castShadow=true;s.customDepthMaterial=mProf;s.onBeforeShadow=()=>{s.count=V_.cs};s.onBeforeRender=()=>{s.count=0};m.add(s)}
  I[grupo].push(m);I.g.add(m);return m}
@@ -855,16 +944,17 @@ function enquadra(tudo=false){
  eR.crossVectors(eF,eY).normalize();eU.crossVectors(eR,eF);const vw=cam.view&&cam.view.enabled?cam.view:null,t0=Math.tan(cam.fov*PI/360),mv=Math.atan(t0*(1+(vw?2*abs(vw.offsetY)/LH:0))),av=mv+.12,ah=Math.atan(t0*cam.aspect*(1+(vw?2*abs(vw.offsetX)/LW:0)))+.12,tv=Math.tan(av),sv=1/cos(av),th=Math.tan(ah),sh=1/cos(ah),L=U.uSol.value,D=QA.perto,ra=AR+1;
  eA.crossVectors(eY,L).normalize();eB.crossVectors(L,eA);if(mexeu&&man)MAF.length=0;
  for(const I of ISL){if(!I.g.visible)continue;const Y=-I.sink,X=I.x,Z=I.z;for(const l of[I.alta,I.med,I.peq])for(const m of l){const V_=m.userData.V;if(!V_)continue;if(!m.visible){V_.suja=true;continue}if(!mexeu&&!V_.suja)continue;V_.suja=false;const mn=mexeu&&man&&V_.L;
-   const{P,K,N,M,C,longe:F,som:s}=V_,A=m.instanceMatrix.array,Ac=m.instanceColor.array,B_=F&&F.instanceMatrix.array,Bc=F&&F.instanceColor.array,W_=s&&s.instanceMatrix.array,gd=m.userData.enf?QA.gd:1e9,coc=m.userData.tipo=='palma'&&iCoc===I,Dp=V_.B?(leve?1e9:QL==2?15:min(20,D*.7)):D;let a=0,b=0,w=0,k=0;
+   const{P,K,N,M,C,longe:F,som:s}=V_,A=m.instanceMatrix.array,Ac=m.instanceColor.array,B_=F&&F.instanceMatrix.array,Bc=F&&F.instanceColor.array,W_=s&&s.instanceMatrix.array,gd=m.userData.enf?QA.gd:1e9,coc=m.userData.tipo=='palma'&&iCoc===I,Dp=V_.B?(leve?1e9:QL==2?15:min(20,D*.7)):QL==2&&G[m.userData.tipo+'A']?(MOVEL?12:20):D;let a=0,b=0,w=0,k=0;
    for(let i=0;i<V_.n;i++){if(!K[i])continue;const x=P[i*4]+X,y=P[i*4+1]+Y,z=P[i*4+2]+Z,r=P[i*4+3],j=i*16;
     if(s&&sombra){const u=x-o.x,v=z-o.z;if(abs(u*eA.x+y*eA.y+v*eA.z)<ra+r&&abs(u*eB.x+y*eB.y+v*eB.z)<ra+r){for(let q=0;q<16;q++)W_[w*16+q]=M[j+q];w++}}
     const u=x-c.x,e=y-c.y,v=z-c.z,t=u*eF.x+e*eF.y+v*eF.z,R_=r+.7;if(!tudo&&(t<-R_||abs(u*eR.x+v*eR.z)>t*th+R_*sh||-(u*eU.x+e*eU.y+v*eU.z)>t*tv+R_*sv||!ref&&u*eU.x+e*eU.y+v*eU.z>t*tv+R_*sv))continue;const d=hypot(u,v);if(d>gd+r)continue;if(mn&&d<(QA.som?26:44)&&MAF.length<NMA)MAF.push(V_.L[i]);
-    if(!F||d<(N[i]?Dp+2.5:Dp)){N[i]=1;for(let q=0;q<16;q++)A[a*16+q]=M[j+q];if(V_.B){const h=a*16,B4=V_.B,g=i*4;A[h+3]=B4[g];A[h+7]=B4[g+1];A[h+11]=B4[g+2];A[h+15]=1+B4[g+3]}Ac[a*3]=C[i*3];Ac[a*3+1]=C[i*3+1];Ac[a*3+2]=C[i*3+2];a++;if(coc&&k<NCOC&&!V_.L[i].cai){for(let q=0;q<16;q++)mCoc.instanceMatrix.array[k*16+q]=M[j+q];k++}}
-    else{N[i]=0;for(let q=0;q<16;q++)B_[b*16+q]=M[j+q];Bc[b*3]=C[i*3];Bc[b*3+1]=C[i*3+1];Bc[b*3+2]=C[i*3+2];b++}}
+    if(!F||d<(N[i]?Dp+2.5:Dp)){N[i]=1;for(let q=0;q<16;q++)A[a*16+q]=M[j+q];if(V_.B){const h=a*16,B4=V_.B,g=i*4;A[h+3]=B4[g];A[h+7]=B4[g+1];A[h+11]=B4[g+2];A[h+15]=1+B4[g+3]}Ac[a*3]=C[i*3];Ac[a*3+1]=C[i*3+1];Ac[a*3+2]=C[i*3+2];a++}
+    else{N[i]=0;for(let q=0;q<16;q++)B_[b*16+q]=M[j+q];Bc[b*3]=C[i*3];Bc[b*3+1]=C[i*3+1];Bc[b*3+2]=C[i*3+2];b++}
+    if(coc&&k<NCOC&&d<D&&!V_.L[i].cai){for(let q=0;q<16;q++)mCoc.instanceMatrix.array[k*16+q]=M[j+q];k++}}
    manda3(m,a);if(F)manda3(F,b);if(s){V_.cs=w;const q=s.instanceMatrix;q.clearUpdateRanges();if(w){q.addUpdateRange(0,w*16);q.needsUpdate=true}}if(coc){mCoc.count=k;mCoc.instanceMatrix.needsUpdate=true}}}manchas()}
 function planta(I){
  const por={};for(const p of I.m.plantas)(por[p.tipo]||(por[p.tipo]=[])).push(p);
- for(const tipo in por){const L=por[tipo],al=ALTAS.includes(tipo),pe=PEDRAS.includes(tipo)||!!TIPOS[tipo].mao,m=instancia(I,tipo,L.length,pe?mSI:tipo=='palma'?mT:al?mT1:tipo=='arbusto'?mMo:mF,al?'alta':pe?'med':'peq',true);
+ for(const tipo in por){const L=por[tipo],al=ALTAS.includes(tipo),pe=PEDRAS.includes(tipo)||!!TIPOS[tipo].mao,m=instancia(I,tipo,L.length,pe?mSI:al?mAlta(tipo):tipo=='arbusto'?mMo:mF,al?'alta':pe?'med':'peq',true);
   L.forEach((p,i)=>{const o={idx:p.idx,tipo,I,m,i,lx:p.x,lz:p.z,x:I.x+p.x,z:I.z+p.z,y:p.y,ry:p.ry,s:p.s,r:p.r,k:1,tx:0,tz:0,hp:TIPOS[tipo].hp,vivo:true};I.nos[p.idx]=o;{const v=varia(p.x,p.z,pe?.16:.3);if(pe&&I.m.b=='gelo')v.multiply(cJ.setRGB(.82,.93,1.08));tinge(m,i,v)}poe(o)});m.userData.V.L=L.map(p=>I.nos[p.idx])}}
 /* capim, flores e conchas: só enfeite, criados quando alguém chega perto */
 const ENF={tropical:[['capim',MOVEL?820:900,1.5,7,.75,1.5],['flor',110,1.6,6,.65,1.05],['concha',26,.15,.95,.8,1.5]],mata:[['capim',MOVEL?800:900,1.4,10,.85,1.75],['samambaia',120,1.6,10,.8,1.5],['cogumelo',24,1.8,9,.8,1.5]],praia:[['capim',MOVEL?420:440,1.5,5,.8,1.5],['concha',60,.15,1.3,.9,1.8]],gelo:[['neve',90,.5,14,.7,1.9]],vulcao:[['lasca',85,.4,12,.8,2]]},ENFP=[];
@@ -2894,7 +2984,7 @@ let testando=null,muito=0,meio=0,alto=0;
 function poeQual(n,porque){
  QL=n;QA=QUALS[n];AR=QA.ar;leve=!n;PH=leve?.3:.16;U.uLeve.value=leve?1:0;trava30=false;testando=null;teto=ruim=bom=muito=meio=alto=0;SQ=MOVEL&&n<2?2:1;sombra=QA.som;sol.castShadow=QA.som;
  if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null}sol.shadow.mapSize.set(QA.mapa,QA.mapa);Object.assign(sol.shadow.camera,{left:-AR,right:AR,top:AR,bottom:-AR});sol.shadow.camera.updateProjectionMatrix();R.shadowMap.type=QA.suave?T.PCFSoftShadowMap:T.BasicShadowMap;
- const v=new Set([mTf,mT1f,mPeF,mBiF]);S.traverse(o=>{if(o.material)v.add(o.material)});for(const m of v)m.needsUpdate=true;agua();
+ const v=new Set([mRe,mRef,mTf,mT1f,mPeF,mBiF]);S.traverse(o=>{if(o.material)v.add(o.material)});for(const m of v)m.needsUpdate=true;agua();
  ENFP.length=0;for(const I of ISL){for(const m of I.peq.filter(m=>m.userData.enf)){I.g.remove(m);m.traverse(q=>q.isInstancedMesh&&q.dispose())}I.peq=I.peq.filter(m=>!m.userData.enf);I.enf=false}trocaModelos();for(const P of PAR.values())P.det=undefined;
  NIV=resDe();niv=0;mede();const c=cam.position.clone(),q=cam.quaternion.clone();aquece();cam.position.copy(c);cam.quaternion.copy(q);visiveis();enquadra(true);R.shadowMap.needsUpdate=true;pintaQual();if(porque)evento(`qualidade ${QA.n.toLowerCase()} (${porque})`)}
 const nomeQ=()=>QA.n.toLowerCase()+(QESC=='a'?', automática':'');
