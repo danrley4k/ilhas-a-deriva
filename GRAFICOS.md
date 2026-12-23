@@ -44,12 +44,13 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - cercado e curral, com a porteira (`cercaR` e `portaR`; a Leve usa `fazCerca` e `portaG`)
 - filhotes de galinha, porco e cabra (`filhoteG`): um corpo só para as três, com penugem, pele e pelo na Alta
 - galinha, porco, cabra e caranguejos: na Alta, penas, pele, pelo e casca (`peleB` e o atributo `aPl`, no material `mBi`); a forma ainda é a mesma nas três
+- bancada, fogueira, coletor de chuva e baú (`mesaR`, `fogR`, `chuvaR`, `bauR`; a Leve usa `PECA.*` e `gB`/`gT`). O baú detalhado só aparece a menos de 22 m (`bausPerto`), porque cada ilha tem vários
 - casa: na Alta, madeira e palha com relevo (as formas ainda são as mesmas nas três)
 
 ## Falta fazer
 
 - só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, flor, bancada, baú, fogueira, coletor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
+- um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
 - na Alta só muda a textura: pessoas
 
 ## Farol que dá para entrar (níveis 2 a 5)
