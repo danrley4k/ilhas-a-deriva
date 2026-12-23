@@ -197,6 +197,17 @@ Botão ao lado do de amigos (tecla J). Cada pessoa tem três missões ao mesmo t
 - **Ainda sem uso:** as moedas e os itens raros. Vão servir para as armas especiais e para o aprimoramento de +1 a +5, com chance de falhar.
 - **Para testar:** `MISSAO=5` encurta a espera entre as missões e `SORTE=50` multiplica a chance dos raros.
 
+## Navio Mercante
+
+Um navio grande que chega, ancora no meio do mar por 15 minutos, vai embora e volta 10 minutos depois. É lugar seguro e tem a loja. O primeiro chega 90 segundos depois que o mar abre.
+
+- **Regras em `servidor/navio.js`:** as fases (`nv.f`: 0 longe, 1 chegando, 2 ancorado, 3 indo embora), a área segura (`seguro`, até as boias, a 70 m), quem está a bordo (`aBordo`) e a loja. As fases continuam de onde estavam depois de uma atualização do jogo.
+- **Na área segura** jogador não ataca jogador, tubarão não morde e o polvo não aparece. A bordo a vida volta 3 por segundo.
+- **Forma e preços em `public/mundo.js`:** `NAVIO` (lugar, tempos, medidas, obstáculos), `pisoNavio` (altura de cada ponto: convés, castelos, escadas, prancha, cais) e `LOJA`. Quem anda, no jogo e no servidor, usa `pisoNavio`.
+- **Loja:** `lc` compra e `lv` vende; o servidor responde `lj`. Vender rende até `TETO` moedas por pessoa em cada visita, e o Pó de Estrela é limitado a `LIM` por visita (`c.loj`). Comprar custa sempre mais do que vender rende.
+- **Desenho e tripulação em `public/navio.js`.** A tripulação só existe na tela de cada um; o servidor não sabe dela.
+- **Para testar:** `NAVIO=5` faz ele chegar em 5 segundos, e `NAVIO_FICA=60` encurta a visita.
+
 ## Qualidade automática
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.

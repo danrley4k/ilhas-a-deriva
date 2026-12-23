@@ -41,7 +41,7 @@ module.exports = {
       if (j.mAb < j.mLim || this.polvos.some(p => hypot(p.x - j.x, p.z - j.z) < 90)) continue; j.mAb = 0; j.mLim = 0; this.nascePolvo(j);
     }
   },
-  marAberto(x, z) { if (this.alt(x, z) > -10) return false; for (const il of this.ils) if (il.m && hypot(x - il.x, z - il.z) < il.m.r + 45) return false; return true; },
+  marAberto(x, z) { if (this.alt(x, z) > -10 || this.seguro(x, z)) return false; for (const il of this.ils) if (il.m && hypot(x - il.x, z - il.z) < il.m.r + 45) return false; return true; },
   nascePolvo(j) {
     const p = { id: this.prox++, j, n: M.nivel(j.conta.xp), x: j.jg[0], z: j.jg[1], yaw: j.d[10], t: 0, f: 0, cd: 1.4, longe: 0, br: [], q: new Set() }, novo = tipo => { const e = this.bicho(this.mol, tipo, p.x, p.z); e.f = M.forca(tipo, p.n); e.hp = e.f.hp; e.po = p; return e; };
     p.cab = novo('polvo'); for (let k = 0; k < 4; k++) p.br.push(novo('tentaculo')); this.polvos.push(p); this.poePolvo(p); for (const o of this.naJangadaDe(j, 5)) manda(o, { t: 'av', a: 'Algo enorme está subindo!', b: 'Solte o leme e corte os tentáculos.', al: 1 });

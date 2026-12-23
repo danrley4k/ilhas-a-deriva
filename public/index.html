@@ -45,6 +45,12 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 @media(max-width:640px){#rank .cx{padding:12px 12px 10px;gap:9px}#rkA button{padding:6px 12px}#rkC{display:grid;grid-template-columns:repeat(3,1fr)}#rkC button{justify-content:center;padding:4px 6px;font-size:13px}#rkL th:nth-child(n+3):not(.at),#rkL td:nth-child(n+3):not(.at){display:none}#rkL th.at,#rkL td.at{border-radius:0 11px 11px 0}}
 @media(max-height:480px){#rank .cx{gap:6px;height:100%}#rkC button{min-height:30px;padding:2px 9px 2px 6px;font-size:12.5px}#rkL td{height:34px;padding-top:2px;padding-bottom:2px}.rkP svg{width:26px;height:26px}#rkA button{min-height:32px}}
 #vols{grid-column:1/-1}#vols>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 20px}#vols label{display:grid;grid-template-columns:74px minmax(0,1fr) 44px;align-items:center;gap:10px;min-height:40px;font-weight:700;font-size:14.5px}#vols input{width:100%;height:28px;margin:0;accent-color:#ffd23f;cursor:pointer;touch-action:pan-y}#vols b{text-align:right;font:800 14px/1 Nunito,sans-serif;color:var(--texto);font-variant-numeric:tabular-nums}
+/* loja do Navio Mercante */
+#loja .cx{width:min(720px,100%);height:min(560px,100%);display:flex;flex-direction:column;gap:10px;overflow:hidden;background:#07313ff5!important}#loja .topo,#ljA,#ljF{flex:none}#ljM{display:flex;align-items:center;gap:6px;font:800 18px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums}#ljM svg.i{width:26px;height:26px}#ljA{align-self:flex-start;max-width:100%}#ljA button{padding:6px 16px}#ljF{margin:0;min-height:1.4em;font-size:14.5px;line-height:1.4;color:#ffe3ae}
+#ljL{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;overscroll-behavior:contain}#ljL ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ljL li{display:flex;align-items:center;gap:11px;padding:8px 9px 8px 11px;border-radius:14px;background:#ffffff17;min-width:0}#ljL li>svg.i{flex:none;width:38px;height:38px}#ljL li span{flex:1;min-width:0}#ljL li b{display:block;font:800 15.5px/1.25 Nunito,sans-serif;color:var(--texto)}#ljL li small{display:block;font-size:12.5px;line-height:1.3;opacity:.85}
+#ljL li button{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:76px;min-height:42px;padding:5px 11px;font-size:16px;font-variant-numeric:tabular-nums}#ljL li button svg.i{width:21px;height:21px}#ljL .nao{background:#ffffff0b}#ljL .nao>svg.i{opacity:.55}
+@media(max-width:640px){#loja .cx{padding:12px;height:min(640px,100%)}#ljL ul{grid-template-columns:minmax(0,1fr)}#ljA{align-self:stretch}#ljA button{flex:1 1 0;padding:6px 2px;font-size:13.5px}}
+@media(max-height:480px){#loja .cx{gap:6px;padding:8px 12px}#loja h2{font-size:21px}#ljA button{min-height:32px;padding:4px 14px;font-size:14px}#ljF{font-size:13px}#ljL li{padding:5px 8px 5px 10px}#ljL li>svg.i{width:30px;height:30px}#ljL li b{font-size:14px}#ljL li small{font-size:11.5px}#ljL li button{min-height:36px;min-width:68px;font-size:14.5px}}
 /* missões: três cartões, um por dificuldade; e a coleção de itens raros */
 #mis .cx{width:min(820px,100%);display:flex;flex-direction:column;gap:12px;overflow:hidden;max-height:100%;background:#07313ff5!important}#mis .cx.ra{height:min(620px,100%)}#mis .topo{flex:none}#msA button{padding:6px 18px}#msM{margin-left:auto;display:flex;align-items:center;gap:6px;font:800 18px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums}#msM svg.i{width:26px;height:26px}
 #msL{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ra>#msL{display:block;flex:1 1 auto}#msD{flex:none;margin:0;font-size:13.5px;line-height:1.35;text-align:center;opacity:.9}
@@ -488,6 +494,12 @@ button.it.fer{background:#ffcf6b33;box-shadow:inset 0 0 0 1.5px #ffcf6b73}button
   <div class="topo"><h2>Atualizações</h2><button id="fechaAz" class="sec x" aria-label="Voltar aos ajustes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
   <div id="atzL"></div>
 </div></section>
+<section id="loja" class="tela modal" hidden role="dialog" aria-label="Loja do Navio Mercante"><div class="cx">
+  <div class="topo"><h2 id="ljT"></h2><b id="ljM" aria-label="Suas moedas"></b><button id="fechaLj" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
+  <div id="ljA" class="seg" role="tablist"></div>
+  <p id="ljF" role="status"></p>
+  <div id="ljL"></div>
+</div></section>
 <section id="mis" class="tela modal" hidden role="dialog" aria-label="Missões e itens raros"><div class="cx">
   <div class="topo"><div id="msA" class="seg" role="tablist"><button role="tab" data-a="m">Missões</button><button role="tab" data-a="r">Itens raros</button></div><b id="msM" aria-label="Suas moedas"></b><button id="fechaMs" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
   <div id="msL"></div>
@@ -535,6 +547,7 @@ button.it.fer{background:#ffcf6b33;box-shadow:inset 0 0 0 1.5px #ffcf6b73}button
 <script src="mundo.js"></script>
 <script src="config.js"></script>
 <script src="som.js"></script>
+<script src="navio.js"></script>
 <script src="jogo.js"></script>
 </body>
 </html>

@@ -104,6 +104,13 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 
 ## Falta fazer
 
+- **Navio Mercante (`public/navio.js`, modelo simples, um só para as três qualidades):** casco, castelos, mastros, velas, barracas, cais, boias e lanternas. Pode refazer tudo ali, em Leve, Média e Alta. Mantenha:
+  - as medidas de `NAVIO` e `pisoNavio` em `mundo.js`: convés a 4,2 m, popa a 7, proa a 6, cais a 0,88, vão da prancha entre w 0 e 2,5, escadas de popa em u 3,2 a 5,4 e da proa até u 1,5. Os obstáculos (mastros, balcões, caixotes) estão em `NAVIO.obst`
+  - `yield` a cada pedaço, porque ele é montado durante o jogo
+  - velas a partir de 13 m, para não tapar a câmera de quem está no convés
+  - `luzes`, que acendem a madeira em volta e o brilho de noite
+  - a tripulação (`gente`) usa o corpo dos jogadores. O ferreiro, o capitão e os guardas merecem roupa própria
+
 - **Parte 4, ilhas de evento (`id` meteoro, fantasma e colosso, no fim de `MOLDES`):** hoje usam o chão e os enfeites do vulcão e da praia.
   - `meteoro`: cratera. Falta a pedra do meteoro no meio, ainda em brasa, e pedaços espalhados. A bola de fogo que cai é `bolaF` (três formas lisas) e o movimento está em `meteoro(dt)`
   - `fantasma`: usa o navio do Naufrágio (`dec`). Merece um navio próprio, inteiro e fantasmagórico, com luz esverdeada e neblina baixa. Os fantasmas são o corpo do pirata com outro material (`mFanta`)

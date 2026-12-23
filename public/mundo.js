@@ -147,6 +147,32 @@
     meteoro: { n: 'Fragmento de Meteoro', em: 50, o: 'Minérios e caixas da Cratera do Meteoro', d: 'Para aprimorar armas em +4 e +5' },
     lagrima: { n: 'Lágrima de Fantasma', de: 'fantasma', em: 300, o: 'Cai dos fantasmas, no Navio Fantasma', d: 'Aumenta a chance de o aprimoramento dar certo', grito: 1 },
     amuleto: { n: 'Amuleto do Náufrago', em: 40, o: 'Prêmio muito raro das missões difíceis', d: 'Se o aprimoramento falhar, a arma não perde nível', grito: 1 } };
+  /* ── Navio Mercante: ancora no meio do mar, com loja e tripulação. Em volta dele ninguém ataca ninguém ──
+     Medidas em metros, vistas de dentro do navio: u para o lado, w para a proa. D: altura do convés; CAIS_N: a do cais flutuante. Quem anda usa pisoNavio: se o modelo mudar, mantenha estas medidas.
+     T: segundos de cada fase. chega e sai: ele navega em linha reta, de V metros de distância até o lugar (e o contrário), passando entre as ilhas */
+  const NAVIO = { x: 0, z: 0, yaw: PI * 1.125, V: 430, zona: 70, D: 4.2, POPA: 7, PROA: 6, CAIS_N: .88, w0: -32, w1: 34, T: { fora: 600, chega: 60, fica: 900, sai: 45 }, primeira: 90,
+    // o que não deixa passar: mastros, balcões, leme e caixotes [u, w, raio]
+    obst: [[0, -11, .6], [0, 7, .6], [0, 25, .5], [0, -23.6, .7], ...[-1, 1].flatMap(s => [[s * 4.9, -7.4, .55], [s * 4.9, -6.5, .55], [s * 4.9, -5.6, .55], [s * 4.9, 5.7, .55], [s * 4.9, 6.6, .55], [s * 4.9, 7.5, .55]]), [-4.9, 12.2, .6], [-4.9, 13.2, .6], [4.6, 12.6, .9], [5.6, 14.4, .8], [-5.2, -13.4, .9], [5.2, -13.2, .8], [1.7, -11.4, .6], [-1.6, 7.6, .55]] };
+  const meiaN = w => w > 10 ? 7.5 * sqrt(max(0, 1 - ((w - 10) / 24) ** 2)) : w < -22 ? 7.5 - 1.4 * ((-22 - w) / 10) ** 2 : 7.5;      // metade da largura do casco
+  // altura do que se pisa naquele ponto, ou null (mar). A amurada é um degrau alto: andando não se passa, pulando sim. As pranchas ficam no meio, dos dois lados
+  function pisoNavio(u, w) {
+    const N = NAVIO, a = abs(u), b = w > N.w0 && w < N.w1 ? meiaN(w) : 0;
+    if (a < b) {
+      const escP = a > 3.2 && a < 5.4, escF = a < 1.5; let y = N.D;
+      if (w < -20) y = N.POPA; else if (w < -15.6 && escP) y = lerp(N.POPA, N.D, (w + 20) / 4.4); else if (w > 21) y = N.PROA; else if (w > 17.6 && escF) y = lerp(N.D, N.PROA, (w - 17.6) / 3.4);
+      if (a > b - .35 || w < N.w0 + .35) { if (!(w > 0 && w < 2.5)) y += 1; } else if (w < -20 && w > -20.35 && !escP || w > 21 && w < 21.35 && !escF) y += .95;
+      return y;
+    }
+    if (a < 12.6 && abs(w) < 16) return a < 9.7 && w > -10 && w < 2.5 ? (w < 0 ? lerp(N.CAIS_N, N.D, (w + 10) / 10) : N.D) + (a > 9.45 || w > 2.2 ? 1 : 0) : N.CAIS_N;      // o corrimão também segura
+    return null;
+  }
+  const noNavio = (x, z) => { const s = sin(NAVIO.yaw), c = cos(NAVIO.yaw), dx = x - NAVIO.x, dz = z - NAVIO.z; return [dx * c - dz * s, dx * s + dz * c]; }, doNavio = (u, w) => { const s = sin(NAVIO.yaw), c = cos(NAVIO.yaw); return [NAVIO.x + u * c + w * s, NAVIO.z - u * s + w * c]; };
+  // a loja: quem atende cada aba e o que tem. l: [o quê, quantos, moedas]. Em ven, o jogador vende e recebe; TETO: moedas que ela paga a cada pessoa por visita; LIM: quantos Pós cada um compra por visita
+  const LOJA = {
+    mat: { t: 'Materiais', n: 'Dona Marola', l: [['madeira', 10, 12], ['pedra', 10, 12], ['fibra', 10, 14], ['tabua', 5, 20], ['pano', 5, 22], ['couro', 3, 18], ['metal', 5, 30], ['ferro', 5, 24], ['ouro', 2, 32], ['obsidiana', 2, 48], ['flecha', 10, 10]] },
+    com: { t: 'Comida', n: 'Tia Brasa', l: [['banquete', 1, 15], ['assada', 3, 14], ['fruta', 5, 8], ['coco', 3, 8]] },
+    rar: { t: 'Raridades', n: 'Madame Estrela', l: [['po', 1, 90], ['perola', 1, 18]] },
+    ven: { t: 'Vender', n: 'Seu Anzol', l: [['madeira', 10, 3], ['pedra', 10, 3], ['fibra', 10, 4], ['tabua', 5, 5], ['pano', 5, 6], ['couro', 1, 2], ['metal', 2, 4], ['ferro', 2, 3], ['ouro', 1, 6], ['obsidiana', 1, 9], ['perola', 1, 6]] } }, TETO = 150, LIM = 3;
   const INICIANTE = 150;  // abaixo desta experiência ninguém ataca nem saqueia você, e você também não
   // metros por segundo a pé, correndo e nadando. LIDA: segundos de cada golpe em árvore, pedra e arbusto
   const ANDA = { passo: 4, corre: 6.3, nado: 2.6 }, LIDA = .85;
@@ -440,5 +466,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
