@@ -48,6 +48,8 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, flor, bancada, baú, fogueira, coletor, formas da casa, jangada, animais, caranguejos, tubarão
 - na Alta só muda a textura: pessoas
+- cercado níveis 1 e 2: só tem modelo simples (`fazCerca` e `portaG`, em `jogo.js`). Medidas em `CERCA`, em `mundo.js`: 6 × 6 m no 1 e 8,4 × 7,8 m no 2, com a porteira de 1,6 m no meio da frente (+z). A cerca acompanha o chão (cada mourão pega a altura com `altM`) e a porteira é uma malha à parte, com a dobradiça na origem, porque ela abre. O 2 tem que parecer bem melhor que o 1: hoje tem abrigo, cocho e pés de pedra e um portal
+- filhotes: hoje são o animal adulto menor (`a.te`, em `chegaGado`). Um pintinho, um leitãozinho e um cabritinho de verdade ficariam melhor
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
