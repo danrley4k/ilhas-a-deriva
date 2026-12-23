@@ -88,7 +88,17 @@ A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa f
 
 ## Mudar objetos de lugar
 
-Baú, bancada, fogueira e coletor de chuva podem ir para onde o dono quiser: página Criar, item pronto, "Mudar de lugar". O tamanho e as folgas de cada um estão em `MOVEL`, e os lugares de fábrica em `PADRAO` (`mundo.js`); o que a pessoa mudou fica em `conta.mv` (o baú, em `conta.bp`). `lugarMovel` diz se cabe, no navegador e no servidor: não vale em cima de parede, porta, planta, outro objeto, água ou caminho do píer. A fogueira só vai no chão, longe do piso, e o coletor precisa de céu aberto. No navegador, `I.lg` tem `[x, z, giro, altura]` de cada um, e `obras` refaz o modelo da ilha quando algo muda.
+Baú, bancada, fogueira, coletor de chuva e farol podem ir para onde o dono quiser: página Criar, item pronto, "Mudar de lugar". O tamanho e as folgas de cada um estão em `MOVEL`, e os lugares de fábrica em `PADRAO` (`mundo.js`); o que a pessoa mudou fica em `conta.mv` (o baú, em `conta.bp`). `lugarMovel` diz se cabe, no navegador e no servidor: não vale em cima de parede, porta, planta, outro objeto, água ou caminho do píer. A fogueira e o farol só vão no chão, longe do piso, e o coletor precisa de céu aberto. Só reserva lugar o que já foi construído (`presentes`): se o lugar de fábrica estiver ocupado na hora de construir, `vagaPara` acha o livre mais perto. No navegador, `I.lg` tem `[x, z, giro, altura]` de cada um, e `obras` refaz o modelo da ilha quando algo muda.
+
+## Farol em níveis
+
+São três obras: `farol`, `farol2` e `farol3`, uma pedindo a anterior (`ANTES`). Quem constrói escolhe o lugar; ao aumentar, o padrão é o mesmo lugar. O 1 é maciço, o 2 tem escada até a sacada da frente e o 3 vai até o topo, com sacada em volta.
+As medidas estão em `FAROL`, em `mundo.js`, e valem para andar e para o modelo. `pisoFarol` diz em que altura se pisa (chão, volta da escada, piso de cima, sacada ou degrau de fora), `tetoFarol` o que está acima da cabeça e `paredeFarol` segura na parede redonda, deixa passar pela porta e prende na grade. `baseFarol` acha a altura da base e quantos degraus a porta precisa.
+Na escada a câmera gira junto (`torreAnda`), então basta andar para a frente. Quem está dentro não vê a casca (`noTorre`, `PL.tor`). Bicho não alcança quem está no alto.
+
+## Casa no morro
+
+O piso pode ficar até 7 m acima do chão, em cima de estacas (`ESTACA`), e acompanha o nível do vizinho. Morro acima, um piso novo sobe até 1,3 m (`DEGRAU`), que dá para vencer andando, e cada nível tem o telhado na sua altura. Embaixo de um piso alto anda-se pelo chão: `chaoEm(x, z, y)` recebe a altura de quem olha.
 
 ## Encaixe do baú na casa
 

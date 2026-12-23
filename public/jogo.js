@@ -69,7 +69,7 @@ else jogo().catch(e=>{semCarga();$('carga').textContent='Este navegador não con
 async function jogo(){
 /* ───────── utilidades ───────── */
 const {sin,cos,PI,hypot,max,min,floor,abs,pow,atan2,round,ceil,random}=Math;
-const {GOLES,CASAS:NCASA,TRONCOS,AMARRA,NIVEIS,podeNivel,FEITIO,PILHA,FERRA,usados,cabeMais,quadrados,JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarMovel,MOVEL:TAMO,lugarDe,encosta,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
+const {GOLES,CASAS:NCASA,TRONCOS,AMARRA,NIVEIS,podeNivel,FEITIO,PILHA,FERRA,usados,cabeMais,quadrados,JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarMovel,MOVEL:TAMO,lugarDe,presentes,ANTES,FAROL,NV,nvFarol,ESPELHO,PISADA,INI,PLAT,VAO,EIXO,praFarol,doFarol,baseFarol,pisoFarol,tetoFarol,paredeFarol,encosta,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
 // quanto andar até um alvo que se mexe: com esta conta o atraso é sempre 1/k, dure o quadro 11 ou 33 ms (com 1-exp ele mudava e o boneco tremia)
 const firme=(k,dt)=>k*dt/(1+k*dt);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -958,7 +958,8 @@ function planta(I){
 /* capim, flores e conchas: só enfeite, criados quando alguém chega perto */
 const ENF={tropical:[['capim',MOVEL?820:900,1.5,7,.75,1.5],['flor',110,1.6,6,.65,1.05],['concha',26,.15,.95,.8,1.5]],mata:[['capim',MOVEL?800:900,1.4,10,.85,1.75],['samambaia',120,1.6,10,.8,1.5],['cogumelo',24,1.8,9,.8,1.5]],praia:[['capim',MOVEL?420:440,1.5,5,.8,1.5],['concha',60,.15,1.3,.9,1.8]],gelo:[['neve',90,.5,14,.7,1.9]],vulcao:[['lasca',85,.4,12,.8,2]]},ENFP=[];
 // fora do lugar de fábrica, o capim abre espaço para a fogueira e o coletor
-const noPiso=(I,x,z)=>I.lg&&I.lg.ch&&(I.f&1&&hypot(x-I.lg.fogueira[0],z-I.lg.fogueira[1])<1||I.f&4&&hypot(x-I.lg.chuva[0],z-I.lg.chuva[1])<.75)||I.pc.size>0&&[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].some(([a,b])=>pisoDe(I.pc,x+a,z+b)!==null);
+const noFarol=(l,x,z)=>{const[a,b]=praFarol(l,x,z),T=FAROL[l[5]];return hypot(a,b)<(T.B||2.75)+.15||l[4]>0&&abs(a)<1.1&&b>0&&b<T.B+PISADA*l[4]+.1};
+const noPiso=(I,x,z)=>I.lg&&I.lg.ch&&(I.f&1&&hypot(x-I.lg.fogueira[0],z-I.lg.fogueira[1])<1||I.f&4&&hypot(x-I.lg.chuva[0],z-I.lg.chuva[1])<.75||I.f&8&&noFarol(I.lg.farol,x,z))||I.pc.size>0&&[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].some(([a,b])=>pisoDe(I.pc,x+a,z+b)!==null);
 const crava=(q,i,p,I)=>finca(q,i,mat4(p[0],p[1],p[2],p[3],p[4]),p[0],p[1],p[2],p[4],!noPiso(I,p[0],p[2]));
 function grama(I){for(const q of I.peq)if(q.userData.L){q.userData.L.forEach((p,i)=>crava(q,i,p,I))}}
 const enfeiteDe=m=>ENFP[m.i]||(ENFP[m.i]=(ENF[m.b]||[]).map(([tipo,n,h0,h1,e0,e1],k)=>{const rnd=sorteio(m.s*101+k),L=[];if(tipo!='concha')n=round(n*(MOVEL?.65:1)*QA.grama);
@@ -1002,7 +1003,7 @@ const caixote=(x,y,z,e,r=0)=>[P(cub(e,e,e),'#b98753',[x,y+e/2,z],[0,r,0]),P(cub(
 const boia=(p,r)=>[0,1,2,3].map(i=>P(new T.TorusGeometry(.27,.075,4,3,PI/2).rotateZ(i*PI/2),i%2?'#fff6e6':'#f0503a',p,r,1,.02));
 const vidraca=(x,y,z,ry,abas)=>{const r=[0,ry,0],q=(g,k,o)=>P(g,k,[x,y,z],r,1,.03,o),l=[q(cub(1,.92,.09),'#6b4528'),q(face([-.4,-.36,.05],[.4,-.36,.05],[.4,.36,.05],[-.4,.36,.05]),'#6f97a3',{g:1.75}),q(cub(.05,.72,.04).translate(0,0,.06),'#6b4528'),q(cub(.8,.05,.04).translate(0,0,.06),'#6b4528'),q(cub(1.12,.07,.2).translate(0,-.48,.07),'#8a5f3a')];
  if(abas)for(const k of[-1,1])l.push(q(cub(.46,.86,.04).translate(k*.23,0,0).rotateY(-k*.5).translate(k*.5,0,.05),'#3fa7a0'));return l};
-const PECA={},PECAL={},LAMP={fogueira:[[0,.75,0,6.2,1.9]],mesa:[[1.78,1.08,-.18,3.4,.9]],pier:[[-1.35,2.02,.4,4.2,1.4],[1.35,2.02,10.3,4.2,1.4]],farol:[[0,10.55,0,3,3.4],[0,2.9,1.75,3.4,1.1]]};
+const PECA={},PECAL={},LAMP={fogueira:[[0,.75,0,6.2,1.9]],mesa:[[1.78,1.08,-.18,3.4,.9]],pier:[[-1.35,2.02,.4,4.2,1.4],[1.35,2.02,10.3,4.2,1.4]],farol:[[0,10.55,0,3,3.4],[0,2.9,1.75,3.4,1.1]],farol2:[[0,11.4,0,3,3.8],[0,2.3,3.1,4.2,1.1]],farol3:[[0,16.9,0,4,4.6],[0,2.3,3.5,4.6,1.1]]};
 PECA.mesa=junta([...[-.29,0,.29].map((z,i)=>P(cub(1.76,.09,.27),TAB[i],[1.2,.87,z],[0,0,0],1,.04)),...[[.5,.3],[1.9,.3],[.5,-.3],[1.9,-.3]].map(([x,z])=>P(cub(.11,.84,.11),'#85572f',[x,.42,z])),P(cub(1.4,.08,.07),'#7a4e2f',[1.2,.3,.3]),P(cub(1.4,.08,.07),'#7a4e2f',[1.2,.3,-.3]),
  P(cub(.52,.015,.36),'#efe3c2',[1.02,.925,.04],[0,.35,0],1,.01),P(cub(.2,.018,.03),'#d8573a',[1.02,.93,.04],[0,1.1,0]),P(cub(.05,.018,.14),'#4a8ea0',[.9,.93,.02],[0,.2,0]),P(cil(.024,.024,.42,5),'#9a6a3e',[1.5,.945,.2],[PI/2,0,.6]),P(cub(.2,.075,.08),'#6d7a82',[1.39,.955,.03],[0,.6,0]),P(cil(.055,.045,.11,6),'#c9d4d8',[.62,.97,-.2]),...lanterna(1.78,1.03,-.18,.02),
  // serrote, morsa, tocos, prateleira com caixote e corda, e um cepo ao lado
@@ -1043,15 +1044,46 @@ void main(){float y=vL.y;vec4 a1=texture2D(uN,vec2(vL.x*.075+vS,y*.085-uT*.105))
  #include <colorspace_fragment>
 }`});
 assenta(PECA.mesa,0,.9,.6);assenta(PECA.chuva,0,1.1,.62);for(const k in DEC)assenta(DEC[k].g,-.4,3.2,.68);
+/* farol que dá para entrar (níveis 2 e 3), modelo simples. Origem no meio da base, na altura do chão de dentro; a porta fica em +z.
+   Três partes: base (sempre aparece: pedra, degraus da porta e sacada), fora (casca e telhado: some para quem está dentro) e dentro (parede vista de dentro, escada e piso de cima).
+   As medidas são as de FAROL, em mundo.js: quem anda e bate nas paredes usa os mesmos números */
+const CIRC=T.CircleGeometry,quadro_=(D,...v)=>{const a=V(...v[0]),n=V(...v[1]).sub(a).cross(V(...v[2]).sub(a));return n.dot(V(...D))<0?face(v[0],v[3],v[2],v[1]):face(...v)},rod=(r,a,y)=>[sin(a)*r,y,cos(a)*r];
+// parede redonda de y0 a y1, com raio r0 embaixo e r1 em cima. vao: deixa a porta aberta; s: 1 vista de fora, -1 vista de dentro
+function casca(r0,r1,y0,y1,cor,vao,s=1,o=null){const l=[],al=Math.asin(VAO/min(r0,r1)),N=15,at=i=>al+(2*PI-2*al)*i/N;for(let i=0;i<N;i++){const a=at(i),b=at(i+1),m=(a+b)/2;l.push(P(quadro_([sin(m)*s,0,cos(m)*s],rod(r0,a,y0),rod(r0,b,y0),rod(r1,b,y1),rod(r1,a,y1)),cor,[0,0,0],[0,0,0],1,.03,o))}
+ if(!vao)l.push(P(quadro_([0,0,s],rod(r0,-al,y0),rod(r0,al,y0),rod(r1,al,y1),rod(r1,-al,y1)),cor,[0,0,0],[0,0,0],1,.03,o));return l}
+function fazTorre(nv){const T=FAROL[nv],{Ri,Re,H,Rg,B}=T,AZ='#fbf4e6',VM='#e8452f',PED='#8d897d',MAD='#a9713f',ps=[],pd=[],raio=y=>lerp(Re+.4,Re,min(1,y/H)),n=nv>2?7:3,h=(H-2.4)/n;
+ ps.push(...casca(raio(0),raio(2.4),0,2.4,'#c9c3b4',true,1,{b:[0,1.4,'#8f8a7d']}));for(let i=0;i<n;i++)ps.push(...casca(raio(2.4+i*h),raio(2.4+i*h+h),2.4+i*h,2.4+i*h+h,i%2?AZ:VM,false));
+ const porta=(y,c)=>{for(const s of[-1,1])ps.push(P(cub(.2,2.4,raio(y)-Ri+.24),c,[s*(VAO+.09),y+1.2,(raio(y)+Ri)/2+.06],[0,0,0],1,.03));ps.push(P(cub(VAO*2+.4,.24,raio(y)-Ri+.24),c,[0,y+2.4,(raio(y)+Ri)/2+.06],[0,0,0],1,.03))};porta(0,PED);
+ for(let i=1;i<=(nv>2?5:2);i++){const a=INI+i*2.2,y=i*(H-2)/(nv>2?5.4:2.4)+.6,r=raio(y);for(const[q,s,l]of[[r,1,ps],[Ri,-1,pd]])l.push(P(cub(.62,.86,.12),PED,[sin(a)*q,y,cos(a)*q],[0,a,0],1,.02),P(cub(.42,.66,.14),'#8fc3d2',[sin(a)*q,y,cos(a)*q],[0,a,0],1,.02,{g:s>0?1.7:.3}))}
+ // em cima: no nível 2 uma sala fechada com a lâmpada no telhado; no 3 a lâmpada fica no meio, com o topo aberto em volta
+ if(nv<3){ps.push(...casca(Re,Re,H,H+2.4,AZ,true),...casca(Re,Re,H+2.4,H+2.9,VM,false),P(cil(Re+.3,Re+.12,.22,14),'#3f4b53',[0,H+3,0]));porta(H,PED);const y=H+3.1;ps.push(P(tubo(1.05,1.1,.5,9),VM,[0,y+.25,0]));for(let i=0;i<7;i++)ps.push(P(tubo(.045,.045,2.1,4),'#3f4b53',[cos(i*.8976)*1.02,y+1.5,sin(i*.8976)*1.02]));ps.push(P(cil(.62,.62,1.9,9),'#fff2b0',[0,y+1.5,0],[0,0,0],1,.01,{g:2.7}),P(con(1.5,1.15,11),VM,[0,y+3.1,0],[0,0,0],1,.04,{b:[y+2.4,y+3.6,'#a33324']}),P(ico3(.2,0),'#ffd35c',[0,y+3.8,0]))}
+ else{for(let i=0;i<8;i++){const a=(i+.5)*PI/4;ps.push(P(tubo(.07,.07,3.2,5),'#3f4b53',[sin(a)*Re,H+1.6,cos(a)*Re]))}ps.push(P(cil(Re+.5,Re+.2,.24,14),'#3f4b53',[0,H+3.3,0]),P(con(Re+.6,2,14),VM,[0,H+4.4,0],[0,0,0],1,.04,{b:[H+3.4,H+5.2,'#a33324']}),P(tubo(.3,.34,.7,8),'#3f4b53',[0,H+.8,0]),P(cil(.42,.42,1.5,9),'#fff2b0',[0,T.luz,0],[0,0,0],1,.01,{g:2.7}),P(ico3(.26,0),'#ffd35c',[0,H+5.5,0]),viga([0,H+5.5,0],[0,H+6.8,0],.03,'#59656c',3))}
+ // por dentro: parede, coluna, escada em caracol e piso de cima
+ pd.push(...casca(Ri,Ri,0,2.4,'#cdbf9f',true,-1,{g:.35}),...casca(Ri,Ri,2.4,H-.02,'#d8ccb0',false,-1,{g:.35}),P(tubo(EIXO,EIXO+.03,H,8),'#7a553a',[0,H/2,0]),P(cil(.3,.38,.5,9),'#3f4b53',[0,H+.24,0]),P(cil(.34,.3,.1,9),'#d8a441',[0,H+.52,0]));
+ const N=16,Q=(a,b)=>[a,b,(a+b)/2];for(let k=0;k<round(T.voltas*N);k++){const[a,b]=Q(INI+k*2*PI/N,INI+(k+1)*2*PI/N),y=(k+.75)/N*T.passo,e=.09,c=k%2?MAD:'#b98450',o={g:.3};pd.push(P(quadro_([0,1,0],rod(EIXO,a,y),rod(Ri,a,y),rod(Ri,b,y),rod(EIXO,b,y)),c,[0,0,0],[0,0,0],1,.05,o),P(quadro_([0,-1,0],rod(EIXO,a,y-e),rod(Ri,a,y-e),rod(Ri,b,y-e),rod(EIXO,b,y-e)),'#6b4528',[0,0,0],[0,0,0],1,.03,o),P(quadro_([-cos(a),0,sin(a)],rod(EIXO,a,y-.2),rod(Ri,a,y-.2),rod(Ri,a,y),rod(EIXO,a,y)),'#8a5f3a',[0,0,0],[0,0,0],1,.03,o))}
+ {const a0=INI+T.voltas*2*PI,K=7;for(let k=0;k<K;k++){const a=a0+k*PLAT*2*PI/K,b=a+PLAT*2*PI/K;for(const s of[1,-1])pd.push(P(quadro_([0,s,0],rod(EIXO,a,H-(s<0?.14:0)),rod(Re,a,H-(s<0?.14:0)),rod(Re,b,H-(s<0?.14:0)),rod(EIXO,b,H-(s<0?.14:0))),s>0?(k%2?'#c28d56':'#b9834d'):'#6b4528',[0,0,0],[0,0,0],1,.04,{g:.3}))}
+  const f=a0+PLAT*2*PI;for(const r of[.5,Ri-.12])pd.push(P(tubo(.045,.045,.95,5),'#6b4528',[sin(f)*r,H+.47,cos(f)*r]));pd.push(viga(rod(.4,f,H+.92),rod(Ri-.05,f,H+.92),.04,'#8a5f3a',5));
+  pd.push(...lanterna(sin(INI+4)*.6,2.3,cos(INI+4)*.6,.3))}
+ return{fora:assenta(junta(ps),-.2,2.6,.75),dentro:junta(pd)}}
+// base do farol: pedra até o chão mais baixo, degraus da porta e sacada. fundo: quanto a pedra desce
+function baseTorre(nv,fundo,deg){const T=FAROL[nv],b=[],B=T.B||2.65;if(nv<2){b.push(P(tubo(2.6,2.9,fundo,10),'#a7a396',[0,-fundo/2,0],[0,0,0],1,.08,{b:[-fundo,0,'#7d786c']}));return junta(b)}
+ b.push(P(tubo(B,B+.25,fundo,16),'#a7a396',[0,-fundo/2,0],[0,0,0],1,.07,{b:[-fundo,-.1,'#7d786c']}),P(new CIRC(B,16).rotateX(-PI/2),'#bdb8a8',[0,0,0],[0,0,0],1,.04));
+ for(let k=1;k<=deg;k++){const y=-k*ESPELHO,h=fundo+y;b.push(P(cub(1.9,max(.3,h),PISADA+.04),k%2?'#b5b0a1':'#a7a396',[0,y-max(.3,h)/2,B+PISADA*(k-.5)-.06],[0,0,0],1,.04))}
+ const H=T.H,CZ='#3f4b53',gr=(p,q)=>{b.push(viga([p[0],H+.95,p[1]],[q[0],H+.95,q[1]],.045,'#8a5f3a',5),viga([p[0],H+.5,p[1]],[q[0],H+.5,q[1]],.025,CZ,3),P(tubo(.035,.035,.95,4),CZ,[p[0],H+.47,p[1]]),P(tubo(.035,.035,.95,4),CZ,[q[0],H+.47,q[1]]))};
+ if(T.sac){const s=T.sac,z0=T.Re-.55,z1=T.Rg;b.push(P(cub(s*2,.16,z1-z0),'#a9713f',[0,H-.09,(z0+z1)/2]));for(const k of[-1,1])b.push(viga([k*s*.7,H-1.5,T.Re],[k*s*.7,H-.15,z1-.2],.08,'#6b4528',5));const e=s-.08,f=z1-.08;gr([-e,T.Re-.5],[-e,f]);gr([-e,f],[0,f]);gr([0,f],[e,f]);gr([e,f],[e,T.Re-.5])}
+ else{const N=20;for(let i=0;i<N;i++){const a=i*2*PI/N,c=(i+1)*2*PI/N,m=(a+c)/2,p=(r,q,y)=>rod(r,q,y);for(const s of[1,-1])b.push(P(quadro_([0,s,0],p(T.Re-.1,a,H-(s<0?.18:0)),p(T.Rg,a,H-(s<0?.18:0)),p(T.Rg,c,H-(s<0?.18:0)),p(T.Re-.1,c,H-(s<0?.18:0))),s>0?(i%2?'#b9834d':'#c28d56'):'#6b4528',[0,0,0],[0,0,0],1,.04));b.push(P(quadro_([sin(m),0,cos(m)],p(T.Rg,a,H-.18),p(T.Rg,c,H-.18),p(T.Rg,c,H),p(T.Rg,a,H)),'#70492b'));gr([sin(a)*(T.Rg-.08),cos(a)*(T.Rg-.08)],[sin(c)*(T.Rg-.08),cos(c)*(T.Rg-.08)]);if(i%4==0)b.push(viga([sin(a)*T.Re,H-1.3,cos(a)*T.Re],[sin(a)*(T.Rg-.2),H-.15,cos(a)*(T.Rg-.2)],.07,'#6b4528',5))}}
+ return junta(b)}
+const TORRES=[],torre=nv=>TORRES[nv]||(TORRES[nv]=fazTorre(nv));
 /* todas as construções de uma ilha soldadas em uma peça só: 1 chamada de desenho por ilha */
 const CASAS={},CLAROS={},PB=[[1,'fogueira'],[4,'chuva'],[8,'farol']],BANCO=1.48,FABRICA=new Map();   // BANCO: do começo do modelo da bancada até o meio dela
 /* onde está cada objeto da ilha: [x, z, giro, altura]. ch resume o que saiu do lugar de fábrica, para guardar o modelo pronto */
-function lugares(m,mv,pc){const o={ch:''};for(const k of['mesa','fogueira','chuva','farol']){const[x,z,r]=lugarDe(mv,k),y=max(altM(m,x,z),(pc&&pisoDe(pc,x,z))??-99);o[k]=[x,z,r,y];if(mv&&mv[k])o.ch+=k[0]+[x,z,r,y.toFixed(2)].join()}return o}
+// farol: [x, z, giro, altura, degraus da porta, nível, quanto a pedra desce]
+function lugares(m,mv,pc,nv=1){const o={ch:''};for(const k of['mesa','fogueira','chuva','farol']){const[x,z,r]=lugarDe(mv,k),y=max(altM(m,x,z),(pc&&pisoDe(pc,x,z))??-99);o[k]=[x,z,r,y];if(k=='farol'){const b=baseFarol(m,[x,z,r],nv||1);o[k]=[x,z,r,b.y,b.deg,nv||1,b.y-b.lo+.4]}if(mv&&mv[k]||k=='farol'&&nv>1)o.ch+=k[0]+[x,z,r,y.toFixed(2)].join()+(nv>1?'n'+nv:'')}return o}
 const deFabrica=m=>{let o=FABRICA.get(m.i);if(!o)FABRICA.set(m.i,o=lugares(m));return o};
 // joga fora os modelos de um arranjo que ninguém mais usa
 function largaGeo(I){const c=I.lg&&I.lg.ch;if(!c||ISL.some(J=>J!==I&&J.m===I.m&&J.lg&&J.lg.ch==c))return;for(const G of[CASAS,CLAROS])for(const k in G)if(k.startsWith(I.m.i+'.')&&k.includes(c)){G[k].dispose();delete G[k]}}
 // lâmpadas da ilha: posição, alcance do clarão e tamanho do brilho
-function lampadas(m,f,lg=deFabrica(m)){const l=[],em=(q,x,y,z,r)=>{for(const[a,b,c,R,s]of LAMP[q]||[])l.push([x+a*cos(r)+c*sin(r),y+b,z-a*sin(r)+c*cos(r),R,s])};em('pier',0,m.pier.y,m.pier.z0,0);if(f&16){const[x,z,r,y]=lg.mesa;em('mesa',x-BANCO*cos(r),y,z+BANCO*sin(r),r)}for(const[b,k]of PB)if(f&b){const[x,z,r,y]=lg[k];em(k,x,y,z,r)}return l}
+function lampadas(m,f,lg=deFabrica(m)){const l=[],em=(q,x,y,z,r)=>{for(const[a,b,c,R,s]of LAMP[q]||[])l.push([x+a*cos(r)+c*sin(r),y+b,z-a*sin(r)+c*cos(r),R,s])};em('pier',0,m.pier.y,m.pier.z0,0);if(f&16){const[x,z,r,y]=lg.mesa;em('mesa',x-BANCO*cos(r),y,z+BANCO*sin(r),r)}for(const[b,k]of PB)if(f&b){const[x,z,r,y,,nv]=lg[k];em(nv>1?k+nv:k,x,y,z,r)}return l}
 // pedras baixas dos dois lados do caminho de areia, do píer até a fogueira
 function beira(m,ms,g){if(!m.pier||!trilha(m,.6,-9))return;const L=m.tril,ps=[];for(let i=0;i<L.length-1;i++){const[a,b]=L[i],[c,d]=L[i+1],l=hypot(c-a,d-b),ux=(c-a)/l,uz=(d-b)/l;for(let k=.5;k<l;k+=.82)for(const s of LADO){const q=hash(i*7+k*3.1,s*2.7+m.s),e=1.42+q*.42,x=a+ux*k-uz*s*e+(q-.5)*.3,z=b+uz*k+ux*s*e;if(q<.16||trilha(m,x,z)>.75||hypot(x-FIX.fogueira[0],z-FIX.fogueira[1])<1.5||hypot(x-BAU[0],z-BAU[1])<1.1)continue;const h=altM(m,x,z),r=.13+q*.15;if(h<.25)continue;ps.push(P(new T.OctahedronGeometry(r,0),['#c9c4b4','#b3aea0','#dcd6c4','#a39f93'][floor(q*37)%4],[x,h+r*.12,z],[q*.5,q*9,q*.4],[1.25,.62,1],.09,{b:[h-.05,h+r*.5,'#7a7568']}))}}if(ps.length){const o=new T.Mesh(junta(ps));g.add(o);ms.push(o)}}
 // l: versão simples, para quem vê a ilha de longe
@@ -1059,7 +1091,7 @@ function casaGeo(m,f,l,lg=deFabrica(m)){
  const ch=m.i+'.'+f+lg.ch+(l?'L':'');if(CASAS[ch])return CASAS[ch];const Q=l?PECAL:PECA,g=new T.Group(),ms=[],bota=(q,x,y,z,ry=0,e=1)=>{const o=new T.Mesh(q);o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(e);g.add(o);ms.push(o)};
  bota(Q.pier,0,m.pier.y,m.pier.z0);if(!l&&f&16){const[x,z,r,y]=lg.mesa;bota(PECA.mesa,x-BANCO*cos(r),y,z+BANCO*sin(r),r)}
  if(!l)beira(m,ms,g);
- for(const[b,k]of PB)if(f&b&&Q[k]){const[x,z,r,y]=lg[k];bota(Q[k],x,y,z,r)}
+ for(const[b,k]of PB)if(f&b&&Q[k]){const[x,z,r,y,deg,nv,fundo]=lg[k];if(!(nv>1))bota(Q[k],x,y,z,r);if(nv>1||fundo>.9)bota(baseTorre(nv,fundo,deg),x,y+(nv>1?0:.1),z,r)}
  const r=solda(g,ms,mS).geometry,p=r.attributes.position.array,n=r.attributes.normal.array,q=r.attributes.aG.array,L=lampadas(m,f,lg);
  for(let i=0,j=0;i<q.length;i++,j+=3){if(q[i]>1)continue;let s=0;for(const[x,y,z,R]of L){const a=x-p[j],b=y-p[j+1],c=z-p[j+2],d=hypot(a,b,c);if(d<R){const e=1-d/R,u=(a*n[j]+b*n[j+1]+c*n[j+2])/(d||1);if(u>-.05)s+=e*e*(.3+.7*max(0,u))*1.45}}q[i]=min(1,s)}
  r.computeBoundingSphere();return CASAS[ch]=r}
@@ -1074,12 +1106,12 @@ const mClaro=new T.ShaderMaterial({uniforms:{uT,uAce,uF:U.uF},transparent:true,d
  if(vL.w<1.5){a=max(1.-length(vL.xy),0.);a=vL.w<.5?a*a*(.3+.8*a*a):a*a*.4*vL.z;}
  else if(vL.w<2.5){float y=vL.y*.5+.5;a=(1.-vL.x*vL.x)*(1.-y)*(.5+.5*sin(y*38.-uT*2.6+sin(uT*1.7+y*13.)*2.))*.5;}
  else{float b=1.-vL.x*vL.x,y=1.-vL.y;a=b*b*y*(.12+.4*y*y*y);c=vec3(1.,.93,.74);}
- if(vL.w<1.5)a*=.94+.06*sin(uT*9.+vD);gl_FragColor=vec4(c*a*uAce*(1.-.6*smoothstep(uF.x,uF.y,vD)),1.);}`});
+ if(vL.w<1.5)a*=.94+.06*sin(uT*9.+vD);if(vL.w>2.5)a*=smoothstep(2.,16.,vD);else if(vL.w<.5&&vL.z>3.)a*=.12+.88*smoothstep(4.,22.,vD);gl_FragColor=vec4(c*a*uAce*(1.-.6*smoothstep(uF.x,uF.y,vD)),1.);}`});
 function clarao(m,f,lg=deFabrica(m)){
  const ch=m.i+'.'+f+lg.ch;if(CLAROS[ch])return CLAROS[ch];const p=[],c=[],ix=[],v=(x,y,z,...q)=>{p.push(x,y,z);c.push(...q);return p.length/3-1},quad=(x,y,z,s,t)=>{const a=v(x,y,z,-1,-1,s,t);v(x,y,z,1,-1,s,t);v(x,y,z,-1,1,s,t);v(x,y,z,1,1,s,t);ix.push(a,a+1,a+2,a+2,a+1,a+3)};
  for(const[x,y,z,R,s]of lampadas(m,f,lg)){if(!s)continue;quad(x,y,z,s,0);const h=altM(m,x,z);if(h<.1){quad(x,.16,z,.4,2);continue}if(y-h>5)continue;
   const e=R*.95,o=v(x,h+.09,z,0,0,1,1);for(let i=1;i<4;i++)for(let k=0;k<10;k++){const u=cos(k*PI/5)*i/3,w=sin(k*PI/5)*i/3,q=altM(m,x+u*e,z+w*e);v(x+u*e,max(q,0)+.09,z+w*e,u,w,q>.05?1:0,1);const a=o+1+(i-1)*10+k,b=o+1+(i-1)*10+(k+1)%10;i==1?ix.push(o,b,a):ix.push(a-10,b-10,a,b-10,b,a)}}
- if(f&8){const[x,z]=FIX.farol,y=altM(m,x,z)+10.6;for(const k of[0,1])for(let i=0;i<=8;i++){const t=(i/8)**1.6,a=v(x,y,z,-1,t,k,3);v(x,y,z,1,t,k,3);if(i<8)ix.push(a,a+1,a+2,a+2,a+1,a+3)}}
+ if(f&8){const[x,z,,y0,,nv]=lg.farol,y=y0+FAROL[nv].luz;for(const k of[0,1])for(let i=0;i<=8;i++){const t=(i/8)**1.6,a=v(x,y,z,-1,t,k,3);v(x,y,z,1,t,k,3);if(i<8)ix.push(a,a+1,a+2,a+2,a+1,a+3)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aC',new T.Float32BufferAttribute(c,4));g.setIndex(ix);g.boundingSphere=new T.Sphere(V(0,3,0),m.r+(f&8?66:14));return CLAROS[ch]=g}
 const RAIO={chuva:1.1,farol:2.6,fogueira:.8},BIT={fogueira:1,chuva:4,farol:8};
 /* placa com o nome do dono, em cima da ilha */
@@ -1231,21 +1263,24 @@ function canteiro(){
  return{pos,nor,bri,tri,face,bloco,tronco,geo}}
 // piso, paredes, portas e janelas em uma malha só. Sem a ilha (m), é só o molde transparente
 function larGeo(l,m){
- const C=canteiro(),{face,bloco,tronco}=C,ja=new Set(),L=[],VIG='#70492b',ESC='#5b3920',tem=new Set();for(const p of l)if(p[0]=='p')tem.add(p[1]+','+p[2]);const ha=(i,j)=>tem.has(i+','+j);
+ const C=canteiro(),{face,bloco,tronco}=C,ja=new Set(),L=[],VIG='#70492b',ESC='#5b3920',tem=new Map();for(const p of l)if(p[0]=='p')tem.set(p[1]+','+p[2],p[4]);const ha=(i,j)=>tem.has(i+','+j);
  for(const[t,i,j,r,y]of l){const a=i*3,b=j*3;if(t=='t')continue;
   if(t=='p'){
    const em=(x,h,z)=>[a+x,y+h,b+z];
    // cinco fiadas de tábuas, com a emenda em lugar diferente em cada uma
    for(let k=0;k<5;k++){const z0=k*.6,z1=z0+.6,e=1+floor(hash(i*5+k,j*3+k*2)*3)*.5;for(const[x0,x1,n]of[[0,e,0],[e,3,1]])face(em(x0,0,z1),em(x1,0,z1),em(x1,0,z0),em(x0,0,z0),tomDe(PISC,i*4+n*9+k,j*2+k),[1.04,1.04,.84,.84])}
    // beirada, vigas e estacas só onde o piso termina
-   const N=!ha(i,j-1),S=!ha(i,j+1),O=!ha(i-1,j),E=!ha(i+1,j);if(S)bloco(em,0,3,-.18,0,2.9,3.02,VIG,'f');if(N)bloco(em,0,3,-.18,0,-.02,.1,VIG,'b');if(E)bloco(em,2.9,3.02,-.18,0,0,3,VIG,'r');if(O)bloco(em,-.02,.1,-.18,0,0,3,VIG,'l');
+   const cai=(a,b)=>{const v=tem.get(a+','+b);return v===undefined?1:v<y-.02?y-v:0},N=cai(i,j-1),S=cai(i,j+1),O=cai(i-1,j),E=cai(i+1,j);
+   // degrau entre dois pisos: fechado de tábuas até o piso de baixo
+   for(const[q,a,b,d]of[[S,i,j+1,'f'],[N,i,j-1,'b'],[E,i+1,j,'r'],[O,i-1,j,'l']])if(q&&ha(a,b)){const u=d=='f'||d=='r'?2.94:.02;d=='f'||d=='b'?bloco(em,0,3,-q,-.16,u,u+.04,'#8a5f3a',d):bloco(em,u,u+.04,-q,-.16,0,3,'#8a5f3a',d)}
+   if(S)bloco(em,0,3,-.18,0,2.9,3.02,VIG,'f');if(N)bloco(em,0,3,-.18,0,-.02,.1,VIG,'b');if(E)bloco(em,2.9,3.02,-.18,0,0,3,VIG,'r');if(O)bloco(em,-.02,.1,-.18,0,0,3,VIG,'l');
    if(N||S||O||E)face(em(0,-.18,0),em(3,-.18,0),em(3,-.18,3),em(0,-.18,3),'#4a2f1b');
-   if(m)for(const[u,v,q]of[[0,0,N||O],[1,0,N||E],[0,1,S||O],[1,1,S||E]]){const k='e'+(i+u)+','+(j+v);if(!q||ja.has(k))continue;const x=a+u*3+(u?-.12:.12),z=b+v*3+(v?-.12:.12),c=altM(m,x,z);if(y-.18-c<.1)continue;ja.add(k);tronco(x,z,c-.3,y-.16,.15,.12,5,'#7a5333',.5)}
+   if(m)for(const[u,v,q]of[[0,0,N||O],[1,0,N||E],[0,1,S||O],[1,1,S||E]]){const k='e'+(i+u)+','+(j+v)+','+y;if(!q||ja.has(k))continue;const x=a+u*3+(u?-.12:.12),z=b+v*3+(v?-.12:.12),c=altM(m,x,z);if(y-.18-c<.1)continue;ja.add(k);tronco(x,z,c-.3,y-.16,.15,.12,5,'#7a5333',.5)}
    continue}
   const cx=r?a:a+1.5,cz=r?b+1.5:b,em=(x,h,z)=>r?[cx+z,y+h,cz-x]:[cx+x,y+h,cz+z],mais=ha(i,j),menos=r?ha(i-1,j):ha(i,j-1),fora=mais&&!menos?-1:1;
   // tábuas em pé dos dois lados: a borda de cada uma mais escura já faz a fresta
   const tabuas=(x0,x1,h0,h1,n)=>{const w=(x1-x0)/n,e=h0<.3?.74:.93;for(let q=0;q<n;q++){const p=x0+q*w,u=p+w,c=tomDe(MADC,i*11+floor((p+1.6)*4)+r*3,j*7+r);face(em(p,h0,.05),em(u,h0,.05),em(u,h1,.05),em(p,h1,.05),c,[e*.62,e,1.02,.66]);face(em(u,h0,-.05),em(p,h0,-.05),em(p,h1,-.05),em(u,h1,-.05),c,[e*.62,e,1.02,.66])}};
-  for(const[u,v]of r?[[i,j],[i,j+1]]:[[i,j],[i+1,j]]){const k='q'+u+','+v;if(ja.has(k))continue;ja.add(k);tronco(u*3,v*3,y-.04,y+2.69,.135,.12,6,'#80573a',.66,'#c79a68')}
+  for(const[u,v]of r?[[i,j],[i,j+1]]:[[i,j],[i+1,j]]){const k='q'+u+','+v+','+y;if(ja.has(k))continue;ja.add(k);tronco(u*3,v*3,y-.04,y+2.69,.135,.12,6,'#80573a',.66,'#c79a68')}
   bloco(em,-1.5,1.5,2.56,2.7,-.085,.085,VIG,'fbtu');
   if(t=='w'){tabuas(-1.5,1.5,.15,2.56,6);bloco(em,-1.5,1.5,0,.15,-.085,.085,VIG,'fbt');for(const s of[-1,1])bloco(em,-1.5,1.5,1.32,1.43,s>0?.05:-.08,s>0?.08:-.05,'#8a5f3a',s>0?'ft':'bt')}
   else if(t=='d'){
@@ -1265,23 +1300,25 @@ function larGeo(l,m){
 /* o telhado se ajusta sozinho: a altura de cada ponto é a distância até a beirada, então ele sobe no meio e faz as quinas em qualquer formato de casa.
    Cada água é feita de camadas de palha: a de cima passa por cima da de baixo, com a ponta levantada */
 function telhaGeo(l){const TE=[];
- const Q=new Map();for(const p of l)if(p[0]=='t')Q.set(p[1]+','+p[2],p[4]);if(!Q.size)return null;const ha=(a,b)=>Q.has(floor(a/2)+','+floor(b/2)),me=new Map(),C=canteiro(),{tri,face}=C;
+ const Q=new Map();for(const p of l)if(p[0]=='t')Q.set(p[1]+','+p[2],p[4]);if(!Q.size)return null;let Y=0;const cel=(a,b)=>Q.get(floor(a/2)+','+floor(b/2)),ha=(a,b)=>cel(a,b)===Y,tem=(a,b)=>cel(a,b)!==undefined,muro=new Set(l.filter(p=>naBorda(p[0])).map(p=>p[1]+','+p[2]+','+p[3]+','+r2(p[4]+2.7))),me=new Map(),C=canteiro(),{tri,face}=C;
  const dist=(u,v)=>{const c=u+','+v;if(me.has(c))return me.get(c);let r=5;for(let d=1;d<6&&r==5;d++)for(let a=-d;a<d&&r==5;a++)for(let b=-d;b<d;b++)if(max(a<0?-a:a+1,b<0?-b:b+1)==d&&!ha(u+a,v+b)){r=d-1;break}me.set(c,r);return r};
- const pt=(u,v,y)=>{const d=dist(u,v);let x=u*1.5,z=v*1.5,h=y+d*.95;if(!d){let p=0,q=0;for(const a of[-1,0])for(const b of[-1,0]){const s=ha(u+a,v+b)?-1:1;p+=s*(a?-1:1);q+=s*(b?-1:1)}x+=Math.sign(p)*.35;z+=Math.sign(q)*.35;h-=.18}return[x,h,z]};
+ const pt=(u,v,y)=>{const d=dist(u,v);let x=u*1.5,z=v*1.5,h=y+d*.95;if(!d){let p=0,q=0;for(const a of[-1,0])for(const b of[-1,0]){const s=tem(u+a,v+b)?-1:1;p+=s*(a?-1:1);q+=s*(b?-1:1)}x+=Math.sign(p)*.35;z+=Math.sign(q)*.35;h-=.18}return[x,h,z]};
  const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k],SOBE=.075;
  // corta um triângulo nas duas camadas de palha do seu degrau e levanta a ponta de baixo de cada uma; por baixo vai uma folha lisa e escura, que fecha as frestas
  const palha=(P,y0,n)=>{const ys=P.map(p=>p[1]),lo=min(...ys),hi=max(...ys),al=hi-lo,cor=c=>corM(PALC[(round((c-y0)/.475)*3%4+4)%4]),z=.965+(n%5)*.018;if(al<.12){tri(P[0],P[1],P[2],cor(lo),z,z,z);return}
   tri(...P.map(p=>[p[0],p[1]-.02,p[2]]),corM('#8d6a35'),.8,.8,.8);const m=lo+al*.5;
   for(const cima of[false,true]){const a=cima?m:lo,b=cima?hi:m,S=[];for(let i=0;i<3;i++){const p=P[i],q=P[(i+1)%3];if(p[1]>=a-1e-6&&p[1]<=b+1e-6)S.push(p);if((p[1]-m)*(q[1]-m)<-1e-9)S.push(mix(p,q,(m-p[1])/(q[1]-p[1])))}
    const k=cor(a),w=S.map(p=>{const t=(p[1]-a)/(b-a);return[[p[0],p[1]+SOBE*(1-t),p[2]],lerp(1.1,.64,t)*z]});for(let i=1;i<w.length-1;i++)tri(w[0][0],w[i][0],w[i+1][0],k,w[0][1],w[i][1],w[i+1][1])}};
- for(const[c,y]of Q){const[i,j]=c.split(',').map(Number),X=i*3,Z=j*3;
+ // cada altura de telhado é um telhado próprio; o vão entre um mais alto e um mais baixo é fechado de tábuas
+ for(const[c,y]of[...Q].sort((a,b)=>a[1]-b[1])){if(y!==Y){Y=y;me.clear()}const[i,j]=c.split(',').map(Number),X=i*3,Z=j*3;
+  for(const[a,b,x0,z0,x1,z1,w]of[[i,j+1,X,Z+3,X+3,Z+3,[i,j+1,0]],[i,j-1,X+3,Z,X,Z,[i,j,0]],[i+1,j,X+3,Z+3,X+3,Z,[i+1,j,1]],[i-1,j,X,Z,X,Z+3,[i,j,1]]]){const q=Q.get(a+','+b);if(q===undefined||q>y-.02||muro.has(w.join()+','+r2(y)))continue;face([x0,q,z0],[x1,q,z1],[x1,y,z1],[x0,y,z0],'#8a5f3a');face([x1,q,z1],[x0,q,z0],[x0,y,z0],[x1,y,z1],'#6b4528')}
   // forro: de baixo o telhado aparece fechado
   face([X,y+.005,Z],[X+3,y+.005,Z],[X+3,y+.005,Z+3],[X,y+.005,Z+3],'#7c5c31');
   for(let u=i*2;u<i*2+2;u++)for(let v=j*2;v<j*2+2;v++){
    const A=pt(u,v,y),B=pt(u+1,v,y),D=pt(u,v+1,y),E=pt(u+1,v+1,y),t=abs(A[1]-E[1])>=abs(B[1]-D[1])?[[A,D,E],[A,E,B]]:[[A,D,B],[D,E,B]],n=floor(hash(u*1.3+5,v*2.1+2)*9);
    t.forEach(q=>{palha(q,y-.18,n);for(const v of q)TE.push(v[0],v[1],v[2])});
    // beirada desfiada e o fundo do beiral
-   for(const[a,b,p,q,w0,w1]of[[u,v-1,A,B,[u,v],[u+1,v]],[u,v+1,E,D,[u+1,v+1],[u,v+1]],[u-1,v,D,A,[u,v+1],[u,v]],[u+1,v,B,E,[u+1,v],[u+1,v+1]]])if(!ha(a,b)){
+   for(const[a,b,p,q,w0,w1]of[[u,v-1,A,B,[u,v],[u+1,v]],[u,v+1,E,D,[u+1,v+1],[u,v+1]],[u-1,v,D,A,[u,v+1],[u,v]],[u+1,v,B,E,[u+1,v],[u+1,v+1]]])if(!ha(a,b)&&!(cel(a,b)>y)){
     const P=[p[0],p[1]+SOBE,p[2]],R=[q[0],q[1]+SOBE,q[2]],bx=(s,h)=>[s[0],s[1]-h,s[2]];face(P,R,bx(R,.12),bx(P,.12),'#c79b4c',[1,1,.8,.8]);
     for(let k=0;k<3;k++){const s=bx(mix(P,R,k/3),.12),e=bx(mix(P,R,(k+1)/3),.12),o=bx(mix(P,R,(k+.5+(hash(u+k,v)-.5)*.4)/3),.24+hash(u*3+k,v+a)*.07);tri(s,e,o,corM(k%2?'#b98d43':'#c79b4c'),.86,.86,.7)}
     face([w0[0]*1.5,y,w0[1]*1.5],[w1[0]*1.5,y,w1[1]*1.5],bx(R,.12),bx(P,.12),'#7c5c31')}
@@ -1290,7 +1327,7 @@ function telhaGeo(l){const TE=[];
  function capa(a,b,x,z){const s=.27,h=.13,k='#b5893f',P=(p,q,e)=>[p[0]+x*q,p[1]+e,p[2]+z*q],w=x?[a,b]:[b,a];face(P(w[0],s,-h*.7),P(w[1],s,-h*.7),P(w[1],0,h),P(w[0],0,h),k,[.8,.8,1.1,1.1]);face(P(w[1],-s,-h*.7),P(w[0],-s,-h*.7),P(w[0],0,h),P(w[1],0,h),k,[.8,.8,1.1,1.1])}
  const g=C.geo();if(g)g.userData.te=TE;return g}
 // o jogador está embaixo do telhado desta ilha? Depois de esconder, só volta quando ele sai de verdade, para não piscar na beirada
-function embaixo(I){if(estado=='inicio')return false;const q=I.sob?.45:0,t=(a,b)=>I.pc.has('t'+floor((PL.x+a-I.x)/3)+','+floor((PL.z+b-I.z)/3));return I.sob=t(0,0)||q>0&&(t(q,0)||t(-q,0)||t(0,q)||t(0,-q))}
+function embaixo(I){if(estado=='inicio')return false;const q=I.sob?.45:0,t=(a,b)=>{const p=I.pc.get('t'+floor((PL.x+a-I.x)/3)+','+floor((PL.z+b-I.z)/3));return!!p&&PL.y+I.sink>p[4]-4.2&&PL.y+I.sink<p[4]+.5};return I.sob=t(0,0)||q>0&&(t(q,0)||t(-q,0)||t(0,q)||t(0,-q))}
 function sombraCasa(l,te){const p=[],q=(a,b,c,d)=>p.push(...a,...b,...c,...a,...c,...d);for(const[t,i,j,r,y]of l){const x=i*3,z=j*3,ret=(a,b,h,k)=>{const e=(u,v)=>r?[x,y+v,z+u]:[x+u,y+v,z];q(e(a,h),e(b,h),e(b,k),e(a,k))};
   if(t=='p')q([x,y-.04,z],[x+3,y-.04,z],[x+3,y-.04,z+3],[x,y-.04,z+3]);else if(t=='d'){ret(0,.87,0,2.65);ret(2.13,3,0,2.65);ret(.87,2.13,2.2,2.65)}else if(t=='j'){ret(0,3,0,1.08);ret(0,.85,1.08,2.16);ret(2.15,3,1.08,2.16);ret(0,3,2.16,2.65)}else if(t=='w')ret(0,3,0,2.65)}
  const n=p.length/3;if(te)for(let i=0;i<te.length;i++)p.push(te[i]);if(!p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeBoundingSphere();g.userData.n=n;return g}
@@ -1304,16 +1341,20 @@ function paredes(ox,oz){for(const I of ISL){if(!I.pl.length||hypot(I.x-PL.x,I.z-
   for(const[a,b]of t=='d'?[[0,.87],[2.13,3]]:[[0,3]]){if(on*n<0&&u>a-.1&&u<b+.1){n=on>0?.001:-.001;m=true}const c=clamp(u,a,b),e=u-c,d=hypot(e,n);if(d<.42){if(d<1e-4)n=on<0?-.42:.42;else{u=c+e/d*.42;n=n/d*.42}m=true}}
   if(m){if(r){PL.z=az+u;PL.x=ax+n}else{PL.x=ax+u;PL.z=az+n}}}}}
 
+// farol: parede redonda, porta e grade. Na escada a câmera vira junto, então é só andar para a frente que se sobe
+function torreAnda(ox,oz){for(const I of ISL){if(!(I.nv>1)||hypot(I.x-PL.x,I.z-PL.z)>50)continue;const l=I.lg.farol,T=FAROL[I.nv],[a0,b0]=praFarol(l,ox-I.x,oz-I.z),[a,b]=praFarol(l,PL.x-I.x,PL.z-I.z);if(hypot(a,b)>T.Rg+1.2)continue;const y=PL.y+I.sink-l[3],[u,w]=paredeFarol(T,a0,b0,a,b,y);if(u!==a||w!==b){const[x,z]=doFarol(l,u,w);PL.x=I.x+x;PL.z=I.z+z}
+  if(PL.tor===I&&y>.12&&y<T.H-.05&&hypot(u,w)<T.Ri){const g=dif(atan2(a0,b0),atan2(u,w));if(abs(g)<.4)cy+=g}}}
+
 /* ───────── montar e desmontar ilhas ───────── */
 function faz(I,m){
- I.m=m;I.g=new T.Group();I.g.matrixWorldAutoUpdate=false;I.nos=[];I.col=[];I.cxs=[];I.alta=[];I.peq=[];I.med=[];I.terr=[];I.enf=false;I.longe=null;I.det=false;I.mare=I.sobe=I.sink=0;I.est=0;I.t=0;I.some=false;I.f=m.casa?-1:0;I.lg=null;I.av=0;I.furo=false;I.pl=[];I.pc=new Map();I.ps='[]';I.lar=I.telha=I.somb=I.bauG=null;I.tv=false;
+ I.m=m;I.g=new T.Group();I.g.matrixWorldAutoUpdate=false;I.nos=[];I.col=[];I.cxs=[];I.alta=[];I.peq=[];I.med=[];I.terr=[];I.enf=false;I.longe=null;I.det=false;I.mare=I.sobe=I.sink=0;I.est=0;I.t=0;I.some=false;I.f=m.casa?-1:0;I.lg=null;I.av=0;I.furo=false;I.pl=[];I.pc=new Map();I.ps='[]';I.lar=I.telha=I.somb=I.bauG=I.tf=I.td=null;I.nv=0;I.tv=I.tfv=false;
  const t=terreno(m),q=new T.Mesh(t.g,mCh);q.receiveShadow=true;q.renderOrder=1;I.chao=q;I.terr.push(q);if(t.lava)I.terr.push(new T.Mesh(t.lava,mLava));I.g.add(...I.terr);
  const D=DEC[m.id];if(D){const o=new T.Mesh(D.g,D.mat);o.castShadow=o.receiveShadow=true;o.position.set(D.x,altM(m,D.x,D.z),D.z);o.rotation.set(0,D.ry,D.rz);I.g.add(o)}
  for(const c of m.obst)I.col.push({x:I.x+c.x,z:I.z+c.z,r:c.r});
  planta(I);I.palmas=I.nos.filter(n=>n&&n.tipo=='palma');S.add(I.g);I.g.position.set(I.x,0,I.z);I.g.updateMatrixWorld(true);assa(I,m)}
 function desfaz(I){
  if(!I.m)return;largaGeo(I);if(iCoc===I)soltaCocos();for(const k of['lar','telha','somb'])if(I[k]){I[k].geometry.dispose();I[k]=null}I.pl=[];I.pc=new Map();I.bauG=null;const m=I.m;for(const l of[I.alta,I.med,I.peq])for(const o of l)o.traverse(q=>{if(q.isInstancedMesh)q.dispose()});S.remove(I.g);if(I.placa){S.remove(I.placa);I.placa.material.map&&I.placa.material.map.dispose();I.placa.material.dispose();I.placa=null;I.placaT=''}
- I.m=null;I.g=null;I.d=null;I.nos=[];I.cxs=[];I.casa=I.claro=I.tampa=I.fogo=I.jan=null;I.cl=undefined;I.bau=null;assa(I,m)}
+ I.m=null;I.g=null;I.d=null;I.nos=[];I.cxs=[];I.casa=I.claro=I.tampa=I.fogo=I.jan=I.tf=I.td=null;I.nv=0;I.cl=undefined;I.bau=null;assa(I,m)}
 /* o que muda na ilha de um jogador: construções, placa, jangada parada no píer */
 function veste(I){
  const d=I.d,m=I.m;if(!m.casa)return;const f=d?d.f:0;
@@ -1322,13 +1363,14 @@ function veste(I){
  if(d&&I!==MINHA)placaIlha(I);I.g.updateMatrixWorld(true)}
 /* bancada, fogueira, coletor e farol: um modelo só por ilha, refeito quando algo é construído ou muda de lugar */
 function obras(I,f=I.f){
- const m=I.m,lg=lugares(m,I.d&&I.d.mv,I.pc);if(I.f===f&&I.lg&&I.lg.ch===lg.ch)return;const mudou=!!I.lg&&I.lg.ch!==lg.ch;if(mudou)largaGeo(I);I.lg=lg;I.f=f;
+ const m=I.m,nv=nvFarol(f),lg=lugares(m,I.d&&I.d.mv,I.pc,nv);if(I.f===f&&I.lg&&I.lg.ch===lg.ch)return;const mudou=!!I.lg&&I.lg.ch!==lg.ch;if(mudou)largaGeo(I);I.lg=lg;I.f=f;
  casaGeo(m,f,false,lg);const cg=casaGeo(m,f,I.cl??false,lg);
  if(!I.casa){I.casa=new T.Mesh(cg,mS);I.casa.castShadow=I.casa.receiveShadow=true;I.g.add(I.casa);I.claro=new T.Mesh(clarao(m,f,lg),mClaro);soAqui(I.claro).renderOrder=8;I.claro.visible=false;I.g.add(I.claro)}
  else{I.casa.geometry=cg;I.claro.geometry=clarao(m,f,lg)}
  if(f&1&&!I.fogo){I.fogo=soAqui(new T.Mesh(gFogo,mFogo));I.fogo.renderOrder=8;I.g.add(I.fogo)}
  if(I.fogo){const[x,z,,y]=lg.fogueira;I.fogo.position.set(x,y,z);I.fogo.visible=!!(f&1)}
- I.col=m.obst.map(c=>({x:I.x+c.x,z:I.z+c.z,r:c.r}));if(f&16)I.col.push({x:I.x+lg.mesa[0],z:I.z+lg.mesa[1],r:.85});for(const k in RAIO)if(f&BIT[k])I.col.push({x:I.x+lg[k][0],z:I.z+lg[k][1],r:RAIO[k]});
+ I.nv=nv;if(nv>1){const q=torre(nv),[x,z,r,y]=lg.farol;if(!I.tf){I.tf=new T.Mesh(q.fora,mS);I.tf.castShadow=I.tf.receiveShadow=true;I.td=new T.Mesh(q.dentro,mS);I.td.receiveShadow=true;I.tf.visible=I.td.visible=false;I.g.add(I.tf,I.td)}I.tf.geometry=q.fora;I.td.geometry=q.dentro;for(const o of[I.tf,I.td]){o.position.set(x,y,z);o.rotation.y=r}I.g.updateMatrixWorld(true)}else if(I.tf){I.g.remove(I.tf,I.td);I.tf=I.td=null}
+ I.col=m.obst.map(c=>({x:I.x+c.x,z:I.z+c.z,r:c.r}));if(f&16)I.col.push({x:I.x+lg.mesa[0],z:I.z+lg.mesa[1],r:.85});for(const k in RAIO)if(f&BIT[k]&&!(k=='farol'&&nv>1))I.col.push({x:I.x+lg[k][0],z:I.z+lg[k][1],r:RAIO[k]});
  if(mudou)grama(I)}
 function poeIlha(r,nova){
  const I=LUG[r.i];if(r.m<0){if(I.m&&nova&&hypot(PL.x-I.x,PL.z-I.z)<W)I.some=true;else desfaz(I);ISL=LUG.filter(I=>I.m);return I}
@@ -1363,8 +1405,15 @@ let nGolpe=0,cy=PI,cp=.42,cD=MOVEL?10.5:7,cDz=cD,giro=0,tremor=0,olhou=0;
 const maxV=()=>J.feitos.lar?140:100, cap=()=>quadrados(J.feitos),quad=()=>usados(J.inv,J.feitos),lotada=()=>quad()>=cap(), carga=()=>KS.reduce((s,k)=>s+J.inv[k],0), tem=k=>J.inv[k]+J.bau[k];
 // chão de verdade: terra ou píer de qualquer ilha
 const noPier=(x,z,q=.1)=>ISL.find(I=>{const p=I.m.pier;return p&&abs(x-I.x)<p.w+q&&z-I.z>p.z0-q&&z-I.z<p.z1});
-const pisoEm=(x,z)=>{for(const I of ISL)if(I.pc.size&&abs(x-I.x)<42&&abs(z-I.z)<42){const y=pisoDe(I.pc,x-I.x,z-I.z);return y===null?-99:y-I.sink}return-99};
-const chaoEm=(x,z)=>{const h=max(alt(x,z),pisoEm(x,z)),I=noPier(x,z);return I&&h<I.m.pier.y-I.sink?I.m.pier.y-I.sink:h};
+// y0: de que altura se olha, para saber em qual andar se pisa. Bem embaixo de um piso em cima de estacas, o que conta é o chão. y1: o mesmo para o farol (no pulo, a altura de verdade)
+const pisoEm=(x,z,y0,y1=y0)=>{for(const I of ISL)if((I.pc.size||I.nv>1)&&abs(x-I.x)<46&&abs(z-I.z)<46){let m=-99;const y=I.pc.size?pisoDe(I.pc,x-I.x,z-I.z):null;if(y!==null&&!(y0!==undefined&&porBaixo(I,x,z,y,y0)))m=y-I.sink;
+ if(I.nv>1){const l=I.lg.farol,[a,b]=praFarol(l,x-I.x,z-I.z);if(abs(a)<11&&abs(b)<11){const h=pisoFarol(FAROL[I.nv],a,b,y1===undefined?y1:y1+I.sink-l[3],l[4]);if(h!==null)m=max(m,l[3]+h-I.sink)}}return m}return-99};
+const porBaixo=(I,x,z,y,y0)=>y-I.sink-y0>1.4&&y-altM(I.m,x-I.x,z-I.z)>2.1;
+// altura do que está em cima da cabeça: o piso de uma casa em estacas ou a volta seguinte da escada do farol
+const tetoEm=(x,z,y0,y1)=>{let m=99;for(const I of ISL)if((I.pc.size||I.nv>1)&&abs(x-I.x)<46&&abs(z-I.z)<46){const y=I.pc.size?pisoDe(I.pc,x-I.x,z-I.z):null;if(y!==null&&porBaixo(I,x,z,y,y0))m=y-.2-I.sink;if(I.nv>1){const l=I.lg.farol,[a,b]=praFarol(l,x-I.x,z-I.z);m=min(m,l[3]-I.sink+tetoFarol(FAROL[I.nv],a,b,y1+I.sink-l[3])-.1)}}return m};
+/* quem está dentro do farol (ou na sacada) não vê a casca dele. PL.tor: a ilha do farol onde a pessoa está; PL.ta: a altura dela a partir da base */
+function noTorre(){let q=null;for(const I of ISL)if(I.nv>1){const l=I.lg.farol,T=FAROL[I.nv],[a,b]=praFarol(l,PL.x-I.x,PL.z-I.z),d=hypot(a,b),y=PL.y+I.sink-l[3];if(d<T.Rg+1&&(y>T.H-1.4?d<T.Rg+.3:y>-.7&&d<(PL.tor===I?T.Re+.35:T.Ri+.05))){q=I;PL.ta=y}}PL.tor=q}
+const chaoEm=(x,z,y0,y1)=>{const h=max(alt(x,z),pisoEm(x,z,y0,y1)),I=noPier(x,z);return I&&h<I.m.pier.y-I.sink?I.m.pier.y-I.sink:h};
 const paga=c=>Object.entries(c).every(([k,n])=>tem(k)>=n);
 
 /* ───────── corpos dos bichos: uma malha só por bicho, com ossos (no máximo 2 por ponto, como nas pessoas) ───────── */
@@ -1485,7 +1534,7 @@ function segura(p,g,yaw,a,forte){const D=p.fer=='fA',s=D?-1:1,q=dif(yaw,atan2(a.
 function gados(dt){nCo=0;const nos=new Set();
  for(const a of GD.values()){const K=a.jan?a.jan===meuId?jg.g:PAR.get(a.jan)?.r:null,ox=a.x,oz=a.z;let vai=a.ty;a.K=null;
   if(K&&K.visible){a.K=K;const p=K.position,q=K.rotation,f=firme(7,dt);a.gu=lerp(a.gu,a.u,f);a.gw=lerp(a.gw,a.w,f);const[x,z]=doJan(p,q.y,a.gu,a.gw),y=p.y+CV[2]*K.scale.x-a.gw*sin(q.x)+a.gu*sin(q.z);a.sub=min(1,(a.sub||0)+dt*2.5);a.x=lerp(a.x,x,a.sub);a.z=lerp(a.z,z,a.sub);a.y=lerp(a.y,y,a.sub);a.na=false;if(a.mas)vai=q.y+(a.gu>0?.5:-.5);a.vs=lerp(a.vs,a.mas?0:a.tv,firme(9,dt))}
-  else{const f=firme(8,dt);if(hypot(a.tx-a.x,a.tz-a.z)>14){a.x=a.tx;a.z=a.tz}a.x=lerp(a.x,a.tx,f);a.z=lerp(a.z,a.tz,f);const h=pisa(a.x,a.z),o=ondaR(a.x,a.z)-(a.k==2?.5:.3);a.na=h<o;a.y=lerp(a.y,max(h,o),firme(14,dt));a.vs=lerp(a.vs,a.tv,firme(9,dt))}
+  else{const f=firme(8,dt);if(hypot(a.tx-a.x,a.tz-a.z)>14){a.x=a.tx;a.z=a.tz}a.x=lerp(a.x,a.tx,f);a.z=lerp(a.z,a.tz,f);const h=pisa(a.x,a.z,a.y),o=ondaR(a.x,a.z)-(a.k==2?.5:.3);a.na=h<o;a.y=lerp(a.y,max(h,o),firme(14,dt));a.vs=lerp(a.vs,a.tv,firme(9,dt))}
   a.yaw+=dif(a.yaw,vai)*firme(8,dt);const D=hypot(a.x-cam.position.x,a.z-cam.position.z),v=D<(leve?60:110);a.g.visible=v;if(!v)continue;a.g.position.set(a.x,a.y,a.z);
   // no convés ele inclina junto com a jangada
   if(a.K){a.g.quaternion.setFromAxisAngle(kEY,a.yaw-K.rotation.y).premultiply(K.quaternion)}else a.g.rotation.set(0,a.yaw,0);
@@ -1664,7 +1713,7 @@ function manchas(){
   if(MINHA&&MINHA.bau&&hypot(MINHA.bau.x-PL.x,MINHA.bau.z-PL.z)<26)poe1(MINHA.bau.x,MINHA.bau.y,MINHA.bau.z,.95,0,.6,0,0);
   for(const o of MAF){const t=TAM_C[o.tipo],I=o.I;if(!t||o.k<.1||!I.m||o.cai)continue;if(!o.g)o.g=decl(I,o.x,o.z);poe1(o.x,o.y+.05-I.sink,o.z,t[0]*o.s*o.k,0,t[1],o.g[0],o.g[1])}
   mMan.count=n;mMan.instanceMatrix.needsUpdate=mMan.geometry.attributes.aF.needsUpdate=true;return}
- const gente=(g,no,y)=>{const p=g.position;if(no===true)return;const I=ilhaEm(p.x,p.z,1.7),ch=chaoEm(p.x,p.z),al=max(0,p.y-ch);if(I&&abs(ch-alt(p.x,p.z))<.03){const[a,b]=decl(I,p.x,p.z);poe1(p.x,ch,p.z,.52+al*.1,.22,.62/(1+al*1.2),a,b)}else if(no===1)poe1(p.x,p.y,p.z,.5,.1,.55,0,0);else poe1(p.x,max(ch,p.y-1.2),p.z,.5,.22,.6/(1+al),0,0)};
+ const gente=(g,no,y)=>{const p=g.position;if(no===true)return;const I=ilhaEm(p.x,p.z,1.7),ch=chaoEm(p.x,p.z,p.y),al=max(0,p.y-ch);if(I&&abs(ch-alt(p.x,p.z))<.03){const[a,b]=decl(I,p.x,p.z);poe1(p.x,ch,p.z,.52+al*.1,.22,.62/(1+al*1.2),a,b)}else if(no===1)poe1(p.x,p.y,p.z,.5,.1,.55,0,0);else poe1(p.x,max(ch,p.y-1.2),p.z,.5,.22,.6/(1+al),0,0)};
  gente(H.g,!!(PL.bordo||PL.nada||morto)||(CAR||naMinha()?1:0));for(const P of PAR.values())if(P.on&&P.g.visible&&P.modo==0&&hypot(P.x-PL.x,P.z-PL.z)<44)gente(P.g,P.cr?1:0);
  for(const e of BI.values())if(e.y!=null&&hypot(e.x-PL.x,e.z-PL.z)<44){const s=e.f.e;poe1(e.x,e.y,e.z,.95*s,.2*s,e.cai?.3:.55,e.gx||0,e.gz||0)}
  for(const a of GD.values())if(a.y!=null&&hypot(a.x-PL.x,a.z-PL.z)<40){const I=!a.jan&&ilhaEm(a.x,a.z,1.2),g=I?decl(I,a.x,a.z):[0,0];poe1(a.x,a.y,a.z,a.k?.52:.27,.12,.5,g[0],g[1])}
@@ -1798,7 +1847,7 @@ $('pegaT').onclick=()=>{manda({a:'ct'});SOM.pega()};
 let CAIS=0,OG='mao',OK1='';const abreMesa=c=>{CAIS=c;const k=!c&&(comeco()||[])[4];if(c)OG='jang';if(k)escolheO(k);else if(c||!OK1||fichaDe(OK1).f){const l=(c?GOF.slice(3):GOF).flatMap(g=>g[3]),q=l.find(k=>fichaDe(k).da)||l.find(k=>!fichaDe(k).f);if(q)escolheO(q)}pintaMesa();abre('mesa')},naBancada=()=>!!MINHA&&!!J.feitos.mesa&&hypot(PL.x-MINHA.x-MINHA.lg.mesa[0],PL.z-MINHA.z-MINHA.lg.mesa[1])<3.7;   // CAIS: aberta no píer, só com o que é da jangada
 function abreCriacao(){if(estado!='jogo')return;if(!MINHA||PL.bordo||ilhaEm(PL.x,PL.z)!==MINHA){aviso('Volte para a sua ilha para criar','',1800);return}abreMesa(0);SOM.abre()}
 // as abas: código, nome, ícone e o que tem nelas
-const GOF=[['mao','Básico','machado',['machado','picareta','mesa','bau']],['eq','Equipar','arco',['cantil','arco','flecha','lanca','mochila','corda']],['ilha','Ilha','telhado',['lar','fogueira','chuva','farol']],['jang','Jangada','vela',[...Object.keys(FEITIO),...NIVEIS]]],
+const GOF=[['mao','Básico','machado',['machado','picareta','mesa','bau']],['eq','Equipar','arco',['cantil','arco','flecha','lanca','mochila','corda']],['ilha','Ilha','telhado',['lar','fogueira','chuva','farol','farol2','farol3']],['jang','Jangada','vela',[...Object.keys(FEITIO),...NIVEIS]]],
  ONDE={madeira:'Corte palmeiras ou junte gravetos.',fibra:'Arranque arbustos ou corte palmeiras.',pedra:'Junte do chão ou quebre as pedras grandes.',coco:'Cai das palmeiras cortadas.',metal:'Está nas caixas das outras ilhas.',perola:'Está nas caixas das ilhas mais difíceis.',tabua:'Faça aqui, na aba Jangada.',pano:'Faça aqui, na aba Jangada.'};
 function escolheO(k){OK1=k;const g=GOF.find(g=>g[3].includes(k));if(g)OG=g[0]}
 /* o que mostrar de cada coisa. n nome, i ícone, d para que serve, c custo, f já feita, da dá para fazer agora, nota o que impede, b botões [quantos, texto, liberado] */
@@ -1808,24 +1857,24 @@ function fichaDe(k){
  if(k=='bau'){const f=!!(MINHA&&MINHA.bau),da=!f&&paga(DEVOLVE_BAU);return{n:'Baú',i:k,d:'Guarda o que você junta. Só o que está nele fica seguro.',c:DEVOLVE_BAU,f,da,nota:falta(DEVOLVE_BAU),b:[[0,'Escolher o lugar',da]]}}
  if(FEITIO[k]){const c=FEITIO[k],q=min(...Object.entries(c).map(([i,n])=>floor(tem(i)/n)));return{n:ITENS[k][0].toUpperCase()+ITENS[k].slice(1),i:k,d:`Serve para melhorar a jangada. Você tem ${tem(k)}.`,c,f:false,da:q>0&&nb,nota:q?longe:falta(c),b:[[1,'Fazer 1',q>0&&nb],[5,'Fazer 5',q>=5&&nb]]}}
  if(k=='flecha'){const t=J.feitos.arco,ch=J.fl>=FLECHA.max,da=!!t&&!ch&&nb&&paga(FLECHA.c);return{n:'Flechas',i:k,d:`Cada feixe tem ${FLECHA.n}. Você tem ${J.fl|0} de ${FLECHA.max}, e elas não ocupam a mochila.`,c:FLECHA.c,f:false,da,nota:!t?'Faça o arco antes.':ch?'A aljava está cheia.':falta(FLECHA.c)||longe,b:[[0,'Fazer '+FLECHA.n,da]]}}
- const o=OBRAS[k],f=!!J.feitos[k],pre=!podeNivel(k,J.feitos,pronta()),da=!f&&!pre&&!!(o.mao||nb)&&paga(o.c);return{n:o.n,i:k,d:o.d,c:o.c,f,da,nota:pre?pronta()?'Faça o nível anterior antes.':'Monte a jangada antes.':falta(o.c)||(o.mao?'':longe),b:[[0,'Fazer',da]]}}
+ const o=OBRAS[k],f=!!J.feitos[k],pre=!podeNivel(k,J.feitos,pronta()),da=!f&&!pre&&!!(o.mao||nb)&&paga(o.c);return{n:o.n,i:NV[k]?'farol':k,d:o.d,c:o.c,f,da,nota:pre?ANTES[k]||pronta()?'Faça o nível anterior antes.':'Monte a jangada antes.':falta(o.c)||(o.mao?'':longe),b:[[0,NV[k]?'Escolher o lugar':'Fazer',da]]}}
 function pintaMesa(){
  $('mesaC').textContent=Object.keys(OBRAS).filter(k=>J.feitos[k]).length+' de '+Object.keys(OBRAS).length+' prontas';$('mesaT').textContent=CAIS?'Melhorar a jangada':'Criar';$('mesaC').hidden=!!CAIS;$('ofA').hidden=!!CAIS;
  // terminou o que estava escolhido no começo do jogo: já mostra o próximo passo
  {const p=!CAIS&&(comeco()||[])[4];if(p&&OK1&&fichaDe(OK1).f)escolheO(p)}
  const G=GOF.find(g=>g[0]==OG);if(!G[3].includes(OK1))OK1=G[3].find(k=>fichaDe(k).da)||G[3].find(k=>!fichaDe(k).f)||G[3][0];
  $('ofA').innerHTML=GOF.map(([g,n,i,l])=>`<button role="tab" data-g="${g}" aria-selected="${g==OG}">${ico(i)}<span>${n}</span>${l.some(k=>fichaDe(k).da)?'<i class="n" title="Dá para fazer algo aqui"></i>':''}</button>`).join('');
- $('ofG').innerHTML=G[3].map(k=>{const o=fichaDe(k);return`<button class="ti ${o.f?'ok':o.da?'da':''}" data-k="${k}" aria-pressed="${k==OK1}">${ico(o.i)}<span>${{casco:'Casco',chuva:'Coletor',mochila:'Mochila',lanca:'Lança',leme:'Leme'}[k]||o.n}</span>${o.f?`<i class="v" title="Pronto">${ico('certo')}</i>`:''}</button>`}).join('');
- const o=fichaDe(OK1);$('ofD').innerHTML=`<div class="oh">${ico(o.i)}<b>${o.n}</b></div><p>${o.d}</p>${o.c&&!o.f?`<div class="c">${Object.entries(o.c).map(([i,n])=>`<span class="${tem(i)<n?'f':''}">${ico(i)}${ITENS[i]} <em>${min(tem(i),n)}/${n}</em></span>`).join('')}</div>`:''}<p class="nota">${o.f?'':o.nota}</p><div class="b2">${o.f&&OK1!='lar'?TAMO[OK1]&&OK1!='farol'?`<button data-o="mudar" data-k="${OK1}">Mudar de lugar</button>`:`<button disabled>Pronto</button>`:o.b.map(([n,x,ok])=>`<button data-o="${OK1}" data-n="${n}" class="${ok?'forte':''}" ${ok?'':'disabled'}>${x}</button>`).join('')}</div>`}
+ $('ofG').innerHTML=G[3].map(k=>{const o=fichaDe(k);return`<button class="ti ${o.f?'ok':o.da?'da':''}" data-k="${k}" aria-pressed="${k==OK1}">${ico(o.i)}<span>${{casco:'Casco',chuva:'Coletor',mochila:'Mochila',lanca:'Lança',leme:'Leme',farol2:'Farol 2',farol3:'Farol 3'}[k]||o.n}</span>${o.f?`<i class="v" title="Pronto">${ico('certo')}</i>`:''}</button>`}).join('');
+ const o=fichaDe(OK1);$('ofD').innerHTML=`<div class="oh">${ico(o.i)}<b>${o.n}</b></div><p>${o.d}</p>${o.c&&!o.f?`<div class="c">${Object.entries(o.c).map(([i,n])=>`<span class="${tem(i)<n?'f':''}">${ico(i)}${ITENS[i]} <em>${min(tem(i),n)}/${n}</em></span>`).join('')}</div>`:''}<p class="nota">${o.f?'':o.nota}</p><div class="b2">${o.f&&OK1!='lar'?TAMO[OK1]||NV[OK1]?`<button data-o="mudar" data-k="${OK1}">Mudar de lugar</button>`:`<button disabled>Pronto</button>`:o.b.map(([n,x,ok])=>`<button data-o="${OK1}" data-n="${n}" class="${ok?'forte':''}" ${ok?'':'disabled'}>${x}</button>`).join('')}</div>`}
 $('ofA').addEventListener('click',e=>{const b=e.target.closest('button');if(b){OG=b.dataset.g;OK1='';pintaMesa()}});
 $('ofG').addEventListener('click',e=>{const b=e.target.closest('button');if(b){OK1=b.dataset.k;pintaMesa()}});
 /* ───────── abas do menu ───────── */
 function poeAba(a){for(const b of $('abas').children){const on=b.dataset.a==a;b.setAttribute('aria-selected',on);$('ab_'+b.dataset.a).hidden=!on}}
 $('abas').addEventListener('click',e=>{const b=e.target.closest('button');if(b)poeAba(b.dataset.a)});
 $('obras').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(b&&!b.disabled)constroi(b.dataset.o,+b.dataset.n||1)});
-function constroi(k,n){if(k=='mudar'){k=OK1;abre(null);abreObra(k);return true}if(k=='bau'||k=='lar'){abre(null);if(k=='bau')abreObra('bau');else abreObra();return true}if(FEITIO[k]){manda({a:'fi',k,n});SOM.madeira();return true}if(k=='flecha'){manda({a:'fz'});SOM.madeira();return true}if(J.feitos[k]||!paga(OBRAS[k].c))return false;manda({a:'o',k});return true}
-function construiu(k){SOM.obra();martela();ferramenta();if(MINHA&&MINHA.lg[k]){const x=MINHA.x+MINHA.lg[k][0],z=MINHA.z+MINHA.lg[k][1];solta(x,MINHA.lg[k][3]+1,z,'#e8d6a0',26,{e:3,f:4})}
- if(k=='farol'){SOM.vence();janela('O farol está aceso!',`Todo o mar vê a sua ilha. Foram ${J.saques} ${J.saques==1?'viagem':'viagens'} de saque e ${J.mortes} ${J.mortes==1?'derrota':'derrotas'}.`,'','Continuar jogando')}else aviso(OBRAS[k].n+(/^(Coletor|Casco|Arco|Leme|Machado|Cantil)/.test(OBRAS[k].n)?' pronto':' pronta'),{machado:'Agora você corta palmeiras.',picareta:'Agora você quebra as pedras grandes.',mesa:'Chegue perto dela para fazer o resto.',cantil:'Encha na beira do mar.',fogueira:'Dá para mudar de lugar na página Criar.',chuva:'Dá para mudar de lugar na página Criar.'}[k]||'',2400)}
+function constroi(k,n){if(k=='mudar'){k=NV[OK1]?'farol':OK1;abre(null);abreObra(k);return true}if(k=='bau'||k=='lar'){abre(null);if(k=='bau')abreObra('bau');else abreObra();return true}if(FEITIO[k]){manda({a:'fi',k,n});SOM.madeira();return true}if(k=='flecha'){manda({a:'fz'});SOM.madeira();return true}if(J.feitos[k]||!paga(OBRAS[k].c))return false;if(NV[k]){abre(null);abreObra('farol',k);return true}manda({a:'o',k});return true}
+function construiu(k){SOM.obra();martela();ferramenta();const lq=MINHA&&MINHA.lg[NV[k]?'farol':k];if(lq){const x=MINHA.x+lq[0],z=MINHA.z+lq[1];solta(x,lq[3]+1,z,'#e8d6a0',26,{e:3,f:4})}
+ if(k=='farol'){SOM.vence();janela('O farol está aceso!',`Todo o mar vê a sua ilha. Foram ${J.saques} ${J.saques==1?'viagem':'viagens'} de saque e ${J.mortes} ${J.mortes==1?'derrota':'derrotas'}.`,'','Continuar jogando')}else aviso(OBRAS[k].n+(/^(Coletor|Casco|Arco|Leme|Machado|Cantil|Farol|Grande)/.test(OBRAS[k].n)?' pronto':' pronta'),{machado:'Agora você corta palmeiras.',picareta:'Agora você quebra as pedras grandes.',mesa:'Chegue perto dela para fazer o resto.',cantil:'Encha na beira do mar.',fogueira:'Dá para mudar de lugar na página Criar.',chuva:'Dá para mudar de lugar na página Criar.',farol2:'Entre pela porta e suba a escada.',farol3:'A escada vai até o topo.'}[k]||'',2400)}
 function janela(t,p,html,b,f=null){$('fimT').textContent=t;$('fimP').textContent=p;$('perdas').innerHTML=html;$('fimB').textContent=b;$('fimB').onclick=()=>{abre(null);f&&f()};abre('fim')}
 function guarda(){if(carga())SOM.abre();manda({a:'g'})}
 $('guarda').onclick=()=>{if(CXA&&CXA.m){manda({a:'gj'});SOM.pega()}else guarda()};$('pega').onclick=()=>manda({a:'r'});
@@ -2118,7 +2167,7 @@ function miraViva(dt){
  if(MIRA&&(estado!='jogo'||!ARMA||PL.bordo||PL.nada||morto||OBR))cancelaMira();
  if(SEG&&!MIRA&&estado=='jogo'&&ARMA&&!PL.bordo&&!PL.nada&&!morto&&!OBR&&PL.cd<=0&&PL.golpe<0)comecaMira();
  const v=!!MIRA,e=$('mira');if(e.hidden===v)e.hidden=!v;linM.visible=aneM.visible=v;if(!v)return;
- const O=cam.position,d=cam.getWorldDirection(vMd),t0=hypot(O.x-PL.x,O.z-PL.z)+.4,em=t=>[O.x+d.x*t,O.y+d.y*t,O.z+d.z*t],baixo=q=>q[1]<max(chaoEm(q[0],q[2]),ondaR(q[0],q[2]));let t=t0,fim=0;
+ const O=cam.position,d=cam.getWorldDirection(vMd),t0=hypot(O.x-PL.x,O.z-PL.z)+.4,em=t=>[O.x+d.x*t,O.y+d.y*t,O.z+d.z*t],baixo=q=>q[1]<max(chaoEm(q[0],q[2],q[1]),ondaR(q[0],q[2]));let t=t0,fim=0;
  for(;t<80;t+=.5+t*.025)if(baixo(em(t))){let a=max(t0,t-(.5+t*.025)),b=t;for(let i=0;i<6;i++){const m=(a+b)/2;baixo(em(m))?b=m:a=m}fim=b;break}
  // gente ou bicho na frente do centro da tela
  let al=null,ta=fim||80;const L=d.x*d.x+d.z*d.z||1e-6,ve=(o,y,r,h)=>{const k=((o.x-O.x)*d.x+(o.z-O.z)*d.z)/L;if(k<t0||k>ta)return;const q=em(k);if(hypot(q[0]-o.x,q[2]-o.z)<r&&q[1]>y-.1&&q[1]<y+h&&hypot(o.x-PL.x,o.z-PL.z)<ARCO.alcance){ta=k;al=o}};
@@ -2167,6 +2216,7 @@ function atravessa(){if(passando>0)return;passando=2.5;$('nebla').classList.add(
 const CORTE={madeira:['Cortar','machado'],pedra:['Minerar','picareta'],fibra:['Colher','fibra']};
 // a: a que distância o personagem para para usar. longe: procura também o que está mais distante (para o clique)
 function acoes(longe){
+ if(PL.tor&&PL.ta>2.2)return[];
  const L=[],d=(x,z)=>hypot(PL.x-x,PL.z-z),poe=(q,max,o)=>{if(q<=(longe||max)){o.q=o.f?q:q+50;L.push(o)}};
  if(!longe&&VAGA&&!pronta()){const q=max(0,d(VAGA.x,VAGA.z)-3.2);if(q<3.3)poe(q,9,J.troncos<TRONCOS?tem('madeira')?{t:`Colocar troncos (${J.troncos} de ${TRONCOS})`,r:'Colocar',i:'madeira',f:()=>{manda({a:'t'});SOM.madeira();solta(VAGA.x,.5,VAGA.z,'#ffffff',10,{e:2.5})}}:{t:'Falta madeira para a jangada',f:0}:tem('fibra')>=AMARRA?{t:`Amarrar com ${AMARRA} fibras`,r:'Amarrar',i:'fibra',f:()=>{manda({a:'a'});SOM.obra();solta(VAGA.x,.6,VAGA.z,'#e8d6a0',24,{e:3})}}:{t:`Faltam fibras para amarrar (${tem('fibra')} de ${AMARRA})`,f:0})}
  // na jangada: remar (só na própria), baú, corda na vela. Puxando um animal, primeiro se prende a corda
@@ -2195,7 +2245,7 @@ function opcoes(){
  if(PL.bordo){if(naNeblina())return{t:MINHA?'Atravessar a neblina':'Voltar ao seu mar',r:'Entrar',i:'nuvem',f:atravessa};return{t:'Largar o remo',r:'Levantar',i:'mao',f:levanta}}
  let m=null;for(const o of acoes())if(!m||o.q<m.q)m=o;
  // árvore, pedra ou arbusto só quando não há mais nada para usar por perto
- if((!m||!m.f)&&!PL.nada){let n=null,q=3.2;const I=ISL.find(I=>hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.8);if(I)for(const v of I.nos)if(v.vivo&&!doChaoP(v)){const e=hypot(PL.x-v.x,PL.z-v.z);if(e<q){q=e;n=v}}if(n){const o=acaoPlanta(n);if(m)o.t=m.t;return o}}
+ if((!m||!m.f)&&!PL.nada&&!(PL.tor&&PL.ta>2.2)){let n=null,q=3.2;const I=ISL.find(I=>hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.8);if(I)for(const v of I.nos)if(v.vivo&&!doChaoP(v)){const e=hypot(PL.x-v.x,PL.z-v.z);if(e<q){q=e;n=v}}if(n){const o=acaoPlanta(n);if(m)o.t=m.t;return o}}
  return m}
 const doChao=it=>{const l=KS.filter(k=>it[k]>0);return l.length==1?nomeN(l[0],it[l[0]]):'os itens do chão'};
 const cheia=()=>{if(!lotada())return false;aviso('Mochila cheia','Volte e guarde o que já achou.',1800);return true};
@@ -2212,33 +2262,33 @@ function poeArromba(ms){arromba=ms?{ini:performance.now(),ms}:null;const e=$('ar
 /* ───────── construir: a peça transparente gruda na grade; verde pode, vermelho não pode e a barra diz por quê ───────── */
 let OBR=null,tOb=0,ultOb='';const OBS=[['p','piso','Piso'],['w','parede','Parede'],['d','porta','Porta'],['j','janela','Janela'],['t','telhado','Telhado'],['bau','bau','Baú'],['x','lixo','Remover']],GF={};
 const mFan=new T.MeshBasicMaterial({color:'#7dff9a',transparent:true,opacity:.55,depthWrite:false,fog:false}),fanO=new T.Mesh(gB,mFan);fanO.visible=false;fanO.renderOrder=7;S.add(fanO);
-const fanGeo=(t,r)=>GF[t+r]||(GF[t+r]=t=='bau'?gB.clone().scale(1.12,1.12,1.12):t=='mesa'?PECA.mesa.clone().translate(-BANCO,0,0):t=='fogueira'||t=='chuva'?PECA[t]:t=='t'?telhaGeo([['t',0,0,0,0]]):larGeo([[t,0,0,r,0]],null)),rv=V();
+const fanGeo=(t,r)=>GF[t+r]||(GF[t+r]=t=='farol'&&r>1?(()=>{const g=new T.Group(),l=[torre(r).fora,baseTorre(r,.5,0)].map(q=>new T.Mesh(q));g.add(...l);return solda(g,l,mS).geometry})():t=='farol'?PECA.farol:t=='bau'?gB.clone().scale(1.12,1.12,1.12):t=='mesa'?PECA.mesa.clone().translate(-BANCO,0,0):t=='fogueira'||t=='chuva'?PECA[t]:t=='t'?telhaGeo([['t',0,0,0,0]]):larGeo([[t,0,0,r,0]],null)),rv=V();
 // ponto do chão embaixo do cursor ou do dedo
-function pontoEm(x,y){rv.set(x/LW*2-1,1-y/LH*2,.5).unproject(cam).sub(cam.position).normalize();const c=cam.position;for(let t=1.5;t<46;t+=.35){const X=c.x+rv.x*t,Z=c.z+rv.z*t;if(c.y+rv.y*t<=chaoEm(X,Z))return[X,Z]}return null}
+function pontoEm(x,y){rv.set(x/LW*2-1,1-y/LH*2,.5).unproject(cam).sub(cam.position).normalize();const c=cam.position;for(let t=1.5;t<46;t+=.35){const X=c.x+rv.x*t,Z=c.z+rv.z*t;if(c.y+rv.y*t<=chaoEm(X,Z,c.y+rv.y*t))return[X,Z]}return null}
 const noMolde=(x,y)=>{if(!fanO.visible)return false;const g=fanO.geometry;if(!g.boundingSphere)g.computeBoundingSphere();pj.copy(g.boundingSphere.center).add(fanO.position).project(cam);return pj.z<1&&hypot((pj.x*.5+.5)*LW-x,(-pj.y*.5+.5)*LH-y)<90};
-function abreObra(t='p'){if(estado!='jogo'||!MINHA)return;if(PL.bordo||ilhaEm(PL.x,PL.z)!==MINHA){aviso('Construa na sua ilha','',1800);return}IR=null;OBR={t,r:0,al:null,at:null};ultOb='';hud.classList.add('obra');$('obP').innerHTML=OBS.map(([k,i,n],q)=>`<button class="sl" data-o="${k}" tabindex="-1" aria-label="${n}"><u>${q+1}</u>${ico(i)}<small>${n}</small></button>`).join('');miraObra()}
+function abreObra(t='p',nova=null){if(estado!='jogo'||!MINHA)return;if(PL.bordo||ilhaEm(PL.x,PL.z)!==MINHA){aviso('Construa na sua ilha','',1800);return}IR=null;OBR={t,r:0,al:null,at:null,nova,nv:t=='farol'?NV[nova]||nvFarol(MINHA.f)||1:1};ultOb='';hud.classList.add('obra');$('obP').innerHTML=OBS.map(([k,i,n],q)=>`<button class="sl" data-o="${k}" tabindex="-1" aria-label="${n}"><u>${q+1}</u>${ico(i)}<small>${n}</small></button>`).join('');miraObra()}
 // ao fechar, os botões do jogo voltam para o mesmo lugar da tela: o resto do toque que colocou a peça não pode acertar um deles
 let tFO=-1e4;addEventListener('click',e=>{if(performance.now()-tFO<450){e.stopPropagation();e.preventDefault()}},true);
 function fechaObra(){if(!OBR)return;OBR=null;tFO=performance.now();hud.classList.remove('obra');fanO.visible=false}
 const faltamTxt=c=>{const l=Object.entries(c).filter(([k,n])=>tem(k)<n);return(l.length>1||l[0]&&l[0][1]-tem(l[0][0])>1?'Faltam ':'Falta ')+faltaDe(c)};
-const faltaDe=c=>Object.entries(c).filter(([k,n])=>tem(k)<n).map(([k,n])=>nomeN(k,n-tem(k))).join(' e ');
+const emLista=l=>l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0]||'',faltaDe=c=>emLista(Object.entries(c).filter(([k,n])=>tem(k)<n).map(([k,n])=>nomeN(k,n-tem(k))));
 // até onde vai a linha de A a B (contados da ilha) antes de bater em uma parede: apontar para a parede é apontar para o pé dela, do lado de cá. de: ignora o que está mais perto que isso
 function ateParede(I,A,B,de=0){let m=1;for(const[t,i,j,r,y]of I.pl){if(!naBorda(t))continue;const a=i*3,b=j*3,p=r?A[0]-a:A[2]-b,q=r?B[0]-a:B[2]-b;if(p*q>=0)continue;const s=p/(p-q),h=A[1]+(B[1]-A[1])*s,u=r?A[2]+(B[2]-A[2])*s-b:A[0]+(B[0]-A[0])*s-a;if(s<de||s>m||u<0||u>3||h<y-.3||h>y+2.7)continue;m=s}
  if(m<1)m=max(0,m-.3/(hypot(B[0]-A[0],B[2]-A[2])||1));return[A[0]+(B[0]-A[0])*m,A[2]+(B[2]-A[2])*m]}
 function miraObra(){
- const I=MINHA,o=OBR,mouse=!document.body.classList.contains('toque');if(!o||!I)return;let p=mouse?pontoEm(rato.x,rato.y):o.al;const doDedo=!p,ob=TAMO[o.t];if(!p)p=[PL.x+sin(cy)*3.4,PL.z+cos(cy)*3.4];if(ob&&I.pl.length){const c=doDedo?{x:PL.x,y:PL.y+1,z:PL.z}:cam.position,y=doDedo?PL.y+1:chaoEm(p[0],p[1]),q=ateParede(I,[c.x-I.x,c.y,c.z-I.z],[p[0]-I.x,y,p[1]-I.z],doDedo?0:hypot(c.x-PL.x,c.z-PL.z)/(hypot(c.x-p[0],c.z-p[1])||1)-.06);p=[q[0]+I.x,q[1]+I.z]}let x=p[0]-PL.x,z=p[1]-PL.z;const h=hypot(x,z);if(h>12){x*=12/h;z*=12/h}x+=PL.x-I.x;z+=PL.z-I.z;
+ const I=MINHA,o=OBR,mouse=!document.body.classList.contains('toque');if(!o||!I)return;let p=mouse?pontoEm(rato.x,rato.y):o.al;const doDedo=!p,t0=o.t,ob=TAMO[t0];const lo=t0=='farol'?FAROL[o.nv].l+3:3.4;if(!p)p=[PL.x+sin(cy)*lo,PL.z+cos(cy)*lo];if(ob&&I.pl.length){const c=doDedo?{x:PL.x,y:PL.y+1,z:PL.z}:cam.position,y=doDedo?PL.y+1:chaoEm(p[0],p[1]),q=ateParede(I,[c.x-I.x,c.y,c.z-I.z],[p[0]-I.x,y,p[1]-I.z],doDedo?0:hypot(c.x-PL.x,c.z-PL.z)/(hypot(c.x-p[0],c.z-p[1])||1)-.06);p=[q[0]+I.x,q[1]+I.z]}let x=p[0]-PL.x,z=p[1]-PL.z;const h=hypot(x,z);if(h>12){x*=12/h;z*=12/h}x+=PL.x-I.x;z+=PL.z-I.z;
  const viva=n=>!!(I.nos[n]&&I.nos[n].vivo),bau=I.bau&&[I.bau.x-I.x,I.bau.z-I.z,I.bauG.rotation.y],i=floor(x/3),j=floor(z/3),t=o.t;let a=null,custo=null;
  if(t=='x'){let m=1.5;for(const q of I.pl){const d=naBorda(q[0])?ateBorda(x,z,q[1],q[2],q[3]):q[1]==i&&q[2]==j?q[0]=='t'?.7:.9:9;if(d<m){m=d;a={t:q[0],i:q[1],j:q[2],r:q[3],y:q[4]}}}if(!a)a={t:'p',i,j,r:0,e:'Aponte para uma peça da casa'}}
- else if(ob){const e=ob.solta?null:encosta(I.pc,x,z,o.r,atan2(PL.x-I.x-x,PL.z-I.z-z),ob),ry=e?e.ry:(t=='bau'?BAU[2]:0)+o.r*PI/4,mv=I.d&&I.d.mv;x=e?e.x:round(x*4)/4;z=e?e.z:round(z*4)/4;a={t,x,z,ry,par:e&&e.par,...lugarMovel(I.m,I.pc,viva,t,x,z,ry,mv,bau)};custo=t!='bau'||I.bau?null:DEVOLVE_BAU}
- else if(naBorda(t)){let m=1e9;for(const[u,v,r]of bordasDe(i,j)){const q=podePor(I.m,I.pc,viva,bau,t,u,v,r,I.d&&I.d.mv),d=ateBorda(x,z,u,v,r)+(q.e?1.2:0);if(d<m){m=d;a={t,i:u,j:v,r,...q}}}custo=PECAS[t].c}
- else{a={t,i,j,r:0,...podePor(I.m,I.pc,viva,bau,t,i,j,0,I.d&&I.d.mv)};custo=PECAS[t].c}
+ else if(ob){const e=ob.solta?null:encosta(I.pc,x,z,o.r,atan2(PL.x-I.x-x,PL.z-I.z-z),ob),l0=t=='farol'&&I.f&8?I.lg.farol:null,ry=e?e.ry:(t=='bau'?BAU[2]:l0?l0[2]:0)+o.r*PI/4;[x,z]=l0&&o.nova&&hypot(x-l0[0],z-l0[1])<4.5?l0:e?[e.x,e.z]:[round(x*4)/4,round(z*4)/4];a={t,x,z,ry,par:e&&e.par,...lugarMovel(I.m,I.pc,viva,t,x,z,ry,presentes(I.d&&I.d.mv,I.f),bau,o.nv)};if(t=='farol'&&!a.e&&hypot(PL.x-I.x-x,PL.z-I.z-z)<FAROL[o.nv].q+.5)a.e='Chegue um pouco para trás';custo=o.nova?OBRAS[o.nova].c:t!='bau'||I.bau?null:DEVOLVE_BAU}
+ else if(naBorda(t)){let m=1e9;for(const[u,v,r]of bordasDe(i,j)){const q=podePor(I.m,I.pc,viva,bau,t,u,v,r,presentes(I.d&&I.d.mv,I.f)),d=ateBorda(x,z,u,v,r)+(q.e?1.2:0);if(d<m){m=d;a={t,i:u,j:v,r,...q}}}custo=PECAS[t].c}
+ else{a={t,i,j,r:0,...podePor(I.m,I.pc,viva,bau,t,i,j,0,presentes(I.d&&I.d.mv,I.f))};custo=PECAS[t].c}
  if(!a.e&&custo&&!paga(custo))a.e=faltamTxt(custo);o.at=a;
- fanO.geometry=fanGeo(a.t,ob?0:a.r);fanO.visible=!(t=='x'&&a.e);mFan.color.set(t=='x'||a.e?'#ff5a3c':'#7dff9a');const X=I.x+(ob?a.x:a.i*3),Z=I.z+(ob?a.z:a.j*3);fanO.position.set(X,a.y??max(altM(I.m,x,z),pisoDe(I.pc,x,z)??-99)+.35,Z);fanO.rotation.y=ob?a.ry:0;fanO.scale.setScalar(t=='x'?1.03:1);
- const n=ob?ob.n:OBS.find(q=>q[0]==t)[2],txt=a.e||(t=='x'?'Remover '+PECAS[a.t].n.toLowerCase()+': o material volta':n+(custo?': '+Object.entries(custo).map(([k,q])=>nomeN(k,q)).join(' e '):a.par?(t=='mesa'?' encostada na parede':' encostado na parede'):': escolha o lugar')),ch=t+txt+!!a.e;
+ fanO.geometry=fanGeo(a.t,a.t=='farol'?o.nv:ob?0:a.r);fanO.visible=!(t=='x'&&a.e);mFan.color.set(t=='x'||a.e?'#ff5a3c':'#7dff9a');const X=I.x+(ob?a.x:a.i*3),Z=I.z+(ob?a.z:a.j*3);fanO.position.set(X,a.y??max(altM(I.m,x,z),pisoDe(I.pc,x,z)??-99)+.35,Z);fanO.rotation.y=ob?a.ry:0;fanO.scale.setScalar(t=='x'?1.03:1);
+ const n=o.nova?OBRAS[o.nova].n:ob?ob.n:OBS.find(q=>q[0]==t)[2],txt=a.e||(t=='x'?'Remover '+PECAS[a.t].n.toLowerCase()+': o material volta':n+(custo?': '+emLista(Object.entries(custo).map(([k,q])=>nomeN(k,q))):a.par?(t=='mesa'?' encostada na parede':' encostado na parede'):': escolha o lugar')),ch=t+txt+!!a.e;
  if(ch!==ultOb){ultOb=ch;$('obT').textContent=txt;$('obT').classList.toggle('nao',!!a.e);$('obOk').classList.toggle('nao',!!a.e);$('obOk').innerHTML=ico(t=='x'?'lixo':'certo')+`<span>${t=='x'?'Remover':'Colocar'}</span>`;$('obG').hidden=!ob||t=='fogueira';for(const b of $('obP').children)b.classList.toggle('usa',b.dataset.o==t)}}
 function obraViva(dt){if(!OBR)return;if(PL.bordo||PL.nada||area!==MINHA){fechaObra();return}if(hypot(joy.x,joy.y)>.25)OBR.al=null;if((tOb-=dt)<=0){tOb=.07;miraObra()}}
 function colocaObra(){if(!OBR)return;miraObra();const a=OBR.at,I=MINHA;if(!a||a.e){SOM.alerta();return}const bau=!!TAMO[a.t],X=I.x+(bau?a.x:(a.i+.5)*3),Z=I.z+(bau?a.z:(a.j+.5)*3);PL.yaw=atan2(X-PL.x,Z-PL.z);
- if(bau){manda({a:a.t=='bau'?'bm':'mo',k:a.t,x:a.x,z:a.z,r:r2(a.ry)});SOM.madeira();fechaObra();PL.pega=0;PL.tp='chao';PL.pegaEm=null;PL.guarda=.9;empunha(H,null)}else{manda({a:OBR.t=='x'?'cr':'cb',t:a.t,i:a.i,j:a.j,r:a.r});SOM.obra();martela()}solta(X,(a.y||0)+.4,Z,'#e8d6a0',14,{e:2,f:2.4})}
+ if(bau){manda({a:OBR.nova?'o':a.t=='bau'?'bm':'mo',k:OBR.nova||a.t,x:a.x,z:a.z,r:r2(a.ry)});SOM.madeira();fechaObra();PL.pega=0;PL.tp='chao';PL.pegaEm=null;PL.guarda=.9;empunha(H,null)}else{manda({a:OBR.t=='x'?'cr':'cb',t:a.t,i:a.i,j:a.j,r:a.r});SOM.obra();martela()}solta(X,(a.y||0)+.4,Z,'#e8d6a0',14,{e:2,f:2.4})}
 function teclaObra(k){if(/^Digit[1-7]$/.test(k)){OBR.t=OBS[k[5]-1][0];miraObra()}else if(k=='KeyR')OBR.r=(OBR.r+1)%8;else if(k=='KeyE'||k=='Enter'||k=='KeyF')colocaObra();else if(k=='KeyB'||k=='Escape')fechaObra();else return false;return true}
 $('obP').addEventListener('click',e=>{const b=e.target.closest('.sl');if(b&&OBR){OBR.t=b.dataset.o;miraObra()}});
 for(const[k,f]of[['obOk',colocaObra],['obG',()=>{if(OBR)OBR.r=(OBR.r+1)%8;miraObra()}],['obX',fechaObra],['obA',()=>abreObra()],['fazB',abreCriacao]])$(k).onpointerdown=e=>{e.preventDefault();f()};
@@ -2290,7 +2340,7 @@ const naJan=(p,yaw,x,z)=>{const dx=x-p.x,dz=z-p.z,s=sin(yaw),c=cos(yaw);return[d
 function noConves(px,pz){let h=-99;const ve=(x,y,z,yaw,rx,rz,k)=>{if(abs(px-x)>4.1||abs(pz-z)>4.1)return;const[u,w]=naJan({x,z},yaw,px,pz);if(abs(u)<CV[0]*k&&abs(w)<CV[1]*k)h=max(h,y+CV[2]*k-w*sin(rx)+u*sin(rz))};
  if(pronta())ve(B.x,B.y,B.z,B.yaw,jg.g.rotation.x,jg.g.rotation.z,jg.g.scale.x);for(const P of PAR.values())if(P.r.visible){const p=P.r.position,r=P.r.rotation;ve(p.x,p.y,p.z,r.y,r.x,r.z,P.r.scale.x)}
  for(const I of ISL)if(I.jan&&I.jan.visible){const p=I.jan.position;ve(I.x+p.x,p.y-I.sink,I.z+p.z,I.jan.rotation.y,0,0,I.jan.scale.x)}return h}
-const pisa=(x,z)=>max(chaoEm(x,z),noConves(x,z));
+const pisa=(x,z,y0,y1)=>max(chaoEm(x,z,y0,y1),noConves(x,z));
 /* carona: em pé na jangada de outra pessoa. O que vale é o lugar dentro dela (u, w); a jangada leva a pessoa junto, vira junto e balança junto */
 let CAR=null,ESP=null,avCar=-1e9;
 function achaCarona(){if(!PL.bordo&&!PL.nada&&!morto)for(const P of PAR.values()){if(!P.on||!P.r.visible)continue;const p=P.r.position;if(abs(PL.x-p.x)>4.1||abs(PL.z-p.z)>4.1||PL.y<p.y-.2||PL.y>p.y+3.4)continue;const[u,w]=naJan(p,P.r.rotation.y,PL.x,PL.z);const k=P.r.scale.x;if(abs(u)>=CV[0]*k||abs(w)>=CV[1]*k)continue;
@@ -2303,14 +2353,14 @@ function sobeCarona(P,q){ const[x,z]=doJan(P.r.position,P.r.rotation.y,q[0],q[1]
 function anda(dt){
  const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+joy.y;let s=(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x;if(PL.bordo)s+=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);else cy-=((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*dt*2.2;
  if(PL.bordo){navega(dt,clamp(f,-1,1),clamp(s,-1,1));return}
- const ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||(joy.c=hypot(joy.x,joy.y)>(joy.c?.78:.93)))&&!PL.nada;if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
+ noTorre();if(PL.chao)PL.yc=PL.y;const yq=min(PL.y,PL.yc??PL.y),ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||(joy.c=hypot(joy.x,joy.y)>(joy.c?.78:.93)))&&!PL.nada;if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
  const v=l>.1?(PL.nada?3.2:cor?8.3:5.4)*min(1,l)*(PL.golpe>=0?.45:1):0;PL.vel=lerp(PL.vel,v,1-Math.exp(-dt*12));
  if(l>.1){PL.yaw+=dif(PL.yaw,atan2(mx,mz))*(PL.golpe>=0&&PL.alvo?0:1-Math.exp(-dt*13));const st=PL.vel*dt,ux=mx/hypot(mx,mz),uz=mz/hypot(mx,mz);
-  const livre=(x,z)=>{if(CAR&&PL.chao&&CAR.P.vj>1.5){const[u,w]=naJan(CAR.P.r.position,CAR.P.r.rotation.y,x,z),k=CAR.P.r.scale.x;if(abs(u)>CV[0]*k-.12||abs(w)>CV[1]*k-.12)return false}const h=pisa(x,z);return h-PL.y<(pisoEm(x,z)>-50?1.35:.55+st*1.6)||PL.nada&&h<.9};
+  const livre=(x,z)=>{if(CAR&&PL.chao&&CAR.P.vj>1.5){const[u,w]=naJan(CAR.P.r.position,CAR.P.r.rotation.y,x,z),k=CAR.P.r.scale.x;if(abs(u)>CV[0]*k-.12||abs(w)>CV[1]*k-.12)return false}const h=pisa(x,z,yq,PL.y);if(PL.tor&&PL.y-h>1.25&&PL.chao||tetoEm(x,z,yq,PL.y)-h<1.62)return false;return h-PL.y<(pisoEm(x,z,yq,PL.y)>-50?1.35:.55+st*1.6)||PL.nada&&h<.9};
   if(livre(PL.x+ux*st,PL.z+uz*st)){PL.x+=ux*st;PL.z+=uz*st}else if(livre(PL.x+ux*st,PL.z))PL.x+=ux*st*.8;else if(livre(PL.x,PL.z+uz*st))PL.z+=uz*st*.8}
  for(const I of ISL){if(hypot(I.x-PL.x,I.z-PL.z)>I.m.r*1.7)continue;const q=(o,r)=>{const dx=PL.x-o.x,dz=PL.z-o.z,d=hypot(dx,dz),m=r+.38;if(d<m&&d>.001){PL.x=o.x+dx/d*m;PL.z=o.z+dz/d*m}};for(const n of I.nos)if(n.vivo&&n.tipo!='arbusto'&&!doChaoP(n))q(n,n.r*.85);for(const c of I.col)q(c,c.r);for(const c of I.cxs)q(c,.55);if(I.bau)q(I.bau,.75)}
- paredes(ox,oz);PL.x=clamp(PL.x,-W*.96,W*.96);PL.z=clamp(PL.z,-W*.96,W*.96);
- const h=pisa(PL.x,PL.z),ag=ondaR(PL.x,PL.z),era=PL.nada;PL.nada=h<ag-1.15&&PL.y<ag-.6;
+ paredes(ox,oz);torreAnda(ox,oz);PL.x=clamp(PL.x,-W*.96,W*.96);PL.z=clamp(PL.z,-W*.96,W*.96);
+ const h=pisa(PL.x,PL.z,yq,PL.y),ag=ondaR(PL.x,PL.z),era=PL.nada;if(PL.vy>0&&PL.y+1.72>tetoEm(PL.x,PL.z,yq,PL.y))PL.vy=0;PL.nada=h<ag-1.15&&PL.y<ag-.6;
  if(PL.nada){if(!era){SOM.agua();solta(PL.x,ag,PL.z,'#f2fffd',22,{e:1,s:.05,vy:3.6})}PL.y=lerp(PL.y,ag-1.12,1-Math.exp(-dt*7));PL.vy=0;PL.chao=false;PL.fundo+=(-h>2.6?dt:-dt*2);PL.fundo=max(0,PL.fundo)}
  else{PL.fundo=0;if(PL.chao&&K.Space){PL.vy=6.6;PL.chao=false}PL.vy-=17*dt;PL.y+=PL.vy*dt;if(PL.y<=h||PL.chao&&PL.y-h<.5&&PL.vy<=0){PL.y=PL.y<h?lerp(PL.y,h,1-Math.exp(-dt*22)):h;if(PL.y<h-.6)PL.y=h-.6;PL.vy=0;PL.chao=true}else PL.chao=PL.y-h<.05;if(PL.y<ag-1.1&&h<ag-1.15)PL.nada=true}
 
@@ -2589,7 +2639,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld()}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=24;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=25;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
@@ -2634,7 +2684,7 @@ function pares(dt){
    if(a[11]>3.5&&random()<dt*a[11])for(const k of[-1.7,1.7])solta(x+s*2.6+c*k,.2,z+c*2.6-s*k,'#f2fffd',1,{f:.8,vy:1.7,g:-8,s:.05,v:.55,e:.5})}
   P.passo+=dt*(modo==1?4:2+a[5]*1.75);if(P.gc!==null&&a[7]!==P.gc){P.golpe=0;P.no=naFrente(a[1],a[3],a[4]);P.tipo=P.no?GOLPE[TIPOS[P.no.tipo].item]:'luta';empunha(P.p,P.tipo=='luta'&&!P.mac?null:FERR[P.tipo]);P.guarda=2.2}if((P.guarda=(P.guarda||0)-dt)<0&&P.p.fer!==(P.arma?'fA':P.mac?'fM':null))empunha(P.p,P.arma?'fA':P.mac?'fM':null);const vy=P.yA===undefined?0:(a[2]-P.yA)/max(dt,.004);P.yA=a[2];P.vy=lerp(P.vy||0,vy,1-Math.exp(-dt*14));P.gc=a[7];aljava(P.p,!!P.arma);if(P.dor>0)P.dor-=dt*1.8;if(P.golpe>=0){P.golpe+=dt/(P.tipo=='arco'&&P.golpe>.5?.8:.48);if(P.golpe>=1)P.golpe=-1}if(P.mart>=0&&(P.mart+=dt/1.2)>=1)P.mart=-1;
   if(modo==1&&jv){const v=pTmp.set(0,.2,-1.38).multiplyScalar(P.r.scale.x).applyEuler(P.r.rotation);P.g.position.copy(P.r.position).add(v);P.g.rotation.copy(P.r.rotation);empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:1,rem:a[5]>.1?sin(uT.value*4)*.12:0},dp)}
-  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dp)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}if(po)poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,dor:P.dor,tipo:P.tipo,pega:-1,ar:P.cr?a[2]-ondaR(a[1],a[3])>1.1:a[2]-pisa(a[1],a[3])>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dp)}}
+  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3],a[2])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dp)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}if(po)poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,dor:P.dor,tipo:P.tipo,pega:-1,ar:P.cr?a[2]-ondaR(a[1],a[3])>1.1:a[2]-pisa(a[1],a[3])>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dp)}}
   poeNome(P.tag,P.g.position,1);P.tag.material.opacity=P.pausa?.5:1}
  leva();
  // quem está de carona é desenhado a partir da jangada que aparece aqui (a minha ou a de outro), não da posição que chegou: assim não escorrega
@@ -2743,16 +2793,16 @@ const alv=V(),pos=V();
 function camera(dt){
  // no celular a câmera vira devagar para trás de quem anda; mexer nela com o dedo segura por um instante. De frente para a câmera ela não gira
  if(MOVEL&&!PL.bordo){const q=estado=='jogo'&&olhou<=0&&PL.vel>1&&!OBR&&!ARMA&&PL.golpe<0?sin(dif(cy,PL.yaw))*1.05*min(1,PL.vel/5.4):0;giro=lerp(giro,q,firme(5,dt));if(abs(giro)>.002)cy+=giro*dt}
- olhou-=dt;const D=PL.bordo?cDz+5.5:CAR&&CAR.P.vj>1?cDz+3.5:cDz;cD=lerp(cD,D,1-Math.exp(-dt*4));const y=(PL.bordo?B.y+1.6:PL.y+(PL.nada?1.25:1.45));desv=desv.map(v=>v*Math.exp(-dt*5));alv.lerp(pos.set(PL.x+desv[0],y+desv[1],PL.z+desv[2]),PL.bordo?1:firme(24,dt));if(alv.distanceTo(pos)>12)alv.copy(pos);
+ olhou-=dt;const D=PL.tor&&!PL.bordo&&PL.ta<FAROL[PL.tor.nv].H-.6?min(cDz,5.2):PL.bordo?cDz+5.5:CAR&&CAR.P.vj>1?cDz+3.5:cDz;cD=lerp(cD,D,1-Math.exp(-dt*4));const tor=PL.tor&&!PL.bordo?PL.ta>FAROL[PL.tor.nv].H-.6?2:PL.ta>-.5?1:0:0,y=(PL.bordo?B.y+1.6:PL.y+(PL.nada?1.25:1.45));desv=desv.map(v=>v*Math.exp(-dt*5));alv.lerp(pos.set(PL.x+desv[0],y+desv[1],PL.z+desv[2]),PL.bordo?1:firme(24,dt));if(alv.distanceTo(pos)>12)alv.copy(pos);
  mW=lerp(mW,MIRA?1:0,firme(11,dt));if(mW<.004)mW=0;if(MIRA&&MIRA.vai){const m=MIRA.vai,k=firme(14,dt);cy+=dif(cy,m.y)*k;cp=lerp(cp,m.p,k);if((m.t-=dt)<=0)MIRA.vai=null}else if(!MIRA&&cpV!==null){cp=lerp(cp,cpV,firme(7,dt));if(abs(cp-cpV)<.01)cpV=null}
- const p=PL.bordo?max(cp,.12):cp,ox=-cos(cy)*LADOM*mW,oz=sin(cy)*LADOM*mW,oy=.3*mW,cDm=lerp(cD,3.1,mW);let d=cDm;const at=q=>pos.set(alv.x+ox-sin(cy)*cos(p)*q,alv.y+oy+sin(p)*q,alv.z+oz-cos(cy)*cos(p)*q);
- for(let q=1.5;q<=cDm;q+=.7){at(q);if(alt(pos.x,pos.z)>pos.y-.35){d=max(1.6,q-.6);break}}uCD.value=d-.9;at(d);pos.y=max(pos.y,alt(pos.x,pos.z)+.4,.55);cam.position.copy(pos);
+ const p=PL.bordo?max(cp,.12):tor==1?min(cp,.4):cp,ox=-cos(cy)*LADOM*mW,oz=sin(cy)*LADOM*mW,oy=.3*mW,cDm=lerp(cD,3.1,mW);let d=cDm;const at=q=>pos.set(alv.x+ox-sin(cy)*cos(p)*q,alv.y+oy+sin(p)*q,alv.z+oz-cos(cy)*cos(p)*q);
+ for(let q=1.5;q<=cDm;q+=.7){at(q);if(alt(pos.x,pos.z)>pos.y-.35){d=max(1.6,q-.6);break}}uCD.value=d-.9;at(d);if(!PL.bordo){const q=tor?99:tetoEm(PL.x,PL.z,PL.y,PL.y);if(q<90)pos.y=min(pos.y,q-.3)}pos.y=max(pos.y,alt(pos.x,pos.z)+.4,.55);cam.position.copy(pos);
  if(tremor>0){tremor-=dt;const q=max(0,tremor)*.42,t=uT.value;cam.position.x+=cos(cy)*sin(t*67)*q;cam.position.z-=sin(cy)*sin(t*67)*q;cam.position.y+=sin(t*53+1)*q*.8}cam.lookAt(alv.x+ox,alv.y+.35+oy,alv.z+oz);abreVista()}
 /* alguma árvore entre a câmera e o jogador? a ilha dela passa a usar o material que fica transparente ali */
 for(const m of[mTf,mT1f]){const q=new T.InstancedMesh(G.palma,m,1);q.setMatrixAt(0,new T.Matrix4().makeScale(0,0,0));q.setColorAt(0,new T.Color('#fff'));q.receiveShadow=true;q.visible=false;S.add(q)}   // só para preparar o material antes do jogo
 const vFr=V();function abreVista(){cam.getWorldDirection(vFr);const c=cam.position,L=uCD.value+.8;
  for(const I of ISL){if(!I.alta.length)continue;let b=false;if(estado!='inicio'&&hypot(c.x-I.x,c.z-I.z)<I.m.r*1.4+9)for(const n of I.nos){if(!n.vivo)continue;const x=n.x-c.x,z=n.z-c.z;if(abs(x)>15||abs(z)>15||!ALTAS.includes(n.tipo)&&n.tipo!='palma')continue;const y=n.y-I.sink+3.5*n.s-c.y,t=x*vFr.x+y*vFr.y+z*vFr.z;if(t>-2&&t<L&&x*x+y*y+z*z-t*t<8.7){b=true;break}}
-  if(!!I.furo!==b){I.furo=b;for(const q of I.alta){const m=(b?FURA:SEMFURO).get(q.material);if(m)q.material=m}}}mCoc.material=iCoc&&iCoc.furo?mTf:mT;for(const I of ISL)if(I.telha)I.telha.visible=I.tv&&!embaixo(I)}
+  if(!!I.furo!==b){I.furo=b;for(const q of I.alta){const m=(b?FURA:SEMFURO).get(q.material);if(m)q.material=m}}}mCoc.material=iCoc&&iCoc.furo?mTf:mT;for(const I of ISL){if(I.telha)I.telha.visible=I.tv&&!embaixo(I);if(I.tf)I.tf.visible=I.tfv&&(estado=='inicio'||PL.tor!==I)}}
 function camInicio(t,dt){uCD.value=0;
  if(ENT){const E=ENT,p=H.g.position.set(E.x,E.y,E.z),[x0,y0,x1,y1]=livreR,F=36,k=2*Math.tan(F*PI/360),pe=LW<LH*1.05,e=LH/innerHeight,px=min((y1-y0)*(pe?.96:.6),(x1-x0)*(pe?.95:.9))*e,D=clamp(1.9*LH/(k*max(60,px)),3.4,14),a=E.az+(calmo?0:sin(t*.17)*.09),y=p.y+1;if(!E.arr)E.g*=1-min(1,dt*.5);H.g.rotation.set(0,E.az+E.g-.12,0);
   poseia(H,{modo:0,vel:0,passo:0,golpe:-1,pega:-1,t:uT.value,x:p.x,y:p.y,z:p.z,vy:0},dt);const X=p.x+sin(a)*D,Z=p.z+cos(a)*D;cam.position.set(X,max(p.y+1.25+D*.03,alt(X,Z)+.6),Z);cam.lookAt(p.x,y,p.z);cam.fov=F;cam.setViewOffset(LW,LH,LW/2-(x0+x1)/2*e,LH/2-(pe?(y0+y1)/2:y0+(y1-y0)*.62)*e,LW,LH);minhaTag.visible=false;return}
@@ -2841,7 +2891,7 @@ let limite=le('ilhas-fps')?le('ilhas-fps')=='60':MOVEL,rapidas=0,tQ=0,iQ=0;const
 /* o que aparece em cada ilha depende da distância: longe só o chão e as árvores simples */
 const LONGE=()=>leve?95:120;
 function visiveis(x=PL.x,z=PL.z){cocos(x,z);longeJ(x,z);for(const I of ISL){const d=hypot(x-I.x,z-I.z)-I.m.r;I.g.visible=d<(leve?430:545);I.chao.renderOrder=leve?0:-2;const lg=d>LONGE();if(I.longe!==lg){I.longe=lg;const t=terreno(I.m);I.chao.geometry=lg?t.l:t.g;for(const m of I.alta)m.userData.V.longe.geometry=modelo(m.userData.tipo+(lg?'X':'L'))}
-  if(d<85&&!I.enf)enfeita(I);for(const m of I.peq)m.visible=d<(leve&&m.userData.enf?38:55);for(const m of I.med)m.visible=d<150;if(I.casa){const lc=d>65;if(I.cl!==lc){I.cl=lc;I.casa.geometry=casaGeo(I.m,I.f,lc,I.lg)}I.casa.visible=d<(I.f&8?560:380);I.claro.visible=uAce.value>.02&&d<(I.f&8?560:260);}if(I.bauG)I.bauG.visible=!!I.bau&&d<130;{const v=d<(leve?240:380);if(I.lar)I.lar.visible=v;if(I.somb)I.somb.visible=v;I.tv=v;if(I.telha)I.telha.visible=v&&!embaixo(I)}if(I.jan&&I.d)I.jan.visible=!I.d.o&&!!I.d.b&&d<260;if(I.placa)I.placa.visible=d<430&&estado!='inicio'}
+  if(d<85&&!I.enf)enfeita(I);for(const m of I.peq)m.visible=d<(leve&&m.userData.enf?38:55);for(const m of I.med)m.visible=d<150;if(I.casa){const lc=d>65;if(I.cl!==lc){I.cl=lc;I.casa.geometry=casaGeo(I.m,I.f,lc,I.lg)}I.casa.visible=d<(I.f&8?560:380);I.claro.visible=uAce.value>.02&&d<(I.f&8?560:260);if(I.tf){I.tfv=d<560;I.td.visible=d<120}}if(I.bauG)I.bauG.visible=!!I.bau&&d<130;{const v=d<(leve?240:380);if(I.lar)I.lar.visible=v;if(I.somb)I.somb.visible=v;I.tv=v;if(I.telha)I.telha.visible=v&&!embaixo(I)}if(I.jan&&I.d)I.jan.visible=!I.d.o&&!!I.d.b&&d<260;if(I.placa)I.placa.visible=d<430&&estado!='inicio'}
  const fg=estado=='inicio'?ISL[0]:PL;brasa.visible=U.uLuz.value<.9&&ISL.some(I=>I.f&1&&hypot(fg.x-I.x,fg.z-I.z)<70)}
 function placas(){for(const I of ISL)if(I.placa&&I.placa.visible){const y=min(I.m.topo,8)+13-I.sink,d=hypot(cam.position.x-I.x,cam.position.z-I.z),f=clamp(27*porPonto(d),1.4,40);I.placa.position.set(I.x,y+f*.6,I.z);I.placa.scale.set(4*f,f,1);I.placa.material.opacity=clamp((470-d)/90,0,1)*(d<30?.0:1)}}
 function tela(dt){
