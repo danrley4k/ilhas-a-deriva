@@ -147,6 +147,17 @@ São 20 quadrados (30 com a Mochila grande), e cada um leva até 20 do mesmo ite
 
 Toque rápido no ataque: atira no alvo (ação `ar`). Segurar: mira livre (`MIRA`, `miraViva`), e soltar manda `at` com o ponto onde a flecha deve cair. O caminho da flecha (`voo`) e onde ela para em morro ou parede (`paraVoo`) ficam em `public/mundo.js`, usados pela linha na tela e pelo servidor. O servidor acompanha a flecha no ar (`flechaLivre`) e acerta quem estiver no caminho naquela hora. Pular desiste do tiro.
 
+## Botões, barra rápida e janelas
+
+- **Atacar** (botão, clique ou F) só ataca: `golpe()`. Cortar, minerar e colher é só pelo botão de ação (`#bInt`, ou E), que chama `golpe(planta)`. Ele aparece perto de algo e some longe; fica apagado (`falta`) quando falta a ferramenta, e tocar nele diz qual. Segurar continua batendo na mesma planta (`rep`, `segurando`). Não há mais texto solto no meio da tela.
+- A barra rápida (`BAR`) guarda itens e ferramentas (`FERRA`). Arrasta-se da mochila para ela, de um quadrado para outro e para fora (tira). `MAO` é a arma escolhida na barra; o servidor confere e usa o dano dela (`DANO` e `armaDe`, em `mundo.js`).
+- Mochila e baú nunca rolam: `tamBolsa` testa cada número de colunas e fica com o maior quadrado que cabe. Quem mudar o cabeçalho, os títulos ou o rodapé dessa janela precisa ajustar as medidas fixas lá (há uma rede de segurança que encolhe se passar).
+- `telas.js` e `telabolsa.js`, nos testes, abrem todas as janelas em 13 tamanhos de tela e acusam o que rola ou sai da tela.
+
+## Fechar o jogo por um tempo
+
+`servidor/porta.js`. O dono (conta achada uma vez pelo apelido CR7 e guardada pelo número em `dono.json`, na pasta de dados) vê, em Menu, Conta, o botão **Fechar o jogo**. Todo mundo é avisado e sai em 30 segundos; só o dono entra até ele abrir de novo. Continua fechado mesmo se o servidor reiniciar. `/saude` mostra `aberto` e `dono`.
+
 ## Piratas
 
 Bots do servidor (`servidor/piratas.js`; o cabeçalho explica os campos). Atacam a ilha de quem está jogando e perto de casa, a partir de `INICIANTE` de experiência, com baú e sem escudo. O primeiro vem uns 5 minutos depois de cumprir isso; os outros, a cada 35 a 70 minutos de jogo (`c.pt` conta só o tempo jogado). Se o dono sai, eles somem e ninguém perde nada. `PIRATAS=5` no ambiente encurta para 5 segundos, só para teste.

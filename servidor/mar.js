@@ -128,12 +128,12 @@ class Mar {
       }
       case 'e': {                                                   // bater em bicho
         if (!pe || ag - j.golpe < 380 || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i], e = il.ini.find(e => e.id === d.e); if (!e || !perto(e.x, e.z, e.f.r + 4.4)) return; j.golpe = ag;
-        return this.fereBicho(j, il, e, c.feitos.lanca ? 40 : c.feitos.machado ? 22 : 12);
+        return this.fereBicho(j, il, e, M.DANO[M.armaDe(c.feitos, d.w)][0]);
       }
       case 'p': {                                                   // bater em outro jogador
         if (!pe || ag - j.golpe < 380) return; const v = this.js.get(d.id); if (!v || v === j || v.modo === 1 || !perto(v.x, v.z, 4)) return; j.golpe = ag;
         if (!this.podeFerir(j, v)) return;
-        v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, c.feitos.lanca ? 28 : c.feitos.machado ? 16 : 8, 'jogador', { n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.pertoDe(j, { t: 'pf', id: v.id }); return;
+        v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, M.DANO[M.armaDe(c.feitos, d.w)][1], 'jogador', { n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.pertoDe(j, { t: 'pf', id: v.id }); return;
       }
       case 'ar': {                                                  // atirar com o arco: em uma pessoa (v) ou em um bicho (i, e)
         if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na bancada.');
