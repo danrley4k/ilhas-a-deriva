@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const M = require('./public/mundo.js');
-const { ranking } = require('./servidor/ranking.js');
+const { ranking } = require('./servidor/ranking.js'), { historico } = require('./servidor/atualizacoes.js');
 const { Contas, nomeLimpo, nomeVale, corDe } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
@@ -37,6 +37,7 @@ guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID |
 /* novidades.json: { id, t: [frases curtas] }. Quem publica troca o id e as frases; cada jogador vê uma vez. É lido do disco também na hora de desligar, quando os arquivos novos já chegaram */
 const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)) }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();
 
+const HIST = historico(DADOS, NOV, versao);
 const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), porta = new Porta(DADOS, contas), porIp = new Map(), novas = new Map();
 let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
 
@@ -47,6 +48,7 @@ const servidor = http.createServer((req, res) => {
     const c = JSON.stringify({ ok: true, versao, jogadores: jogo.jogadores, mares: jogo.mares.size, ilhas: contas.m.size, grava: contas.falhou ? 'com erro' : DADOS === PROVISORIO ? 'provisório' : 'ok', google: GOOGLE_ID ? 'ligado' : 'desligado', aberto: !porta.fechado, dono: porta.dono ? 'ok' : 'não achado', memoriaMB: Math.round(process.memoryUsage().rss / 1048576), usoCpu: Math.round(gastoMs / Math.max(1, Date.now() - desde) * 1000) / 10 + '%', ligadoMin: Math.round(process.uptime() / 60) });
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(c); return;
   }
+  if (url === '/atualizacoes') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(HIST); return; }
   if (url === '/ranking') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(ranking(contas, jogo)); return; }
   if (url === '/nome') {                                // o apelido está livre?
     let n = ''; try { n = nomeLimpo(new URL(req.url, 'http://x').searchParams.get('n')); } catch (e) {} const vale = nomeVale(n), livre = vale && contas.livre(n);
