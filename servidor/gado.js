@@ -105,7 +105,7 @@ module.exports = {
   morreGado(j, a, il) {
     const o = this.donoG(a), g = this.crescido(a) ? M.GADO[a.k].ab : { carne: 1 }, ag = Date.now(), n = nome(a); this.gado.splice(this.gado.indexOf(a), 1); const s = JSON.stringify({ t: 'gm', id: a.id }); for (const q of this.js.values()) if (hypot(q.x - a.x, q.z - a.z) < 125) manda(q, s);
     if (a.jp) { const p = this.js.get(a.jp); if (p) p.sujo = true; } if (o) this.salvaGado(o);
-    if (j) { this.da(j, g); this.xp(j.conta, 3); if (o && o !== j.conta) { if (!(o.abate && o.abate[1] > ag)) o.abate = [0, 0]; o.abate = [o.abate[0] + 1, ag + ESPERA * (o.j ? 1 : 8)]; if (o.j) manda(o.j, { t: 'av', a: `${j.conta.n} matou ${n}`, b: 'Defenda a sua ilha.', al: 1 }); else { o.recados.push({ q: j.conta.n, bi: n, em: ag }); if (o.recados.length > 10) o.recados.shift(); } this.jogo.contas.suja(o); } return; }
+    if (j) { this.da(j, g); if (!o || o !== j.conta) { this.colheu(j, g); this.derrubou(j, 'animal'); } this.xp(j.conta, 3); if (o && o !== j.conta) { if (!(o.abate && o.abate[1] > ag)) o.abate = [0, 0]; o.abate = [o.abate[0] + 1, ag + ESPERA * (o.j ? 1 : 8)]; if (o.j) manda(o.j, { t: 'av', a: `${j.conta.n} matou ${n}`, b: 'Defenda a sua ilha.', al: 1 }); else { o.recados.push({ q: j.conta.n, bi: n, em: ag }); if (o.recados.length > 10) o.recados.shift(); } this.jogo.contas.suja(o); } return; }
     if (il) { il.atq.mortos++; this.soltaP(a.x, a.z, g, il.conta); if (il.conta.j) manda(il.conta.j, { t: 'av', a: `Os piratas mataram ${n}`, b: 'A carne ficou no chão.', al: 1 }); }
   },
   leiteDe(a) { return a.dono && !a.jp && !a.mas ? max(0, min(4, floor((Date.now() - a.p) / 1000 / M.LEITE))) : 0; },
