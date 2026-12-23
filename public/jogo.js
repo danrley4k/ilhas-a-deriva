@@ -369,7 +369,7 @@ const VCOR={pele:['#cf9163','#93603c','#e8b288','#bb7d53','#f4cda9','#a56d45','#
 const VLIM=[8,8,3,8,8,8],visPad=s=>[s,s,0,s,s,s],visOk=v=>Array.isArray(v)&&v.length==6&&v.every((x,i)=>Number.isInteger(x)&&x>=0&&x<VLIM[i])?v:null;
 const MOP={},PG=new Map(),molde=(f,k,l)=>MOP[f+'.'+k+(l?'L':'')]||(MOP[f+'.'+k+(l?'L':'')]=moldeP(f,k,l));
 // a forma é a mesma na memória do celular para todo mundo; cada visual só acrescenta a lista de cores
-function pessoaGeo(s,f,v,longe){const ch=s+'.'+f+'.'+v.join('.')+(longe?'L':'');let g=PG.get(ch);if(g)return g;
+function pessoaGeo(s,f,v,longe){v=v||visPad(s);const ch=s+'.'+f+'.'+v.join('.')+(longe?'L':'');let g=PG.get(ch);if(g)return g;
  if(PG.size>40)for(const[k,x]of PG){if(PG.size<=26)break;let usa=H.malha.geometry===x;for(const P of PAR.values())if(P.p.malha.geometry===x)usa=true;if(usa)continue;PG.delete(k);for(const a in x.attributes)if(a!='color')x.deleteAttribute(a);x.index=null;x.dispose()}
  const m=molde(f,v[2],longe),L=['',VCOR.pele[v[0]],VCOR.cab[v[1]],VCOR.cam[v[3]],VCOR.cal[v[4]],VCOR.len[v[5]],CHAPEU[s]].map(h=>new T.Color(h||'#fff')),n=m.tag.length,q=new Float32Array(n*3);L.push(L[1].clone().lerp(new T.Color('#ef6f6a'),.38));
  for(let i=0;i<n;i++){const a=i*3,k=m.tag[i];if(k){const c=L[k],w=m.cor[a];q[a]=min(1,c.r*w);q[a+1]=min(1,c.g*w);q[a+2]=min(1,c.b*w)}else{q[a]=m.cor[a];q[a+1]=m.cor[a+1];q[a+2]=m.cor[a+2]}}
