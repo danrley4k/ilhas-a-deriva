@@ -72,6 +72,8 @@ Todas as janelas usam o mesmo vidro escuro (`--vidro`, `.cx`); no computador com
 
 A conversa (`#cht`) fica no canto esquerdo da tela de jogo: ao lado do botão Criar no computador, embaixo da missão no celular (ali o teclado não tapa). Fechada mostra as 5 últimas mensagens de todos os canais; com um toque ou Enter cresce ali mesmo, sem parar o jogo (`abreChat`, `fechaChat`, `pintaChat`). A janela Amigos (`#chat`, `pintaAmigos`) cuida de pedidos, convites e grupo. A engrenagem (`#menuB`, abre em Ajustes) e o botão Amigos (`#chatB`) ficam ao lado do minimapa.
 
+Quantos estão jogando: `#onl` na tela inicial e `#onJ` no alto da tela durante o jogo, com o número de `/saude` (`quantos`, a cada 20 s e quando alguém entra ou sai do mar). Maré, inimigo selecionado e aviso de ataque ficam embaixo dele.
+
 ## Aparelho e tamanho da tela
 
 `telaAuto`, no começo de `public/jogo.js`, mede a tela livre (já sem o furo da câmera, a barra de gestos e os cantos, lidos em `#bordas`) e escreve no CSS a escala `--u` e a largura e a altura que sobram nessa escala (`--lw`, `--lh`). O jogo (`#hud`) e os menus (`.tela.modal`) são desenhados inteiros nessa escala, então a mesma arrumação serve para qualquer aparelho:
@@ -124,6 +126,14 @@ Ao colocar ou mudar o baú de lugar, `encosta` (`mundo.js`) põe as costas dele 
 ## Tela de carregamento
 
 O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `public/jogo.js`): ilha por ilha, das mais perto para as mais longe; depois tudo vai para a placa de vídeo; por fim a câmera dá uma volta escondida e a tela só abre quando os quadros ficam iguais. O que o servidor manda nesse meio tempo espera em uma fila (`CARR`). A resolução que deu certo fica guardada no aparelho (`ilhas-niv`). Voltar para o mesmo mar depois de uma queda não mostra a tela. O desenho é HTML e CSS no começo de `public/index.html`; ele só usa `transform`, para não parar enquanto o jogo trabalha.
+
+## Qualidade automática
+
+Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.
+
+## Ritmo
+
+Em `mundo.js`: `ANDA` (a pé 4 m/s, correndo 6,3, nadando 2,6) e `LIDA` (0,85 s por golpe em árvore, pedra e arbusto; golpe em inimigo continua em 0,48 s). O servidor usa os mesmos números para o limite de distância (`ritmo`) e para o tempo mínimo entre golpes. Mudou a velocidade, reveja os bichos (`v` em `BICHOS` e `GADO`) e os limites da animação de corrida (`anima`). As plantas voltam em 45 min (palmeira), 60 min (outras árvores) e 40 min (arbusto), em `TIPOS`.
 
 ## Medir o fps
 

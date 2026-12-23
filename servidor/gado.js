@@ -79,7 +79,7 @@ module.exports = {
         else {      // dá a volta pela frente e entra pela porteira
           const [u, w] = la, { l, f } = C[1], s = u < 0 ? -1 : 1, p = abs(u) < l && abs(w) < f ? [u * .7, w * .7] : abs(u) < .7 && w > 0 ? [0, f - 1.6] : w > f + .7 ? [0, f + 1] : abs(u) > l + .9 ? [s * (l + 1.3), f + 1.4] : [s * (l + 1.3), w], [x, z] = M.doFarol(C[0], ...p); a.tx = il.x + x; a.tz = il.z + z; a.t = 1; } }
       if (!pj) continue;
-      if (pd < 5 && pj.d && pj.d[5] > 6.5 && !(a.foge > 0) && !a.dono) { const q = atan2(a.x - pj.x, a.z - pj.z) + (random() - .5); a.foge = 1.4; a.tx = a.x + sin(q) * 8; a.tz = a.z + cos(q) * 8; a.t = 1.4; }
+      if (pd < 5 && pj.d && pj.d[5] > M.ANDA.corre * .8 && !(a.foge > 0) && !a.dono) { const q = atan2(a.x - pj.x, a.z - pj.z) + (random() - .5); a.foge = 1.4; a.tx = a.x + sin(q) * 8; a.tz = a.z + cos(q) * 8; a.t = 1.4; }
       a.t -= dt; if (a.foge > 0) a.foge -= dt; const dx = a.tx - a.x, dz = a.tz - a.z, d = hypot(dx, dz);
       if (d > .3) { const v = a.foge > 0 ? g.c : a.vai ? g.v * 2.4 : g.v, nx = a.x + dx / d * v * dt, nz = a.z + dz / d * v * dt; if (M.altI(il, nx, nz) < .5 || M.lavaM(il.m, nx - il.x, nz - il.z) || (il.pc.size && M.cruzaParede(il.pc, a.x - il.x, a.z - il.z, nx - il.x, nz - il.z))) { a.tx = a.x; a.tz = a.z; } else { a.x = nx; a.z = nz; a.vs = v; const q = atan2(dx, dz) - a.yaw; a.yaw += atan2(sin(q), cos(q)) * min(1, dt * 6); } }
       if (a.t <= 0) { a.t = 3 + random() * 6; if (C && !a.vai) { if (random() < .6) [a.tx, a.tz] = this.noCercado(il); else { a.tx = a.x; a.tz = a.z; } } else if (random() < .7) { const q = random() * 2 * PI, r = 2 + random() * 6; a.tx = a.x + sin(q) * r; a.tz = a.z + cos(q) * r; } else { a.tx = a.x; a.tz = a.z; } }

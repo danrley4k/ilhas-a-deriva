@@ -72,7 +72,7 @@ class Mar {
   }
   corpo(j, dt, ag) {
     const b = j.conta.corpo, mx = maxV(j.conta); if (j.h && ag - j.mexeu > 1500) return;                  // menu aberto e parado: o tempo do corpo para
-    b.f = max(0, b.f - dt * (100 / M.CORPO.fome + (j.d && j.d[5] > 6 && j.modo === 0 ? M.CORPO.corre : 0))); b.s = max(0, b.s - dt * 100 / M.CORPO.sede);
+    b.f = max(0, b.f - dt * (100 / M.CORPO.fome + (j.d && j.d[5] > M.ANDA.corre * .8 && j.modo === 0 ? M.CORPO.corre : 0))); b.s = max(0, b.s - dt * 100 / M.CORPO.sede);
     if (b.f <= 0 || b.s <= 0) { b.v -= dt * 1.6; if (b.v <= 0) return this.morre(j, b.s <= 0 ? 'sede' : 'fome'); } else if (b.f > 45 && b.s > 45) b.v = min(mx, b.v + dt * 1.1);
     if (j.modo !== 0) return; const il = this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); if (!il) return;
     if (il.conta && il.conta.feitos.fogueira && hypot(j.x - il.x - M.lugarDe(il.conta.mv, 'fogueira')[0], j.z - il.z - M.lugarDe(il.conta.mv, 'fogueira')[1]) < 5) b.v = min(mx, b.v + dt * 7);
@@ -115,7 +115,7 @@ class Mar {
     switch (d.a) {
       case 'cs': { if (casa && pe && perto(casa.x, casa.z, casa.m.r * 1.35)) this.conserta(j, casa); return; }      // consertar a casa
       case 'b': {                                                   // bater em planta ou pedra
-        if (!pe || ag - j.golpe < 380 || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i]; if (!il.m || !inteiro(d.n, il.hp.length) || il.hp[d.n] <= 0) return;
+        if (!pe || ag - j.golpe < M.LIDA * 800 || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i]; if (!il.m || !inteiro(d.n, il.hp.length) || il.hp[d.n] <= 0) return;
         const p = il.m.plantas[d.n], x = il.x + p.x, z = il.z + p.z; if (!perto(x, z, p.r + 3.4)) return; j.golpe = ag;
         const t = M.TIPOS[p.tipo], g = {}; if (!t.mao && (t.item === 'madeira' && !c.feitos.machado || t.item === 'pedra' && !c.feitos.picareta)) return nao(t.item === 'pedra' ? 'Precisa de uma picareta' : 'Precisa de um machado', 'Faça em Criar.');
         const fim = --il.hp[d.n] <= 0;
