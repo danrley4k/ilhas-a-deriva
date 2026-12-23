@@ -56,6 +56,16 @@ A HUD também entra na conta (log v9): barras mudam por `transform` (função `b
 
 Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos. Tudo que persegue algo em movimento (câmera, ossos) usa `firme(k,dt)`: com `1-exp(-k*dt)` o atraso muda com a duração do quadro e o boneco treme. `testes/treme.js`, fora do repositório, mede isso em pixels.
 
+## Animais, corda e baú da jangada
+
+`servidor/gado.js` cuida dos animais mansos (as funções entram na classe `Mar`): nascem nas ilhas do tesouro só com todo mundo longe, seguem quem puxa a corda, viajam presos na vela (até 3) e moram na ilha de quem os soltou lá (até 8), juntando comida. Os de casa ficam na conta em `gado`, os presos na jangada em `nav`, então ninguém perde animal ao sair. Quais animais e em que ilha: `GADO` e `MANSOS`, em `public/mundo.js`. Na tela: `moldeG` (modelo com ossos), `poseG` (movimento) e `corda3` (corda), em `public/jogo.js`.
+
+A jangada cresce 22% com a vela (`JAN` em `mundo.js`): tudo que mede o convés multiplica pela escala dela. O casco reforçado traz um baú de 20 quadrados (`bj` na conta); abre quem está no convés e é o dono ou do grupo.
+
+## Mochila
+
+São 20 quadrados (30 com a Mochila grande), e cada um leva até 20 do mesmo item. Ferramentas (`FERRA`: lança, arco e corda) não empilham e ocupam um quadrado cada. As contas (`usados`, `cabeMais`) ficam em `public/mundo.js` e valem no servidor e na tela. O baú de casa não tem limite; o da jangada tem 20 quadrados.
+
 ## Arco
 
 Toque rápido no ataque: atira no alvo (ação `ar`). Segurar: mira livre (`MIRA`, `miraViva`), e soltar manda `at` com o ponto onde a flecha deve cair. O caminho da flecha (`voo`) e onde ela para em morro ou parede (`paraVoo`) ficam em `public/mundo.js`, usados pela linha na tela e pelo servidor. O servidor acompanha a flecha no ar (`flechaLivre`) e acerta quem estiver no caminho naquela hora. Pular desiste do tiro.
