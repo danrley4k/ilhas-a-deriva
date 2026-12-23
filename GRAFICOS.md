@@ -45,6 +45,14 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - Pessoa: o modelo de longe guarda chapéu, lenço, rolo da mochila, alças e o que está na mão.
 - Capim, flores, moitas, gravetos e pedras crescem do chão perto do limite da vista, em vez de aparecer de uma vez. O limite de cada um está em `some(m)`.
 
+## Movimento das pessoas (e dos piratas)
+
+- `anima()` usa curvas de passada de verdade (`PASSADA`: anda, trota, corre), com o pé rolando do calcanhar para a ponta. A altura do quadril sai da perna apoiada (`alturaP`), então o pé não fura o chão nem flutua. Parado, `apoia()` deixa os pés plantados enquanto o peso troca de perna.
+- Velocidades do jogo (`ANDA`, em `mundo.js`): a pé 4 m/s, correndo 6,3, nadando 2,6; piratas 2,7. Eram 5,4 e 8,3 quando as curvas foram feitas, então o corte de trote para corrida passou para 4,8 a 6,4 m/s. O golpe em árvore, pedra e arbusto dura `LIDA` (0,85 s); em inimigo, 0,48 s.
+- O passo avança com `cadencia(velocidade)`: use essa função em todo `passo+=`, senão o pé patina.
+- Ossos novos em `OSSO`: dedos do pé (`dE`, `dD`), mochila (`mo`), cabelo comprido (`cR`) e ponta do lenço (`lE`). Os três últimos são molas em `balancaP`. Cabem na mesma textura de ossos (até 36).
+- Quem corre por muito tempo fica ofegante quando para (`p.can`). Curva e arrancada inclinam o corpo (`p.lw`, `p.la`), dentro de `poseia()`.
+
 ## Já tem as três versões
 
 - arbusto
