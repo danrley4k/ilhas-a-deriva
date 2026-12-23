@@ -20,10 +20,10 @@
     // no chão, para pegar com a mão. Ficam no fim da lista para não mudar o lugar das outras plantas
     ['graveto', 18, [.9, 6], [.9, 1.2], .3, 1.2, 1.1], ['pedrinha', 15, [.7, 6], [.85, 1.25], .3, 1.2, 1.1]];
   const MOLDES = [1, 23, 37, 52, 68, 81].map((s, i) => ({ id: 'casa' + i, casa: true, r: 36, s, b: 'tropical', pl: PL_CASA })).concat([
-    { id: 'mata', n: 'Ilha da Mata', r: 46, s: 2, b: 'mata', per: 'Perigo baixo', T: 270, cx: 5, ini: [C, C, C], loot: { fibra: [3, 5], fruta: [1, 2], metal: [1, 2] }, pl: [['arvore', 46, [1.6, 11], [.9, 1.5], .5, 2.3], ['palma', 12, [.7, 1.9], [.9, 1.25], .42, 2.4], ['arbusto', 18, [1.5, 9], [.9, 1.4], .6, 1.6], ['rocha', 12, [.4, 9], [.7, 1.5], 1.05, 2]] },
-    { id: 'naufragio', n: 'Praia do Naufrágio', r: 46, s: 3, b: 'praia', per: 'Perigo médio', T: 250, cx: 6, ini: [C, C, C, C], loot: { metal: [2, 4], coco: [0, 1], perola: [0, 1] }, pl: [['palma', 16, [.9, 4], [.85, 1.25], .42, 2.6], ['arbusto', 9, [1.4, 4], [.9, 1.2], .6, 1.8], ['rocha', 12, [.3, 4], [.6, 1.4], 1.05, 2]] },
-    { id: 'gelo', n: 'Ilha Gelada', r: 50, s: 4, b: 'gelo', per: 'Perigo médio', T: 240, cx: 6, ini: ['gelado', 'gelado', 'gelado', 'gelado'], loot: { metal: [2, 3], pedra: [1, 3], perola: [0, 2] }, pl: [['pinheiro', 34, [1.5, 11], [.85, 1.4], .5, 2.4], ['cristal', 14, [.8, 14], [.8, 1.7], .7, 2], ['rocha', 10, [.4, 12], [.7, 1.4], 1.05, 2]] },
-    { id: 'vulcao', n: 'Vulcão Negro', r: 58, s: 5, b: 'vulcao', per: 'Perigo alto', T: 230, cx: 7, ini: ['brasa', 'brasa', 'brasa', 'brasa', 'rei'], loot: { metal: [3, 5], perola: [1, 3] }, pl: [['seca', 26, [1.2, 9], [.8, 1.4], .4, 2.2], ['negra', 34, [.4, 13], [.7, 1.7], 1, 2.2, 1.1]] }]);
+    { id: 'mata', n: 'Ilha da Mata', r: 46, s: 2, b: 'mata', per: 'Perigo baixo', T: 270, cx: 5, ini: [C, C, C], loot: { fibra: [3, 5], fruta: [1, 2], metal: [1, 2] }, pl: [['arvore', 46, [1.6, 11], [.9, 1.5], .5, 2.3], ['palma', 12, [.7, 1.9], [.9, 1.25], .42, 2.4], ['arbusto', 18, [1.5, 9], [.9, 1.4], .6, 1.6], ['rocha', 12, [.4, 9], [.7, 1.5], 1.05, 2], ['ferro', 4, [1.5, 11], [.75, 1.05], .85, 2.2]] },
+    { id: 'naufragio', n: 'Praia do Naufrágio', r: 46, s: 3, b: 'praia', per: 'Perigo médio', T: 250, cx: 6, ini: [C, C, C, C], loot: { metal: [2, 4], coco: [0, 1], perola: [0, 1] }, pl: [['palma', 16, [.9, 4], [.85, 1.25], .42, 2.6], ['arbusto', 9, [1.4, 4], [.9, 1.2], .6, 1.8], ['rocha', 12, [.3, 4], [.6, 1.4], 1.05, 2], ['ferro', 5, [.6, 4], [.75, 1.05], .85, 2.2]] },
+    { id: 'gelo', n: 'Ilha Gelada', r: 50, s: 4, b: 'gelo', per: 'Perigo médio', T: 240, cx: 6, ini: ['gelado', 'gelado', 'gelado', 'gelado'], loot: { metal: [2, 3], pedra: [1, 3], perola: [0, 2] }, pl: [['pinheiro', 34, [1.5, 11], [.85, 1.4], .5, 2.4], ['cristal', 14, [.8, 14], [.8, 1.7], .7, 2], ['rocha', 10, [.4, 12], [.7, 1.4], 1.05, 2], ['ferro', 6, [1, 13], [.8, 1.1], .85, 2.2], ['ouro', 3, [3, 16], [.75, 1], .8, 2.2, 1]] },
+    { id: 'vulcao', n: 'Vulcão Negro', r: 58, s: 5, b: 'vulcao', per: 'Perigo alto', T: 230, cx: 7, ini: ['brasa', 'brasa', 'brasa', 'brasa', 'rei'], loot: { metal: [3, 5], perola: [1, 3] }, pl: [['seca', 26, [1.2, 9], [.8, 1.4], .4, 2.2], ['negra', 34, [.4, 13], [.7, 1.7], 1, 2.2, 1.1], ['ferro', 4, [.8, 12], [.85, 1.2], .85, 2.2, 1.1], ['ouro', 5, [1.5, 15], [.8, 1.05], .8, 2.2, 1.1], ['obsidiana', 6, [2, 17], [.85, 1.2], .8, 2.2, 1.1]] }]);
   const N_CASAS = 6, TESOUROS = [6, 7, 8, 9];
   const FIX = { bau: [4, -2.5], fogueira: [-2.5, 3.5], clareira: [-8.5, -3.5], chuva: [8.5, 3], farol: [-15, 11] };
   // clareira: chão plano e sem árvores, bom para começar a casa
@@ -34,6 +34,8 @@
   /* ── números ── */
   // hp: batidas até cair; volta: segundos até nascer de novo (arbusto 12 min, palmeira 15, árvore e pedra 20)
   const TIPOS = { palma: { hp: 4, item: 'madeira', volta: 2700 }, arvore: { hp: 4, item: 'madeira', volta: 3600 }, pinheiro: { hp: 4, item: 'madeira', volta: 3600 }, seca: { hp: 3, item: 'madeira', volta: 3600 }, rocha: { hp: 3, item: 'pedra', volta: 1200 }, negra: { hp: 3, item: 'pedra', volta: 1200 }, cristal: { hp: 3, item: 'pedra', volta: 1200 }, arbusto: { hp: 1, item: 'fibra', volta: 2400 },
+    // minérios: só nas ilhas do tesouro. pic: nível da picareta que quebra; rende: a chance de cada golpe soltar um (o último sempre solta)
+    ferro: { hp: 4, item: 'ferro', volta: 2400, pic: 2, rende: 1 }, ouro: { hp: 5, item: 'ouro', volta: 3600, pic: 2, rende: .5 }, obsidiana: { hp: 6, item: 'obsidiana', volta: 3600, pic: 3, rende: .45 },
     graveto: { hp: 1, item: 'madeira', volta: 600, mao: 1 }, pedrinha: { hp: 1, item: 'pedra', volta: 600, mao: 1 } };      // mao: pega do chão, sem ferramenta, e não atrapalha andar nem construir
   const BICHOS = { caranguejo: { k: 0, hp: 40, v: 2.8, d: 8, ag: 9, al: 1.5, r: .7, xp: 4, e: 1 }, gelado: { k: 1, hp: 60, v: 3.2, d: 11, ag: 11, al: 1.6, r: .75, xp: 7, e: 1.1 }, brasa: { k: 2, hp: 85, v: 3.7, d: 15, ag: 13, al: 1.7, r: .8, xp: 10, e: 1.2 }, rei: { k: 3, hp: 260, v: 3.5, d: 24, ag: 18, al: 2.8, r: 1.4, xp: 40, e: 2.1 },
     // piratas (servidor/piratas.js): vida e dano de verdade dependem do nível do dono da ilha
@@ -42,7 +44,7 @@
      percebem de mais longe, atacam mais depressa (ritmo) e recuam menos com o golpe (firme). extras: quantos aparecem a mais; fartura: quanto as caixas rendem a mais */
   const forca = (tipo, n) => { const f = BICHOS[tipo], k = max(0, Math.min(30, n || 1) - 2); return !k || f.pir ? f : { ...f, hp: Math.round(f.hp * (1 + .24 * k)), d: Math.round(f.d * Math.min(2, 1 + .075 * k)), v: f.v * Math.min(1.35, 1 + .03 * k), ag: f.ag * Math.min(1.3, 1 + .03 * k), xp: Math.round(f.xp * (1 + .12 * k)), ritmo: Math.min(1.5, 1 + .04 * k), firme: Math.min(.7, .12 * k) }; },
     extras = n => max(0, Math.min(5, Math.floor((n - 1) / 2))), fartura = n => Math.min(3, 1 + .12 * max(0, n - 2));
-  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro'];
+  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana'];
   // mao: dá para fazer em qualquer lugar da própria ilha, sem a bancada
   const OBRAS = {
     machado: { n: 'Machado', d: 'Corta palmeiras: muito mais madeira, fibra e coco.', c: { madeira: 3, pedra: 2 }, p: 0, mao: 1 },
@@ -68,7 +70,19 @@
     farol3: { n: 'Grande farol', d: 'Nível 3. O mapa mostra os inimigos até as ilhas vizinhas, os tubarões e os caranguejos. A escada vai até o topo.', c: { pedra: 40, tabua: 30, metal: 24, perola: 6 }, p: 25, m: 64 },
     farol4: { n: 'Farol mestre', d: 'Nível 4. Vigia quase o mar todo e mostra o nome, o nível e quem está carregando saque.', c: { pedra: 60, tabua: 40, metal: 40, perola: 12 }, p: 30, m: 128 },
     farol5: { n: 'Farol dos mares', d: 'Nível 5. Vigia o mar inteiro, avisa quem chega pela neblina e conta quem está nos outros mares.', c: { pedra: 80, tabua: 60, pano: 20, metal: 60, perola: 24 }, p: 40, m: 256 },
-    cais4: { n: 'Grande porto', d: 'Nível 4. De pedra e ferro. A até 200 m dele a sua jangada anda 25% mais rápido.', c: { tabua: 50, pedra: 80, metal: 30, perola: 6 }, p: 20, m: 2048 } };
+    cais4: { n: 'Grande porto', d: 'Nível 4. De pedra e ferro. A até 200 m dele a sua jangada anda 25% mais rápido.', c: { tabua: 50, pedra: 80, metal: 30, perola: 6 }, p: 20, m: 2048 },
+    picareta2: { n: 'Picareta de ferro', d: 'Quebra minério de ferro e de ouro, e pedra na metade das batidas.', c: { madeira: 6, metal: 12 }, p: 15 },
+    forja: { n: 'Forja', d: 'Fica ao lado da bancada da sua ilha. Derrete minério e abre as armas e armaduras de metal.', c: { pedra: 40, metal: 8, madeira: 10 }, p: 20, m: 16384 },
+    machado2: { n: 'Machado de ferro', d: 'Derruba árvore na metade das batidas e bate mais forte.', c: { madeira: 6, metal: 10 }, p: 12, fo: 1 },
+    espada: { n: 'Espada', d: 'Uma vez e meia o dano da lança.', c: { metal: 16, couro: 2 }, p: 25, fo: 1 },
+    escudo: { n: 'Escudo', d: 'Cada golpe que você leva tira 13% a menos. Some com a armadura.', c: { tabua: 8, metal: 8 }, p: 15, fo: 1 },
+    armadura: { n: 'Armadura de ferro', d: 'Cada golpe tira um terço a menos de vida. Fica no lugar do colete.', c: { metal: 24, couro: 6 }, p: 25, fo: 1 },
+    tranca: { n: 'Tranca do baú', d: 'Quem tenta arrombar o seu baú demora o dobro do tempo.', c: { metal: 12, ouro: 3 }, p: 15, fo: 1 },
+    picareta3: { n: 'Picareta de ouro', d: 'A única que quebra obsidiana, no Vulcão Negro.', c: { metal: 14, ouro: 10 }, p: 25, fo: 1 },
+    espada2: { n: 'Espada de obsidiana', d: 'Mais que o dobro do dano da lança.', c: { obsidiana: 10, ouro: 6, metal: 12 }, p: 45, fo: 1 },
+    armadura2: { n: 'Armadura de obsidiana', d: 'Cada golpe tira metade da vida que tiraria.', c: { obsidiana: 12, ouro: 8, metal: 16 }, p: 45, fo: 1 } };
+  // o que cada um usa. fo: só na bancada que tem forja ao lado
+  const nvPic = f => f.picareta3 ? 3 : f.picareta2 ? 2 : f.picareta ? 1 : 0, protege = f => (f.armadura2 ? .5 : f.armadura ? .66 : f.colete ? COLETE : 1) * (f.escudo ? .87 : 1), DERRETE = { metal: 1 };
   const FLECHA = { c: { madeira: 2, pedra: 1, fibra: 1 }, n: 5, max: 40 }, ARCO = { alcance: 30, vel: 34, gente: 20, bicho: 34, espera: 850 };      // cada feixe faz 5 flechas; elas não ocupam a mochila
   // jangada: meia largura, meio comprimento e altura do convés; com a vela ela cresce por inteiro
   const JAN = { l: 2.05, c: 2.45, a: .2, vela: 1.22 };
@@ -77,10 +91,10 @@
   const MANSOS = { tropical: [0, 0, 1], praia: [0, 0], mata: [1, 2, 0], gelo: [2] }, LEITE = 360, CASTRO = f => f.cercado2 ? 16 : f.cercado ? 12 : 8, CRIA = 1200, CRESCE = 600, CONVES = f => f.leme ? 5 : 3, BAUJ = f => f.leme ? 30 : 20;      // LEITE: segundos por comida em casa (junta até 4); CASTRO: quantos cabem numa ilha; CRIA: segundos para dois do mesmo tipo darem filhote no cercado; CRESCE: segundos até o filhote virar adulto; CONVES: quantos numa jangada
   // mochila em quadrados: cada um leva até PILHA do mesmo item. Ferramenta não empilha: ocupa um quadrado inteiro
   // jangada: quantos troncos e fibras para ficar pronta, e a ordem das melhorias (cada uma pede a anterior)
-  const TRONCOS = 20, AMARRA = 8, NIVEIS = ['vela', 'casco', 'leme'], ANTES = { farol2: 'farol', farol3: 'farol2', farol4: 'farol3', farol5: 'farol4', cais3: 'cais2', cais4: 'cais3', cercado2: 'cercado' }, podeNivel = (k, f, pronta) => { if (ANTES[k]) return !!f[ANTES[k]]; const i = NIVEIS.indexOf(k); return i < 0 || pronta && (!i || !!f[NIVEIS[i - 1]]); };
+  const TRONCOS = 20, AMARRA = 8, NIVEIS = ['vela', 'casco', 'leme'], ANTES = { farol2: 'farol', farol3: 'farol2', farol4: 'farol3', farol5: 'farol4', cais3: 'cais2', cais4: 'cais3', cercado2: 'cercado', picareta2: 'picareta', picareta3: 'picareta2', machado2: 'machado', espada2: 'espada', armadura2: 'armadura', forja: 'mesa' }, podeNivel = (k, f, pronta) => { if (ANTES[k]) return !!f[ANTES[k]]; const i = NIVEIS.indexOf(k); return i < 0 || pronta && (!i || !!f[NIVEIS[i - 1]]); };
   // peças feitas na mesa ou no cais: do que são feitas
-  const FEITIO = { tabua: { madeira: 3 }, pano: { fibra: 4 } };
-  const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'cantil', 'lanca', 'arco', 'corda'], quadrados = f => f.mochila ? 30 : 20;
+  const FEITIO = { tabua: { madeira: 3 }, pano: { fibra: 4 }, metal: { ferro: 2, madeira: 1 } };
+  const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'cantil', 'lanca', 'espada', 'arco', 'corda'], quadrados = f => f.mochila ? 30 : 20;
   const usados = (inv, f) => ITENS.reduce((s, k) => s + Math.ceil((inv[k] || 0) / PILHA), 0) + (f ? FERRA.filter(k => f[k]).length : 0);
   const cabeMais = (inv, k, total, f) => max(0, total - usados(inv, f)) * PILHA + (PILHA - (inv[k] || 0) % PILHA) % PILHA;      // quantos deste item ainda entram
   const INICIANTE = 150;  // abaixo desta experiência ninguém ataca nem saqueia você, e você também não
@@ -162,7 +176,8 @@
   /* vida das peças que os piratas quebram. dn: peças machucadas (chave -> % que resta); qb: peças quebradas. conserto: quanto custa arrumar tudo.
      estrago: em que estágio a peça está (0 inteira, 1 rachada, 2 com buracos, 3 quase caindo). O desenho muda por estágio (larGeo, em jogo.js) */
   // dano em bicho e em gente de cada arma de mão. Sem dizer qual (ou sem ter), vale a melhor que a pessoa tem
-  const DANO = { lanca: [40, 28], machado: [22, 16], picareta: [18, 13], soco: [12, 8] }, armaDe = (f, w) => w !== 'soco' && DANO[w] && f[w] ? w : f.lanca ? 'lanca' : f.machado ? 'machado' : 'soco';
+  const DANO = { espada: [60, 36], lanca: [40, 28], machado: [22, 16], picareta: [18, 13], soco: [12, 8] }, armaDe = (f, w) => w !== 'soco' && DANO[w] && f[w] ? w : f.espada ? 'espada' : f.lanca ? 'lanca' : f.machado ? 'machado' : 'soco',
+    danoDe = (f, w) => { const a = armaDe(f, w); return a === 'espada' && f.espada2 ? [95, 46] : a === 'machado' && f.machado2 ? [30, 21] : DANO[a]; };      // [em bicho, em gente]
   const VIDA = { w: 300, j: 220, d: 180 }, estrago = h => !(h < 100) ? 0 : h > 66 ? 1 : h > 33 ? 2 : 3;
   // cerca: vida de cada lado (0 frente, 1 direita, 2 fundo, 3 esquerda), por nível. cq: % que resta de cada um; furos: os lados caídos, em bits
   const VCERCA = [0, 140, 210], furos = cq => cq ? cq.reduce((s, h, i) => h > 0 ? s : s | 1 << i, 0) : 0, estCerca = h => !(h < 100) ? 0 : h > 66 ? 1 : h > 33 ? 2 : h > 0 ? 3 : 4;
@@ -372,5 +387,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

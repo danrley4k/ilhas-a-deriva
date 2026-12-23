@@ -92,6 +92,13 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 ## Falta fazer
 
+- **Parte 2, minérios e forja (modelos simples, um só para as três qualidades, tudo em `jogo.js`):**
+  - pedras de minério `G.ferro`, `G.ouro` e `G.obsidiana` (feitas por `minerio`), que ficam nas ilhas do tesouro. Pode criar as versões `B` e `A` de cada uma. O tamanho para bater está em `r`, na lista `pl` de cada ilha
+  - `PECA.forja`, ao lado da bancada (o lugar vem de `noForno`). Entra em `casaPassos` junto com a mesa. A brasa podia ter luz, como a fogueira
+  - espada, espada de obsidiana, escudo, armadura de ferro e de obsidiana: `PEQ()`. São peças soltas presas nos ossos (`equipa` e `empunha`). Podem entrar no corpo, como o colete, para não custar um desenho a mais por pessoa: `p.nvE`, `p.kEq`, `P.mac=='fE'`
+  - picareta de ferro e de ouro, e machado de ferro: hoje usam o mesmo modelo dos comuns. O nível está em `J.feitos` (dos outros jogadores ainda não vem)
+  - itens no chão `SOLTOS.ferro`, `ouro` e `obsidiana`: são a pedra, com outra cor
+
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, flor, telhado e piso da casa, tubarão
 
