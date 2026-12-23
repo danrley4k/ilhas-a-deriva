@@ -10,7 +10,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 18;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 19;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -61,11 +61,11 @@ const servidor = http.createServer((req, res) => {
 const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
 // quantos metros por segundo dá para andar em cada modo, com folga para a internet oscilar. TESTE_VEL só serve para os robôs de teste
 const VEL = +process.env.TESTE_VEL || 1;
-const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? ((f.vela ? 14.5 : 7.4) + (f.casco ? 3 : 0)) * 1.2 : modo === 2 ? 5 : 10.5); };
+const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? ((f.vela ? 14.5 : 7.4) + (f.casco ? 3 : 0) + (f.leme ? 2.5 : 0)) * 1.2 : modo === 2 ? 5 : 10.5); };
 function posicao(j, d) {
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
   const p = []; for (let i = 0; i < 12; i++) { const v = d.p[i]; if (typeof v !== 'number' || !Number.isFinite(v)) return; p.push(Math.min(LIM[i][1], Math.max(LIM[i][0], v))); }
-  const ag = Date.now(), c = j.conta, tem = c.troncos >= 10 && c.amarrada;
+  const ag = Date.now(), c = j.conta, tem = c.troncos >= M.TRONCOS && c.amarrada;
   const car = Array.isArray(d.c) && Math.round(p[6]) !== 1 ? j.mar.carona(j, d.c) : null; if (car) { p[1] = car.x; p[3] = car.z; p[6] = 0; }      // de carona, quem diz onde a pessoa está é a jangada
   const dist = Math.hypot(p[1] - j.x, p[3] - j.z), passa = (j.car || 0) !== (car ? car.id : 0);
   p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
@@ -78,7 +78,7 @@ function posicao(j, d) {
   if (passa) { j.car = car ? car.id : 0; if (car && ag - (j.avCar || 0) > 30000) { j.avCar = ag; manda(car.k, { t: 'av', a: c.n + ' subiu na sua jangada', b: '' }); } }
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
   j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
-  j.txt = JSON.stringify([j.id, p, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (d.w && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0), car ? [car.id, car.u, car.w, car.l] : 0]);
+  j.txt = JSON.stringify([j.id, p, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (d.w && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0), car ? [car.id, car.u, car.w, car.l] : 0]);
 }
 
 /* ── conexões ── */

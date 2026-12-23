@@ -11,6 +11,8 @@ telhado:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-l
 lixo:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9793f" d="M3.200 19.300L13.800 8.700l2.500 2.500L5.700 21.800c-1.700 1.200-3.700-.8-2.500-2.500z"/><path fill="#c6d2d9" d="M10.500 5.500L14 2l8 8-3.500 3.500-3-1-4-4z"/></g><path stroke="#e9f1f4" stroke-linecap="round" d="M13.800 4l5.500 5.500"/><path stroke="#fff" stroke-width="4.200" stroke-linecap="round" d="M3 3l6 6M9 3L3 9"/><path stroke="#e5442f" stroke-width="2.600" stroke-linecap="round" d="M3 3l6 6M9 3L3 9"/>',
 mao:'<path fill="#f3c08c" stroke="#2a1508" stroke-width="1.200" stroke-linejoin="round" d="M7 12.500V6.500a1.600 1.600 0 013.200 0V11V4.500a1.600 1.600 0 013.200 0V11V5.700a1.600 1.600 0 013.200 0V12V8.700a1.500 1.500 0 013 0V15c0 4-2.700 7-6.700 7-3.400 0-5.100-1.600-6.700-4.600L3.600 13.200c-.8-1.600 1.300-2.800 2.400-1.500z"/><path stroke="#ffe3c0" stroke-width="1.100" stroke-linecap="round" d="M8.300 6.800v3M11.500 4.900v3M14.700 6.100v3"/><path fill="none" stroke="#c98a55" stroke-width="1.100" stroke-linecap="round" d="M9.500 17c2-2.200 5-2.600 7.500-1.800"/>',
 lanca:'<g stroke="#2a1508" stroke-width="1.1" stroke-linejoin="round"><path fill="#b9793f" d="M3.200 19.400l12-12 1.600 1.600-12 12z"/><path fill="#c6d2d9" d="M14.500 6.500L21.500 2.500l-4 7z"/><path fill="#e8d6a0" d="M13 8.600l2.400 2.400-1.200 1.200-2.400-2.400z"/></g>',
+tabua:'<g stroke="#2a1508" stroke-width="1.1" stroke-linejoin="round"><path fill="#c98d52" d="M2.500 14.500l15-9 4 2.500-15 9z"/><path fill="#9a6538" d="M2.500 14.500v3l4 2.500v-3zM6.500 17v3l15-9V8z"/></g><path d="M7 13.800l9-5.400M9.500 14.600l7-4.200" stroke="#8a5a34" stroke-width=".9" fill="none"/>',
+pano:'<g stroke="#2a1508" stroke-width="1.1" stroke-linejoin="round"><path fill="#f3e6cc" d="M3 8c3-2.500 6 1 9-1s6-1.500 9 0v10c-3-1.500-6-2-9 0s-6-1.500-9 1z"/><path fill="#ff8a5c" d="M3 11c3-2.500 6 1 9-1s6-1.500 9 0v3c-3-1.500-6-2-9 0s-6-1.500-9 1z"/></g>',
 corda:'<g fill="none" stroke-linecap="round"><g stroke="#5a3619" stroke-width="4.6"><ellipse cx="11" cy="13" rx="7" ry="5.5"/><path d="M17 10c4-1 5-4 3-7M6 17c-2 2-1 4 1 4"/></g><g stroke="#e8d6a0" stroke-width="2.8"><ellipse cx="11" cy="13" rx="7" ry="5.5"/><path d="M17 10c4-1 5-4 3-7M6 17c-2 2-1 4 1 4"/></g></g>',
 bau:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#a86f3f" d="M2 11.500h20v9.300H2z"/><path fill="#c98d53" d="M2 11.500C2 6 4.500 3.500 8 3.500h8c3.500 0 6 2.500 6 8z"/><path fill="#7c4f2a" d="M2 10.300h20v2.500H2z"/></g><path stroke="#8a5a32" d="M3 15.500h18M3 18.200h18M4.300 7h15.400"/><g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#6d8896" d="M5 4.500l2-.9v17.200H5zM19 4.500l-2-.9v17.200h2z"/><path fill="#ffcf4a" d="M9.800 9.300h4.400v5.900H9.800z"/></g><path fill="#3a2010" d="M11.300 11.300h1.400v2.300h-1.400z"/><path stroke="#f0c592" stroke-width="1.100" stroke-linecap="round" d="M9 5.200h6"/>',
 martelo:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9793f" d="M10.300 9h3.400l.6 11.600a2.300 2.300 0 01-4.600 0z"/><path fill="#a9bac3" d="M4 3h11.500c2.500 0 4.500 1.500 5.500 4l-3-.7-2 2.700H4z"/><path fill="#dbe6eb" d="M2.500 2.500H6v7H2.500z"/></g><path stroke="#eef5f8" stroke-linecap="round" d="M7.500 4.500h7.500"/><path stroke="#e0ab70" stroke-linecap="round" d="M11.500 11.500l-.2 7.500"/>',
@@ -40,7 +42,7 @@ else try{jogo()}catch(e){$('carga').textContent='Este navegador não conseguiu a
 function jogo(){
 /* ───────── utilidades ───────── */
 const {sin,cos,PI,hypot,max,min,floor,abs,pow,atan2,round,ceil,random}=Math;
-const {PILHA,FERRA,BAUJ,usados,cabeMais,quadrados,JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarBau,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,MESA,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
+const {TRONCOS,AMARRA,NIVEIS,podeNivel,FEITIO,PILHA,FERRA,usados,cabeMais,quadrados,JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarBau,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,MESA,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
 // quanto andar até um alvo que se mexe: com esta conta o atraso é sempre 1/k, dure o quadro 11 ou 33 ms (com 1-exp ele mudava e o boneco tremia)
 const firme=(k,dt)=>k*dt/(1+k*dt);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -50,7 +52,7 @@ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const le=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, grava=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 
 /* ───────── estado do jogador: o servidor manda, a página só mostra ───────── */
-const ITENS={madeira:'madeira',fibra:'fibra',pedra:'pedra',coco:'coco',fruta:'comida',metal:'metal',perola:'pérola'};
+const ITENS={madeira:'madeira',fibra:'fibra',pedra:'pedra',coco:'coco',fruta:'comida',metal:'metal',perola:'pérola',tabua:'tábua',pano:'pano'};
 const vazio=()=>Object.fromEntries(KS.map(k=>[k,0]));
 // vida, fome e sede ficam aqui; o resto vem do servidor
 const J={n:'',inv:vazio(),bau:vazio(),feitos:{},troncos:0,amarrada:false,xp:0,poder:0,saques:0,mortes:0,escudo:0,google:false,hp:100,fome:90,sede:90,dia:.1};
@@ -628,17 +630,19 @@ function fazJangada(vela){
  r.casco=malha([...[1,-1].flatMap(s=>{const x=s*2.2;return[P(tubo(.24,.24,5.2,8),ME,[x,.05,0],[PI/2,0,0],1,.05,{b:[-.2,.16,'#3f5a66']}),P(con(.24,.75,8),MC,[x,.05,2.97],[PI/2,0,0],1,.05,{b:[-.18,.16,'#54727f']}),P(con(.24,.3,8),ME2,[x,.05,-2.75],[-PI/2,0,0]),...[-2.2,-.75,.75,2.2].map(z=>P(tubo(.258,.258,.13,8),z>2?'#f0693f':ME2,[x,.05,z],[PI/2,0,0],1,.03)),...[-1.6,1.6].map(z=>P(tubo(.275,.275,.16,8),CD,[x,.05,z],[PI/2,0,0],1,.07))]}),
   P(tubo(.035,.05,1.5,5),'#5a3c25',[1.5,.95,1.9]),P(cub(.34,.045,.045),'#5a3c25',[1.4,1.66,1.9]),P(cub(.17,.03,.17),'#3f3128',[1.28,1.57,1.9]),P(tubo(.075,.075,.17,5),'#ffe28a',[1.28,1.46,1.9],[0,0,0],1,.02,{g:2.3}),P(con(.12,.1,5),'#3f3128',[1.28,1.62,1.9]),P(cub(.17,.03,.17),'#3f3128',[1.28,1.36,1.9])]);
  // baú do saque, de lado para quem rema
- r.bau=new T.Group();{const c=new T.Mesh(gB,mS),t=new T.Mesh(gT,mS);c.castShadow=c.receiveShadow=t.receiveShadow=true;t.position.set(0,.66,-.4);r.bau.add(c,t);r.bau.scale.setScalar(.86);r.bau.position.set(...BAUP);r.bau.rotation.y=-PI/2;r.casco.add(r.bau)}g.add(r.casco);return r}
+ r.bau=new T.Group();{const c=new T.Mesh(gB,mS),t=new T.Mesh(gT,mS);c.castShadow=c.receiveShadow=t.receiveShadow=true;t.position.set(0,.66,-.4);r.bau.add(c,t);r.bau.scale.setScalar(.86);r.bau.position.set(...BAUP);r.bau.rotation.y=-PI/2;r.casco.add(r.bau)}g.add(r.casco);
+ r.leme=malha([P(cub(.09,.95,.62),'#a56e3e',[0,-.02,-2.78],[0,0,0],1,.05),P(cub(.11,.1,.66),'#5d7f8e',[0,.3,-2.78]),P(cub(.11,.1,.66),'#5d7f8e',[0,-.28,-2.78]),P(tubo(.05,.05,.9,6),MA,[0,.72,-2.52],[.15,0,0]),
+  ...[1,-1].map(s=>P(tubo(.09,.12,1.9,6),'#9a6538',[s*.34,.36,2.75],[PI/2-.3,0,-s*.35],1,.05)),P(tubo(.05,.09,1.6,6),'#7a4e2f',[0,.62,3.05],[PI/2-.45,0,0],1,.05),P(ico3(.13,0),'#ffd35c',[0,.98,3.78],[0,0,0],1,.03,{g:.25}),...[1,-1].map(s=>P(cub(.05,.3,2.6),'#a56e3e',[s*2.06,.42,.5],[0,0,0],1,.05))]);g.add(r.leme);return r}
 const jg=fazJangada();S.add(jg.g);
 // o vento mexe o pano da minha vela, só enquanto ela está na tela de perto
 function ondula(){const g=jg.pano.geometry,a=g.attributes.position,b=g.userData.b||(g.userData.b=a.array.slice()),p=a.array,t=uT.value*4.6,f=.3+.7*max(0,cos(vento-B.yaw));for(let i=0;i<b.length;i+=3){const x=b[i],y=b[i+1],l=(4.05-y)*.42;p[i+2]=b[i+2]+(sin(x*2.1+y*1.5-t)*.04+sin(x*4.3-y*2.2-t*1.7)*.018)*(.35+l)*f}a.needsUpdate=true}
 const fant=new T.Mesh(cub(4.2,.5,5),mFant);fant.renderOrder=7;S.add(fant);
-const MJAN=[];function moldeJ(s,v){const k=s*4+v;if(!MJAN[k]){const j=fazJangada(CORES[s].v),ms=[...j.tr,j.am,j.remo];for(const[b,q]of[[1,j.vela],[2,j.casco]])if(v&b)q.traverse(o=>{if(o.isMesh)ms.push(o)});MJAN[k]=solda(j.g,ms).geometry}return MJAN[k]}
+const MJAN=[];function moldeJ(s,v){const k=s*8+v;if(!MJAN[k]){const j=fazJangada(CORES[s].v),ms=[...j.tr,j.am,j.remo];for(const[b,q]of[[1,j.vela],[2,j.casco],[4,j.leme]])if(v&b)q.traverse(o=>{if(o.isMesh)ms.push(o)});MJAN[k]=solda(j.g,ms).geometry}return MJAN[k]}
 const B={x:0,z:0,yaw:PI,v:0,y:0};let VAGA=null;
 let inteira=null;
-const pronta=()=>J.troncos>=10&&J.amarrada;
+const pronta=()=>J.troncos>=TRONCOS&&J.amarrada;
 function vistaJangada(){const pr=pronta();jg.g.scale.setScalar(1);if(pr&&!inteira){const p=jg.g.position.clone(),q=jg.g.rotation.clone();jg.g.position.set(0,0,0);jg.g.rotation.set(0,0,0);inteira=solda(jg.g,[...jg.tr,jg.am],mS);jg.g.add(inteira);jg.g.position.copy(p);jg.g.rotation.copy(q)}if(inteira)inteira.visible=pr;
- jg.tr.forEach((t,i)=>t.visible=!pr&&i<J.troncos);jg.am.visible=!pr&&J.amarrada;jg.remo.visible=J.amarrada;jg.vela.visible=!!J.feitos.vela;jg.casco.visible=!!J.feitos.casco;fant.visible=!!VAGA&&!pronta();jg.g.scale.setScalar(J.feitos.vela?JAN.vela:1)}
+ jg.tr.forEach((t,i)=>t.visible=!pr&&i<J.troncos/TRONCOS*10);jg.am.visible=!pr&&J.amarrada;jg.remo.visible=J.amarrada;jg.vela.visible=!!J.feitos.vela;jg.casco.visible=!!J.feitos.casco;jg.leme.visible=!!J.feitos.leme;fant.visible=!!VAGA&&!pronta();jg.g.scale.setScalar(J.feitos.vela?JAN.vela:1)}
 
 /* ───────── casa montada por peças (as regras estão em mundo.js) ───────── */
 const MADC=['#cb965e','#b9834d','#d5a469','#c28d56'],PISC=['#c9a071','#b88f60','#d2ad80','#c0976a'],PALC=['#e0bc6c','#d3ab58','#e9ca80','#cfa552'],tomDe=(l,a,b)=>l[floor(hash(a*1.7+3,b*2.3+11)*l.length)%l.length];
@@ -749,7 +753,7 @@ function veste(I){
   if(I.fogo)I.fogo.visible=!!(f&1);
   I.col=m.obst.map(c=>({x:I.x+c.x,z:I.z+c.z,r:c.r}));I.col.push({x:I.x+MESA[0],z:I.z+MESA[1],r:.85});for(const k in RAIO)if(f&BIT[k])I.col.push({x:I.x+FIX[k][0],z:I.z+FIX[k][1],r:RAIO[k]});
   I.f=f}
- poeBau(I);const jn=d&&!d.o&&d.b?1:0,ve=jn?d.b-1&3:0;if(jn){const g=moldeJ(d.k|0,ve);if(!I.jan){I.jan=new T.Mesh(g,mD);I.jan.castShadow=true;I.jan.position.set(VAGAS[0][0],.16,m.pier.z0+VAGAS[0][1]);I.jan.rotation.y=PI;I.g.add(I.jan)}I.jan.geometry=g;I.jan.scale.setScalar(ve&1?JAN.vela:1)}if(I.jan)I.jan.visible=!!jn;
+ poeBau(I);const jn=d&&!d.o&&d.b?1:0,ve=jn?d.b-1&7:0;if(jn){const g=moldeJ(d.k|0,ve);if(!I.jan){I.jan=new T.Mesh(g,mD);I.jan.castShadow=true;I.jan.position.set(VAGAS[0][0],.16,m.pier.z0+VAGAS[0][1]);I.jan.rotation.y=PI;I.g.add(I.jan)}I.jan.geometry=g;I.jan.scale.setScalar(ve&1?JAN.vela:1)}if(I.jan)I.jan.visible=!!jn;
  if(d&&I!==MINHA)placaIlha(I);I.g.updateMatrixWorld(true)}
 function poeIlha(r,nova){
  const I=LUG[r.i];if(r.m<0){if(I.m&&nova&&hypot(PL.x-I.x,PL.z-I.z)<W)I.some=true;else desfaz(I);ISL=LUG.filter(I=>I.m);return I}
@@ -1013,7 +1017,7 @@ $('obA').querySelector('svg').innerHTML=ICO.martelo;$('vida').innerHTML=[['vida'
 // barra: muda a escala, não a largura, para o navegador não refazer a tela; poeTxt: só mexe no texto quando ele muda
 const barra=(e,f)=>{f=clamp(f,0,1);if(abs((e.bv??-1)-f)<.004&&f>0&&f<1)return;if(e.bv===f)return;e.bv=f;e.style.transform=`scaleX(${f.toFixed(3)})`},poeTxt=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 {const d=document.documentElement,u=getComputedStyle(d).getPropertyValue('--mold').trim().replace(/^url\(["']?|["']?\)$/g,''),i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(i,0,0,192,192);d.style.setProperty('--mold','url('+c.toDataURL()+')')}catch(e){}};i.src=u}   // a moldura de madeira vira imagem pronta: redesenhar o vetor a cada mudança pesava no celular
-const nomeN=(k,n)=>n+' '+(k=='perola'&&n!=1?'pérolas':ITENS[k]);
+const nomeN=(k,n)=>n+' '+(n!=1&&{perola:'pérolas',tabua:'tábuas',pano:'panos'}[k]||ITENS[k]);
 /* barra rápida: cinco quadrados. null = livre (o próximo item novo entra ali), '' = o jogador deixou vazio */
 let BAR=['coco','fruta',null,null,null],luz='';try{const b=JSON.parse(le('ilhas-barra'));if(Array.isArray(b)&&b.length==5&&b.every(k=>!k||k=='arco'||KS.includes(k)))BAR=b}catch(e){}
 const gravaBarra=()=>grava('ilhas-barra',JSON.stringify(BAR)),qtd=k=>k=='arco'?J.fl|0:J.inv[k],precisa=k=>k=='arco'?ARMA:J.inv[k]>0&&(k=='coco'?J.sede<60:k=='fruta'&&J.fome<60),casasBarra=()=>BAR.map((k,i)=>`<button class="sl ${k?(qtd(k)?'':'zero')+(precisa(k)?' usa':''):''}" data-s="${i}" tabindex="-1" aria-label="${i+1}: ${k=='arco'?'arco, '+qtd(k)+' flechas':k?nomeN(k,J.inv[k]):'vazio'}"><u>${i+1}</u>${k?ico(k)+`<b>${qtd(k)}</b>`:''}</button>`).join('');
@@ -1066,17 +1070,19 @@ $('bauB').addEventListener('click',e=>{const b=e.target.closest('.sl');if(b&&BAR
 $('qtd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){quanto=+b.dataset.q;pintaBau()}});
 $('pegaT').onclick=()=>{manda({a:'ct'});SOM.pega()};
 /* ───────── mesa de trabalho: tudo que dá para construir, por tipo ───────── */
-const OFICIO=[['Jangada',['vela','casco']],['Equipamento',['mochila','corda','lanca','arco','flecha']],['Ilha',['fogueira','chuva','cabana','farol']]];
+let CAIS=0;const abreMesa=c=>{CAIS=c;pintaMesa();abre('mesa')};   // CAIS: aberta no píer, só com o que é da jangada
+const OFICIO=[['Jangada',NIVEIS],['Peças',Object.keys(FEITIO)],['Equipamento',['mochila','corda','lanca','arco','flecha']],['Ilha',['fogueira','chuva','cabana','farol']]];
 function pintaMesa(){
  $('mesaC').textContent=Object.keys(OBRAS).filter(k=>J.feitos[k]).length+' de '+Object.keys(OBRAS).length+' prontas';
- $('obras').innerHTML=OFICIO.map(([t,l])=>`<h3>${t}</h3><div class="g">`+l.map(k=>{if(k=='flecha'){const t=J.feitos.arco,ch=J.fl>=FLECHA.max,da=t&&!ch&&paga(FLECHA.c);return`<article class="${da?'da':''}"><b>Flechas</b><p>Faz ${FLECHA.n} de cada vez. Você tem ${J.fl|0} de ${FLECHA.max}, e elas não ocupam a mochila.</p><div class="c">${Object.entries(FLECHA.c).map(([i,n])=>`<span class="${tem(i)<n?'f':''}">${ico(i)}${ITENS[i]} ${min(tem(i),n)}/${n}</span>`).join('')}</div><button data-o="flecha" class="${da?'forte':''}" ${da?'':'disabled'}>${!t?'Faça o arco antes':ch?'Aljava cheia':da?'Fazer '+FLECHA.n:'Falta material'}</button></article>`}const o=OBRAS[k],f=J.feitos[k],pre=(k=='vela'||k=='casco')&&!pronta(),da=!f&&!pre&&paga(o.c);return`<article class="${f?'ok':da?'da':''}"><b>${o.n}</b><p>${o.d}</p>${f?'':`<div class="c">${Object.entries(o.c).map(([i,n])=>`<span class="${tem(i)<n?'f':''}">${ico(i)}${ITENS[i]} ${min(tem(i),n)}/${n}</span>`).join('')}</div>`}<button data-o="${k}" class="${da?'forte':''}" ${da?'':'disabled'}>${f?'Pronto':pre?'Monte a jangada antes':da?'Construir':'Falta material'}</button></article>`}).join('')+'</div>').join('')}
+ $('mesaT').textContent=CAIS?'Melhorar a jangada':'Mesa de trabalho';$('mesaC').hidden=!!CAIS;
+ $('obras').innerHTML=(CAIS?[OFICIO[1],OFICIO[0]]:OFICIO).map(([t,l])=>`<h3>${t}</h3><div class="g">`+l.map(k=>{const mat=c=>`<div class="c">${Object.entries(c).map(([i,n])=>`<span class="${tem(i)<n?'f':''}">${ico(i)}${ITENS[i]} ${min(tem(i),n)}/${n}</span>`).join('')}</div>`;if(FEITIO[k]){const c=FEITIO[k],q=min(...Object.entries(c).map(([i,n])=>floor(tem(i)/n)));return`<article><b>${ITENS[k][0].toUpperCase()+ITENS[k].slice(1)}</b><p>Você tem ${tem(k)}. Usada para melhorar a jangada.</p>${mat(c)}<div class="b2"><button data-o="${k}" data-n="1" ${q>0?'':'disabled'}>Fazer 1</button><button data-o="${k}" data-n="5" class="${q>=5?'forte':''}" ${q>=5?'':'disabled'}>Fazer 5</button></div></article>`}if(k=='flecha'){const t=J.feitos.arco,ch=J.fl>=FLECHA.max,da=t&&!ch&&paga(FLECHA.c);return`<article class="${da?'da':''}"><b>Flechas</b><p>Faz ${FLECHA.n} de cada vez. Você tem ${J.fl|0} de ${FLECHA.max}, e elas não ocupam a mochila.</p><div class="c">${Object.entries(FLECHA.c).map(([i,n])=>`<span class="${tem(i)<n?'f':''}">${ico(i)}${ITENS[i]} ${min(tem(i),n)}/${n}</span>`).join('')}</div><button data-o="flecha" class="${da?'forte':''}" ${da?'':'disabled'}>${!t?'Faça o arco antes':ch?'Aljava cheia':da?'Fazer '+FLECHA.n:'Falta material'}</button></article>`}const o=OBRAS[k],f=J.feitos[k],pre=!podeNivel(k,J.feitos,pronta()),da=!f&&!pre&&paga(o.c);return`<article class="${f?'ok':da?'da':''}"><b>${o.n}</b><p>${o.d}</p>${f?'':`<div class="c">${Object.entries(o.c).map(([i,n])=>`<span class="${tem(i)<n?'f':''}">${ico(i)}${ITENS[i]} ${min(tem(i),n)}/${n}</span>`).join('')}</div>`}<button data-o="${k}" class="${da?'forte':''}" ${da?'':'disabled'}>${f?'Pronto':pre?pronta()?'Faça o nível anterior':'Monte a jangada antes':da?'Construir':'Falta material'}</button></article>`}).join('')+'</div>').join('')}
 /* ───────── abas do menu ───────── */
 function poeAba(a){for(const b of $('abas').children){const on=b.dataset.a==a;b.setAttribute('aria-selected',on);$('ab_'+b.dataset.a).hidden=!on}}
 $('abas').addEventListener('click',e=>{const b=e.target.closest('button');if(b)poeAba(b.dataset.a)});
-$('obras').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(b&&!b.disabled)constroi(b.dataset.o)});
-function constroi(k){if(k=='flecha'){manda({a:'fz'});SOM.madeira();return true}if(J.feitos[k]||!paga(OBRAS[k].c))return false;manda({a:'o',k});return true}
+$('obras').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(b&&!b.disabled)constroi(b.dataset.o,+b.dataset.n||1)});
+function constroi(k,n){if(FEITIO[k]){manda({a:'fi',k,n});SOM.madeira();return true}if(k=='flecha'){manda({a:'fz'});SOM.madeira();return true}if(J.feitos[k]||!paga(OBRAS[k].c))return false;manda({a:'o',k});return true}
 function construiu(k){SOM.obra();martela();if(FIX[k]&&MINHA){const x=MINHA.x+FIX[k][0],z=MINHA.z+FIX[k][1];solta(x,alt(x,z)+1,z,'#e8d6a0',26,{e:3,f:4})}
- if(k=='farol'){SOM.vence();janela('O farol está aceso!',`Todo o mar vê a sua ilha. Foram ${J.saques} ${J.saques==1?'viagem':'viagens'} de saque e ${J.mortes} ${J.mortes==1?'derrota':'derrotas'}.`,'','Continuar jogando')}else aviso(OBRAS[k].n+(/^(Coletor|Casco|Arco)/.test(OBRAS[k].n)?' pronto':' pronta'),'',1800)}
+ if(k=='farol'){SOM.vence();janela('O farol está aceso!',`Todo o mar vê a sua ilha. Foram ${J.saques} ${J.saques==1?'viagem':'viagens'} de saque e ${J.mortes} ${J.mortes==1?'derrota':'derrotas'}.`,'','Continuar jogando')}else aviso(OBRAS[k].n+(/^(Coletor|Casco|Arco|Leme)/.test(OBRAS[k].n)?' pronto':' pronta'),'',1800)}
 function janela(t,p,html,b,f=null){$('fimT').textContent=t;$('fimP').textContent=p;$('perdas').innerHTML=html;$('fimB').textContent=b;$('fimB').onclick=()=>{abre(null);f&&f()};abre('fim')}
 function guarda(){if(carga())SOM.abre();manda({a:'g'})}
 $('guarda').onclick=()=>{if(CXA&&CXA.m){manda({a:'gj'});SOM.pega()}else guarda()};$('pega').onclick=()=>manda({a:'r'});
@@ -1342,14 +1348,15 @@ const CORTE={madeira:['Cortar','machado'],pedra:['Minerar','picareta'],fibra:['C
 // a: a que distância o personagem para para usar. longe: procura também o que está mais distante (para o clique)
 function acoes(longe){
  const L=[],d=(x,z)=>hypot(PL.x-x,PL.z-z),poe=(q,max,o)=>{if(q<=(longe||max)){o.q=o.f?q:q+50;L.push(o)}};
- if(!longe&&VAGA&&!pronta()){const q=max(0,d(VAGA.x,VAGA.z)-3.2);if(q<3.3)poe(q,9,J.troncos<10?tem('madeira')?{t:`Colocar tronco (${J.troncos}/10)`,r:'Colocar',i:'madeira',f:()=>{manda({a:'t'});SOM.madeira();solta(VAGA.x,.5,VAGA.z,'#ffffff',10,{e:2.5})}}:{t:'Falta madeira para a jangada',f:0}:tem('fibra')>=4?{t:'Amarrar com 4 fibras',r:'Amarrar',i:'fibra',f:()=>{manda({a:'a'});SOM.obra();solta(VAGA.x,.6,VAGA.z,'#e8d6a0',24,{e:3})}}:{t:'Faltam fibras para amarrar (4)',f:0})}
+ if(!longe&&VAGA&&!pronta()){const q=max(0,d(VAGA.x,VAGA.z)-3.2);if(q<3.3)poe(q,9,J.troncos<TRONCOS?tem('madeira')?{t:`Colocar troncos (${J.troncos} de ${TRONCOS})`,r:'Colocar',i:'madeira',f:()=>{manda({a:'t'});SOM.madeira();solta(VAGA.x,.5,VAGA.z,'#ffffff',10,{e:2.5})}}:{t:'Falta madeira para a jangada',f:0}:tem('fibra')>=AMARRA?{t:`Amarrar com ${AMARRA} fibras`,r:'Amarrar',i:'fibra',f:()=>{manda({a:'a'});SOM.obra();solta(VAGA.x,.6,VAGA.z,'#e8d6a0',24,{e:3})}}:{t:`Faltam fibras para amarrar (${tem('fibra')} de ${AMARRA})`,f:0})}
  // na jangada: remar (só na própria), baú, corda na vela. Puxando um animal, primeiro se prende a corda
  const lev=levando(),J0=naMinha()?{id:meuId,r:jg.g,v:J.feitos.vela,c:J.feitos.casco}:CAR?{id:CAR.P.id,r:CAR.P.r,v:CAR.P.vela&1,c:CAR.P.vela&2}:null;
  if(J0){const em=(u,w)=>doJan(J0.r.position,J0.r.rotation.y,u*J0.r.scale.x,w*J0.r.scale.x),y=J0.r.position.y+.6;
   if(lev){if(lev.jan===J0.id)poe(.05,9,J0.v?{t:'Prender a corda na vela',r:'Prender',i:'corda',f:()=>{manda({a:'gm'});SOM.madeira()}}:{t:'Precisa da vela para prender a corda',f:0})}
   else if(J0.id===meuId){const[x,z]=em(0,-1.38);poe(d(x,z)*.8,9,{t:'Remar',r:'Remar',i:'vela',a:.35,p:{x,y,z},f:pegaRemo})}
   if(J0.c&&!lev&&(J0.id===meuId||grNome(CAR.P.n))){const[x,z]=em(BAUP[0]-.75,BAUP[2]),[X,Z]=em(BAUP[0],BAUP[2]);poe(d(x,z),2.4,{t:'Abrir o baú da jangada',r:'Abrir',i:'bau',a:.6,p:{x:X,y,z:Z},f:()=>{manda({a:'wj'});SOM.abre()}})}}
- else if(pronta()&&!longe)poe(max(0,d(B.x,B.z)-2.6*jg.g.scale.x),2.6,{t:'Pule na jangada para remar',f:0});
+ else if(pronta()&&!longe){if(!lev&&MINHA&&NIVEIS.some(k=>!J.feitos[k])&&abs(PL.x-MINHA.x)<MINHA.m.pier.w+.5&&abs(PL.z-MINHA.z-MINHA.m.pier.z0-1.5)<4&&hypot(B.x-MINHA.x,B.z-MINHA.z-MINHA.m.pier.z0)<12)poe(1.2,9,{t:'Melhorar a jangada',r:'Melhorar',i:'martelo',f:()=>{abreMesa(1);SOM.madeira()}});
+  poe(max(0,d(B.x,B.z)-2.6*jg.g.scale.x),2.6,{t:'Pule na jangada para remar',f:0})}
  for(const a of GD.values()){const q=d(a.x,a.z);if(q>(longe||4.2)||a.jp)continue;const g=GADO[a.k],p={x:a.x,y:a.y+.5,z:a.z},nm=g.o+' '+g.n;if(a.mas?!J0||a.jan!==J0.id:a.dn===2)continue;
   if(a.lt>0)poe(q+.2,4.2,{t:`Pegar ${g.da} (${a.lt} de comida)`,r:'Pegar',i:'fruta',a:1.6,p,f:()=>{if(cheia())return;manda({a:'gl',id:a.id})}});
   else if(!lev)poe(q+(a.dn?1.4:.2)+(a.mas?.6:0),J.feitos.corda?4.2:2.6,J.feitos.corda?{t:(a.mas?'Pegar a corda d':'Amarrar ')+nm,r:a.mas?'Soltar':'Amarrar',i:'corda',a:2.4,p,f:()=>{manda({a:'gp',id:a.id});SOM.pega()}}:{t:'Faça uma corda para levar '+nm,f:0})}
@@ -1357,7 +1364,7 @@ function acoes(longe){
  for(const b of BOL.values()){const l=b.it?KS.filter(k=>b.it[k]>0):0;poe(d(b.x,b.z),3.6,{t:l?'Pegar '+doChao(b.it):'Pegar a mochila de '+b.n,r:'Pegar',i:l?l.length==1?l[0]:'mao':'mochila',a:1,p:{x:b.x,y:chaoEm(b.x,b.z)+.4,z:b.z},f:()=>manda({a:'m',id:b.id})})}
  for(const I of ISL){if(hypot(PL.x-I.x,PL.z-I.z)>I.m.r*1.9)continue;
   for(const c of I.cxs)if(!c.ab&&d(c.x,c.z)<(longe||3.8)&&alt(c.x,c.z)>-1.2)poe(d(c.x,c.z),3.8,{t:'Abrir caixa',r:'Abrir',i:'bau',a:1.2,p:{x:c.x,y:alt(c.x,c.z)+.5,z:c.z},f:()=>{manda({a:'c',i:I.i,c:c.i});SOM.abre();solta(c.x,alt(c.x,c.z)+.9,c.z,'#ffd35c',14,{vy:4})}});
-  if(I===MINHA){if(I.bau)poe(d(I.bau.x,I.bau.z),4.2,{t:'Abrir o baú',r:'Abrir',i:'bau',a:1.4,p:pBau(-1.3),f:()=>{pintaBau();abre('base');SOM.abre()}});poe(d(I.x+MESA[0],I.z+MESA[1]),4.2,{t:'Usar a mesa de trabalho',r:'Usar',i:'martelo',a:1.6,p:pMesa(-1.1),f:()=>{pintaMesa();abre('mesa');SOM.madeira()}})}
+  if(I===MINHA){if(I.bau)poe(d(I.bau.x,I.bau.z),4.2,{t:'Abrir o baú',r:'Abrir',i:'bau',a:1.4,p:pBau(-1.3),f:()=>{pintaBau();abre('base');SOM.abre()}});poe(d(I.x+MESA[0],I.z+MESA[1]),4.2,{t:'Usar a mesa de trabalho',r:'Usar',i:'martelo',a:1.6,p:pMesa(-1.1),f:()=>{abreMesa(0);SOM.madeira()}})}
   else if(I.d&&I.bau&&!arromba){const q=I.d,n=q.c?'Ilha de iniciante: protegida':q.s>0?'Protegida pelo escudo':J.xp<INICIANTE?`Saques a partir de ${INICIANTE} de experiência`:'';poe(d(I.bau.x,I.bau.z),4,n?{t:n,f:0}:{t:'Arrombar o baú',r:'Arrombar',i:'cadeado',a:1.6,p:{x:I.bau.x,y:I.bau.y+.7,z:I.bau.z},f:()=>{if(cheia())return;manda({a:'x',i:I.i})}})}
   if(I.f&4)poe(d(I.x+FIX.chuva[0],I.z+FIX.chuva[1]),4.2,{t:'Beber água',r:'Beber',i:'sede',a:1.8,p:{x:I.x+FIX.chuva[0],y:altM(I.m,...FIX.chuva)+1,z:I.z+FIX.chuva[1]},f:()=>{manda({a:'ag'});SOM.agua()}})}
  return L}
@@ -1416,7 +1423,7 @@ function meta(){if(CAR&&CAR.P.vj>1.5)return['Carona com '+CAR.P.n,'Aproveite a v
  const v=J.inv.metal+J.inv.perola;
  if(perdida&&(perdida.mar!==marN||perdida.ate<Date.now()))perdida=null;
  if(perdida&&![...BOL.values()].some(b=>!b.it&&hypot(b.x-perdida.x,b.z-perdida.z)<3))perdida=null;
- if(MINHA&&!pronta()){const f=10-J.troncos;if(f>0&&tem('madeira')<f)return['Junte madeira','Bata nas palmeiras. '+tem('madeira')+' de '+f,perto('palma')];if(tem('fibra')<4)return['Junte fibra','Arranque os arbustos. '+tem('fibra')+' de 4',perto('arbusto')];return[f>0?'Monte a jangada':'Amarre a jangada',document.body.classList.contains('toque')?'No fim do píer, no botão de ação':'No fim do píer, usando a ação E',{x:VAGA.x,y:2,z:VAGA.z}]}
+ if(MINHA&&!pronta()){const f=TRONCOS-J.troncos;if(f>0&&tem('madeira')<f)return['Junte madeira','Bata nas palmeiras. '+tem('madeira')+' de '+f,perto('palma')];if(tem('fibra')<AMARRA)return['Junte fibra','Arranque os arbustos. '+tem('fibra')+' de '+AMARRA,perto('arbusto')];return[f>0?'Monte a jangada':'Amarre a jangada',document.body.classList.contains('toque')?'No fim do píer, no botão de ação':'No fim do píer, usando a ação E',{x:VAGA.x,y:2,z:VAGA.z}]}
  if(perdida)return['Recupere sua mochila','Ela some em '+ceil((perdida.ate-Date.now())/60000)+' min',PL.bordo||hypot(PL.x-perdida.x,PL.z-perdida.z)<70||hypot(PL.x-B.x,PL.z-B.z)>70?{x:perdida.x,y:3,z:perdida.z}:pB()];
  const I=ilhaEm(PL.x,PL.z);
  if(!PL.bordo&&I&&I!==MINHA){let m=null,md=1e9;for(const c of I.cxs)if(!c.ab){const d=hypot(c.x-PL.x,c.z-PL.z);if(d<md){md=d;m=c}}const r=I.m.T?1-I.t/I.m.T:1,ab=I.cxs.filter(c=>!c.ab).length;if(m&&r>.3&&!lotada())return['Saqueie a ilha',ab+(ab==1?' caixa restante':' caixas restantes'),{x:m.x,y:altI(I,m.x,m.z)-I.sink+1.8,z:m.z}];
@@ -1426,8 +1433,8 @@ function meta(){if(CAR&&CAR.P.vj>1.5)return['Carona com '+CAR.P.n,'Aproveite a v
  if(MINHA&&!MINHA.bau&&(v||lotada()))return['Coloque um baú','Na sua ilha, toque em Construir e escolha Baú',I===MINHA?null:pB()];
  if(I===MINHA&&!PL.bordo){if(v||lotada())return['Guarde o saque no baú','Só o que está no baú fica seguro',pBau()]}else if(v||lotada())return['Volte para a sua ilha','Desembarque e guarde o saque no baú',pBau()];
  if(!J.saques&&!J.feitos.vela)return PL.bordo?['Navegue até a Ilha da Mata','W rema, A e D viram a jangada',pI(doTipo('mata'))]:['Suba na jangada','Pule nela e pegue o remo',pB()];
- for(const k in OBRAS){if(J.feitos[k])continue;const o=OBRAS[k];if(paga(o.c))return['Construa: '+o.n,'Use a mesa de trabalho da sua ilha',pMesa()];const f=Object.entries(o.c).filter(([i,n])=>tem(i)<n).map(([i,n])=>nomeN(i,n-tem(i)));const q=tem('perola')<(o.c.perola||0)?'vulcao':tem('metal')<(o.c.metal||0)?(J.saques<2?'mata':J.feitos.lanca?'gelo':'naufragio'):'base';
-  if(q=='base'){const i=Object.keys(o.c).find(i=>tem(i)<o.c[i]),a=perto({madeira:'palma',pedra:'rocha',fibra:'arbusto'}[i]);if(a)return['Próxima obra: '+o.n,'Falta '+f.join(', ')+'. Tem na sua ilha',I===MINHA&&!PL.bordo?a:pBau()]}
+ for(const k in OBRAS){if(J.feitos[k]||!podeNivel(k,J.feitos,pronta()))continue;const o=OBRAS[k];if(paga(o.c))return['Construa: '+o.n,'Use a mesa de trabalho da sua ilha',pMesa()];const f=Object.entries(o.c).filter(([i,n])=>tem(i)<n).map(([i,n])=>nomeN(i,n-tem(i)));const q=tem('perola')<(o.c.perola||0)?'vulcao':tem('metal')<(o.c.metal||0)?(J.saques<2?'mata':J.feitos.lanca?'gelo':'naufragio'):'base';
+  if(q=='base'){let i=Object.keys(o.c).find(i=>tem(i)<o.c[i]);if(FEITIO[i]){const[b,n]=Object.entries(FEITIO[i])[0],q=(o.c[i]-tem(i))*n;if(tem(b)>=q)return['Próxima obra: '+o.n,'Faça '+nomeN(i,o.c[i]-tem(i))+' na mesa de trabalho',pMesa()];f.splice(0,9,nomeN(b,q-tem(b))+' para '+nomeN(i,o.c[i]-tem(i)));i=b}const a=perto({madeira:'palma',pedra:'rocha',fibra:'arbusto'}[i]);if(a)return['Próxima obra: '+o.n,'Falta '+f.join(', ')+'. Tem na sua ilha',I===MINHA&&!PL.bordo?a:pBau()]}
   const D=doTipo(q=='base'?'mata':q);return['Próxima obra: '+o.n,'Falta '+f.join(', ')+'. Boa opção: '+D.m.n,PL.bordo||hypot(PL.x-B.x,PL.z-B.z)<14?pI(D):pB()]}
  return['Seu farol está aceso','Saqueie outras ilhas ou atravesse a neblina',null]}
 
@@ -1469,8 +1476,8 @@ function anda(dt){
 
  achaCarona();if(cor&&l>.1)J.fome-=dt*CORPO.corre}
 function navega(dt,f,s){
- const fx=sin(B.yaw),fz=cos(B.yaw),ve=J.feitos.vela,ca=J.feitos.casco,fv=ve?.86+.3*cos(vento-B.yaw):1,vm=(ve?12.5:7.4)*fv+(ca?3:0);
- B.v=lerp(B.v,f>0?vm*f:f<0?vm*.35*f:0,1-Math.exp(-dt*(f?.9:.55)));B.yaw-=s*dt*(.55+.35*min(1,abs(B.v)/6))*(ca?1.25:1);B.inc=lerp(B.inc||0,-s*min(1,B.v/8)*.13,1-Math.exp(-dt*3));
+ const fx=sin(B.yaw),fz=cos(B.yaw),ve=J.feitos.vela,ca=J.feitos.casco,fv=ve?.86+.3*cos(vento-B.yaw):1,le=J.feitos.leme,vm=(ve?12.5:7.4)*fv+(ca?3:0)+(le?2.5:0);
+ B.v=lerp(B.v,f>0?vm*f:f<0?vm*.35*f:0,1-Math.exp(-dt*(f?.9:.55)));B.yaw-=s*dt*(.55+.35*min(1,abs(B.v)/6))*(ca?1.25:1)*(le?1.35:1);B.inc=lerp(B.inc||0,-s*min(1,B.v/8)*.13,1-Math.exp(-dt*3));
  const nx=B.x+fx*B.v*dt,nz=B.z+fz*B.v*dt,p=(B.v>=0?2.7:-2.7)*jg.g.scale.x,noP=(x,z)=>!!noPier(x,z,1.9*jg.g.scale.x);
  if(alt(nx+fx*p,nz+fz*p)>-.5||alt(nx,nz)>-.6||(noP(nx,nz)&&!noP(B.x,B.z))){if(abs(B.v)>3){SOM.madeira();tremor=calmo?0:.18}B.v*=-.15}else{const r=hypot(nx,nz),k=r>NEBLINA+14?(NEBLINA+14)/r:1;B.x=nx*k;B.z=nz*k}
  if(B.v>3.5&&random()<dt*B.v*1.6)for(const k of[-1.7,1.7])solta(B.x+fx*2.6+fz*k,.1+B.y,B.z+fz*2.6-fx*k,'#f2fffd',1,{f:.8,vy:1.7,g:-8,s:.05,v:.55,e:.5});
@@ -1686,7 +1693,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld()}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=18;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=19;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
@@ -1705,7 +1712,7 @@ function vestePar(P,s,v,n,f=P.fem,vi=P.vis){
 function poeCor(s,f=fem,vi=vis){if(s!==cor)jg.pano.geometry=fazJangada(CORES[s].v).pano.geometry;cor=s;H.malha.geometry=pessoaGeo(s,f,vi||visPad(s))}
 /* chegam posições dos outros: o servidor já conferiu, aqui só entram números válidos */
 function recebeS(l){const ag=performance.now();for(const[id,a,f,cr]of l){if(!Array.isArray(a)||a.length<12)continue;let P=PAR.get(id);if(!P)P=criaPar(id);
- if(P.slot<0)vestePar(P,0,0,'');{const v=f&1|(f&16?2:0);if(P.vela!==v)vestePar(P,P.slot,v,P.n)}P.pausa=!!(f&4);P.arma=!!(f&8);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag,c:Array.isArray(cr)&&cr.length==4&&cr.every(Number.isFinite)?cr:null});if(P.buf.length>24)P.buf.shift()}}}
+ if(P.slot<0)vestePar(P,0,0,'');{const v=f&1|(f&16?2:0)|(f&32?4:0);if(P.vela!==v)vestePar(P,P.slot,v,P.n)}P.pausa=!!(f&4);P.arma=!!(f&8);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag,c:Array.isArray(cr)&&cr.length==4&&cr.every(Number.isFinite)?cr:null});if(P.buf.length>24)P.buf.shift()}}}
 function recebeQ(d){let P=PAR.get(d.id);if(!P)P=criaPar(d.id);P.nv=d.v;P.c=!!d.c;P.h=d.h??100;if(SEL===P)pintaAlvo();vestePar(P,clamp(d.s|0,0,3),max(0,P.vela),limpaNome(d.n)||'Náufrago',d.fe?1:0,visOk(d.vi)||visPad(clamp(d.s|0,0,3)))}
 const atraso=()=>{if(!RTT.length)return null;const o=[...RTT].sort((a,b)=>a-b);return round(o[o.length>>1])};
 const noMar=()=>ISL.filter(I=>I.d&&I.d.o).length+(MINHA?0:1);

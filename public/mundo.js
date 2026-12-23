@@ -32,9 +32,9 @@
   // hp: batidas até cair; volta: segundos até nascer de novo (arbusto 12 min, palmeira 15, árvore e pedra 20)
   const TIPOS = { palma: { hp: 4, item: 'madeira', volta: 900 }, arvore: { hp: 4, item: 'madeira', volta: 1200 }, pinheiro: { hp: 4, item: 'madeira', volta: 1200 }, seca: { hp: 3, item: 'madeira', volta: 1200 }, rocha: { hp: 3, item: 'pedra', volta: 1200 }, negra: { hp: 3, item: 'pedra', volta: 1200 }, cristal: { hp: 3, item: 'pedra', volta: 1200 }, arbusto: { hp: 1, item: 'fibra', volta: 720 } };
   const BICHOS = { caranguejo: { k: 0, hp: 40, v: 3.3, d: 8, ag: 9, al: 1.5, r: .7, xp: 4, e: 1 }, gelado: { k: 1, hp: 60, v: 3.8, d: 11, ag: 11, al: 1.6, r: .75, xp: 7, e: 1.1 }, brasa: { k: 2, hp: 85, v: 4.4, d: 15, ag: 13, al: 1.7, r: .8, xp: 10, e: 1.2 }, rei: { k: 3, hp: 260, v: 4.1, d: 24, ag: 18, al: 2.8, r: 1.4, xp: 40, e: 2.1 } };
-  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola'];
+  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano'];
   const OBRAS = {
-    vela: { n: 'Vela', d: 'A jangada fica bem mais rápida, ainda mais com vento a favor.', c: { madeira: 6, fibra: 10 }, p: 12 },
+    vela: { n: 'Vela', d: 'Nível 2. A jangada cresce, fica bem mais rápida e pode levar animais.', c: { tabua: 8, pano: 8 }, p: 12 },
     fogueira: { n: 'Fogueira', d: 'Recupera a vida de quem fica por perto.', c: { madeira: 5, pedra: 4 }, p: 5, m: 1 },
     mochila: { n: 'Mochila grande', d: 'Mochila de 30 quadrados em vez de 20.', c: { fibra: 10, metal: 4 }, p: 10 },
     lanca: { n: 'Lança de metal', d: 'Quase o dobro do dano e mais alcance.', c: { madeira: 4, metal: 8 }, p: 20 },
@@ -42,15 +42,20 @@
     corda: { n: 'Corda', d: 'Amarra um animal para levar. Na jangada, prenda na vela.', c: { fibra: 8 }, p: 6 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
     cabana: { n: 'Cabana', d: 'Sua vida máxima sobe de 100 para 140.', c: { madeira: 14, fibra: 8 }, p: 15, m: 2 },
-    casco: { n: 'Casco reforçado', d: 'Jangada mais veloz e com um baú para guardar o saque.', c: { madeira: 12, metal: 8 }, p: 15 },
+    casco: { n: 'Casco reforçado', d: 'Nível 3. Mais veloz e com um baú de 20 quadrados para o saque.', c: { tabua: 15, metal: 10 }, p: 15 },
+    leme: { n: 'Leme e proa', d: 'Nível 4. Vira mais depressa, anda ainda mais, leva 5 animais e o baú passa a ter 30 quadrados.', c: { tabua: 20, pano: 12, metal: 14, perola: 3 }, p: 22 },
     farol: { n: 'Farol', d: 'O grande objetivo: todo o mar vê a luz da sua ilha.', c: { pedra: 20, metal: 14, perola: 8 }, p: 40, m: 8 } };
   const FLECHA = { c: { madeira: 2, pedra: 1, fibra: 1 }, n: 5, max: 40 }, ARCO = { alcance: 30, vel: 34, gente: 20, bicho: 34, espera: 850 };      // cada feixe faz 5 flechas; elas não ocupam a mochila
   // jangada: meia largura, meio comprimento e altura do convés; com a vela ela cresce por inteiro
   const JAN = { l: 2.05, c: 2.45, a: .2, vela: 1.22 };
   // animais mansos: velocidade, corrida, altura do pescoço (onde vai a corda), o que dão em casa e onde aparecem
   const GADO = [{ n: 'galinha', o: 'a', v: 1.1, c: 5.5, h: .5, da: 'ovos' }, { n: 'porco', o: 'o', v: .9, c: 5, h: .55, da: 'trufas' }, { n: 'cabra', o: 'a', v: 1.2, c: 6.5, h: .85, da: 'leite' }];
-  const MANSOS = { tropical: [0, 0, 1], praia: [0, 0], mata: [1, 2, 0], gelo: [2] }, LEITE = 360, CASTRO = 8, CONVES = 3, BAUJ = 20;      // LEITE: segundos por comida em casa (junta até 4); CASTRO: quantos cabem numa ilha; CONVES: quantos numa jangada
+  const MANSOS = { tropical: [0, 0, 1], praia: [0, 0], mata: [1, 2, 0], gelo: [2] }, LEITE = 360, CASTRO = 8, CONVES = f => f.leme ? 5 : 3, BAUJ = f => f.leme ? 30 : 20;      // LEITE: segundos por comida em casa (junta até 4); CASTRO: quantos cabem numa ilha; CONVES: quantos numa jangada
   // mochila em quadrados: cada um leva até PILHA do mesmo item. Ferramenta não empilha: ocupa um quadrado inteiro
+  // jangada: quantos troncos e fibras para ficar pronta, e a ordem das melhorias (cada uma pede a anterior)
+  const TRONCOS = 20, AMARRA = 8, NIVEIS = ['vela', 'casco', 'leme'], podeNivel = (k, f, pronta) => { const i = NIVEIS.indexOf(k); return i < 0 || pronta && (!i || !!f[NIVEIS[i - 1]]); };
+  // peças feitas na mesa ou no cais: do que são feitas
+  const FEITIO = { tabua: { madeira: 3 }, pano: { fibra: 4 } };
   const PILHA = 20, FERRA = ['lanca', 'arco', 'corda'], quadrados = f => f.mochila ? 30 : 20;
   const usados = (inv, f) => ITENS.reduce((s, k) => s + Math.ceil((inv[k] || 0) / PILHA), 0) + (f ? FERRA.filter(k => f[k]).length : 0);
   const cabeMais = (inv, k, total, f) => max(0, total - usados(inv, f)) * PILHA + (PILHA - (inv[k] || 0) % PILHA) % PILHA;      // quantos deste item ainda entram
@@ -194,5 +199,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
