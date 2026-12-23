@@ -23,6 +23,7 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - O mapa de sombra da Alta é de 4096 só em PC com placa de vídeo separada. Em placa junto do processador (`JUNTA`: Intel UHD, Radeon de notebook) é de 2048: medido em uma Intel UHD, o de 4096 custava 9,5 ms por quadro e o de 2048 custa 2,5. Não aumentar sem medir.
 - `QL` é a qualidade de agora (0 Leve, 1 Média, 2 Alta) e `leve` é o mesmo que `QL==0`. Textura e brilho só entram com `QA.agua>1`, que é a Alta.
 - Cada tipo de planta, bicho ou objeto continua sendo uma chamada de desenho só.
+- Modelo novo e pesado: monte na tela de carregamento ou em passos, nunca de uma vez no meio do jogo. Em `casaPassos` há um `yield` entre as partes; parte nova que demore ganha o seu. Corpo novo de jogador entra na lista do fim de `constroiMar`, na qualidade em uso (`QL`): antes ela só preparava a da Média, e na Alta cada pessoa que chegava travava o jogo por uns 100 ms.
 - Não tirar o `R.info.render.frame++` do `R.render`: é ele que impede o boneco e os bichos de tremerem.
 - Bancada, fogueira, coletor e farol mudam de lugar. A posição vem de `I.lg` (`lg.mesa`, `lg.fogueira`, `lg.chuva`, `lg.farol`: x, z, giro, altura), e não mais de `FIX` ou `MESA`. O tamanho de cada um para o encaixe está em `MOVEL`, em `mundo.js`: se um modelo novo ficar maior ou menor, ajuste lá.
 - `pessoaGeo` aceita visual vazio de propósito. Sem isso, quem tem conta antiga não consegue abrir o jogo.

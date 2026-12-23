@@ -131,6 +131,14 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.
 
+### Sem piscar e sem travar
+
+- **Trocar o tamanho do desenho apaga a tela.** `mede()` marca `tamSujo`, e o `quadro()` desenha de novo antes de o navegador mostrar. Quem chamar `R.setSize` durante o jogo precisa passar por `mede()`. Prova: `pisca.js` conta os quadros vazios.
+- Durante o jogo, quando o navegador informa o tempo da placa e ele está abaixo de 10 ms, o ajuste automático (`ajusta`) não baixa a resolução: quem perdeu o quadro foi o processador ou outro programa. Tentativa de subir que não aguenta dobra a espera (`pausaR`). Prova: `ajuste.js` passa um log de verdade pela função.
+- As construções de uma ilha saem em passos (`casaPassos`). Na tela de carregamento, tudo de uma vez (`casaGeo`); no jogo, um passo por quadro (`aosPoucos`), e o modelo antigo fica até o novo ficar pronto (`I.pend`).
+- Os corpos dos outros jogadores ficam prontos na tela de carregamento, na qualidade em uso.
+- Coisa pesada que entrar no jogo: ponha `FEZ.push('nome')` no começo. Quando um quadro passa de 45 ms, o log mostra "travou N ms (nome)". `entra.js` mede quanto custa gente e ilha chegando.
+
 ## Ritmo
 
 Em `mundo.js`: `ANDA` (a pé 4 m/s, correndo 6,3, nadando 2,6) e `LIDA` (0,85 s por golpe em árvore, pedra e arbusto; golpe em inimigo continua em 0,48 s). O servidor usa os mesmos números para o limite de distância (`ritmo`) e para o tempo mínimo entre golpes. Mudou a velocidade, reveja os bichos (`v` em `BICHOS` e `GADO`) e os limites da animação de corrida (`anima`). As plantas voltam em 45 min (palmeira), 60 min (outras árvores) e 40 min (arbusto), em `TIPOS`.
