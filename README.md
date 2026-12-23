@@ -54,7 +54,7 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 ## Entrada e personagem
 
-A entrada (`#inicio`, `pintaEntrada`) mostra só o que dá para fazer agora. Quem já tem ilha neste navegador vê o próprio rosto e “Continuar”; quem não tem entra com o Google ou sem conta. Os dois caminhos passam pela tela do personagem (`#visual`, `abreCriar`): apelido, homem ou mulher e visual. Quem entra com o Google e já tem ilha também passa por ela, preenchida: o navegador manda `ve:1` no `oi` e o servidor responde `eis`, sem entrar no mar; só o segundo `oi` entra. A mesma tela, sem o apelido, é a do botão Mudar visual dentro do jogo.
+A entrada (`#inicio`, `pintaEntrada`) é uma tela de título: os botões ficam direto sobre o cenário e nada rola, em nenhum tamanho de tela (`medeEntrada` encolhe o conjunto se faltar altura). Para quem já tem ilha, o próprio personagem aparece na frente do farol (`ENT`). Ela mostra só o que dá para fazer agora. Quem já tem ilha neste navegador vê o próprio rosto e “Continuar”; quem não tem entra com o Google ou sem conta. Os dois caminhos passam pela tela do personagem (`#visual`, `abreCriar`): apelido, homem ou mulher e visual. Quem entra com o Google e já tem ilha também passa por ela, preenchida: o navegador manda `ve:1` no `oi` e o servidor responde `eis`, sem entrar no mar; só o segundo `oi` entra. A mesma tela, sem o apelido, é a do botão Mudar visual dentro do jogo.
 
 ## Tela de carregamento
 
