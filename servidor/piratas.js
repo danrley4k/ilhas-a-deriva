@@ -1,0 +1,217 @@
+'use strict';
+/* piratas: bots que chegam de jangada na ilha de quem está jogando, quebram a casa até achar o baú, levam uma parte e fogem.
+   il.atq = o ataque em andamento nesta ilha: { f (fase), x, z, yaw (a jangada deles), d (quanto falta até a praia), ... }
+     f: 1 vindo pelo mar, 2 em terra, 3 fugindo, 4 indo embora, 5 derrotados (a jangada afunda)
+   Cada pirata fica em il.ini, junto com o que seria um caranguejo: por isso golpe, flecha, vida e mira valem para eles sem código a mais.
+     pir: 1; bordo: está na jangada; y: altura dos pés; saco: leva o roubo; peca: a parede em que está batendo
+   Na conta: c.pt (segundos de jogo até o próximo ataque), c.dn (peças machucadas: chave -> % de vida), c.qb (peças quebradas, para consertar), c.lp (roubo que ainda não saiu da ilha).
+   Estas funções entram na classe Mar. */
+const M = require('../public/mundo.js'), { mascara, bauDe, vazio } = require('./contas.js');
+const { hypot, atan2, sin, cos, PI, min, max, abs, floor, ceil, random } = Math, r2 = v => Math.round(v * 100) / 100, CASAS = M.CASAS;
+const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
+const CADA = +process.env.PIRATAS || 0;                                          // só para teste: segundos entre um ataque e outro
+const BATE = 10, RITMO = 1.1, ABRE = 9, LEVA = .1, VMAR = 4.5, SOBE = .9;       // quanto cada pancada tira de uma peça, segundos entre pancadas, segundos para abrir o baú, parte que levam, velocidade da jangada, maior degrau
+const AVISA = [90, 140, 200, 270, 380, 520];                                    // de que distância o farol de cada nível avisa
+const VENTO = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
+const CONVES = [[0, 1.5], [-1.1, .5], [1.1, .5], [-1.1, -1.3], [1.1, -1.3], [0, -.3], [0, -2]];      // onde cada um vai na jangada
+
+module.exports = {
+  /* ── quando atacam: só com o dono jogando e perto de casa. O relógio para enquanto ele não está ── */
+  chamaPiratas(ag) {
+    for (let i = 0; i < CASAS; i++) {
+      const il = this.ils[i], c = il.conta, j = c && c.j; if (!j || il.atq || j.mar !== this || ag - j.mexeu > 90e3) continue;
+      if (c.xp < M.INICIANTE || !bauDe(c) || c.escudo > ag) continue; let n = 0; for (const k of M.ITENS) n += c.bau[k]; if (n < 10) continue;
+      if (!(c.pt >= 0)) c.pt = CADA || 240 + random() * 180; if ((c.pt -= 1) > 0) continue; c.pt = 0;
+      if (hypot(j.x - il.x, j.z - il.z) > il.m.r + 120) continue; if (!this.ataca(il)) c.pt = 45;
+    }
+  },
+  /* por onde a jangada chega: uma linha reta de água funda até a praia, longe do cais */
+  rota(il) {
+    const m = il.m, P = m.pier, l = []; for (let k = 0; k < 40; k++) l.push(k * PI / 20 + random() * .1); l.sort(() => random() - .5);
+    for (const longe of [300, 230, 170]) for (const a of l) {
+      const u = cos(a), w = sin(a); let d = m.r * 1.5; while (d > 5 && M.altM(m, u * d, w * d) < -.75) d -= .5; if (d < 12) continue;
+      const cais = q => P && abs(u * q) < 9 && w * q < P.z1 + 4 && w * q > P.z0 - 14; let ok = !cais(d);
+      for (let q = d + 5; q < longe && ok; q += 5) if (this.alt(il.x + u * q, il.z + w * q) > -1.1 || cais(q) || hypot(il.x + u * q, il.z + w * q) > M.NEBLINA - 25) ok = false;
+      if (ok) return { u, w, fim: d + 2.4, d: longe, lx: u * (d - 1.5), lz: w * (d - 1.5) };
+    }
+    return null;
+  },
+  ataca(il) {
+    const c = il.conta, r = this.rota(il); if (!r) return false; const nv = M.nivel(c.xp); let n = 2 + floor((nv - 2) / 3), gr = 0;
+    for (const o of this.js.values()) if (o.conta !== c && this.jogo.noGrupo(c, o.conta) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 150) gr++;      // com gente do grupo ajudando vêm mais
+    n = max(2, min(5, n)) + min(2, gr); const A = il.atq = { ...r, f: 1, t: 0, x: 0, z: 0, yaw: atan2(-r.u, -r.w), n0: n, ab: 0, leva: null, av: false, suja: true, G: null, C: null, V: null, quebrou: 0, cap: nv > 4, para: 0 };
+    il.ini = []; this.poeNavio(il);
+    for (let k = 0; k < n; k++) {
+      const tipo = A.cap && !k ? 'capitao' : 'pirata', b = M.BICHOS[tipo], f = { ...b, hp: Math.round(min(140, 60 + nv * 8) * (k || !A.cap ? 1 : 1.7)), d: min(13, 5 + nv) + (k || !A.cap ? 0 : 3) };
+      il.ini.push({ id: this.prox++, tipo, f, hp: f.hp, x: A.x, z: A.z, y: -50, yaw: A.yaw, cd: random(), golpe: -1, bt: false, rec: 0, kx: 0, kz: 0, brabo: 0, alvo: null, vs: 0, pir: 1, bordo: true, saco: false, lug: k, peca: null, mira: 0, preso: 0 });
+    }
+    this.poeNavio(il); return true;
+  },
+  poeNavio(il) {
+    const A = il.atq, e = M.JAN.vela, s = sin(A.yaw), c = cos(A.yaw); A.x = il.x + A.u * A.d; A.z = il.z + A.w * A.d;
+    for (const p of il.ini) if (p.bordo) { const [u, w] = CONVES[p.lug % CONVES.length]; p.x = A.x + (u * c + w * s) * e * .8; p.z = A.z + (w * c - u * s) * e * .8; p.yaw = A.yaw; p.y = -50; p.vs = 0; }
+  },
+  // a altura de um bicho ou pirata, para a flecha
+  altB(e) { return e.pir ? e.bordo ? .75 : e.y : this.alt(e.x, e.z); },
+
+  /* ── o mapa da ilha para eles: quadrados de 1 m, com a altura, o que não dá para atravessar e as paredes nas divisas ── */
+  chaoP(il) {
+    const m = il.m, c = il.conta, R = 44, N = R * 2, f = mascara(c), G = { R, N, h: new Float32Array(N * N), cu: new Float32Array(N * N), vx: new Map(), vz: new Map() }, P = m.pier;
+    const ob = M.presentes(c.mv, f).map(([k, A, nv]) => [k, A, nv, k === 'farol' ? (nv > 1 ? M.FAROL[nv].B : 1.9) + .35 : k === 'chuva' ? 1.6 : 1]);
+    for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) {
+      const x = a - R + .5, z = b - R + .5, q = b * N + a, p = M.pisoDe(il.pc, x, z), h = p === null ? M.altM(m, x, z) : p; G.h[q] = h; let k = h < -1.7 ? Infinity : h < -.3 ? 3 : 0;
+      if (P && abs(x) < P.w + .5 && z < P.z1 && h < .9) k = Infinity;
+      for (const [n, A, nv, r] of ob) { if (n === 'cercado') { const [u, w] = M.praFarol(A, x, z), T = M.CERCA[nv]; if (abs(abs(u) - T.l) < .6 && w > -T.t - .6 && w < T.f + .6 || (abs(w - T.f) < .6 || abs(w + T.t) < .6) && abs(u) < T.l + .6) k += 12; } else { const d = hypot(x - A[0], z - A[1]); if (d < r) k = n === 'mesa' || n === 'fogueira' ? k + 14 : Infinity; } }
+      G.cu[q] = k;
+    }
+    for (const p of m.plantas) if (il.hp[p.idx] > 0 && p.tipo !== 'arbusto' && !M.TIPOS[p.tipo].mao) { const r = p.r * .9 + .3; for (let b = floor(p.z - r + R); b <= p.z + r + R; b++) for (let a = floor(p.x - r + R); a <= p.x + r + R; a++) if (a >= 0 && b >= 0 && a < N && b < N && hypot(a - R + .5 - p.x, b - R + .5 - p.z) < r) G.cu[b * N + a] = Infinity; }
+    for (const [k, [t, i, j, r]] of il.pc) if (M.naBorda(t)) for (let q = 0; q < M.LADO; q++) r ? G.vx.set((j * 3 + q + R) * N + i * 3 + R, k) : G.vz.set((j * 3 + R) * N + i * 3 + q + R, k);
+    return G;
+  },
+  cel(G, x, z) { const a = max(0, min(G.N - 1, floor(x) + G.R)), b = max(0, min(G.N - 1, floor(z) + G.R)); return b * G.N + a; },
+  // a parede entre dois quadrados vizinhos de lado
+  divisa(G, p, q) { const d = q - p; return d === 1 ? G.vx.get(q) : d === -1 ? G.vx.get(p) : d === G.N ? G.vz.get(q) : G.vz.get(p); },
+  // quanto custa andar de um quadrado qualquer até o alvo, e para onde ir a partir de cada um. Uma parede custa o tempo de quebrá-la: se dar a volta for mais rápido, eles dão a volta
+  campo(il, G, x, z) {
+    const { N, h, cu } = G, n = N * N, D = new Float32Array(n).fill(Infinity), prox = new Int32Array(n).fill(-1), dn = il.conta.dn, forca = max(1, il.ini.length), ini = this.cel(G, x, z), H = [], K = [];
+    const poe = (k, v) => { let i = H.length; H.push(v); K.push(k); while (i) { const p = i - 1 >> 1; if (H[p] <= v) break; H[i] = H[p]; K[i] = K[p]; i = p; } H[i] = v; K[i] = k; };
+    const tira = () => { const k = K[0], v = H.pop(), q = K.pop(), l = H.length; if (l) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= l) break; if (c + 1 < l && H[c + 1] < H[c]) c++; if (H[c] >= v) break; H[i] = H[c]; K[i] = K[c]; i = c; } H[i] = v; K[i] = q; } return k; };
+    const muro = k => { const p = il.pc.get(k); return p ? 1.5 + M.VIDA[p[0]] * (dn[k] ?? 100) / 100 / BATE * RITMO * 3 / forca : 0; };
+    D[ini] = 0; poe(ini, 0); const feito = new Uint8Array(n);
+    while (H.length) {
+      const u = tira(); if (feito[u]) continue; feito[u] = 1; const a = u % N, b = (u - a) / N;
+      for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
+        if (!p && !q || a + p < 0 || b + q < 0 || a + p >= N || b + q >= N) continue; const v = u + q * N + p; if (feito[v] || cu[v] === Infinity) continue; const s = h[u] - h[v]; let k = 1 + cu[v];
+        if (p && q) { const o = u + p, w = u + q * N; if (abs(s) > .7 || cu[o] === Infinity || cu[w] === Infinity || this.divisa(G, v, o) || this.divisa(G, v, w) || this.divisa(G, o, u) || this.divisa(G, w, u)) continue; k += .414; }
+        else { const m = this.divisa(G, v, u); if (m) k += muro(m); if (s > SOBE) k += 4 + s * 4; else if (s < -1.4) k += 1.5 - s; }
+        if (D[u] + k < D[v]) { D[v] = D[u] + k; prox[v] = u; poe(v, D[v]); }
+      }
+    }
+    return { D, prox };
+  },
+  // tem parede no caminho reto?
+  tapado(G, x0, z0, x1, z1) { const n = ceil(hypot(x1 - x0, z1 - z0) / .3) || 1; let u = this.cel(G, x0, z0); for (let i = 1; i <= n; i++) { const v = this.cel(G, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); if (v === u) continue; const d = v - u; if (abs(d) !== 1 && abs(d) !== G.N) { const o = u + (d > 0 ? d > G.N - 2 ? G.N : 1 : d < 2 - G.N ? -G.N : -1); if (this.divisa(G, u, o)) return true; const e = v - o; if ((abs(e) === 1 || abs(e) === G.N) && this.divisa(G, o, v)) return true; } else if (this.divisa(G, u, v)) return true; u = v; } return false; },
+  // anda um pedacinho. sobe: pode escalar um degrau alto (só quem segue o caminho). Devolve falso se ficou preso
+  andaP(il, G, e, mx, mz, sobe) {
+    const x0 = e.x - il.x, z0 = e.z - il.z, u = this.cel(G, x0, z0), vai = (x, z) => {
+      const v = this.cel(G, x, z); if (v !== u) {
+        if (G.cu[v] === Infinity && G.cu[u] !== Infinity || this.tapado(G, x0, z0, x, z)) return false; const s = G.h[v] - e.y;
+        if (s > SOBE + .15) { if (!sobe) return false; e.sobe = G.h[v]; return true; } if (!sobe && s < -2.4) return false;
+      }
+      e.x = il.x + x; e.z = il.z + z; return true;
+    };
+    if (!(vai(x0 + mx, z0 + mz) || mx && vai(x0 + mx, z0) || mz && vai(x0, z0 + mz))) return false;
+    const v = this.cel(G, e.x - il.x, e.z - il.z), a = v % G.N, b = (v - a) / G.N, X = il.x + a - G.R, Z = il.z + b - G.R, q = .36;      // o corpo não entra na parede
+    if (G.vx.has(v)) e.x = max(e.x, X + q); if (G.vx.has(v + 1)) e.x = min(e.x, X + 1 - q); if (G.vz.has(v)) e.z = max(e.z, Z + q); if (G.vz.has(v + G.N)) e.z = min(e.z, Z + 1 - q); return true;
+  },
+
+  /* ── a cada passo do mar ── */
+  passoPiratas(il, dt, ag) {
+    const A = il.atq, c = il.conta, j = c && c.j; if (!j || j.mar !== this) return this.somePiratas(il); A.t += dt;
+    if (A.f === 5) { if (A.t > 6) il.atq = null; return; }
+    if (A.f === 1) {
+      A.d -= VMAR * dt; if (!A.av && A.d < AVISA[M.nvFarol(mascara(c))]) this.avisaPiratas(il, j);
+      if (A.d > A.fim) return this.poeNavio(il); A.d = A.fim; this.poeNavio(il); A.f = 2; A.t = 0; A.suja = true; this.prepara(il); if (!A.av) this.avisaPiratas(il, j);
+      for (const e of il.ini) this.desce(il, e); manda(j, { t: 'av', a: 'Os piratas desembarcaram!', b: 'Eles vão quebrar a casa até achar o baú.', al: 1 }); return;
+    }
+    if (A.f === 4) { A.d += VMAR * 1.7 * dt; this.poeNavio(il); if (A.d > 190) this.fugiram(il, j); return; }
+    if (A.suja || !A.G) this.prepara(il);
+    // com um menu aberto ninguém é atacado; quem acabou de acordar em casa tem uns segundos de sossego
+    const js = []; for (const o of this.js.values()) { if (o.h) continue; if (o.caiu) { o.caiu = 0; o.calma = ag + 4000; } if (ag < (o.calma || 0)) continue; if (o.modo === 0 && o.d && ag > (o.imune || 0) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 40) js.push(o); }
+    if (A.f === 2 && A.t > 200) { A.f = 3; A.t = 0; }                              // demorou demais: desistem
+    A.mexe = false; for (const e of [...il.ini]) this.pirata(il, A, e, js, dt); if (il.atq !== A || !il.ini.length) return;
+    if (A.f === 2 && A.ab >= ABRE) this.roubam(il, j); else if (!A.mexe) A.ab = max(0, A.ab - dt * .5);
+    if (A.f === 3 && (A.t > 70 || il.ini.every(e => e.bordo))) { for (const e of il.ini) e.bordo = true; A.f = 4; A.t = 0; }
+  },
+  prepara(il) { const A = il.atq, b = bauDe(il.conta); A.suja = false; A.G = this.chaoP(il); A.C = b ? this.campo(il, A.G, b[0], b[1]) : null; A.V = this.campo(il, A.G, A.lx, A.lz); if (!A.C) { A.C = A.V; if (A.f === 2) { A.f = 3; A.t = 0; } } },
+  // pula da jangada para o raso, cada um para um lado
+  desce(il, e) { const A = il.atq, k = (e.lug % 5 - 2) * 1.1; e.bordo = false; e.x = il.x + A.lx - A.w * k; e.z = il.z + A.lz + A.u * k; e.y = max(-1, A.G.h[this.cel(A.G, e.x - il.x, e.z - il.z)]); e.cd = .4 + random() * .5; },
+  avisaPiratas(il, j) { const A = il.atq, nv = M.nvFarol(mascara(il.conta)), s = Math.round((A.d - A.fim) / VMAR); A.av = true; manda(j, { t: 'av', a: 'Piratas à vista!', b: `${nv > 2 ? A.n0 + ' piratas' + (nv > 3 && A.cap ? ' e um capitão' : '') + ' vindo' : 'Uma jangada vindo'} do ${VENTO[(Math.round(atan2(A.u, -A.w) / (PI / 4)) + 8) % 8]}${s > 4 ? `. Chegam em ${s} s` : ''}. Defenda o seu baú.`, al: 1 }); },
+
+  pirata(il, A, e, js, dt) {
+    const f = e.f, G = A.G; if (e.bordo) return; e.cd -= dt; e.brabo = max(0, e.brabo - dt); e.vs = 0; e.abre = false;
+    const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - Math.exp(-dt * q)); }, x = e.x - il.x, z = e.z - il.z, u = this.cel(G, x, z);
+    // altura: acompanha o chão; em degrau alto escala antes de seguir
+    if (e.sobe !== undefined) { e.y = min(e.sobe, e.y + 2.6 * dt); if (e.y < e.sobe - .3) { e.vs = .6; return; } e.sobe = undefined; }
+    { const p = M.pisoDe(il.pc, x, z), h = max(-1, p === null ? M.altM(il.m, x, z) : p); e.y += max(-9 * dt, min(6 * dt, h - e.y)); }
+    if (e.rec > 0) { e.rec -= dt; this.andaP(il, G, e, e.kx * dt, e.kz * dt, false); return; }
+    if (e.golpe >= 0) {
+      e.golpe += dt; if (!e.bt && e.golpe > .5) { e.bt = true; if (e.peca) this.batePeca(il, e.peca, e.tipo === 'capitao' ? BATE * 1.7 : BATE); else { const a = this.js.get(e.mira); if (a && a.d && !a.h && a.modo === 0 && hypot(a.x - e.x, a.z - e.z) < f.al + .7 && abs(a.d[2] - e.y) < 2.3) this.fere(a, f.d, e.tipo); } }
+      if (il.atq !== A) return; if (e.golpe > .85) { e.golpe = -1; e.cd = e.peca ? RITMO - .85 : .8 + random() * .4; } return;
+    }
+    // quem luta: metade vai atrás de quem estiver perto, a outra metade só pensa no baú, a não ser que apanhe
+    let a = null, da = e.brabo > 0 ? 15 : A.f === 3 ? 2.4 : e.lug % 2 ? 3 : 9; for (const o of js) { const d = hypot(o.x - e.x, o.z - e.z) - (e.brabo > 0 && e.alvo === o.id ? 5 : 0); if (d < da && abs(o.d[2] - e.y) < 2.3 && !this.tapado(G, x, z, o.x - il.x, o.z - il.z)) { da = d; a = o; } }
+    if (a && !(e.saco && !(e.brabo > 0))) {
+      const dx = a.x - e.x, dz = a.z - e.z, d = hypot(dx, dz) || 1; gira(atan2(dx, dz), 10);
+      if (d < f.al) { if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = null; e.mira = a.id; } return; }
+      if (this.andaP(il, G, e, dx / d * f.v * dt, dz / d * f.v * dt, false)) { e.vs = f.v; this.afasta(il, G, e, dt); return; }
+    }
+    if (A.f === 2) {                                                               // achou o baú?
+      const b = bauDe(il.conta); if (b) { const d = hypot(b[0] - x, b[1] - z); if (d < 1.75 && !this.tapado(G, x, z, b[0], b[1])) { gira(atan2(b[0] - x, b[1] - z), 9); e.abre = true; if (!A.mexe) { A.mexe = true; if (!A.ab) manda(il.conta.j, { t: 'av', a: 'Estão abrindo o seu baú!', b: `Derrube os piratas em ${ABRE} segundos.`, al: 1 }); A.ab += dt; } return; } }
+    } else if (hypot(A.lx - x, A.lz - z) < 2.6) { e.bordo = true; this.poeNavio(il); return; }
+    const C = A.f === 2 ? A.C : A.V, n = C.prox[u]; let tx, tz, v = f.v * (A.f === 3 ? 1.25 : 1);
+    if (n < 0) { if (C.D[u] === 0) { const b = A.f === 2 ? bauDe(il.conta) : [A.lx, A.lz]; tx = b[0]; tz = b[1]; } else { const q = this.livreP(G, C, u); if (q < 0) return; tx = q % G.N - G.R + .5; tz = floor(q / G.N) - G.R + .5; e.x += (tx - x) * min(1, dt * 3); e.z += (tz - z) * min(1, dt * 3); return; } }
+    else {
+      const m = this.lado(G, u, n) && this.divisa(G, u, n); if (m) {            // uma parede no caminho: bate nela
+        const d = n - u; gira(d === 1 ? PI / 2 : d === -1 ? -PI / 2 : d === G.N ? 0 : PI, 12); if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = m; } e.preso = 0; return;
+      }
+      let q = n; const w = C.prox[n]; if (w >= 0 && !(this.lado(G, n, w) && this.divisa(G, n, w)) && G.cu[w] !== Infinity && abs(G.h[w] - G.h[u]) < .6 && !this.tapado(G, x, z, w % G.N - G.R + .5, floor(w / G.N) - G.R + .5)) q = w; tx = q % G.N - G.R + .5; tz = floor(q / G.N) - G.R + .5;
+    }
+    const dx = tx - x, dz = tz - z, d = hypot(dx, dz) || 1, ax = e.x, az = e.z; gira(atan2(dx, dz), 8); v *= G.h[u] < -.3 ? .6 : 1; const ok = this.andaP(il, G, e, dx / d * min(d, v * dt), dz / d * min(d, v * dt), true); e.vs = ok ? v : 0; this.afasta(il, G, e, dt);
+    // preso em algum canto: escorrega para o quadrado seguinte
+    if (hypot(e.x - ax, e.z - az) < v * dt * .25 && e.sobe === undefined) { if ((e.preso += dt) > 1.2) { e.x = il.x + tx; e.z = il.z + tz; e.preso = 0; } } else e.preso = max(0, e.preso - dt);
+  },
+  lado(G, p, q) { const d = abs(q - p); return d === 1 || d === G.N; },
+  livreP(G, C, u) { let m = -1, md = 1e9; const a = u % G.N, b = floor(u / G.N); for (let q = -4; q < 5; q++) for (let p = -4; p < 5; p++) { const v = (b + q) * G.N + a + p; if (a + p < 0 || a + p >= G.N || v < 0 || v >= G.N * G.N || C.D[v] === Infinity || G.cu[v] === Infinity) continue; const d = hypot(p, q); if (d < md) { md = d; m = v; } } return m; },
+  afasta(il, G, e, dt) { for (const o of il.ini) if (o !== e && !o.bordo) { const ax = e.x - o.x, az = e.z - o.z, D = hypot(ax, az); if (D < .75 && D > .01) this.andaP(il, G, e, ax / D * dt * 1.6, az / D * dt * 1.6, false); } },
+
+  /* ── paredes ── */
+  batePeca(il, k, d) {
+    const c = il.conta, p = il.pc.get(k); if (!p) return; const v = (c.dn[k] ?? 100) - d / M.VIDA[p[0]] * 100; if (v > 0) { c.dn[k] = r2(v); this.quemVe(il.i, { t: 'pv', i: il.i, k, h: ceil(v) }); return this.jogo.contas.suja(c); }
+    this.quemVe(il.i, { t: 'pv', i: il.i, k, h: 0 }); let fora = [p]; while (fora.length) { for (const q of fora) { const n = M.chavePeca(...q); il.pc.delete(n); delete c.dn[n]; c.qb.push(q); } fora = M.semApoio(il.pc); } if (c.qb.length > 80) c.qb.splice(0, c.qb.length - 80);
+    c.casa = [...il.pc.values()]; const A = il.atq; if (A) { A.suja = true; if (!A.quebrou++ && c.j) manda(c.j, { t: 'av', a: `Quebraram uma ${M.PECAS[p[0]].n.toLowerCase()}!`, b: 'Eles estão entrando na casa.', al: 1 }); } this.casaMudou(c.j, il);
+  },
+  // conserta tudo o que der para pagar: primeiro o que está de pé e machucado, depois levanta o que caiu
+  conserta(j, il) {
+    const c = il.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (il.atq && (il.atq.f === 2 || il.atq.f === 3)) return nao('Os piratas estão na ilha', 'Conserte depois que eles forem embora.'); let n = 0, falta = false;
+    for (const k in c.dn) { const p = il.pc.get(k); if (!p) { delete c.dn[k]; continue; } if (this.paga(c, M.conserto({ [k]: c.dn[k] }, []))) { delete c.dn[k]; n++; } else falta = true; }
+    const ordem = { p: 0, w: 1, d: 1, j: 1, t: 2 }, fica = []; for (const q of [...c.qb].sort((a, b) => ordem[a[0]] - ordem[b[0]])) {
+      if (il.pc.has(M.chavePeca(...q)) || c.casa.length >= M.MAX_PECAS) continue; const r = M.podePor(il.m, il.pc, x => il.hp[x] > 0, bauDe(c), q[0], q[1], q[2], q[3], M.presentes(c.mv, mascara(c))); if (r.e) continue; if (!this.paga(c, M.PECAS[q[0]].c)) { falta = true; fica.push(q); continue; }
+      const p = [q[0], q[1], q[2], q[3], r2(r.y)]; c.casa.push(p); il.pc.set(M.chavePeca(...p), p); n++;
+    }
+    c.qb = fica; if (!n && !falta) { this.casaMudou(j, il); return; } if (n) this.casaMudou(j, il); nao(n ? falta ? 'Consertou uma parte' : 'Casa consertada' : 'Falta material', falta ? 'Traga mais madeira e fibra para terminar.' : '');
+  },
+
+  /* ── o fim ── */
+  roubam(il, j) {
+    const A = il.atq, c = il.conta, g = {}; let n = 0; for (const k of M.ITENS) { const q = c.bau[k] >= 3 ? max(1, floor(c.bau[k] * LEVA)) : 0; if (q) { g[k] = q; c.bau[k] -= q; n += q; } }
+    A.f = 3; A.t = 0; A.ab = 0; const e = il.ini.filter(e => e.abre)[0] || il.ini[0]; if (n) { A.leva = g; c.lp = g; e.saco = true; } this.mudou(j); manda(j, { t: 'pl', g });
+  },
+  devolve(il) { const A = il.atq, c = il.conta; if (A && A.leva && c) for (const k in A.leva) c.bau[k] += A.leva[k]; if (A) A.leva = null; if (c) { delete c.lp; this.jogo.contas.suja(c); if (c.j) c.j.sujo = true; } },
+  // um pirata caiu
+  caiPirata(j, il, e) {
+    const A = il.atq, c = il.conta, cap = e.tipo === 'capitao'; il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); this.da(j, cap ? { perola: 2, metal: 3, pano: 2 } : random() < .5 ? { metal: 1, pano: 1 } : { metal: 1, tabua: 1 }); this.xp(j.conta, e.f.xp);
+    if (e.saco && A.leva) { if (e.bordo) { this.devolve(il); if (c.j) manda(c.j, { t: 'av', a: 'Saque recuperado', b: 'Tudo voltou para o seu baú.' }); } else { this.soltaP(e.x, e.z, A.leva, c); A.leva = null; delete c.lp; if (c.j) manda(c.j, { t: 'av', a: 'O saco do roubo caiu', b: 'Pegue do chão e guarde no baú.' }); } }
+    if (!il.ini.length) this.venceram(il);
+  },
+  soltaP(x, z, itens, c) { const b = { id: this.prox++, x, z, itens: { ...vazio(), ...itens }, n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); },
+  venceram(il) {
+    const A = il.atq, c = il.conta, j = c.j, praia = A.f === 2 || A.f === 3; this.devolve(il); A.f = 5; A.t = 0; c.pt = CADA || 2100 + random() * 900; c.def = (c.def || 0) + 1; this.xp(c, 40);
+    for (const o of this.js.values()) if (o !== j && this.jogo.noGrupo(c, o.conta) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 60) { this.xp(o.conta, 25); manda(o, { t: 'av', a: 'Vocês defenderam a ilha!', b: 'Os piratas foram derrotados.' }); }
+    if (praia) { const k = max(6, hypot(A.lx, A.lz) - 5) / (hypot(A.lx, A.lz) || 1); this.soltaP(il.x + A.lx * k, il.z + A.lz * k, { madeira: 8, tabua: 3, metal: 2, pano: 2, perola: A.cap ? 1 : 0 }, c); }
+    if (j) manda(j, { t: 'av', a: 'Ilha defendida!', b: praia ? 'A carga dos piratas ficou na praia.' : 'Eles nem chegaram à praia.' });
+  },
+  fugiram(il, j) { const A = il.atq, c = il.conta, levou = !!A.leva; il.atq = null; il.ini = []; delete c.lp; c.pt = CADA || (levou ? 3600 : 2400) + random() * 600; this.jogo.contas.suja(c); manda(j, { t: 'av', a: levou ? 'Os piratas fugiram com o saque' : 'Os piratas desistiram', b: Object.keys(c.dn).length || c.qb.length ? 'Conserte a casa antes do próximo ataque.' : '' }); },
+  // o dono saiu: ninguém perde nada, e eles voltam outra hora
+  somePiratas(il) { const c = il.conta; this.devolve(il); il.atq = null; il.ini = []; if (c) c.pt = max(300, CADA); },
+
+  // o que cada jogador vê: a jangada deles e, de perto, cada pirata
+  fotoPiratas(j, l, n, cache) {
+    for (let i = 0; i < CASAS; i++) {
+      const il = this.ils[i], A = il.atq; if (!A) continue; const dn = hypot(j.x - A.x, j.z - A.z), di = hypot(j.x - il.x, j.z - il.z); if (min(dn, di - il.m.r) > 560) continue;
+      n.push([i, r2(A.x), r2(A.z), r2(A.yaw), A.f, il.ini.length, A.n0, A.leva ? 1 : 0, r2(A.ab / ABRE), A.av && il.conta === j.conta ? max(0, Math.round((A.d - A.fim) / VMAR)) : -1]);
+      if (dn > 170 && di > il.m.r + 105) continue;
+      if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), ceil(e.hp / e.f.hp * 100), e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, r2(e.y), (e.bordo ? 1 : 0) + (e.saco ? 2 : 0) + (e.abre ? 4 : 0) + (e.golpe >= 0 && e.peca ? 8 : 0)])])); l.push(cache.get(i));
+    }
+  }
+};

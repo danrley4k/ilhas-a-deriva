@@ -61,6 +61,11 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 
 ## Falta fazer
 
+- **parede, porta e janela machucadas pelos piratas**: três estágios de estrago (1 rachada, 2 com buracos, 3 quase caindo), em cada uma das três qualidades. Hoje é uma versão só, simples: `larGeo(l,m,dn)` corta as tábuas ao meio e abre um buraco (procure `tábua quebrada`). O estágio vem de `estrago(dn[chave])`; a troca é feita por `refazParedes(I)`, só quando muda de estágio. As lascas e a poeira de cada pancada estão em `racha(d)`
+- **pirata e capitão**: hoje são o boneco das pessoas com roupa escura (`criaPi`, `PIV`), iguais nas três qualidades. Faltam o jeito de pirata (lenço, tapa-olho, chapéu do capitão, espada) e a versão realista. A pose é a de `poseia`, com `tipo` 'lenha' quando batem na parede e `arr` quando abrem o baú
+- **jangada dos piratas**: hoje é a de sempre com a vela preta (`moldeJ(4,3)`, cores em `CORES[4]`). Ela afunda quando eles perdem (`navios`)
+- **saco do roubo** (`gSac`), nas costas de quem leva o que tirou do baú
+- **tábua e pano soltos no chão** (`SOLTOS.tabua` e `SOLTOS.pano`): modelos simples
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, flor, formas da casa, jangada, formas dos animais e dos caranguejos, tubarão
 - na Alta só muda a textura: pessoas

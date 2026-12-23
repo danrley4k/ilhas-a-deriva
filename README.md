@@ -147,6 +147,19 @@ São 20 quadrados (30 com a Mochila grande), e cada um leva até 20 do mesmo ite
 
 Toque rápido no ataque: atira no alvo (ação `ar`). Segurar: mira livre (`MIRA`, `miraViva`), e soltar manda `at` com o ponto onde a flecha deve cair. O caminho da flecha (`voo`) e onde ela para em morro ou parede (`paraVoo`) ficam em `public/mundo.js`, usados pela linha na tela e pelo servidor. O servidor acompanha a flecha no ar (`flechaLivre`) e acerta quem estiver no caminho naquela hora. Pular desiste do tiro.
 
+## Piratas
+
+Bots do servidor (`servidor/piratas.js`; o cabeçalho explica os campos). Atacam a ilha de quem está jogando e perto de casa, a partir de `INICIANTE` de experiência, com baú e sem escudo. O primeiro vem uns 5 minutos depois de cumprir isso; os outros, a cada 35 a 70 minutos de jogo (`c.pt` conta só o tempo jogado). Se o dono sai, eles somem e ninguém perde nada. `PIRATAS=5` no ambiente encurta para 5 segundos, só para teste.
+
+- Fases (`il.atq.f`): 1 vindo pelo mar, 2 em terra, 3 fugindo, 4 indo embora, 5 derrotados.
+- O caminho é um campo só para todos (`campo`): quadrados de 1 m, a partir do baú, com o custo de andar, escalar e quebrar cada parede. É refeito quando uma peça cai ou a casa muda (`atq.suja`).
+- Cada peça da casa tem vida (`VIDA`, em `mundo.js`: parede 300, janela 220, porta 180; cada pancada tira 10, e a do capitão 17). `c.dn` guarda a % das machucadas e `c.qb` as que caíram. `estrago(h)` dá o estágio (1 a 3) e o navegador só redesenha as paredes quando o estágio muda (`refazParedes`). "Consertar" (ação `cs`) arruma tudo de uma vez.
+- Levam 10% do baú. Quem carrega tem o saco nas costas: derrubado em terra, o saco cai no chão; no mar, tudo volta para o baú.
+- Força pelo nível do dono: de 2 a 5 piratas, um capitão a partir do nível 5 e até 2 a mais se tiver gente do grupo ajudando.
+- No navegador eles entram em `BI` como os caranguejos (golpe, flecha e barra de vida valem sozinhos), com o boneco das pessoas (`criaPi`, `pirata`). A jangada deles está em `NAV`.
+
+Testes: `simpir.js` e `simluta.js` rodam só o servidor; `piratas.js` faz o ataque inteiro no navegador.
+
 ## Ossos e sombra
 
 No celular a sombra é refeita um quadro sim, outro não, quando a pessoa está parada. O three só atualiza os ossos uma vez por número de quadro (`info.render.frame`), e a passada da sombra gasta esse número: por isso `R.render` está embrulhado e soma 1 antes de desenhar. Sem isso, tudo que tem osso (pessoas, bichos, tubarões) sai com a posição do quadro anterior e treme. Não tirar.
