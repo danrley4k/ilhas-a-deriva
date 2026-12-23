@@ -21,6 +21,7 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - `QL` é a qualidade de agora (0 Leve, 1 Média, 2 Alta) e `leve` é o mesmo que `QL==0`. Textura e brilho só entram com `QA.agua>1`, que é a Alta.
 - Cada tipo de planta, bicho ou objeto continua sendo uma chamada de desenho só.
 - Não tirar o `R.info.render.frame++` do `R.render`: é ele que impede o boneco e os bichos de tremerem.
+- Bancada, fogueira e coletor agora mudam de lugar. A posição vem de `I.lg` (`lg.mesa`, `lg.fogueira`, `lg.chuva`: x, z, giro, altura), e não mais de `FIX` ou `MESA`. O tamanho de cada um para o encaixe está em `MOVEL`, em `mundo.js`: se um modelo novo ficar maior ou menor, ajuste lá.
 - `pessoaGeo` aceita visual vazio de propósito. Sem isso, quem tem conta antiga não consegue abrir o jogo.
 - O arbusto guarda a mola dele na quarta linha da matriz (`V_.B`). Só o material `mMo` sabe ler isso; não usar outro material nele.
 

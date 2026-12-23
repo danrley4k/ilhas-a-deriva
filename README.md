@@ -86,6 +86,10 @@ Nos estilos do jogo e dos menus use `var(--lw)` e `var(--lh)` no lugar de `100vw
 
 A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa fechada: telhado em cima de todo o piso, parede em volta e uma porta. Enquanto tiver, `feitos.lar` fica ligado e a vida máxima é 140 em vez de 100. Quem tinha a cabana recebeu 14 madeiras e 8 fibras no baú (`completa`, em `servidor/contas.js`).
 
+## Mudar objetos de lugar
+
+Baú, bancada, fogueira e coletor de chuva podem ir para onde o dono quiser: página Criar, item pronto, "Mudar de lugar". O tamanho e as folgas de cada um estão em `MOVEL`, e os lugares de fábrica em `PADRAO` (`mundo.js`); o que a pessoa mudou fica em `conta.mv` (o baú, em `conta.bp`). `lugarMovel` diz se cabe, no navegador e no servidor: não vale em cima de parede, porta, planta, outro objeto, água ou caminho do píer. A fogueira só vai no chão, longe do piso, e o coletor precisa de céu aberto. No navegador, `I.lg` tem `[x, z, giro, altura]` de cada um, e `obras` refaz o modelo da ilha quando algo muda.
+
 ## Encaixe do baú na casa
 
 Ao colocar ou mudar o baú de lugar, `encosta` (`mundo.js`) põe as costas dele na parede mais perto, vira a frente para dentro do cômodo e deixa deslizar alinhado, prendendo nos cantos e no meio. Longe da parede, mas em cima do piso, ele fica reto com a casa. Girar vai de quarto em quarto de volta. `bateBau` confere, no navegador e no servidor, se ele atravessa uma parede ou tapa a porta. Apontar para a parede vale como apontar para o pé dela (`ateParede`, em `jogo.js`).
