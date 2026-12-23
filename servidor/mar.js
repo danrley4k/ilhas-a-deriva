@@ -5,14 +5,14 @@ const { vazio, mascara, carga, cabe, corDe, bauDe, maxV, nomeLimpo } = require('
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random, exp } = Math;
 const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (b - a + 1));
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
-const VALOR = ['perola', 'metal', 'tabua', 'pano', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], SOLTO = 240e3;      // o que entra primeiro na mochila; quanto tempo os itens soltos ficam no chão
+const VALOR = ['perola', 'metal', 'tabua', 'pano', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 
 class Mar {
   constructor(id, jogo) {
-    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.voando = []; this.gado = []; this.tub = []; this.vazioDesde = Date.now();
+    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.res = 0; this.resA = false; this.voando = []; this.gado = []; this.tub = []; this.vazioDesde = Date.now();
     this.ils = M.LUGARES.map(([x, z], i) => ({ i, x, z, m: null, conta: null, pc: new Map(), online: false, hp: [], volta: new Map(), cxs: [], ini: [], est: 0, t: 0, sink: 0, fora: 0, fim: 0 }));
     M.tesouros(random).forEach((k, i) => { const il = this.ils[CASAS + i]; il.m = M.MOLDES[k]; this.povoa(il); });
     for (let i = 0; i < 3; i++) this.tub.push({ x: 60 * i, z: -40, yaw: i * 2, fuga: 0 });
@@ -215,7 +215,7 @@ class Mar {
       }
       case 'bm': {                                                  // levar o baú para outro lugar, ou pôr um novo
         if (!casa || !pe || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return; if (this.arrombado(casa)) return nao('Estão arrombando seu baú!');
-        const q = M.lugarBau(casa.m, casa.pc, n => casa.hp[n] > 0, d.x, d.z); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 madeiras.');
+        const q = M.lugarBau(casa.m, casa.pc, n => casa.hp[n] > 0, d.x, d.z, d.r); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 madeiras.');
         c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2))]; this.mudou(j, true); return;
       }
       case 'b-': {                                                  // guardar o baú: só vazio
@@ -348,7 +348,16 @@ class Mar {
   monte(j) { let m = null, md = 3.5; for (const b of this.bolsas) { const d = hypot(b.x - j.x, b.z - j.z); if (b.s && d < md) { md = d; m = b; } } return m; }
   derruba(j, itens, em) {
     let b = em || this.monte(j); if (!b) { b = { id: this.prox++, x: j.x + sin(j.yaw) * .9, z: j.z + cos(j.yaw) * .9, itens: vazio(), n: '', s: 1, de: j.conta.id, ate: 0 }; this.poeNoChao(b); } if (j.ver && j.ver.chao) j.ver.b = b;
-    for (const k in itens) b.itens[k] += itens[k]; b.ate = Date.now() + SOLTO; this.todos({ t: 'bo', b: this.desenho(b) }); this.mostra(b);
+    for (const k in itens) b.itens[k] += itens[k]; this.todos({ t: 'bo', b: this.desenho(b) }); this.mostra(b);
+  }
+  /* ── ressaca: 10 minutos depois de alguém deixar algo no chão, o mar leva tudo o que está solto. Avisa 1 minuto antes e conta os últimos 10 segundos.
+     A mochila de quem caiu não vai: ela tem os 5 minutos dela. res: quando a onda chega (0 = nada no chão); resA: já avisou ── */
+  ressaca(ag) {
+    const l = this.bolsas.filter(b => b.s); if (!l.length) { if (this.resA) this.todos({ t: 'rs', s: -1 }); this.res = 0; this.resA = false; return; }
+    if (!this.res) this.res = ag + RESSACA; if (!this.resA && this.res - ag < 50e3 || ag - this.res > 5e3) { this.res = ag + 60e3; this.resA = false; }      // o mar ficou vazio e o tempo passou: avisa antes do mesmo jeito
+    const s = Math.round((this.res - ag) / 1000); if (s <= 60 && !this.resA) { this.resA = true; this.todos({ t: 'rs', s: 60 }); return; }
+    if (s > 0) { if (s <= 10) this.todos({ t: 'rs', s }); return; }
+    let n = 0; for (const b of l) for (const k in b.itens) n += b.itens[k]; this.todos({ t: 'rs', s: 0, n }); for (const b of l) this.tiraBolsa(b); this.res = 0; this.resA = false;
   }
   poeNoChao(b) { this.bolsas.push(b); if (this.bolsas.length > 60) this.tiraBolsa(this.bolsas.find(b => b.s) || this.bolsas[0]); }
   larga(c, x, z) { if (carga(c)) { const b = { id: this.prox++, x, z, itens: { ...c.inv }, n: c.n, de: c.id, ate: Date.now() + 300e3 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); } c.inv = vazio(); c.comSaque = false; this.jogo.contas.suja(c); }
@@ -397,7 +406,7 @@ class Mar {
   }
   lento() {      // uma vez por segundo
     this.nasceGado();
-    const ag = Date.now(); for (const b of [...this.bolsas]) if (b.ate < ag) this.tiraBolsa(b);
+    const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
     const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink)]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);
     // onde estão os amigos e o grupo que estão neste mar, para o minimapa
