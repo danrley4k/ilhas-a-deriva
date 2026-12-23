@@ -49,6 +49,10 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - jogar com amigo coloca a ilha no mesmo mar, nunca ao lado do amigo: cada um começa em casa e vai de jangada. O link de convite (menu) vale 7 dias
 - quando o jogo é atualizado, cada um volta para o mesmo lugar e o mar continua como estava
 
+## Entrada e personagem
+
+A entrada (`#inicio`, `pintaEntrada`) mostra só o que dá para fazer agora. Quem já tem ilha neste navegador vê o próprio rosto e “Continuar”; quem não tem entra com o Google ou sem conta. Os dois caminhos passam pela tela do personagem (`#visual`, `abreCriar`): apelido, homem ou mulher e visual. Quem entra com o Google e já tem ilha também passa por ela, preenchida: o navegador manda `ve:1` no `oi` e o servidor responde `eis`, sem entrar no mar; só o segundo `oi` entra. A mesma tela, sem o apelido, é a do botão Mudar visual dentro do jogo.
+
 ## Tela de carregamento
 
 O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `public/jogo.js`): ilha por ilha, das mais perto para as mais longe; depois tudo vai para a placa de vídeo; por fim a câmera dá uma volta escondida e a tela só abre quando os quadros ficam iguais. O que o servidor manda nesse meio tempo espera em uma fila (`CARR`). A resolução que deu certo fica guardada no aparelho (`ilhas-niv`). Voltar para o mesmo mar depois de uma queda não mostra a tela. O desenho é HTML e CSS no começo de `public/index.html`; ele só usa `transform`, para não parar enquanto o jogo trabalha.

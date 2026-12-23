@@ -701,7 +701,7 @@ function manda3(m,n){m.count=n;for(const[a,k]of[[m.instanceMatrix,16],[m.instanc
 function enquadra(tudo=false){
  const man=!QA.som,ref=QA.agua==2; cam.getWorldDirection(eF);const c=cam.position,o=VIS?H.g.position:estado=='inicio'?ISL[0]:PL;tudo=tudo||!!VIS;
  const mexeu=tudo||abs(eF.x-ENQ.f.x)+abs(eF.y-ENQ.f.y)+abs(eF.z-ENQ.f.z)>.055||hypot(c.x-ENQ.x,c.z-ENQ.z)>.7||abs(c.y-ENQ.y)>.7||++ENQ.t>40;if(mexeu){ENQ.x=c.x;ENQ.y=c.y;ENQ.z=c.z;ENQ.f.copy(eF);ENQ.t=0}
- eR.crossVectors(eF,eY).normalize();eU.crossVectors(eR,eF);const mv=cam.fov*PI/360,av=mv+.12,ah=Math.atan(Math.tan(mv)*cam.aspect)+.12,tv=Math.tan(av),sv=1/cos(av),th=Math.tan(ah),sh=1/cos(ah),L=U.uSol.value,D=QA.perto,ra=AR+1;
+ eR.crossVectors(eF,eY).normalize();eU.crossVectors(eR,eF);const vw=cam.view&&cam.view.enabled?cam.view:null,t0=Math.tan(cam.fov*PI/360),mv=Math.atan(t0*(1+(vw?2*abs(vw.offsetY)/LH:0))),av=mv+.12,ah=Math.atan(t0*cam.aspect*(1+(vw?2*abs(vw.offsetX)/LW:0)))+.12,tv=Math.tan(av),sv=1/cos(av),th=Math.tan(ah),sh=1/cos(ah),L=U.uSol.value,D=QA.perto,ra=AR+1;
  eA.crossVectors(eY,L).normalize();eB.crossVectors(L,eA);if(mexeu&&man)MAF.length=0;
  for(const I of ISL){if(!I.g.visible)continue;const Y=-I.sink,X=I.x,Z=I.z;for(const l of[I.alta,I.med,I.peq])for(const m of l){const V_=m.userData.V;if(!V_)continue;if(!m.visible){V_.suja=true;continue}if(!mexeu&&!V_.suja)continue;V_.suja=false;const mn=mexeu&&man&&V_.L;
    const{P,K,N,M,C,longe:F,som:s}=V_,A=m.instanceMatrix.array,Ac=m.instanceColor.array,B_=F&&F.instanceMatrix.array,Bc=F&&F.instanceColor.array,W_=s&&s.instanceMatrix.array,gd=m.userData.enf?QA.gd:1e9,coc=m.userData.tipo=='palma'&&iCoc===I;let a=0,b=0,w=0,k=0;
@@ -1648,17 +1648,40 @@ function alvos(dt){anel.visible=!!SEL&&SEL.on&&SEL.g.visible&&estado!='inicio';i
 // quem entrou com um Google que já tinha outra ilha pode voltar para a que estava neste navegador
 $('outraB').onclick=()=>{const o=le('ilhas-outra');if(!o)return;grava('ilhas-outra',conta);grava('ilhas-conta',o);grava('ilhas-nome',null);location.href=location.pathname};
 let nome=le('ilhas-nome')||'';const limpaNome=v=>String(v??'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14);
-$('nome').value=nome;$('nome').oninput=()=>{nome=limpaNome($('nome').value);grava('ilhas-nome',nome);if(nome.length>1&&$('nome').hasAttribute('aria-invalid')){$('nome').removeAttribute('aria-invalid');recado('')}verNome()};
+$('nome').value=nome;$('nome').oninput=()=>{nome=limpaNome($('nome').value);if(nome.length>1&&$('nome').hasAttribute('aria-invalid')){$('nome').removeAttribute('aria-invalid');recado('')}verNome()};
 /* o apelido é obrigatório: é o que os outros veem em cima do boneco e da ilha */
 const pedeNome=d=>{const ja=d&&d.m=='existe';recado('');if(ja&&nome.length<2){nome=limpaNome(d.n);$('nome').value=nome}
- if(ja)mostraNome({n:nome,vale:true,livre:false,s:d.s||[]});else mostraNome(null,gTok?'':'Escolha um apelido com 2 letras ou mais.');if(!gTok||ja)$('nome').setAttribute('aria-invalid','true');$('nome').focus()};
-/* confere enquanto a pessoa digita se o apelido está livre */
-let tNome=0,meuNome=le('ilhas-nome-ok')||'';
-function mostraNome(d,txt){const e=$('nomeS'),l=$('sug');e.textContent=txt||(!d?'':d.livre?`“${d.n}” está livre.`:`“${d.n}” já existe no jogo. Escolha outro.`);e.className=d&&d.livre?'bom':'';l.textContent='';for(const s of d&&!d.livre?d.s:[]){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=limpaNome(s);b.onclick=()=>{$('nome').value=b.textContent;$('nome').oninput()};l.append(b)}$('nomeL').hidden=!e.textContent}
-function verNome(){clearTimeout(tNome);mostraNome(null);if(nome.length<2||(conta&&!gPasso&&nome==meuNome))return;const n=nome;tNome=setTimeout(async()=>{try{const d=await(await fetch('/nome?n='+encodeURIComponent(n))).json();if(n==nome&&estado=='inicio'&&d.vale)mostraNome(d)}catch(e){}},350)}
-/* entrou com o Google e ainda não tem ilha: o passo seguinte é escolher o apelido */
-function pintaPasso(){$('gOk').hidden=$('gSai').hidden=!gPasso;$('google').hidden=gPasso||!gPronto;$('jogar').textContent=gPasso?'Criar minha ilha':conta?'Continuar':'Jogar'}
-$('gSai').onclick=()=>{gTok=null;gPasso=false;pintaPasso();mostraNome(null);recado('')};
+ if(ja)mostraNome({n:nome,vale:true,livre:false,s:d.s||[]});else mostraNome(null,'Escolha um apelido com 2 letras ou mais.');$('nome').setAttribute('aria-invalid','true');$('nome').focus()};
+/* confere enquanto a pessoa digita se o apelido está livre. nomeMeu: o que já é dela, e por isso não conta como ocupado */
+let tNome=0,meuNome=le('ilhas-nome-ok')||'',nomeMeu='',ocupado=null;
+function mostraNome(d,txt){ocupado=d&&!d.livre?d:null;const e=$('nomeS'),l=$('sug');e.textContent=txt||(!d?'':d.livre?`“${d.n}” está livre.`:`“${d.n}” já existe no jogo. Escolha outro.`);e.className=d&&d.livre?'bom':'';l.textContent='';for(const s of d&&!d.livre?d.s:[]){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=limpaNome(s);b.onclick=()=>{$('nome').value=b.textContent;$('nome').oninput()};l.append(b)}$('nomeL').hidden=!e.textContent}
+function verNome(){clearTimeout(tNome);mostraNome(null);if(nome.length<2||nome==nomeMeu)return;const n=nome;tNome=setTimeout(async()=>{try{const d=await(await fetch('/nome?n='+encodeURIComponent(n))).json();if(n==nome&&estado=='inicio'&&d.vale)mostraNome(d)}catch(e){}},350)}
+/* ───────── entrada: quem já tem ilha neste navegador continua com um toque; quem não tem entra com o Google ou sem conta. As duas passam pela tela do personagem ───────── */
+let gEsp=!!window.GOOGLE_ID,verG=false;
+function pintaEntrada(){
+ const tem=!!conta,lig=tem&&le('ilhas-g')=='1',g=(gPronto||gEsp)&&(!lig||verG);$('en').classList.toggle('tem',tem);$('enT').hidden=tem;for(const k of['enV','jogar','mudaB'])$(k).hidden=!tem;$('semB').hidden=tem;$('google').hidden=!g;$('ou').hidden=!g;$('outG').hidden=!lig||verG||!(gPronto||gEsp);
+ $('semB').textContent=g?'Jogar sem conta':'Jogar';$('semB').className=g?'sec':'forte';$('gDic').textContent=!tem?'Sua ilha abre em qualquer aparelho e não se perde.':lig?'':'Ligue sua ilha ao Google para não perder.';
+ if(tem){$('enN').textContent=meuNome||nome||'Náufrago';$('enR').innerHTML=retrato({vi:vis,fe:fem,s:+le('ilhas-cor')||0})}medeEntrada()}
+const trava=v=>{for(const k of['jogar','semB','mudaB','vPronto'])$(k).disabled=v};
+const quantos=()=>{if(estado!='inicio'||document.hidden)return;fetch('/saude').then(r=>r.json()).then(d=>{const n=d.jogadores|0;$('onl').textContent=n?n+' jogando agora':''}).catch(()=>{})};quantos();setInterval(quantos,20000);
+$('ajB').onclick=()=>{$('en').hidden=true;$('ajuda').hidden=false;$('ajV').focus();medeEntrada()};$('ajV').onclick=()=>{$('ajuda').hidden=true;$('en').hidden=false;$('ajB').focus();medeEntrada()};
+$('outG').onclick=()=>{verG=true;pintaEntrada()};
+/* a parte livre da tela, para a ilha aparecer nela e não atrás do quadro */
+let livreE=[0,0];function medeEntrada(){const c=($('en').hidden?$('ajuda'):$('en')).getBoundingClientRect(),h=$('inicio').querySelector('header').getBoundingClientRect(),w=innerWidth,a=innerHeight;if(!c.width)return;livreE=w<a*1.05?[0,a/2-(max(0,h.bottom)+c.top)/2]:c.left>w*.4?[w*.1,0]:[w/2-(c.right+w)/2,0]}
+addEventListener('resize',()=>requestAnimationFrame(medeEntrada));
+/* ───────── criar ou conferir o personagem, antes de entrar no mar ───────── */
+let CRIA='',corE=0;const TXC={google:['Crie seu personagem','Google confirmado. Escolha como os outros vão ver você.','Criar minha ilha'],novo:['Crie seu personagem','Sem conta, sua ilha fica só neste navegador.','Criar minha ilha'],eis:['Seu personagem','','Entrar na minha ilha'],muda:['Seu personagem','Mude o que quiser e entre.','Salvar e jogar']};
+function abreCriar(k,d){
+ CRIA=k;const x=TXC[k];if(k!='eis')nomeMeu=conta&&k=='muda'?meuNome:'';if(k!='eis')corE=k=='muda'?+le('ilhas-cor')||0:0;mostraNome(null);$('nome').removeAttribute('aria-invalid');$('nome').value=nome;if(!VIS)abreVisual();
+ $('vT').textContent=x[0];$('vS').textContent=k=='eis'?`Esta é a ilha da sua conta do Google, nível ${d.nv|0}. Confira e entre.`:x[1];$('vPronto').textContent=x[2];recado('');trava(false);if(nome.length>1)verNome();
+ if(!document.body.classList.contains('toque')&&!MOVEL&&nome.length<2)$('nome').focus();else $('vPronto').focus({preventScroll:true})}
+function confirma(){
+ fem=VIS.f;vis=[...VIS.v];guardaPers();femN=fem;visN=vis;if(nome.length<2){pedeNome();return}if(ocupado&&ocupado.n==nome){pedeNome({m:'existe',n:nome,s:ocupado.s});return}
+ grava('ilhas-nome',nome);$('nome').blur();entraJa()}
+const entraJa=()=>{ligaSom();trava(true);recado(gTok&&!gPasso?'Entrando com o Google…':'Entrando no mar…');conecta()};
+// voltar para a entrada: desiste do Google e da conexão, se já tiver começado
+function desiste(){if(ws&&!ligado){parou=1;ws.close()}gTok=null;gPasso=false;nome=meuNome||nome;recado('');trava(false);pintaEntrada()}
+$('semB').onclick=()=>{ligaSom();abreCriar('novo')};$('mudaB').onclick=()=>{ligaSom();abreCriar('muda')};
 /* personagem: homem ou mulher. O servidor guarda a escolha e avisa quem está por perto */
 let fem=le('ilhas-fem')=='1'?1:0,femN=null,vis=null,visN=null;try{vis=visOk(JSON.parse(le('ilhas-vis')||'null'))}catch(e){}
 const PERS=[...document.querySelectorAll('.pers button[data-f]')],pintaPers=()=>{for(const b of PERS)b.setAttribute('aria-pressed',+b.dataset.f===fem)},guardaPers=()=>{grava('ilhas-fem',String(fem));grava('ilhas-vis',vis?JSON.stringify(vis):null);pintaPers()};
@@ -1672,33 +1695,38 @@ let VIS=null;const VCORTE=[['Curto','Careca','Comprido'],['Preso','Solto','Chane
 function abreVisual(){
  const ini=estado=='inicio';if(VIS||!ini&&estado!='pausa')return;const g=H.g,I=ini?ISL[0]:null;let y=PL.yaw;
  if(ini){let r=34;while(r>8&&alt(I.x+18,I.z-r)<.7)r-=.4;g.position.set(I.x+18,chaoEm(I.x+18,I.z-r),I.z-r);g.rotation.set(0,0,0);g.visible=true;$('inicio').hidden=true;$('visual').hidden=false}else abre('visual');
+ $('visual').classList.toggle('cria',ini);for(const k of['vS','vN'])$(k).hidden=!ini;if(!ini){$('vT').textContent='Visual';$('vPronto').textContent='Pronto';$('vPronto').disabled=false}$('vSai').textContent=ini?'Voltar':'✕';$('vSai').classList.toggle('vt',ini);$('vSai').setAttribute('aria-label',ini?'Voltar para a entrada':'Fechar sem guardar');$('visual').firstElementChild.scrollTop=0;
  // a câmera fica do lado do sol, no primeiro ângulo sem árvore nem parede na frente
  const p=g.position,s=atan2(U.uSol.value.x,U.uSol.value.z),D=5;let az=s+.5;for(const k of[.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1]){const a=s+k;let livre=true;for(const q of ISL)if(hypot(q.x-p.x,q.z-p.z)<q.m.r*1.6)for(const c of[...q.col,...q.nos.filter(n=>n.vivo)])for(let t=1;t<=D;t++)if(hypot(p.x+sin(a)*t-c.x,p.z+cos(a)*t-c.z)<(c.r||.5)+.5)livre=false;if(livre){az=a;break}}
- VIS={ini,f:fem,v:[...(vis||visPad(cor))],az,g:.35,y,rx:g.rotation.x,rz:g.rotation.z,arr:null,t:0};hud.style.visibility='hidden';empunha(H,null);pintaVisual();$('vPronto').focus()}
+ VIS={ini,f:fem,v:[...(vis||visPad(ini?corE:cor))],az,g:ini?0:.35,b:0,y,rx:g.rotation.x,rz:g.rotation.z,arr:null,t:0};hud.style.visibility='hidden';empunha(H,null);pintaVisual();if(!ini)$('vPronto').focus()}
 // sai da tela sem guardar: volta ao que era
 function largaVis(){if(!VIS)return;const v=VIS;VIS=null;cam.clearViewOffset();mede();hud.style.visibility='';H.g.rotation.set(v.rx,v.y,v.rz);poeCor(cor);ferramenta();if(v.ini){H.g.position.y=-50;$('visual').hidden=true;$('inicio').hidden=false}}
-function fechaVisual(ok){if(!VIS)return;const v=VIS;if(ok){fem=v.f;vis=v.v;mudaPers()}largaVis();if(!v.ini)abre(null)}
+function fechaVisual(ok){if(!VIS)return;const v=VIS;if(v.ini){if(ok){if(!$('vPronto').disabled)confirma()}else{largaVis();desiste()}return}if(ok){fem=v.f;vis=v.v;mudaPers()}largaVis();if(!v.ini)abre(null)}
 function camVisual(dt){
  const v=VIS,p=H.g.position,x=$('visual').firstElementChild.getBoundingClientRect(),deitado=LW>LH*1.05,w=deitado?LW-x.width-24:LW,h=deitado?LH:LH-x.height-20,F=34,k=2*Math.tan(F*PI/360),D=max(2.5/(k*h/LH),1.55/(k*w/LH));
- if(!v.arr&&!calmo)v.g+=dt*.55;H.g.rotation.set(0,v.az+v.g,0);v.t+=dt;if(v.ini||!PL.bordo&&!PL.nada)poseia(H,{modo:0,vel:0,passo:0,golpe:-1,pega:-1,t:uT.value,x:p.x,y:p.y,z:p.z,vy:0},dt);
+ if(!v.arr&&!calmo){if(v.ini)v.b+=dt;else v.g+=dt*.55}H.g.rotation.set(0,v.az+v.g+(v.ini?sin(v.b*.75)*.75:0),0);v.t+=dt;      // criando, ele fica de frente e só balança de um lado para o outro
+ if(v.ini||!PL.bordo&&!PL.nada)poseia(H,{modo:0,vel:0,passo:0,golpe:-1,pega:-1,t:uT.value,x:p.x,y:p.y,z:p.z,vy:0},dt);
  const y=p.y+1.02;cam.position.set(p.x+sin(v.az)*D,max(y+.22*D/4,alt(p.x+sin(v.az)*D,p.z+cos(v.az)*D)+.5),p.z+cos(v.az)*D);cam.lookAt(p.x,y,p.z);cam.fov=F;cam.setViewOffset(LW,LH,deitado?(x.width+24)/2:0,deitado?0:(x.height+20)/2,LW,LH);
  uCD.value=0;uPe.value=lerp(.6,.16,ss(.1,.7,U.uLuz.value));R.toneMappingExposure=1.12;minhaTag.visible=false;for(const I of ISL)if(I.placa)I.placa.visible=false}
+let vAba=0;const VGR=[['Pele',[0]],['Cabelo',[1,2]],['Camisa',[3]],['Calça',[4]],['Lenço',[5]]];
 function pintaVisual(){
  const v=VIS;H.malha.geometry=pessoaGeo(cor,v.f,v.v);
- $('vL').innerHTML=`<b>Corpo</b><div class="am">${['Homem','Mulher'].map((n,i)=>`<button class="tx" data-c="f" data-n="${i}" aria-pressed="${v.f===i}">${n}</button>`).join('')}</div>`+VLIN.map(([n,i,k,o])=>`<b>${n}</b><div class="am">${k?(o||VCOR[k].map((_,q)=>q)).map(q=>`<button data-c="${i}" data-n="${q}" style="background:${VCOR[k][q]}" aria-label="${n}: ${VNOME[k][q]}" aria-pressed="${v.v[i]===q}"></button>`).join(''):VCORTE[v.f].map((c,q)=>`<button class="tx" data-c="${i}" data-n="${q}" aria-pressed="${v.v[i]===q}">${c}</button>`).join('')}</div>`).join('')}
-$('vL').onclick=e=>{const b=e.target.closest('button');if(!b||!VIS)return;const n=+b.dataset.n,c=b.dataset.c;if(c=='f')VIS.f=n;else VIS.v[+c]=n;pintaVisual();const q=$('vL').querySelector(`[data-c="${c}"][data-n="${n}"]`);q&&q.focus({preventScroll:true})};
+ $('vF').innerHTML=['Homem','Mulher'].map((n,i)=>`<button type="button" data-c="f" data-n="${i}" aria-pressed="${v.f===i}"><img src="${PERS[i].firstElementChild.src}" alt="">${n}</button>`).join('');
+ $('vAb').innerHTML=VGR.map(([n],i)=>`<button type="button" data-g="${i}" aria-pressed="${i===vAba}">${n}</button>`).join('');
+ $('vL').innerHTML=VGR.map(([n,l],g)=>`<div class="vg${g===vAba?' on':''}"><b>${n}</b>`+l.map(i=>{const[,,k,o]=VLIN[i];return k?`<div class="am">${(o||VCOR[k].map((_,q)=>q)).map(q=>`<button type="button" data-c="${i}" data-n="${q}" style="background:${VCOR[k][q]}" aria-label="${n}: ${VNOME[k][q]}" aria-pressed="${v.v[i]===q}"></button>`).join('')}</div>`:`<div class="am t">${VCORTE[v.f].map((c,q)=>`<button type="button" class="tx" data-c="${i}" data-n="${q}" aria-pressed="${v.v[i]===q}">${c}</button>`).join('')}</div>`}).join('')+'</div>').join('')}
+$('visual').firstElementChild.addEventListener('click',e=>{const b=e.target.closest('button[data-c],button[data-g]');if(!b||!VIS)return;if(b.dataset.g){vAba=+b.dataset.g;pintaVisual();$('vAb').children[vAba].focus({preventScroll:true});return}const n=+b.dataset.n,c=b.dataset.c;if(c=='f')VIS.f=n;else VIS.v[+c]=n;pintaVisual();const q=$('visual').querySelector(`[data-c="${c}"][data-n="${n}"]`);q&&q.focus({preventScroll:true})});
 $('vSorte').onclick=()=>{if(VIS){VIS.v=VLIM.map(n=>floor(random()*n));pintaVisual()}};$('vPronto').onclick=()=>fechaVisual(true);$('vSai').onclick=()=>fechaVisual(false);
 for(const b of document.querySelectorAll('.vis'))b.onclick=abreVisual;
 addEventListener('keydown',e=>{if(VIS&&e.code=='Escape'){e.preventDefault();e.stopImmediatePropagation();fechaVisual(false)}},true);
 {const q=$('visual');q.addEventListener('pointerdown',e=>{if(e.target!==q||!VIS)return;VIS.arr={id:e.pointerId,x:e.clientX};try{q.setPointerCapture(e.pointerId)}catch(_){}});q.addEventListener('pointermove',e=>{const a=VIS&&VIS.arr;if(a&&a.id==e.pointerId){VIS.g+=(e.clientX-a.x)*.012;a.x=e.clientX}});for(const n of['pointerup','pointercancel'])q.addEventListener(n,()=>{if(VIS)VIS.arr=null})}
-$('nome').onkeydown=e=>{if(e.key=='Enter'&&!$('jogar').disabled)$('jogar').click()};
+$('nome').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();if(MOVEL)$('nome').blur();else $('vPronto').click()}};
 /* jogar com amigo: a ilha entra no mesmo mar, mas a pessoa começa em casa e vai de jangada. Vale para amigos ou com link de convite (?mar=apelido&c=código) */
 const URLP=new URLSearchParams(location.search);let amigo=limpaNome(URLP.get('mar')||''),amCod=amigo?String(URLP.get('c')||'').slice(0,12):'',meusAm=[];try{meusAm=JSON.parse(le('ilhas-amigos')||'[]').map(limpaNome).filter(Boolean).slice(0,50)}catch(e){}
 const semConvite=()=>{amCod='';if(location.search)history.replaceState(null,'',location.pathname)};
 function pintaAmigo(v){v=v&&!!amigo;$('amigoL').hidden=!v;if(!v)return;const l=$('amC'),b=document.createElement('button');l.textContent='';b.type='button';b.className='sec';b.textContent='Entrar sem o convite';b.onclick=()=>{amigo='';semConvite();recado('');pintaAmigo(false)};l.append(b);$('amT').textContent=`Convite de ${amigo}. Sua ilha vai aparecer no mesmo mar; até a ilha dele, é de jangada.`}
 if(amigo)pintaAmigo(true);
 const AMIGO={nao:n=>`Não achei ninguém chamado “${n}”.`,voce:()=>'Esse convite é seu. Mande o link para o seu amigo.',naoamigo:n=>`Você e “${n}” ainda não são amigos. Vá até a ilha dele e toque em Adicionar, ou peça um link de convite.`,vencido:n=>`Este convite venceu. Peça outro para “${n}”.`,fora:n=>`“${n}” não está jogando agora. Chame seu amigo e tente de novo.`,cheio:n=>`O mar de “${n}” está cheio. Tente de novo em alguns minutos.`,volta:()=>'Você saiu longe de casa há pouco. Entre primeiro sem o amigo para buscar sua mochila.',visita:()=>'Tem alguém perto da sua ilha agora, e ela não pode mudar de mar. Tente de novo em instantes.'};
-$('jogar').onclick=()=>{if((!conta||gPasso)&&nome.length<2){pedeNome();return}ligaSom();$('jogar').disabled=true;$('carga').textContent='Entrando no mar…';conecta()};
+$('jogar').onclick=()=>{gTok=null;gPasso=false;nome=meuNome||nome;entraJa()};
 // parado, segura a lança se já tiver uma; ao bater, troca pela ferramenta certa
 let ARMA=false;const ferBase=()=>ARMA?'fA':J.feitos.lanca?'fL':'fM',ferramenta=()=>empunha(H,ferBase());
 
@@ -2225,7 +2253,7 @@ function vestePar(P,s,v,n,f=P.fem,vi=P.vis){
  if(P.slot!==s||P.vela!==v){P.r.geometry=moldeJ(s,v);P.r.scale.setScalar(v&1?JAN.vela:1)}
  if(P.slot!==s||P.n!==n){P.tag.material.map&&P.tag.material.map.dispose();P.tag.material.map=placa(n,CORES[s].h);P.tag.material.needsUpdate=true}
  P.slot=s;P.fem=f;P.vis=vi;P.vela=v;P.n=n}
-function poeCor(s,f=fem,vi=vis){if(s!==cor)jg.pano.geometry=fazJangada(CORES[s].v).pano.geometry;cor=s;H.malha.geometry=pessoaGeo(s,f,vi||visPad(s))}
+function poeCor(s,f=fem,vi=vis){if(estado!='inicio'||marN)grava('ilhas-cor',String(s));if(s!==cor)jg.pano.geometry=fazJangada(CORES[s].v).pano.geometry;cor=s;H.malha.geometry=pessoaGeo(s,f,vi||visPad(s))}
 /* chegam posições dos outros: o servidor já conferiu, aqui só entram números válidos */
 function recebeS(l){const ag=performance.now();for(const[id,a,f,cr]of l){if(!Array.isArray(a)||a.length<12)continue;let P=PAR.get(id);if(!P)P=criaPar(id);
  if(P.slot<0)vestePar(P,0,0,'');{const v=f&1|(f&16?2:0)|(f&32?4:0);if(P.vela!==v)vestePar(P,P.slot,v,P.n)}P.pausa=!!(f&4);P.arma=!!(f&8);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag,c:Array.isArray(cr)&&cr.length==4&&cr.every(Number.isFinite)?cr:null});if(P.buf.length>24)P.buf.shift()}}}
@@ -2273,7 +2301,7 @@ let ws=null,ep=0,ligado=false,conta=le('ilhas-conta')||null,gTok=null,gPasso=fal
 const manda=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))};
 function conecta(){
  clearTimeout(tRec);const s=ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws');parou=0;
- s.onopen=()=>manda({a:'oi',v:PROTOCOLO,f:femN??undefined,fn:fem,vi:visN||undefined,c:conta||undefined,n:gTok&&!gPasso?undefined:nome||undefined,g:gTok||undefined,am:amigo||undefined,ak:amCod||undefined});
+ s.onopen=()=>manda({a:'oi',v:PROTOCOLO,f:femN??undefined,fn:fem,vi:visN||undefined,c:conta||undefined,n:gTok&&!gPasso?undefined:nome||undefined,g:gTok||undefined,ve:gTok&&!gPasso?1:undefined,am:amigo||undefined,ak:amCod||undefined});
  s.onmessage=e=>{if(s!==ws)return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(CARR&&d.t!='mar'&&d.t!='pg'&&(!CARR.so||d.t=='av')){CARR.push(d);return}recebe(d)};
  s.onclose=e=>{if(s!==ws)return;ligado=false;largaCarga();passando=0;$('nebla').classList.remove('on');poeArromba(0);if(parou)return;
   if(e.code==4003){if(!sessionStorage.getItem('ilhas-v')){try{sessionStorage.setItem('ilhas-v','1')}catch(x){}location.reload()}else recado('O jogo foi atualizado. Recarregue a página para entrar.');return}
@@ -2281,17 +2309,20 @@ function conecta(){
   if(e.code==4002){caiu('Ilha aberta em outro lugar','Alguém com o seu código entrou na sua ilha em outro aparelho ou outra aba.','Jogar aqui');return}
   if(estado=='inicio')recado('Sem conexão com o servidor. Tentando de novo…');else caiu('Conexão perdida','Tentando voltar ao mar. Sua ilha está guardada no servidor.',null);
   tRec=setTimeout(conecta,esp*(.8+random()*.4));esp=min(12000,esp*1.7)}}
-const recado=t=>{$('carga').textContent=t};
-function volta0(t){parou=1;ws.close();recado(t);$('jogar').disabled=false;if(estado!='inicio')caiu('Não deu para entrar',t,'Tentar de novo')}
+const recado=t=>{$('carga').textContent=$('vMsg').textContent=t;if(estado=='inicio')medeEntrada()};
+function volta0(t){parou=1;ws.close();recado(t);trava(false);if(estado!='inicio')caiu('Não deu para entrar',t,'Tentar de novo')}
 function caiu(t,p,b){$('cT').textContent=t;$('cP').textContent=p;$('cB').hidden=!b;$('cB').textContent=b||'';abre('caiu')}
 $('cB').onclick=()=>{$('cB').hidden=true;$('cP').textContent='Entrando no mar…';conecta()};
 setInterval(()=>{if(ligado&&!document.hidden)manda({q:performance.now()})},2000);
 const CHEGA={
  conta:d=>{if(d.o&&conta)grava('ilhas-outra',conta);conta=d.c;grava('ilhas-conta',conta)},
- semconta:()=>{conta=null;grava('ilhas-conta',null);$('jogar').textContent='Criar ilha nova';volta0('A ilha guardada neste navegador não existe mais.')},
+ semconta:()=>{conta=null;grava('ilhas-conta',null);meuNome='';grava('ilhas-nome-ok',null);grava('ilhas-g',null);if(VIS&&VIS.ini)largaVis();pintaEntrada();volta0('A ilha guardada neste navegador não existe mais. Comece outra ou entre com o Google.')},
  gr:chegaGrupo,chg:chamado,gv:d=>{const a=GR.get(d.id);if(a){a.h=d.h;if(a.el)barra(a.el,d.h/100)}},v:d=>{const P=PAR.get(d.id);if(P){P.h=d.h;if(SEL===P)pintaAlvo()}},ams:chegaAmigos,amp:d=>ondeAmigos(d.l),pa:()=>SOM.pega(),
- amigo:d=>{const t=(AMIGO[d.m]||AMIGO.nao)(limpaNome(d.n));if(estado!='inicio'){amigo='';volta0(t);return}volta0(t);if(d.m=='vencido'||d.m=='voce'){amigo='';semConvite()}pintaAmigo(true)},
- semnome:d=>{volta0('');gPasso=!!gTok;if(estado!='inicio'){abre(null);estado='inicio';$('inicio').hidden=false;hud.classList.remove('on')}pintaPasso();pedeNome(d)},semgoogle:()=>{gTok=null;gPasso=false;pintaPasso();volta0('O Google não confirmou a entrada. Tente de novo.')},
+ amigo:d=>{const t=(AMIGO[d.m]||AMIGO.nao)(limpaNome(d.n));if(estado!='inicio'){amigo='';volta0(t);return}if(VIS&&VIS.ini){largaVis();pintaEntrada()}volta0(t);if(d.m=='vencido'||d.m=='voce'){amigo='';semConvite()}pintaAmigo(true)},
+ semnome:d=>{volta0('');gPasso=!!gTok;if(estado!='inicio'){abre(null);estado='inicio';$('inicio').hidden=false;hud.classList.remove('on')}const abriu=VIS&&VIS.ini;if(!abriu)abreCriar(gTok?'google':conta?'muda':'novo');if(d.m=='existe'||abriu&&nome.length<2||!gTok)pedeNome(d)},
+ // o Google já tem uma ilha: mostra o personagem dela antes de entrar
+ eis:d=>{volta0('');gPasso=true;nome=nomeMeu=limpaNome(d.n);fem=d.f?1:0;vis=visOk(d.vi);corE=clamp(d.s|0,0,3);guardaPers();abreCriar('eis',d)},
+ semgoogle:()=>{gTok=null;gPasso=false;if(VIS&&VIS.ini)largaVis();pintaEntrada();volta0('O Google não confirmou a entrada. Tente de novo.')},
  versao:()=>{},cheio:()=>volta0('Os mares estão cheios agora. Tente de novo em instantes.'),espera:()=>volta0('Muitas ilhas novas saíram desta internet. Tente de novo mais tarde.'),
  pg:d=>{const x=performance.now()-d.q;if(x>=0&&x<5000){RTT.push(x);if(RTT.length>60)RTT.shift()}},
  mar:entraMar,ilha:d=>{const I=LUG[d.r.i],era=I.d,q=d.r.d;poeIlha(d.r,true);pintaRede();if(I===MINHA||estado!='jogo')return;const mesmo=era&&q&&era.n==q.n;if(q&&q.o&&!(mesmo&&era.o))aviso(q.n+' entrou no mar','Nível '+q.v+(q.c?', iniciante':''),2600);else if(era&&era.o&&!(mesmo&&q.o))aviso(era.n+' saiu do jogo','',2200)},det:detalhe,n:natureN,m:d=>mareS(d.l),i:fotoB,em:morreB,s:d=>recebeS(d.l),q:recebeQ,
@@ -2306,15 +2337,15 @@ const CHEGA={
  pf:d=>{const P=PAR.get(d.id);if(P&&P.on){P.dor=1;impacto(P.x,P.y+1.2,P.z,.75,1);solta(P.x,P.y+1.2,P.z,'#ff8a6b',8)}},
  d:d=>{if(d.q=='jogador'){const x=PL.x+sin(d.y)*.8,z=PL.z+cos(d.y)*.8;if(!PL.bordo&&abs(pisa(x,z)-PL.y)<.6){PL.x=x;PL.z=z}}else if(d.q=='tubarao')solta(PL.x,.1,PL.z,'#eafffb',22,{e:1.4,vy:5});machuca(d.d,d.h)},
  mo:d=>morre(d.q=='jogador'?limpaNome(d.n)+' venceu a luta.':MORTE[d.q]||'Você caiu.'),co:d=>{J.hp=d.v;J.fome=d.f;J.sede=d.s},
- eu:d=>{const am=J.amarrada,ab=J.saques;Object.assign(J,{fl:d.fl|0,n:d.n,inv:{...vazio(),...d.inv},bau:{...vazio(),...d.bau},feitos:d.f,troncos:d.tr,amarrada:!!d.am,xp:d.xp,poder:d.p,saques:d.s,mortes:d.mo,escudo:d.es?Date.now()+d.es:0,google:!!d.gg});if(meuNome!=d.n||nome!=d.n){nome=meuNome=d.n;grava('ilhas-nome',nome);grava('ilhas-nome-ok',nome);$('nome').value=nome}poeTag();if(estado=='pausa')pintaGoogle();if(J.hp>maxV())J.hp=maxV();vistaJangada();ferramenta();bolsa();if(estado=='base')pintaBau();if(estado=='mesa')pintaMesa();if(estado=='pausa')pintaFicha();if(!am&&J.amarrada&&estado=='jogo')aviso('Jangada pronta','Suba nela e siga o marcador até a Ilha da Mata.',4200)},
+ eu:d=>{const am=J.amarrada,ab=J.saques;Object.assign(J,{fl:d.fl|0,n:d.n,inv:{...vazio(),...d.inv},bau:{...vazio(),...d.bau},feitos:d.f,troncos:d.tr,amarrada:!!d.am,xp:d.xp,poder:d.p,saques:d.s,mortes:d.mo,escudo:d.es?Date.now()+d.es:0,google:!!d.gg});grava('ilhas-g',d.gg?'1':null);if(meuNome!=d.n||nome!=d.n){nome=meuNome=d.n;grava('ilhas-nome',nome);grava('ilhas-nome-ok',nome);$('nome').value=nome}poeTag();if(estado=='pausa')pintaGoogle();if(J.hp>maxV())J.hp=maxV();vistaJangada();ferramenta();bolsa();if(estado=='base')pintaBau();if(estado=='mesa')pintaMesa();if(estado=='pausa')pintaFicha();if(!am&&J.amarrada&&estado=='jogo')aviso('Jangada pronta','Suba nela e siga o marcador até a Ilha da Mata.',4200)},
  tp:d=>{ep=d.ep;CAR=ESP=null;if(d.casa){morto=false;casa();return}PL.x=d.x;PL.z=d.z;PL.y=chaoEm(d.x,d.z);PL.vy=0;if(PL.bordo){B.x=d.x;B.z=d.z;B.v=0}},
  rec:d=>{const l=d.l.map(r=>r.caiu?'Você ficou tempo demais fora do ar longe de casa e a mochila se perdeu.':r.q+' levou '+KS.filter(k=>r.g[k]).map(k=>nomeN(k,r.g[k])).join(', ')+'.');recados=l}};
 let recados=null;
 /* ───────── entrar com o Google ───────── */
 const gBotao=(e,larg)=>{if(gPronto&&!e.firstChild)google.accounts.id.renderButton(e,{type:'standard',theme:'outline',size:'large',shape:'rectangular',text:'continue_with',locale:'pt-BR',width:larg})};
 function pintaGoogle(){const on=gPronto&&ligado;$('googleM').hidden=!on;$('gSem').hidden=on;if(!on)return;$('gTxt').textContent=J.google?'Ilha ligada ao Google. Em outro aparelho, entre com a mesma conta para abrir esta ilha.':'Sem o Google, sua ilha só abre neste navegador, e se perde se você limpar os dados dele. Ligue para abrir em qualquer aparelho.';$('gBt').hidden=J.google;if(!J.google)gBotao($('gBt'),260)}
-function comGoogle(r){if(!r||!r.credential)return;if(estado!='inicio'){manda({a:'google',g:r.credential});return}gTok=r.credential;addEventListener('pointerdown',ligaSom,{once:true});$('jogar').disabled=true;recado('Entrando com o Google…');conecta()}
-if(window.GOOGLE_ID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{try{google.accounts.id.initialize({client_id:window.GOOGLE_ID,callback:comGoogle,auto_select:false});gPronto=true;$('google').hidden=false;gBotao($('gIni'),260)}catch(e){console.error(e)}};document.head.append(s)}
+function comGoogle(r){if(!r||!r.credential)return;if(estado!='inicio'){manda({a:'google',g:r.credential});return}gTok=r.credential;gPasso=false;addEventListener('pointerdown',ligaSom,{once:true});trava(true);recado('Entrando com o Google…');conecta()}
+if(window.GOOGLE_ID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{try{google.accounts.id.initialize({client_id:window.GOOGLE_ID,callback:comGoogle,auto_select:false});gPronto=true;gBotao($('gIni'),280)}catch(e){console.error(e)}gEsp=false;pintaEntrada()};s.onerror=()=>{gEsp=false;pintaEntrada()};document.head.append(s)}
 /* água funda mais perto, para deixar a jangada ao alcance de quem reconectou a pé */
 function aguaPerto(x,z){for(let d=4;d<90;d+=3)for(let a=0;a<16;a++){const X=x+cos(a*.393)*d,Z=z+sin(a*.393)*d;if(alt(X,Z)<-1.6&&!noPier(X,Z,2.5))return[X,Z]}return[x,z]}
 function limpaMar(d){
@@ -2328,7 +2359,7 @@ function chegaMar(d,era){
  const emCasa=MINHA&&hypot(p.x-MINHA.x,p.z-MINHA.z)<MINHA.m.r*1.35;
  if(p.b)Object.assign(B,{x:p.x,z:p.z,yaw:p.y,v:0});else if(emCasa)Object.assign(B,VAGA,{v:0});else if(era!==d.id||hypot(B.x-p.x,B.z-p.z)>160){const[x,z]=aguaPerto(p.x,p.z);Object.assign(B,{x,z,yaw:p.y,v:0})}
  PL.y=p.b?1:p.ca?.3:chaoEm(p.x,p.z);CAR=null;ESP=p.ca?[...p.ca,performance.now()+15000]:null;morto=false;area=ilhaEm(PL.x,PL.z,1.25);passando=0;hora();clima();mares(0);jangada(0);visiveis();vistaJangada();pintaRede();alv.set(PL.x,PL.y+1.45,PL.z);$('nebla').classList.remove('on');
- if(estado=='inicio'){$('inicio').hidden=true;hud.classList.add('on');cp=.42;bolsa();abre(null);cgA=()=>{if(recados)setTimeout(contaRecados,300);else if(!J.troncos&&!carga()&&!J.xp)aviso('Você naufragou','Junte madeira e monte uma jangada.',4200)}}else if(estado=='caiu')abre(null)}
+ if(estado=='inicio'){$('inicio').hidden=true;trava(false);recado('');cam.clearViewOffset();mede();hud.classList.add('on');cp=.42;bolsa();abre(null);cgA=()=>{if(recados)setTimeout(contaRecados,300);else if(!J.troncos&&!carga()&&!J.xp)aviso('Você naufragou','Junte madeira e monte uma jangada.',4200)}}else if(estado=='caiu')abre(null)}
 /* tela de carregamento. CARR guarda o que o servidor manda enquanto o mar é montado; depois tudo é aplicado na ordem em que chegou */
 const DICAS=['Guarde o saque no <b>baú da sua ilha</b>. O que está na mochila cai no chão se você for derrotado.','A maré começa a subir quando alguém pisa em uma <b>ilha do tesouro</b>. Fique de olho no relógio.','Com a <b>vela</b>, a jangada anda bem mais rápido e leva até 3 animais.','Com o <b>arco</b> na mão, segure o ataque para mirar e solte para atirar.','Toque no <b>mapa</b>, escolha uma ilha e marque o destino.','Quem é do seu <b>grupo</b> não se machuca nem se saqueia.','Amigos no mesmo mar podem ter <b>ilhas vizinhas</b>. Veja na aba Amigos.','Perto da <b>fogueira</b> a vida volta mais depressa.','Tubarões só atacam quem está <b>nadando</b>. Em cima da jangada você está a salvo.','O <b>Vulcão Negro</b> tem mais pérolas, e também mais perigo.','A <b>neblina</b> na borda do mapa leva para outro mar.'];
 let CARR=null,cgV=0,cgP=false,cgM=null,cgA=null,cgF=0,cgS=0,cgI=floor(random()*DICAS.length);const cgE=$('carr'),proxDica=()=>{$('crD').innerHTML=DICAS[cgI++%DICAS.length]};
@@ -2340,7 +2371,7 @@ const recebe=d=>{const f=CHEGA[d.t];if(f)f(d)};
 async function entraMar(d){
  const vez=++cgV,vale=()=>vez===cgV,era=marN,ini=estado=='inicio',novas=d.ils.filter(r=>LUG[r.i].m!==MOLDES[r.m]||LUG[r.i].some).length;cgM=null;
  if(!ini&&novas<4&&!cgP){CARR=null;limpaMar(d);montaMar(d.ils);chegaMar(d,era);return}      // voltou para o mesmo mar: já está tudo montado
- try{CARR=[];cgP=true;abreCarga(.02,ini?'Abrindo o mapa':'Procurando outro mar',!ini);limpaMar(d);await folga();if(!vale())return;await constroiMar(d.ils,d.pos,vale);if(!vale())return;
+ try{CARR=[];cgP=true;abreCarga(.02,ini?'Abrindo o mapa':'Procurando outro mar',!ini);if(VIS)largaVis();limpaMar(d);await folga();if(!vale())return;await constroiMar(d.ils,d.pos,vale);if(!vale())return;
   poeCarga(.86,'Acordando os caranguejos');chegaMar(d,era);const fala=[];for(const m of CARR)m.t=='av'?fala.push(m):recebe(m);CARR=fala;fala.so=true;cgP=false;await acalma(vale);if(!vale())return;poeCarga(1);await folga()}
  catch(e){console.error(e);if(!vale())return;evento('carregamento falhou: '+e.message);mede()}
  const l=CARR||[];CARR=cgM=null;cgP=false;fechaCarga();const a=cgA;cgA=null;if(a)a();for(const m of l)recebe(m)}
@@ -2363,7 +2394,7 @@ for(const m of[mTf,mT1f]){const q=new T.InstancedMesh(G.palma,m,1);q.setMatrixAt
 const vFr=V();function abreVista(){cam.getWorldDirection(vFr);const c=cam.position,L=uCD.value+.8;
  for(const I of ISL){if(!I.alta.length)continue;let b=false;if(estado!='inicio'&&hypot(c.x-I.x,c.z-I.z)<I.m.r*1.4+9)for(const n of I.nos){if(!n.vivo)continue;const x=n.x-c.x,z=n.z-c.z;if(abs(x)>15||abs(z)>15||!ALTAS.includes(n.tipo)&&n.tipo!='palma')continue;const y=n.y-I.sink+3.5*n.s-c.y,t=x*vFr.x+y*vFr.y+z*vFr.z;if(t>-2&&t<L&&x*x+y*y+z*z-t*t<8.7){b=true;break}}
   if(!!I.furo!==b){I.furo=b;for(const q of I.alta){const m=(b?FURA:SEMFURO).get(q.material);if(m)q.material=m}}}mCoc.material=iCoc&&iCoc.furo?mTf:mT;for(const I of ISL)if(I.telha)I.telha.visible=I.tv&&!embaixo(I)}
-function camInicio(t){uCD.value=0;const a=(calmo?1.9:1.9+t*.045),I=ISL[0];cam.position.set(I.x+cos(a)*50,13+sin(t*.13)*2,I.z+sin(a)*50-6);cam.lookAt(I.x,3.2,I.z-4)}
+function camInicio(t){uCD.value=0;const a=(calmo?1.9:1.9+t*.045),I=ISL[0];cam.position.set(I.x+cos(a)*50,13+sin(t*.13)*2,I.z+sin(a)*50-6);cam.lookAt(I.x,3.2,I.z-4);if(livreE[0]||livreE[1])cam.setViewOffset(LW,LH,livreE[0],livreE[1],LW,LH);else if(cam.view)cam.clearViewOffset()}
 function segue(){const o=VIS?H.g.position:estado=='inicio'?ISL[0]:PL,x=o.x,z=o.z,q=2*AR/sol.shadow.mapSize.x*8,ax=round(x/q)*q,az=round(z/q)*q;sol.target.position.set(ax,0,az);sol.position.set(ax,0,az).addScaledVector(U.uSol.value,120);
  const cx=round(cam.position.x/CM/2)*CM*2,cz=round(cam.position.z/CM/2)*CM*2;mar.position.set(cx,0,cz);U.uC.value.set(cx,cz);ceu.position.copy(cam.position);mNuv.position.set(cam.position.x*.8+sin(uT.value*.004)*90,0,cam.position.z*.8);enquadra()}
 
@@ -2465,7 +2496,7 @@ function tela(dt){
 const DPR=window.devicePixelRatio||1,resDe=()=>QA.res.map(v=>min(v,DPR)).filter((v,i,a)=>!i||v<a[i-1]);let NIV=resDe();
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('toque');
 // começa na resolução que deu certo da última vez neste aparelho, em vez de descobrir de novo no começo de cada partida
-let niv=(()=>{const v=(le('ilhas-niv')||'').split(':');return v[0]==DPR&&NIV[v[1]]?+v[1]:0})(),fpsM='–',nF=0,tF=0,ruim=0,bom=0,teto=niv,medindo=false;const TM={regras:0,painel:0,desenho:0,inim:0,mapa:0};
+let niv=(()=>{const v=(le('ilhas-niv')||'').split(':');return v[0]==QL&&v[1]==DPR&&NIV[v[2]]?+v[2]:0})(),fpsM='–',nF=0,tF=0,ruim=0,bom=0,teto=niv,medindo=false;const TM={regras:0,painel:0,desenho:0,inim:0,mapa:0};
 function mede(){const w=innerWidth,h=innerHeight;LW=w;LH=h;R.setPixelRatio(NIV[niv]);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?70:58;cam.updateProjectionMatrix()}
 addEventListener('resize',mede);mede();
 /* celular deitado: tela cheia sozinha. O navegador só deixa ao virar a tela ou em um toque, então tenta nos dois; em pé, volta ao normal */
@@ -2475,7 +2506,7 @@ if(MOVEL){const D=document,E=D.documentElement,pede=E.requestFullscreen||E.webki
  if(so&&so.addEventListener)so.addEventListener('change',virou);else addEventListener('orientationchange',virou);
  addEventListener('touchend',enche,{capture:true,passive:true});addEventListener('click',enche,true);
  for(const e of['fullscreenchange','webkitfullscreenchange'])D.addEventListener(e,()=>{if(!cheia())minha=false;mede()})}
-const mudaNiv=(n,porque)=>{niv=n;grava('ilhas-niv',DPR+':'+n);mede();evento(`resolução ${NIV[n]}x (${porque})`)};
+const mudaNiv=(n,porque)=>{niv=n;grava('ilhas-niv',QL+':'+DPR+':'+n);mede();evento(`resolução ${NIV[n]}x (${porque})`)};
 
 /* ───────── log de desempenho ───────── */
 const LOG={am:[],ev:[],med:null},T0=performance.now(),seg=()=>round((performance.now()-T0)/1000);
@@ -2605,7 +2636,7 @@ H.g.visible=jg.g.visible=true;for(const o of[H.g,jg.g])o.position.y=-50;fant.pos
 PH=leve?.3:.16;pintaQual();evento('qualidade '+nomeQ());
 // o chão das outras formas de ilha é preparado aos poucos, enquanto a pessoa está na tela de início
 {let i=0;const f=()=>{if(cgP)return;if(i<MOLDES.length){const m=MOLDES[i++];terreno(m);moldeA(m);enfeiteDe(m);setTimeout(f,60)}};setTimeout(f,400)}
-poeCarga(1);await folga();fechaCarga();$('carga').textContent='';$('jogar').disabled=false;if(conta)$('jogar').textContent='Continuar';
+poeCarga(1);await folga();recado('');trava(false);pintaEntrada();fechaCarga();addEventListener('keydown',e=>{if(e.key=='Enter'&&estado=='inicio'&&!VIS&&conta&&!$('jogar').disabled&&!$('en').hidden&&document.activeElement===document.body){e.preventDefault();$('jogar').click()}});
 window.ilhas={carr:()=>!!CARR||cgP,GD,pisa,dest:()=>DEST,sel:()=>SEL,pessoaEm,seleciona,poe:poeIlha,PAR,BI,BOL,LUG,J,PL,B,K,U,S,R,cam,FIX,LOG,ilhas:()=>ISL,minha:()=>MINHA,vaga:()=>VAGA,marN:()=>marN,conta:()=>conta,atraso,poeQual,qual:()=>QL,leve:()=>leve,quadro,sombraQ,visiveis,passo,camera,clima,segue,tela,placas,pares,transmite,golpe,usa,opcoes,constroi,guarda,meta,alt,chaoEm,abre,medirTudo,texto:textoLog,niv:()=>niv,estado:()=>estado,ws:()=>ws,manda,olhar:(a,b)=>{cy=a;cp=b},desenha:pinta,noMar};
 if(!window.semCiclo)requestAnimationFrame(quadro)}
 }
