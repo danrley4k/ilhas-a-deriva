@@ -133,6 +133,10 @@ O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada qu
 
 `FATOS` são as coisas que acontecem de vez em quando (sombra das construções refeita, minimapa, mensagem grande, chuva...). O log compara quantos quadros atrasam com e sem cada uma: é isso que mostra o que derruba de verdade. Coisa nova que rode de vez em quando e pese entra nessa lista.
 
+O log da partida é guardado quando a página fecha ou recarrega (`ilhas-loga`) e vai no fim do próximo “Copiar log”.
+
+Nada de montar modelo por `setTimeout` com a pessoa jogando: o que pode aparecer depois entra na lista `MONTA`, feita na tela de início e, o que sobrar, na de carregamento.
+
 Não animar `box-shadow` nem `filter` sem parar: o navegador repinta a tela em todo quadro. Para piscar, uma camada com `opacity` (`acende`).
 
 ## Qualidade automática
