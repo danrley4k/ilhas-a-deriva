@@ -138,6 +138,13 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 - `danoDe` dá o dano da arma na mão e `protege` quanto do golpe passa (colete, armadura e escudo). A tranca dobra o tempo de arrombar.
 - No Criar, `PROX` junta os níveis da mesma coisa em um botão só.
 
+### Predadores (servidor/feras.js)
+
+- Só aparecem quando a média do nível de quem está na ilha passa de 2: `feras(id, n)` diz quantos. Lobos na Mata, cobras no Naufrágio, urso no Gelo. Ficam em `il.ini`, junto com os caranguejos.
+- **Lobo:** quem vê alguém chama o bando (`ui`); de noite percebe de quase duas vezes mais longe (`nt`); depois de morder, dá a volta (`roda`). **Cobra:** enterrada (`esc`, golpe -2 na foto) até alguém chegar perto; envenena (`j.ven`, `VENENO` de vida por segundo) e comer fruta corta. **Urso:** empurra (`emp`).
+- **Polvo:** aparece para quem comanda a jangada no mar aberto, longe das ilhas, do nível 4 em diante, a cada 2 a 5 minutos de mar aberto (de noite, antes). A cabeça e os quatro tentáculos ficam em `this.mol.ini`, uma "ilha" de número `NILHAS` que é o próprio mar. A jangada presa anda a 18% (`presa()`). O tentáculo marca onde a pessoa está quando levanta, e bate ali: quem sai do lugar escapa.
+- Para testar o polvo: `POLVO=3` faz ele aparecer depois de 3 segundos no mar aberto.
+
 ### Log: por que o fps caiu
 
 O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada quadro atrasado. `QF`, no `jogo.js`, guarda os últimos 16 quadros com o tempo de cada parte: regras, telas, minimapa, desenho, montagem, mensagens do servidor, navegador (arrumar e pintar a página) e placa. `culpaQ` escolhe a causa. Com a placa pesada, o navegador fica parado esperando por ela, e esse tempo conta como placa.
