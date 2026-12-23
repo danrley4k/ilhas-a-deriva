@@ -143,7 +143,7 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
 #vida .r{grid-column:1/-1;display:grid;grid-template-columns:15px minmax(0,1fr) 26px;gap:7px;align-items:center}#vida .r svg.i{width:15px;height:15px}#vida .r em{display:none}#vida .r span{text-align:right;font-variant-numeric:tabular-nums}
 #vida .r>i,#xp{display:block;height:9px;border-radius:4px;background:#00161f9e;overflow:hidden}#vida .r i i{display:block;height:100%;width:100%;border-radius:3px;box-shadow:inset 0 2px 0 #ffffff40,inset 0 -2px 0 #0003}
 #vida .r i i,#b_xp,#alH,#grupo i i,#mare i i{width:100%;transform-origin:0 50%;transform:scaleX(0);transition:none}
-#vida,#tempo,#bolsa,#meta,#mapaB,#dica,#mare,#alvo,#grupo,#ultC{contain:layout style}
+#vida,#tempo,#bolsa,#meta,#mapaB,#dica,#mare,#alvo,#grupo,#cht{contain:layout style}
 #nv{font-size:12px;white-space:nowrap}#nvM{display:none}#xp{height:5px}#b_xp{display:block;height:100%;background:#fff2d0}
 #meta{border-left:3px solid var(--ouro);border-radius:4px 11px 11px 4px;padding:5px 11px;pointer-events:auto;cursor:pointer;width:max-content;max-width:min(270px,var(--lw,100vw)*.3)}
 #meta b{display:block;font-size:15px;line-height:1.15}#meta small{font-size:12.5px;display:block;margin-top:1px;line-height:1.25}#meta.curta small{display:none}
@@ -155,10 +155,22 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
 #fps{display:none}body.verfps #fps{display:block}#fps{pointer-events:auto;font-size:11.5px;background:none;color:var(--ouro);padding:1px 10px;min-height:22px;white-space:nowrap}
 /* em cima, no meio. Todo botão redondo aceita o toque 6px além da borda */
 .red{pointer-events:auto;min-height:0;border-radius:50%;padding:0;background:#04202c94;color:var(--texto);box-shadow:inset 0 0 0 1.5px #fff1d29e,0 2px 8px #0004;text-shadow:0 1px 3px #000}.red::after{content:"";position:absolute;inset:-6px;border-radius:50%}
-#menuB{position:absolute;left:50%;top:10px;margin-left:-44px;width:40px;height:40px;display:grid;place-items:center}#menuB svg.i{width:23px;height:23px}
-#chatB{position:absolute;left:50%;top:10px;margin-left:4px;width:40px;height:40px;display:grid;place-items:center}#chatB svg.i{width:25px;height:25px}#chN{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e5442f;color:#fff;font-size:12px;line-height:19px;text-shadow:none}
-#alvo:not([hidden])~#menuB,#mare:not([hidden])~#menuB{left:auto;margin:0;right:152px}#alvo:not([hidden])~#chatB,#mare:not([hidden])~#chatB{left:auto;margin:0;right:200px}
-#ultC{position:absolute;left:12px;bottom:12px;width:min(340px,var(--lw,100vw)*.3);display:grid;gap:3px;font-size:13px;line-height:1.3}#ultC div{background:#04202c99;border-radius:8px;padding:3px 9px;overflow-wrap:anywhere;justify-self:start}#hud #ultC b{font:800 13px/1.3 Nunito,sans-serif;color:#ffe3ae}#hud #ultC .g b{color:#8fd8ff}#hud #ultC .a b{color:#ffe14d}
+#menuB{position:absolute;right:150px;top:12px;width:40px;height:40px;display:grid;place-items:center}#menuB svg.i{width:28px;height:28px}
+#chatB{position:absolute;right:150px;top:62px;width:40px;height:40px;display:grid;place-items:center}#chatB svg.i{width:28px;height:28px}#chN{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e5442f;color:#fff;font-size:12px;line-height:19px;text-shadow:none}
+/* conversa: no canto, ao lado do botão Criar. Fechada mostra as 5 últimas mensagens; aberta cresce ali mesmo, sem tapar o jogo */
+#cht{position:absolute;left:12px;bottom:12px;width:clamp(210px,calc(50% - 312px),330px);display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:14px;background:#04202c66;pointer-events:auto;cursor:pointer;font-size:13px;line-height:1.32;transition:opacity .5s,background .2s}
+#cht.calma{opacity:.62}#cht:not(.aberta):hover{opacity:1;background:#04202c99}#cht:not(.aberta) :is(.ct,#chP,#chF),#cht.aberta #chO{display:none}
+#cht:not(.aberta) #chL{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;text-shadow:0 1px 2px #00161f}#cht:not(.aberta) #chL>div{flex:none;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}#cht:not(.aberta) #chL>div:nth-last-child(n+3){-webkit-line-clamp:1;word-break:break-all}#cht.vazia:not(.aberta) #chL{display:none}
+#hud #cht b{font:800 1em/1.32 Nunito,sans-serif;color:#ffe3ae}#hud #cht .g b{color:#8fd8ff}#hud #cht .a b{color:#ffe14d}
+#chO{display:flex;align-items:center;gap:6px;min-height:22px;padding:0;background:none;color:#ffffffd0;font-size:12.5px;text-shadow:0 1px 2px #00161f}#chO svg.i{width:19px;height:19px}#chO kbd{padding:3px 6px;font-size:10.5px}.toque #chO kbd{display:none}
+#cht.aberta{z-index:3;width:clamp(230px,calc(50% - 308px),370px);height:min(310px,calc(var(--lh,100dvh)*.56));gap:8px;padding:9px 10px 10px;border-radius:17px;background:var(--vidro);box-shadow:inset 0 0 0 1px #ffffff2b,0 12px 30px #04202c66;cursor:auto;font-size:14px}
+@media(min-width:761px) and (max-width:900px) and (min-height:481px){#cht{bottom:86px;width:240px}#cht.aberta{width:320px}}@media(min-width:761px) and (min-height:481px){.toque #cht{bottom:200px;width:290px}.toque #cht.aberta{width:340px}}
+.ct{display:flex;gap:7px;align-items:center;flex:none}#chA{flex:1;padding:3px;border-radius:12px}#chA button{flex:1 1 0;min-height:31px;padding:3px 4px;font-size:13px;border-radius:9px;white-space:nowrap}#chX{width:32px;height:32px}#chX svg.i{width:16px;height:16px}
+#chP{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#chP:empty{display:none}#chP button{flex:none;display:flex;gap:6px;align-items:center;min-height:30px;padding:3px 10px;font-size:13px;border-radius:10px;background:#ffffff1c;color:var(--texto)}#chP .on{background:var(--areia);color:#2b1606}
+:is(#chP,#amL) i{width:9px;height:9px;border-radius:50%;background:#8d9ba0;flex:none}:is(#chP,#amL) .ol{background:#5fd98a}:is(#chP,#amL) u{text-decoration:none;background:#e5442f;color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
+.aberta #chL{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;display:flex;flex-direction:column;gap:4px}.aberta #chL>:first-child{margin-top:auto}.aberta #chL>div{flex:none;background:#ffffff14;border-radius:10px;padding:4px 10px 5px;align-self:flex-start;max-width:94%;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.aberta #chL .eu{align-self:flex-end;background:#ffcf6b33}.aberta #chL p{margin:0;font-size:13px;opacity:.85}
+#chL .nm{display:block;background:none;padding:0;min-height:0;font:800 12.5px/1.3 Nunito,sans-serif;color:var(--ouro);text-align:left}#chL .nm:hover{text-decoration:underline}
+#chF{display:flex;gap:7px;flex:none}#chF input{flex:1 1 60px;min-height:40px;padding:6px 12px;font-size:15px}.toque #chF input{font-size:16px}#chE{flex:none;width:46px;min-height:40px;padding:0;display:grid;place-items:center}#chE svg.i{width:25px;height:25px}
 #mare{position:absolute;left:50%;top:8px;transform:translateX(-50%);text-align:center;width:178px;padding:5px 11px 8px}
 #mare b{font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums;display:block}#mare small{font-size:12.5px;display:block;line-height:1.2}
 #mare i{display:block;height:6px;border-radius:4px;background:#120904;margin-top:3px;overflow:hidden}#mare i i{margin:0;background:var(--agua)}
@@ -215,9 +227,9 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
  #esq{left:5px;top:5px;width:124px;gap:5px}#vida{font-size:11px;gap:3px 5px;padding:0 2px}#vida .r{grid-template-columns:12px minmax(0,1fr) 21px;gap:4px}#vida .r svg.i{width:12px;height:12px}#vida .r>i{height:7px}#nv{font-size:10.5px}#xp{height:4px}
  #meta{padding:3px 9px;max-width:calc(var(--lw,100vw) - 112px)}#meta b{font-size:12.5px}#meta small{font-size:11px;margin-top:0}
  #dir{right:5px;top:5px;width:88px}#mapaB{width:86px;height:86px}#tempo{font-size:10.5px;line-height:1.2}#tempo b{font-size:12.5px}#tempo b svg{width:11px;height:11px;margin-right:3px;vertical-align:-1px}#lugar{font-size:10.5px}#fps{font-size:10px;padding:0 6px;min-height:18px}
- #menuB,#alvo:not([hidden])~#menuB,#mare:not([hidden])~#menuB{left:auto;right:102px;margin:0;top:8px;width:34px;height:34px}#menuB svg.i{width:20px;height:20px}
- #chatB,#alvo:not([hidden])~#chatB,#mare:not([hidden])~#chatB{left:auto;right:102px;margin:0;top:52px;width:34px;height:34px}#chatB svg.i{width:22px;height:22px}
- #ultC{left:6px;bottom:auto;top:146px;width:min(230px,var(--lw,100vw)*.6);font-size:12px}#hud #ultC b{font-size:12px}#alvo:not([hidden])~#ultC{top:252px}#mare:not([hidden])~#ultC{top:202px}#alvo:not([hidden])~#mare:not([hidden])~#ultC{top:314px}
+ #menuB{right:100px;top:7px;width:38px;height:38px}#menuB svg.i{width:26px;height:26px}
+ #chatB{right:100px;top:54px;width:38px;height:38px}#chatB svg.i{width:26px;height:26px}
+ #cht{left:6px;bottom:auto;top:146px;width:min(232px,var(--lw,100vw)*.62);font-size:12px;padding:5px 8px}#hud.avisa #cht:not(.aberta){opacity:.12}#cht.aberta{width:min(316px,calc(var(--lw,100vw) - 12px));height:min(262px,calc(var(--lh,100dvh)*.42))}#alvo:not([hidden])~#cht{top:252px}#mare:not([hidden])~#cht{top:206px}#alvo:not([hidden])~#mare:not([hidden])~#cht{top:314px}
  #mare{left:6px;top:142px;transform:none;width:142px}#mare b{font-size:14.5px}#mare small{font-size:11px}
  #alvo{left:6px;top:142px;transform:none;width:min(236px,calc(var(--lw,100vw) - 112px))}#alvo .b{flex-wrap:wrap}#alvo:not([hidden])~#mare{top:252px}#pedA{top:36%}
  #grupo{left:auto;right:5px;top:150px;width:88px;padding:4px 7px}#hud #grupo b{font-size:11px}
@@ -231,9 +243,9 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
  #esq{left:5px;top:4px;width:138px;gap:4px}#vida{font-size:11px;gap:2px 5px;padding:0 2px}#vida .r{grid-template-columns:12px minmax(0,1fr) 21px;gap:5px}#vida .r svg.i{width:12px;height:12px}#vida .r>i{height:7px}#nv{font-size:10.5px}#xp{height:4px}
  #meta{padding:3px 9px;max-width:230px}#meta b{font-size:12.5px}#meta small{font-size:11px;margin-top:0;line-height:1.2}#addA{margin-top:4px;min-height:32px;padding:3px 11px;font-size:12.5px}
  #dir{right:5px;top:4px;width:88px}#mapaB{width:84px;height:84px}#tempo{font-size:10.5px;line-height:1.15}#tempo b{font-size:12.5px}#tempo b svg{width:11px;height:11px;margin-right:3px;vertical-align:-1px}#lugar{font-size:10.5px}#fps{font-size:10px;padding:0 6px;min-height:16px}
- #menuB{top:6px;width:34px;height:34px;margin-left:-40px}#menuB svg.i{width:20px;height:20px}#alvo:not([hidden])~#menuB,#mare:not([hidden])~#menuB{right:104px}
- #chatB{top:6px;width:34px;height:34px;margin-left:6px}#chatB svg.i{width:22px;height:22px}#alvo:not([hidden])~#chatB,#mare:not([hidden])~#chatB{right:150px}
- #ultC{left:50%;bottom:auto;top:46px;transform:translateX(-50%);width:280px;justify-items:center;font-size:11.5px}#hud #ultC b{font-size:11.5px}#ultC div:not(:nth-last-child(-n+2)){display:none}#ultC div{justify-self:center}#alvo:not([hidden])~#ultC,#mare:not([hidden])~#ultC{top:100px}#alvo:not([hidden])~#mare:not([hidden])~#ultC{top:158px}
+ #menuB{right:100px;top:6px;width:38px;height:38px}#menuB svg.i{width:26px;height:26px}
+ #chatB{right:100px;top:52px;width:38px;height:38px}#chatB svg.i{width:26px;height:26px}
+ #cht{left:5px;bottom:auto;top:117px;width:188px;font-size:11.5px;padding:4px 8px;gap:2px}#cht:not(.vazia) #chO{display:none}#cht.aberta{top:5px;width:300px;height:calc(var(--lh,100dvh) - 128px);padding:7px 8px 8px;gap:6px}
  #mare{top:4px;width:142px}#mare b{font-size:14px}#mare small{font-size:11px}#mare i{margin-top:2px;height:5px}
  #alvo{top:5px;width:min(236px,calc(var(--lw,100vw) - 400px));padding:5px 9px;gap:4px}#alvo .t b{font-size:14.5px}#alvo .b button{min-height:31px;padding:3px 8px;font-size:12px}#alvo:not([hidden])~#mare{top:100px}
  #grupo{left:149px;top:5px;width:84px;padding:4px 7px;gap:2px}#hud #grupo b{font-size:11px;line-height:1.2}
@@ -255,9 +267,15 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
   <div id="grupo" aria-label="Seu grupo" hidden></div>
   <div id="pedA" role="alertdialog" aria-labelledby="pedT" hidden><b id="pedT"></b><div><button id="pedS">Aceitar <kbd>Y</kbd></button><button id="pedN" class="sec">Recusar <kbd>N</kbd></button></div></div>
   <div id="mare" hidden><small></small><b></b><i><i></i></i></div>
-  <button id="menuB" class="red" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="pausa"></svg></button>
-  <button id="chatB" class="red" aria-label="Conversas e amigos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="conversa"></svg><span id="chN" hidden></span></button>
-  <div id="ultC" aria-live="polite"></div>
+  <button id="menuB" class="red" aria-label="Configurações"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="engrenagem"></svg></button>
+  <button id="chatB" class="red" aria-label="Amigos e grupo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="amigos"></svg><span id="chN" hidden></span></button>
+  <section id="cht" aria-label="Conversa">
+    <div class="ct"><div id="chA" class="seg" role="tablist"><button role="tab" data-c="l">Local</button><button role="tab" data-c="g">Global</button><button role="tab" data-c="a" id="chAm">Amigos</button></div><button id="chX" class="sec x" aria-label="Fechar a conversa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
+    <div id="chP"></div>
+    <div id="chL" role="log" aria-live="polite"></div>
+    <form id="chF"><input id="chI" maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="Mensagem"><button id="chE" class="forte" aria-label="Enviar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="enviar"></svg></button></form>
+    <button id="chO" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="conversa"></svg><span></span><kbd>Enter</kbd></button>
+  </section>
   <div id="dir"><button id="mapaB" aria-label="Abrir o mapa grande"><canvas id="mapa" width="300" height="300"></canvas><kbd>M</kbd></button><div id="tempo"><b id="hora"></b><span id="lugar"></span><small id="rede" hidden></small><button id="fps" aria-label="Abrir log de desempenho">– fps</button></div></div>
   <div id="nebla"></div>
   <div id="faixa"><h2></h2><p></p></div>
@@ -284,12 +302,12 @@ window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round
 @keyframes chega{from{opacity:0;margin-top:-16px}}@keyframes pulsa{from{transform:scale(1.5);opacity:.3}}
 @media(max-width:760px) and (min-height:481px){#ress{top:calc(var(--bt,0px) + 152px*var(--u,1))}}@media(max-height:480px){#ress{top:calc(var(--bt,0px) + 46px*var(--u,1));padding:5px 15px 5px 9px}#ress strong{font-size:36px}#ress svg.i{width:30px;height:30px}#ress b{font-size:17px}}
 /* janelas: vidro escuro por cima da ilha. Enquanto uma está aberta, a tela de jogo some (#hud.quieta) */
-.modal{align-items:center;justify-content:center;background:#04202c4d;box-shadow:0 0 0 200px #04202c4d}
+.modal{align-items:center;justify-content:center;padding:14px 20px;background:#04202c4d;box-shadow:0 0 0 200px #04202c4d}
 #hud.quieta>:not(#sangue,#nebla,#faixa){visibility:hidden!important}
 .cx{background:var(--vidro);border-radius:22px;padding:16px 20px 18px;width:min(760px,100%);max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;box-shadow:inset 0 0 0 1px #ffffff2b,0 18px 44px #04202c66}
 /* no computador, com gráfico médio ou alto, o fundo fica desfocado e pode ser mais transparente */
 body.fosco .cx{background:#06303fa3;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
-.cx.p{width:min(430px,100%)}
+.cx:focus{outline:0}.cx.p{width:min(430px,100%)}
 .cx h2{font-size:26px}.cx h3{font-size:21px;margin:20px 0 10px}
 .cx p{margin:8px 0 14px}
 .cx .l{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -342,12 +360,12 @@ button.it{background:#ffffff26;cursor:grab;touch-action:none}button.it:hover{bac
 #pfT{display:flex;gap:13px;align-items:center}#pfR svg{display:block;width:78px;height:78px;border-radius:50%;box-shadow:0 0 0 3px #b9793f}#pfN{font-size:27px;overflow-wrap:anywhere}#pfS{font-size:14px;line-height:1.3;display:block;margin-top:3px}#pfS.on{color:#8ff0b4}
 #pfF{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}#pfF div{background:#ffffff12;border-radius:12px;padding:7px 11px}#pfF small{display:block;font-size:12.5px}#pfF b{font:400 19px/1.15 Deriva,Nunito,sans-serif;color:var(--areia)}#perfil .dic{margin:9px 0 11px}#pfB{display:flex;flex-wrap:wrap;gap:8px}#pfB button{flex:1 1 150px;font-size:15px;padding:9px 12px}
 @media(max-height:480px){#perfil .cx{width:min(600px,100%)}#pfR svg{width:58px;height:58px}#pfN{font-size:22px}#pfF{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:9px}#pfF div{padding:6px 8px}#pfF small{font-size:11px}#pfF b{font-size:16px}}
-#chat .cx{display:flex;flex-direction:column;height:min(620px,100%);overflow:hidden}#chA button{padding:6px 14px}#chat .topo{flex:none}
-#chF,#amF{display:flex;gap:8px;margin:10px 0 8px;flex:none}#chat input{flex:1 1 120px;font:800 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:2px solid #ffffff40;border-radius:12px;background:#00161f73;color:var(--texto);-webkit-user-select:text;user-select:text}#chat input::placeholder{color:#ffffff80;font-weight:600}#chat input:focus-visible{outline:3px solid var(--ouro)}#chat input:disabled{opacity:.6}
-#chL{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;font-size:15px}#chL>div{background:#ffffff12;border-radius:10px;padding:5px 11px;align-self:flex-start;max-width:92%;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#chL .eu{align-self:flex-end;background:#e3b05a33}#chL .nm{display:block;background:none;padding:0;min-height:0;font:800 13px/1.35 Nunito,sans-serif;color:var(--ouro);text-align:left;text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:3px}#chM{flex:none;font-size:13px;min-height:34px;padding:4px 12px;margin-top:8px}
-#chP{flex:0 1 auto;overflow:auto;margin-top:10px}#amL{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px}#amL button{flex:none;display:flex;gap:7px;align-items:center;background:#ffffff1c;color:var(--texto);font-size:15px;padding:7px 13px;min-height:42px}#amL .on{background:var(--areia);color:#2b1606}#amL i{width:10px;height:10px;border-radius:50%;background:#8d7f70}#amL .ol{background:#5fd98a}#amL u{text-decoration:none;background:#e5442f;color:#fff;border-radius:10px;padding:0 7px;font-size:13px}
+#chat .cx{max-height:min(620px,100%)}#chM{font-size:13.5px;min-height:38px;padding:6px 14px;margin-top:12px}
+#amF{display:flex;gap:8px;margin:10px 0 8px}:is(#chat,#cht) input{flex:1 1 120px;font:800 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:2px solid #ffffff40;border-radius:12px;background:#00161f73;color:var(--texto);-webkit-user-select:text;user-select:text}:is(#chat,#cht) input::placeholder{color:#ffffff80;font-weight:600}:is(#chat,#cht) input:focus-visible{outline:3px solid var(--ouro)}:is(#chat,#cht) input:disabled{opacity:.6}
+
+#amL{display:flex;gap:7px;overflow-x:auto;padding:12px 0 5px}#amL button{flex:none;display:flex;gap:7px;align-items:center;background:#ffffff1c;color:var(--texto);font-size:15px;padding:7px 13px;min-height:42px}#amL .on{background:var(--areia);color:#2b1606}
 #amS{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-top:6px}#amS span{flex:1 1 150px}#amS button{font-size:14px;padding:6px 12px;min-height:38px}#amX h3{margin:12px 0 6px}#amF{flex-wrap:wrap}
-@media(max-height:480px){#chat .cx{width:min(640px,100%);height:100%}#chF,#amF{margin:6px 0}#chP{margin-top:5px}}
+@media(max-height:480px){#chat .cx{width:min(640px,100%)}#amF{margin:6px 0}#amL{padding-top:6px}}
 #perdas{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}#perdas span{display:flex;gap:6px;align-items:center}
 </style>
 <section id="base" class="tela modal" hidden role="dialog" aria-labelledby="bauT"><div class="cx m">
@@ -391,13 +409,12 @@ button.it{background:#ffffff26;cursor:grab;touch-action:none}button.it:hover{bac
     <div id="leg"><span><i style="background:#ff6b4a"></i>Sua ilha</span><span><i style="background:#6fe09b"></i>Dono jogando agora</span><span><i style="background:#b9c9cf"></i>Dono fora do jogo</span><span><i style="background:#ffe14d"></i>Amigo</span><span><i style="background:#7cc4ff"></i>Grupo</span></div>
     <div id="leg2"><span><i style="background:#3f8f45"></i>Mata, fácil</span><span><i style="background:#e2c36f"></i>Naufrágio, médio</span><span><i style="background:#f3f9fd"></i>Gelada, média</span><span><i style="background:#5c4a50;box-shadow:inset 0 0 0 3px #5c4a50,inset 0 0 0 9px #ff7a2e"></i>Vulcão, difícil</span></div></div>
 </div></section>
-<section id="chat" class="tela modal" hidden role="dialog" aria-label="Conversas"><div class="cx m">
-  <div class="topo"><div id="chA" class="seg" role="tablist"><button role="tab" data-c="l">Local</button><button role="tab" data-c="g">Global</button><button role="tab" data-c="a" id="chAm">Amigos</button></div><button id="fechaH" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
-  <div id="chP" hidden><div id="amL"></div>
-    <div id="amS" class="l"></div>
-    <div id="amX"><div id="amR" class="lst"></div><form id="amF" class="l"><input id="amN" maxlength="14" autocomplete="off" spellcheck="false" placeholder="apelido do amigo" aria-label="Apelido do amigo"><button>Adicionar</button><button id="conv" type="button" class="sec">Convidar amigo</button></form><p class="dic">A pessoa recebe um pedido e precisa aceitar. O link de convite serve para quem ainda não joga.</p><h3>Grupo</h3><div id="grL" class="lst"></div></div></div>
-  <form id="chF"><input id="chI" maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="Mensagem"><button id="chE" class="forte">Enviar</button></form>
-  <div id="chL" role="log" aria-live="polite"></div>
+<section id="chat" class="tela modal" hidden role="dialog" aria-label="Amigos"><div class="cx m">
+  <div class="topo"><h2>Amigos</h2><button id="fechaH" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
+  <div id="amL"></div>
+  <div id="amS" class="l"></div>
+  <div id="amX"><div id="amR" class="lst"></div><form id="amF" class="l"><input id="amN" maxlength="14" autocomplete="off" spellcheck="false" placeholder="apelido do amigo" aria-label="Apelido do amigo"><button>Adicionar</button><button id="conv" type="button" class="sec">Convidar amigo</button></form><p class="dic">A pessoa recebe um pedido e precisa aceitar. O link de convite serve para quem ainda não joga.</p></div>
+  <h3>Grupo</h3><div id="grL" class="lst"></div>
   <button id="chM" class="sec" hidden></button>
 </div></section>
 <section id="perfil" class="tela modal" hidden role="dialog" aria-labelledby="pfN"><div class="cx p">

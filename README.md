@@ -64,6 +64,10 @@ O que os jogadores jogam fora fica no chão até a ressaca (`ressaca`, em `servi
 
 Todas as janelas usam o mesmo vidro escuro (`--vidro`, `.cx`); no computador com gráfico médio ou alto o fundo fica desfocado (`body.fosco`). Com uma janela aberta a tela de jogo some (`#hud.quieta`). A página Criar tem abas (`GOF`), um quadrado por item e a ficha do escolhido (`fichaDe` diz o que mostrar). A missão encolhe para uma linha depois de 7 segundos, menos no começo do jogo. O fps fica escondido: Menu, Ajustes, "Mostrar fps na tela".
 
+## Conversa e botões do alto
+
+A conversa (`#cht`) fica no canto esquerdo da tela de jogo: ao lado do botão Criar no computador, embaixo da missão no celular (ali o teclado não tapa). Fechada mostra as 5 últimas mensagens de todos os canais; com um toque ou Enter cresce ali mesmo, sem parar o jogo (`abreChat`, `fechaChat`, `pintaChat`). A janela Amigos (`#chat`, `pintaAmigos`) cuida de pedidos, convites e grupo. A engrenagem (`#menuB`, abre em Ajustes) e o botão Amigos (`#chatB`) ficam ao lado do minimapa.
+
 ## Aparelho e tamanho da tela
 
 `telaAuto`, no começo de `public/jogo.js`, mede a tela livre (já sem o furo da câmera, a barra de gestos e os cantos, lidos em `#bordas`) e escreve no CSS a escala `--u` e a largura e a altura que sobram nessa escala (`--lw`, `--lh`). O jogo (`#hud`) e os menus (`.tela.modal`) são desenhados inteiros nessa escala, então a mesma arrumação serve para qualquer aparelho:
