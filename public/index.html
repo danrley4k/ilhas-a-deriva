@@ -55,6 +55,39 @@ kbd{font:800 13px/1 Nunito,system-ui,sans-serif;background:var(--areia);color:#1
 .toque #teclas{display:none}
 @media(max-height:480px){#inicio{gap:10px;background:linear-gradient(to top,#1d1007f2 0,#1d1007c4 70%,#1d100780 100%)}#inicio h1{font-size:44px}#inicio p:not(#gOk){display:none}#inicio #gOk{font-size:15px}#inicio .l button{font-size:17px;padding:10px 26px}}
 </style>
+<style>
+/* tela de carregamento: a jangada anda até a ilha conforme o mar fica pronto. Só usa transform, para continuar se mexendo mesmo com o jogo ocupado montando tudo */
+#carr{--c1:#2b9fb0;--c2:#17849b;--c3:#0f6379;position:fixed;inset:0;z-index:150;overflow:hidden;background:linear-gradient(#22809e 0,#7ccfd6 32%,#ffe3ae 53%);transition:opacity .55s}
+#carr.sai{opacity:0;pointer-events:none}
+#carr.nev{--c1:#9fb7bd;--c2:#7f9ca4;--c3:#5c7a84;background:linear-gradient(#a9bcc3 0,#dfe9eb 50%)}#carr.nev .so{opacity:0}
+#carr h2{position:absolute;left:0;right:0;top:11%;text-align:center;font-size:clamp(38px,8vw,74px);color:#fff6e2;text-shadow:0 4px 0 #1d100766}
+#carr .so{position:absolute;left:58%;top:40%;width:92px;height:92px;margin:-46px;border-radius:50%;background:#fff2c9;box-shadow:0 0 0 22px #fff2c940,0 0 90px 40px #fff2c970}
+#carr .o{position:absolute;left:-240px;top:54%;width:calc(100% + 240px);height:100%;overflow:hidden;animation:maresia 9s linear infinite;will-change:transform}
+#carr .o1{margin-top:-20px;fill:var(--c1)}#carr .o2{margin-top:-2px;fill:var(--c2);animation-duration:6.5s}#carr .o3{margin-top:26px;fill:var(--c3);animation-duration:12s;animation-direction:reverse}
+@keyframes maresia{to{transform:translateX(240px)}}
+#carr .il{position:absolute;right:max(8px,5vw);top:54%;width:clamp(120px,26vw,230px);transform:translateY(-86%)}
+#carr .pi{position:absolute;left:max(10px,5vw);right:calc(max(8px,5vw) + clamp(170px,34vw,320px));top:54%;height:0}
+#crX{transition:transform .4s linear;will-change:transform}#crX svg{display:block;width:clamp(74px,15vw,124px);margin-top:calc(clamp(74px,15vw,124px)*-.83);transform-origin:50% 90%;animation:balanca 2.6s ease-in-out infinite alternate}
+@keyframes balanca{from{transform:translateY(-2px) rotate(-3deg)}to{transform:translateY(4px) rotate(3deg)}}
+#carr .tx{position:absolute;left:50%;top:calc(54% + 46px);width:min(520px,86vw);transform:translateX(-50%);text-align:center}
+#carr .lb{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:800 17px/1.2 Nunito,system-ui,sans-serif;text-align:left}#crN{font:400 24px/1 "Lilita One",Nunito,sans-serif;color:var(--areia);font-variant-numeric:tabular-nums}
+#carr .ba{height:12px;margin:9px 0 16px;border-radius:7px;background:#06283566;overflow:hidden}#crB{height:100%;border-radius:7px;background:linear-gradient(#ffd98a,#f0a04b);transform-origin:0 0;transform:scaleX(0);transition:transform .4s linear}
+#crD{margin:0;font-size:15.5px;line-height:1.4;color:#fdf3e0;text-wrap:balance}#crD b{color:var(--ouro)}
+@media(max-height:480px){#carr h2{top:7%;font-size:36px}#carr .so{width:60px;height:60px;margin:-30px}#carr .tx{top:calc(54% + 34px)}#carr .ba{height:9px;margin:6px 0 9px}#crD{font-size:14px}#carr .lb{font-size:15px}#crN{font-size:20px}#crX svg{width:78px;margin-top:-65px}#carr .il{width:140px}}
+</style>
+<div id="carr">
+  <div class="so"></div>
+  <h2>Ilhas à Deriva</h2>
+  <svg class="il" viewBox="0 0 200 150" aria-hidden="true"><path fill="#f0d392" d="M4 146c18-34 60-44 98-42 44 2 80 16 94 42z"/><path fill="#d9b673" d="M4 146c6-11 14-19 24-25 44 14 96 16 150 6 8 5 14 12 18 19z"/><path fill="#6fae45" d="M44 112c18-14 42-18 66-16 26 2 44 8 54 18-34 10-84 10-120-2z"/><path fill="none" stroke="#8a5a34" stroke-width="9" stroke-linecap="round" d="M108 104c-6-26-4-46 10-68"/><path fill="none" stroke="#a9713f" stroke-width="4" stroke-linecap="round" d="M106 100c-5-24-3-42 9-62"/><g fill="#3f9836"><path d="M118 36c-20-22-46-18-58 6 20-8 40-8 58-6z"/><path d="M118 36c-26-4-46 12-46 36 14-18 30-28 46-36z"/><path d="M118 36c10-24 38-28 56-8-20-2-40 2-56 8z"/><path d="M118 36c26-4 46 10 48 34-16-16-32-26-48-34z"/></g><g fill="#72bb3f"><path d="M118 36c-8-20-2-32 12-36-4 14-6 24-12 36z"/><path d="M118 36c-4 16 0 34 10 44 2-16-2-32-10-44z"/></g><circle cx="113" cy="41" r="5" fill="#6b4226"/><circle cx="122" cy="43" r="5" fill="#7b4a2b"/><path fill="#97a2a8" d="M150 122l8-12 16 2 8 12z"/><path fill="#c98d53" d="M52 122v-13q0-7 8-7h12q8 0 8 7v13z"/><path fill="#7c4f2a" d="M52 110h28v4H52z"/><path fill="#ffcf6b" d="M63 108h6v8h-6z"/></svg>
+  <svg class="o o1" aria-hidden="true"><path d="M0 20q60 -26 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0V1200H0z"/></svg>
+  <div class="pi"><div id="crX"><svg viewBox="0 0 124 116" aria-hidden="true"><path stroke="#7a4e2f" stroke-width="5" stroke-linecap="round" d="M58 88V8"/><path fill="#fff2d8" d="M62 12c22 10 36 32 38 60-14-5-26-5-38 0z"/><path fill="#f0693f" d="M70 17c12 7 21 18 26 32-10-3-19-3-26-1zM62 60c12-4 25-3 38 2v10c-14-5-26-5-38 0z"/><path fill="#ffd98a" d="M54 22c-12 10-20 26-22 44 8-3 15-3 22 0z"/><path fill="#ff4fa0" d="M58 4l16 5-16 5z"/><path fill="#8a5a34" d="M8 84h108v8H8z"/><g fill="#a9713f" stroke="#5a3619" stroke-width="2"><rect x="5" y="90" width="114" height="13" rx="6.500"/></g><g fill="#d9ae74" stroke="#5a3619" stroke-width="2"><circle cx="12" cy="96.500" r="7.500"/><circle cx="112" cy="96.500" r="7.500"/></g><path fill="#c98d53" stroke="#5a3619" stroke-width="2" d="M22 84V72h22v12z"/><path fill="#ffcf6b" d="M31 74h4v6h-4z"/><path stroke="#e8d6a0" stroke-width="4" d="M34 90v13M86 90v13"/></svg></div></div>
+  <svg class="o o2" aria-hidden="true"><path d="M0 14q60 -20 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0V1200H0z"/></svg><svg class="o o3" aria-hidden="true"><path d="M0 14q60 -18 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0V1200H0z"/></svg>
+  <div class="tx"><div class="lb"><span id="crT" role="status">Abrindo o jogo</span><span id="crN">0%</span></div><div class="ba"><div id="crB"></div></div><p id="crD"></p></div>
+</div>
+<script>
+// a parte da tela de carregamento que precisa funcionar antes de o jogo existir
+window.Carga={k:-1,poe(k,t){const $=id=>document.getElementById(id),n=Math.round(Math.max(0,Math.min(1,k))*100);if(n!==this.k){this.k=n;$('crX').style.transform='translateX('+n+'%)';$('crB').style.transform='scaleX('+n/100+')';$('crN').textContent=n+'%'}if(t&&$('crT').textContent!==t)$('crT').textContent=t}};Carga.poe(.05);
+</script>
 <div id="lupa" role="status" hidden>A página está ampliada. Aperte <kbd>Ctrl</kbd> + <kbd>0</kbd> ou feche a pinça para voltar ao normal.</div>
 <canvas id="c" tabindex="0" aria-label="Mundo 3D do jogo"></canvas>
 
@@ -256,8 +289,10 @@ button.it{background:#ffffff24;cursor:grab;touch-action:none}.it svg.i{width:22p
 #googleM{margin-top:14px;border-top:1px solid var(--linha);padding-top:6px}#googleM p{font-size:14px}
 #carta .cx{width:min(900px,100%);display:grid;grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}#carta .topo{grid-column:2}#cartaC{grid-row:1/3;grid-column:1;width:min(100%,calc(100dvh - 130px));aspect-ratio:1;border-radius:50%;cursor:pointer;touch-action:manipulation;justify-self:center}
 #ctI h3{margin:0 0 6px}#ctI p{font-size:15px;margin:0 0 10px}#ctL{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:14px}#ctL span{display:flex;gap:5px;align-items:center}#ctB{width:100%}#leg{display:grid;gap:5px;font-size:13px;margin-top:16px}#leg span{display:flex;gap:8px;align-items:center}#leg i{width:12px;height:12px;border-radius:50%;flex:none}
-@media(max-width:700px) and (min-height:481px){#carta{padding:12px}#carta .cx{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:4px}#carta .topo{grid-column:1;grid-row:1}#cartaC{grid-row:2;width:min(100%,calc(100dvh - 330px))}#ctI{grid-row:3;min-height:150px}#leg{display:none}}
-@media(max-height:480px){#carta .cx{grid-template-columns:minmax(0,1fr) minmax(210px,34%);gap:6px 16px;padding:2px 6px}#cartaC{width:min(100%,calc(100dvh - 44px))}#ctI p{font-size:14px;margin-bottom:6px}#ctL{margin-bottom:8px}#leg{display:none}}
+#leg2{display:none}
+@media(max-width:700px) and (min-height:481px){#carta{padding:12px}#carta .cx{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:4px}#carta .topo{grid-column:1;grid-row:1}#cartaC{grid-row:2;width:min(100%,calc(100dvh - 330px))}#ctI{grid-row:3;min-height:150px}#leg{display:none}#leg2{display:flex}}
+@media(max-height:480px){#carta .cx{grid-template-columns:minmax(0,1fr) minmax(210px,34%);gap:6px 16px;padding:2px 6px}#cartaC{width:min(100%,calc(100dvh - 44px))}#ctI p{font-size:14px;margin-bottom:6px}#ctL{margin-bottom:8px}#leg{display:none}#leg2{display:flex}}
+#leg2{flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:10px}#leg2 span{display:flex;gap:6px;align-items:center}#leg2 i{width:13px;height:13px;border-radius:50%;flex:none}
 #pfT{display:flex;gap:13px;align-items:center}#pfR svg{display:block;width:78px;height:78px;border-radius:50%;box-shadow:0 0 0 3px #b9793f}#pfN{font-size:27px;overflow-wrap:anywhere}#pfS{font-size:14px;line-height:1.3;display:block;margin-top:3px}#pfS.on{color:#8ff0b4}
 #pfF{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}#pfF div{background:#ffffff12;border-radius:12px;padding:7px 11px}#pfF small{display:block;font-size:12.5px}#pfF b{font:400 19px/1.15 "Lilita One",Nunito,sans-serif;color:var(--areia)}#perfil .dic{margin:9px 0 11px}#pfB{display:flex;flex-wrap:wrap;gap:8px}#pfB button{flex:1 1 150px;font-size:15px;padding:9px 12px}
 @media(max-height:480px){#perfil .cx{width:min(600px,100%)}#pfR svg{width:58px;height:58px}#pfN{font-size:22px}#pfF{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:9px}#pfF div{padding:6px 8px}#pfF small{font-size:11px}#pfF b{font-size:16px}}
@@ -301,7 +336,8 @@ button.it{background:#ffffff24;cursor:grab;touch-action:none}.it svg.i{width:22p
   <canvas id="cartaC" width="600" height="600" aria-label="Mapa do mar inteiro"></canvas>
   <div class="topo"><h2>Mapa</h2><button id="fechaC" class="sec x" aria-label="Fechar">✕</button></div>
   <div id="ctI"><h3 id="ctT"></h3><p id="ctP"></p><div id="ctL"></div><button id="ctB" class="forte" hidden></button>
-    <div id="leg"><span><i style="background:#ff6b4a"></i>Sua ilha</span><span><i style="background:#6fe09b"></i>Dono jogando agora</span><span><i style="background:#b9c9cf"></i>Dono fora do jogo</span><span><i style="background:#ffe14d"></i>Amigo</span><span><i style="background:#7cc4ff"></i>Grupo</span></div></div>
+    <div id="leg"><span><i style="background:#ff6b4a"></i>Sua ilha</span><span><i style="background:#6fe09b"></i>Dono jogando agora</span><span><i style="background:#b9c9cf"></i>Dono fora do jogo</span><span><i style="background:#ffe14d"></i>Amigo</span><span><i style="background:#7cc4ff"></i>Grupo</span></div>
+    <div id="leg2"><span><i style="background:#3f8f45"></i>Mata, fácil</span><span><i style="background:#e2c36f"></i>Naufrágio, médio</span><span><i style="background:#f3f9fd"></i>Gelada, média</span><span><i style="background:#5c4a50;box-shadow:inset 0 0 0 3px #5c4a50,inset 0 0 0 9px #ff7a2e"></i>Vulcão, difícil</span></div></div>
 </div></section>
 <section id="chat" class="tela modal" hidden role="dialog" aria-label="Conversas"><div class="cx m">
   <div class="topo"><div id="chA" class="seg" role="tablist"><button role="tab" data-c="l">Local</button><button role="tab" data-c="g">Global</button><button role="tab" data-c="a" id="chAm">Amigos</button></div><button id="fechaH" class="sec x" aria-label="Fechar">✕</button></div>
@@ -349,6 +385,7 @@ button.it{background:#ffffff24;cursor:grab;touch-action:none}.it svg.i{width:22p
 </div></section>
 
 <script src="three.min.js"></script>
+<script>Carga.poe(.3)</script>
 <script src="mundo.js"></script>
 <script src="config.js"></script>
 <script src="jogo.js"></script>

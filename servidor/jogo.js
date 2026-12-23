@@ -1,11 +1,11 @@
 'use strict';
-// Quem entra em qual mar. Prioridade: gente online com poder parecido; depois completa com até 2 ilhas de quem está offline.
+// Quem entra em qual mar. Prioridade: o mar dos amigos e do grupo; depois o que tem mais gente, com poder parecido. O que sobra é completado com ilhas de quem está offline.
 const M = require('../public/mundo.js');
 const { Mar, manda, VISTA } = require('./mar.js'), { carga, nomeLimpo } = require('./contas.js');
 const { hypot, random, abs, floor, PI, sin, cos, atan2 } = Math;
-const ONLINE = 6, OFFLINE = 2, MARES = 30, POR_MAR = 14, VOLTA = 90e3, RETOMA = 180e3, GRUPO = 4, DIAS = 30 * 864e5;
+const ONLINE = 20, OFFLINE = 4, MARES = 12, POR_MAR = 26, VOLTA = 90e3, RETOMA = 180e3, GRUPO = 4, DIAS = 30 * 864e5;
 const r2 = v => Math.round(v * 100) / 100;
-const CASAS = M.CASAS, COLADO = 160;                // uma ilha não surge nem some com alguém a menos de 160 m dela
+const CASAS = M.CASAS, DENTRO = M.DENTRO, COLADO = 160;                // uma ilha não surge nem some com alguém a menos de 160 m dela
 const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online === on ? 1 : 0), 0);
 
 const lugarNaJangada = q => { try { const c = JSON.parse(q.txt)[3]; return c ? [c[1], c[2], c[3]] : [.9, .7, 0]; } catch { return [.9, .7, 0]; } };
@@ -16,24 +16,27 @@ class Jogo {
   // 70% das vezes procura gente parecida, 20% mais forte, 10% mais fraca
   alvo(c) { const r = random(); return r < .7 ? c.poder : r < .9 ? c.poder * 1.3 + 8 : c.poder * .7; }
   media(mar) { const on = mar.ils.filter(i => i.conta && i.online), l = on.length ? on : mar.ils.filter(i => i.conta); return l.length ? l.reduce((s, i) => s + i.conta.poder, 0) / l.length : null; }
-  lugarLivre(mar) {
+  // ilhas, neste mar, de quem é do grupo da pessoa; se não tiver nenhuma, dos amigos dela que estão jogando
+  queridos(mar, c) { if (!c) return []; const on = mar.ils.slice(0, CASAS).filter(i => i.conta && i.online && i.conta !== c), g = on.filter(i => this.noGrupo(c, i.conta)); return g.length ? g : on.filter(i => this.contas.saoAmigos(c, i.conta)); }
+  lugarLivre(mar, c) {
     const casas = mar.ils.slice(0, CASAS), livres = casas.filter(i => !i.conta), off = casas.filter(i => i.conta && !i.online && !i.conta.volta && Date.now() - i.conta.visto > 300e3 && !mar.naVista(i.x, i.z, COLADO));
     // perto de alguém que esteja online, para as pessoas se encontrarem; quem está jogando pode ficar no lugar de quem está fora
-    const c = this.vizinhanca(mar), v = i => c(i) + (i.conta ? 120 : 0), melhor = l => l.sort((x, y) => v(x) - v(y))[0]; return melhor([...livres.filter(i => !mar.naVista(i.x, i.z, COLADO)), ...off]) || melhor(livres) || null;
+    const n = this.vizinhanca(mar, c), v = i => n(i) + (i.conta ? 120 : 0), melhor = l => l.sort((x, y) => v(x) - v(y))[0]; return melhor([...livres.filter(i => !mar.naVista(i.x, i.z, COLADO)), ...off]) || melhor(livres) || null;
   }
-  // quanto menor, melhor o lugar: distância até a ilha online mais perto, com desconto para cada vizinho colado
-  vizinhanca(mar) {
-    const casas = mar.ils.slice(0, CASAS), on = casas.filter(i => i.conta && i.online), dist = i => on.length ? Math.min(...on.map(o => hypot(o.x - i.x, o.z - i.z))) : 0;
-    return i => dist(i) - 60 * [1, CASAS - 1].filter(k => casas[(i.i + k) % CASAS].conta).length;
+  // quanto menor, melhor o lugar: distância até a ilha do amigo (ou, sem amigo, até a ilha online mais perto), com desconto para cada vizinho.
+  // O mar enche de dentro para fora: o anel de fora só é usado quando o de dentro acaba, ou para ficar ao lado de um amigo
+  vizinhanca(mar, c) {
+    const casas = mar.ils.slice(0, CASAS), am = this.queridos(mar, c), alvo = am.length ? am : casas.filter(i => i.conta && i.online && i.conta !== c), dist = i => alvo.length ? Math.min(...alvo.map(o => hypot(o.x - i.x, o.z - i.z))) : 0;
+    return i => dist(i) - 40 * Math.min(3, casas.filter(o => o !== i && o.conta && hypot(o.x - i.x, o.z - i.z) < 300).length) + (i.i >= DENTRO ? am.length ? 30 : 400 : 0);
   }
   sorteiaCasa(c) {
-    // com pouca gente, o que importa é juntar todo mundo; com muita, pesa mais a diferença de poder
-    const n = this.jogadores, junta = n < 13 ? 14 : n < 40 ? 9 : 5, alvo = this.alvo(c), novato = c.xp < M.INICIANTE; let melhor = null, custo = 1e9, dist = 0;
+    // o que importa é juntar todo mundo, e mais ainda os amigos; com muita gente, pesa mais a diferença de poder
+    const n = this.jogadores, junta = n < 40 ? 14 : n < 100 ? 9 : 5, alvo = this.alvo(c), novato = c.xp < M.INICIANTE; let melhor = null, custo = 1e9, dist = 0;
     for (const mar of this.mares.values()) {
-      const on = conta(mar, true); if (on >= ONLINE || mar.js.size >= POR_MAR || !this.lugarLivre(mar)) continue; const m = this.media(mar), ini = mar.ils.filter(i => i.conta && i.online && i.conta.xp < M.INICIANTE).length;
-      const df = m === null ? 0 : abs(m - alvo), q = df - on * junta + (on && (ini > on / 2) !== novato ? 45 : 0); if (q < custo) { custo = q; melhor = mar; dist = df; }
+      const on = conta(mar, true); if (on >= ONLINE || mar.js.size >= POR_MAR || !this.lugarLivre(mar, c)) continue; const m = this.media(mar), ini = mar.ils.filter(i => i.conta && i.online && i.conta.xp < M.INICIANTE).length, am = this.queridos(mar, c);
+      const df = m === null ? 0 : abs(m - alvo), q = df - on * junta + (on && (ini > on / 2) !== novato ? 45 : 0) - (am.length ? this.noGrupo(c, am[0].conta) ? 2000 : 400 + 40 * am.length : 0); if (q < custo) { custo = q; melhor = mar; dist = am.length ? 0 : df; }
     }
-    if (!melhor || (n > 50 && dist > 45)) { const n = this.novoMar(); if (n) { melhor = n; this.completa(n, c.poder, true); } } return melhor;
+    if (!melhor || (n > 60 && dist > 60)) { const n = this.novoMar(); if (n) { melhor = n; this.completa(n, c.poder, true); } } return melhor;
   }
   completa(mar, poder, ja) {
     let falta = OFFLINE - conta(mar, false); const ag = Date.now();
@@ -41,8 +44,8 @@ class Jogo {
       if (!ja && random() > .35) return; const casas = mar.ils.slice(0, CASAS), livres = casas.filter(i => !i.conta && (ja || !mar.naVista(i.x, i.z, COLADO))); if (!livres.length || (!ja && casas.filter(i => !i.conta).length <= 1)) return;
       const cs = [...this.contas.m.values()].filter(c => !c.j && !c.lugar && !c.volta && c.xp >= M.INICIANTE && c.escudo < ag && ag - c.visto < DIAS); if (!cs.length) return;
       cs.sort((a, b) => abs(a.poder - poder) + random() * 25 - abs(b.poder - poder) - random() * 25);
-      // mar vazio: deixa um lugar no meio das duas para quem vai chegar; com gente jogando, vai para perto dela
-      const v = this.vizinhanca(mar), meio = i => casas.some(o => o.conta && [2, CASAS - 2].includes((o.i - i.i + CASAS) % CASAS)) ? 0 : 1, nota = new Map(livres.map(i => [i, (casas.some(o => o.online) ? v(i) + random() * 90 : meio(i)) + random() * .5])); livres.sort((a, b) => nota.get(a) - nota.get(b)); mar.poeCasa(livres[0].i, cs[0], false);
+      // mar vazio: duas no anel de dentro, com um lugar no meio para quem vai chegar, e o resto por fora; com gente jogando, vai para perto dela
+      const v = this.vizinhanca(mar), dois = casas.slice(0, DENTRO).filter(o => o.conta).length > 1, meio = i => i.i >= DENTRO ? dois ? 0 : 3 : dois ? 2 : casas.some(o => o.conta && [2, DENTRO - 2].includes((o.i - i.i + DENTRO) % DENTRO)) ? 0 : 1, nota = new Map(livres.map(i => [i, (casas.some(o => o.online) ? v(i) + random() * 90 : meio(i)) + random() * .5])); livres.sort((a, b) => nota.get(a) - nota.get(b)); mar.poeCasa(livres[0].i, cs[0], false);
     }
   }
   // dá para entrar no mar deste amigo? devolve o mar ou o motivo de não dar (c é nulo para quem ainda não tem ilha)
@@ -51,22 +54,24 @@ class Jogo {
     if (!(c && this.contas.saoAmigos(a, c)) && !(cod && a.cv && a.cv.k === cod && a.cv.ate > Date.now())) return { m: cod ? 'vencido' : 'naoamigo' }; if (!a.j || !a.lugar) return { m: 'fora' };
     const mar = a.lugar.mar; if (c && c.lugar && c.lugar.mar === mar) return { mar, a };
     if (c && c.volta && !c.volta.livre) return { m: 'volta' };                                            // saiu longe de casa: primeiro busca a mochila
-    if (conta(mar, true) >= ONLINE || mar.js.size >= POR_MAR || !this.lugarLivre(mar)) return { m: 'cheio' };
+    if (conta(mar, true) >= ONLINE || mar.js.size >= POR_MAR || !this.lugarLivre(mar, c)) return { m: 'cheio' };
     if (c && c.lugar) { const il = c.lugar.mar.ils[c.lugar.i]; for (const j of c.lugar.mar.js.values()) if (j.conta !== c && hypot(j.x - il.x, j.z - il.z) < 120) return { m: 'visita' }; }
     return { mar, a };
   }
   entra(j, com) {
-    const c = j.conta; c.j = j; c.visto = Date.now(); let mar, pos = null;
+    const c = j.conta, fora = Date.now() - c.visto; c.j = j; c.visto = Date.now(); let mar, pos = null;
     if (com) {
       // ninguém aparece ao lado do amigo: só a ilha vai para o mesmo mar, e a pessoa começa em casa
-      if (!c.lugar || c.lugar.mar !== com.mar) { c.volta = null; if (c.lugar) c.lugar.mar.tiraCasa(c.lugar.i); const l = this.lugarLivre(com.mar); if (l.conta) com.mar.tiraCasa(l.i); com.mar.poeCasa(l.i, c, true); }
+      if (!c.lugar || c.lugar.mar !== com.mar || com.i !== undefined) { c.volta = null; const l = com.i !== undefined ? com.mar.ils[com.i] : this.lugarLivre(com.mar, c); if (c.lugar) c.lugar.mar.tiraCasa(c.lugar.i); if (l.conta) com.mar.tiraCasa(l.i); com.mar.poeCasa(l.i, c, true); }
     }
-    if (c.lugar) mar = c.lugar.mar; else { mar = this.sorteiaCasa(c); if (!mar) return false; const l = this.lugarLivre(mar); if (l.conta) mar.tiraCasa(l.i); mar.poeCasa(l.i, c, true); }
+    // ficou fora mais de 5 minutos e os amigos estão jogando em outro mar: a ilha vai para lá, se não tiver ninguém perto dela
+    if (!com && c.lugar && !c.volta && fora > 300e3) { const o = c.lugar.mar, il = o.ils[c.lugar.i]; if (!this.queridos(o, c).length && !o.naVista(il.x, il.z, 300) && [...this.mares.values()].some(m => m !== o && this.queridos(m, c).length && conta(m, true) < ONLINE && m.js.size < POR_MAR && this.lugarLivre(m, c))) o.tiraCasa(il.i); }
+    if (c.lugar) mar = c.lugar.mar; else { mar = this.sorteiaCasa(c); if (!mar) return false; const l = this.lugarLivre(mar, c); if (l.conta) mar.tiraCasa(l.i); mar.poeCasa(l.i, c, true); }
     const il = mar.ils[c.lugar.i]; if (!il.online) { il.online = true; mar.avisaIlha(il); }
     if (c.volta) { const v = c.volta; c.volta = null; if (v.ate > Date.now() && this.mares.get(v.mar.id) === v.mar) { mar = v.mar; pos = v; } else if (!v.livre) this.perdeu(c, v); }
     this.conta(j); { const b = c.corpo; manda(j, { t: 'co', v: r2(b.v), f: r2(b.f), s: r2(b.s) }); } if (c.recados.length) { manda(j, { t: 'rec', l: c.recados }); c.recados = []; } this.contas.suja(c); mar.entra(j, pos || this.emCasa(c));
     this.contas.convite(c); this.amigos(j); if (!j.leu) { j.leu = true; if (this.geral.length) manda(j, { t: 'chh', l: this.geral.map(m => [m.n, m.x]) }); } this.avisaAmigos(c); if (c.gr) this.avisaGrupo(c.gr);
-    if (com) { const ja = this.contas.saoAmigos(c, com.a); manda(j, { t: 'av', a: 'Mar de ' + com.a.n, b: ja ? 'Siga o minimapa e vá de jangada até lá.' : `Vá de jangada até a ilha de ${com.a.n} e toque em Adicionar.` }); if (com.a.j) manda(com.a.j, { t: 'av', a: c.n + ' entrou no seu mar', b: ja ? 'Seu amigo aparece no minimapa.' : 'Veio pelo seu convite.' }); }
+    if (com && com.i === undefined) { const ja = this.contas.saoAmigos(c, com.a); manda(j, { t: 'av', a: 'Mar de ' + com.a.n, b: ja ? 'Siga o minimapa e vá de jangada até lá.' : `Vá de jangada até a ilha de ${com.a.n} e toque em Adicionar.` }); if (com.a.j) manda(com.a.j, { t: 'av', a: c.n + ' entrou no seu mar', b: ja ? 'Seu amigo aparece no minimapa.' : 'Veio pelo seu convite.' }); }
     return true;
   }
   /* ── grupo de até 4: dentro dele ninguém se machuca nem se saqueia ── */
@@ -110,8 +115,16 @@ class Jogo {
   mudaMar(j, id) {
     const c = j.conta, av = (a, b) => manda(j, { t: 'av', a, b: b || '' }), o = typeof id === 'string' && Object.hasOwn(c.am, id) && this.contas.m.get(id), l = c.lugar; if (!o || !l) return; const il = l.mar.ils[l.i];
     if (j.mar !== l.mar || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.35) return av('Volte para a sua ilha antes', 'A mudança leva a sua ilha inteira.'); if (l.mar.arrombado(il)) return av('Estão arrombando seu baú!');
-    const q = this.marDe(o.n, '', c); if (q.m) return av({ fora: o.n + ' está fora do jogo', cheio: 'O mar de ' + o.n + ' está cheio', visita: 'Tem gente na sua ilha' }[q.m] || 'Não deu para mudar agora', q.m === 'cheio' ? 'Tente de novo em alguns minutos.' : ''); if (q.mar === l.mar) return av('Vocês já estão no mesmo mar', 'Vá de jangada até a ilha dele.');
+    const q = this.marDe(o.n, '', c); if (q.m) return av({ fora: o.n + ' está fora do jogo', cheio: 'O mar de ' + o.n + ' está cheio', visita: 'Tem gente na sua ilha' }[q.m] || 'Não deu para mudar agora', q.m === 'cheio' ? 'Tente de novo em alguns minutos.' : ''); if (q.mar === l.mar) return this.vizinho(j, o);
     j.mar.sai(j); if (!this.entra(j, q)) { j.ws.close(1013); return; } av('Sua ilha chegou ao mar de ' + o.n, 'Ele aparece no mapa. Vá de jangada até lá.');
+  }
+  // os dois já estão no mesmo mar: a ilha muda para um lugar livre mais perto da ilha do amigo, e a pessoa vai junto, dentro de casa
+  vizinho(j, o) {
+    const c = j.conta, mar = c.lugar.mar, il = mar.ils[c.lugar.i], a = mar.ils[o.lugar.i], d = i => hypot(i.x - a.x, i.z - a.z), av = (a, b) => manda(j, { t: 'av', a, b: b || '' }); if (d(il) < 300) return av('Vocês já são vizinhos', 'A ilha dele é a mais perto da sua.');
+    for (const q of mar.js.values()) if (q !== j && hypot(q.x - il.x, q.z - il.z) < 120) return av('Tem gente na sua ilha', 'Espere a visita ir embora.');
+    const l = mar.ils.slice(0, CASAS).filter(i => (!i.conta || (!i.online && !i.conta.volta && Date.now() - i.conta.visto > 300e3)) && !mar.naVista(i.x, i.z, COLADO)).sort((x, y) => d(x) - d(y))[0];
+    if (!l || d(l) > d(il) - 60) return av('Não tem lugar livre mais perto', 'Tente de novo quando alguém sair do mar.');
+    mar.sai(j); if (!this.entra(j, { mar, a: o, i: l.i })) { j.ws.close(1013); return; } av(d(l) < 300 ? 'Agora você é vizinho de ' + o.n : 'Sua ilha ficou mais perto de ' + o.n, 'Ele aparece no mapa. Vá de jangada até lá.');
   }
   emCasa(c) { const il = c.lugar.mar.ils[c.lugar.i]; return { x: il.x, z: il.z + 2.5, yaw: PI, b: 0 }; }
   sai(j) {
@@ -123,7 +136,7 @@ class Jogo {
   perdeu(c, v) { if (carga(c)) { if (this.mares.get(v.mar.id) === v.mar) v.mar.larga(c, v.x, v.z); else { for (const k in c.inv) c.inv[k] = 0; c.comSaque = false; } c.recados.push({ caiu: 1, em: Date.now() }); } this.contas.suja(c); }
   voltaPraCasa(j) { const c = j.conta, l = c.lugar; if (j.mar !== l.mar) { j.mar.sai(j); l.mar.entra(j, this.emCasa(c)); this.avisaAmigos(c); this.avisaGrupo(c.gr); } else { const p = this.emCasa(c); j.x = p.x; j.z = p.z; j.modo = 0; j.folga = 60; manda(j, { t: 'tp', ep: ++j.ep, x: p.x, z: p.z, y: r2(p.yaw), casa: 1 }); j.mar.visao(j); } }
   atravessa(j) {
-    const c = j.conta, de = j.mar, casa = c.lugar.mar, a = Math.round((atan2(j.z, j.x) + PI) / (PI / 4)) * (PI / 4) + (random() - .5) * .16, b = M.NEBLINA - 40, pos = { x: cos(a) * b, z: sin(a) * b, yaw: atan2(-cos(a), -sin(a)), b: 1 }; let para = casa;
+    const c = j.conta, de = j.mar, casa = c.lugar.mar, b = M.NEBLINA - 40, livre = a => Math.min(...M.LUGARES.map(([x, z]) => hypot(cos(a) * b - x, sin(a) * b - z))), a = [...Array(24).keys()].map(k => atan2(j.z, j.x) + PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .035).find(a => livre(a) > 135) ?? PI / 18, pos = { x: cos(a) * b, z: sin(a) * b, yaw: atan2(-cos(a), -sin(a)), b: 1 }; let para = casa;
     if (de === casa) {
       const alvo = this.alvo(c); let q = 1e9; para = null; for (const m of this.mares.values()) { if (m === casa || m.js.size >= POR_MAR) continue; const v = abs((this.media(m) ?? alvo) - alvo) - conta(m, true) * 14 + random() * 20; if (v < q) { q = v; para = m; } }
       if (!para) { para = this.novoMar(); if (!para) { manda(j, { t: 'av', a: 'Neblina fechada', b: 'Nenhum outro mar disponível agora.' }); return; } this.completa(para, c.poder, true); }
@@ -138,11 +151,11 @@ class Jogo {
   foto() {
     const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, livre: true });
     for (const c of this.contas.m.values()) if (c.volta) vs.push({ c: c.id, m: c.volta.mar.id, x: c.volta.x, z: c.volta.z, y: c.volta.yaw, b: c.volta.b, livre: c.volta.livre, ate: c.volta.ate });
-    return { v: 2, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
+    return { v: 3, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
   }
   // quem estava jogando tem 3 minutos para voltar ao mesmo lugar; depois disso entra em casa, sem perder a mochila
   restaura(f) {
-    const ag = Date.now(); if (f.v !== 2 || ag - f.em > RETOMA) return;
+    const ag = Date.now(); if (f.v !== 3 || ag - f.em > RETOMA) return;      // a versão muda quando o desenho do mar muda: aí todos entram em casa
     try {
       for (const s of f.mares) { const m = new Mar(s.id, this); this.mares.set(s.id, m); m.restaura(s); m.vazioDesde = ag + RETOMA - 60e3; }
       for (const l of f.gs || []) { const g = { m: l.map(id => this.contas.m.get(id)).filter(c => c && !c.gr) }; if (g.m.length > 1) { for (const c of g.m) { c.gr = g; c.visto = ag; } this.grupos.add(g); } }

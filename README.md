@@ -26,7 +26,8 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 ## Regras do online
 
-- 8 ilhas de jogadores por mar: até 6 de quem está online e 2 de quem está fora, mais 12 ilhas do tesouro: 4 por dentro do anel de jogadores e 8 por fora, para ter ilha em toda direção
+- 20 ilhas de jogadores por mar, em dois anéis (8 por dentro e 12 por fora, uns 250 m entre vizinhos), mais 24 ilhas do tesouro. Todas podem ser de gente online; enquanto sobra lugar, até 4 são de quem está fora. Cabem 26 pessoas por mar, contando visitas, em até 12 mares. As posições ficam em `LUGARES` (`public/mundo.js`), sempre em múltiplos de 5 m
+- o mar enche de dentro para fora e cada um nasce ao lado de quem já está jogando. Quem tem amigo ou grupo jogando vai para o mar dele, na ilha vizinha. Na aba Amigos, “Levar minha ilha para perto dele” muda a ilha de lugar dentro do mesmo mar
 - mapa grande com M ou tocando no minimapa: mostra o que tem em cada ilha e marca o destino
 - mochila cheia: o que não cabe cai no chão e fica 4 minutos. Caixa ou mochila caída que não cabe inteira abre uma janela com os dois lados, para escolher ou arrastar. A tecla I (ou o botão da mochila) abre a mochila com o chão do outro lado
 - barra rápida com 5 quadrados (teclas 1 a 5): coco e comida são usados na hora; os outros itens abrem a mochila. Na janela de itens dá para arrastar e escolher o que fica em cada quadrado
@@ -48,9 +49,13 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - jogar com amigo coloca a ilha no mesmo mar, nunca ao lado do amigo: cada um começa em casa e vai de jangada. O link de convite (menu) vale 7 dias
 - quando o jogo é atualizado, cada um volta para o mesmo lugar e o mar continua como estava
 
+## Tela de carregamento
+
+O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `public/jogo.js`): ilha por ilha, das mais perto para as mais longe; depois tudo vai para a placa de vídeo; por fim a câmera dá uma volta escondida e a tela só abre quando os quadros ficam iguais. O que o servidor manda nesse meio tempo espera em uma fila (`CARR`). A resolução que deu certo fica guardada no aparelho (`ilhas-niv`). Voltar para o mesmo mar depois de uma queda não mostra a tela. O desenho é HTML e CSS no começo de `public/index.html`; ele só usa `transform`, para não parar enquanto o jogo trabalha.
+
 ## Medir o fps
 
-No jogo, `fps · log` embaixo do minimapa. São 9 cenários fixos (`CENAS`, em `public/jogo.js`): cada um roda 2,5 segundos de verdade, com a câmera girando, e depois mede quanto cada parte pesa. A casa, as pessoas e as ilhas de teste só existem na tela de quem mede. Peça nova que aparece na tela entra em `PARTES`.
+No jogo, `fps · log` embaixo do minimapa. São 10 cenários fixos (`CENAS`, em `public/jogo.js`): cada um roda 2,5 segundos de verdade, com a câmera girando, e depois mede quanto cada parte pesa. A casa, as pessoas e as ilhas de teste só existem na tela de quem mede. Peça nova que aparece na tela entra em `PARTES`.
 
 A HUD também entra na conta (log v9): barras mudam por `transform` (função `barra`), textos só quando mudam (`poeTxt`), e o minimapa usa ilhas já desenhadas (`carimboMapa`) sobre um aro fixo. Nada de `width`, `filter` ou `drop-shadow` em coisa que muda durante o jogo: no celular isso pesa mais que o 3D.
 
