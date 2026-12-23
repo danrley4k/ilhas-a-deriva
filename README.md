@@ -154,6 +154,13 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 - Quem estava com a jangada em cima do lugar é empurrado para fora enquanto a ilha sobe (`mares`, no jogo.js).
 - Para testar: `EVENTO=5` (segundos até surgir o aviso) e `EVK=meteoro`, `fantasma` ou `colosso`.
 
+### Ranking, quem está jogando e aviso de atualização
+
+- `GET /ranking` (servidor/ranking.js) devolve os números de cada conta e quem está no mar. Contadores na conta: `tp` (segundos jogados), `mt` (monstros), `ch` (chefes), `du` (jogadores vencidos), `saques`. Só saem dados que já aparecem no jogo.
+- A janela `#rank` serve para a tela de início e para dentro do jogo (`abreRank('rk')` ou `abreRank('on')`). O quadro da tela de início é `#top5`.
+- **Ao publicar, troque `novidades.json`** (`id` novo e até 6 frases curtas, para o jogador entender). Ao desligar para atualizar, o servidor mostra um aviso grande com contagem de 15 s (`AVISO`, em segundos; fora de produção é 0) já com as frases novas, e depois cada jogador vê a lista uma vez.
+- Quem voltou com a página antiga aberta (`PAGINA` diferente) recebe um convite para recarregar. Mudança que quebra a página antiga continua pedindo `PROTOCOLO` novo.
+
 ### Log: por que o fps caiu
 
 O log (v14) anota em todas as telas, não só andando, e dá uma causa a cada quadro atrasado. `QF`, no `jogo.js`, guarda os últimos 16 quadros com o tempo de cada parte: regras, telas, minimapa, desenho, montagem, mensagens do servidor, navegador (arrumar e pintar a página) e placa. `culpaQ` escolhe a causa. Com a placa pesada, o navegador fica parado esperando por ela, e esse tempo conta como placa.

@@ -123,7 +123,7 @@ class Mar {
   }
   morre(j, q, n) {                                                  // a mochila fica no chão e a pessoa acorda em casa
     const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; j.ven = 0; c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; manda(j, { t: 'mo', q, n }); this.larga(c, j.x, j.z, j.d ? j.d[2] : undefined);
-    const f = j.ferido; j.ferido = null; if (f && ag - f.em < 8000 && f.por.mar === this) { this.xp(f.por.conta, 25); manda(f.por, { t: 'av', a: 'Você venceu ' + c.n, b: 'A mochila ficou no chão.' }); this.mudou(f.por); }
+    const f = j.ferido; j.ferido = null; if (f && ag - f.em < 8000 && f.por.mar === this) { f.por.conta.du = (f.por.conta.du || 0) + 1; this.xp(f.por.conta, 25); manda(f.por, { t: 'av', a: 'Você venceu ' + c.n, b: 'A mochila ficou no chão.' }); this.mudou(f.por); }
     b.v = maxV(c); b.f = max(b.f, 60); b.s = max(b.s, 60); this.mudou(j); this.jogo.voltaPraCasa(j); j.mar.mostraCorpo(j); j.mar.vidaMudou(j);
   }
 
@@ -362,6 +362,7 @@ class Mar {
 
   fereBicho(j, il, e, dano) {
     const c = j.conta; e.hp -= dano; const dx = e.x - j.x, dz = e.z - j.z, q = hypot(dx, dz) || 1; { const g = 1 - (e.f.firme || 0); e.rec = .18 * g; e.kx = dx / q * 5 * g; e.kz = dz / q * 5 * g; } e.brabo = 7; e.alvo = j.id; e.esc = 0; if (e.pir) { e.kx *= .6; e.kz *= .6; e.golpe = -1; }
+    if (e.hp <= 0) { c.mt = (c.mt || 0) + 1; if (e.tipo === 'rei' || e.tipo === 'capitao') c.ch = (c.ch || 0) + 1; }      // para o ranking
     if (e.hp <= 0 && e.pir) return this.caiPirata(j, il, e);
     if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); if (e.f.chefe) return this.caiChefe(j, il, e); if (e.tipo !== 'polvo') this.da(j, M.SOLTA[e.tipo] || { fruta: 1 }); this.xp(c, e.f.xp); } else if (e.f.chefe) this.feriuChefe(j, il, e);
     if (e.po) this.feriuPolvo(j, e);
@@ -485,6 +486,7 @@ class Mar {
     if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.tubaroes(dt); if (this.polvos.length) this.passoPolvos(dt, ag);
   }
   lento() {      // uma vez por segundo
+    for (const j of this.js.values()) { const c = j.conta; c.tp = (c.tp || 0) + 1; if (c.tp % 30 === 0) this.jogo.contas.suja(c); }
     if ([...this.js.values()].some(j => j.espC)) for (const k of this.js.values()) if (k.jg && k.d) this.chamaCarona(k);
     this.nasceGado(); this.criaGado(Date.now()); this.chamaPiratas(Date.now()); this.chamaPolvo(); this.eventos(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);

@@ -40,7 +40,7 @@ module.exports = {
     for (const o of this.js.values()) if (hypot(o.x - e.x, o.z - e.z) < 60) manda(o, { t: 'av', a: 'O colosso chamou ajuda!', b: '' });
   },
   caiChefe(j, il, e) {
-    const q = e.q || new Set(); q.add(j); for (const o of q) if (o.mar === this) { this.da(o, M.SOLTA[e.tipo]); this.xp(o.conta, e.f.xp); } const l = [...q].filter(o => o.mar === this).map(o => o.conta.n);
+    const q = e.q || new Set(); q.add(j); for (const o of q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; this.da(o, M.SOLTA[e.tipo]); this.xp(o.conta, e.f.xp); } const l = [...q].filter(o => o.mar === this).map(o => o.conta.n);
     this.todos({ t: 'av', a: e.tipo === 'colosso' ? 'O colosso caiu!' : 'O almirante fantasma caiu!', b: l.length > 3 ? `${l.slice(0, 2).join(', ')} e mais ${l.length - 2} venceram.` : `${l.join(' e ')} ${l.length > 1 ? 'venceram' : 'venceu'}.` });
   }
 };

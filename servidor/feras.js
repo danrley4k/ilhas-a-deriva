@@ -72,7 +72,7 @@ module.exports = {
   // levou um golpe. Sem tentáculos ou sem a cabeça, ele foge e quem bateu nele divide o prêmio
   feriuPolvo(j, e) {
     const p = e.po; p.q.add(j); p.br = p.br.filter(b => b.hp > 0); if (p.br.length && p.cab.hp > 0) return; const n = p.n;
-    for (const o of p.q) if (o.mar === this) { this.da(o, { perola: 2, carne: 2, ...(n > 6 ? { ouro: 1 } : {}), ...(n > 11 ? { obsidiana: 1 } : {}) }); this.xp(o.conta, 25); }
+    for (const o of p.q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; this.da(o, { perola: 2, carne: 2, ...(n > 6 ? { ouro: 1 } : {}), ...(n > 11 ? { obsidiana: 1 } : {}) }); this.xp(o.conta, 25); }
     this.somePolvo(p, ['O polvo fugiu!', 'Ele deixou pérolas para trás.']);
   },
   somePolvo(p, av) {
