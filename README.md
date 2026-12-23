@@ -52,6 +52,14 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 No jogo, `fps · log` embaixo do minimapa. São 9 cenários fixos (`CENAS`, em `public/jogo.js`): cada um roda 2,5 segundos de verdade, com a câmera girando, e depois mede quanto cada parte pesa. A casa, as pessoas e as ilhas de teste só existem na tela de quem mede. Peça nova que aparece na tela entra em `PARTES`.
 
+A HUD também entra na conta (log v9): barras mudam por `transform` (função `barra`), textos só quando mudam (`poeTxt`), e o minimapa usa ilhas já desenhadas (`carimboMapa`) sobre um aro fixo. Nada de `width`, `filter` ou `drop-shadow` em coisa que muda durante o jogo: no celular isso pesa mais que o 3D.
+
+Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos. Tudo que persegue algo em movimento (câmera, ossos) usa `firme(k,dt)`: com `1-exp(-k*dt)` o atraso muda com a duração do quadro e o boneco treme. `testes/treme.js`, fora do repositório, mede isso em pixels.
+
+## Tamanho da HUD, fome e tela cheia
+
+As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celular em pé e deitado são duas `@media` que só trocam medidas. Os nomes têm tamanho fixo em pontos da tela (`poeNome`). Fome e sede: `CORPO` em `public/mundo.js`, usado pelo servidor e pelo navegador (1 h 30 e 1 h até zerar). Com o celular deitado o jogo pede tela cheia ao virar ou no primeiro toque; o iPhone não oferece isso.
+
 ## Entrada
 
 Cada navegador guarda uma chave da própria ilha e entra sozinho. Para abrir a mesma ilha em outro aparelho, é preciso ligar ao Google (menu, aba Conta, ou na tela inicial). Não há mais tela para digitar ou copiar código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.

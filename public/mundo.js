@@ -45,6 +45,7 @@
     farol: { n: 'Farol', d: 'O grande objetivo: todo o mar vê a luz da sua ilha.', c: { pedra: 20, metal: 14, perola: 8 }, p: 40, m: 8 } };
   const FLECHA = { c: { madeira: 2, pedra: 1, fibra: 1 }, n: 5, max: 40 }, ARCO = { alcance: 30, vel: 34, gente: 20, bicho: 34, espera: 850 };      // cada feixe faz 5 flechas; elas não ocupam a mochila
   const INICIANTE = 150;  // abaixo desta experiência ninguém ataca nem saqueia você, e você também não
+  const CORPO = { fome: 5400, sede: 3600, corre: .005 };   // segundos até zerar: 1 h 30 e 1 h; correr gasta um pouco mais de fome
   const PARTE = .2;       // quanto do baú um visitante consegue levar
   const nivel = xp => floor(sqrt(xp / 50)) + 1;
 
@@ -179,5 +180,5 @@
     return { y: y === null ? h : y };
   }
 
-  return { FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
