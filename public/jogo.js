@@ -10,6 +10,7 @@ janela:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-li
 telhado:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#a87646" d="M5 13h14v8H5z"/><path fill="#3a1f0e" d="M10 15h4v6h-4z"/><path fill="#d3a552" d="M12 7L1 14.500l1.700 2 1.900-1 1.700 1.300 1.900-1.300 1.900 1.300 1.900-1.300 1.900 1.300 1.900-1.300 1.900 1.300 1.700-1.300 1.900 1L23 14.500z"/><path fill="#e9c678" d="M12 2.500L4.500 9.800l1.700 1.400 1.900-1 1.900 1.200 2-1.200 2 1.200 1.900-1.200 1.900 1 1.700-1.400z"/></g><path stroke="#b5863a" d="M9 7.500l-.8 1.500M12 6v3M15 7.500l.8 1.500M6.500 12.500l-.8 1.700M17.500 12.500l.8 1.700"/>',
 lixo:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9793f" d="M3.200 19.300L13.800 8.700l2.500 2.500L5.700 21.800c-1.700 1.200-3.700-.8-2.500-2.500z"/><path fill="#c6d2d9" d="M10.500 5.500L14 2l8 8-3.500 3.500-3-1-4-4z"/></g><path stroke="#e9f1f4" stroke-linecap="round" d="M13.800 4l5.500 5.500"/><path stroke="#fff" stroke-width="4.200" stroke-linecap="round" d="M3 3l6 6M9 3L3 9"/><path stroke="#e5442f" stroke-width="2.600" stroke-linecap="round" d="M3 3l6 6M9 3L3 9"/>',
 mao:'<path fill="#f3c08c" stroke="#2a1508" stroke-width="1.200" stroke-linejoin="round" d="M7 12.500V6.500a1.600 1.600 0 013.200 0V11V4.500a1.600 1.600 0 013.200 0V11V5.700a1.600 1.600 0 013.200 0V12V8.700a1.500 1.500 0 013 0V15c0 4-2.700 7-6.700 7-3.400 0-5.100-1.600-6.700-4.600L3.600 13.200c-.8-1.600 1.300-2.800 2.400-1.500z"/><path stroke="#ffe3c0" stroke-width="1.100" stroke-linecap="round" d="M8.300 6.800v3M11.500 4.900v3M14.700 6.100v3"/><path fill="none" stroke="#c98a55" stroke-width="1.100" stroke-linecap="round" d="M9.500 17c2-2.200 5-2.600 7.500-1.800"/>',
+lanca:'<g stroke="#2a1508" stroke-width="1.1" stroke-linejoin="round"><path fill="#b9793f" d="M3.200 19.400l12-12 1.600 1.600-12 12z"/><path fill="#c6d2d9" d="M14.500 6.500L21.500 2.500l-4 7z"/><path fill="#e8d6a0" d="M13 8.600l2.400 2.400-1.200 1.200-2.400-2.400z"/></g>',
 corda:'<g fill="none" stroke-linecap="round"><g stroke="#5a3619" stroke-width="4.6"><ellipse cx="11" cy="13" rx="7" ry="5.5"/><path d="M17 10c4-1 5-4 3-7M6 17c-2 2-1 4 1 4"/></g><g stroke="#e8d6a0" stroke-width="2.8"><ellipse cx="11" cy="13" rx="7" ry="5.5"/><path d="M17 10c4-1 5-4 3-7M6 17c-2 2-1 4 1 4"/></g></g>',
 bau:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#a86f3f" d="M2 11.500h20v9.300H2z"/><path fill="#c98d53" d="M2 11.500C2 6 4.500 3.500 8 3.500h8c3.500 0 6 2.500 6 8z"/><path fill="#7c4f2a" d="M2 10.300h20v2.500H2z"/></g><path stroke="#8a5a32" d="M3 15.500h18M3 18.200h18M4.300 7h15.400"/><g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#6d8896" d="M5 4.500l2-.9v17.200H5zM19 4.500l-2-.9v17.200h2z"/><path fill="#ffcf4a" d="M9.800 9.300h4.400v5.900H9.800z"/></g><path fill="#3a2010" d="M11.300 11.300h1.400v2.300h-1.400z"/><path stroke="#f0c592" stroke-width="1.100" stroke-linecap="round" d="M9 5.200h6"/>',
 martelo:'<g stroke="#2a1508" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path fill="#b9793f" d="M10.300 9h3.400l.6 11.600a2.300 2.300 0 01-4.600 0z"/><path fill="#a9bac3" d="M4 3h11.500c2.500 0 4.500 1.500 5.500 4l-3-.7-2 2.700H4z"/><path fill="#dbe6eb" d="M2.500 2.500H6v7H2.500z"/></g><path stroke="#eef5f8" stroke-linecap="round" d="M7.500 4.500h7.500"/><path stroke="#e0ab70" stroke-linecap="round" d="M11.500 11.500l-.2 7.500"/>',
@@ -39,7 +40,7 @@ else try{jogo()}catch(e){$('carga').textContent='Este navegador não conseguiu a
 function jogo(){
 /* ───────── utilidades ───────── */
 const {sin,cos,PI,hypot,max,min,floor,abs,pow,atan2,round,ceil,random}=Math;
-const {JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarBau,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,MESA,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
+const {PILHA,FERRA,BAUJ,usados,cabeMais,quadrados,JAN,GADO,LEITE,voo,paraVoo,cruzaParede,CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarBau,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,MESA,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
 // quanto andar até um alvo que se mexe: com esta conta o atraso é sempre 1/k, dure o quadro 11 ou 33 ms (com 1-exp ele mudava e o boneco tremia)
 const firme=(k,dt)=>k*dt/(1+k*dt);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -766,7 +767,7 @@ const H=boneco(pessoaGeo(0,0,visPad(0)));S.add(H.g);
 const PL={x:0,z:0,y:3,vy:0,yaw:PI,vel:0,bordo:false,nada:false,golpe:-1,tipo:'luta',pega:-1,guarda:-10,alvo:null,cd:0,passo:0,dor:0,fundo:0,chao:true};
 const ZMAX=MOVEL?18:13;   // o mais longe que a câmera vai
 let nGolpe=0,cy=PI,cp=.42,cD=MOVEL?10.5:7,cDz=cD,giro=0,tremor=0,olhou=0;
-const maxV=()=>J.feitos.cabana?140:100, cap=()=>J.feitos.mochila?40:24, carga=()=>KS.reduce((s,k)=>s+J.inv[k],0), tem=k=>J.inv[k]+J.bau[k];
+const maxV=()=>J.feitos.cabana?140:100, cap=()=>quadrados(J.feitos),quad=()=>usados(J.inv,J.feitos),lotada=()=>quad()>=cap(), carga=()=>KS.reduce((s,k)=>s+J.inv[k],0), tem=k=>J.inv[k]+J.bau[k];
 // chão de verdade: terra ou píer de qualquer ilha
 const noPier=(x,z,q=.1)=>ISL.find(I=>{const p=I.m.pier;return p&&abs(x-I.x)<p.w+q&&z-I.z>p.z0-q&&z-I.z<p.z1});
 const pisoEm=(x,z)=>{for(const I of ISL)if(I.pc.size&&abs(x-I.x)<42&&abs(z-I.z)<42){const y=pisoDe(I.pc,x-I.x,z-I.z);return y===null?-99:y-I.sink}return-99};
@@ -1016,7 +1017,7 @@ const nomeN=(k,n)=>n+' '+(k=='perola'&&n!=1?'pérolas':ITENS[k]);
 /* barra rápida: cinco quadrados. null = livre (o próximo item novo entra ali), '' = o jogador deixou vazio */
 let BAR=['coco','fruta',null,null,null],luz='';try{const b=JSON.parse(le('ilhas-barra'));if(Array.isArray(b)&&b.length==5&&b.every(k=>!k||k=='arco'||KS.includes(k)))BAR=b}catch(e){}
 const gravaBarra=()=>grava('ilhas-barra',JSON.stringify(BAR)),qtd=k=>k=='arco'?J.fl|0:J.inv[k],precisa=k=>k=='arco'?ARMA:J.inv[k]>0&&(k=='coco'?J.sede<60:k=='fruta'&&J.fome<60),casasBarra=()=>BAR.map((k,i)=>`<button class="sl ${k?(qtd(k)?'':'zero')+(precisa(k)?' usa':''):''}" data-s="${i}" tabindex="-1" aria-label="${i+1}: ${k=='arco'?'arco, '+qtd(k)+' flechas':k?nomeN(k,J.inv[k]):'vazio'}"><u>${i+1}</u>${k?ico(k)+`<b>${qtd(k)}</b>`:''}</button>`).join('');
-function bolsa(){let m=false;if(J.feitos.arco&&!BAR.includes('arco')){let i=BAR.indexOf(null);if(i<0)i=BAR.indexOf('');BAR[i<0?4:i]='arco';m=true}else if(!J.feitos.arco&&BAR.includes('arco')){BAR[BAR.indexOf('arco')]=null;m=true}for(const k of KS)if(J.inv[k]>0&&!BAR.includes(k)){const i=BAR.indexOf(null);if(i<0)break;BAR[i]=k;m=true}if(m)gravaBarra();luz=BAR.map(precisa).join();$('bolsa').innerHTML=casasBarra();const c=carga(),t=c+'/'+cap();$('mocB').innerHTML=ico('mochila')+t+'<kbd>I</kbd>';$('mocB').classList.toggle('cheia',c>=cap());$('nvM').textContent='Mochila '+t;$('nvM').classList.toggle('cheia',c>=cap());
+function bolsa(){let m=false;if(J.feitos.arco&&!BAR.includes('arco')){let i=BAR.indexOf(null);if(i<0)i=BAR.indexOf('');BAR[i<0?4:i]='arco';m=true}else if(!J.feitos.arco&&BAR.includes('arco')){BAR[BAR.indexOf('arco')]=null;m=true}for(const k of KS)if(J.inv[k]>0&&!BAR.includes(k)){const i=BAR.indexOf(null);if(i<0)break;BAR[i]=k;m=true}if(m)gravaBarra();luz=BAR.map(precisa).join();$('bolsa').innerHTML=casasBarra();const c=quad(),t=c+'/'+cap();$('mocB').innerHTML=ico('mochila')+t+'<kbd>I</kbd>';$('mocB').classList.toggle('cheia',c>=cap());$('nvM').textContent='Mochila '+t;$('nvM').classList.toggle('cheia',c>=cap());
  const n=nivel(),p=50*(n-1)**2,q=50*n*n;$('nvT').textContent='Nível '+n;barra($('b_xp'),(J.xp-p)/(q-p))}
 function pegaArco(v=!ARMA){ARMA=v&&!!J.feitos.arco;$('bBate').textContent=ARMA?'Atirar':'Atacar';ferramenta();SOM.pega();bolsa();if(ARMA)aviso('Arco na mão',J.fl>0?'Toque para atirar no alvo. Segure para mirar e solte para disparar.':'Faltam flechas: faça na mesa de trabalho.',2400)}
 function usaBarra(i){const k=BAR[i];if(k=='arco')pegaArco();else if(k=='coco'||k=='fruta')come(k);else abreMochila()}
@@ -1037,17 +1038,20 @@ const itensHTML=o=>KS.filter(k=>o[k]).map(k=>`<span>${ico(k)}${nomeN(k,o[k])}</s
 const nivel=()=>Mundo.nivel(J.xp),tempo=ms=>{const m=ceil(ms/60000);return m>=60?ceil(m/60)+' h':m+' min'},escudo=()=>max(0,J.escudo-Date.now());
 const pintaFicha=()=>{const pr=50*nivel()**2;$('ficha').innerHTML=[['Nível',nivel()],['Experiência',J.xp+' de '+pr],['Poder',J.poder],['Escudo',J.xp<INICIANTE?'iniciante':escudo()?tempo(escudo()):'sem escudo'],['Saques',J.saques],['Derrotas',J.mortes]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')};
 /* ───────── janela de itens: a mochila de um lado; do outro o baú, uma caixa, uma mochila caída ou o chão ───────── */
-let quanto=0,CXA=null,pega=null,soltou=-1e4;   // quanto: 0 = tudo · CXA: o que o servidor abriu (sem ela, é o baú) · pega: item sendo arrastado
+let quanto=PILHA,CXA=null,pega=null,soltou=-1e4;   // quanto: vai de cada vez · CXA: o que o servidor abriu (sem ela, é o baú) · pega: item sendo arrastado
 const outro=()=>CXA?CXA.it:J.bau;
 function pintaBau(){
  if(pega&&pega.fant){pega.sujo=true;return}
- const c=carga(),m=cap(),o=outro(),t=CXA?CXA.n:'Baú',jb=!!(CXA&&CXA.m);$('bauT').textContent=CXA?(CXA.n=='Chão'?'Mochila':CXA.n=='Caixa'?'Caixa':CXA.n):'Baú';$('bauO').textContent=jb?`Baú · ${KS.reduce((s,k)=>s+(o[k]||0),0)} de ${CXA.m}`:CXA&&CXA.n!='Caixa'&&CXA.n!='Chão'?'Mochila caída':t;$('bauC').textContent=c+' de '+m;$('bauE').style.width=min(100,c/m*100)+'%';$('bauL').classList.toggle('cheia',c>=m);
+ const c=quad(),m=cap(),o=outro(),t=CXA?CXA.n:'Baú',jb=!!(CXA&&CXA.m);$('bauT').textContent=CXA?(CXA.n=='Chão'?'Mochila':CXA.n=='Caixa'?'Caixa':CXA.n):'Baú';$('bauO').textContent=jb?`Baú · ${usados(o)} de ${CXA.m}`:CXA&&CXA.n!='Caixa'&&CXA.n!='Chão'?'Mochila caída':t;$('bauC').textContent=c+' de '+m+' quadrados';$('bauE').style.width=min(100,c/m*100)+'%';$('bauL').classList.toggle('cheia',c>=m);
  for(const b of $('qtd').children)b.setAttribute('aria-pressed',+b.dataset.q===quanto);
- const casas=(q,l)=>{const v=KS.filter(k=>q[k]>0);return v.map(k=>`<button class="it" data-k="${k}" data-l="${l}" aria-label="${nomeN(k,q[k])}: mover para ${l?t.toLowerCase():'a mochila'}">${ico(k)}<b>${q[k]}</b><small>${ITENS[k]}</small></button>`).join('')+'<i class="it"></i>'.repeat(v.length?(6-v.length%6)%6:6)};
- $('gM').innerHTML=casas(J.inv,1);$('gO').innerHTML=casas(o,0);const algo=KS.some(k=>o[k]>0);
- $('bauB').lastElementChild.innerHTML=casasBarra();$('pega').hidden=$('bauMv').hidden=$('bauRm').hidden=!!CXA;$('guarda').hidden=!!CXA&&!jb;$('bauRm').disabled=KS.some(k=>J.bau[k]>0);$('pegaT').hidden=!CXA||!algo;$('pegaT').disabled=!algo||c>=m;$('guarda').disabled=!c;$('pega').disabled=!(J.bau.coco||J.bau.fruta)||c>=m;
- $('bauD').textContent=c>=m&&algo?'Mochila cheia: tire alguma coisa dela para caber outra.':'Toque ou arraste para mover. Fora da janela cai no chão; na barra vira atalho.'}
-function moveItem(k,l){const n=quanto||9999;if(l?!J.inv[k]:!(outro()[k]>0))return;if(!l&&carga()>=cap()){SOM.alerta();return}manda(CXA?{a:'cm',k,d:l,n}:{a:'mv',k,d:l,n});SOM.pega()}
+ // total: quantos quadrados existem ali (0 = sem limite, um quadrado por item, como no baú de casa)
+ const col=m>20?6:5,um=(k,n,l)=>`<button class="it" data-k="${k}" data-l="${l}" aria-label="${nomeN(k,n)}: mover para ${l?t.toLowerCase():'a mochila'}">${ico(k)}<b>${n}</b><small>${ITENS[k]}</small></button>`,
+  casas=(q,l,total,fer)=>{const v=[];for(const k of KS){let n=q[k]|0;if(!total){if(n>0)v.push(um(k,n,l));continue}for(;n>0;n-=PILHA)v.push(um(k,min(n,PILHA),l))}for(const k of fer||[])v.push(`<i class="it fer" title="${OBRAS[k].n}">${ico(k)}<small>${OBRAS[k].n.split(' ')[0].toLowerCase()}</small></i>`);return v.join('')+'<i class="it"></i>'.repeat(total?max(0,total-v.length):v.length?(col-v.length%col)%col:col)};
+ for(const e of[$('gM'),$('gO')])e.style.gridTemplateColumns=`repeat(${col},minmax(0,1fr))`;
+ $('gM').innerHTML=casas(J.inv,1,m,FERRA.filter(k=>J.feitos[k]));$('gO').innerHTML=casas(o,0,jb?CXA.m:0);const algo=KS.some(k=>o[k]>0);
+ $('bauB').lastElementChild.innerHTML=casasBarra();$('pega').hidden=$('bauMv').hidden=$('bauRm').hidden=!!CXA;$('guarda').hidden=!!CXA&&!jb;$('bauRm').disabled=KS.some(k=>J.bau[k]>0);$('pegaT').hidden=!CXA||!algo;const nada=!KS.some(k=>o[k]>0&&cabeMais(J.inv,k,m,J.feitos));$('pegaT').disabled=!algo||nada;$('guarda').disabled=!carga();$('pega').disabled=!(J.bau.coco||J.bau.fruta)||nada;
+ $('bauD').textContent=nada&&algo?'Mochila cheia: tire alguma coisa dela para caber outra.':'Toque ou arraste para mover. Fora da janela cai no chão; na barra vira atalho.'}
+function moveItem(k,l){const n=quanto||9999;if(l?!J.inv[k]:!(outro()[k]>0))return;if(!l&&!cabeMais(J.inv,k,cap(),J.feitos)){SOM.alerta();return}manda(CXA?{a:'cm',k,d:l,n}:{a:'mv',k,d:l,n});SOM.pega()}
 function abreItens(d){const era=estado=='base'&&CXA;if(d.x){if(CXA){CXA=null;if(estado=='base')abre(null)}return}if(estado!='jogo'&&!era)return;CXA=d;pintaBau();if(!era)abre('base')}
 const abreMochila=()=>{if(estado=='jogo')manda({a:'w'})};
 /* arrastar com o mouse ou com o dedo; um toque curto move o item direto */
@@ -1365,7 +1369,7 @@ function opcoes(){
  if((!m||!m.f)&&!PL.nada){let n=null,q=3.2;const I=ISL.find(I=>hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.8);if(I)for(const v of I.nos)if(v.vivo){const e=hypot(PL.x-v.x,PL.z-v.z);if(e<q){q=e;n=v}}if(n){const o=acaoPlanta(n);if(m)o.t=m.t;return o}}
  return m}
 const doChao=it=>{const l=KS.filter(k=>it[k]>0);return l.length==1?nomeN(l[0],it[l[0]]):'os itens do chão'};
-const cheia=()=>{if(carga()<cap())return false;aviso('Mochila cheia','Volte e guarde o que já achou.',1800);return true};
+const cheia=()=>{if(!lotada())return false;aviso('Mochila cheia','Volte e guarde o que já achou.',1800);return true};
 // pegar e largar o remo, sem sair do lugar: quem larga fica em pé no convés, e a jangada desliza até parar
 let desv=[0,0,0];   // a câmera desliza até o novo centro em vez de pular
 function pegaRemo(){desv=[PL.x-B.x,PL.y-B.y-.15,PL.z-B.z];PL.bordo=true;PL.nada=false;CAR=null;olhou=0;SOM.madeira();cDz=max(cDz,8)}
@@ -1415,12 +1419,12 @@ function meta(){if(CAR&&CAR.P.vj>1.5)return['Carona com '+CAR.P.n,'Aproveite a v
  if(MINHA&&!pronta()){const f=10-J.troncos;if(f>0&&tem('madeira')<f)return['Junte madeira','Bata nas palmeiras. '+tem('madeira')+' de '+f,perto('palma')];if(tem('fibra')<4)return['Junte fibra','Arranque os arbustos. '+tem('fibra')+' de 4',perto('arbusto')];return[f>0?'Monte a jangada':'Amarre a jangada',document.body.classList.contains('toque')?'No fim do píer, no botão de ação':'No fim do píer, usando a ação E',{x:VAGA.x,y:2,z:VAGA.z}]}
  if(perdida)return['Recupere sua mochila','Ela some em '+ceil((perdida.ate-Date.now())/60000)+' min',PL.bordo||hypot(PL.x-perdida.x,PL.z-perdida.z)<70||hypot(PL.x-B.x,PL.z-B.z)>70?{x:perdida.x,y:3,z:perdida.z}:pB()];
  const I=ilhaEm(PL.x,PL.z);
- if(!PL.bordo&&I&&I!==MINHA){let m=null,md=1e9;for(const c of I.cxs)if(!c.ab){const d=hypot(c.x-PL.x,c.z-PL.z);if(d<md){md=d;m=c}}const r=I.m.T?1-I.t/I.m.T:1,ab=I.cxs.filter(c=>!c.ab).length;if(m&&r>.3&&carga()<cap())return['Saqueie a ilha',ab+(ab==1?' caixa restante':' caixas restantes'),{x:m.x,y:altI(I,m.x,m.z)-I.sink+1.8,z:m.z}];
-  if(I.d&&I.bau&&carga()<cap()&&J.xp>=INICIANTE&&!I.d.c&&!(I.d.s>0))return[nomeIlha(I),'Arrombe o baú: dá para levar até 20%',{x:I.bau.x,y:I.bau.y+2,z:I.bau.z}];
+ if(!PL.bordo&&I&&I!==MINHA){let m=null,md=1e9;for(const c of I.cxs)if(!c.ab){const d=hypot(c.x-PL.x,c.z-PL.z);if(d<md){md=d;m=c}}const r=I.m.T?1-I.t/I.m.T:1,ab=I.cxs.filter(c=>!c.ab).length;if(m&&r>.3&&!lotada())return['Saqueie a ilha',ab+(ab==1?' caixa restante':' caixas restantes'),{x:m.x,y:altI(I,m.x,m.z)-I.sink+1.8,z:m.z}];
+  if(I.d&&I.bau&&!lotada()&&J.xp>=INICIANTE&&!I.d.c&&!(I.d.s>0))return[nomeIlha(I),'Arrombe o baú: dá para levar até 20%',{x:I.bau.x,y:I.bau.y+2,z:I.bau.z}];
   return['Volte para a jangada',r>.3?'Você já pode ir embora':'A maré vai cobrir tudo',pB()]}
- if(!MINHA){if(v||carga()>=cap())return['Volte ao seu mar','Atravesse a neblina na borda do mapa',PL.bordo?borda():pB()];return['Explore este mar','Para voltar, atravesse a neblina na borda',PL.bordo?pI(ISL.filter(I=>I.m.T&&!I.est).sort((a,b)=>hypot(a.x-PL.x,a.z-PL.z)-hypot(b.x-PL.x,b.z-PL.z))[0]):pB()]}
- if(MINHA&&!MINHA.bau&&(v||carga()>=cap()))return['Coloque um baú','Na sua ilha, toque em Construir e escolha Baú',I===MINHA?null:pB()];
- if(I===MINHA&&!PL.bordo){if(v||carga()>=cap())return['Guarde o saque no baú','Só o que está no baú fica seguro',pBau()]}else if(v||carga()>=cap())return['Volte para a sua ilha','Desembarque e guarde o saque no baú',pBau()];
+ if(!MINHA){if(v||lotada())return['Volte ao seu mar','Atravesse a neblina na borda do mapa',PL.bordo?borda():pB()];return['Explore este mar','Para voltar, atravesse a neblina na borda',PL.bordo?pI(ISL.filter(I=>I.m.T&&!I.est).sort((a,b)=>hypot(a.x-PL.x,a.z-PL.z)-hypot(b.x-PL.x,b.z-PL.z))[0]):pB()]}
+ if(MINHA&&!MINHA.bau&&(v||lotada()))return['Coloque um baú','Na sua ilha, toque em Construir e escolha Baú',I===MINHA?null:pB()];
+ if(I===MINHA&&!PL.bordo){if(v||lotada())return['Guarde o saque no baú','Só o que está no baú fica seguro',pBau()]}else if(v||lotada())return['Volte para a sua ilha','Desembarque e guarde o saque no baú',pBau()];
  if(!J.saques&&!J.feitos.vela)return PL.bordo?['Navegue até a Ilha da Mata','W rema, A e D viram a jangada',pI(doTipo('mata'))]:['Suba na jangada','Pule nela e pegue o remo',pB()];
  for(const k in OBRAS){if(J.feitos[k])continue;const o=OBRAS[k];if(paga(o.c))return['Construa: '+o.n,'Use a mesa de trabalho da sua ilha',pMesa()];const f=Object.entries(o.c).filter(([i,n])=>tem(i)<n).map(([i,n])=>nomeN(i,n-tem(i)));const q=tem('perola')<(o.c.perola||0)?'vulcao':tem('metal')<(o.c.metal||0)?(J.saques<2?'mata':J.feitos.lanca?'gelo':'naufragio'):'base';
   if(q=='base'){const i=Object.keys(o.c).find(i=>tem(i)<o.c[i]),a=perto({madeira:'palma',pedra:'rocha',fibra:'arbusto'}[i]);if(a)return['Próxima obra: '+o.n,'Falta '+f.join(', ')+'. Tem na sua ilha',I===MINHA&&!PL.bordo?a:pBau()]}
@@ -1682,7 +1686,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld()}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=17;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=18;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;

@@ -169,7 +169,7 @@ class Mar {
       }
       case 'cm': {                                                  // mover um item na janela aberta (d: 1 tira da mochila, 0 põe nela)
         const v = this.dentro(j); if (!v) return this.janela(j); if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; if (v.jan) return this.noBauJ(j, v.jan, { [d.k]: d.n }, d.d);
-        const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, v.it[d.k] || 0, cabe(c) - carga(c)); if (n <= 0) return this.janela(j); if (!d.d) return this.pega(j, v, { [d.k]: n });
+        const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, v.it[d.k] || 0, cabe(c, d.k)); if (n <= 0) return this.janela(j); if (!d.d) return this.pega(j, v, { [d.k]: n });
         c.inv[d.k] -= n; if (!carga(c)) c.comSaque = false; this.mudou(j); if (!v.o || v.o.s) { return this.derruba(j, { [d.k]: n }, v.o); }
         v.it[d.k] = (v.it[d.k] || 0) + n; const p = v.o.postos || (v.o.postos = {}); p[d.k] = (p[d.k] || 0) + n; this.mostra(v.o); return;
       }
@@ -184,10 +184,10 @@ class Mar {
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
         if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return;
-        const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, c.bau[d.k], cabe(c) - carga(c)); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; c.bau[d.k] += d.d ? n : -n;
+        const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, c.bau[d.k], cabe(c, d.k)); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; c.bau[d.k] += d.d ? n : -n;
         if (d.d && c.comSaque && !carga(c)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, !!d.d); return;
       }
-      case 'r': { if (!noBau) return; for (const k of ['coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c) - carga(c))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
+      case 'r': { if (!noBau) return; for (const k of ['coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c, k))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
       case 'o': {                                                   // construir
         const o = M.OBRAS[d.k]; if (!casa || !pe || !perto(casa.x + M.MESA[0], casa.z + M.MESA[1], 3.8) || !Object.hasOwn(M.OBRAS, d.k) || c.feitos[d.k] || ((d.k === 'vela' || d.k === 'casco') && !(c.troncos >= 10 && c.amarrada)) || !this.paga(c, o.c)) return;
         c.feitos[d.k] = 1; if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); if (d.k === 'cabana') { c.corpo.v = min(maxV(c), c.corpo.v + 40); this.mostraCorpo(j); } this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
@@ -304,7 +304,7 @@ class Mar {
   }
 
   /* ── janela de itens: caixa, mochila caída ou o chão de um lado, a mochila do outro ── */
-  quantoCabe(c, itens) { const g = {}; let livre = cabe(c) - carga(c); for (const k of VALOR) { const n = min(itens[k] || 0, livre); if (n > 0) { g[k] = n; livre -= n; } } return g; }
+  quantoCabe(c, itens) { const g = {}, inv = { ...c.inv }; for (const k of VALOR) { const n = min(itens[k] || 0, M.cabeMais(inv, k, M.quadrados(c.feitos), c.feitos)); if (n > 0) { g[k] = n; inv[k] += n; } } return g; }
   // o que está aberto para este jogador, se ainda existe e está ao alcance
   dentro(j) {
     const v = j.ver, perto = (x, z) => hypot(j.x - x, j.z - z) < 4.2; if (!v) return null; if (v.jan) { const R = this.jangadaDe(j); return R && R.k.conta === v.jan && j.modo === 0 ? { o: null, it: v.jan.bj, n: 'Baú da jangada', jan: v.jan } : null; } if (v.k) return !v.k.ab && v.il.cxs[v.c] === v.k && perto(v.il.x + v.k.x, v.il.z + v.k.z) ? { o: v.k, it: v.k.loot, n: 'Caixa', caixa: v } : null;
@@ -314,12 +314,12 @@ class Mar {
   mostra(o) { for (const j of this.js.values()) if (j.ver && (j.ver.k === o || j.ver.b === o)) this.janela(j); }
   // põe (guarda) ou tira do baú da jangada, até onde couber
   noBauJ(j, dona, itens, guarda) {
-    const c = j.conta, b = dona.bj, soma = q => M.ITENS.reduce((s, k) => s + q[k], 0); let livre = guarda ? M.BAUJ - soma(b) : cabe(c) - carga(c), n = 0; const de = guarda ? c.inv : b, para = guarda ? b : c.inv;
-    for (const k of guarda ? M.ITENS : VALOR) { const q = max(0, min(itens[k] || 0, de[k], livre)); de[k] -= q; para[k] += q; livre -= q; n += q; } if (!n && livre <= 0) manda(j, { t: 'av', a: guarda ? 'Baú da jangada cheio' : 'Mochila cheia', b: '' });
+    const c = j.conta, b = dona.bj, de = guarda ? c.inv : b, para = guarda ? b : c.inv; let n = 0, quis = 0;
+    for (const k of guarda ? M.ITENS : VALOR) { const q = min(itens[k] || 0, de[k]), p = min(q, guarda ? M.cabeMais(b, k, M.BAUJ) : cabe(c, k)); quis += q; if (p <= 0) continue; de[k] -= p; para[k] += p; n += p; } if (quis && !n) manda(j, { t: 'av', a: guarda ? 'Baú da jangada cheio' : 'Mochila cheia', b: '' });
     this.mudou(j); this.jogo.contas.suja(dona); for (const o of this.js.values()) if (o.ver && o.ver.jan === dona) this.janela(o);
   }
   // cabe tudo? pega na hora. Não cabe? abre a janela para escolher
-  abreOuPega(j) { const v = this.dentro(j); if (!v) { j.ver = null; return; } let n = 0; for (const k in v.it) n += v.it[k]; if (n > cabe(j.conta) - carga(j.conta)) return this.janela(j); j.ver = null; const g = {}; for (const k in v.it) if (v.it[k] > 0) g[k] = v.it[k]; this.pega(j, v, g); }
+  abreOuPega(j) { const v = this.dentro(j); if (!v) { j.ver = null; return; } const q = this.quantoCabe(j.conta, v.it); for (const k in v.it) if (v.it[k] > (q[k] || 0)) return this.janela(j); j.ver = null; const g = {}; for (const k in v.it) if (v.it[k] > 0) g[k] = v.it[k]; this.pega(j, v, g); }
   pega(j, v, g) {
     const c = j.conta, o = v.o; let achou = false;                                       // o que alguém pôs ali não conta como saque
     for (const k in g) { const p = o.postos && o.postos[k] || 0; if (g[k] > p) achou = true; if (p) o.postos[k] = max(0, p - g[k]); v.it[k] -= g[k]; c.inv[k] += g[k]; }

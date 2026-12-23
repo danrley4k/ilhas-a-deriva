@@ -2,7 +2,7 @@
 /* animais mansos: aparecem nas ilhas do tesouro quando não há ninguém perto, seguem quem os puxa pela corda, viajam presos na vela e moram na ilha de quem os soltou lá.
    a = { id, k (qual animal), x, z, yaw, vs, i (ilha, ou -1), dono (conta, só em casa), jp (jogador que puxa a corda), mas (conta da jangada em que está preso), jan (jogador dono da jangada em que está), u, w (lugar dentro dela), p (desde quando junta comida) }
    Em casa ficam na conta (c.gado), na jangada em c.nav: assim não somem quando a pessoa sai. Estas funções entram na classe Mar. */
-const M = require('../public/mundo.js'), { cabe, carga } = require('./contas.js');
+const M = require('../public/mundo.js'), { cabe } = require('./contas.js');
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random } = Math, r2 = v => Math.round(v * 100) / 100, CASAS = M.CASAS;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const esc = j => j.conta.feitos.vela ? M.JAN.vela : 1, nome = a => (M.GADO[a.k].o === 'a' ? 'a ' : 'o ') + M.GADO[a.k].n, Nome = a => { const n = nome(a); return n[0].toUpperCase() + n.slice(1); };
@@ -67,7 +67,7 @@ module.exports = {
     const c = j.conta, nao = (a, b) => manda(j, { t: 'av', a, b: b || '' }), meu = this.gado.find(a => a.jp === j.id); if (j.modo !== 0) return;
     if (d.a === 'gp' || d.a === 'gl') {
       const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || hypot(a.x - j.x, a.z - j.z) > 5) return;
-      if (d.a === 'gl') { const n = min(this.leiteDe(a), cabe(c) - carga(c)); if (a.dono !== c.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = Date.now(); this.da(j, { fruta: n }); this.mudou(j); this.salvaGado(c); return; }
+      if (d.a === 'gl') { const n = min(this.leiteDe(a), cabe(c, 'fruta')); if (a.dono !== c.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = Date.now(); this.da(j, { fruta: n }); this.mudou(j); this.salvaGado(c); return; }
       if (!c.feitos.corda) return nao('Falta a corda', 'Faça na mesa de trabalho, com 8 fibras.'); if (meu) return nao('A corda já está ocupada'); if (a.dono && a.dono !== c.id) return nao('Este animal tem dono');
       if (a.mas) { const R = this.jangadaDe(j); if (!R || R.k.id !== a.jan) return; const k = this.js.get(a.jan); a.mas = null; a.lug = undefined; a.jp = j.id; if (k) this.salvaGado(k.conta); return; }
       a.jp = j.id; a.foge = 0; if (a.dono) this.salvaGado(c); return;
