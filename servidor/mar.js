@@ -65,6 +65,23 @@ class Mar {
     if (c.length !== 4 || !c.every(Number.isFinite)) return null; const k = this.js.get(c[0]); if (!k || k === j || !k.jg || !k.d || k.d[11] <= -90) return null;
     const e = k.conta.feitos.vela ? M.JAN.vela : 1, u = max(-2.2 * e, min(2.2 * e, c[1])), w = max(-2.6 * e, min(2.6 * e, c[2])), s = Math.sin(k.d[10]), q = Math.cos(k.d[10]); return { id: k.id, k, x: k.jg[0] + u * q + w * s, z: k.jg[1] - u * s + w * q, u: r2(u), w: r2(w), l: r2(max(-7, min(7, c[3]))) };
   }
+  // o que os outros recebem de cada um
+  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0), j.cc || 0]); }
+  /* de carona com o jogo parado (aba escondida, celular bloqueado): a jangada continua levando a pessoa, e é o servidor que diz onde ela está */
+  levaParado(j, ag) {
+    if (ag - j.anda < 600 || ag - (j.tLev || 0) < 400) return; const r = this.carona(j, j.cc); if (!r) return; const d = [...j.d]; d[0] += ag - max(j.anda, j.tLev || 0); d[1] = r2(r.x); d[3] = r2(r.z); j.tLev = ag; j.d = d; j.x = r.x; j.z = r.z; j.mudou = true; this.poeTxt(j);
+  }
+  /* onde a pessoa está em relação a uma jangada, para voltar igual se a conexão cair ou o jogo for atualizado.
+     h: a altura (andar do farol ou da casa); j: a própria, no lugar onde ficou; em: 1 se a pessoa está em pé nela; dono, u, w: de carona na jangada de quem, e em que ponto do convés */
+  lugarJ(j) {
+    const o = {}, k = j.cc && this.js.get(j.cc[0]); if (j.d) o.h = r2(j.d[2]); if (j.jg && j.d && j.d[11] > -90) o.j = [r2(j.jg[0]), r2(j.jg[1]), r2(j.d[10])]; if (k && j.modo === 0) { o.dono = k.conta.id; o.u = j.cc[1]; o.w = j.cc[2]; } else if (o.j && j.modo === 0) { const R = this.jangadaDe(j); if (R && R.k === j) { const dx = j.x - j.jg[0], dz = j.z - j.jg[1], s = sin(j.d[10]), c = cos(j.d[10]); o.em = [r2(dx * c - dz * s), r2(dx * s + dz * c)]; } } return o;
+  }
+  // de volta: se o dono da jangada está no mar, a pessoa já volta em cima dela; senão, sobe assim que ele chegar (chamaCarona)
+  posDe(j, v) {
+    const p = { x: v.x, z: v.z, yaw: v.yaw, b: v.b, j: v.j, em: v.em, h: v.h }; if (!v.dono) return p; const c = this.jogo.contas.m.get(v.dono), k = c && c.j; j.espC = null;
+    if (k && k.mar === this && k.jg) { const r = this.carona(j, [k.id, v.u, v.w, 0]); if (r) return { ...p, x: r.x, z: r.z, ca: [k.id, v.u, v.w] }; } j.espC = { dono: v.dono, u: v.u, w: v.w, ate: Date.now() + 120e3 }; return p;
+  }
+  chamaCarona(k) { for (const j of this.js.values()) { const e = j.espC; if (!e || e.dono !== k.conta.id) continue; if (e.ate < Date.now()) { j.espC = null; continue; } if (!k.jg || j.modo === 1 || j.cc || hypot(j.x - k.jg[0], j.z - k.jg[1]) > 60) continue; j.espC = null; manda(j, { t: 'ca', c: [k.id, e.u, e.w] }); } }
   // em cima de alguma jangada: a da pessoa, a de outra ou a que ficou parada no píer
   noConves(x, z) {
     for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < 3.4 * (j.conta.feitos.vela ? M.JAN.vela : 1)) return true;
@@ -103,8 +120,8 @@ class Mar {
   naVista(x, z, r = VISTA) { for (const j of this.js.values()) if (hypot(j.x - x, j.z - z) < r) return true; return false; }
 
   entra(j, pos) {
-    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.jg = null; j.car = pos.ca ? pos.ca[0] : 0; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.assa = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
-    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
+    j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.jg = pos.j ? [pos.j[0], pos.j[1]] : null; j.car = pos.ca ? pos.ca[0] : 0; j.cc = pos.ca ? [pos.ca[0], pos.ca[1], pos.ca[2], 0] : null; j.parado = false; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set(); j.fundo = 0; j.arr = null; j.assa = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
+    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca, j: pos.j, em: pos.em, h: pos.h }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)) });
     this.gadoEntra(j); this.visao(j);
   }
   sai(j) { this.gadoSai(j); this.js.delete(j.id); j.arr = j.ver = null; const s = JSON.stringify({ t: 'x', id: j.id }); for (const o of this.js.values()) if (o.ve.delete(j.id)) manda(o, s); if (!this.js.size) this.vazioDesde = Date.now(); }
@@ -441,6 +458,7 @@ class Mar {
   /* ── o tempo passando ── */
   passo(dt) {
     const ag = Date.now();
+    for (const j of this.js.values()) if (j.cc && j.d) this.levaParado(j, ag);
     for (const j of [...this.js.values()]) { this.corpo(j, dt, ag); if (j.mar !== this) continue; if (j.modo === 2 && this.alt(j.x, j.z) < -2.6) j.fundo += dt; else j.fundo = max(0, j.fundo - dt * 2); if (j.arr) { if (j.modo !== 0 || !this.noBauDe(j, j.arr.il)) this.paraArrombar(j); else if (ag >= j.arr.ate) this.conclui(j); } }
     for (const il of this.ils) {
       if (!il.m) continue;
@@ -450,6 +468,7 @@ class Mar {
     if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.tubaroes(dt);
   }
   lento() {      // uma vez por segundo
+    if ([...this.js.values()].some(j => j.espC)) for (const k of this.js.values()) if (k.jg && k.d) this.chamaCarona(k);
     this.nasceGado(); this.criaGado(Date.now()); this.chamaPiratas(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
