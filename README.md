@@ -163,6 +163,17 @@ Ninguém é teleportado para subir ou descer: a pessoa pula na jangada, anda at�
 
 Quem fica em pé na jangada de outra pessoa vai junto. A posição enviada leva `c: [dono da jangada, para o lado, para a frente, para onde olha]`, vista de dentro da jangada; o servidor (`carona`, em `servidor/mar.js`) calcula o lugar no mundo a partir da jangada do dono, e cada navegador desenha o carona preso à jangada que aparece nele (`leva` e o fim de `pares`). Quem está de carona atravessa a neblina junto, se couber no outro mar.
 
+A sombra tem duas partes, cada uma com a sua luz e o seu mapa:
+
+- `sol`: o que fica dentro do grupo da ilha (`I.g`, com `userData.parado=true`): árvores, pedras, casa, farol, cais, cerca. O mapa fica guardado e só é refeito quando `SPA.suja` é verdadeiro, quando a pessoa anda 2,6 m ou a cada 400 ms (80 ms com arbusto balançando).
+- `sol2`: uma luz preta, que não ilumina nada, só para a sombra do que anda (pessoas, animais, jangadas). É refeita sempre, como antes, e o mapa é menor, com o ponto do mesmo tamanho.
+
+O chão junta as duas em `sombraDois()`. Quem mexer em algo dentro de `I.g` (porteira, tampa de baú, árvore caindo, peça nova) precisa pôr `SPA.suja=true`, senão a sombra atrasa até 400 ms.
+
+A leitura do mapa usa a comparação da própria placa de vídeo (`sombraH`): 4 leituras no lugar de 16, com a mesma conta do `PCFSoft`. Na abertura, `PCFH` testa se o aparelho faz isso certo; se não fizer, volta ao jeito antigo. O teste dos limites é escrito como `c.x>=0.&&...` de propósito: com número inválido (acontece nas frutinhas) ele tem que dar "sem sombra".
+
+As árvores realistas de perto são desenhadas em duas passadas: `PRE` grava só a profundidade e os furos da folha, e o material de verdade só pinta o que fica visível. Trocar o material de uma árvore é sempre com `matAlta(m,mat)`.
+
 ## Tamanho da HUD, fome e tela cheia
 
 As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celular em pé e deitado são duas `@media` que só trocam medidas. Os nomes têm tamanho fixo em pontos da tela (`poeNome`). Fome e sede: `CORPO` em `public/mundo.js`, usado pelo servidor e pelo navegador (1 h 30 e 1 h até zerar). Com o celular deitado o jogo pede tela cheia ao virar ou no primeiro toque; o iPhone não oferece isso.

@@ -18,6 +18,8 @@ Regra do dono do jogo, de 23/12/2026: **daqui para a frente, tudo que aparece na
 - O nome diz a versão: `G.arbustoB` é a da Leve, `G.arbusto` a da Média e `G.arbustoA` a da Alta. Se faltar uma, o jogo usa a da Média.
 - `modelo('arbusto')` devolve a versão certa. `trocaModelos()` troca tudo quando a pessoa muda a qualidade; ela só olha os tipos que têm a versão `B` ou a `A`.
 - De longe: `L` no nome (`G.arbustoL`). Na Alta, `G.arbustoLA` pode ser a da Média.
+- A sombra agora tem duas partes: a do que está dentro da ilha (`I.g`) fica guardada, e a do que anda é refeita sempre. Se um modelo novo dentro de `I.g` se mexer (porteira, bandeira que faz sombra, roda), ponha `SPA.suja=true` enquanto ele se move. Um shader que leia a sombra na mão usa `sombraDois()`, não `getShadow`. Detalhes no `README.md`, "Ossos e sombra".
+- Árvore realista de perto: o material vem de `realista()` e tem um par em `PRE`, que grava a profundidade antes. Para trocar o material use `matAlta(m,mat)`; se mudar o balanço ou o recorte da folha, os dois mudam juntos, porque saem da mesma função.
 - O mapa de sombra da Alta é de 4096 só em PC com placa de vídeo separada. Em placa junto do processador (`JUNTA`: Intel UHD, Radeon de notebook) é de 2048: medido em uma Intel UHD, o de 4096 custava 9,5 ms por quadro e o de 2048 custa 2,5. Não aumentar sem medir.
 - `QL` é a qualidade de agora (0 Leve, 1 Média, 2 Alta) e `leve` é o mesmo que `QL==0`. Textura e brilho só entram com `QA.agua>1`, que é a Alta.
 - Cada tipo de planta, bicho ou objeto continua sendo uma chamada de desenho só.
