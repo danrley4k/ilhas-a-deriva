@@ -56,6 +56,14 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 
 A entrada (`#inicio`, `pintaEntrada`) é uma tela de título: os botões ficam direto sobre o cenário e nada rola, em nenhum tamanho de tela (`medeEntrada` encolhe o conjunto se faltar altura). Para quem já tem ilha, o próprio personagem aparece na frente do farol (`ENT`). Ela mostra só o que dá para fazer agora. Quem já tem ilha neste navegador vê o próprio rosto e “Continuar”; quem não tem entra com o Google ou sem conta. Os dois caminhos passam pela tela do personagem (`#visual`, `abreCriar`): apelido, homem ou mulher e visual. Quem entra com o Google e já tem ilha também passa por ela, preenchida: o navegador manda `ve:1` no `oi` e o servidor responde `eis`, sem entrar no mar; só o segundo `oi` entra. A mesma tela, sem o apelido, é a do botão Mudar visual dentro do jogo.
 
+## Ressaca: a limpeza do chão
+
+O que os jogadores jogam fora fica no chão até a ressaca (`ressaca`, em `servidor/mar.js`). Ela chega 10 minutos depois de o primeiro item cair, em cada mar por sua conta: avisa 1 minuto antes, conta de 10 a 1 e leva tudo o que está solto. Sem nada no chão não há aviso. A mochila de quem caiu não vai: ela continua com os 5 minutos dela. `RESSACA` (segundos) muda o tempo, para testes.
+
+## Janelas e tela de jogo
+
+Todas as janelas usam o mesmo vidro escuro (`--vidro`, `.cx`); no computador com gráfico médio ou alto o fundo fica desfocado (`body.fosco`). Com uma janela aberta a tela de jogo some (`#hud.quieta`). A página Criar tem abas (`GOF`), um quadrado por item e a ficha do escolhido (`fichaDe` diz o que mostrar). A missão encolhe para uma linha depois de 7 segundos, menos no começo do jogo. O fps fica escondido: Menu, Ajustes, "Mostrar fps na tela".
+
 ## Aparelho e tamanho da tela
 
 `telaAuto`, no começo de `public/jogo.js`, mede a tela livre (já sem o furo da câmera, a barra de gestos e os cantos, lidos em `#bordas`) e escreve no CSS a escala `--u` e a largura e a altura que sobram nessa escala (`--lw`, `--lh`). O jogo (`#hud`) e os menus (`.tela.modal`) são desenhados inteiros nessa escala, então a mesma arrumação serve para qualquer aparelho:
