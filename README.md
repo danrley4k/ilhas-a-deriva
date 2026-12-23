@@ -56,6 +56,10 @@ A HUD também entra na conta (log v9): barras mudam por `transform` (função `b
 
 Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos. Tudo que persegue algo em movimento (câmera, ossos) usa `firme(k,dt)`: com `1-exp(-k*dt)` o atraso muda com a duração do quadro e o boneco treme. `testes/treme.js`, fora do repositório, mede isso em pixels.
 
+## Arco
+
+Toque rápido no ataque: atira no alvo (ação `ar`). Segurar: mira livre (`MIRA`, `miraViva`), e soltar manda `at` com o ponto onde a flecha deve cair. O caminho da flecha (`voo`) e onde ela para em morro ou parede (`paraVoo`) ficam em `public/mundo.js`, usados pela linha na tela e pelo servidor. O servidor acompanha a flecha no ar (`flechaLivre`) e acerta quem estiver no caminho naquela hora. Pular desiste do tiro.
+
 ## Ossos e sombra
 
 No celular a sombra é refeita um quadro sim, outro não, quando a pessoa está parada. O three só atualiza os ossos uma vez por número de quadro (`info.render.frame`), e a passada da sombra gasta esse número: por isso `R.render` está embrulhado e soma 1 antes de desenhar. Sem isso, tudo que tem osso (pessoas, bichos, tubarões) sai com a posição do quadro anterior e treme. Não tirar.

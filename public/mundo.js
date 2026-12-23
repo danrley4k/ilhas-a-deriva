@@ -29,8 +29,8 @@
   const OBST = { naufragio: [6, 4, .7, [[0, -6, 2.3], [0, -3, 3], [0, 0, 3.1], [0, 3, 2.9], [0, 6, 2.2]]], mata: [2, -4, .3, [[-4, -4, .8], [4, -4, .8], [-4, 4, .8], [4, 4, .8], [0, 0, 1.2]]], gelo: [17, 14, 1.1, [[0, 0, 2.5]]] };
 
   /* ── números ── */
-  // hp: batidas até cair; volta: segundos até nascer de novo
-  const TIPOS = { palma: { hp: 4, item: 'madeira', volta: 150 }, arvore: { hp: 4, item: 'madeira', volta: 200 }, pinheiro: { hp: 4, item: 'madeira', volta: 200 }, seca: { hp: 3, item: 'madeira', volta: 200 }, rocha: { hp: 3, item: 'pedra', volta: 170 }, negra: { hp: 3, item: 'pedra', volta: 200 }, cristal: { hp: 3, item: 'pedra', volta: 200 }, arbusto: { hp: 1, item: 'fibra', volta: 110 } };
+  // hp: batidas até cair; volta: segundos até nascer de novo (arbusto 12 min, palmeira 15, árvore e pedra 20)
+  const TIPOS = { palma: { hp: 4, item: 'madeira', volta: 900 }, arvore: { hp: 4, item: 'madeira', volta: 1200 }, pinheiro: { hp: 4, item: 'madeira', volta: 1200 }, seca: { hp: 3, item: 'madeira', volta: 1200 }, rocha: { hp: 3, item: 'pedra', volta: 1200 }, negra: { hp: 3, item: 'pedra', volta: 200 }, cristal: { hp: 3, item: 'pedra', volta: 200 }, arbusto: { hp: 1, item: 'fibra', volta: 720 } };
   const BICHOS = { caranguejo: { k: 0, hp: 40, v: 3.3, d: 8, ag: 9, al: 1.5, r: .7, xp: 4, e: 1 }, gelado: { k: 1, hp: 60, v: 3.8, d: 11, ag: 11, al: 1.6, r: .75, xp: 7, e: 1.1 }, brasa: { k: 2, hp: 85, v: 4.4, d: 15, ag: 13, al: 1.7, r: .8, xp: 10, e: 1.2 }, rei: { k: 3, hp: 260, v: 4.1, d: 24, ag: 18, al: 2.8, r: 1.4, xp: 40, e: 2.1 } };
   const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola'];
   const OBRAS = {
@@ -180,5 +180,9 @@
     return { y: y === null ? h : y };
   }
 
-  return { CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  // voo da flecha: onde ela está na fração k do caminho de a até b, e onde para antes por causa de morro ou parede
+  const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
+  function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
+
+  return { voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarBau, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
