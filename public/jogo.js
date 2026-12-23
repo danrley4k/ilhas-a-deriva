@@ -39,6 +39,8 @@ function jogo(){
 /* ───────── utilidades ───────── */
 const {sin,cos,PI,hypot,max,min,floor,abs,pow,atan2,round,ceil,random}=Math;
 const {CORPO,FLECHA,ARCO,PECAS,DEVOLVE_BAU,naBorda,mapaCasa,bordasDe,pisoDe,podePor,lugarBau,ateBorda,MAR:W,NEBLINA,CEL,MOLDES,FIX,BAU,MESA,TIPOS,BICHOS,ITENS:KS,OBRAS,INICIANTE,LUGARES,VAGAS,hash,ruido,fbm,costa,lavaM,lavaEm,altM,afunda,dif,clamp,lerp,sorteio}=Mundo;
+// quanto andar até um alvo que se mexe: com esta conta o atraso é sempre 1/k, dure o quadro 11 ou 33 ms (com 1-exp ele mudava e o boneco tremia)
+const firme=(k,dt)=>k*dt/(1+k*dt);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 let sem=7;const rr=()=>{sem=(sem*1664525+1013904223)>>>0;return sem/4294967296};
@@ -727,7 +729,8 @@ function montaMar(rs){const vi=new Set(rs.map(r=>r.i));for(const I of LUG)if(!vi
 /* ───────── jogador ───────── */
 const H=boneco(pessoaGeo(0,0,visPad(0)));S.add(H.g);
 const PL={x:0,z:0,y:3,vy:0,yaw:PI,vel:0,bordo:false,nada:false,golpe:-1,tipo:'luta',pega:-1,guarda:-10,alvo:null,cd:0,passo:0,dor:0,fundo:0,chao:true};
-let nGolpe=0,cy=PI,cp=.42,cD=7,cDz=7,tremor=0,olhou=0;
+const ZMAX=MOVEL?18:13;   // o mais longe que a câmera vai
+let nGolpe=0,cy=PI,cp=.42,cD=MOVEL?10.5:7,cDz=cD,giro=0,tremor=0,olhou=0;
 const maxV=()=>J.feitos.cabana?140:100, cap=()=>J.feitos.mochila?40:24, carga=()=>KS.reduce((s,k)=>s+J.inv[k],0), tem=k=>J.inv[k]+J.bau[k];
 // chão de verdade: terra ou píer de qualquer ilha
 const noPier=(x,z,q=.1)=>ISL.find(I=>{const p=I.m.pier;return p&&abs(x-I.x)<p.w+q&&z-I.z>p.z0-q&&z-I.z<p.z1});
@@ -1116,11 +1119,11 @@ function clicou(x,y,toque,b){if(OBR){if(b==2)fechaObra();else if(toque)OBR.al=po
 /* zoom: roda do mouse, pinça no touchpad (chega como roda com Ctrl) ou dois dedos na tela mexem na câmera, nunca no tamanho da página.
    Se a página já estiver ampliada, a pinça para fora continua valendo, para dar para voltar ao normal */
 const ampliada=()=>!!window.visualViewport&&visualViewport.scale>1.02;
-addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){if(ampliada()&&e.deltaY>0)return;e.preventDefault();if(estado=='jogo')cDz=clamp(cDz+clamp(e.deltaY,-40,40)*.05,4,13)}else if(estado=='jogo'){e.preventDefault();cDz=clamp(cDz+clamp(e.deltaMode?e.deltaY*33:e.deltaY,-300,300)*.006,4,13)}},{passive:false});
+addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){if(ampliada()&&e.deltaY>0)return;e.preventDefault();if(estado=='jogo')cDz=clamp(cDz+clamp(e.deltaY,-40,40)*.05,4,ZMAX)}else if(estado=='jogo'){e.preventDefault();cDz=clamp(cDz+clamp(e.deltaMode?e.deltaY*33:e.deltaY,-300,300)*.006,4,ZMAX)}},{passive:false});
 for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>{if(!ampliada())e.preventDefault()},{passive:false});
 addEventListener('touchmove',e=>{if(e.touches.length>1&&!ampliada()&&e.cancelable)e.preventDefault()},{passive:false});
 {const D=new Map();let ant=0;const sai=e=>{D.delete(e.pointerId);ant=0};cv.addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){D.set(e.pointerId,[e.clientX,e.clientY]);ant=0}});for(const t of['pointerup','pointercancel'])addEventListener(t,sai);
- cv.addEventListener('pointermove',e=>{if(!D.has(e.pointerId))return;D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size!=2)return;arr=null;const[a,b]=[...D.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(ant&&d>20)cDz=clamp(cDz*ant/d,4,13);ant=d})}
+ cv.addEventListener('pointermove',e=>{if(!D.has(e.pointerId))return;D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size!=2)return;arr=null;const[a,b]=[...D.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(ant&&d>20)cDz=clamp(cDz*ant/d,4,ZMAX);ant=d})}
 {const e=$('lupa'),v=window.visualViewport,ve=()=>{const z=ampliada();e.hidden=!z;if(z)e.style.transform=`translate(${v.offsetLeft}px,${v.offsetTop}px) scale(${1/v.scale})`};if(v){v.addEventListener('resize',ve);v.addEventListener('scroll',ve);ve()}}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 {const j=$('joy'),n=j.firstElementChild;let id=null;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/46,y=(e.clientY-r.top-r.height/2)/46;const l=hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=-y;n.style.transform=`translate(${x*36}px,${y*36}px)`};
@@ -1263,7 +1266,7 @@ function vaiAte(dt){const r=IR,dx=r.x-PL.x,dz=r.z-PL.z,D=hypot(dx,dz)||1;r.t+=dt
 function anda(dt){
  const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+joy.y;let s=(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x;if(PL.bordo)s+=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);else cy-=((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*dt*2.2;
  if(PL.bordo){navega(dt,clamp(f,-1,1),clamp(s,-1,1));return}
- const ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||hypot(joy.x,joy.y)>.95)&&!PL.nada;if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
+ const ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||(joy.c=hypot(joy.x,joy.y)>(joy.c?.78:.93)))&&!PL.nada;if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
  const v=l>.1?(PL.nada?3.2:cor?8.3:5.4)*min(1,l)*(PL.golpe>=0?.45:1):0;PL.vel=lerp(PL.vel,v,1-Math.exp(-dt*12));
  if(l>.1){PL.yaw+=dif(PL.yaw,atan2(mx,mz))*(PL.golpe>=0&&PL.alvo?0:1-Math.exp(-dt*13));const st=PL.vel*dt,ux=mx/hypot(mx,mz),uz=mz/hypot(mx,mz);
   const livre=(x,z)=>{const h=chaoEm(x,z);return h-PL.y<(pisoEm(x,z)>-50?1.35:.55+st*1.6)||PL.nada&&h<.9};
@@ -1372,7 +1375,7 @@ function poseia(p,e,dt){
   if(e.golpe>=0)gesto(p,e.tipo||'luta',e.golpe,1-ss(.4,2.5,e.vel));else if(e.mart>=0)gesto(p,'martelo',e.mart,1-ss(.4,2.5,e.vel));else if(e.pega>=0)gesto(p,e.tp||'chao',e.pega);else if(e.arr)gesto(p,'bau',(uT.value*1.4)%1);
   p.pouso=max(0,(p.pouso||0)-dt);const h=agac+(p.pouso>0?sin(PI*pow(p.pouso/.3,.6))*.2*p.forca:0);if(!(e.ar&&p.noAr>.05))dobra(p,h);if(p.pouso>0)p.corpo.rotation.x+=h*.9}
  if(!p.qA){p.qA=NG.map(k=>p[k].quaternion.clone());p.hA=p.quadril.position.y}
- const k=dt<1e-4?1:1-Math.exp(-dt*(e.golpe>=0||e.mart>=0?40:e.modo==0&&e.vel>5.8?34:22));NG.forEach((n,i)=>{p[n].quaternion.copy(p.qA[i].slerp(p[n].quaternion,k))});p.hA=p.quadril.position.y=lerp(p.hA,p.quadril.position.y,k);corda(p,e)}
+ const k=dt<1e-4?1:firme(e.golpe>=0||e.mart>=0?52:e.modo==0&&e.vel>5.8?42:27,dt);NG.forEach((n,i)=>{p[n].quaternion.copy(p.qA[i].slerp(p[n].quaternion,k))});p.hA=p.quadril.position.y=lerp(p.hA,p.quadril.position.y,k);corda(p,e)}
 function natureza(dt){for(const I of ISL){if(hypot(PL.x-I.x,PL.z-I.z)>I.m.r+260)continue;for(const n of I.nos){
   if(n.sac>0){n.sac-=dt;const k=max(0,n.sac)*.28;n.tx=sin(n.sac*48)*k;n.tz=cos(n.sac*40)*k;poe(n)}
   if(n.cai){n.cai+=dt;const k=min(1,n.cai/.95),a=k*k*1.5;n.tx=cos(n.dir)*a;n.tz=-sin(n.dir)*a;if(n.cai>1.5)n.k=max(0,1-(n.cai-1.5)*2.5);poe(n);if(n.cai>.95&&!n.po){n.po=1;if(hypot(PL.x-n.x,PL.z-n.z)<70){solta(n.x+sin(n.dir)*3,n.y-I.sink+.5,n.z+cos(n.dir)*3,'#5aa648',18,{e:2.4});SOM.fibra()}}if(n.k<=0){n.cai=0;n.po=0;n.tx=n.tz=0}}
@@ -1444,7 +1447,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld()}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=11;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=12;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
@@ -1562,7 +1565,9 @@ function hora(){const t=(Date.now()+horaDif)/1000;J.dia=(t/660)%1;vento=2.6+sin(
 /* ───────── câmera ───────── */
 const alv=V(),pos=V();
 function camera(dt){
- olhou-=dt;const D=PL.bordo?cDz+5.5:cDz;cD=lerp(cD,D,1-Math.exp(-dt*4));const y=(PL.bordo?B.y+1.6:PL.y+(PL.nada?1.25:1.45));alv.lerp(pos.set(PL.x,y,PL.z),PL.bordo?1:1-Math.exp(-dt*20));if(alv.distanceTo(pos)>12)alv.copy(pos);
+ // no celular a câmera vira devagar para trás de quem anda; mexer nela com o dedo segura por um instante. De frente para a câmera ela não gira
+ if(MOVEL&&!PL.bordo){const q=estado=='jogo'&&olhou<=0&&PL.vel>1&&!OBR&&!ARMA&&PL.golpe<0?sin(dif(cy,PL.yaw))*1.05*min(1,PL.vel/5.4):0;giro=lerp(giro,q,firme(5,dt));if(abs(giro)>.002)cy+=giro*dt}
+ olhou-=dt;const D=PL.bordo?cDz+5.5:cDz;cD=lerp(cD,D,1-Math.exp(-dt*4));const y=(PL.bordo?B.y+1.6:PL.y+(PL.nada?1.25:1.45));alv.lerp(pos.set(PL.x,y,PL.z),PL.bordo?1:firme(24,dt));if(alv.distanceTo(pos)>12)alv.copy(pos);
  const p=PL.bordo?max(cp,.12):cp;let d=cD;const at=q=>pos.set(alv.x-sin(cy)*cos(p)*q,alv.y+sin(p)*q,alv.z-cos(cy)*cos(p)*q);
  for(let q=1.5;q<=cD;q+=.7){at(q);if(alt(pos.x,pos.z)>pos.y-.35){d=max(1.6,q-.6);break}}uCD.value=d-.9;at(d);pos.y=max(pos.y,alt(pos.x,pos.z)+.4,.55);cam.position.copy(pos);
  if(tremor>0){tremor-=dt;cam.position.x+=(random()-.5)*tremor*.7;cam.position.y+=(random()-.5)*tremor*.7}cam.lookAt(alv.x,alv.y+.35,alv.z);abreVista()}
@@ -1692,7 +1697,7 @@ function gpuFim(){if(qAt){gl.endQuery(TQ.TIME_ELAPSED_EXT);fila.push(qAt);qAt=nu
 const d1=v=>round(v*10)/10;
 // amostra: [segundo, fps, pior quadro ms, quadros lentos, regras, inimigos, painel, mapa, desenho, gpu, chamadas, mil triângulos, resolução, lugar]
 function desempenho(dt){
- nF++;tF+=dt;pior=max(pior,dt*1000);if(dt>(limite&&HZ>70&&HZ<115?.0245:.0205))lentos++;if(tF<1)return;HZ=telaHz()||60;
+ nF++;tF+=dt;pior=max(pior,dt*1000);if(dt>(limite&&HZ>70&&HZ<115?.0245:.0205))lentos++;if(tF<1)return;
  fpsM=round(nF/tF);const I=ilhaEm(PL.x,PL.z,1.25),lg=!I?'Mar':I===MINHA?'Sua ilha':I.d?'Ilha de jogador':I.m.n,c=k=>d1(TM[k]/nF);$('fps').textContent=fpsM+' fps · log';
  if(estado=='jogo'){const am=[seg(),fpsM,round(pior),lentos,c('regras'),c('inim'),c('painel'),c('mapa'),c('desenho'),gN?d1(gS/gN):-1,R.info.render.calls,round(R.info.render.triangles/1000),NIV[niv],lg,PAR.size,HZ];LOG.am.push(am);if(LOG.am.length>600)LOG.am.shift();ajusta(pior,lentos);}
  nF=tF=pior=lentos=gS=gN=0;for(const k in TM)TM[k]=0}
@@ -1706,7 +1711,7 @@ function ajusta(p,lt){
  if(!leve){muito=fpsM<43?muito+1:0;if(muito>=3){testando=null;muito=0;poeLeve(true,fpsM+' fps');return}}
  else if(!trava30&&niv>=NIV.length-1){meio=fpsM>31&&fpsM<53?meio+1:0;if(meio>=5){trava30=true;evento('travado em 30 fps para ficar estável')}}
  if(trava30)return;
- if(testando){if(++testando.n<3)return;const g=fpsM-testando.f;if(g<2&&testando.f<50&&niv>=NIV.length-1){{const nada=fpsM-fIni<4;evento('baixar a resolução não ajudou: o limite não é a placa de vídeo'+(nada?', volta para a melhor':''));niv=nada?0:testando.de}mede();teto=99;ruim=-60}testando=null}
+ if(testando){if(++testando.n<3)return;const g=fpsM-testando.f;if(g<2&&testando.f<50&&niv>=NIV.length-1){{const nada=fpsM-fIni<4;evento('baixar a resolução não ajudou: o limite não é a placa de vídeo'+(nada?', volta para uma boa':''));niv=nada?max(0,NIV.findIndex(v=>v<=1.2)):testando.de}mede();teto=99;ruim=-60}testando=null}
  if(teto==99){return}
  // uma travadinha sozinha não conta; muitos quadros lentos no mesmo segundo contam, mesmo com a média alta
  if((fpsM<57&&!(p>70&&lt<=3))||lt>=9){ruim++;bom=0}else{ruim=max(0,ruim-.5);bom++}
@@ -1779,8 +1784,8 @@ function passo(dt){
  if(passando>0&&(passando-=dt)<=0)$('nebla').classList.remove('on');
  if(estado=='jogo')anda(dt);mares(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);natureza(dt);bolsasNoChao();if(estado=='jogo')corpo(dt);flechas(dt);baloes(dt);efeitos(dt);particulas(dt)}
 // limite de 60: em tela de 60 Hz desenha sempre, em 120 uma vez sim, outra não, e em 90 duas a cada três
-let ult=0,proxQd=0,ivQ=16;
-function quadro(t){requestAnimationFrame(quadro);{const d=t-tQ;tQ=t;ivQ=d;if(d>2&&d<200){QI[iQ++%60]=d;if(d<10.2)rapidas++}}if(trava30&&t-ult<25)return;if(limite&&!medindo&&ivQ<14.5){if(t<proxQd-2.5)return;proxQd=t-proxQd>30?t+16.667:proxQd+16.667}else proxQd=t+16.667;if(medindo){ult=t;return}const real=clamp((t-ult)/1000||.016,.001,.25);ult=t;const t0=performance.now(),n=real>.04?2:1;for(let i=0;i<n;i++)passo(min(.05,real/n));clima();pares(min(.05,real));transmite(real);const t1=performance.now();
+let ult=0,proxQd=0;
+function quadro(t){requestAnimationFrame(quadro);{const d=t-tQ;tQ=t;if(d>2&&d<200){QI[iQ++%60]=d;if(d<10.2)rapidas++;if(iQ%10==0)HZ=telaHz()||60}}if(trava30&&t-ult<25)return;if(limite&&!medindo&&HZ>70){if(t<proxQd-2.5)return;proxQd=t-proxQd>30?t+16.667:proxQd+16.667}else proxQd=t+16.667;if(medindo){ult=t;return}const real=clamp((t-ult)/1000||.016,.001,.25);ult=t;const t0=performance.now(),n=real>.04?2:1;for(let i=0;i<n;i++)passo(min(.05,real/n));clima();pares(min(.05,real));transmite(real);const t1=performance.now();
  if(VIS)camVisual(real);else if(estado=='inicio')camInicio(uT.value);else{camera(min(.05,real));if(estado=='jogo')tela(real);else if(estado=='carta')cartaViva(real);placas()}segue();const t2=performance.now();sombraQ();gpuIni();R.render(S,cam);gpuFim();const t3=performance.now();
  TM.regras+=t1-t0;TM.painel+=t2-t1;TM.desenho+=t3-t2;desempenho(real);}
 

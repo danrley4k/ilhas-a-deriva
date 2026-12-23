@@ -54,11 +54,11 @@ No jogo, `fps · log` embaixo do minimapa. São 9 cenários fixos (`CENAS`, em `
 
 A HUD também entra na conta (log v9): barras mudam por `transform` (função `barra`), textos só quando mudam (`poeTxt`), e o minimapa usa ilhas já desenhadas (`carimboMapa`) sobre um aro fixo. Nada de `width`, `filter` ou `drop-shadow` em coisa que muda durante o jogo: no celular isso pesa mais que o 3D.
 
-Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos.
+Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos. Tudo que persegue algo em movimento (câmera, ossos) usa `firme(k,dt)`: com `1-exp(-k*dt)` o atraso muda com a duração do quadro e o boneco treme. `testes/treme.js`, fora do repositório, mede isso em pixels.
 
 ## Tamanho da HUD, fome e tela cheia
 
-As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celular em pé e deitado são duas `@media` que só trocam medidas. Os nomes têm tamanho fixo em pontos da tela (`poeNome`). Fome e sede: `CORPO` em `public/mundo.js`, usado pelo servidor e pelo navegador (25 e 20 minutos até zerar). Com o celular deitado o jogo pede tela cheia ao virar ou no primeiro toque; o iPhone não oferece isso.
+As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celular em pé e deitado são duas `@media` que só trocam medidas. Os nomes têm tamanho fixo em pontos da tela (`poeNome`). Fome e sede: `CORPO` em `public/mundo.js`, usado pelo servidor e pelo navegador (1 h 30 e 1 h até zerar). Com o celular deitado o jogo pede tela cheia ao virar ou no primeiro toque; o iPhone não oferece isso.
 
 ## Entrada
 
