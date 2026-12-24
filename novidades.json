@@ -1,11 +1,9 @@
 {
-  "id": "2026-12-24-incomum-e-bancadas",
+  "id": "2026-12-24-colisao-e-bancadas",
   "t": [
-    "Ferramenta, arma e armadura comum agora quebram de vez quando a durabilidade acaba",
-    "O incomum é feito do item comum, na bigorna. Dura mais e tem conserto",
-    "Ferramentas e armas: tábua e pregos. Armaduras e escudo: lã e couro",
-    "Pregos saem da forja: uma barra de ferro faz 6",
-    "A lã vem da cabra, junto com o leite. Dona Marola também vende",
+    "O barco não prende mais no nada: agora a colisão tem o formato de verdade do casco",
+    "Ele desliza na lateral do píer e sempre consegue sair",
+    "Barco contra barco também encosta no lugar certo",
     "Forja e bancadas trabalham de verdade: fogo, serra e malho se mexem, e o pronto empilha"
   ]
 }
