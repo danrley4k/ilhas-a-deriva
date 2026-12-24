@@ -230,6 +230,12 @@ São `NTUB` (14) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`
 
 Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, que gasta fome como a corrida.
 
+## Subir pela beirada e o que é duro no cais
+
+Quem nada, ou pula sem alcançar, de encontro ao cais, a uma jangada ou ao cais do navio segura na borda e sobe (`agarra`, `sobeB`, `escala`, em `jogo.js`): mãos na borda, puxa o corpo, apoia o joelho e fica em pé, em 0,7 a 1,15 s. Na jangada, o ponto acompanha as ondas e o movimento dela. Os outros veem pela mensagem `sb`.
+
+`duroCais(nivel)` lista o que segura a pessoa no cais (mourões, portal, barril, caixotes, guindaste, cobertura, mastro, grade de corda), nos mesmos lugares de `caisP`; quem mudar o desenho do cais muda essa lista junto. Mastro e baú das jangadas também seguram. A grade só segura quem anda: pulando, passa por cima. Prova: `sobe.js`.
+
 ## Plantação
 
 Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 12). Em cada um se planta uma semente, que se rega com o cantil e se colhe.

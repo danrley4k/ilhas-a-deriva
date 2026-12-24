@@ -332,6 +332,7 @@ class Mar {
           on: m ? m === this ? 2 : 1 : 0, i: m === this ? o.j.id : undefined, id: this.jogo.contas.saoAmigos(c, o) ? o.id : undefined, pd: o.ped.includes(c.id) ? 1 : 0, gr: this.jogo.noGrupo(c, o) ? 1 : 0, eu: o === c ? 1 : 0 });
       }
       case 'fala': return this.jogo.fala(j, d);
+      case 'sb': if (Array.isArray(d.b) && d.b.length === 3 && d.b.every(Number.isFinite) && perto(d.b[0], d.b[2], 4) && ag - (j.sbEm || 0) > 400) { j.sbEm = ag; const s = JSON.stringify({ t: 'sb', id: j.id, b: d.b.map(r2), T: min(2, max(.4, +d.T || 1)) }); for (const o of this.js.values()) if (o !== j && hypot(o.x - j.x, o.z - j.z) < 130) manda(o, s); } return;      // subiu pela beirada: só para os outros verem
       case 'mm': return this.jogo.mudaMar(j, d.id);
       case '=': {                                                   // responder a um pedido
         const o = c.ped.includes(d.id) && this.jogo.contas.m.get(d.id); if (!o) return; if (d.s) return this.amizade(c, o);
