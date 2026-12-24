@@ -167,11 +167,17 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - Pinheiro da Alta: material `mRe`, com tipo 6 (galho), 7 (galho com neve; por baixo mostra o 6) e 8 (miolo). A textura de `texFolhas` agora tem 1024 x 1024: folhas embaixo, pinheiro em cima.
 - A troca de perto e de longe das pedras é a 14 m no celular e 24 m no PC; seixo e graveto, 8 e 14 m.
 
+## Tubarão (três versões)
+
+- `tubaR` é a receita (para `carneP`), `moldeTB(nv)` guarda cada versão e `vesteT` troca conforme a qualidade. Acima de 46 m da câmera fica a da Leve, que tem a mesma forma.
+- Os ossos (`OSSOT`) e os movimentos são os de antes. A boca abre pelo osso `boca`; os dentes de cima ficam no `cab`.
+- `asa(osso, frente, trás, grossura, cor)` faz qualquer barbatana em perfil de asa. A pele da Alta é o tipo 11 do material dos bichos.
+- Triângulos: 0,7 mil na Leve, 2,5 mil na Média e 7,3 mil na Alta. Antes eram 0,4 mil nas três.
+
 ## Falta fazer
 
 
 
-- um modelo só para todas: tubarão
 - rosto com expressões
 
 ## Farol que dá para entrar (níveis 2 a 5)
