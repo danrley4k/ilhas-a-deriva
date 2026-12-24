@@ -29,6 +29,7 @@ class Contas {
     migra(c);      // equipamento: c.eq e c.be
     require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
+    if (c.alt !== 2) { M.subeCasa(c.casa); M.subeCasa(c.qb); c.alt = 2; }      // paredes mais altas
     if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.MOLDES[c.molde], c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
     if (c.hv !== M.HV) { const antes = { cenoura: 420, batata: 600, milho: 480, mandioca: 900, melancia: 780, algodao: 1200, abobora: 1800 }, ag = Date.now(); for (const o of c.co || []) if (o.p && antes[o.p]) { const T = antes[o.p]; o.g = Math.min(T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k] && M.COISAS[o.k].rap || 1)) / T * M.PLANTA[o.p].T; o.t = ag; } c.hv = M.HV; }
     for (const d in c.mi || {}) { const q = c.mi[d]; if (q && q.t === 'f' && q.a === 'metal') { q.a = 'barra'; q.m = d === 'd' ? 20 : 6; q.n = Math.min(q.m, q.n || 0); } }      // o minério agora vira barra

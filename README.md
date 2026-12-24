@@ -143,6 +143,9 @@ De ponta a ponta a ilha tem uns 86 m (até 24/12 eram uns 70). Ela cresceu sem m
 - **Jangada:** a que estava no raso quando o servidor reiniciou vai para a vaga do píer (`soltaRaso`).
 - **Se aumentar de novo:** o meio precisa continuar igual. Confira com casas feitas pelas regras antigas antes de publicar.
 
+## Telhado, altura e câmera da casa (24/12)
+As paredes têm `ALTURA` 3,2 e cada andar, `ANDAR` 3,22: dá para pular (1,28 m) sem bater a cabeça. As peças foram desenhadas com 2,7 e esticam em `larPassos` (`HA`: a parede inteira por igual; porta e janela só acima da verga). Quem já tinha casa sobe uma vez só (`subeCasa`, `c.alt`). O telhado é sólido: `alturaT` dá a altura dele em qualquer ponto, igual ao desenho; `pisoAlto` deixa pisar em cima e `tetoEm` segura a cabeça por baixo. Telhado e andares não somem mais: quem fica embaixo deles é a câmera (`soltaCam` não deixa atravessar parede; o teto limita a altura). `uDe` diz o que da casa pode ficar transparente: com a câmera dentro do cômodo, nada; em cômodo apertado, só a parede. Provas: `telhado.js` e `vercasa.js`.
+
 ## Celeiro (24/12)
 Peças iguais às da casa, na mesma lista (`c.casa`), com `CELEIRO` (5) no lugar do nível do material. É outra construção: `podePor` não deixa encostar na casa (uma célula de folga) nem misturar peças, o limite é `MAX_CEL` (140) e ele não conta para a vida de 140 (`temLar`). `comodos(mc, true)` devolve os cômodos fechados do celeiro com as portas; com pelo menos um, `c.feitos.celeiro` vale 1 e cabem 20 animais em vez de 8 (`CASTRO`). Baú, bancadas e forja ficam dentro dele pelas mesmas regras da casa.
 
