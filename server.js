@@ -11,7 +11,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 46;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 47;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -92,6 +92,7 @@ function posicao(j, d) {
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
   j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
   j.cc = car ? [car.id, car.u, car.w, car.l] : null; j.arc = d.w === 1 ? 1 : 0; j.lav = d.w;      // w: 1 arco, 2 enxada, 3 pá na mão
+  j.bh = Array.isArray(d.b) && Number.isFinite(d.b[0]) ? [Math.round(Math.max(-4, Math.min(9, d.b[0])) * 100) / 100, d.b[1] ? 1 : 0] : 0;      // em cima de um barco: altura dos pés em relação a ele, e se está no ar
   j.mar.poeTxt(j);
 }
 

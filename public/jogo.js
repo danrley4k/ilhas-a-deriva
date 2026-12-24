@@ -2147,7 +2147,8 @@ function parede(w,alt,n,p,ry){const r=[0,ry,0],ps=[],m=w/2;for(let i=0;i<n;i++){
 function palha(L,s0,s1,n){const p=[],q=[];for(let i=0;i<=n;i++){const x=-L/2+L*i/n;q.push([[x,-s0,.02],[x,-s1-(i%2?.17:0)-rr()*.07,.1+rr()*.05]])}for(let i=0;i<n;i++){const[a,b]=q[i],[c,d]=q[i+1];i%2?p.push(...a,...b,...c,...c,...b,...d):p.push(...a,...b,...d,...a,...d,...c)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));return g}
 const lanterna=(x,y,z,g=.22)=>[P(con(.13,.1,6),'#2f383e',[x,y+.17,z]),P(tubo(.07,.085,.19,6),'#ffe09a',[x,y+.03,z],[0,0,0],1,.02,{g:2.5}),P(cil(.1,.115,.05,5),'#2f383e',[x,y-.09,z]),viga([x,y+.2,z],[x,y+.2+g,z],.012,'#2f383e',3)];
 const barril=(x,y,z,e=1)=>[P(tubo(.3*e,.24*e,.38*e,8),'#a06d3f',[x,y+.57*e,z],[PI,0,0],1,.07),P(tubo(.3*e,.24*e,.38*e,8),'#955f35',[x,y+.19*e,z],[0,0,0],1,.07),P(tubo(.315*e,.315*e,.07*e,8),'#5d7f8e',[x,y+.38*e,z]),P(new T.CircleGeometry(.235*e,8).rotateX(-PI/2),'#7a5232',[x,y+.74*e,z])];
-const caixote=(x,y,z,e,r=0)=>[P(cub(e,e,e),'#b98753',[x,y+e/2,z],[0,r,0]),P(cub(e*1.06,e*.14,e*1.06),'#8a5f3a',[x,y+e*.93,z],[0,r,0]),P(cub(e*1.06,e*.14,e*1.06),'#8a5f3a',[x,y+e*.07,z],[0,r,0])];
+// o miolo é um pouco mais baixo que a tampa: no mesmo plano, as duas cores brigavam e a tampa piscava
+const caixote=(x,y,z,e,r=0)=>[P(cub(e,e*.96,e),'#b98753',[x,y+e/2,z],[0,r,0]),P(cub(e*1.06,e*.14,e*1.06),'#8a5f3a',[x,y+e*.93,z],[0,r,0]),P(cub(e*1.06,e*.14,e*1.06),'#8a5f3a',[x,y+e*.07,z],[0,r,0])];
 const boia=(p,r)=>[0,1,2,3].map(i=>P(new T.TorusGeometry(.27,.075,4,3,PI/2).rotateZ(i*PI/2),i%2?'#fff6e6':'#f0503a',p,r,1,.02));
 const vidraca=(x,y,z,ry,abas)=>{const r=[0,ry,0],q=(g,k,o)=>P(g,k,[x,y,z],r,1,.03,o),l=[q(cub(1,.92,.09),'#6b4528'),q(face([-.4,-.36,.05],[.4,-.36,.05],[.4,.36,.05],[-.4,.36,.05]),'#6f97a3',{g:1.75}),q(cub(.05,.72,.04).translate(0,0,.06),'#6b4528'),q(cub(.8,.05,.04).translate(0,0,.06),'#6b4528'),q(cub(1.12,.07,.2).translate(0,-.48,.07),'#8a5f3a')];
  if(abas)for(const k of[-1,1])l.push(q(cub(.46,.86,.04).translate(k*.23,0,0).rotateY(-k*.5).translate(k*.5,0,.05),'#3fa7a0'));return l};
@@ -3131,17 +3132,18 @@ function nauLuz(K){const p=[],c=[],ix=[],v=(x,y,z,...q)=>{p.push(x,y,z);c.push(.
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aC',new T.Float32BufferAttribute(c,4));g.setIndex(ix);g.boundingSphere=new T.Sphere(V(0,2,0),R_+10);return g}
 /* o porão por dentro: só aparece para quem está nele, no lugar do casco e do convés (sem a parede de fora, dá para ver de qualquer lado). A tampa invisível (mTampa) é desenhada antes do mar e não deixa a água aparecer dentro do barco */
 const GPOR={},mTampa=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide});
-function poraoG(n){if(GPOR[n])return GPOR[n];const K=Mundo.casco(n),{a:A,por:Q,c}=K,b=[],N=10,DZ=[0,0,0],TB=['#b98450','#a97543','#c39260','#9d6b3b'],W=Array.from({length:N+1},(_,i)=>lerp(Q.r,Q.v,i/N)),m=w=>K.meia(w)-.05,hp=w=>Mundo.MEIAP(K,w)+.12;
+function poraoG(n){if(GPOR[n])return GPOR[n];const K=Mundo.casco(n),{a:A,por:Q,c}=K,b=[],cx=[],N=10,DZ=[0,0,0],TB=['#b98450','#a97543','#c39260','#9d6b3b'],W=Array.from({length:N+1},(_,i)=>lerp(Q.r,Q.v,i/N)),m=w=>K.meia(w)-.05,hp=w=>Mundo.MEIAP(K,w)+.12;
  for(let i=0;i<N;i++){const z0=W[i],z1=W[i+1];for(let k=0;k<4;k++){const u=e=>-1+e/2;b.push(P(face([u(k)*hp(z0),Q.f,z0],[u(k)*hp(z1),Q.f,z1],[u(k+1)*hp(z1),Q.f,z1],[u(k+1)*hp(z0),Q.f,z0]),TB[(i+k*3)%4],DZ,DZ,1,.05))}
   for(const s of[1,-1])for(const[y0,y1,e0,e1,C]of[[Q.f,.25,0,.55,'#7a4a2c'],[.25,A-.05,.55,1,'#8f5a36']]){const x=(w,e)=>s*lerp(hp(w),m(w),e),q=[[x(z0,e0),y0,z0],[x(z1,e0),y0,z1],[x(z1,e1),y1,z1],[x(z0,e1),y1,z0]];if(s<0)q.reverse();b.push(P(face(...q),C,DZ,DZ,1,.08))}
   if(i%2)for(const s of[1,-1])b.push(viga([s*(hp(z0)-.02),Q.f,z0],[s*(m(z0)-.04),A,z0],.06,'#5f3c22',4))}
  for(const[w,s]of[[Q.r,1],[Q.v,-1]]){const q=[[-hp(w),Q.f,w],[hp(w),Q.f,w],[m(w),A-.05,w],[-m(w),A-.05,w]];if(s<0)q.reverse();b.push(P(face(...q),'#7a4a2c',DZ,DZ,1,.05))}
  // beirada do convés em volta, os mastros, a escada, a carga, as redes e a lanterna
  for(let i=0;i<N;i++)for(const s of[1,-1])b.push(viga([s*m(W[i]),A,W[i]],[s*m(W[i+1]),A,W[i+1]],.07,'#c28d56',4));for(const[u,w,r]of K.mastros)b.push(P(cil(r,r+.03,A-Q.f,8),'#7a4a28',[u,(A+Q.f)/2,w]));{const L_=Q.b-Q.a,h=A-Q.f;for(let i=0;i<7;i++)b.push(P(cub(Q.l*2-.1,.06,.24),TB[i%4],[0,A-(i+1)*h/7.4,Q.a+L_*(i+.7)/7.4],DZ,1,.04));for(const s of[1,-1])b.push(viga([s*(Q.l-.04),A+.1,Q.a],[s*(Q.l-.04),Q.f,Q.b],.055,'#6d4629',4))}
- const la=(w,s,f)=>{const u=s*(Mundo.MEIAP(K,w)+.2);b.push(...f(u,w))};let q=0;for(const w of[-.62,-.5,-.38,.42,.55].map(v=>v*c))for(const s of[1,-1]){la(w,s,(u,z)=>q%3==0?barril(u,Q.f,z,.95):q%3==1?[...caixote(u,Q.f,z,.56,.2*s),...caixote(u+.03*s,Q.f+.56,z,.4,.5)]:caixote(u,Q.f,z,.62,-.15));q++}
- b.push(...lanterna(0,A-.35,-.33*c,.05));const g=junta(b),V_=[];for(let i=0;i<N;i++){const x0=m(W[i])+.05,x1=m(W[i+1])+.05,z0=W[i],z1=W[i+1];V_.push(-x0,0,z0,x0,0,z0,x1,0,z1,-x0,0,z0,x1,0,z1,-x1,0,z1)}const t=new T.BufferGeometry();t.setAttribute('position',new T.Float32BufferAttribute(V_,3));return GPOR[n]=[g,t]}
+ const la=(w,s,f)=>{const u=s*(Mundo.MEIAP(K,w)+.2);cx.push(...f(u,w))};let q=0;for(const w of[-.62,-.5,-.38,.42,.55].map(v=>v*c))for(const s of[1,-1]){la(w,s,(u,z)=>q%3==0?barril(u,Q.f,z,.95):q%3==1?[...caixote(u,Q.f,z,.56,.2*s),...caixote(u+.03*s,Q.f+.56,z,.4,.5)]:caixote(u,Q.f,z,.62,-.15));q++}
+ b.push(...lanterna(0,A-.35,-.33*c,.05));const g=junta(b),V_=[];for(let i=0;i<N;i++){const x0=m(W[i])+.05,x1=m(W[i+1])+.05,z0=W[i],z1=W[i+1];V_.push(-x0,0,z0,x0,0,z0,x1,0,z1,-x0,0,z0,x1,0,z1,-x1,0,z1)}const t=new T.BufferGeometry();t.setAttribute('position',new T.Float32BufferAttribute(V_,3));return GPOR[n]=[g,t,junta(cx)]}
 // o barco em que a pessoa está: no porão, aparece só ele por dentro
-let PORV=null;function mostraPorao(){const N=nauAqui(),em=N&&N.K.por&&PL.y-N.r.position.y<N.K.a-.55&&N.r.userData.nau;if(PORV&&PORV!==em){PORV.userData.porao.visible=false;for(const o of PORV.children)if(o!==PORV.userData.porao)o.visible=o.userData.vi??true;PORV=null}if(em&&!PORV){const g=em;if(!g.userData.porao){const[a,t]=poraoG(N.K.n),q=new T.Group(),tp=new T.Mesh(t,mTampa);tp.position.y=.5;tp.renderOrder=4.5;q.add(malha(a,mS),soAqui(tp));g.add(q);g.userData.porao=q}for(const o of g.children)if(o!==g.userData.porao){o.userData.vi=o.visible;o.visible=false}g.userData.porao.visible=true;PORV=g}}
+let PORV=null;function mostraPorao(){const N=nauAqui(),em=N&&N.K.por&&PL.y-N.r.position.y<N.K.a-.55&&N.r.userData.nau;if(PORV&&PORV!==em){PORV.userData.porao.visible=false;for(const o of PORV.children)if(o!==PORV.userData.porao)o.visible=o.userData.vi??true;PORV=null}if(em&&!PORV){const g=em;if(!g.userData.porao){/* a carga recebe sombra mas não faz: com o navio balançando, a sombra dela mesma piscava nas tampas */
+ const[a,t,cx]=poraoG(N.K.n),q=new T.Group(),tp=new T.Mesh(t,mTampa),ca=malha(cx,mS);ca.castShadow=false;tp.position.y=.5;tp.renderOrder=4.5;q.add(malha(a,mS),ca,soAqui(tp));g.add(q);g.userData.porao=q}for(const o of g.children)if(o!==g.userData.porao){o.userData.vi=o.visible;o.visible=false}g.userData.porao.visible=true;PORV=g}}
 function vesteNau(h,code,s){let g=h.userData.nau;const ch=code?code+'.'+s:'';if(g&&g.userData.ch===ch)return;if(g){if(PORV===g)PORV=null;h.remove(g);if(g.userData.luz)g.userData.luz.geometry.dispose();h.userData.nau=null}if(!code)return;const K=Mundo.casco(code&31);g=new T.Group();g.userData.ch=ch;const q0=QL&&h===jg.g&&(CARR||cgP)?QL:0,[g0,g1]=nauG(code,s,q0),m=malha(g0,q0>1?mTo:mS),r=g.userData.vela=malha(g1,mJa);g.userData.corpo=m;g.userData.code=code;g.userData.cr=s;g.userData.q=q0;sombraS(m);sombraS(r);g.add(m,r);g.userData.can=[];
  for(let i=0;i<(code>>5&7);i++){const q=malha(canG(),mS),[x,z]=K.can[i];q.position.set(x,K.a,z);q.rotation.y=YCAN[i];g.add(q);g.userData.can.push(q)}if(code&256){const q=g.userData.luz=new T.Mesh(nauLuz(K),mClaro);soAqui(q).renderOrder=8;q.visible=false;q.onBeforeRender=()=>{};g.add(q)}h.add(g);h.userData.nau=g}
 /* canhão em uso. MC: { i qual, id de quem é o navio, X, Z onde a bala cai }; RC: quando cada um fica pronto; CCO: recuo depois do tiro */
@@ -6092,11 +6094,14 @@ function sobeCarona(P,q){ const[x,z]=doJan(P.r.position,P.r.rotation.y,q[0],q[1]
 // a borda do navio: no convés, só passa para fora pulando ou se do outro lado tem o píer
 function foraBorda(x,z){const ve=(p,yaw,K)=>{if(!K.nau||PL.y<p.y-.2||PL.y>p.y+3)return false;const[a,b]=naJan(p,yaw,PL.x,PL.z);if(!noC(K,a,b))return false;const[u,w]=naJan(p,yaw,x,z);if(noC(K,u,w,-.2))return false;if(!noC(K,a,b,-.2)&&(abs(u)<abs(a)||abs(w)<abs(b)))return false;const D=hypot(x-PL.x,z-PL.z)||1;for(const e of[.7,1.2])if(abs(chaoEm(x+(x-PL.x)/D*e,z+(z-PL.z)/D*e)-PL.y)<.8)return false;return true};
  if(naMinha())return ve(B,B.yaw,KJ());if(CAR)return ve(CAR.P.r.position,CAR.P.r.rotation.y,KP(CAR.P));return false}
+/* com qualquer janela aberta (bancada, mochila, mapa, conversa) as teclas não valem, mas o corpo termina o que começou: o pulo segue até o chão, a corrida para e quem nada boia */
+let soCai=false;function corpoSo(dt){if(morto||PL.bordo||MC||estado=='fim'||estado=='caiu'||PL.chao&&PL.vel<.15&&!PL.sb)return;soCai=true;anda(dt);soCai=false;PL.passo+=dt*cadencia(PL.vel);H.g.rotation.order='YXZ';H.g.position.set(PL.x,PL.y,PL.z);H.g.rotation.set(PL.nada?1.08:0,PL.yaw,0);
+ if(PL.sb){camSb(PL.sb,sbO);poseia(H,{modo:0,sb:[min(1,PL.sb.t),sbO[3],sbO[4]],vel:0,passo:0,golpe:-1,dor:PL.dor},dt)}else if(PL.nada){H.g.position.y+=.62;poseia(H,{modo:2,t:uT.value*2.5,vel:0},dt)}else poseia(H,{modo:0,vel:PL.vel,passo:PL.passo,golpe:-1,mart:-1,pega:-1,dor:PL.dor,ar:!PL.chao,vy:PL.vy,x:PL.x,y:PL.y,z:PL.z},dt)}
 function anda(dt){
- const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+joy.y;let s=(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x;if(PL.bordo)s+=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);else cy-=((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*dt*2.2;
+ const f=soCai?0:(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+joy.y;let s=soCai?0:(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x;if(PL.bordo)s+=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);else if(!soCai)cy-=((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*dt*2.2;
  if(PL.bordo){PL.sb=null;navega(dt,clamp(f,-1,1),clamp(s,-1,1));return}if(MC){if(hypot(f,s)>.45&&MC.t>.35||K.Space)soltaCan();else return}if(PL.sb){sobeB(dt);return}
- noTorre();if(PL.chao)PL.yc=PL.y;const yq=min(PL.y,PL.yc??PL.y),ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||(joy.c=hypot(joy.x,joy.y)>(joy.c?.78:.93)));if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
- const v=l>.1?(PL.nada?cor?ANDA.nadaR:ANDA.nado:cor?ANDA.corre:ANDA.passo)*min(1,l)*(PL.golpe>=0?.45:1)*(PL.len>performance.now()?.55:1):0;PL.vel=lerp(PL.vel,v,1-Math.exp(-dt*12));
+ noTorre();if(PL.chao)PL.yc=PL.y;const yq=min(PL.y,PL.yc??PL.y),ox=PL.x,oz=PL.z;let l=hypot(f,s),fx=sin(cy),fz=cos(cy),mx=fx*f-fz*s,mz=fz*f+fx*s,cor=(K.ShiftLeft||K.ShiftRight||(joy.c=hypot(joy.x,joy.y)>(joy.c?.78:.93)));if(soCai){IR=null;l=PL.chao||PL.nada||PL.vel<.5?0:1;mx=sin(PL.yaw);mz=cos(PL.yaw)}else if(IR){if(l>.1)IR=null;else{const q=vaiAte(dt);if(q){l=1;[mx,mz,cor]=q}}}
+ const v=soCai?l*PL.vel:l>.1?(PL.nada?cor?ANDA.nadaR:ANDA.nado:cor?ANDA.corre:ANDA.passo)*min(1,l)*(PL.golpe>=0?.45:1)*(PL.len>performance.now()?.55:1):0;PL.vel=lerp(PL.vel,v,1-Math.exp(-dt*12));
  if(l>.1){PL.yaw+=dif(PL.yaw,atan2(mx,mz))*(PL.golpe>=0&&PL.alvo?0:1-Math.exp(-dt*13));const st=PL.vel*dt,ux=mx/hypot(mx,mz),uz=mz/hypot(mx,mz);
   const livre=(x,z)=>{if(CAR&&PL.chao&&CAR.P.vj>1.5){const[u,w]=naJan(CAR.P.r.position,CAR.P.r.rotation.y,x,z);if(!noC(KP(CAR.P),u,w,-.12))return false}if(PL.chao&&foraBorda(x,z))return false;const h=pisa(x,z,yq,PL.y);if(PL.tor&&PL.y-h>1.25&&PL.chao||tetoEm(x,z,yq,PL.y)-h<1.62)return false;return h-PL.y<(pisoEm(x,z,yq,PL.y)>-50||pisoN(x,z)===NAU.CAIS_N?1.35:.55+st*1.6)||PL.nada&&h<.9&&h<=alt(x,z)+.25};
   if((PL.nada||!PL.chao&&PL.vy<1)&&!CAR&&!PL.tor&&agarra(ux,uz)){sobeB(dt);return}
@@ -6105,7 +6110,7 @@ function anda(dt){
  if(NVM.f)nvoAnda(dt);duros(ox,oz);paredes(ox,oz);torreAnda(ox,oz);cercaAnda(ox,oz);cercaSolta(ox,oz);PL.x=clamp(PL.x,-W*.96,W*.96);PL.z=clamp(PL.z,-W*.96,W*.96);
  const h=pisa(PL.x,PL.z,yq,PL.y),ag=ondaR(PL.x,PL.z),era=PL.nada;if(PL.vy>0&&PL.y+1.72>tetoEm(PL.x,PL.z,yq,PL.y))PL.vy=0;PL.nada=h<ag-1.15&&PL.y<ag-.6;
  if(PL.nada){if(!era){SOM.agua();solta(PL.x,ag,PL.z,'#f2fffd',22,{e:1,s:.05,vy:3.6})}PL.y=lerp(PL.y,ag-1.12,1-Math.exp(-dt*7));PL.vy=0;PL.chao=false;PL.fundo+=(-h>2.6?dt:-dt*2);PL.fundo=max(0,PL.fundo)}
- else{PL.fundo=0;if(PL.chao&&K.Space){PL.vy=6.6;PL.chao=false}PL.vy-=17*dt;PL.y+=PL.vy*dt;if(PL.y<=h||PL.chao&&PL.y-h<.5&&PL.vy<=0){PL.y=PL.y<h?lerp(PL.y,h,1-Math.exp(-dt*22)):h;if(PL.y<h-.6)PL.y=h-.6;PL.vy=0;PL.chao=true}else PL.chao=PL.y-h<.05;if(PL.y<ag-1.1&&h<ag-1.15)PL.nada=true}
+ else{PL.fundo=0;if(PL.chao&&K.Space&&!soCai){PL.vy=6.6;PL.chao=false}PL.vy-=17*dt;PL.y+=PL.vy*dt;if(PL.y<=h||PL.chao&&PL.y-h<.5&&PL.vy<=0){PL.y=PL.y<h?lerp(PL.y,h,1-Math.exp(-dt*22)):h;if(PL.y<h-.6)PL.y=h-.6;PL.vy=0;PL.chao=true}else PL.chao=PL.y-h<.05;if(PL.y<ag-1.1&&h<ag-1.15)PL.nada=true}
 
  achaCarona();if(cor&&l>.1)J.fome-=dt*CORPO.corre}
 /* vida da jangada (servidor/jangada.js decide). J.jv: quanto resta; vazio, está inteira */
@@ -6534,7 +6539,7 @@ function martelando(dt){if(!(PL.mart>=0))return;const a=PL.mart;PL.mart+=dt/1.2;
 /* com a janela do baú ou da mesa aberta o corpo continua: mãos na tampa, martelo na bancada */
 function naJanela(dt){
  const b=estado=='base'&&!CXA&&MINHA&&MINHA.bau;if(b){if(!(PL.ab>=0))PL.ab=0;PL.ab=min(.85,PL.ab+dt/.8);PL.guarda=.4}else if(PL.ab>=0&&(PL.ab+=dt*.5)>=1)PL.ab=-1;
- if(estado=='base'||estado=='mesa')if(!PL.bordo&&!PL.nada&&!morto){martelando(dt);if(PL.mart<0&&!b&&H.fer=='fH')empunha(H,ferBase());poseia(H,{modo:0,vel:0,passo:0,golpe:-1,mart:PL.mart,pega:PL.ab>=0?PL.ab:-1,tp:'tampa',x:PL.x,y:PL.y,z:PL.z,vy:0},dt)}}
+ if(estado=='base'||estado=='mesa')if(!PL.bordo&&!PL.nada&&!morto&&PL.chao&&PL.vel<.15){martelando(dt);if(PL.mart<0&&!b&&H.fer=='fH')empunha(H,ferBase());poseia(H,{modo:0,vel:0,passo:0,golpe:-1,mart:PL.mart,pega:PL.ab>=0?PL.ab:-1,tp:'tampa',x:PL.x,y:PL.y,z:PL.z,vy:0},dt)}}
 /* tampa com peso: abre, passa um pouco do ponto e volta; ao fechar, dá uma quicada */
 const mola=(o,a,dt)=>{for(let t=dt;t>0;t-=.02){const h=min(t,.02);o.v=((o.v||0)+(a-o.a)*95*h)*Math.exp(-7.5*h);o.a+=o.v*h;if(o.a<0){o.a=0;o.v*=-.32}}return abs(o.v)>.01||abs(a-o.a)>.004};
 let tFum=0,fogoP=null;
@@ -6827,7 +6832,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld();SPA.suja=true}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=46;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=47;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
@@ -6849,27 +6854,29 @@ function vestePar(P,s,v,n,f=P.fem,vi=P.vis){
  P.slot=s;P.fem=f;P.vis=vi;P.vela=v;P.n=n}
 function poeCor(s,f=fem,vi=vis){if(estado!='inicio'||marN)grava('ilhas-cor',String(s));const nova=s!==cor;cor=s;if(nova)vesteJg();H.malha.geometry=pessoaGeo(s,f,vi||visPad(s))}
 /* chegam posições dos outros: o servidor já conferiu, aqui só entram números válidos */
-function recebeS(l){const ag=performance.now();for(const[id,a,f,cr,na]of l){if(!Array.isArray(a)||a.length<12)continue;let P=PAR.get(id);if(!P)P=criaPar(id);
- if(P.slot<0)vestePar(P,0,0,'');{const v=f&1|(f&16?2:0)|(f&32?4:0);if(P.vela!==v||(P.na||0)!==(na|0)){P.na=na|0;vestePar(P,P.slot,v,P.n)}}P.pausa=!!(f&4);P.arma=!!(f&8);P.mac=!!(f&64);P.p.col=P.col=!!(f&128);P.mac=f&8192?'fEn':f&16384?'fPa':f&256?'fE':P.mac?'fM':null;equipa(P.p,!!(f&512),!!(f&1024),f&4096?2:f&2048?1:0);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag,c:Array.isArray(cr)&&cr.length==4&&cr.every(Number.isFinite)?cr:null});if(P.buf.length>24)P.buf.shift()}}}
+function recebeS(l){const ag=performance.now();for(const[id,a,f,cr,na,bh]of l){if(!Array.isArray(a)||a.length<12)continue;let P=PAR.get(id);if(!P)P=criaPar(id);
+ if(P.slot<0)vestePar(P,0,0,'');{const v=f&1|(f&16?2:0)|(f&32?4:0);if(P.vela!==v||(P.na||0)!==(na|0)){P.na=na|0;vestePar(P,P.slot,v,P.n)}}P.pausa=!!(f&4);P.arma=!!(f&8);P.mac=!!(f&64);P.p.col=P.col=!!(f&128);P.mac=f&8192?'fEn':f&16384?'fPa':f&256?'fE':P.mac?'fM':null;equipa(P.p,!!(f&512),!!(f&1024),f&4096?2:f&2048?1:0);const u=P.buf[P.buf.length-1];if(!u||a[0]>u.a[0]||a[0]<u.a[0]-4000){if(u&&a[0]<u.a[0])P.buf=[];P.buf.push({a,r:ag,h:Array.isArray(bh)&&Number.isFinite(bh[0])?bh:null,c:Array.isArray(cr)&&cr.length==4&&cr.every(Number.isFinite)?cr:null});if(P.buf.length>24)P.buf.shift()}}}
 function recebeQ(d){let P=PAR.get(d.id);if(!P)P=criaPar(d.id);P.nv=d.v;P.c=!!d.c;P.h=d.h??100;if(SEL===P)pintaAlvo();vestePar(P,clamp(d.s|0,0,3),max(0,P.vela),limpaNome(d.n)||'Náufrago',d.fe?1:0,visOk(d.vi)||visPad(clamp(d.s|0,0,3)))}
 const atraso=()=>{if(!RTT.length)return null;const o=[...RTT].sort((a,b)=>a-b);return round(o[o.length>>1])};
 const noMar=()=>ISL.filter(I=>I.d&&I.d.o).length+(MINHA?0:1);
 function pintaRede(){pintaOn();if(performance.now()-tOn>1500)quantos()}
 const r2=v=>round(v*100)/100;
+/* em cima de um barco (o meu ou o de outro): a altura dos pés em relação a ele, já sem a inclinação, e se estou no ar. A onda de cada tela é diferente: só com a altura do mundo, os outros me viam flutuando ou afundado no convés */
+function sobreB(){const r=CAR?CAR.P.r:naMinha()?jg.g:null;if(!r)return;const p=r.position,q=r.rotation,[u,w]=naJan(p,q.y,PL.x,PL.z);return[r2(PL.y-p.y+w*sin(q.x)-u*sin(q.z)),PL.chao?0:1]}
 function transmite(dt){
  if(!ligado||morto||estado=='inicio'||estado=='caiu')return;tEnv-=dt;if(tEnv>0)return;tEnv=1/12;const h=estado=='jogo'?0:1;
- const a=[0,r2(PL.x),r2(PL.y),r2(PL.z),r2(PL.yaw%(2*PI)),r2(PL.vel),PL.bordo?1:PL.nada?2:0,nGolpe,r2(B.x),r2(B.z),r2(B.yaw%(2*PI)),pronta()?r2(B.v):-99],w=ARMA?1:VARA?0:arma()=='enxada'?2:arma()=='pa'?3:0,c=CAR?[CAR.P.id,r2(CAR.u),r2(CAR.w),r2(dif(CAR.r,PL.yaw))]:undefined,k=a.join()+h+ep+w+(c||'');
- if(k===ultEnv){if(++quieto>4)return}else quieto=0;ultEnv=k;a[0]=round(performance.now());if(ws.bufferedAmount<16384)manda({p:a,h,e:ep,w,c})}
+ const a=[0,r2(PL.x),r2(PL.y),r2(PL.z),r2(PL.yaw%(2*PI)),r2(PL.vel),PL.bordo?1:PL.nada?2:0,nGolpe,r2(B.x),r2(B.z),r2(B.yaw%(2*PI)),pronta()?r2(B.v):-99],w=ARMA?1:VARA?0:arma()=='enxada'?2:arma()=='pa'?3:0,c=CAR?[CAR.P.id,r2(CAR.u),r2(CAR.w),r2(dif(CAR.r,PL.yaw))]:undefined,b=sobreB(),k=a.join()+h+ep+w+(c||'')+(b||'');
+ if(k===ultEnv){if(++quieto>4)return}else quieto=0;ultEnv=k;a[0]=round(performance.now());if(ws.bufferedAmount<16384)manda({p:a,h,e:ep,w,c,b})}
 /* desenha os outros um pouco no passado, entre duas posições conhecidas: assim deslizam em vez de pular */
 const mist=(a,b,k)=>[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>i==4||i==10?a[i]+dif(a[i],b[i])*k:i==6||i==7?b[i]:lerp(a[i],b[i],k));
 function naFrente(x,z,yaw){let m=null,md=1e9;const fx=sin(yaw),fz=cos(yaw);for(const I of ISL){if(hypot(I.x-x,I.z-z)>I.m.r*1.8)continue;for(const n of I.nos){if(doChaoP(n))continue;const dx=n.x-x,dz=n.z-z,d=hypot(dx,dz);if(d>n.r+2.1||!n.vivo&&!n.cai)continue;const s=d-(dx*fx+dz*fz)/(d||1)*1.8;if(s<md){md=s;m=n}}}return m}
-let vP=0,vDet=-1;const RP=MOVEL?[6,7,5]:[12,14,12];      // com muita gente junta: quantos têm o corpo completo, quantos se mexem em todo quadro e quantos fazem sombra, dos mais perto para os mais longe
+const vPar=V();let vP=0,vDet=-1;const RP=MOVEL?[6,7,5]:[12,14,12];      // com muita gente junta: quantos têm o corpo completo, quantos se mexem em todo quadro e quantos fazem sombra, dos mais perto para os mais longe
 function pares(dt){
  const ag=performance.now();if(++vP%10==0){const c=cam.position,l=[...PAR.values()].filter(P=>P.on);if(l.length>5)l.sort((a,b)=>hypot(a.x-c.x,a.z-c.z)-hypot(b.x-c.x,b.z-c.z));l.forEach((P,i)=>{P.rk=i;const s=i<RP[2];if(P.p.malha.castShadow!==s)P.p.malha.castShadow=s})}
  for(const P of PAR.values()){const b=P.buf;if(!b.length)continue;const u=b[b.length-1],alvo=u.a[0]+(ag-u.r)-ATRASO;if(abs(alvo-P.clk)>700)P.clk=alvo;else P.clk+=dt*1000+(alvo-P.clk-dt*1000)*min(1,dt*2);
   let a=u.a;if(P.clk<=b[0].a[0])a=b[0].a;else if(P.clk<u.a[0]){for(let i=b.length-1;i>0;i--)if(b[i-1].a[0]<=P.clk){a=mist(b[i-1].a,b[i].a,(P.clk-b[i-1].a[0])/max(1,b[i].a[0]-b[i-1].a[0]));break}}
   else if(b.length>1){const v=b[b.length-2].a,q=u.a[0]-v[0],k=min(220,P.clk-u.a[0])/max(40,q);if(q<400){a=mist(v,u.a,1+k)}}
-  P.cr=b[0].c;for(const e of b)if(e.a[0]<=P.clk+60)P.cr=e.c;P.vj=a[11];
+  P.cr=b[0].c;P.bh=b[0].h;for(const e of b)if(e.a[0]<=P.clk+60){P.cr=e.c;P.bh=e.h}P.vj=a[11];if(P.bh&&!P.cr&&a[11]>-90&&a[6]===0){const[u,w]=naJan(vPar.set(a[8],0,a[9]),a[10],a[1],a[3]);P.cr=[P.id,u,w,dif(a[10],a[4])]}
   const longe=!(CAR&&CAR.P===P)&&hypot(a[1]-PL.x,a[3]-PL.z)>330,modo=a[6],jv=a[11]>-90;P.x=a[1];P.z=a[3];P.y=a[2];P.modo=modo;P.on=true;P.g.visible=!longe;P.r.visible=!longe&&jv;const dc=hypot(a[1]-cam.position.x,a[3]-cam.position.z);P.tag.visible=!longe&&dc>4.5&&dc<150&&!!P.n;if(longe)continue;
   const rk=P.rk||0,det=dc<QA.gente&&rk<RP[0],dp=vivaQ(P,dt,a[1],a[2]+1,a[3],dc,2.6,rk<RP[1]?1:2),po=dp>0;if(P.det!==det&&(P.det===undefined||vDet!==vP)){vDet=vP;P.det=det;P.p.malha.geometry=corpoPar(max(0,P.slot),P.fem,P.vis,!det)}
   if(jv){const k_=KP(P),e1=k_.nau?k_.c*.6:2,e2=k_.nau?k_.l*.75:1.7,am=k_.nau?.55:.8,x=a[8],z=a[9],s=sin(a[10]),c=cos(a[10]),n1=ondaR(x+s*e1,z+c*e1),n2=ondaR(x-s*e1,z-c*e1),n3=ondaR(x+c*e2,z-s*e2),n4=ondaR(x-c*e2,z+s*e2);P.r.position.set(x,(n1+n2+n3+n4)/4+.16,z);P.r.rotation.set(-atan2(n1-n2,e1*2)*am-max(0,a[11])*.004,a[10],atan2(n3-n4,e2*2)*am);
@@ -6878,12 +6885,12 @@ function pares(dt){
   if(P.sb){const s=P.sb;s.t+=dt/s.T;if(s.e>0)s.e-=dt;else if(!s.a){s.a=[a[1],a[2],a[3]];s.t=0}if(s.a){camSb(s,sbP);if(s.t<1){P.g.position.set(sbP[0],sbP[1],sbP[2]);P.g.rotation.set(0,atan2(s.b[0]-s.a[0],s.b[2]-s.a[2]),0);empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:0,sb:[s.t,sbP[3],sbP[4]],vel:0,passo:0,golpe:-1,dor:P.dor},dp);poeNome(P.tag,P.g.position,1);continue}P.sb=null}}
   if(modo==1&&jv&&P.na){const k_=KP(P),v=pTmp.set(k_.ass[0],k_.a+k_.ass[2],k_.ass[1]).applyEuler(P.r.rotation);P.g.position.copy(P.r.position).add(v);P.g.rotation.copy(P.r.rotation);empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:0,vel:0,passo:0,golpe:-1,dor:P.dor},dp)}
   else if(modo==1&&jv){const v=pTmp.set(0,.2,-1.38).multiplyScalar(P.r.scale.x).applyEuler(P.r.rotation);P.g.position.copy(P.r.position).add(v);P.g.rotation.copy(P.r.rotation);empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:1,e:P.r.scale.x,fixo:true,rem:a[5]>.1?sin(uT.value*4)*.12:0},dp)}
-  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3],a[2])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dp)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}if(po)poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,dor:P.dor,tipo:P.tipo,pega:P.psc?P.psc.a:-1,tp:'pesca',ar:a[2]-max(pisa(a[1],a[3],a[2],a[2]),P.cr?ondaR(a[1],a[3])+.8:-99)>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dp)}}
+  else{const nd=modo==2;P.g.position.set(a[1],nd?ondaR(a[1],a[3])-.5:max(a[2],chaoEm(a[1],a[3],a[2])-.4),a[3]);P.g.rotation.set(nd?1.08:0,a[4],0);if(nd){empunha(P.p,null);P.guarda=.01;if(po)poseia(P.p,{modo:2,t:uT.value*(a[5]>.5?6:2.5),vel:a[5]},dp)}else{if(P.golpe>=0&&P.no){const v=chega(P.no,P.tipo,a[1],a[3],P.golpe);P.g.position.x+=sin(a[4])*v;P.g.position.z+=cos(a[4])*v}if(po)poseia(P.p,{modo:0,vel:a[5],passo:P.passo,golpe:P.golpe,mart:P.mart,dor:P.dor,tipo:P.tipo,pega:P.psc?P.psc.a:-1,tp:'pesca',ar:P.bh?!!P.bh[1]:a[2]-max(pisa(a[1],a[3],a[2],a[2]),P.cr?ondaR(a[1],a[3])+.8:-99)>.3,vy:P.vy,x:a[1],y:a[2],z:a[3]},dp)}}
   poeNome(P.tag,P.g.position,1);P.tag.material.opacity=P.pausa?.5:1}
  leva();
  // quem está de carona é desenhado a partir da jangada que aparece aqui (a minha ou a de outro), não da posição que chegou: assim não escorrega
- for(const P of PAR.values()){const c=P.cr,K=c&&P.g.visible?c[0]===meuId?jg.g:PAR.get(c[0])?.r:null;if(!K||!K.visible){P.cu=null;continue}const p=K.position,q=K.rotation,f=firme(12,dt);if(!P.cu){P.cu=naJan(p,q.y,P.g.position.x,P.g.position.z).map(v=>clamp(v,-8,8));P.cg=c[3]}
-  P.cu[0]=lerp(P.cu[0],c[1],f);P.cu[1]=lerp(P.cu[1],c[2],f);P.cg+=dif(P.cg,c[3])*f;const[x,z]=doJan(p,q.y,P.cu[0],P.cu[1]),y=p.y+(c[0]===meuId?KJ():KP(PAR.get(c[0]))).a-P.cu[1]*sin(q.x)+P.cu[0]*sin(q.z);P.x=x;P.z=z;P.g.position.set(x,P.y-y>.45?P.y:y,z);P.g.rotation.set(0,q.y+P.cg,0);poeNome(P.tag,P.g.position,1)}
+ for(const P of PAR.values()){const c=P.cr,K=c&&P.g.visible?c[0]===meuId?jg.g:PAR.get(c[0])?.r:null;if(!K||!K.visible){P.cu=null;continue}const p=K.position,q=K.rotation,f=firme(12,dt);if(!P.cu){P.cu=naJan(p,q.y,P.g.position.x,P.g.position.z).map(v=>clamp(v,-14,14));P.cg=c[3];P.ch=P.bh?P.bh[0]:0}
+  P.cu[0]=lerp(P.cu[0],c[1],f);P.cu[1]=lerp(P.cu[1],c[2],f);P.cg+=dif(P.cg,c[3])*f;const[x,z]=doJan(p,q.y,P.cu[0],P.cu[1]),in_=-P.cu[1]*sin(q.x)+P.cu[0]*sin(q.z),y=p.y+(c[0]===meuId?KJ():KP(PAR.get(c[0]))).a+in_;if(P.bh)P.ch=lerp(P.ch||0,P.bh[0],firme(20,dt));P.x=x;P.z=z;P.g.position.set(x,P.bh?p.y+P.ch+in_:P.y-y>.45?P.y:y,z);P.g.rotation.set(0,q.y+P.cg,0);poeNome(P.tag,P.g.position,1)}
  gados(dt);
  minhaTag.visible=estado!='inicio'&&!morto&&!!minhaTag.n;if(minhaTag.visible)poeNome(minhaTag,H.g.position,0)
  alvos(dt)}
@@ -7353,7 +7360,7 @@ function passo(dt){
  uT.value+=dt;if(estado!='inicio')hora();
  if(estado=='inicio'){J.dia=.1;mares(dt);efeitos(dt);particulas(dt);sons(dt);return}
  if(passando>0&&(passando-=dt)<=0)$('nebla').classList.remove('on');
- if(estado=='jogo')anda(dt);mares(dt);navio(dt);hortaViva(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);natureza(dt);bolsasNoChao();if(estado=='jogo')corpo(dt);flechas(dt);baloes(dt);efeitos(dt);particulas(dt);folhasNoAr(dt);sons(dt)}
+ if(estado=='jogo')anda(dt);else corpoSo(dt);mares(dt);navio(dt);hortaViva(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);natureza(dt);bolsasNoChao();if(estado=='jogo')corpo(dt);flechas(dt);baloes(dt);efeitos(dt);particulas(dt);folhasNoAr(dt);sons(dt)}
 // limite de 60: em tela de 60 Hz desenha sempre, em 120 uma vez sim, outra não, e em 90 duas a cada três
 let ult=0,proxQd=0;
 function quadro(t){requestAnimationFrame(quadro);{const d=t-tQ;tQ=t;if(d>2&&d<200){QI[iQ++%60]=d;if(d<10.2)rapidas++;if(iQ%10==0)HZ=telaHz()||60}}if(trava30&&t-ult<25&&!tamSujo)return;if(limite&&!medindo&&HZ>70){if(t<proxQd-2.5&&!tamSujo)return;proxQd=t-proxQd>30?t+16.667:proxQd+16.667}else proxQd=t+16.667;if(medindo||cgP||TQ_){ult=t;iniQ=0;return}const real=clamp((t-ult)/1000||.016,.001,.25);if(VOLTA)pilota(real);const contaQ=!!TELAS[estado]&&!document.hidden&&!cgM&&cgE.hidden&&t-ult<900;comecaQ(t,t-ult,contaQ);const mapaA=TM.mapa,hudA=tH;ult=t;if(cgM)cgM.push(real*1000);const t0=performance.now(),n=real>.04?2:1;if(!PAUS)for(let i=0;i<n;i++)passo(min(.05,real/n));climaQ();pares(min(.05,real));pescaViva(min(.05,real));transmite(real);const t1=performance.now();

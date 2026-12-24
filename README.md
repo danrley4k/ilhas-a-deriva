@@ -155,6 +155,9 @@ A cerca e a porteira são coisas da ilha (`COISAS.cerca`, `COISAS.porteira`, na 
 
 O cercado antigo (`OBRAS.cercado`) e o celeiro de peças da casa (`CELEIRO`, material 5) saíram do jogo no mesmo dia: `contas.js` devolve para o baú tudo o que foi gasto neles.
 
+## Corpo com janela aberta e em cima de barco (24/12)
+Com uma janela aberta as teclas não valem, mas `corpoSo` termina o que o corpo começou (pulo, corrida, nado). Quem está em cima de um barco manda também `b: [altura dos pés em relação ao barco, se está no ar]` (`sobreB`; no servidor, `j.bh`): a onda de cada tela é diferente, e só com a altura do mundo a pessoa flutuava ou afundava no convés dos outros. Provas: `noar.js`, `pescaoutros.js` e `piscaporao.js`.
+
 ## Casa no morro
 
 O piso pode ficar até 7 m acima do chão, em cima de estacas (`ESTACA`), e acompanha o nível do vizinho. Morro acima, um piso novo sobe até 1,3 m (`DEGRAU`), que dá para vencer andando, e cada nível tem o telhado na sua altura. Embaixo de um piso alto anda-se pelo chão: `chaoEm(x, z, y)` recebe a altura de quem olha.
