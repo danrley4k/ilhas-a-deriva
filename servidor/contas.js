@@ -24,6 +24,8 @@ class Contas {
     if (!c.zero) { c.zero = 1; if (c.xp > 0 || c.troncos > 0 || M.ITENS.some(k => c.inv[k] + c.bau[k] > 0) || Object.keys(c.feitos).length) c.feitos.machado = c.feitos.picareta = c.feitos.mesa = 1; else c.bp = 0; }
     // a cabana pronta saiu do jogo: o material volta para o baú, e a vida extra agora vem da casa construída por peças
     if (c.feitos.cabana) { delete c.feitos.cabana; c.bau.madeira += 14; c.bau.fibra += 8; c.recados.push({ cab: 1, em: Date.now() }); }
+    // o cercado saiu do jogo (24/12): o material volta para o baú e os animais ficam soltos na ilha
+    if (c.feitos.cercado) { for (const k of ['cercado', 'cercado2']) if (c.feitos[k]) { delete c.feitos[k]; const q = M.OBRAS[k].c; for (const i in q) c.bau[i] += q[i]; } delete c.cq; if (c.mv) delete c.mv.cercado; c.recados.push({ cer: 1, em: Date.now() }); }
     migra(c);      // equipamento: c.eq e c.be
     require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};

@@ -182,6 +182,7 @@ class Mar {
       case 'jc': return this.consertaJ(j);
       case 'ub': case 'ne': case 'np': case 'nr': if (pe) this.acaoNau(j, d); return;      // o navio, no píer (servidor/nau.js)
       case 'ca': this.tiroCanhao(j, d); return;
+      case 'ra': case 'rw': return this.racao(j, d.a);                // pôr comida ou água no cocho dos animais
       case 'fn': case 'fp': if (pe) this.acaoForno(j, d); return;      // pôr na forja e pegar o que ficou pronto
       case 'as': case 'ap': if (pe) this.acaoFogo(j, d); return;       // pôr para assar e pegar o que ficou pronto
       case 'p': {                                                   // bater em outro jogador
@@ -271,13 +272,13 @@ class Mar {
         const ni = casa && M.NIV[d.k], fa = ni && ni[1], ali = fa && Number.isFinite(d.x) && Number.isFinite(d.z) && Number.isFinite(d.r) && perto(casa.x + d.x, casa.z + d.z, 16);      // farol e cercado: quem constrói escolhe onde
         // o básico (mao) se faz em qualquer lugar, menos nadando; o que fica na ilha, só na bancada de casa; o resto, em qualquer bancada
         const fixo = d.k === 'forja' || !!M.MOVEL[ni ? ni[0] : d.k] || !!M.NIV[d.k] || !!M.NVC[d.k]; if (o && fixo && !casa) return nao('Volte para o seu mar', 'Isto fica na sua ilha.');
-        if (!o || !(o.mao ? j.modo !== 2 : pe) || !(o.mao || noCais || (fixo ? naMesa || ali && emCasa : emMesa)) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada)) return;
+        if (!o || o.fora || !(o.mao ? j.modo !== 2 : pe) || !(o.mao || noCais || (fixo ? naMesa || ali && emCasa : emMesa)) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada)) return;
         if (o.fo && !naForja) return nao('Precisa de uma forja', 'Ela fica ao lado da bancada.'); if (M.NIVEIS.includes(d.k) && c.barcos[c.bu | 0].q) return nao('Conserte o seu barco antes', 'Esta é só a jangada de reserva.');
         const mv = { ...c.mv }, qual = ni ? ni[0] : d.k;
         if (casa && M.MOVEL[qual]) {                                 // o lugar de fábrica pode estar com uma casa em cima
           const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c), c.co); let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
           if (l) { const q = M.lugarMovel(casa.m, casa.pc, viva, qual, ...l, ob, bp, fa); if (q.e) return nao(q.e); } else l = M.vagaPara(casa.m, casa.pc, viva, qual, ob, bp, fa || 1, M.lugarDe(c.mv, qual));
-          if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && (fa > 1 || qual === 'cercado')) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
+          if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && qual === 'cocho') return nao('Escolha um lugar no celeiro', 'O cocho fica no piso do celeiro.'); if (!l && fa > 1) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
         }
         if (!paga(o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (M.NIVEIS.includes(d.k)) { sincN(c); delete c.jv; c.barcos[c.bu | 0].e = {}; } if (qual === 'cercado' && c.cq) { delete c.cq; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
@@ -305,7 +306,7 @@ class Mar {
         c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2))]; this.mudou(j, true); return;
       }
       case 'mo': {                                                  // mudar de lugar a bancada, a fogueira, o coletor de chuva, o farol ou o cercado
-        if (!casa || !pe || !['mesa', 'fogueira', 'chuva', 'carp', 'pedr', 'farol', 'cercado'].includes(d.k) || !c.feitos[d.k] || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return;
+        if (!casa || !pe || !['mesa', 'fogueira', 'chuva', 'carp', 'pedr', 'farol', 'cocho'].includes(d.k) || !c.feitos[d.k] || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return;
         if (emAtaque) return nao('Os piratas estão na ilha!'); const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, d.k, d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co), bp, M.nvDe(d.k, mascara(c))); if (q.e) return nao(q.e);
         c.mv = { ...c.mv, [d.k]: [r2(d.x), r2(d.z), r2(d.r % (PI * 2))] }; this.limpaLugar(j, casa); this.mudou(j, true); return;
       }
@@ -481,7 +482,7 @@ class Mar {
   arrombado(il) { for (const q of this.js.values()) if (q.arr && q.arr.il === il) return true; return false; }
   casaMudou(j, il) {
     const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa);
-    const cel = M.comodos(il.pc, true).length > 0; if (cel !== !!c.feitos.celeiro) { if (cel) c.feitos.celeiro = 1; else delete c.feitos.celeiro; if (j) { this.jogo.conta(j); manda(j, cel ? { t: 'av', a: 'Seu celeiro está pronto', b: `Os animais dormem nele, e agora cabem ${M.CASTRO(c.feitos)} na ilha.` } : { t: 'av', a: 'O celeiro ficou aberto', b: 'Feche o telhado, as paredes e a porta para os animais voltarem.' }); } }
+    const cel = M.comodos(il.pc, true).length > 0; if (cel !== !!c.feitos.celeiro) { if (cel) c.feitos.celeiro = 1; else delete c.feitos.celeiro; if (j) { this.jogo.conta(j); manda(j, cel ? { t: 'av', a: 'Seu celeiro está pronto', b: `Leve os animais com a corda, ou ponha comida e água no cocho. Agora cabem ${M.CASTRO(c.feitos)} na ilha.` } : { t: 'av', a: 'O celeiro ficou aberto', b: 'Os animais podem sair. Feche o telhado, as paredes e a porta.' }); } }
     if (M.temLar(il.pc) !== tinha) {
       if (tinha) delete c.feitos.lar; else c.feitos.lar = 1; c.corpo.v = tinha ? min(maxV(c), c.corpo.v) : c.corpo.v + 40; this.jogo.conta(j); this.mostraCorpo(j); this.vidaMudou(j);
       manda(j, tinha ? { t: 'av', a: 'A casa ficou aberta', b: 'Feche o telhado, as paredes e a porta para ter 140 de vida de novo.' } : { t: 'av', a: 'Sua casa está pronta', b: 'Sua vida máxima subiu para 140.' });
