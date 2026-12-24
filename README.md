@@ -257,6 +257,9 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 
 ### Sem piscar e sem travar
 
+- **Material novo** que não está na cena desde o começo entra em `AQM` (perto de `aquece`), senão o efeito dele nasce no meio do jogo e trava de 50 a 130 ms no celular. `novosprog.js` acusa os que escaparam.
+- **Modelo novo de ilha** é montado em passos (`yield`) de no máximo 5 ms no computador; `passoslog.js` (depois de `instrumenta.py`) mostra os que passam disso e em que linha. Bancada, forja, fogueira e coletor ficam prontos na carga (`preMov`).
+
 - **Trocar o tamanho do desenho apaga a tela.** `mede()` marca `tamSujo`, e o `quadro()` desenha de novo antes de o navegador mostrar. Quem chamar `R.setSize` durante o jogo precisa passar por `mede()`. Prova: `pisca.js` conta os quadros vazios.
 - Durante o jogo, quando o navegador informa o tempo da placa e ele está abaixo de 10 ms, o ajuste automático (`ajusta`) não baixa a resolução: quem perdeu o quadro foi o processador ou outro programa. Tentativa de subir que não aguenta dobra a espera (`pausaR`). Prova: `ajuste.js` passa um log de verdade pela função.
 - As construções de uma ilha saem em passos (`casaPassos`). Na tela de carregamento, tudo de uma vez (`casaGeo`); no jogo, um passo por quadro (`aosPoucos`), e o modelo antigo fica até o novo ficar pronto (`I.pend`).
