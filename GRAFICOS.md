@@ -139,13 +139,28 @@ O modelo está em `public/navio.js`, em três versões, e quem monta e veste é 
 
 Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador entender). O servidor avisa quem está jogando com uma contagem de 15 segundos e mostra essas frases.
 
+## Plantação (três versões)
+
+- `public/horta.js` devolve **receitas** para `carneP` (não mais listas de peças): `canteiro(molhado)`, `planta(tipo, fase)` e `solto[tipo]` (a comida no chão). `Z(leve, média, alta)` diz quantas divisões cada parte tem.
+- **Planta nova:** ponha os lugares em `LUG`, a semente em `BROTO`, o desenho em `cada` e a comida em `solto`, e inclua o nome na lista que liga `SOLTOS` a `mHo().solto`, em `jogo.js`. Enquanto não tiver desenho, aparece a planta da batata, sem dar erro.
+- **Cenoura e batata já estão desenhadas** (plantas nas quatro fases e no chão), com os nomes `cenoura` e `batata`: é só pôr as regras em `PLANTA`, `COME` e `ITENS`.
+- Cada ilha continua com uma malha só (`I.cog`, material `mHor`), montada em passos por `juntaCo`. A Média e a Alta levam no fim uma cópia da Leve, que faz a sombra, o reflexo e o de longe (40 m na Média, 48 m na Alta). O vento balança as folhas pela altura.
+- Peso de um canteiro com a planta pronta: Leve de 0,8 a 1,1 mil triângulos, Média de 2,8 a 3,6 mil, Alta de 11 a 13 mil. Antes eram 1,4 a 2,3 mil nas três.
+
+## Pesca (três versões)
+
+- `varaR` e `boiaR` (receitas), `vestePsc` (troca de qualidade) e `dobraV`, que entorta a vara ao jogar a linha e quando o peixe puxa. A mão fica em y 0 e a ponta em `VARA_P`.
+- Peixes: `peixeG` faz um peixe por anéis; as medidas e cores de cada um estão em `PXC`. **Peixe novo:** uma linha em `PXC` e uma em `SOLTOS`.
+- Falta saber o que está no fogo: o espeto mostra carne também quando é peixe. Se o servidor mandar o tipo em `chegaAssa`, eu ponho o peixe no espeto.
+
+## Reflexo na água e troca de qualidade
+
+- `ESPL.on` fica ligado enquanto o reflexo é desenhado. Quem tem cópia simples (`userData.sb` ou `lg`) usa ela ali: não se nota e poupa de 25 a 60 mil triângulos na Alta.
+- `T.Material.prototype.onBuild` junta os valores das duas versões de um material. Sem isso, depois de ir e voltar de qualidade, faltava textura e o objeto sumia.
+
 ## Falta fazer
 
-- **Pesca (`criaPsc`, em `jogo.js`, modelo simples):** vara, boia e linha. A vara aponta para cima no eixo y e a mão fica em y 0. A pose é `MAOS.pesca`
-- **Peixes no chão (`SOLTOS.sardinha`, `robalo`, `baiacu`, `atum`, `dourado`):** por enquanto usam o desenho da carne, e `peixea` (peixe assado) o da carne assada
 
-- **Plantação (`public/horta.js`, modelo simples, um só para as três qualidades):** `canteiro(molhado)` e `planta(tipo, fase)`, com as fases 0 semente, 1 broto, 2 crescendo e 3 pronta. São milho, mandioca, melancia, algodão e abóbora. Mantenha o canteiro em 2,3 × 1,6 m com a terra em y 0,16. A malha de cada ilha é montada em `fazCo`, em `jogo.js`
-- **Comidas da horta no chão (`SOLTOS.milho`, `mandioca`, `melancia`, `abobora`):** por enquanto usam o desenho da comida comum
 
 - só Leve e Média, falta a Alta realista: pedra grande
 - um modelo só para todas: graveto, pedrinha, pinheiro, tubarão
