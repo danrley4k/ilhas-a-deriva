@@ -1,0 +1,13 @@
+'use strict';
+/* ajustes que o dono do jogo pede na própria conta, para testar. Cada um vale uma vez só, na partida do servidor: fica anotado em c.ord, e o que havia antes, em c.antes (para poder voltar).
+   Só mexe na conta do dono (servidor/porta.js acha essa conta pelo número guardado em dono.json, não pelo apelido). Pedido já feito pode sair da lista */
+const { sincN } = require('./nau.js'), M = require('../public/mundo.js');
+const LISTA = [
+  { id: 'barco10', faz(c) { const b = c.barcos[c.bu | 0]; b.n = Math.max(b.n, 10); b.e = {}; delete b.q; delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; sincN(c); } }
+];
+function pedidos(contas, dono) {
+  const c = dono && contas.m.get(dono); if (!c) return 0; let n = 0; c.ord = Array.isArray(c.ord) ? c.ord : [];
+  for (const p of LISTA) { if (c.ord.includes(p.id)) continue; (c.antes = c.antes || {})[p.id] = JSON.parse(JSON.stringify({ barcos: c.barcos, bu: c.bu, jv: c.jv, troncos: c.troncos, amarrada: c.amarrada })); try { p.faz(c); c.ord.push(p.id); n++; } catch (e) { console.error('pedido', p.id, e.message); } }
+  if (n) { c.poder = contas.poder(c); contas.suja(c); } return n;
+}
+module.exports = { pedidos };

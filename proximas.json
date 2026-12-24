@@ -1,12 +1,8 @@
 [
   {
-    "n": "Equipamento em níveis",
-    "d": "O comum quebra de vez. O incomum é feito do comum, com lã e couro ou tábua e pregos",
-    "f": 1
-  },
-  {
     "n": "Casa com andares",
-    "d": "Parede em cima de parede, escada para subir e 4 níveis: troncos, tábuas, pedra e bordo"
+    "d": "Parede em cima de parede, escada para subir e 4 níveis: troncos, tábuas, pedra e bordo",
+    "f": 1
   },
   {
     "n": "Ilhas mais afastadas",

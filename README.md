@@ -271,6 +271,10 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - As duas são objetos da ilha como o coletor de chuva: mudam de lugar na página Criar (`MOVEL`, `PADRAO`).
 - **Árvore de bordo (`bordo`, em `TIPOS`):** 2 em cada Ilha da Mata e Ilha Gelada, sempre por último na lista de plantas. Pede machado de ferro (`mac: 2`), dá 3 madeiras de bordo e volta em 3 horas.
 - Provas: `bancada.js`, `verbancada.js`, `verbordo.js`. `FORJA=8` acelera as três.
+## Pedidos do dono para testar (`servidor/pedidos.js`)
+
+Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do dono. O que havia antes fica em `c.antes`.
+
 ## Barco da pessoa, do nível 1 ao 20 (24/12)
 
 - **Uma linha só.** A jangada (níveis 1 a 4) vai crescendo e vira navio (5 a 20). Pedido do dono: nada de dois barcos separados pulando nível. Tudo na janela da ponta do píer (`abreNau`), aba Nível, com os 20 níveis em sequência. Vela, casco e leme (2 a 4) também continuam na bancada.
@@ -318,15 +322,16 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 
 ## Equipamento: durabilidade, raridade e bigorna
 
-Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As listas estão em `public/mundo.js` (`EQUIP`, `RARO_EQ`, `CHANCE_EQ`, `durMax`, `consertoEq`, `melhoraEq`) e as regras em `servidor/eqbase.js` (a conta) e `servidor/equipo.js` (as ações).
+Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As listas estão em `public/mundo.js` (`EQUIP`, `RARO_EQ`, `durMax`, `consertoEq`, `melhoraEq`) e as regras em `servidor/eqbase.js` (a conta) e `servidor/equipo.js` (as ações).
 
 - **Na conta:** `eq` é o que está com a pessoa e `be`, o que está no baú de casa. Cada um é `{ id, k, r, u, on }`: qual, raridade (0 comum, 1 incomum, 2 raro), usos que restam e se está em uso. Só um de cada família (`EQUIP[k].f`) fica em uso.
 - **`sinc` copia para `feitos` o que está em uso e inteiro.** Por isso o resto do jogo continua perguntando `feitos.machado`, `feitos.armadura2`. Nunca mude `feitos` de um equipamento direto: mude `eq` e chame `sinc` (ou `poe`, `novo`). `feitos.eqn` é quantos quadrados da mochila o equipamento ocupa; o que está vestido não ocupa.
-- **Criar:** em qualquer lugar, menos nadando, quantos quiser. Sai comum 82%, incomum 15%, raro 3%. O primeiro de cada tipo dá 25 de experiência; os outros, 3.
-- **Gastar:** 1 por golpe que pega, flecha, linha que deu peixe, terra arada ou buraco; armadura e escudo, 1 por golpe levado. Chegou a 1, sai do uso e fica na mochila; se houver outro da família, ele entra no lugar.
+- **Criar:** em qualquer lugar, menos nadando, quantos quiser. Sai sempre comum; incomum e raro também vêm das caixas do tesouro. O primeiro de cada tipo dá 25 de experiência; os outros, 3.
+- **Gastar:** 1 por golpe que pega, flecha, linha que deu peixe, terra arada ou buraco; armadura e escudo, 1 por golpe levado. **O comum que chega a 1 quebra de vez e some** (aviso `qp` com 10% dos usos). O incomum e o raro saem do uso e ficam na mochila até o conserto. Se houver outro da família, ele entra no lugar.
 - **Morrer:** nenhum equipamento cai, nem o que está solto na mochila. Tudo perde 20% dos usos (`morteEq`). Só os itens caem.
 - **Mover:** `eu` usa ou tira do corpo, `ed` larga no chão, `ep` pega do chão, `em` guarda ou pega do baú de casa. O baú da jangada não guarda equipamento.
-- **Bigorna (`bz`):** na forja o conserto custa material; a bordo do Navio Mercante, moedas. Melhorar custa material e moedas nos dois e devolve todos os usos.
+- **Bigorna (`bz`):** na forja o conserto custa material; a bordo do Navio Mercante, moedas. **Incomum é feito do item comum** (`melhoraEq`): lã e couro no que é de vestir, tábua e pregos nas ferramentas e armas, sem moedas. Raro é o dobro, com aço e 150 moedas. Os dois devolvem todos os usos. O botão também aparece na janela Criar, perto da bigorna.
+- **Lã (`la`) e prego (`prego`):** a cabra dá uma lã para cada leite (`daLa`) e duas no abate; uma barra de ferro faz 6 pregos na forja. Dona Marola vende os dois.
 - **Contas antigas:** `migra` transforma o que a pessoa tinha em equipamento comum e inteiro; o que tinha um melhor no lugar foi para o baú.
 - **Pá (`cv`):** cava pedra, fibra, moeda, semente e, raramente, pérola. Também vai abrir a cova das mudas de árvore.
 

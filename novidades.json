@@ -1,10 +1,10 @@
 {
-  "id": "2026-12-24-barco20",
+  "id": "2026-12-24-incomum",
   "t": [
-    "O barco agora é um só: a jangada vai evoluindo do nível 1 ao 20 e vira navio",
-    "Tudo na ponta do píer, no botão Evoluir. Quem já tinha navio ficou com os dois barcos",
-    "O píer agora vai até o nível 12, e cada nível tem uma vantagem nova",
-    "Píer nível 5: libera o 2º barco. Você escolhe qual fica na água",
-    "Se o seu único barco afundar, você usa uma jangada de reserva até consertar"
+    "Ferramenta, arma e armadura comum agora quebram de vez quando a durabilidade acaba",
+    "O incomum é feito do item comum, na bigorna. Dura mais e tem conserto",
+    "Ferramentas e armas: tábua e pregos. Armaduras e escudo: lã e couro",
+    "Pregos saem da forja: uma barra de ferro faz 6",
+    "A lã vem da cabra, junto com o leite. Dona Marola também vende"
   ]
 }

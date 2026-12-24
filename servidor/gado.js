@@ -109,16 +109,18 @@ module.exports = {
     if (il) { il.atq.mortos++; this.soltaP(a.x, a.z, g, il.conta); if (il.conta.j) manda(il.conta.j, { t: 'av', a: `Os piratas mataram ${n}`, b: 'A carne ficou no chão.', al: 1 }); }
   },
   leiteDe(a) { return a.dono && !a.jp && !a.mas ? max(0, min(4, floor((Date.now() - a.p) / 1000 / M.LEITE))) : 0; },
+  // a cabra também dá lã, uma para cada leite
+  daLa(j, n) { const q = min(n, cabe(j.conta, 'la')); if (q > 0) { this.da(j, { la: q }); this.colheu(j, { la: q }); } },
   acaoGado(j, d) {
     const c = j.conta, nao = (a, b) => manda(j, { t: 'av', a, b: b || '' }), meu = this.gado.find(a => a.jp === j.id); if (j.modo !== 0) return;
     if (d.a === 'gt') {      // colher tudo de quem está no cercado
-      const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null, C = this.cercaDe(il); if (!C || !M.noObjeto('cercado', C[0], M.nvCerca(mascara(c)), j.x - il.x, j.z - il.z, 3)) return; let s = 0, falta = 0;
-      for (const a of this.gado) { if (a.dono !== c.id || a.i !== il.i) continue; const t = this.leiteDe(a); if (!t) continue; const n = min(t, cabe(c, 'fruta') - s); if (n < t) falta += t - max(0, n); if (n <= 0) continue; s += n; a.p = n < t ? a.p + n * M.LEITE * 1000 : Date.now(); }
-      if (!s) return nao(falta ? 'Mochila cheia' : 'Nada para colher ainda'); this.da(j, { fruta: s }); this.mudou(j); this.salvaGado(c); if (falta) nao('Mochila cheia', `Ficaram ${falta} no cercado.`); return;
+      const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null, C = this.cercaDe(il); if (!C || !M.noObjeto('cercado', C[0], M.nvCerca(mascara(c)), j.x - il.x, j.z - il.z, 3)) return; let s = 0, falta = 0, la = 0;
+      for (const a of this.gado) { if (a.dono !== c.id || a.i !== il.i) continue; const t = this.leiteDe(a); if (!t) continue; const n = min(t, cabe(c, 'fruta') - s); if (n < t) falta += t - max(0, n); if (n <= 0) continue; s += n; if (M.GADO[a.k].la) la += n; a.p = n < t ? a.p + n * M.LEITE * 1000 : Date.now(); }
+      if (!s) return nao(falta ? 'Mochila cheia' : 'Nada para colher ainda'); this.da(j, { fruta: s }); this.daLa(j, la); this.mudou(j); this.salvaGado(c); if (falta) nao('Mochila cheia', `Ficaram ${falta} no cercado.`); return;
     }
     if (d.a === 'gp' || d.a === 'gl') {
       const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || hypot(a.x - j.x, a.z - j.z) > 5) return;
-      if (d.a === 'gl') { const n = min(this.leiteDe(a), cabe(c, 'fruta')); if (a.dono !== c.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = Date.now(); this.da(j, { fruta: n }); this.mudou(j); this.salvaGado(c); return; }
+      if (d.a === 'gl') { const n = min(this.leiteDe(a), cabe(c, 'fruta')); if (a.dono !== c.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = Date.now(); this.da(j, { fruta: n }); if (M.GADO[a.k].la) this.daLa(j, n); this.mudou(j); this.salvaGado(c); return; }
       if (!c.feitos.corda) return nao('Falta a corda', 'Faça na mesa de trabalho, com 8 fibras.'); if (meu) return nao('A corda já está ocupada'); if (a.dono && a.dono !== c.id) return nao('Este animal tem dono'); if (!this.crescido(a)) return nao('Ainda é filhote', 'Espere crescer para levar.');
       if (a.mas) { const R = this.jangadaDe(j); if (!R || R.k.id !== a.jan) return; const k = this.js.get(a.jan); a.mas = null; a.lug = undefined; a.jp = j.id; if (k) this.salvaGado(k.conta); return; }
       a.jp = j.id; a.foge = 0; if (a.dono) this.salvaGado(c); return;
