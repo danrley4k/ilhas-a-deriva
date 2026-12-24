@@ -30,7 +30,7 @@ Tudo que aparece na tela tem três versões (Leve, Média e Alta). As regras e o
 
 ## Regras do online
 
-- 20 ilhas de jogadores por mar, em dois anéis (8 por dentro e 12 por fora, uns 250 m entre vizinhos), mais 24 ilhas do tesouro. Todas podem ser de gente online; enquanto sobra lugar, até 4 são de quem está fora. Cabem 26 pessoas por mar, contando visitas, em até 12 mares. As posições ficam em `LUGARES` (`public/mundo.js`), sempre em múltiplos de 5 m
+- 20 ilhas de jogadores por mar, em dois anéis (8 por dentro e 12 por fora, uns 355 a 375 m entre vizinhos; eram 245 até 24/12), mais 24 ilhas do tesouro (a mais perto fica a uns 200 m de cada casa, como antes). Todas podem ser de gente online; enquanto sobra lugar, até 4 são de quem está fora. Cabem 26 pessoas por mar, contando visitas, em até 12 mares. As posições ficam em `LUGARES` (`public/mundo.js`), sempre em múltiplos de 5 m; `espalha.js` calcula. O mar tem `NEBLINA` (1180) metros de raio e `MAR` (1250) de meia largura; o fundo assado (`TX`) sai disso e não pode passar de 2048 pontos, que é o que todo celular aceita. Mudou `LUGARES`: suba a versão da foto dos mares (`v`, em `foto` e `restaura` de `servidor/jogo.js`) e converta a antiga, como em `servidor/mudamapa.js` (prova: `mudamapa.js`)
 - o mar enche de dentro para fora e cada um nasce ao lado de quem já está jogando. Quem tem amigo ou grupo jogando vai para o mar dele, na ilha vizinha. Na aba Amigos, “Levar minha ilha para perto dele” muda a ilha de lugar dentro do mesmo mar
 - começo do zero: a conta nova não tem ferramenta, bancada nem baú. Gravetos e pedrinhas ficam no chão das ilhas de jogadores (`mao: 1` em `TIPOS`): pegam com a mão, não atrapalham andar nem construir e voltam em 10 minutos. Sem machado não se corta árvore; sem picareta não se quebra pedra grande
 - tudo é feito na página Criar (tecla C ou botão do martelo): machado, picareta, bancada e baú com as mãos (`mao: 1` em `OBRAS`); o resto, perto da bancada. A missão (`comeco`, em `public/jogo.js`) serve de tutorial até a pessoa ter tudo isso e o cantil cheio. Quem já jogava antes dessa mudança ficou com o que tinha (`zero`, em `servidor/contas.js`)
@@ -251,7 +251,7 @@ Um navio grande que chega, ancora no meio do mar por 15 minutos, vai embora e vo
 
 ## Tubarões e nado
 
-São `NTUB` (14) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`). Cada um tem a sua casa, sorteada pelo número do mar: é sempre a mesma, para todo mundo, a mais de 105 m de qualquer ilha e 190 m do navio. Ele ronda até `TOCA` metros da casa, só caça quem nada a menos de `FARO` metros e desiste a `LONGE_T` da casa. Ninguém é caçado a menos de `COSTA_T` metros do meio de uma ilha. O tubarão nunca muda de lugar de repente: onde não tem, dá para nadar. A página recebe os 3 mais próximos, até 190 m.
+São `NTUB` (24) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`). Cada um tem a sua casa, sorteada pelo número do mar: é sempre a mesma, para todo mundo, a mais de 105 m de qualquer ilha e 190 m do navio. Ele ronda até `TOCA` metros da casa, só caça quem nada a menos de `FARO` metros e desiste a `LONGE_T` da casa. Ninguém é caçado a menos de `COSTA_T` metros do meio de uma ilha. O tubarão nunca muda de lugar de repente: onde não tem, dá para nadar. A página recebe os 3 mais próximos, até 190 m.
 
 Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, que gasta fome como a corrida.
 

@@ -7,7 +7,7 @@ const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random, exp } = Math;
 const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (b - a + 1));
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
-const NTUB = 14, TOCA = 60, FARO = 42, LONGE_T = 120;
+const NTUB = 24, TOCA = 60, FARO = 42, LONGE_T = 120;
 const VALOR = ['aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
@@ -573,7 +573,7 @@ class Mar {
      hx, hz: a casa dele; ele ronda até TOCA metros dela. Só caça quem nada a menos de FARO metros, e desiste a LONGE_T da casa */
   povoaTubaroes() {
     let s = this.id * 7919 + 13; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    for (let t = 0; t < 4000 && this.tub.length < NTUB; t++) { const x = (rnd() * 2 - 1) * 800, z = (rnd() * 2 - 1) * 800; if (hypot(x, z) > 860 || hypot(x - M.NAVIO.x, z - M.NAVIO.z) < 190 || M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < 105) || this.tub.some(o => hypot(o.hx - x, o.hz - z) < 230)) continue; this.tub.push({ x, z, hx: x, hz: z, yaw: rnd() * 6.28, fuga: 0, tx: x, tz: z }); }
+    for (let t = 0; t < 4000 && this.tub.length < NTUB; t++) { const x = (rnd() * 2 - 1) * (M.NEBLINA - 60), z = (rnd() * 2 - 1) * (M.NEBLINA - 60); if (hypot(x, z) > M.NEBLINA - 20 || hypot(x - M.NAVIO.x, z - M.NAVIO.z) < 190 || M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < 105) || this.tub.some(o => hypot(o.hx - x, o.hz - z) < 230)) continue; this.tub.push({ x, z, hx: x, hz: z, yaw: rnd() * 6.28, fuga: 0, tx: x, tz: z }); }
   }
   tubaroes(dt) {
     const js = [...this.js.values()], nad = js.filter(j => j.modo === 2 && j.fundo > 1.5 && !this.seguro(j.x, j.z) && !costa(j.x, j.z));

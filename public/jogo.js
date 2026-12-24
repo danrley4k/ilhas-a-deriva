@@ -1523,7 +1523,7 @@ function*terrenoP(m){
  return TER[m.i]=r}
 
 /* ───────── mar e céu ───────── */
-const TX=1520,FUNDO=T.DataUtils.toHalfFloat(-12),buf=new Uint16Array(TX*TX).fill(FUNDO),ASSA=[];let texNa=false;
+const TX=W*2/1.25,FUNDO=T.DataUtils.toHalfFloat(-12),buf=new Uint16Array(TX*TX).fill(FUNDO),ASSA=[];let texNa=false;
 /* o fundo do mar fica assado em uma textura, para a água saber a profundidade */
 // cada ponto vale 1,25 m e toda ilha fica em um múltiplo de 5 m: o desenho de uma forma serve para todas as ilhas iguais, sem calcular de novo
 const moldeA=m=>{if(ASSA[m.i])return ASSA[m.i];const c=2*W/TX,n=ceil(m.r*1.75/c),l=2*n,d=new Uint16Array(l*l);for(let j=0;j<l;j++)for(let i=0;i<l;i++)d[j*l+i]=T.DataUtils.toHalfFloat(altM(m,(i-n+.5)*c,(j-n+.5)*c));return ASSA[m.i]={n,l,d}};
@@ -6705,7 +6705,7 @@ function efeitos(dt){
  naJanela(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld();SPA.suja=true}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=42;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=43;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
@@ -6929,7 +6929,7 @@ function carimboMapa(I){const k=I.m.i+(I.d?corDono(I):'');let q=CARIMB.get(k);if
 let VG={em:-1e9,nv:0,l:[],b:[],m:[]};const vigia=()=>performance.now()-VG.em<4200?VG:null;
 // inimigos à vista, com a posição mais nova. am: está perto da minha ilha
 const inimigos=()=>{const v=vigia();return v?v.l.map(([id,x,z,n,nv,s])=>{const P=PAR.get(id),q=P&&P.on?P:null;if(q){x=q.x;z=q.z}return{id,x,z,n,nv,s,am:!!MINHA&&hypot(x-MINHA.x,z-MINHA.z)<MINHA.m.r+75}}):[]};
-function mapa(){const mu=[round(PL.x),round(PL.z),round(cy*40),round(PL.yaw*20),BOL.size,DEST?DEST.x:'',J.feitos.vela?round(vento*20):''].join();if(mu===mapaU&&++mapaV%4&&!(VG.l.length&&vigia()))return;mapaU=mu;const s=300,c=s/2,Q=122,ALC=335,e=Q/ALC,C=cos(cy)*e,D=sin(cy)*e,pr=(x,z)=>{const dx=x-PL.x,dz=z-PL.z;return[c-dx*C+dz*D,c-dx*D-dz*C]};
+function mapa(){const mu=[round(PL.x),round(PL.z),round(cy*40),round(PL.yaw*20),BOL.size,DEST?DEST.x:'',J.feitos.vela?round(vento*20):''].join();if(mu===mapaU&&++mapaV%4&&!(VG.l.length&&vigia()))return;mapaU=mu;const s=300,c=s/2,Q=122,ALC=430,e=Q/ALC,C=cos(cy)*e,D=sin(cy)*e,pr=(x,z)=>{const dx=x-PL.x,dz=z-PL.z;return[c-dx*C+dz*D,c-dx*D-dz*C]};
  mc.save();mc.clearRect(0,0,s,s);mc.save();mc.beginPath();mc.arc(c,c,Q+.8,0,7);mc.clip();mc.fillStyle='#0f6f86';mc.fillRect(0,0,s,s);mc.strokeStyle='#ffffff1c';mc.lineWidth=2;for(const r of[100,200])mc.beginPath(),mc.arc(c,c,r*e,0,7),mc.stroke();
  mc.fillStyle='#ffffff1f';mc.beginPath();mc.moveTo(c,c);mc.arc(c,c,c,-PI/2-.5,-PI/2+.5);mc.fill();
  if(hypot(PL.x,PL.z)>NEBLINA-ALC-20){const[a,b]=pr(0,0);mc.strokeStyle='#e6f3f6c0';mc.lineWidth=60*e;mc.beginPath();mc.arc(a,b,(NEBLINA+30)*e,0,7);mc.stroke()}
@@ -6972,7 +6972,7 @@ const cartaE=()=>cc.canvas.width/2/(NEBLINA+34);
 function pintaCarta(){
  const s=cc.canvas.width,c=s/2,e=cartaE(),k=s/max(1,cc.canvas.clientWidth),pr=(x,z)=>[c+x*e,c+z*e],txt=(t,a,b,q,cor)=>{cc.font=`800 ${q*k}px Nunito,system-ui,sans-serif`;cc.textAlign='center';cc.textBaseline='middle';const w=cc.measureText(t).width/2+4*k;a=clamp(a,w,s-w);cc.lineJoin='round';cc.lineWidth=3.5*k;cc.strokeStyle='#2a180cee';cc.strokeText(t,a,b);cc.fillStyle=cor;cc.fillText(t,a,b)};
  cc.clearRect(0,0,s,s);cc.save();cc.beginPath();cc.arc(c,c,c-1,0,7);cc.clip();cc.fillStyle='#dfeef1';cc.fillRect(0,0,s,s);const g=cc.createRadialGradient(c,c,0,c,c,NEBLINA*e);g.addColorStop(0,'#17849b');g.addColorStop(.9,'#0f6379');g.addColorStop(1,'#0f6379');cc.fillStyle=g;cc.beginPath();cc.arc(c,c,NEBLINA*e,0,7);cc.fill();
- cc.strokeStyle='#ffffff14';cc.lineWidth=k;for(const r of[220,440,660])cc.beginPath(),cc.arc(c,c,r*e,0,7),cc.stroke();cc.beginPath();cc.moveTo(c-NEBLINA*e,c);cc.lineTo(c+NEBLINA*e,c);cc.moveTo(c,c-NEBLINA*e);cc.lineTo(c,c+NEBLINA*e);cc.stroke();
+ cc.strokeStyle='#ffffff14';cc.lineWidth=k;for(const r of[295,590,885])cc.beginPath(),cc.arc(c,c,r*e,0,7),cc.stroke();cc.beginPath();cc.moveTo(c-NEBLINA*e,c);cc.lineTo(c+NEBLINA*e,c);cc.moveTo(c,c-NEBLINA*e);cc.lineTo(c,c+NEBLINA*e);cc.stroke();
  const[px,pz]=pr(PL.x,PL.z);if(DEST){const[a,b]=pr(DEST.x,DEST.z);cc.setLineDash([7*k,6*k]);cc.strokeStyle='#ff8cc4';cc.lineWidth=2.5*k;cc.beginPath();cc.moveTo(px,pz);cc.lineTo(a,b);cc.stroke();cc.setLineDash([])}
  for(const I of ISL){const[a,b]=pr(I.x,I.z);if(I===OLHA){cc.fillStyle='#ffffff30';cc.beginPath();cc.arc(a,b,I.m.r*1.5*e+5*k,0,7);cc.fill();cc.strokeStyle='#fff';cc.lineWidth=2*k;cc.stroke()}desenhaIlha(cc,I,a,b,-e,0)}
  const vb=vigia(),ini=inimigos(),dele=new Set(ini.map(e=>e.id));if(vb&&MINHA){const[a,b]=pr(MINHA.x,MINHA.z),r=FAROL[vb.nv].vigia*e;if(vb.nv<5){cc.save();cc.beginPath();cc.arc(c,c,NEBLINA*e,0,7);cc.clip();cc.fillStyle='#ffd35c17';cc.strokeStyle='#ffd35cb0';cc.lineWidth=1.5*k;cc.setLineDash([5*k,5*k]);cc.beginPath();cc.arc(a,b,r,0,7);cc.fill();cc.stroke();cc.restore()}for(const[q,x,z]of vb.b){const[u,v]=pr(x,z);barbatana(cc,u,v,q,(q>8?4.5:1.7)*k)}}

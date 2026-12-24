@@ -1,12 +1,8 @@
 [
   {
-    "n": "Ilhas mais afastadas",
-    "d": "Mais mar entre as ilhas dos jogadores, com espaço para elas crescerem",
-    "f": 1
-  },
-  {
     "n": "Cama e morar junto",
-    "d": "Você nasce onde está a cama. Com mais camas, até 4 pessoas moram na mesma ilha"
+    "d": "Você nasce onde está a cama. Com mais camas, até 4 pessoas moram na mesma ilha",
+    "f": 1
   },
   {
     "n": "Iluminação",

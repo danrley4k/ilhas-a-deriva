@@ -11,8 +11,8 @@
   const sorteio = s => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
   const CEL = 1.5, LAVA = [.4, 2.3, 4.4], C = 'caranguejo';
-  const MAR = 950;        // metade do lado do mapa
-  const NEBLINA = 880;    // a partir daqui a jangada atravessa para outro mar
+  const MAR = 1250;       // metade do lado do mapa
+  const NEBLINA = 1180;   // a partir daqui a jangada atravessa para outro mar
 
   /* ── formas de ilha ── */
   // T: segundos até a maré cobrir; cx: caixas; ini: bichos; pl: plantas [tipo, quantas, altura, tamanho, raio, espaço, inclinação]
@@ -310,16 +310,17 @@
 
   /* ── desenho do mar: 20 ilhas de jogadores em dois anéis (8 por dentro, 12 por fora) e 24 tesouros espalhados entre elas ── */
   // lugares 0 a 7: anel de dentro; 8 a 19: anel de fora; 20 em diante: tesouros. Todo múltiplo de 5 m (o fundo do mar depende disso, veja assa em jogo.js).
-  // Entre vizinhos são uns 250 m; de qualquer ilha de jogador ao tesouro mais perto, uns 200 m. A água entre duas ilhas nunca tem menos de 100 m.
-  const CASAS = 20, DENTRO = 8, LUGARES = [
-    [330, 0], [235, 235], [0, 330], [-235, 235], [-330, 0], [-235, -235], [0, -330], [235, -235],
-    [430, 385], [175, 510], [-70, 605], [-380, 425], [-515, 165], [-600, -70], [-430, -380], [-165, -510], [70, -610], [380, -430], [505, -175], [610, 65],
-    [130, 55], [-55, 130], [-130, -55], [55, -130],
-    [430, 175], [655, 320], [470, 575], [290, 690], [75, 750], [-180, 430], [-325, 665], [-590, 470], [-700, 290], [-750, 75],
-    [-425, -180], [-665, -320], [-475, -580], [-290, -700], [-85, -745], [185, -435], [315, -660], [590, -475], [690, -280], [745, -75],
-    [-775, -150], [-165, 770], [770, 170], [165, -770]], EVENTOS = 44;      // de EVENTOS em diante: lugares vazios onde surgem as ilhas de evento
-  // qual tesouro vai em cada lugar: 0 e 1 são os fáceis, 2 e 3 os difíceis. Escolhido para toda ilha ter um fácil e um difícil por perto, e iguais longe um do outro
-  const TIPO_T = [3, 0, 2, 0, 1, 3, 2, 0, 1, 3, 2, 1, 0, 3, 1, 2, 3, 0, 1, 2, 3, 1, 0, 2];
+  // Entre ilhas de jogadores vizinhas são uns 355 a 375 m (antes de 24/12, 245); de qualquer uma ao tesouro mais perto, uns 200 m, como sempre foi. A rota do Navio Mercante passa a mais de 130 m de todas.
+  // Feito por espalha.js: quatro quartos quase iguais (o sorteio dos tesouros gira de um para o outro)
+  const CASAS = 20, DENTRO = 8, VIZINHO = 430, LUGARES = [
+    [510, 20], [300, 315], [-75, 420], [-410, 300], [-405, -60], [-310, -410], [40, -495], [335, -295],
+    [820, 190], [640, 515], [290, 670], [-75, 815], [-420, 660], [-780, 290], [-780, -105], [-665, -480], [-275, -770], [90, -850], [400, -665], [700, -305],
+    [275, 110], [-240, 170], [-245, -200], [140, -270],
+    [395, 510], [545, -185], [700, 20], [565, 330], [825, 405], [-595, 380], [-5, 600], [125, 790], [-240, 545], [-610, 720],
+    [-425, -580], [-530, 90], [-720, 85], [-730, -295], [-865, -555], [525, -395], [-115, -640], [-105, -855], [190, -655], [535, -810],
+    [675, 715], [-965, 95], [-335, -1020], [875, -170]], EVENTOS = 44;      // de EVENTOS em diante: lugares vazios onde surgem as ilhas de evento. VIZINHO: até que distância duas ilhas de jogador são vizinhas
+  // qual tesouro vai em cada lugar: 0 e 1 são os fáceis, 2 e 3 os difíceis. Escolhido para toda ilha ter um fácil perto (uns 200 m) e um difícil não muito longe, e iguais longe um do outro
+  const TIPO_T = [2, 3, 2, 3, 0, 0, 2, 1, 3, 1, 1, 3, 0, 2, 0, 0, 3, 1, 2, 1, 1, 2, 0, 3];
   function tesouros(rnd) {
     const f = [...TESOUROS], t = (a, b) => { if (rnd() < .5) [f[a], f[b]] = [f[b], f[a]]; }; t(0, 1); t(2, 3);
     const q = floor(rnd() * 4), gira = (l, n) => l.slice(n * q).concat(l.slice(0, n * q)); return [...gira(TIPO_T.slice(0, 4), 1), ...gira(TIPO_T.slice(4), 5)].map(k => f[k]);      // cada mar sai girado de um jeito
@@ -361,9 +362,9 @@
      Rg: até onde vai a sacada (sac: meia largura dela, só na frente; sem isso ela dá a volta toda). luz: altura da lâmpada.
      vigia: até que distância da ilha ele mostra os inimigos ao dono (`vigia`, no servidor) */
   const FAROL = [null, { l: 2.6, f: 2.6, t: 2.6, q: 3, p: 3, luz: 10.6, vigia: 80 },
-    { l: 3.2, f: 4.2, t: 3.2, q: 3.6, p: 3.4, B: 3.2, Ri: 2.1, Re: 2.45, voltas: 1.7, passo: 3.2, H: 5.44, Rg: 4, sac: 1.7, luz: 11.4, vigia: 200 },
-    { l: 3.8, f: 4.8, t: 3.8, q: 4.2, p: 4, B: 3.8, Ri: 2.4, Re: 2.8, voltas: 4.7, passo: 3.2, H: 15.04, Rg: 4.2, luz: 16.9, vigia: 420 },
-    { l: 4.2, f: 5.2, t: 4.2, q: 4.6, p: 4.4, B: 4.2, Ri: 2.6, Re: 3.1, voltas: 6.7, passo: 3.2, H: 21.44, Rg: 4.7, luz: 23.3, vigia: 800 },
+    { l: 3.2, f: 4.2, t: 3.2, q: 3.6, p: 3.4, B: 3.2, Ri: 2.1, Re: 2.45, voltas: 1.7, passo: 3.2, H: 5.44, Rg: 4, sac: 1.7, luz: 11.4, vigia: 270 },
+    { l: 3.8, f: 4.8, t: 3.8, q: 4.2, p: 4, B: 3.8, Ri: 2.4, Re: 2.8, voltas: 4.7, passo: 3.2, H: 15.04, Rg: 4.2, luz: 16.9, vigia: 600 },
+    { l: 4.2, f: 5.2, t: 4.2, q: 4.6, p: 4.4, B: 4.2, Ri: 2.6, Re: 3.1, voltas: 6.7, passo: 3.2, H: 21.44, Rg: 4.7, luz: 23.3, vigia: 1100 },
     { l: 4.7, f: 5.7, t: 4.7, q: 5.1, p: 4.9, B: 4.7, Ri: 2.9, Re: 3.45, voltas: 8.7, passo: 3.2, H: 27.84, Rg: 5.2, luz: 29.7, vigia: 3000 }];
   const nvFarol = f => f < 0 ? 1 : !(f & 8) ? 0 : f & 256 ? 5 : f & 128 ? 4 : f & 64 ? 3 : f & 32 ? 2 : 1, NV = { farol: 1, farol2: 2, farol3: 3, farol4: 4, farol5: 5 };
   // cercado, por nível: meia largura (l) e meio comprimento (f, t). A porteira fica no meio da frente (+z), com PORTEIRA de meia largura
@@ -625,5 +626,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { ANDAR, ANDARES, MATERIAL, custoPeca, vidaPeca, andarDe, nvPeca, suf, MEIAE, naEscada, alturaE, pisoAlto, temTeto, PORTOS, NV_CAIS, porto, custoBarco, NAUS, NAU_MAX, CHEFE, PECAS_N, CANHAO, VELN, casco, MEIAP, pisoB, cascoDe, noCasco, temBarco, VIDAJ, BATE_V, CONSERTAJ, FORNO, FILA_F, NOME_F, OFICINA, FOGO, HV, EQUIP, RARO_EQ, assentaCasa, DUR, chove, chuvaEm, durMax, consertoEq, melhoraEq, SEM_PA, FUNDO, PEIXE, ACHADO, CRU, COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { VIZINHO, ANDAR, ANDARES, MATERIAL, custoPeca, vidaPeca, andarDe, nvPeca, suf, MEIAE, naEscada, alturaE, pisoAlto, temTeto, PORTOS, NV_CAIS, porto, custoBarco, NAUS, NAU_MAX, CHEFE, PECAS_N, CANHAO, VELN, casco, MEIAP, pisoB, cascoDe, noCasco, temBarco, VIDAJ, BATE_V, CONSERTAJ, FORNO, FILA_F, NOME_F, OFICINA, FOGO, HV, EQUIP, RARO_EQ, assentaCasa, DUR, chove, chuvaEm, durMax, consertoEq, melhoraEq, SEM_PA, FUNDO, PEIXE, ACHADO, CRU, COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
