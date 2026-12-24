@@ -276,6 +276,13 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 
 **Desempenho não muda o visual** (pedido do dono, 24/12): nada de cortar detalhe sozinho. O corte que existiu por um dia ("fôlego") foi tirado. Ganho só no que não aparece.
 
+**O que pesava escondido** (24/12, medido com `R.render` separado em tela, reflexo e sombra, correndo em volta de uma ilha com 10 canteiros). Triângulos por quadro no celular: Alta de 324 para 180 mil, Média de 128 para 92 mil. O visual é o mesmo:
+
+- **Horta:** a ilha inteira era uma peça só (127 mil triângulos na Alta), desenhada até atrás da câmera. Agora `hortaM` escolhe o detalhe de cada canteiro pela distância (`it`) e pula os que a câmera não vê. São vários pedaços da mesma malha: o primeiro sai pelo three e os outros por `gl.drawElements` em `onAfterRender`.
+- **Reflexo na água (só na Alta):** redesenhava capim e pessoas mesmo no meio da ilha. Capim fica fora (camada 1) e gente só entra perto da água (`noReflexo`).
+- **Sombra das pessoas:** sai do corpo simples com os mesmos ossos (`somb`, em `boneco`). Vale para jogadores, piratas e tripulação.
+- A log (v18) mostra "Plantação" e "Reflexo na água" nas partes; antes esse peso não aparecia.
+
 **Resolução mínima** (24/12): a Alta não desce de 1,3x e a Média não desce de 1x no celular. Antes a Alta ia até 0,85x, ficava guardada assim (`ilhas-niv`) e saía mais borrada que a Média. O aviso de "gráfico pesado" só aparece depois de 15 segundos abaixo de 40 fps, e uma vez por escolha de qualidade (`ilhas-pesado`).
 
 **Resolução só baixa se ajudar** (`rendeR`, `fixaR`): no celular em que o limite é o processador (Realme com Mali-G57: a cena em meia resolução leva o mesmo tempo), baixar só borrava. O jogo compara o fps andando em cada resolução; se umas abaixo não renderam 2,5 fps, volta para a mais nítida e fica nela por 10 minutos e na próxima partida (`ilhas-fixa`). `ajuste.js` simula os casos.
