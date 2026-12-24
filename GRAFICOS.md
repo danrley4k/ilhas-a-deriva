@@ -257,6 +257,16 @@ O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha
 - Também: pulseira com fivela assentada, cinto por fora da camisa na Leve, passadores encostados na calça e, na jangada dos piratas da Leve, a caveira que não some mais dentro do pano.
 - Triângulos por pessoa: Leve +58, Média +658, Alta +1.286. De longe não mudou.
 
+## Gola, alças, botas e cabelo do homem (três versões)
+
+- **Lenço do pescoço:** cheio só na abertura da gola; dos lados e atrás ele passa por dentro dela. Os pontos se juntam na frente (`s_` elevado a 1,45), onde está a dobra.
+- **Alto da camisa:** faixa nova por baixo da gola, que fecha a pele que aparecia nas costas.
+- **Alças da mochila:** contornam o corpo até encostar na mochila (antes acabavam no meio das costas) e ficam por cima do colete e da armadura.
+- **Botas:** o cano afina no tornozelo e entra no pé, com forro na boca. A barra da calça passa por fora também na Leve.
+- **Cabelo do homem:** a nuca acaba em curva, e a base do comprido passa por trás da orelha.
+- **Colete e armadura na Leve e na Média:** o lenço, a camisa e o cinto não furam mais o peito. Peças que encostam uma na outra usam o mesmo número de lados.
+- Triângulos por pessoa: Leve +76, Média +108, Alta +144. De longe +16.
+
 ## Falta fazer
 
 - nada pedido por enquanto
