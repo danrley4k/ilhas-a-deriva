@@ -5096,7 +5096,7 @@ function balancaP(p,e,dt){
    Cada cara: [pálpebra, sobrancelha sobe, inclina (mais: brava, menos: triste), canto da boca, abre a boca, largura] ───────── */
 const CARA={calma:[.05,0,0,.24,0,0],bravo:[.16,-.15,.75,-.40,0,0],forca:[.30,-.45,1,-.10,.42,.65],dor:[.95,.35,-1,-.75,.7,.25],pulo:[-.16,.85,-.25,.05,.55,-.2],feliz:[.18,.40,-.10,1,.42,.55],triste:[.30,.15,-.85,-.65,0,-.1],alerta:[-.12,.45,.12,-.15,.05,0],corre:[.08,-.10,.22,-.02,.26,.1],nada:[.14,.18,-.1,0,.34,0],dorme:[1,.1,0,.05,0,0]},FBN=['l','s','t','c','a','w'];
 function rosto(p,e,dt){
- if(!p.ol)return;const O=OSSO,X=p.g.position.x,Z_=p.g.position.z,D=hypot(cam.position.x-X,cam.position.z-Z_),F=p.fa||(p.fa={l:0,s:0,t:0,c:0,a:0,w:0,gx:0,gy:0,ax:0,ay:0,tg:0,pe:0,pi:random()*4,l0:0});if(D>22)return;
+ if(!p.ol)return;const O=OSSO,X=p.g.position.x,Z_=p.g.position.z,D=hypot(cam.position.x-X,cam.position.z-Z_),F=p.fa||(p.fa={l:0,s:0,t:0,c:0,a:0,w:0,gx:0,gy:0,ax:0,ay:0,tg:0,pe:0,pi:random()*4});if(D>22)return;
  const eu=p===H,v=e.vel||0,g=e.golpe>=0?e.golpe:e.mart>=0?e.mart*3%1:-1;let c=e.bravo?CARA.bravo:CARA.calma,f=1,r=8,ab=0;
  // para onde olha: quem está perto e na frente, ou um ponto qualquer, trocando de lugar em saltos
  if((F.tg-=dt)<=0){F.tg=.45+random()*2.1;F.pe=0;let b=null,bd=8;const ya=p.g.rotation.y+p.cab.rotation.y+p.corpo.rotation.y,vê=(o,h,per)=>{if(o.x===undefined||o.cai||o.esc)return;const dx=o.x-X,dz=o.z-Z_,d=hypot(dx,dz);if(d>.4&&d<bd){const a=dif(ya,atan2(dx,dz));if(per&&d<7)F.pe=1;if(abs(a)<1.15){bd=d;b=[a,clamp(((o.y??p.g.position.y)+h-p.g.position.y-1.6)/d*2,-1,1)]}}};
