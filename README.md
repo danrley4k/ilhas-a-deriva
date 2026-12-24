@@ -263,7 +263,7 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 
 ### Sem piscar e sem travar
 
-- **Nada vazio vai para a placa.** `InstancedMesh` com `count` 0 é pulado (`layers.test`, perto de `new T.Scene`), menos na primeira vez de cada modelo, para ele já ficar pronto. E `S.updateMatrixWorld` pula o que está escondido. Provas: `matrizes.js` (posições iguais às do three), `contagl.js` (pedidos de desenho) e `cpuanda.js` (tempo do processador parado e andando com o dedo).
+- **Nada vazio vai para a placa.** `InstancedMesh` com `count` 0 é pulado (`layers.test`, perto de `new T.Scene`), menos na primeira vez de cada modelo, para ele já ficar pronto. A cópia que só faz sombra precisa de `soSombra`, senão a sombra some (aconteceu em 24/12). E `S.updateMatrixWorld` pula o que está escondido. Provas: `igual.js` (a imagem com e sem os atalhos, ponto a ponto; rode sempre que mexer nisso), `matrizes.js` (posições iguais às do three), `contagl.js` (pedidos de desenho) e `cpuanda.js` (tempo do processador parado e andando com o dedo).
 - **Material novo** que não está na cena desde o começo entra em `AQM` (perto de `aquece`), senão o efeito dele nasce no meio do jogo e trava de 50 a 130 ms no celular. `novosprog.js` acusa os que escaparam.
 - **Modelo novo de ilha** é montado em passos (`yield`) de no máximo 5 ms no computador; `passoslog.js` (depois de `instrumenta.py`) mostra os que passam disso e em que linha. Bancada, forja, fogueira e coletor ficam prontos na carga (`preMov`).
 
