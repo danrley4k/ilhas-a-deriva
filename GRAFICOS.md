@@ -408,8 +408,6 @@ Triângulos por pessoa, antes e depois:
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
-- **Tiros dos bichos (24/12):** `VOA`, em `jogo.js`, usa uma bola simples para pedra, rocha, gelo, fogo, veneno e bala. Dá para fazer cada uma nas três versões. O círculo vermelho do chão (`umAv`) precisa continuar bem visível.
-- **Bicho nadando:** `e.na` diz que ele está na água. O corpo só boia, com a mesma pose de andar; falta a de nadar.
 - **Árvore de bordo (24/12):** é a árvore da mata com as cores trocadas (laço depois de `modelo`, em `jogo.js`), nas três versões. Se quiser, dê a ela uma copa própria e folhas caindo no chão.
 - **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
 - **Barco da pessoa, do nível 5 ao 20 (24/12, modelo simples pronto; a jangada 1 a 4 vira ele):** `nauG(code, s)`, em `jogo.js`, devolve o casco e a mastreação em duas malhas (a mastreação some enquanto a pessoa mira o canhão). As imagens aprovadas pelo dono estão em `docs/navio/arte-*.jpg`, e o que cada nível tem, em `lista-*.jpg`. Falta nas três versões. Origem no meio, na linha da água, proa em +z. **Não mude as medidas de `casco(n)`, em `mundo.js`**: altura do convés (`a`), meia largura (`meia`), leme (`ass`), baú, mastros, canhões (`can`) e cabine (`cab`, com escada no 18 em diante); é por elas que a pessoa anda. Peças: `nc` canhões, `nl` lanternas, `na` proa de ferro, `nh` chapas. As listras da vela usam a cor da pessoa (`CORES[s].v`).
@@ -435,6 +433,10 @@ Triângulos por pessoa, antes e depois:
 - **`carpR(q)` e `pedrR(q)`** (q 0, 1 e 2) são os modelos parados, por `movR`; `PECA.carp` e `PECA.pedr` são os da Leve, feitos quando alguém pede. `vigaR` faz viga ou prancha: caixa de quina macia na Leve e na Média, canto redondo na Alta.
 - **`OFI`** tem o que se mexe, só na bancada mais perto de cada tipo: a serra (`serraP`) e o malho (`malhoP`), que trabalham enquanto `I.cp.l` ou `I.pd.l` tem fila, e as pilhas do que ficou pronto (`I.cp.p`, `I.pd.p`) na prateleira de baixo, até 40. Duas chamadas por bancada perto. `ofiQ` troca o modelo com a qualidade.
 - `OFPD` diz onde a talhadeira encosta na pedra: o malho bate ali.
+
+## Tiros e bichos nadando (24/12)
+- **`tiroG(k, q)`** faz a peça de cada tiro de `VOA` nas três versões; frente em +z. Pedra, rocha, gelo e bala de canhão usam `mS` ou `mTo`; fogo, veneno e o risco da bala usam `mVoo` (um programa só, `aT` diz o tipo). `voaPj` aponta ou rola a peça e solta o rastro; `chegouPj` faz o estouro. O círculo vermelho do chão (`umAv`) não mudou. Tiro novo em `VOA`: dê a ele um caso em `tiroG`.
+- **Nado:** `e.sw` vai de 0 a 1 com `e.na`. `remaF` rema as quatro patas do lobo e do urso, a cobra ondula mais aberto e o caranguejo bate as patas, com o corpo mais fundo. `aros` põe a espuma em volta deles.
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
