@@ -322,6 +322,16 @@ Triângulos por pessoa, antes e depois:
 | pirata | 4.352 → 4.356 | 9.020 → 8.960 | 18.024 → 17.988 |
 | de longe | 1.576 → 1.558 | 1.576 → 1.558 | 1.576 → 1.558 |
 
+## Ombro, alças e postura (três versões)
+- **Ombro:** um pano (`oO` dentro de `moldePP`) liga a gola à manga em uma curva só. Antes a manga subia acima da camisa e parecia encaixada. Manga um pouco mais justa.
+- **Alças da mochila:** deitam no ombro e descem pelo peito em curva (eram uma fita em pé, com quina). Fivelas da mochila encostadas na bolsa.
+- **Parado (`anima`):** joelho quase esticado (`yp` 0,836) e braço caindo ao lado do corpo. Só visual.
+
+| | Leve | Média | Alta |
+|---|---|---|---|
+| homem | 4.936 → 4.996 | 9.910 → 10.030 | 20.053 → 20.261 |
+| mulher | 5.481 → 5.541 | 10.987 → 11.107 | 22.762 → 22.970 |
+
 ## Falta fazer
 
 - nada pedido por enquanto
