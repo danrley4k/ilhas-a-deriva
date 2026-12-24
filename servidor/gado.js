@@ -39,18 +39,25 @@ module.exports = {
   },
   /* cercado: [lugar dele, tamanho], ou nulo. Quem mora na ilha fica dentro; quem está fora vai andando até a porteira */
   cercaDe(il) { const c = il && il.conta, nv = c ? M.nvCerca(mascara(c)) : 0; return nv ? [M.lugarDe(c.mv, 'cercado'), M.CERCA[nv]] : null; },
+  /* celeiro fechado: { l: células, p: portas, tem: as células por nome }, ou nulo. Guardado enquanto a construção não muda */
+  celeiroDe(il) { const c = il && il.conta; if (!c || !c.feitos.celeiro) return null; if (il.celP !== il.pc) { il.celP = il.pc; const r = M.comodos(il.pc, true); il.cel = r.length ? { l: r.flatMap(q => q.l), p: r.flatMap(q => q.p) } : null; if (il.cel) il.cel.tem = new Set(il.cel.l.map(q => q[0] + ',' + q[1])); } return il.cel; },
+  noCel(Q, x, z) { return Q.tem.has(floor(x / M.LADO) + ',' + floor(z / M.LADO)); },
+  // um ponto livre lá dentro, longe das paredes
+  vagaCel(il, Q) { const [i, j] = Q.l[floor(random() * Q.l.length)], q = .75; return [il.x + i * M.LADO + q + random() * (M.LADO - 2 * q), il.z + j * M.LADO + q + random() * (M.LADO - 2 * q)]; },
+  // onde os animais da casa ficam agora: sem cercado, sempre no celeiro; com os dois, de dia no cercado, de noite e na chuva no celeiro
+  usaCel(il, ag) { const Q = this.celeiroDe(il); return Q && (!il.conta.feitos.cercado || M.noite(ag) || M.chuvaEm(ag / 1000) > .15) ? Q : null; },
   crescido(a) { return !a.n || Date.now() - a.n > M.CRESCE * 1000; },
-  noCercado(il) { const C = [M.lugarDe(il.conta.mv, 'cercado'), M.CERCA[M.nvCerca(mascara(il.conta))]], q = .6; for (let i = 0; i < 20; i++) { const [x, z] = M.doFarol(C[0], (random() * 2 - 1) * (C[1].l - q), (random() * 2 - 1) * (C[1].f - q)); if (M.altM(il.m, x, z) > .5) return [il.x + x, il.z + z]; } return [il.x + C[0][0], il.z + C[0][1]]; },
+  noCercado(il) { if (!M.nvCerca(mascara(il.conta))) return this.vagaCel(il, this.celeiroDe(il)); const C = [M.lugarDe(il.conta.mv, 'cercado'), M.CERCA[M.nvCerca(mascara(il.conta))]], q = .6; for (let i = 0; i < 20; i++) { const [x, z] = M.doFarol(C[0], (random() * 2 - 1) * (C[1].l - q), (random() * 2 - 1) * (C[1].f - q)); if (M.altM(il.m, x, z) > .5) return [il.x + x, il.z + z]; } return [il.x + C[0][0], il.z + C[0][1]]; },
   // dois adultos do mesmo tipo no cercado: um filhote a cada CRIA segundos, enquanto houver lugar. Vale com o dono fora, mas só um por vez
   criaGado(ag) {
     for (const il of this.ils) {
-      const c = il.conta; if (!c || !c.feitos.cercado || M.furos(c.cq)) continue; const l = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas), j = c.j && c.j.mar === this ? c.j : null, lota = l.length >= M.CASTRO(c.feitos);
+      const c = il.conta; if (!c || !(c.feitos.cercado || this.celeiroDe(il)) || M.furos(c.cq)) continue; const l = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas), j = c.j && c.j.mar === this ? c.j : null, lota = l.length >= M.CASTRO(c.feitos);
       M.GADO.forEach((g, k) => {
         if (lota || l.filter(a => a.k === k && this.crescido(a)).length < 2) { delete c.cria[k]; return; }
-        if (!c.cria[k]) { c.cria[k] = ag; this.jogo.contas.suja(c); if (j) manda(j, { t: 'av', a: `${g.o === 'a' ? 'Duas' : 'Dois'} ${g.n}s no cercado`, b: `Ficando aí, nasce um ${g.fi} em ${Math.round(M.CRIA / 60)} minutos.` }); return; }
+        if (!c.cria[k]) { c.cria[k] = ag; this.jogo.contas.suja(c); if (j) manda(j, { t: 'av', a: `${g.o === 'a' ? 'Duas' : 'Dois'} ${g.n}s ${c.feitos.cercado ? 'no cercado' : 'no celeiro'}`, b: `Ficando aí, nasce um ${g.fi} em ${Math.round(M.CRIA / 60)} minutos.` }); return; }
         if (ag - c.cria[k] < M.CRIA * 1000 || l.length >= M.CASTRO(c.feitos)) return;
         const [x, z] = this.noCercado(il), a = this.novoGado(k, x, z, { i: il.i, dono: c.id, n: ag, p: ag + M.CRESCE * 1000 }); l.push(a); c.cria[k] = ag; this.salvaGado(c);
-        if (j) { this.xp(c, 10); manda(j, { t: 'av', a: 'Nasceu um ' + g.fi, b: l.length >= M.CASTRO(c.feitos) ? 'O cercado ficou cheio.' : `${l.length} de ${M.CASTRO(c.feitos)} animais na ilha.` }); }
+        if (j) { this.xp(c, 10); manda(j, { t: 'av', a: 'Nasceu um ' + g.fi, b: l.length >= M.CASTRO(c.feitos) ? 'Não cabe mais nenhum.' : `${l.length} de ${M.CASTRO(c.feitos)} animais na ilha.` }); }
       });
     }
   },
@@ -76,7 +83,16 @@ module.exports = {
       let pj = null, pd = 70; for (const j of this.js.values()) { const d = hypot(j.x - a.x, j.z - a.z); if (d < pd) { pd = d; pj = j; } }
       if (a.hp !== undefined && ag - a.feriu > 15e3) a.hp = undefined;      // sarou
       const A = il.atq, luta = !!A && (A.f === 2 || A.f === 3); if (luta && !(a.foge > 0) && ag > (a.susto || 0)) for (const p of il.ini) if (!p.bordo && hypot(p.x - a.x, p.z - a.z) < 3) { this.assusta(a, p.x, p.z, 1.1); a.susto = ag + 5000; break; }
-      const C = a.dono && !(luta && M.furos(il.conta.cq)) && this.cercaDe(il); let la = null; if (C) { la = M.praFarol(C[0], a.x - il.x, a.z - il.z); const den = abs(la[0]) < C[1].l - .35 && abs(la[1]) < C[1].f - .35;
+      const Q = a.dono && !luta && il.conta && this.celeiroDe(il), aqui = Q && this.usaCel(il, ag), den = Q && this.noCel(Q, a.x - il.x, a.z - il.z); let porta = false;
+      if (Q && den !== !!aqui && (den || !this.cercaDe(il) || !M.noObjeto('cercado', ...this.cercaDe(il).slice(0, 1), M.nvCerca(mascara(il.conta)), a.x - il.x, a.z - il.z, .2))) {      // entra ou sai pela porta mais perto
+        porta = true; if (!pj || (a.vai = (a.vai || 0) + dt) > 25) { [a.x, a.z] = den ? this.noCercado(il) : this.vagaCel(il, Q); a.tx = a.x; a.tz = a.z; a.vai = 0; }
+        else { let m = null, md = 1e9; for (const p of Q.p) { const v = M.passaPorta(p), d = hypot(v[1][0] + il.x - a.x, v[1][1] + il.z - a.z); if (d < md) { md = d; m = v; } } const [d0, f0] = m, [de, para] = den ? [d0, f0] : [f0, d0]; if (a.pt !== para.join() && hypot(de[0] + il.x - a.x, de[1] + il.z - a.z) < .35) a.pt = para.join(); const o = a.pt === para.join() ? para : de; a.tx = il.x + o[0]; a.tz = il.z + o[1]; a.t = 1; }
+      } else if (a.pt) a.pt = '';
+      const C = !porta && a.dono && !(luta && M.furos(il.conta.cq)) && (aqui && den ? null : this.cercaDe(il)); let la = null;
+      if (aqui && den) { a.vai = 0; if (a.t > 20 || !this.noCel(Q, a.tx - il.x, a.tz - il.z)) { [a.tx, a.tz] = this.vagaCel(il, Q); a.t = 2 + random() * 5; } }
+      else if (C && aqui && !den) {      // está no cercado e é hora do celeiro: sai pela porteira
+        const [u, w] = M.praFarol(C[0], a.x - il.x, a.z - il.z), [x, z] = M.doFarol(C[0], ...(abs(u) < .6 ? [0, C[1].f + 1.2] : [0, C[1].f - 1.4])); a.tx = il.x + x; a.tz = il.z + z; a.t = 1; if (!pj || (a.vai = (a.vai || 0) + dt) > 25) { [a.x, a.z] = this.vagaCel(il, Q); a.tx = a.x; a.tz = a.z; a.vai = 0; }
+      } else if (C) { la = M.praFarol(C[0], a.x - il.x, a.z - il.z); const den = abs(la[0]) < C[1].l - .35 && abs(la[1]) < C[1].f - .35;
         if (den) { a.vai = 0; if (a.t > 20 || !M.noObjeto('cercado', C[0], M.nvCerca(mascara(il.conta)), a.tx - il.x, a.tz - il.z, -.5)) { [a.tx, a.tz] = this.noCercado(il); a.t = 2 + random() * 5; } }
         else if (!pj || (a.vai = (a.vai || 0) + dt) > 25) { [a.x, a.z] = this.noCercado(il); a.tx = a.x; a.tz = a.z; a.vai = 0; }      // ninguém olhando, ou preso no caminho
         else {      // dá a volta pela frente e entra pela porteira
@@ -85,7 +101,7 @@ module.exports = {
       if (pd < 5 && pj.d && pj.d[5] > M.ANDA.corre * .8 && !(a.foge > 0) && !a.dono) { const q = atan2(a.x - pj.x, a.z - pj.z) + (random() - .5); a.foge = 1.4; a.tx = a.x + sin(q) * 8; a.tz = a.z + cos(q) * 8; a.t = 1.4; }
       a.t -= dt; if (a.foge > 0) a.foge -= dt; const dx = a.tx - a.x, dz = a.tz - a.z, d = hypot(dx, dz);
       if (d > .3) { const v = a.foge > 0 ? g.c : a.vai ? g.v * 2.4 : g.v, nx = a.x + dx / d * v * dt, nz = a.z + dz / d * v * dt; if (M.altI(il, nx, nz) < .5 || M.lavaM(il.m, nx - il.x, nz - il.z) || (il.pc.size && M.cruzaParede(il.pc, a.x - il.x, a.z - il.z, nx - il.x, nz - il.z))) { a.tx = a.x; a.tz = a.z; } else { a.x = nx; a.z = nz; a.vs = v; const q = atan2(dx, dz) - a.yaw; a.yaw += atan2(sin(q), cos(q)) * min(1, dt * 6); } }
-      if (a.t <= 0) { a.t = 3 + random() * 6; if (C && !a.vai) { if (random() < .6) [a.tx, a.tz] = this.noCercado(il); else { a.tx = a.x; a.tz = a.z; } } else if (random() < .7) { const q = random() * 2 * PI, r = 2 + random() * 6; a.tx = a.x + sin(q) * r; a.tz = a.z + cos(q) * r; } else { a.tx = a.x; a.tz = a.z; } }
+      if (a.t <= 0) { a.t = 3 + random() * 6; if (aqui && den) { if (random() < .5) [a.tx, a.tz] = this.vagaCel(il, Q); else { a.tx = a.x; a.tz = a.z; } } else if (C && !a.vai) { if (random() < .6) [a.tx, a.tz] = this.noCercado(il); else { a.tx = a.x; a.tz = a.z; } } else if (random() < .7) { const q = random() * 2 * PI, r = 2 + random() * 6; a.tx = a.x + sin(q) * r; a.tz = a.z + cos(q) * r; } else { a.tx = a.x; a.tz = a.z; } }
     }
   },
   // corre para longe de (x, z) por s segundos
@@ -114,9 +130,9 @@ module.exports = {
   acaoGado(j, d) {
     const c = j.conta, nao = (a, b) => manda(j, { t: 'av', a, b: b || '' }), meu = this.gado.find(a => a.jp === j.id); if (j.modo !== 0) return;
     if (d.a === 'gt') {      // colher tudo de quem está no cercado
-      const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null, C = this.cercaDe(il); if (!C || !M.noObjeto('cercado', C[0], M.nvCerca(mascara(c)), j.x - il.x, j.z - il.z, 3)) return; let s = 0, falta = 0, la = 0;
+      const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null, C = this.cercaDe(il), Q = this.celeiroDe(il); if (!(C && M.noObjeto('cercado', C[0], M.nvCerca(mascara(c)), j.x - il.x, j.z - il.z, 3)) && !(Q && this.noCel(Q, j.x - il.x, j.z - il.z))) return; let s = 0, falta = 0, la = 0;
       for (const a of this.gado) { if (a.dono !== c.id || a.i !== il.i) continue; const t = this.leiteDe(a); if (!t) continue; const n = min(t, cabe(c, 'fruta') - s); if (n < t) falta += t - max(0, n); if (n <= 0) continue; s += n; if (M.GADO[a.k].la) la += n; a.p = n < t ? a.p + n * M.LEITE * 1000 : Date.now(); }
-      if (!s) return nao(falta ? 'Mochila cheia' : 'Nada para colher ainda'); this.da(j, { fruta: s }); this.daLa(j, la); this.mudou(j); this.salvaGado(c); if (falta) nao('Mochila cheia', `Ficaram ${falta} no cercado.`); return;
+      if (!s) return nao(falta ? 'Mochila cheia' : 'Nada para colher ainda'); this.da(j, { fruta: s }); this.daLa(j, la); this.mudou(j); this.salvaGado(c); if (falta) nao('Mochila cheia', `Ficaram ${falta} com os animais.`); return;
     }
     if (d.a === 'gp' || d.a === 'gl') {
       const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || hypot(a.x - j.x, a.z - j.z) > 5) return;
@@ -133,7 +149,7 @@ module.exports = {
     if (d.a === 'gs') {
       if (R || a.jan) return nao('Prenda na vela', 'Ou leve ' + nome(a) + ' para terra firme.'); const il = this.terraDe(a.x, a.z); if (!il) return nao('Leve para terra firme');
       if (il.conta && il.conta !== c && !this.jogo.contas.saoAmigos(c, il.conta) && !this.jogo.noGrupo(c, il.conta)) return nao('Esta ilha é de ' + il.conta.n, 'Só dá para soltar na sua ilha, na de um amigo ou nas do tesouro.');
-      if (il.conta && this.gado.filter(o => o.dono === il.conta.id && o.i === il.i && o !== a).length >= M.CASTRO(il.conta.feitos)) return nao('Não cabe mais animal', il.conta.feitos.cercado2 ? `O limite é ${M.CASTRO(il.conta.feitos)}. Dê de presente a um amigo.` : `Cabem ${M.CASTRO(il.conta.feitos)}. ${il.conta.feitos.cercado ? 'Aumente o cercado' : 'Faça um cercado'} para ter mais.`);
+      if (il.conta && this.gado.filter(o => o.dono === il.conta.id && o.i === il.i && o !== a).length >= M.CASTRO(il.conta.feitos)) return nao('Não cabe mais animal', il.conta.feitos.cercado2 && il.conta.feitos.celeiro ? `O limite é ${M.CASTRO(il.conta.feitos)}. Dê de presente a um amigo.` : `Cabem ${M.CASTRO(il.conta.feitos)}. ${il.conta.feitos.cercado2 ? 'Faça um celeiro' : il.conta.feitos.cercado ? 'Aumente o cercado ou faça um celeiro' : 'Faça um cercado ou um celeiro'} para ter mais.`);
       const antes = a.dono; a.jp = 0; a.i = il.i; a.tx = a.x; a.tz = a.z; a.dono = il.conta ? il.conta.id : null; if (antes !== a.dono) a.p = Date.now(); if (il.conta) this.salvaGado(il.conta); if (antes && antes !== a.dono) this.salvaGado(c);
       if (il.conta === c && antes !== c.id) nao(Nome(a) + ' mora na sua ilha', `Volte de vez em quando para pegar ${M.GADO[a.k].da}.`); else if (il.conta && il.conta !== c) { nao('Presente para ' + il.conta.n); if (il.conta.j) manda(il.conta.j, { t: 'av', a: c.n + ' trouxe um presente', b: Nome(a) + ' agora mora na sua ilha.' }); }
     }

@@ -143,6 +143,11 @@ De ponta a ponta a ilha tem uns 86 m (até 24/12 eram uns 70). Ela cresceu sem m
 - **Jangada:** a que estava no raso quando o servidor reiniciou vai para a vaga do píer (`soltaRaso`).
 - **Se aumentar de novo:** o meio precisa continuar igual. Confira com casas feitas pelas regras antigas antes de publicar.
 
+## Celeiro (24/12)
+Peças iguais às da casa, na mesma lista (`c.casa`), com `CELEIRO` (5) no lugar do nível do material. É outra construção: `podePor` não deixa encostar na casa (uma célula de folga) nem misturar peças, o limite é `MAX_CEL` (140) e ele não conta para a vida de 140 (`temLar`). `comodos(mc, true)` devolve os cômodos fechados do celeiro com as portas; com pelo menos um, `c.feitos.celeiro` vale 1 e `CASTRO` aumenta 8. Baú, bancadas e forja ficam dentro dele pelas mesmas regras da casa.
+
+Os animais (`servidor/gado.js`: `celeiroDe`, `usaCel`): sem cercado, moram no celeiro; com os dois, passam o dia no cercado e voltam ao celeiro de noite e na chuva. Entram e saem pela porta mais perto (`passaPorta`); quem fica preso 25 segundos no caminho aparece lá dentro. Na tela: página Celeiro da barra de construir (`OBSL`, `OBR.cel`). Provas: `celeiro.js` e `vercel.js`.
+
 ## Casa no morro
 
 O piso pode ficar até 7 m acima do chão, em cima de estacas (`ESTACA`), e acompanha o nível do vizinho. Morro acima, um piso novo sobe até 1,3 m (`DEGRAU`), que dá para vencer andando, e cada nível tem o telhado na sua altura. Embaixo de um piso alto anda-se pelo chão: `chaoEm(x, z, y)` recebe a altura de quem olha.
