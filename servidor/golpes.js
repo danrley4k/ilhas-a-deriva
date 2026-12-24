@@ -36,11 +36,13 @@ module.exports = {
   atira(il, e) {
     const j = this.js.get(e.mira), q = e.f.tiro; e.mira = 0; if (!j || !this.alvoDe(il, e, j)) return; const d = hypot(j.x - e.x, j.z - e.z), bala = q.k === 'bala', T = bala ? max(.18, d / 34) : min(1.7, max(.55, d / 11)), l = bala ? 0 : min(1, (il.nv || 1) / 14) * .55 * T, v = j.d ? min(j.d[5], 6) : 0, s = bala ? .5 + d * .03 : .25;
     const X = j.x + (j.d ? sin(j.d[4]) * v * l : 0) + (random() - .5) * s * 2, Z = j.z + (j.d ? cos(j.d[4]) * v * l : 0) + (random() - .5) * s * 2; this.tiros.push({ x: X, z: Z, t: T, q, d: e.f.d * q.d, tipo: e.tipo, il, ex: e.x, ez: e.z });
-    const o = JSON.stringify({ t: 'pj', k: q.k, e: e.id, x: r2(e.x), z: r2(e.z), X: r2(X), Z: r2(Z), T: r2(T), a: q.a || 1.1 }); for (const w of this.js.values()) if (hypot(w.x - e.x, w.z - e.z) < 110 && w.ws.readyState === 1) w.ws.send(o);
+    this.voaTiro(q.k, e.id, e.x, e.z, X, Z, T, q.a || 1.1);
   },
+  voaTiro(k, e, x, z, X, Z, T, a) { const o = JSON.stringify({ t: 'pj', k, e, x: r2(x), z: r2(z), X: r2(X), Z: r2(Z), T: r2(T), a }); for (const w of this.js.values()) if (hypot(w.x - x, w.z - z) < 130 && w.ws.readyState === 1) w.ws.send(o); },
   passoTiros(dt) {
     for (let i = this.tiros.length - 1; i >= 0; i--) {
-      const p = this.tiros[i]; if ((p.t -= dt) > 0) continue; this.tiros.splice(i, 1);
+      const p = this.tiros[i]; if ((p.t -= dt) > 0) continue; this.tiros.splice(i, 1); if (p.de) { this.caiCanhao(p); continue; }
+      if (p.jan) for (const j of [...this.js.values()]) if (j.jg && j.d && j.d[11] > -90 && hypot(j.jg[0] - p.x, j.jg[1] - p.z) < p.q.a + max(2.1, M.cascoDe(j.conta.feitos).rb * .8) && !this.seguro(j.jg[0], j.jg[1])) this.gastaJ(j, p.jan * (j.conta.feitos.nh ? .66 : 1), 'canhão');
       for (const j of [...this.js.values()]) {
         if (hypot(j.x - p.x, j.z - p.z) > (p.q.a || 1.1) + .35 || this.seguro(j.x, j.z) || altura(this, j) > 2.4) continue; const antes = j.conta.corpo.v; this.fere(j, max(1, Math.round(p.d)), p.tipo, p.q.a ? { y: r2(atan2(j.x - p.ex, j.z - p.ez)), p: 1.2 } : undefined); if (j.mar !== this || !(j.conta.corpo.v < antes)) continue;
         if (p.q.ven) { const novo = !(j.ven > 0); j.ven = max(j.ven || 0, p.q.ven); if (novo) this.mostraCorpo(j); } if (p.q.len && j.ws.readyState === 1) j.ws.send(JSON.stringify({ t: 'lt', s: p.q.len }));

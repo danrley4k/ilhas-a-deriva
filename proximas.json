@@ -1,12 +1,8 @@
 [
   {
-    "n": "Navio com canhões",
-    "d": "Separado da jangada, do nível 5 ao 20. Mais lento e forte, com até 4 canhões e mira no mar. Você escolhe no píer qual usar",
-    "f": 1
-  },
-  {
     "n": "Casa com andares",
-    "d": "Parede em cima de parede, escada para subir e 4 níveis: troncos, tábuas, pedra e bordo"
+    "d": "Parede em cima de parede, escada para subir e 4 níveis: troncos, tábuas, pedra e bordo",
+    "f": 1
   },
   {
     "n": "Ilhas mais afastadas",

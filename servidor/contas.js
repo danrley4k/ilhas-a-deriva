@@ -25,6 +25,7 @@ class Contas {
     // a cabana pronta saiu do jogo: o material volta para o baú, e a vida extra agora vem da casa construída por peças
     if (c.feitos.cabana) { delete c.feitos.cabana; c.bau.madeira += 14; c.bau.fibra += 8; c.recados.push({ cab: 1, em: Date.now() }); }
     migra(c);      // equipamento: c.eq e c.be
+    if (c.nau) require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
     if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.MOLDES[c.molde], c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
     if (c.hv !== M.HV) { const antes = { cenoura: 420, batata: 600, milho: 480, mandioca: 900, melancia: 780, algodao: 1200, abobora: 1800 }, ag = Date.now(); for (const o of c.co || []) if (o.p && antes[o.p]) { const T = antes[o.p]; o.g = Math.min(T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k] && M.COISAS[o.k].rap || 1)) / T * M.PLANTA[o.p].T; o.t = ag; } c.hv = M.HV; }
@@ -66,7 +67,7 @@ class Contas {
     fs.writeFileSync(f + '.novo', require('zlib').gzipSync(JSON.stringify([...this.m.values()].map(({ lugar, volta, j, poder, gr, cg, ...c }) => c)))); fs.renameSync(f + '.novo', f);
     const l = fs.readdirSync(d).filter(n => n.endsWith('.json.gz')).sort(); for (const n of l.slice(0, -7)) fs.unlinkSync(path.join(d, n));
   }
-  poder(c) { let p = c.troncos >= M.TRONCOS && c.amarrada ? 5 : 0; for (const k in M.OBRAS) if (c.feitos[k]) p += M.OBRAS[k].p; if (c.feitos.lar) p += 15; return p + Math.min(40, (c.saques || 0) * 2); }
+  poder(c) { let p = (c.troncos >= M.TRONCOS && c.amarrada ? 5 : 0) + (c.nau ? (c.nau.n || 0) * 5 + Object.keys(c.nau.p || {}).length * 8 : 0); for (const k in M.OBRAS) if (c.feitos[k]) p += M.OBRAS[k].p; if (c.feitos.lar) p += 15; return p + Math.min(40, (c.saques || 0) * 2); }
   suja(c) { c.poder = this.poder(c); this.sujas.add(c); }
   grava() {
     for (const c of this.sujas) {

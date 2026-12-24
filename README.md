@@ -257,6 +257,18 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - As duas são objetos da ilha como o coletor de chuva: mudam de lugar na página Criar (`MOVEL`, `PADRAO`).
 - **Árvore de bordo (`bordo`, em `TIPOS`):** 2 em cada Ilha da Mata e Ilha Gelada, sempre por último na lista de plantas. Pede machado de ferro (`mac: 2`), dá 3 madeiras de bordo e volta em 3 horas.
 - Provas: `bancada.js`, `verbancada.js`, `verbordo.js`. `FORJA=8` acelera as três.
+## Navio da pessoa, do nível 5 ao 20 (24/12)
+
+- **Separado da jangada.** A jangada vai do nível 1 ao 4; o navio começa no 5 e vai até o 20. A pessoa tem os dois e escolhe na ponta do píer qual fica na água (`c.nau.uso`). Cada um guarda a própria vida (`jv`), e o baú é o mesmo: se não cabe no outro, a troca não acontece.
+- **Conta:** `c.nau = { n, e, p, uso, q, jv }` (nível, material já entregue, peças, em uso, quebrado, vida do que está guardado). `sincN`, em `servidor/nau.js`, copia o que está em uso para `c.feitos` (`nau`, `nc`, `nl`, `na`, `nh`). O resto do jogo só olha para `feitos`.
+- **Medidas em um lugar só:** `casco(n)`, em `mundo.js` (convés, meia largura, leme, baú, mastros, canhões, cabine, vaga no píer). Vale para a jangada também (`cascoDe(feitos)`), no servidor e na tela.
+- **Níveis (`NAUS`) e peças (`PECAS_N`):** cada nível custa mais que o anterior. O material é entregue aos poucos (`ne`), da mochila e do baú de casa. Os canhões são construídos à parte: 1 do nível 5 ao 8, 2 do 9 ao 12, 3 do 13 ao 16 e 4 do 17 ao 20. Lanternas no 12, proa de ferro no 14 e chapas de aço no 17.
+- **Velocidade:** `VELN`, de 6 a 8,5 m/s, contra 13 ou mais da jangada com vela.
+- **Canhão (`CANHAO`, `tiroCanhao`):** a pessoa chega perto e usa. Na tela, a mira anda no mar (`MC`, em `jogo.js`), de 9 a 78 metros, e a vela some para não tapar. Cada tiro gasta 1 bala e 1 pólvora da mochila ou do baú do navio; só cai no mar. Quem é do grupo ou amigo do dono também atira. As proteções de iniciante, de grupo e do Navio Mercante valem aqui.
+- **Bala e pólvora:** na forja. O enxofre sai das rochas do Vulcão Negro.
+- **Afundou:** o navio fica quebrado (`q`), a pessoa volta para a jangada no píer e paga o conserto (`nr`) quando quiser. Nível e peças não se perdem.
+- **Mensagens:** `ub` com `a` = `ub` (trocar), `ne` (entregar), `np` (construir peça) e `nr` (consertar); `ca` (tiro); de volta, `ub`, `nn` e `ct`.
+- Provas: `nau.js` (só o servidor), `vernau.js` (`NV=18` escolhe o nível) e `galnau.js` (fotos dos 16 níveis).
 
 ## Forja com tempo (24/12)
 

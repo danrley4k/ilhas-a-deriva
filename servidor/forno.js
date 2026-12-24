@@ -8,7 +8,7 @@ const { hypot, min, max, ceil } = Math, RAPIDO = +process.env.FORJA || 1, OF = M
 const { cabe } = require('./contas.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const soma = o => Object.values(o).reduce((s, n) => s + n, 0), naFila = f => f.l.reduce((s, e) => s + e[1], 0), tempo = (o, k) => OF[o].R[k].T * 1000 / RAPIDO;
-function acerta(c, o, ag) { const f = c[o]; let mudou = false; if (!f) return false; while (f.l.length && ag - f.t >= tempo(o, f.l[0][0])) { const e = f.l[0], sai = OF[o].R[e[0]].da || e[0]; f.t += tempo(o, e[0]); f.p[sai] = (f.p[sai] || 0) + 1; if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
+function acerta(c, o, ag) { const f = c[o]; let mudou = false; if (!f) return false; while (f.l.length && ag - f.t >= tempo(o, f.l[0][0])) { const e = f.l[0], sai = OF[o].R[e[0]].da || e[0]; f.t += tempo(o, e[0]); f.p[sai] = (f.p[sai] || 0) + (OF[o].R[e[0]].q || 1); if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
 const DIZ = { fn: ['A forja terminou', 'esta forja é', 'Forja cheia', 'a sua forja'], cp: ['O carpinteiro terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de carpinteiro'], pd: ['A bancada de pedra terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de pedra'] };
 
 module.exports = {
@@ -27,7 +27,7 @@ module.exports = {
       const R = typeof d.k === 'string' && Object.hasOwn(T.R, d.k) && T.R[d.k]; if (!R) return; if (!junto) return nao(z[1][0].toUpperCase() + z[1].slice(1) + ' de ' + D.n, 'Só o dono, os amigos e o grupo dele usam.');
       const livre = T.fila - naFila(f) - soma(f.p); if (livre <= 0) return nao(z[2], 'Pegue o que já está pronto ou espere terminar.');
       const q = min(livre, max(1, min(20, d.n | 0))); let n = 0; while (n < q && this.paga(c, R.c, !meu)) n++; if (!n) return nao('Falta material');
-      if (!f.l.length) f.t = ag; const u = f.l[f.l.length - 1]; if (u && u[0] === d.k) u[1] += n; else f.l.push([d.k, n]); this.mis(j, 'f', [R.da || d.k], n);
+      if (!f.l.length) f.t = ag; const u = f.l[f.l.length - 1]; if (u && u[0] === d.k) u[1] += n; else f.l.push([d.k, n]); this.mis(j, 'f', [R.da || d.k], n * (R.q || 1));
     } else {
       if (!soma(f.p)) return; if (!junto) { if (D.xp < M.INICIANTE) return nao('Ilha de iniciante', 'Ninguém leva nada daqui.'); if (D.escudo > ag) return nao('Protegida pelo escudo'); if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Isso começa com ${M.INICIANTE} de experiência.`); }
       const g = {}; for (const k in f.p) { const n = min(f.p[k], cabe(c, k)); if (n <= 0) continue; f.p[k] -= n; if (!f.p[k]) delete f.p[k]; c.inv[k] += n; g[k] = n; } if (!soma(g)) return nao('Mochila cheia');

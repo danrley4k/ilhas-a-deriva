@@ -50,8 +50,8 @@ module.exports = {
   naJangadaDe(j, r = 4.4) { return j.jg ? [...this.js.values()].filter(o => o.modo !== 2 && hypot(o.x - j.jg[0], o.z - j.jg[1]) < r) : []; },
   // cada um no seu lugar em volta da jangada: dois tentáculos de cada lado, a cabeça atrás
   poePolvo(p) {
-    const e = p.j.conta.feitos.vela ? M.JAN.vela : 1, s = sin(p.yaw), c = cos(p.yaw), em = (o, u, w) => { o.x = p.x + u * c + w * s; o.z = p.z - u * s + w * c; }; em(p.cab, 0, -(M.JAN.c * e + 2.1)); p.cab.yaw = p.yaw;
-    p.br.forEach((b, k) => { em(b, (k & 1 ? -1 : 1) * (M.JAN.l * e + .75), (k < 2 ? 1 : -1) * 1.55 * e); if (b.golpe < 0) { b.yaw = atan2(p.x - b.x, p.z - b.z); b.vs = 0; } else if (b.lu) { em(b.lu, b.lu.u, b.lu.w); b.yaw = atan2(b.lu.x - b.x, b.lu.z - b.z); b.vs = hypot(b.lu.x - b.x, b.lu.z - b.z); } });
+    const K = M.cascoDe(p.j.conta.feitos), s = sin(p.yaw), c = cos(p.yaw), em = (o, u, w) => { o.x = p.x + u * c + w * s; o.z = p.z - u * s + w * c; }; em(p.cab, 0, -(K.c + 2.1)); p.cab.yaw = p.yaw;
+    p.br.forEach((b, k) => { em(b, (k & 1 ? -1 : 1) * (K.l + .75), (k < 2 ? 1 : -1) * (K.nau ? K.c * .45 : 1.55 * K.e)); if (b.golpe < 0) { b.yaw = atan2(p.x - b.x, p.z - b.z); b.vs = 0; } else if (b.lu) { em(b.lu, b.lu.u, b.lu.w); b.yaw = atan2(b.lu.x - b.x, b.lu.z - b.z); b.vs = hypot(b.lu.x - b.x, b.lu.z - b.z); } });
   },
   passoPolvos(dt) {
     for (const p of [...this.polvos]) {

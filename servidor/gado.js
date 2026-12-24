@@ -6,7 +6,7 @@ const M = require('../public/mundo.js'), { cabe, mascara } = require('./contas.j
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random } = Math, r2 = v => Math.round(v * 100) / 100, CASAS = M.CASAS;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const CACA = 2, ESPERA = 3600e3;      // quantos animais de uma pessoa os outros conseguem matar até ela ter uma trégua, e de quanto tempo é a trégua com ela jogando (fora do jogo, 8 vezes mais)
-const esc = j => j.conta.feitos.vela ? M.JAN.vela : 1, nome = a => (M.GADO[a.k].o === 'a' ? 'a ' : 'o ') + M.GADO[a.k].n, Nome = a => { const n = nome(a); return n[0].toUpperCase() + n.slice(1); };
+const cascoJ = j => M.cascoDe(j.conta.feitos), nome = a => (M.GADO[a.k].o === 'a' ? 'a ' : 'o ') + M.GADO[a.k].n, Nome = a => { const n = nome(a); return n[0].toUpperCase() + n.slice(1); };
 const dentro = (jg, yaw, x, z) => { const dx = x - jg[0], dz = z - jg[1], s = sin(yaw), c = cos(yaw); return [dx * c - dz * s, dx * s + dz * c]; }, fora = (jg, yaw, u, w) => { const s = sin(yaw), c = cos(yaw); return [jg[0] + u * c + w * s, jg[1] - u * s + w * c]; };
 const LUGARES = [[1.15, 1.35], [-1.15, 1.35], [0, 1.95], [1.3, .3], [-1.3, .3]];      // em volta do mastro
 module.exports = {
@@ -28,8 +28,8 @@ module.exports = {
   terraDe(x, z) { for (const il of this.ils) if (il.m && hypot(x - il.x, z - il.z) < il.m.r * 1.45 && M.altI(il, x, z) - il.sink > .1) return il; return null; },
   // a jangada em que a pessoa está em cima: pilotando, de carona ou em pé na própria
   jangadaDe(j) {
-    let k = null; if (j.modo === 1) k = j; else if (j.car) k = this.js.get(j.car); else if (j.jg && j.d && j.modo === 0) { const [u, w] = dentro(j.jg, j.d[10], j.x, j.z), e = esc(j); if (abs(u) < M.JAN.l * e + .25 && abs(w) < M.JAN.c * e + .25) k = j; }
-    return k && k.jg && k.d ? { k, jg: k.jg, yaw: k.d[10], e: esc(k) } : null;
+    let k = null; if (j.modo === 1) k = j; else if (j.car) k = this.js.get(j.car); else if (j.jg && j.d && j.modo === 0) { const [u, w] = dentro(j.jg, j.d[10], j.x, j.z); if (M.noCasco(cascoJ(j), u, w, .25)) k = j; }
+    return k && k.jg && k.d ? { k, jg: k.jg, yaw: k.d[10], K: cascoJ(k) } : null;
   },
   // a corda soltou sem a pessoa querer: na jangada fica preso nela, em terra fica onde está, na água se perde
   escapa(a, quieto) {
@@ -59,12 +59,12 @@ module.exports = {
     for (const a of [...this.gado]) {
       const g = M.GADO[a.k]; a.vs = 0;
       if (a.mas) {      // preso na vela
-        const k = this.js.get(a.jan); if (!k || !k.jg || !k.d) continue; if (a.lug === undefined) this.arruma(a, k); const e = esc(k), [lu, lw] = LUGARES[a.lug], q = min(1, dt * 3); a.u += (lu * e - a.u) * q; a.w += (lw * e - a.w) * q; [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue;
+        const k = this.js.get(a.jan); if (!k || !k.jg || !k.d) continue; if (a.lug === undefined) this.arruma(a, k); const K = cascoJ(k), [lu, lw] = LUGARES[a.lug], q = min(1, dt * 3); a.u += ((K.nau ? lu * .8 : lu * K.e) - a.u) * q; a.w += ((K.nau ? K.c * .1 + lw * .8 : lw * K.e) - a.w) * q; [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue;
       }
       if (a.jp) {
         const j = this.js.get(a.jp); if (!j) { this.escapa(a, true); continue; } const R = this.jangadaDe(j);
         if (R) {
-          const l = M.JAN.l * R.e - .35, c = M.JAN.c * R.e - .35;
+          const l = R.K.l - .35, c = R.K.c * (R.K.nau ? .7 : 1) - .35;
           if (a.jan !== R.k.id) { if (hypot(a.x - R.jg[0], a.z - R.jg[1]) < 7.5) { [a.u, a.w] = dentro(R.jg, R.yaw, a.x, a.z); a.u = max(-l, min(l, a.u)); a.w = max(-c, min(c, a.w)); a.jan = R.k.id; } }
           if (a.jan === R.k.id) { const [ju, jw] = dentro(R.jg, R.yaw, j.x, j.z), du = ju - a.u, dw = jw - a.w, d = hypot(du, dw); if (d > 1.3) { const v = min(d - 1.2, dt * 2.6); a.u = max(-l, min(l, a.u + du / d * v)); a.w = max(-c, min(c, a.w + dw / d * v)); a.vs = v / dt; a.yaw = atan2(du, dw); } [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; }
         } else if (a.jan) { const k = this.js.get(a.jan); if (k && k.jg && hypot(j.x - k.jg[0], j.z - k.jg[1]) > 16) { this.escapa(a); continue; } a.yaw = atan2(j.x - a.x, j.z - a.z); a.jan = 0; }
@@ -125,7 +125,7 @@ module.exports = {
     }
     if (!meu) return; const R = this.jangadaDe(j), a = meu;
     if (d.a === 'gm') {
-      if (!R || a.jan !== R.k.id) return nao('Espere ' + nome(a) + ' subir'); if (!R.k.conta.feitos.vela) return nao('Precisa da vela', 'A corda é presa no mastro dela.'); if (this.gado.filter(o => o.mas === R.k.conta.id).length >= M.CONVES(R.k.conta.feitos)) return nao('Jangada cheia', `Cabem ${M.CONVES(R.k.conta.feitos)} animais.`);
+      if (!R || a.jan !== R.k.id) return nao('Espere ' + nome(a) + ' subir'); if (!R.k.conta.feitos.vela && !R.K.nau) return nao('Precisa da vela', 'A corda é presa no mastro dela.'); if (this.gado.filter(o => o.mas === R.k.conta.id).length >= M.CONVES(R.k.conta.feitos)) return nao('Jangada cheia', `Cabem ${M.CONVES(R.k.conta.feitos)} animais.`);
       a.jp = 0; a.mas = R.k.conta.id; a.dono = null; a.i = -1; this.arruma(a, R.k); this.salvaGado(R.k.conta); return;
     }
     if (d.a === 'gs') {
