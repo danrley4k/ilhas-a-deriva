@@ -160,7 +160,7 @@ class Jogo {
     try {
       for (const s of f.mares) { const m = new Mar(s.id, this); this.mares.set(s.id, m); m.restaura(s); m.vazioDesde = ag + RETOMA - 60e3; }
       for (const l of f.gs || []) { const g = { m: l.map(id => this.contas.m.get(id)).filter(c => c && !c.gr) }; if (g.m.length > 1) { for (const c of g.m) { c.gr = g; c.visto = ag; } this.grupos.add(g); } }
-      for (const p of f.vs) { const c = this.contas.m.get(p.c), mar = this.mares.get(p.m); if (c && c.lugar && mar) c.volta = { mar, x: p.x, z: p.z, yaw: p.y, b: p.b, ...p.ju, livre: p.livre, ate: p.ate || ag + RETOMA }; }
+      for (const p of f.vs) { const c = this.contas.m.get(p.c), mar = this.mares.get(p.m); if (c && c.lugar && mar) { c.volta = { mar, x: p.x, z: p.z, yaw: p.y, b: p.b, ...p.ju, livre: p.livre, ate: p.ate || ag + RETOMA }; mar.soltaRaso(c.volta); } }
     } catch (e) { console.error('não deu para retomar os mares', e); this.mares.clear(); this.grupos.clear(); for (const c of this.contas.m.values()) c.lugar = c.volta = c.gr = null; }
   }
   passo(dt) { for (const m of this.mares.values()) if (m.js.size) m.passo(dt); }
