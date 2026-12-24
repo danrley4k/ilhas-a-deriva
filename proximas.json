@@ -1,12 +1,8 @@
 [
   {
-    "n": "Jangada com durabilidade",
-    "d": "Bater em pedra, píer ou outra jangada gasta a sua. Se quebrar, você cai no mar",
-    "f": 1
-  },
-  {
     "n": "Da jangada ao navio pequeno",
-    "d": "Muitos níveis, até um barco em que você anda em pé. Depois vêm pólvora, canhão e batalhas no mar com amigos"
+    "d": "Muitos níveis, até um barco em que você anda em pé. Depois vêm pólvora, canhão e batalhas no mar com amigos",
+    "f": 1
   },
   {
     "n": "Iluminação e cama",

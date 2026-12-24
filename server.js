@@ -87,6 +87,7 @@ function posicao(j, d) {
   if (!car || passa) j.folga = Math.max(0, j.folga - dist);
   if (tem && p[11] > -90 && (p[6] === 1 || !j.jg || Math.hypot(p[8] - j.jg[0], p[9] - j.jg[1]) < 6)) j.jg = [p[8], p[9]];      // onde está a jangada da pessoa
   if (passa) { j.car = car ? car.id : 0; if (car && ag - (j.avCar || 0) > 30000) { j.avCar = ag; manda(car.k, { t: 'av', a: c.n + ' subiu na sua jangada', b: '' }); } }
+  if (tem && j.modo === 1 && p[6] === 1 && j.d && p[0] - j.d[0] < 600) j.mar.bateu(j, j.d[11], p[11], ag);
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
   j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
   j.cc = car ? [car.id, car.u, car.w, car.l] : null; j.arc = d.w === 1 ? 1 : 0; j.lav = d.w;      // w: 1 arco, 2 enxada, 3 pá na mão

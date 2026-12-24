@@ -240,6 +240,15 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - **Água:** `nd` é a parte da velocidade que ele mantém nadando. Persegue até 46 m da beira, pega quem nada e quem está na jangada, e volta para casa quando desiste. Brasa não entra na água.
 - `dific.js` mede quanto cada ilha cobra, por nível, de quem luta parado e de quem desvia. Provas: `golpes.js`, `vergolpe.js`.
 
+## Vida da jangada (24/12)
+
+`servidor/jangada.js`; os números em `VIDAJ`, `BATE_V` e `CONSERTAJ` (`mundo.js`): 100 no nível 1, 150 com vela, 240 com casco e 340 com leme. Quem percebe a batida é o servidor (`bateu`, chamado em `posicao`): a velocidade cai de uma vez de um aviso para o outro, porque a página inverte a velocidade ao bater. Encostar devagar (até 3,2 m/s) não gasta.
+
+- **Jangada com jangada:** agora uma segura a outra (`bateJan`), e as duas perdem conforme a velocidade entre elas. Amigos e grupo perdem 40% disso; iniciante não perde nada para os outros; perto do Navio Mercante ninguém perde. O tentáculo do polvo também gasta.
+- **Conserto (`jc`):** em cima dela parada, com madeira (níveis 1 e 2), tábua (3) ou tábua e barra de ferro (4).
+- **No zero (`naufraga`):** a pessoa cai no mar, o baú dela fica boiando, os animais presos se perdem, e no píer faltam 10 troncos e a corda para montar de novo. Os níveis continuam.
+- A barra dela entra no lugar da linha do nível, só a bordo ou perto dela quebrada. Prova: `durajan.js`.
+
 ## Forja com tempo (24/12)
 
 `servidor/forno.js`, listas em `FORNO`, `FILA_F` e `NOME_F` (`mundo.js`). A forja transforma minério em barra e barra em placa de aço, uma de cada vez: barra de ferro 1 min (2 minérios, ou 3 metais das caixas), barra de ouro 1 min 30 s, placa de aço 3 min (2 barras e 5 madeiras). Continua com a pessoa longe ou fora do jogo. Cabem 12 entre as que esperam e as prontas.
@@ -305,6 +314,8 @@ Pedidos do dono para depois. Não entram na aba "Próximas atualizações" enqua
   - Gráficos: Auto, Leve, Média e Alta em cima. Embaixo, cada coisa separada: sombras (alta, média ou baixa), antialiasing e reflexo na água (ligado ou desligado). Mexer em uma delas vira o modo "Personalizado".
   - Sons: um volume para cada grupo: animais, ambiente, música, efeitos e outros.
 - **Fogo na chuva (24/12):** a fogueira e as coisas com fogo, tipo tochas, ficam piscando na chuva e têm uma chance de apagar. O servidor já sabe quando chove (`chuvaEm`, em `mundo.js`). Fazer junto com "Iluminação e cama", quando houver tocha.
+
+- **Da jangada ao navio pequeno (24/12, pedido do dono, ainda não fazer):** muitos níveis até um navio pequeno, "não grande demais", em que a pessoa caiba, fique em pé e ande. Depois: visão de dentro para o canhão, o amigo ajudando e batalhas no mar. Antes disso, pólvora e outros itens novos. Ele quer ver exemplos em imagem primeiro.
 
 ## Próximas atualizações
 
