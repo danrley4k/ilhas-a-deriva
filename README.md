@@ -269,6 +269,10 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - **Ossos e listas vão uma vez por quadro**: a passada da sombra e a do reflexo usam o mesmo número de quadro do three (`info.render.frame`), então nada é mandado duas vezes.
 - **O painel é repartido** em três quadros seguidos (`painelT`): o que se vê, os botões de ação, a maré com o minimapa.
 - Conta dos comandos por quadro andando (`contagl.js`), de 23/12 para 24/12: Média 1.159 para 376, Alta 1.771 para 576.
+- **Um material para cada tipo de desenho.** O mesmo material em uma malha e em um `InstancedMesh` faz o three procurar o programa de novo a cada troca, em todo quadro. Por isso existem `mTo` (malhas) e `mToP` (pedras). `trocaprog.js` acusa; o certo é 0.
+- **Efeito que só existe às vezes** (com a luz da fogueira, ou a árvore que abre um furo na frente da câmera) também é preparado em `aquece`: `AQUECE` deixa passar os conjuntos vazios, e `AQI` traz os materiais do furo. `novosreal.js` anda pela ilha com hora e chuva de verdade (`DIA_A`, `DIA_B`, `CHUVA`) e acusa o que nasce atrasado.
+- **O chão de todas as formas de ilha** fica pronto na carga. Quem entrava rápido travava 120 ms quando chegava uma ilha de forma nova (`ilhachega.js`).
+- **Coletor de lixo**: na Alta, de 6 a 12 MB por segundo, sem crescer com o tempo (`lixo.js`). Nos logs de 24/12 ele não atrasou nenhum quadro no Adreno e atrasou 5 de 4.976 no Mali.
 - **Material novo** que não está na cena desde o começo entra em `AQM` (perto de `aquece`), senão o efeito dele nasce no meio do jogo e trava de 50 a 130 ms no celular. `novosprog.js` acusa os que escaparam.
 - **Modelo novo de ilha** é montado em passos (`yield`) de no máximo 5 ms no computador; `passoslog.js` (depois de `instrumenta.py`) mostra os que passam disso e em que linha. Bancada, forja, fogueira e coletor ficam prontos na carga (`preMov`).
 
