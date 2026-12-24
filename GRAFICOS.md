@@ -306,6 +306,32 @@ Triângulos por pessoa, antes e depois:
 | mulher, solto | 5.505 → 5.477 | 11.215 → 11.311 | 22.464 → 23.394 |
 | mulher, chanel | 5.331 → 5.461 | 10.953 → 11.223 | 21.978 (igual) |
 
+## Calça, bota e camisa (três versões)
+- **Calça (`pano`):** da barra até a cintura é uma superfície só. O quadril não é mais uma peça separada, que cortava as coxas e parecia uma cueca por cima. Da virilha para cima, a volta de cada perna vira metade do quadril e as duas metades se encontram na costura do meio (`x = 0`). `nc` é o número de colunas e `AM` o ângulo da coluna que cai na costura: quem mudar `nc` precisa manter uma coluna em `AM`.
+- **Ossos:** perto da costura a calça segue o `quadril` (`osP`), então as pernas correm sem abrir fresta.
+- **Camisa aberta:** ganhou o lado de dentro na frente. Antes, de lado, os botões pareciam soltos no ar.
+- **Bota:** sola inteira (tinha um furo e uma fresta) e cadarço encostado no cano.
+- **Marujo:** as listras aparecem só na abertura da camisa e a faixa cobre o cinto.
+
+Triângulos por pessoa, antes e depois:
+
+| | Leve | Média | Alta |
+|---|---|---|---|
+| homem | 4.912 → 4.936 | 9.906 → 9.910 | 19.957 → 20.053 |
+| mulher | 5.469 → 5.481 | 10.943 → 10.987 | 22.646 → 22.762 |
+| pirata | 4.352 → 4.356 | 9.020 → 8.960 | 18.024 → 17.988 |
+| de longe | 1.576 → 1.558 | 1.576 → 1.558 | 1.576 → 1.558 |
+
+## Ombro, alças e postura (três versões)
+- **Ombro:** um pano (`oO` dentro de `moldePP`) liga a gola à manga em uma curva só. Antes a manga subia acima da camisa e parecia encaixada. Manga um pouco mais justa.
+- **Alças da mochila:** deitam no ombro e descem pelo peito em curva (eram uma fita em pé, com quina). Fivelas da mochila encostadas na bolsa.
+- **Parado (`anima`):** joelho quase esticado (`yp` 0,836) e braço caindo ao lado do corpo. Só visual.
+
+| | Leve | Média | Alta |
+|---|---|---|---|
+| homem | 4.936 → 4.996 | 9.910 → 10.030 | 20.053 → 20.261 |
+| mulher | 5.481 → 5.541 | 10.987 → 11.107 | 22.762 → 22.970 |
+
 ## Falta fazer
 
 - nada pedido por enquanto
