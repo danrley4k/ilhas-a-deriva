@@ -1,7 +1,12 @@
 [
   {
-    "n": "Pesca",
-    "d": "Vara de pescar e vários peixes, do comum ao raro",
+    "n": "Ferramentas novas",
+    "d": "Enxada e pá. Cada equipamento gasta com o uso, tem raridade (comum, incomum, rara), e pode ser consertado, melhorado e largado no chão",
+    "f": 1
+  },
+  {
+    "n": "Cenoura, batata e terra arada",
+    "d": "Are a terra com a enxada. As mudas aparecem nas ilhas e, às vezes, nos baús",
     "f": 1
   },
   {
@@ -10,7 +15,7 @@
   },
   {
     "n": "Mudas de árvores",
-    "d": "Plante vários tipos de árvore onde quiser na sua ilha"
+    "d": "Cave com a pá e plante vários tipos de árvore na sua ilha"
   },
   {
     "n": "Aprimorar armas",

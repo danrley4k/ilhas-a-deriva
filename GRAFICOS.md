@@ -132,6 +132,9 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 
 ## Falta fazer
 
+- **Pesca (`criaPsc`, em `jogo.js`, modelo simples):** vara, boia e linha. A vara aponta para cima no eixo y e a mão fica em y 0. A pose é `MAOS.pesca`
+- **Peixes no chão (`SOLTOS.sardinha`, `robalo`, `baiacu`, `atum`, `dourado`):** por enquanto usam o desenho da carne, e `peixea` (peixe assado) o da carne assada
+
 - **Plantação (`public/horta.js`, modelo simples, um só para as três qualidades):** `canteiro(molhado)` e `planta(tipo, fase)`, com as fases 0 semente, 1 broto, 2 crescendo e 3 pronta. São milho, mandioca, melancia, algodão e abóbora. Mantenha o canteiro em 2,3 × 1,6 m com a terra em y 0,16. A malha de cada ilha é montada em `fazCo`, em `jogo.js`
 - **Comidas da horta no chão (`SOLTOS.milho`, `mandioca`, `melancia`, `abobora`):** por enquanto usam o desenho da comida comum
 

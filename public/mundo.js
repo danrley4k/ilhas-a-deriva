@@ -66,7 +66,7 @@
   // eventos (ms): o primeiro depois que o mar abre, o intervalo entre um e outro [de, até] e o aviso antes. EVENTO=segundos, no servidor, é para testar
   const EV_T = typeof process !== 'undefined' && +process.env.EVENTO * 1e3 || 0, EV_1 = EV_T || 6 * 60e3, EV_ENTRE = EV_T ? [EV_T, EV_T] : [18 * 60e3, 28 * 60e3], EV_AVISO = EV_T ? 14e3 : 60e3;
   const VENENO = 1.25, LENTO = .62;      // veneno: vida por segundo; LENTO: a velocidade do golpe do tentáculo
-  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana', 'milho', 'mandioca', 'melancia', 'abobora'];
+  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana', 'milho', 'mandioca', 'melancia', 'abobora', 'sardinha', 'robalo', 'baiacu', 'atum', 'dourado', 'peixea'];
   // mao: dá para fazer em qualquer lugar da própria ilha, sem a bancada
   const OBRAS = {
     machado: { n: 'Machado', d: 'Corta palmeiras: muito mais madeira, fibra e coco.', c: { madeira: 3, pedra: 2 }, p: 0, mao: 1 },
@@ -79,6 +79,7 @@
     lanca: { n: 'Lança de metal', d: 'Quase o dobro do dano e mais alcance.', c: { madeira: 4, metal: 8 }, p: 20 },
     arco: { n: 'Arco', d: 'Atira de longe em quem está selecionado ou no bicho à sua frente. Vem com 8 flechas.', c: { madeira: 8, fibra: 12, metal: 2 }, p: 15 },
     corda: { n: 'Corda', d: 'Amarra um animal para levar. Na jangada, prenda na vela.', c: { fibra: 8 }, p: 6 },
+    vara: { n: 'Vara de pescar', d: 'Pesque na praia, no cais ou na jangada. Os maiores peixes estão no mar fundo.', c: { madeira: 4, fibra: 6 }, p: 6 },
     colete: { n: 'Colete de couro', d: 'Cada golpe que você leva tira um quinto a menos de vida.', c: { couro: 6, fibra: 8 }, p: 10 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
     cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Guarde a mochila inteira no baú sem sair do cais.', c: { madeira: 30, pedra: 20, fibra: 10 }, p: 6, m: 512 },
@@ -116,7 +117,7 @@
   const TRONCOS = 20, AMARRA = 8, NIVEIS = ['vela', 'casco', 'leme'], ANTES = { farol2: 'farol', farol3: 'farol2', farol4: 'farol3', farol5: 'farol4', cais3: 'cais2', cais4: 'cais3', cercado2: 'cercado', picareta2: 'picareta', picareta3: 'picareta2', machado2: 'machado', espada2: 'espada', armadura2: 'armadura', forja: 'mesa' }, podeNivel = (k, f, pronta) => { if (ANTES[k]) return !!f[ANTES[k]]; const i = NIVEIS.indexOf(k); return i < 0 || pronta && (!i || !!f[NIVEIS[i - 1]]); };
   // peças feitas na mesa ou no cais: do que são feitas
   const FEITIO = { tabua: { madeira: 3 }, pano: { fibra: 4 }, metal: { ferro: 2, madeira: 1 } };
-  const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'cantil', 'lanca', 'espada', 'arco', 'corda'], quadrados = f => f.mochila ? 30 : 20;
+  const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'cantil', 'lanca', 'espada', 'arco', 'corda', 'vara'], quadrados = f => f.mochila ? 30 : 20;
   const usados = (inv, f) => ITENS.reduce((s, k) => s + Math.ceil((inv[k] || 0) / PILHA), 0) + (f ? FERRA.filter(k => f[k]).length : 0);
   const cabeMais = (inv, k, total, f) => max(0, total - usados(inv, f)) * PILHA + (PILHA - (inv[k] || 0) % PILHA) % PILHA;      // quantos deste item ainda entram
   /* ── missões e itens raros ── */
@@ -124,11 +125,11 @@
   const MI = { f: { n: 'Fácil', nv: 1, moedas: 15, xp: 15, po: 0, espera: 180, troca: 60 }, n: { n: 'Normal', nv: 3, moedas: 50, xp: 40, po: 1, espera: 720, troca: 240 }, d: { n: 'Difícil', nv: 6, moedas: 150, xp: 120, po: 3, amuleto: 40, espera: 2400, troca: 600 } };
   // [tipo (c coletar, m matar, f fabricar), o quê, quanto, a partir de que nível, …o que precisa ter]
   const MISSOES = {
-    f: [['c', 'madeira', 20, 1], ['c', 'pedra', 15, 1], ['c', 'fibra', 12, 1], ['c', 'fruta', 5, 1], ['c', 'coco', 4, 1, 'machado'], ['m', 'animal', 2, 1], ['m', 'caranguejo', 4, 1, 'jangada'], ['f', 'tabua', 4, 1, 'mesa'], ['f', 'pano', 4, 1, 'mesa'], ['f', 'assada', 3, 1, 'fogueira'], ['f', 'flecha', 10, 1, 'arco', 'mesa'], ['c', 'milho', 6, 1, 'horta']],
-    n: [['c', 'madeira', 70, 3, 'machado'], ['c', 'pedra', 60, 3, 'picareta'], ['c', 'fibra', 45, 3], ['c', 'metal', 12, 3, 'jangada'], ['c', 'perola', 4, 3, 'jangada'], ['c', 'couro', 6, 3, 'jangada'], ['c', 'ferro', 10, 3, 'jangada', 'picareta2'], ['c', 'caixa', 8, 3, 'jangada'], ['c', 'mandioca', 12, 3, 'horta'], ['c', 'melancia', 8, 3, 'horta'],
+    f: [['c', 'madeira', 20, 1], ['c', 'pedra', 15, 1], ['c', 'fibra', 12, 1], ['c', 'fruta', 5, 1], ['c', 'coco', 4, 1, 'machado'], ['m', 'animal', 2, 1], ['m', 'caranguejo', 4, 1, 'jangada'], ['f', 'tabua', 4, 1, 'mesa'], ['f', 'pano', 4, 1, 'mesa'], ['f', 'assada', 3, 1, 'fogueira'], ['f', 'flecha', 10, 1, 'arco', 'mesa'], ['c', 'milho', 6, 1, 'horta'], ['c', 'peixe', 3, 1, 'vara']],
+    n: [['c', 'madeira', 70, 3, 'machado'], ['c', 'pedra', 60, 3, 'picareta'], ['c', 'fibra', 45, 3], ['c', 'metal', 12, 3, 'jangada'], ['c', 'perola', 4, 3, 'jangada'], ['c', 'couro', 6, 3, 'jangada'], ['c', 'ferro', 10, 3, 'jangada', 'picareta2'], ['c', 'caixa', 8, 3, 'jangada'], ['c', 'mandioca', 12, 3, 'horta'], ['c', 'melancia', 8, 3, 'horta'], ['c', 'peixe', 10, 3, 'vara'], ['c', 'atum', 3, 5, 'vara', 'jangada'],
       ['m', 'caranguejo', 12, 3, 'jangada'], ['m', 'bicho', 20, 3, 'jangada'], ['m', 'animal', 5, 3, 'jangada'], ['m', 'lobo', 5, 4, 'jangada'], ['m', 'cobra', 5, 4, 'jangada'], ['m', 'urso', 1, 5, 'jangada'], ['m', 'chefe', 1, 5, 'jangada'],
       ['f', 'tabua', 20, 3, 'mesa'], ['f', 'pano', 15, 3, 'mesa'], ['f', 'assada', 10, 3, 'fogueira'], ['f', 'flecha', 25, 3, 'arco', 'mesa'], ['f', 'metal', 8, 3, 'forja', 'picareta2']],
-    d: [['c', 'madeira', 200, 6, 'machado'], ['c', 'pedra', 180, 6, 'picareta'], ['c', 'metal', 40, 6, 'jangada'], ['c', 'perola', 12, 6, 'jangada'], ['c', 'couro', 20, 6, 'jangada'], ['c', 'ferro', 35, 6, 'jangada', 'picareta2'], ['c', 'ouro', 15, 6, 'jangada', 'picareta2'], ['c', 'obsidiana', 10, 6, 'jangada', 'picareta3'], ['c', 'caixa', 25, 6, 'jangada'], ['c', 'abobora', 12, 6, 'horta'],
+    d: [['c', 'madeira', 200, 6, 'machado'], ['c', 'pedra', 180, 6, 'picareta'], ['c', 'metal', 40, 6, 'jangada'], ['c', 'perola', 12, 6, 'jangada'], ['c', 'couro', 20, 6, 'jangada'], ['c', 'ferro', 35, 6, 'jangada', 'picareta2'], ['c', 'ouro', 15, 6, 'jangada', 'picareta2'], ['c', 'obsidiana', 10, 6, 'jangada', 'picareta3'], ['c', 'caixa', 25, 6, 'jangada'], ['c', 'abobora', 12, 6, 'horta'], ['c', 'peixe', 35, 6, 'vara'], ['c', 'atum', 10, 6, 'vara', 'jangada'],
       ['m', 'bicho', 60, 6, 'jangada'], ['m', 'lobo', 15, 6, 'jangada'], ['m', 'cobra', 15, 6, 'jangada'], ['m', 'urso', 5, 7, 'jangada'], ['m', 'chefe', 3, 7, 'jangada'],
       ['f', 'tabua', 60, 6, 'mesa'], ['f', 'pano', 45, 6, 'mesa'], ['f', 'assada', 30, 6, 'fogueira'], ['f', 'metal', 30, 6, 'forja', 'picareta2']] };
   // por quais alvos de missão vale cada bicho derrubado
@@ -173,7 +174,7 @@
     sem: { t: 'Sementes', n: 'Dona Marola', l: [['milho', 3, 6], ['mandioca', 3, 10], ['melancia', 3, 12], ['algodao', 3, 18], ['abobora', 3, 24]] },
     com: { t: 'Comida', n: 'Tia Brasa', l: [['banquete', 1, 15], ['assada', 3, 14], ['fruta', 5, 8], ['coco', 3, 8]] },
     rar: { t: 'Raridades', n: 'Madame Estrela', l: [['po', 1, 90], ['perola', 1, 18]] },
-    ven: { t: 'Vender', n: 'Seu Anzol', l: [['madeira', 10, 3], ['pedra', 10, 3], ['fibra', 10, 4], ['tabua', 5, 5], ['pano', 5, 6], ['couro', 1, 2], ['metal', 2, 4], ['ferro', 2, 3], ['ouro', 1, 6], ['obsidiana', 1, 9], ['perola', 1, 6], ['milho', 3, 3], ['mandioca', 3, 5], ['melancia', 2, 5], ['abobora', 1, 5]] } }, TETO = 150, LIM = 3;
+    ven: { t: 'Vender', n: 'Seu Anzol', l: [['madeira', 10, 3], ['pedra', 10, 3], ['fibra', 10, 4], ['tabua', 5, 5], ['pano', 5, 6], ['couro', 1, 2], ['metal', 2, 4], ['ferro', 2, 3], ['ouro', 1, 6], ['obsidiana', 1, 9], ['perola', 1, 6], ['milho', 3, 3], ['mandioca', 3, 5], ['melancia', 2, 5], ['abobora', 1, 5], ['sardinha', 2, 3], ['robalo', 1, 4], ['baiacu', 1, 6], ['atum', 1, 9], ['dourado', 1, 28]] } }, TETO = 150, LIM = 3;
   const INICIANTE = 150;  // abaixo desta experiência ninguém ataca nem saqueia você, e você também não
   // metros por segundo a pé, correndo e nadando. LIDA: segundos de cada golpe em árvore, pedra e arbusto
   const ANDA = { passo: 4, corre: 6.3, nado: 2.6 }, LIDA = .85;
@@ -294,8 +295,15 @@
   const PLANTA = {
     milho: { n: 'Milho', T: 480, da: { milho: 3 }, onde: 'Arbustos e loja' }, mandioca: { n: 'Mandioca', T: 900, da: { mandioca: 3 }, onde: 'Arbustos e loja' }, melancia: { n: 'Melancia', T: 780, da: { melancia: 2 }, onde: 'Arbustos e loja' },
     algodao: { n: 'Algodão', T: 1200, da: { pano: 3 }, onde: 'Caixas do tesouro e loja' }, abobora: { n: 'Abóbora', T: 1800, da: { abobora: 2 }, onde: 'Caixas do tesouro e loja' } }, SEM_ARB = ['milho', 'milho', 'mandioca', 'melancia'], SEM_CX = ['melancia', 'algodao', 'algodao', 'abobora'];
-  // o que cada comida da horta devolve: f fome, s sede
-  const COME = { milho: { f: 22, s: 4 }, mandioca: { f: 36, s: 0 }, melancia: { f: 12, s: 38 }, abobora: { f: 48, s: 6 } };
+  /* pesca. kg: do menor ao maior; raso e fundo: a chance em cada água (FUNDO: a partir de que profundidade); noite: quantas vezes mais comum de noite; t: ms para puxar depois que a boia afunda; as: quantos peixes assados rende */
+  const FUNDO = -7, PEIXE = {
+    sardinha: { n: 'Sardinha', kg: [.05, .25], raso: 58, fundo: 24, t: 1500, xp: 2, as: 1, o: 'Em qualquer água' }, robalo: { n: 'Robalo', kg: [.6, 5], raso: 26, fundo: 14, t: 1250, xp: 4, as: 1, o: 'Perto da praia e do cais' }, baiacu: { n: 'Baiacu', kg: [.2, 1.8], raso: 9, fundo: 7, t: 1050, xp: 5, as: 1, o: 'Perto da praia, mais raro' },
+    atum: { n: 'Atum', kg: [4, 90], raso: 0, fundo: 36, t: 950, xp: 9, as: 2, o: 'Mar fundo, longe das ilhas' }, dourado: { n: 'Dourado', kg: [3, 32], raso: .8, fundo: 4, noite: 2.2, t: 800, xp: 25, as: 3, o: 'Mar fundo, mais de noite. Raro' } };
+  const ACHADO = { alga: 7, bota: 4, garrafa: 2.5, concha: 1.2 };      // o que mais vem na linha: fibra, couro, moedas e pérola
+  // o que vai para o fogo e o que sai
+  const CRU = { carne: ['assada', 1] }; for (const k in PEIXE) CRU[k] = ['peixea', PEIXE[k].as];
+  // o que cada comida da horta (e o peixe assado) devolve: f fome, s sede
+  const COME = { peixea: { f: 40, s: 0 }, milho: { f: 22, s: 4 }, mandioca: { f: 36, s: 0 }, melancia: { f: 12, s: 38 }, abobora: { f: 48, s: 6 } };
   const tamanho = (k, nv = 1) => k == 'farol' ? FAROL[nv] : k == 'cercado' ? CERCA[nv || 1] : MOVEL[k] || COISAS[k], nomeOb = k => (MOVEL[k] || COISAS[k]).n;
   // o que já está construído na ilha: [nome, [x, z, giro], nível]. f: a máscara das obras (OBRAS.m)
   const presentes = (mv, f = 29, co) => { const l = OBJETOS.filter(k => f & MOVEL[k].bit).map(k => [k, lugarDe(mv, k), nvDe(k, f)]); if (co) for (const o of co) l.push([o.k, [o.x, o.z, o.r], 1]); return l; };      // co: as coisas (COISAS) que a pessoa pôs
@@ -484,5 +492,5 @@
   const voo = (a, b, k) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  return { COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { FUNDO, PEIXE, ACHADO, CRU, COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, DERRETE, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, PORTO, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

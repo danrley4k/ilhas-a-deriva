@@ -219,6 +219,16 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 - `COISAS` serve também para o que vier depois (lampião, cama, mudas).
 - **Para testar:** `HORTA=60` faz tudo crescer 60 vezes mais rápido.
 
+## Pesca
+
+Com a vara na mão (na barra), o botão de ataque joga a linha na água; quando a boia afunda, o mesmo botão puxa.
+
+- **Listas em `public/mundo.js`:** `PEIXE` (tamanho, onde vive, tempo para puxar), `ACHADO` (o que mais vem na linha), `FUNDO` (a partir de que profundidade é mar fundo) e `CRU` (o que vai para a fogueira e o que sai).
+- **Regras em `servidor/pesca.js`:** `ps` joga a linha e `pu` puxa. O servidor sorteia quando morde e o que é, e confere se deu tempo (`j.psc`). `ps` volta com `f` 1 esperando, 2 mordeu, 3 pegou, 0 recolheu; `pz` mostra a linha para quem está perto.
+- **Guardado na conta:** `pz`, com quantas de cada e a maior, que aparece na aba Peixes, na janela de missões.
+- A vara, a boia e a linha são três desenhos soltos (`criaPsc`), reaproveitados de uma pessoa para outra.
+- **Para testar:** `PESCA=2` faz morder em 2 segundos.
+
 ## Próximas atualizações
 
 A aba "Próximas atualizações", na janela do botão de atualizações, vem de `proximas.json` (nome, descrição e `f: 1` no que está sendo feito). Ao publicar uma parte, tire-a da lista e marque a seguinte.
