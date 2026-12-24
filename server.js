@@ -89,7 +89,8 @@ function posicao(j, d) {
   if (passa) { j.car = car ? car.id : 0; if (car && ag - (j.avCar || 0) > 30000) { j.avCar = ag; manda(car.k, { t: 'av', a: c.n + ' subiu na sua jangada', b: '' }); } }
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
   j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
-  j.cc = car ? [car.id, car.u, car.w, car.l] : null; j.arc = d.w ? 1 : 0; j.mar.poeTxt(j);
+  j.cc = car ? [car.id, car.u, car.w, car.l] : null; j.arc = d.w === 1 ? 1 : 0; j.lav = d.w;      // w: 1 arco, 2 enxada, 3 pá na mão
+  j.mar.poeTxt(j);
 }
 
 /* ── conexões ── */

@@ -1,0 +1,21 @@
+'use strict';
+/* equipamento de uma conta, sem depender do resto: c.eq = [{ id, k (qual, em M.EQUIP), r (raridade 0 a 2), u (usos que restam; sem ele, não gasta), on (1 equipado) }]; c.be: os guardados no baú de casa.
+   Só o que está equipado e inteiro vale. sinc copia isso para c.feitos (machado, espada2, …), que é o que o resto do jogo consulta: quem precisa saber se a pessoa tem machado continua olhando c.feitos.machado. */
+const M = require('../public/mundo.js');
+const BASE = { machado2: ['machado'], picareta2: ['picareta'], picareta3: ['picareta', 'picareta2'], espada2: ['espada'] };      // o melhor também vale pelo mais simples
+const inteiro = e => e.u === undefined || e.u > 1;
+function sinc(c) {
+  if (!c.eq) return;
+  const f = c.feitos; for (const k in M.EQUIP) delete f[k]; let n = 0; for (const e of c.eq) { if (e.on && inteiro(e)) { f[e.k] = 1; for (const b of BASE[e.k] || []) f[b] = 1; } if (!(M.EQUIP[e.k].v && e.on)) n++; }
+  if (n) f.eqn = n; else delete f.eqn;      // quantos quadrados da mochila o equipamento ocupa: o que está vestido não ocupa
+}
+// equipa e: um de cada família (machado, picareta, espada, corpo…)
+function poe(c, e) { const f = M.EQUIP[e.k].f; for (const o of c.eq) if (o !== e && M.EQUIP[o.k].f === f) o.on = 0; e.on = 1; sinc(c); }
+function novo(c, k, r = 0, u) { c.eqN = (c.eqN || 0) + 1; const m = M.durMax(k, r), e = { id: c.eqN, k, r }; if (m) e.u = Math.max(1, Math.min(m, u ?? m)); e.on = 0; return e; }
+// contas de antes disto: cada coisa que a pessoa já tinha vira um equipamento comum, inteiro. O que ela não usa mais, por ter um melhor, vai para o baú
+function migra(c) {
+  c.be = Array.isArray(c.be) ? c.be : []; if (Array.isArray(c.eq)) { c.eq = c.eq.filter(e => M.EQUIP[e.k]); return sinc(c); } const tinha = Object.keys(M.EQUIP).filter(k => c.feitos[k]).sort((a, b) => (M.EQUIP[b].nv || 0) - (M.EQUIP[a].nv || 0)); c.eq = [];
+  for (const k of tinha) { const e = novo(c, k), ja = c.eq.some(o => M.EQUIP[o.k].f === M.EQUIP[k].f); if (ja) c.be.push(e); else { e.on = 1; c.eq.push(e); } } if (c.feitos.arco) c.arcoJa = 1; c.eqF = Object.fromEntries(tinha.map(k => [k, 1])); sinc(c);
+}
+const linha = e => [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0];
+module.exports = { sinc, poe, novo, migra, linha, inteiro };

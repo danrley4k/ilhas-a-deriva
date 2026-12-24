@@ -29,7 +29,7 @@ module.exports = {
     }
   },
   puxa(j) {
-    const p = j.psc, c = j.conta; if (!p) return; if (p.f !== 2 || Date.now() > p.ate) return this.largaLinha(j, 'cedo'); const k = p.k, P = M.PEIXE[k]; j.psc = null; this.pertoDe(j, { t: 'pz', id: j.id });
+    const p = j.psc, c = j.conta; if (!p) return; if (p.f !== 2 || Date.now() > p.ate) return this.largaLinha(j, 'cedo'); const k = p.k, P = M.PEIXE[k]; j.psc = null; this.gasta(j, 'vara'); this.pertoDe(j, { t: 'pz', id: j.id });
     if (!P) {      // não era peixe
       const n = k === 'garrafa' ? 5 + floor(random() * 11) : k === 'alga' ? 2 : 1; manda(j, { t: 'ps', f: 3, k, n }); if (k === 'garrafa') { c.moedas = (c.moedas | 0) + n; this.mudou(j); } else this.da(j, { [{ alga: 'fibra', bota: 'couro', concha: 'perola' }[k]]: n }); return;
     }

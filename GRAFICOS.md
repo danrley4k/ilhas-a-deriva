@@ -141,6 +141,11 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 
 ## Falta fazer
 
+- **Enxada e pá (`pEnxada` e `pPa`, em `jogo.js`, modelo simples):** presas no osso da picareta (`fP`), com o cabo no eixo z e a lâmina para −y, como as outras. Em `empunha`, `fEn` e `fPa`. O golpe é o da picareta
+- **Equipamento largado no chão (`chaoE`, em `jogo.js`, modelo simples):** um desenho por ferramenta, arma e armadura, deitado. Os que já existem na mão usam a mesma peça; arco, vara, espada, escudo, colete, armaduras, corda e cantil são só formas básicas
+- **Terra arada, cenoura e batata (`public/horta.js`, modelo simples):** `arado(molhado)`, do mesmo tamanho do canteiro e sem a madeira; `planta('cenoura' ou 'batata', fase)`; e `mato(tipo)`, o pé que nasce nas ilhas do tesouro
+- **Cenoura e batata no chão (`SOLTOS.cenoura`, `batata`):** por enquanto usam o desenho da comida comum
+
 - **Pesca (`criaPsc`, em `jogo.js`, modelo simples):** vara, boia e linha. A vara aponta para cima no eixo y e a mão fica em y 0. A pose é `MAOS.pesca`
 - **Peixes no chão (`SOLTOS.sardinha`, `robalo`, `baiacu`, `atum`, `dourado`):** por enquanto usam o desenho da carne, e `peixea` (peixe assado) o da carne assada
 

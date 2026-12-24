@@ -1,10 +1,11 @@
 {
-  "id": "2026-12-23-pesca",
+  "id": "2026-12-23-ferramentas",
   "t": [
-    "Pesca: faça a vara em Criar, aba Equipar, e ponha na mão",
-    "Jogue a linha na praia, no cais ou na jangada e puxe quando a boia afundar",
-    "Cinco peixes, da sardinha ao dourado, que é raro e aparece mais de noite",
-    "Asse na fogueira ou venda para o Seu Anzol, no Navio Mercante",
-    "Seus recordes ficam na aba Peixes, na janela de missões"
+    "Enxada e pá: are a terra da ilha e cave atrás de pedra, moeda e semente",
+    "Cenoura e batata: ache nas ilhas do tesouro e plante na sua",
+    "Tudo gasta com o uso: comum, incomum ou raro. O que você já tinha está inteiro",
+    "Crie equipamento em qualquer lugar. Arraste para o chão o que não quiser",
+    "Conserte e melhore na bigorna: na forja ou com o Mestre Bigorna, no navio",
+    "Ferramenta, arma e armadura não caem mais quando você morre, só gastam 20%"
   ]
 }
