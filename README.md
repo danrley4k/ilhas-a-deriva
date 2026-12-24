@@ -255,7 +255,7 @@ A aba "Próximas atualizações", na janela do botão de atualizações, vem de 
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.
 
-**Fôlego** (`FGO`, `folegoQ`): na Alta e na Média do celular, com a resolução já no mínimo (ou travada, veja abaixo) e menos de 54 fps, o jogo corta em dois degraus o que quase não se vê: árvore detalhada só mais perto (`FGP`) e listas de plantas refeitas com mais folga; na Alta, também reflexo da água em menos quadros e, no degrau 2, gente detalhada pela metade. Vale também para quem escolheu a qualidade na mão. Sobrando fps por uns minutos, volta sozinho, e cada volta que não aguenta dobra a espera. Fica guardado no aparelho (`ilhas-fol`) e aparece no log ("fôlego 1"). No Auto, a queda de qualidade só vem depois do degrau 2.
+**Desempenho não muda o visual** (pedido do dono, 24/12): nada de cortar detalhe sozinho. O corte que existiu por um dia ("fôlego") foi tirado. Ganho só no que não aparece.
 
 **Resolução só baixa se ajudar** (`rendeR`, `fixaR`): no celular em que o limite é o processador (Realme com Mali-G57: a cena em meia resolução leva o mesmo tempo), baixar só borrava. O jogo compara o fps andando em cada resolução; se umas abaixo não renderam 2,5 fps, volta para a mais nítida e fica nela por 10 minutos e na próxima partida (`ilhas-fixa`). `ajuste.js` simula os casos.
 
@@ -264,6 +264,11 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 ### Sem piscar e sem travar
 
 - **Nada vazio vai para a placa.** `InstancedMesh` com `count` 0 é pulado (`layers.test`, perto de `new T.Scene`), menos na primeira vez de cada modelo, para ele já ficar pronto. A cópia que só faz sombra precisa de `soSombra`, senão a sombra some (aconteceu em 24/12). E `S.updateMatrixWorld` pula o que está escondido. Provas: `igual.js` (a imagem com e sem os atalhos, ponto a ponto; rode sempre que mexer nisso), `matrizes.js` (posições iguais às do three), `contagl.js` (pedidos de desenho) e `cpuanda.js` (tempo do processador parado e andando com o dedo).
+- **Cor do céu, do sol e da neblina 10 vezes por segundo** (`climaQ`), e não 60: elas mudam devagar, e cada mudança era mandada de novo a todos os materiais (uns 90 comandos por quadro). Com relâmpago, em todo quadro. Quem chama `clima()` direto continua valendo na hora.
+- **Listas de peças que mudam sempre** (partículas, espuma, manchas) mandam só a parte usada: `envia(atributo, quantas)`, e não `needsUpdate=true`.
+- **Ossos e listas vão uma vez por quadro**: a passada da sombra e a do reflexo usam o mesmo número de quadro do three (`info.render.frame`), então nada é mandado duas vezes.
+- **O painel é repartido** em três quadros seguidos (`painelT`): o que se vê, os botões de ação, a maré com o minimapa.
+- Conta dos comandos por quadro andando (`contagl.js`), de 23/12 para 24/12: Média 1.159 para 376, Alta 1.771 para 576.
 - **Material novo** que não está na cena desde o começo entra em `AQM` (perto de `aquece`), senão o efeito dele nasce no meio do jogo e trava de 50 a 130 ms no celular. `novosprog.js` acusa os que escaparam.
 - **Modelo novo de ilha** é montado em passos (`yield`) de no máximo 5 ms no computador; `passoslog.js` (depois de `instrumenta.py`) mostra os que passam disso e em que linha. Bancada, forja, fogueira e coletor ficam prontos na carga (`preMov`).
 
