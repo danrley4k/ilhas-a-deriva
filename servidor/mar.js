@@ -72,7 +72,7 @@ class Mar {
   }
 
   /* ── corpo: vida, fome e sede são decididas aqui; o navegador só mostra ── */
-  naAgua(x, z) { if (this.alt(x, z) > -1.8 || this.pisoN(x, z) !== null) return false; for (const il of this.ils) if (il.m && il.m.pier && abs(x - il.x) < 60 && abs(z - il.z) < 60 && M.noDeque(il.m, il.conta ? M.nvCais(mascara(il.conta)) : 1, x - il.x, z - il.z, .4)) return false; return true; }
+  naAgua(x, z) { if (this.alt(x, z) > -1.8 || this.pisoN(x, z) !== null) return false; for (const il of this.ils) if (il.m && il.m.pier && abs(x - il.x) < 80 && abs(z - il.z) < 80 && M.noDeque(il.m, il.conta ? M.nvCais(mascara(il.conta)) : 1, x - il.x, z - il.z, .4)) return false; return true; }
   // carona: c = [de quem é a jangada, para o lado, para a frente, para onde olha], tudo visto de dentro dela
   carona(j, c) {
     if (c.length !== 4 || !c.every(Number.isFinite)) return null; const k = this.js.get(c[0]); if (!k || k === j || !k.jg || !k.d || k.d[11] <= -90) return null;
@@ -89,6 +89,11 @@ class Mar {
   lugarJ(j) {
     if (!j.d && j.veio) return j.veio;          // voltou agora e ainda não mandou onde está: continua valendo o lugar guardado
     const o = {}, k = j.cc && this.js.get(j.cc[0]); if (j.d) o.h = r2(j.d[2]); if (j.jg && j.d && j.d[11] > -90) o.j = [r2(j.jg[0]), r2(j.jg[1]), r2(j.d[10])]; if (k && j.modo === 0) { o.dono = k.conta.id; o.u = j.cc[1]; o.w = j.cc[2]; } else if (o.j && j.modo === 0) { const R = this.jangadaDe(j); if (R && R.k === j) { const dx = j.x - j.jg[0], dz = j.z - j.jg[1], s = sin(j.d[10]), c = cos(j.d[10]); o.em = [r2(dx * c - dz * s), r2(dx * s + dz * c)]; } } return o;
+  }
+  // na volta de uma atualização: a jangada que ficou no raso de uma ilha de jogador (a ilha pode ter crescido) vai para a vaga do píer
+  soltaRaso(v) {
+    if (!v.j || this.alt(v.j[0], v.j[1]) < -1.4) return; const il = this.ils.find(o => o.m && o.m.pier && hypot(o.x - v.j[0], o.z - v.j[1]) < 80); if (!il) return;
+    v.j = [r2(il.x + M.VAGAS[0][0]), r2(il.z + il.m.pier.z0 + M.VAGAS[0][1]), v.j[2]]; if (v.b || v.em) { v.x = v.j[0]; v.z = v.j[1]; if (v.em) v.em = [0, 0]; }
   }
   // de volta: se o dono da jangada está no mar, a pessoa já volta em cima dela; senão, sobe assim que ele chegar (chamaCarona)
   posDe(j, v) {

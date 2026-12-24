@@ -360,6 +360,12 @@ Triângulos por pessoa, antes e depois:
 - **Água viva:** só os pontos da água mudam de altura (`aguaCo`, `tanqueVivo`), sem refazer a malha. Com chuva, a água escorre pela calha e cai na tina.
 - **Regras (feitas, 24/12):** `COISAS.tanque` em `mundo.js` (`rg: 5.5`, até 2 por ilha) e `acertaTanques` em `servidor/horta.js`. Em cada item de `I.co`: `g` de 0 a 1 é quanto tem de água e `w` fica ligado uns 7 segundos quando rega.
 
+## Ilha dos jogadores maior (24/12, feito no chat do servidor)
+
+- A ilha passou de uns 70 para uns 86 m de ponta a ponta (`r: 44`, `r0: 36` em `MOLDES`). O meio ficou igual; a faixa nova fica em volta, e a praia foi para fora.
+- **`altV` em `jogo.js`:** a faixa nova é baixa (1,3 a 1,7 m) e ficaria com falhas de areia no meio do gramado. Longe da praia ela conta como chão alto na cor do chão e no capim. Só vale para as ilhas com `r0`.
+- **Capim e flores:** 1,5 vez a quantidade nas ilhas com `r0`, para não ficarem ralos. Triângulos por quadro: Leve +5%, Média +5%, Alta +10 a 17%.
+
 ## Falta fazer
 
 - nada pedido por enquanto

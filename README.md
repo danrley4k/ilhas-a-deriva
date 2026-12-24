@@ -108,6 +108,16 @@ Cada nível também vigia em volta da ilha (`vigia`, em `mar.js`, uma vez por se
 
 `cais2`, `cais3` e `cais4` são feitos na bancada e mudam o visual do cais de casa. O 2 deixa guardar a mochila inteira no baú sem sair do cais (ação `g`), o 3 traz a jangada de volta (ação `tj`) e o 4 faz a jangada andar 25% mais rápido a até 200 m dele (`PORTO`, conferido em `ritmo`, no `server.js`). `noDeque` diz onde se pisa.
 
+## Tamanho da ilha dos jogadores
+
+De ponta a ponta a ilha tem uns 86 m (até 24/12 eram uns 70). Ela cresceu sem mexer no que já estava feito:
+
+- **Em `MOLDES` (`public/mundo.js`):** `r: 44` é o tamanho de agora e `r0: 36` o antigo. `bruta` deixa o meio igual, ponto por ponto, e cria uma faixa de uns 8 m (`MAIS`) a partir de 11 m para dentro da praia antiga.
+- **Plantas:** são sorteadas no chão antigo, com os mesmos números (a conta guarda quais foram cortadas pelo número). Só as palmeiras e pedras da beira andam junto com a praia.
+- **Casas perto da praia antiga:** `assentaCasa` levanta o grupo de peças inteiro, o que faltar para o piso ficar acima da terra (no máximo uns 50 cm). Roda ao carregar a conta e não muda nada em quem já está certo.
+- **Jangada:** a que estava no raso quando o servidor reiniciou vai para a vaga do píer (`soltaRaso`).
+- **Se aumentar de novo:** o meio precisa continuar igual. Confira com casas feitas pelas regras antigas antes de publicar.
+
 ## Casa no morro
 
 O piso pode ficar até 7 m acima do chão, em cima de estacas (`ESTACA`), e acompanha o nível do vizinho. Morro acima, um piso novo sobe até 1,3 m (`DEGRAU`), que dá para vencer andando, e cada nível tem o telhado na sua altura. Embaixo de um piso alto anda-se pelo chão: `chaoEm(x, z, y)` recebe a altura de quem olha.

@@ -26,6 +26,7 @@ class Contas {
     if (c.feitos.cabana) { delete c.feitos.cabana; c.bau.madeira += 14; c.bau.fibra += 8; c.recados.push({ cab: 1, em: Date.now() }); }
     migra(c);      // equipamento: c.eq e c.be
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
+    if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.MOLDES[c.molde], c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
     if (M.temLar(M.mapaCasa(c.casa))) c.feitos.lar = 1; else delete c.feitos.lar;
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }

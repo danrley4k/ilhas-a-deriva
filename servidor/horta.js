@@ -28,7 +28,7 @@ module.exports = {
   // achada em um arbusto ou em uma caixa
   achaSemente(j, l, em) { if (random() < em) this.daSemente(j, l[floor(random() * l.length)]); },
   // o canteiro que a pessoa pode mexer: na ilha dela ou na de alguém do grupo
-  canteiro(j, id, r = 3.6) { for (const il of this.ils) { const c = il.conta; if (!c || !c.co || !c.co.length || hypot(j.x - il.x, j.z - il.z) > 60 || c !== j.conta && !this.jogo.noGrupo(j.conta, c)) continue; const o = c.co.find(o => o.id === id); if (o && M.COISAS[o.k].horta && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < r) return { il, c, o }; } return null; },
+  canteiro(j, id, r = 3.6) { for (const il of this.ils) { const c = il.conta; if (!c || !c.co || !c.co.length || hypot(j.x - il.x, j.z - il.z) > 70 || c !== j.conta && !this.jogo.noGrupo(j.conta, c)) continue; const o = c.co.find(o => o.id === id); if (o && M.COISAS[o.k].horta && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < r) return { il, c, o }; } return null; },
   // põe uma coisa na própria ilha. Devolve true se coube
   poeCoisa(j, casa, k, x, z, r) {
     const c = j.conta; c.co = c.co || []; const e = M.podeCoisa(casa.m, casa.pc, n => casa.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, k, x, z, r).e; if (e) { manda(j, { t: 'av', a: e, b: '' }); return false; }
@@ -44,7 +44,7 @@ module.exports = {
       const k = casa && c.co ? c.co.findIndex(o => o.id === d.id) : -1; if (k < 0) return; const o = c.co[k]; if (hypot(j.x - casa.x - o.x, j.z - casa.z - o.z) > 16) return; if (pronta(o, ag)) return nao('Colha antes de remover'); c.co.splice(k, 1); this.da(j, M.COISAS[o.k].c); if (o.p) this.daSemente(j, o.p); this.mudou(j); return this.mandaCo(casa);
     }
     if (d.a === 'tq') {                                             // beber do tanque e encher o cantil: gasta um gole. Vale em qualquer ilha, como o coletor
-      for (const il of this.ils) { const o = il.conta && il.conta.co && hypot(j.x - il.x, j.z - il.z) < 60 && il.conta.co.find(o => o.k === 'tanque' && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 3.8); if (!o) continue;
+      for (const il of this.ils) { const o = il.conta && il.conta.co && hypot(j.x - il.x, j.z - il.z) < 70 && il.conta.co.find(o => o.k === 'tanque' && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 3.8); if (!o) continue;
         const can = c.feitos.cantil && (c.agua | 0) < M.GOLES; if (c.corpo.s > 97 && !can) return; acertaTanques(il.conta, ag); if (o.g < M.COISAS.tanque.gole) return nao('Tanque vazio', 'Ele enche quando chove.');
         o.g -= M.COISAS.tanque.gole; c.corpo.s = 100; if (can) c.agua = M.GOLES; this.mostraCorpo(j); this.mudou(j); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
     }

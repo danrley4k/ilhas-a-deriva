@@ -19,7 +19,7 @@ module.exports = {
     if (!this.aguaBoa(d.x, d.z)) return manda(j, { t: 'av', a: 'Jogue a linha na água', b: '' }); j.psc = { x: r2(d.x), z: r2(d.z), px: j.x, pz: j.z, f: 1, em: ag + espera(), v: 0 }; manda(j, { t: 'ps', f: 1 }); this.pertoDe(j, { t: 'pz', id: j.id, x: j.psc.x, z: j.psc.z });
   },
   aguaBoa(x, z) { if (!(this.alt(x, z) < -.5) || !this.naAgua2(x, z)) return false; for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < 2.7) return false; return true; },      // nem em cima de uma jangada
-  naAgua2(x, z) { if (this.pisoN(x, z) !== null) return false; for (const il of this.ils) if (il.m && il.m.pier && hypot(x - il.x, z - il.z) < 60 && M.noDeque(il.m, 1, x - il.x, z - il.z, .2)) return false; return true; },
+  naAgua2(x, z) { if (this.pisoN(x, z) !== null) return false; for (const il of this.ils) if (il.m && il.m.pier && hypot(x - il.x, z - il.z) < 80 && M.noDeque(il.m, 1, x - il.x, z - il.z, .2)) return false; return true; },
   largaLinha(j, m) { if (!j.psc) return; j.psc = null; manda(j, { t: 'ps', f: 0, m }); this.pertoDe(j, { t: 'pz', id: j.id }); },
   passoPesca(ag) {
     for (const j of this.js.values()) {
