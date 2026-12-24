@@ -96,6 +96,8 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - Caranguejo: `poseB` e `pisaP`. A pancada continua em meio segundo, que é quando o servidor tira a vida. O dedo de cima da garra é o que abre (`pE` e `pD`, giro negativo abre).
 - Ossos novos: `f1b`, `f1c` (canela e pé, e o mesmo para `f2`, `t1`, `t2`), `tr` (garupa), `ros` (cabeça), `boc` (queixo), `oE`, `oD` (orelhas) e, no caranguejo, `mE0` a `mD3` (canela). A coleira e a corda continuam presas em `cab`.
 
+- **Jeitos novos (24/12):** `humorG` escolhe em `a.hum`: 5 se espreguiça (sempre ao levantar), 6 se coça ou arruma as penas, 7 banho de terra da galinha e pulinhos de cabrito e leitão. `a.lad` é o lado e `a.dl` o lado em que o porco dorme. De noite deitam mais.
+- **Atenção (24/12):** `atentoG` procura a pessoa mais perto quatro vezes por segundo. O animal para de comer, levanta a cabeça e acompanha com os olhos por uns segundos, depois se acostuma. Se a pessoa vem correndo, leva um susto. É só pose: o lugar do animal continua vindo do servidor.
 - Morte e golpe: `cedeG` solta as pernas, o pescoço e as asas na queda de `tombaG`; o susto de quem apanha (`a.dor`) está em `poseG`.
 
 ## Ilhas de evento
@@ -395,7 +397,7 @@ Triângulos por pessoa, antes e depois:
 
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
-- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** bichos com mais vida, entardecer e noite.
+- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** entardecer e noite.
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - nada pedido pelo outro chat por enquanto
 
