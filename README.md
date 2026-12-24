@@ -134,9 +134,8 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 ### Minérios, forja e equipamento
 
 - Minérios só nas ilhas do tesouro: ferro em todas, ouro no Gelo e no Vulcão, obsidiana só no Vulcão. `TIPOS[..].pic` é o nível da picareta que quebra (`nvPic`): 2 a de ferro, 3 a de ouro.
-- A **forja** (`feitos.forja`, bit 16384) fica ao lado da bancada. `fo: 1` nas `OBRAS` e `DERRETE` pedem uma bancada com forja, da própria ilha ou da de outro. Derreter: 2 minérios de ferro e 1 madeira dão 1 metal.
+- A **forja** (`feitos.forja`, bit 16384) fica ao lado da bancada. A tranca (`fo: 1`) e `DERRETE` pedem uma bancada com forja, da própria ilha ou da de outro. Ela também é a bigorna (veja Equipamento). Derreter: 2 minérios de ferro e 1 madeira dão 1 metal.
 - `danoDe` dá o dano da arma na mão e `protege` quanto do golpe passa (colete, armadura e escudo). A tranca dobra o tempo de arrombar.
-- No Criar, `PROX` junta os níveis da mesma coisa em um botão só.
 
 ### Predadores (servidor/feras.js)
 
@@ -219,6 +218,25 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 - `COISAS` serve também para o que vier depois (lampião, cama, mudas).
 - **Para testar:** `HORTA=60` faz tudo crescer 60 vezes mais rápido.
 
+- **Terra arada (`COISAS.arado`, até 16):** feita só com a enxada (ação `az`), sem material. No canteiro a planta cresce 20% mais rápido (`rap`).
+- **Cenoura e batata** também nascem sozinhas nas ilhas do tesouro (`TIPOS.cenouraM` e `batataM`, `mato`): a cada volta da ilha, só parte delas está lá. Dão o legume e a semente. As caixas, às vezes, trazem o legume.
+
+## Equipamento: durabilidade, raridade e bigorna
+
+Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As listas estão em `public/mundo.js` (`EQUIP`, `RARO_EQ`, `CHANCE_EQ`, `durMax`, `consertoEq`, `melhoraEq`) e as regras em `servidor/eqbase.js` (a conta) e `servidor/equipo.js` (as ações).
+
+- **Na conta:** `eq` é o que está com a pessoa e `be`, o que está no baú de casa. Cada um é `{ id, k, r, u, on }`: qual, raridade (0 comum, 1 incomum, 2 raro), usos que restam e se está em uso. Só um de cada família (`EQUIP[k].f`) fica em uso.
+- **`sinc` copia para `feitos` o que está em uso e inteiro.** Por isso o resto do jogo continua perguntando `feitos.machado`, `feitos.armadura2`. Nunca mude `feitos` de um equipamento direto: mude `eq` e chame `sinc` (ou `poe`, `novo`). `feitos.eqn` é quantos quadrados da mochila o equipamento ocupa; o que está vestido não ocupa.
+- **Criar:** em qualquer lugar, menos nadando, quantos quiser. Sai comum 82%, incomum 15%, raro 3%. O primeiro de cada tipo dá 25 de experiência; os outros, 3.
+- **Gastar:** 1 por golpe que pega, flecha, linha que deu peixe, terra arada ou buraco; armadura e escudo, 1 por golpe levado. Chegou a 1, sai do uso e fica na mochila; se houver outro da família, ele entra no lugar.
+- **Morrer:** nenhum equipamento cai, nem o que está solto na mochila. Tudo perde 20% dos usos (`morteEq`). Só os itens caem.
+- **Mover:** `eu` usa ou tira do corpo, `ed` larga no chão, `ep` pega do chão, `em` guarda ou pega do baú de casa. O baú da jangada não guarda equipamento.
+- **Bigorna (`bz`):** na forja o conserto custa material; a bordo do Navio Mercante, moedas. Melhorar custa material e moedas nos dois e devolve todos os usos.
+- **Contas antigas:** `migra` transforma o que a pessoa tinha em equipamento comum e inteiro; o que tinha um melhor no lugar foi para o baú.
+- **Pá (`cv`):** cava pedra, fibra, moeda, semente e, raramente, pérola. Também vai abrir a cova das mudas de árvore.
+
+Testes: `equipo.js` (regras) e `verequipo.js` (navegador).
+
 ## Pesca
 
 Com a vara na mão (na barra), o botão de ataque joga a linha na água; quando a boia afunda, o mesmo botão puxa.
@@ -277,7 +295,7 @@ A jangada cresce 22% com a vela (`JAN` em `mundo.js`): tudo que mede o convés m
 
 ## Mochila
 
-São 20 quadrados (30 com a Mochila grande), e cada um leva até 20 do mesmo item. Ferramentas (`FERRA`: lança, arco e corda) não empilham e ocupam um quadrado cada. As contas (`usados`, `cabeMais`) ficam em `public/mundo.js` e valem no servidor e na tela. O baú de casa não tem limite; o da jangada tem 20 quadrados.
+São 20 quadrados (30 com a Mochila grande), e cada um leva até 20 do mesmo item. Equipamento não empilha e ocupa um quadrado cada, menos o que está vestido. As contas (`usados`, `cabeMais`) ficam em `public/mundo.js` e valem no servidor e na tela. O baú de casa não tem limite; o da jangada tem 20 quadrados.
 
 ## Arco
 
@@ -287,8 +305,8 @@ Toque rápido no ataque: atira no alvo (ação `ar`). Segurar: mira livre (`MIRA
 
 O botão Criar aparece em qualquer lugar, até na jangada (nadando, não).
 
-- Básico (`mao: 1` em `OBRAS`: machado, picareta e bancada): em qualquer lugar. A bancada feita longe vai para a própria ilha. O baú é a exceção: a pessoa escolhe o lugar, então só em casa.
-- Ferramentas, colete, flechas, tábua, pano e melhorias da jangada: em qualquer bancada, a própria ou a de outra pessoa (`emMesa` no servidor, `naBancada` no jogo).
+- Todo equipamento, mais flechas, mochila grande e bancada (`mao: 1` em `OBRAS`): em qualquer lugar. A bancada feita longe vai para a própria ilha. O baú é a exceção: a pessoa escolhe o lugar, então só em casa.
+- Tábua, pano e melhorias da jangada: em qualquer bancada, a própria ou a de outra pessoa (`emMesa` no servidor, `naBancada` no jogo).
 - O que fica na ilha (fogueira, coletor, farol, cercado, cais): só na bancada de casa.
 - Em casa valem a mochila e o baú; fora dela, só a mochila (`paga(c, custo, so)` no servidor, `temA` e `pagaA` no jogo).
 
@@ -298,7 +316,7 @@ Teste: `regram.js` (regras) e `criar.js` (navegador).
 
 - **Mouse:** o clique esquerdo só ataca, virado para quem estiver embaixo dele (`alvoEm`); não abre baú nem usa nada. O direito seleciona a pessoa. No toque, tocar em algo continua usando.
 - **Atacar** (botão, clique ou F) só ataca: `golpe()`. Cortar, minerar e colher é só pelo botão de ação (`#bInt`, ou E), que chama `golpe(planta)`. Ele aparece perto de algo e some longe; fica apagado (`falta`) quando falta a ferramenta, e tocar nele diz qual. Segurar continua batendo na mesma planta (`rep`, `segurando`). Não há mais texto solto no meio da tela.
-- A barra rápida (`BAR`) guarda itens e ferramentas (`FERRA`). Arrasta-se da mochila para ela, de um quadrado para outro e para fora (tira). `MAO` é a arma escolhida na barra; o servidor confere e usa o dano dela (`DANO` e `armaDe`, em `mundo.js`).
+- A barra rápida (`BAR`) guarda itens e famílias de ferramenta (`FERRA`): o quadrado mostra a que está em uso ou, se não houver, a quebrada. Arrasta-se da mochila para ela, de um quadrado para outro e para fora (tira). `MAO` é a arma escolhida na barra; o servidor confere e usa o dano dela (`DANO` e `armaDe`, em `mundo.js`).
 - Mochila e baú nunca rolam: `tamBolsa` testa cada número de colunas e fica com o maior quadrado que cabe. Quem mudar o cabeçalho, os títulos ou o rodapé dessa janela precisa ajustar as medidas fixas lá (há uma rede de segurança que encolhe se passar).
 - `telas.js` e `telabolsa.js`, nos testes, abrem todas as janelas em 13 tamanhos de tela e acusam o que rola ou sai da tela.
 

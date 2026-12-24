@@ -143,7 +143,7 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 
 - `public/horta.js` devolve **receitas** para `carneP` (não mais listas de peças): `canteiro(molhado)`, `planta(tipo, fase)` e `solto[tipo]` (a comida no chão). `Z(leve, média, alta)` diz quantas divisões cada parte tem.
 - **Planta nova:** ponha os lugares em `LUG`, a semente em `BROTO`, o desenho em `cada` e a comida em `solto`, e inclua o nome na lista que liga `SOLTOS` a `mHo().solto`, em `jogo.js`. Enquanto não tiver desenho, aparece a planta da batata, sem dar erro.
-- **Cenoura e batata já estão desenhadas** (plantas nas quatro fases e no chão), com os nomes `cenoura` e `batata`: é só pôr as regras em `PLANTA`, `COME` e `ITENS`.
+- **Terra arada (`arado(molhado)`):** feita com a enxada, do tamanho do canteiro e sem a madeira. Já tem as três versões, com o mesmo relevo do canteiro.
 - Cada ilha continua com uma malha só (`I.cog`, material `mHor`), montada em passos por `juntaCo`. A Média e a Alta levam no fim uma cópia da Leve, que faz a sombra, o reflexo e o de longe (40 m na Média, 48 m na Alta). O vento balança as folhas pela altura.
 - Peso de um canteiro com a planta pronta: Leve de 0,8 a 1,1 mil triângulos, Média de 2,8 a 3,6 mil, Alta de 11 a 13 mil. Antes eram 1,4 a 2,3 mil nas três.
 
@@ -151,7 +151,7 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 
 - `varaR` e `boiaR` (receitas), `vestePsc` (troca de qualidade) e `dobraV`, que entorta a vara ao jogar a linha e quando o peixe puxa. A mão fica em y 0 e a ponta em `VARA_P`.
 - Peixes: `peixeG` faz um peixe por anéis; as medidas e cores de cada um estão em `PXC`. **Peixe novo:** uma linha em `PXC` e uma em `SOLTOS`.
-- Falta saber o que está no fogo: o espeto mostra carne também quando é peixe. Se o servidor mandar o tipo em `chegaAssa`, eu ponho o peixe no espeto.
+- Falta saber o que está no fogo: o espeto mostra carne também quando é peixe. O servidor manda o tipo em `chegaAssa` (`d.c`).
 
 ## Reflexo na água e troca de qualidade
 
@@ -176,6 +176,10 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 
 ## Falta fazer
 
+- **Enxada e pá (`pEnxada` e `pPa`, em `jogo.js`, modelo simples):** presas no osso da picareta (`fP`), com o cabo no eixo z e a lâmina para −y, como as outras. Em `empunha`, `fEn` e `fPa`. O golpe é o da picareta
+- **Equipamento largado no chão (`chaoE`, em `jogo.js`, modelo simples):** um desenho por ferramenta, arma e armadura, deitado. Os que já existem na mão usam a mesma peça; arco, vara, espada, escudo, colete, armaduras, corda e cantil são só formas básicas
+- **Pé de cenoura e de batata do mato (`mato(tipo)`, em `public/horta.js`):** usa as plantas da horta na Leve e na Média (`matoG`); na Alta aparece a Média
+- **O que está no fogo:** o espeto mostra carne também quando é peixe. O servidor já manda o tipo em `chegaAssa`: `d.c` é o que está assando agora (`carne`, `sardinha`, `robalo`…)
 
 
 - rosto com expressões

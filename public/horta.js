@@ -2,7 +2,7 @@
 /* Plantação: o desenho do canteiro e das plantas, em três versões. Cada função devolve uma receita para `carneP`, em jogo.js: Z(l, m, a) é o número de divisões na Leve, na Média e na Alta.
    O canteiro mede 2,3 por 1,6 m (COISAS.canteiro, em mundo.js), com a terra em y = 0.16; as laterais descem para esconder a inclinação do chão.
    planta(k, fase): fase 0 semente, 1 broto, 2 crescendo, 3 pronta para colher. As plantas ficam em volta de (0, 0.16, 0), nos lugares de LUG.
-   Planta nova: LUG (onde ficam), BROTO (cor da semente e forma do broto), uma função em `cada`, que desenha uma planta em (x, z), e a comida no chão em `solto`. Sem isso aparece a planta da batata, só para funcionar. Cenoura e batata já estão desenhadas, à espera das regras. O vento é posto depois, pela altura (hortaP, em jogo.js).
+   Planta nova: LUG (onde ficam), BROTO (cor da semente e forma do broto), uma função em `cada`, que desenha uma planta em (x, z), e a comida no chão em `solto`. Sem isso aparece a planta da batata, só para funcionar. O vento é posto depois, pela altura (hortaP, em jogo.js).
    Tipos do relevo da Alta: 0 liso, 3 madeira, 7 terra e pedra, 10 casca, 13 casca lisa. As folhas têm um lado só: o material é que mostra os dois. */
 window.MODELO_HORTA = ({ levaG, blocoG, miG, ss, ruido, unG, nvZ, P, ico3, cub }) => {
   const { sin, cos, PI, atan2, abs, pow, max, min, floor, hypot, sqrt } = Math, Y = .16, lerp = (a, b, k) => a + (b - a) * k, hs = (a, b = 0) => { const x = sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - floor(x); };
@@ -116,6 +116,14 @@ window.MODELO_HORTA = ({ levaG, blocoG, miG, ss, ruido, unG, nvZ, P, ico3, cub }
       // palha solta
       if (!agua && q) for (let k = 0; k < Z(0, 6, 16); k++) { const X = -.95 + 1.9 * hs(k, 6), W = -.62 + 1.24 * hs(k, 7), a = hs(k, 8) * 6.28; folha(F, [X, .178, W], a, .10 + .06 * hs(k, 9), .006, .10, .16, '#d9bd74', '#e6cf90', 2, 1, { b: .6, v: 0 }); }
     },
+    // terra arada com a enxada: os mesmos dois camalhões, sem a caixa de madeira. A beirada desce até o chão, com torrões em volta
+    arado: agua => F => {
+      const { Z } = F, q = nvZ(Z), c = agua ? '#3a2415' : '#77502f', c2 = agua ? '#50331d' : '#96683f', c3 = agua ? '#241509' : '#543620', on = (X, W) => ss(1.15, .97, abs(X) + .03 * sin(W * 11)) * ss(.80, .64, abs(W) + .03 * sin(X * 9)), cam = W => .5 + .5 * cos((abs(W) - .36) / .36 * PI);
+      F.sup((u, s) => { const X = lerp(-1.15, 1.15, u), W = lerp(-.80, .80, s), bo = on(X, W), n = q ? (ruido(X * 7 + 3, W * 7 + 9) - .5) * .045 + (q > 1 ? (ruido(X * 19, W * 19 + 4) - .5) * .026 : 0) : .012 * sin(X * 9 + W * 5); return [X, lerp(-.30, .098 + .078 * cam(W) + n, pow(bo, .7)), W]; }, Z(8, 14, 36), Z(10, 14, 26), { cen: [0, -5, 0], tipo: agua ? 13 : 7, cor: (X, y, W) => miG(miG(c3, c, ss(0, .45, cam(W)) * ss(-.1, .08, y)), c2, ss(.45, .75, ruido(X * 5.3 + 1, W * 5.3)) * (.35 + .65 * cam(W))) });
+      const l = []; for (let k = 0; k < Z(10, 18, 44); k++) { const lado = k % 2 ? 1 : -1, g = hs(k, 1), X = k % 5 ? lerp(-1.08, 1.08, g) : lado * 1.08, W = k % 5 ? lado * (.70 + .08 * hs(k, 2)) : lerp(-.66, .66, g), r = .035 + .040 * hs(k, 3); l.push(P(ico3(r), k % 7 ? (k % 3 ? c : c2) : '#8d8779', [X, .02 + .05 * hs(k, 4), W], [k, k * 2, 0], [1.25, .75, 1.1], .1)); } F.duro('raiz', l, 7);
+    },
+    // pé que nasce sozinho nas ilhas do tesouro: um pronto e um novo, com as folhas dos dois lados
+    mato: k => F => { const D = { ...F, folha: (R, a, b, nu, nw, o) => F.folha(R, a, b, nu, nw, { ...o, duas: 1 }), sup: (f, nu, na, o) => F.sup(f, nu, na, { ...o, duas: 1 }) }; cada[k](D, 0, 0, 3, 1); cada[k](D, .26, .14, 2, 2); },
     planta: (k, f) => F => { f = +f; const { Z } = F, q = nvZ(Z), [cs, tb] = BROTO[k] || ['#8a6039', 'fino'];
       const L = LUG[k] || LUG.mandioca; L.forEach(([x, z], i) => {
         if (f > 1) { (cada[k] || cada.batata)(F, x, z, f, i); return; }

@@ -5,7 +5,7 @@ const { vazio, mascara, carga, cabe, corDe, bauDe, maxV, nomeLimpo } = require('
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random, exp } = Math;
 const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (b - a + 1));
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
-const VALOR = ['obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'tabua', 'pano', 'couro', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
+const VALOR = ['obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'tabua', 'pano', 'couro', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
@@ -36,8 +36,8 @@ class Mar {
   tiraCasa(i) { const il = this.ils[i]; if (il.atq) this.somePiratas(il); this.gado = this.gado.filter(a => a.i !== i); if (il.conta) il.conta.lugar = null; il.m = null; il.conta = null; il.pc = new Map(); il.online = false; il.volta.clear(); for (const j of this.js.values()) j.assin.delete(i); this.avisaIlha(il); }
   avisaIlha(il) { this.todos({ t: 'ilha', r: this.receita(il) }); }
   povoa(il) {
-    il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.cxs = []; il.ini = []; il.nv = 0;
-    for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = ri(...il.m.loot[q]); il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
+    il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .55) { il.hp[p.idx] = 0; il.volta.set(p.idx, 300 + random() * 1500); } }); il.cxs = []; il.ini = []; il.nv = 0;
+    for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = ri(...il.m.loot[q]); if (random() < .12) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = ri(1, 3); } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
     il.m.ini.forEach((tipo, k) => { const c = M.BICHOS[tipo].chefe ? { x: il.m.chefe[0], z: il.m.chefe[1] } : il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
     this.povoaGado(il);
   }
@@ -79,7 +79,7 @@ class Mar {
     const e = k.conta.feitos.vela ? M.JAN.vela : 1, u = max(-2.2 * e, min(2.2 * e, c[1])), w = max(-2.6 * e, min(2.6 * e, c[2])), s = Math.sin(k.d[10]), q = Math.cos(k.d[10]); return { id: k.id, k, x: k.jg[0] + u * q + w * s, z: k.jg[1] - u * s + w * q, u: r2(u), w: r2(w), l: r2(max(-7, min(7, c[3]))) };
   }
   // o que os outros recebem de cada um
-  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | (c.feitos.armadura ? 2048 : 0) | (c.feitos.armadura2 ? 4096 : 0), j.cc || 0]); }
+  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | (c.feitos.armadura ? 2048 : 0) | (c.feitos.armadura2 ? 4096 : 0) | (j.lav === 2 && c.feitos.enxada ? 8192 : 0) | (j.lav === 3 && c.feitos.pa ? 16384 : 0), j.cc || 0]); }
   /* de carona com o jogo parado (aba escondida, celular bloqueado): a jangada continua levando a pessoa, e é o servidor que diz onde ela está */
   levaParado(j, ag) {
     if (ag - j.anda < 600 || ag - (j.tLev || 0) < 400) return; const r = this.carona(j, j.cc); if (!r) return; const d = [...j.d]; d[0] += ag - max(j.anda, j.tLev || 0); d[1] = r2(r.x); d[3] = r2(r.z); j.tLev = ag; j.d = d; j.x = r.x; j.z = r.z; j.mudou = true; this.poeTxt(j);
@@ -110,12 +110,12 @@ class Mar {
     if (il.conta && il.conta.feitos.fogueira && hypot(j.x - il.x - M.lugarDe(il.conta.mv, 'fogueira')[0], j.z - il.z - M.lugarDe(il.conta.mv, 'fogueira')[1]) < 5) b.v = min(mx, b.v + dt * 7);
     if (il.m.b === 'vulcao' && M.lavaEm(il, j.x, j.z)) { const h = (j.d ? j.d[2] : 0) - this.alt(j.x, j.z); if ((h < .25 || h > 1.7) && ag - (j.lava || 0) > 500) { j.lava = ag; this.fere(j, 14, 'lava'); } }
   }
-  fere(j, d, q, mais) { const ag = Date.now(), b = j.conta.corpo; if (ag < (j.imune || 0) || j.mar !== this) return; if (q !== 'lava') d = max(1, Math.round(d * M.protege(j.conta.feitos))); b.v -= d; const mo = b.v <= 0; manda(j, { t: 'd', d, q, h: max(0, Math.round(b.v)), ...mais }); if (mo) this.morre(j, q, mais && mais.n); else { this.mostraCorpo(j); this.vidaMudou(j); } }
+  fere(j, d, q, mais) { const ag = Date.now(), b = j.conta.corpo; if (ag < (j.imune || 0) || j.mar !== this) return; if (q !== 'lava') { d = max(1, Math.round(d * M.protege(j.conta.feitos))); this.gastaCorpo(j); } b.v -= d; const mo = b.v <= 0; manda(j, { t: 'd', d, q, h: max(0, Math.round(b.v)), ...mais }); if (mo) this.morre(j, q, mais && mais.n); else { this.mostraCorpo(j); this.vidaMudou(j); } }
   // carne no fogo: sai uma pronta a cada ASSA segundos. Quem se afasta para
   assa(j, dt) {
     const a = j.assa, c = j.conta; if (j.modo !== 0 || hypot(j.x - a.x, j.z - a.z) > 4.6 || !cru(c)) { j.assa = null; return manda(j, { t: 'as', n: 0, f: a.n, k: a.k }); } if ((a.t += dt) < M.ASSA) return; a.t = 0; const k = cru(c), [sai, n] = M.CRU[k]; a.k = sai;
     c.inv[k]--; if (cabe(c, sai) < n) { c.inv[k]++; j.assa = null; manda(j, { t: 'as', n: 0, f: a.n, k: sai }); return manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); } c.inv[sai] += n; a.n += n; this.mis(j, 'f', ['assada'], n); this.mudou(j);
-    const falta = crus(c); if (!falta) j.assa = null; manda(j, { t: 'as', n: falta, k: sai, f: falta ? undefined : a.n, x: r2(a.x), z: r2(a.z), u: 1 });
+    const falta = crus(c); if (!falta) j.assa = null; manda(j, { t: 'as', n: falta, c: falta ? cru(c) : undefined, k: sai, f: falta ? undefined : a.n, x: r2(a.x), z: r2(a.z), u: 1 });
   }
   mostraCorpo(j) { const b = j.conta.corpo; j.co = [b.v, b.f, b.s]; manda(j, { t: 'co', v: r2(b.v), f: r2(b.f), s: r2(b.s), n: j.ven > 0 ? 1 : undefined }); }
   // a vida em % para quem está vendo a pessoa e para o grupo
@@ -124,7 +124,7 @@ class Mar {
     if (c.gr) for (const a of c.gr.m) if (a !== c && a.j) manda(a.j, { t: 'gv', id: c.id, h });
   }
   morre(j, q, n) {                                                  // a mochila fica no chão e a pessoa acorda em casa
-    const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; j.ven = 0; c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; manda(j, { t: 'mo', q, n }); this.larga(c, j.x, j.z, j.d ? j.d[2] : undefined);
+    const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; j.ven = 0; c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; manda(j, { t: 'mo', q, n }); this.larga(c, j.x, j.z, j.d ? j.d[2] : undefined); this.morteEq(j);
     const f = j.ferido; j.ferido = null; if (f && ag - f.em < 8000 && f.por.mar === this) { f.por.conta.du = (f.por.conta.du || 0) + 1; this.xp(f.por.conta, 25); manda(f.por, { t: 'av', a: 'Você venceu ' + c.n, b: 'A mochila ficou no chão.' }); this.mudou(f.por); }
     b.v = maxV(c); b.f = max(b.f, 60); b.s = max(b.s, 60); this.mudou(j); this.jogo.voltaPraCasa(j); j.mar.mostraCorpo(j); j.mar.vidaMudou(j);
   }
@@ -160,33 +160,34 @@ class Mar {
         const t = M.TIPOS[p.tipo], g = {}; if (!t.mao && (t.item === 'madeira' && !c.feitos.machado || t.item === 'pedra' && !c.feitos.picareta)) return nao(t.item === 'pedra' ? 'Precisa de uma picareta' : 'Precisa de um machado', 'Faça em Criar.');
         if (t.pic > M.nvPic(c.feitos)) return nao(t.pic > 2 ? 'Precisa da picareta de ouro' : 'Precisa da picareta de ferro', 'Faça em Criar.');
         const f2 = t.item === 'madeira' ? c.feitos.machado2 : t.item === 'pedra' && M.nvPic(c.feitos) > 1, q = t.mao ? 1 : min(f2 ? 2 : 1, il.hp[d.n]), fim = (il.hp[d.n] -= q) <= 0;      // ferramenta de ferro: vale por duas batidas
+        if (!t.mao && (t.item === 'madeira' || t.item === 'pedra' || t.pic)) this.gasta(j, this.qualEq(c, t.item === 'madeira' ? 'machado' : 'picareta'));
         if (t.mao) g[t.item] = 1; else
         if (t.item === 'madeira') { g.madeira = q + (fim ? 1 : 0); if (fim && p.tipo === 'palma') { g.fibra = 1; g.coco = 1; } else if (fim && p.tipo === 'arvore') g.fibra = 1; }
         else if (t.item === 'pedra') { g.pedra = q + (fim ? 1 : 0); if (fim && p.tipo === 'negra' && random() < .4) g.metal = 1; }
         else if (t.pic) { if (fim || random() < t.rende) g[t.item] = 1; else g.pedra = 1; }
         else { g.fibra = 2; g.fruta = 1; }
         if (fim) { il.volta.set(d.n, t.volta); if (il.conta) { il.conta.cortes[d.n] = ag + t.volta * 1000; this.jogo.contas.suja(il.conta); } }
-        this.quemVe(il.i, { t: 'n', i: il.i, n: d.n, h: il.hp[d.n], y: r2(atan2(x - j.x, z - j.z)), q: j.id }); this.da(j, g); this.colheu(j, g); if (t.item === 'fibra' && !t.mao) this.achaSemente(j, M.SEM_ARB, .22); if (fim && t.pic && il.m.id === 'meteoro') this.raro(j, 'meteoro'); this.xp(c, 1); return;
+        this.quemVe(il.i, { t: 'n', i: il.i, n: d.n, h: il.hp[d.n], y: r2(atan2(x - j.x, z - j.z)), q: j.id }); this.da(j, g); this.colheu(j, g); if (t.item === 'fibra' && !t.mao) this.achaSemente(j, M.SEM_ARB, .22); if (t.mato) this.daSemente(j, t.mato, 1 + (random() < .4 ? 1 : 0)); if (fim && t.pic && il.m.id === 'meteoro') this.raro(j, 'meteoro'); this.xp(c, 1); return;
       }
       case 'e': {                                                   // bater em bicho
         if (!pe || ag - j.golpe < 380 || !inteiro(d.i, NILHAS + 1)) return; const il = this.ils[d.i] || this.mol, e = il.ini.find(e => e.id === d.e); if (!e || !perto(e.x, e.z, e.f.r + 4.4)) return; j.golpe = ag;
-        return this.fereBicho(j, il, e, M.danoDe(c.feitos, d.w)[0]);
+        const D = M.danoDe(c.feitos, d.w)[0]; this.gastaArma(j, d.w); return this.fereBicho(j, il, e, D);
       }
       case 'gb': {                                                  // bater em um animal
         if (!pe || ag - j.golpe < 380) return; const a = this.gado.find(a => a.id === d.id); if (!a || a.jp === j.id || !perto(a.x, a.z, 4.4)) return; j.golpe = ag;
-        if (this.podeCacar(j, a)) this.fereGado(j, a, M.danoDe(c.feitos, d.w)[0], j.x, j.z); return;
+        if (this.podeCacar(j, a)) { const D = M.danoDe(c.feitos, d.w)[0]; this.gastaArma(j, d.w); this.fereGado(j, a, D, j.x, j.z); } return;
       }
       case 'as': {                                                  // pôr carne para assar: uma de cada vez, enquanto ficar perto do fogo
         if (!pe || j.assa) { j.assa = null; return manda(j, { t: 'as', n: 0 }); } if (!cru(c)) return; const il = this.ils.find(il => { if (!il.conta || !il.conta.feitos.fogueira) return false; const l = M.lugarDe(il.conta.mv, 'fogueira'); return perto(il.x + l[0], il.z + l[1], 4); }); if (!il) return;
-        const l = M.lugarDe(il.conta.mv, 'fogueira'); j.assa = { x: il.x + l[0], z: il.z + l[1], t: 0, n: 0 }; return manda(j, { t: 'as', n: crus(c), x: r2(j.assa.x), z: r2(j.assa.z) });
+        const l = M.lugarDe(il.conta.mv, 'fogueira'); j.assa = { x: il.x + l[0], z: il.z + l[1], t: 0, n: 0 }; return manda(j, { t: 'as', n: crus(c), c: cru(c), x: r2(j.assa.x), z: r2(j.assa.z) });
       }
       case 'p': {                                                   // bater em outro jogador
         if (!pe || ag - j.golpe < 380) return; const v = this.js.get(d.id); if (!v || v === j || v.modo === 1 || !perto(v.x, v.z, 4)) return; j.golpe = ag;
         if (!this.podeFerir(j, v)) return;
-        v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, M.danoDe(c.feitos, d.w)[1], 'jogador', { n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.pertoDe(j, { t: 'pf', id: v.id }); return;
+        v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, M.danoDe(c.feitos, d.w)[1], 'jogador', { n: c.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.gastaArma(j, d.w); this.pertoDe(j, { t: 'pf', id: v.id }); return;
       }
       case 'ar': {                                                  // atirar com o arco: em uma pessoa (v) ou em um bicho (i, e)
-        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na bancada.');
+        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
         const T = { j }; let ax, az, ay, dir = 0, vel = 0;
         if (Number.isInteger(d.v)) { const v = this.js.get(d.v), q = v && v.d; if (!q || v === j || !this.podeFerir(j, v)) return; T.v = v; ax = v.x; az = v.z; ay = v.modo === 1 ? 1.4 : v.modo === 2 ? .2 : q[2] + 1.05; dir = v.modo === 1 ? q[10] : q[4]; vel = v.modo === 1 ? max(0, q[11]) : q[5]; }
         else if (Number.isInteger(d.g)) { const a = this.gado.find(a => a.id === d.g); if (!a || a.jp === j.id || !this.podeCacar(j, a)) return; T.g = a; ax = a.x; az = a.z; ay = this.altG(a) + .4; dir = a.yaw; vel = a.vs; }
@@ -195,19 +196,19 @@ class Mar {
         const ms = max(60, D / M.ARCO.vel * 1000); ax += sin(dir) * vel * ms / 1000; az += cos(dir) * vel * ms / 1000;      // mira onde o alvo vai estar: quem muda de direção escapa
         for (let k = 1; k < 12; k++) if (this.alt(j.x + (ax - j.x) * k / 12, j.z + (az - j.z) * k / 12) > y0 + (ay - y0) * k / 12 + .25) return nao('Tem um morro no caminho');
         for (const il of this.ils) if (il.pc.size && hypot(j.x - il.x, j.z - il.z) < 80 && M.cruzaParede(il.pc, j.x - il.x, j.z - il.z, ax - il.x, az - il.z)) return nao('Tem uma parede no caminho');
-        c.fl--; j.tiro = j.golpe = ag; this.mudou(j); this.voando.push(Object.assign(T, { x: ax, z: az, ate: ag + ms })); const m = JSON.stringify({ t: 'fl', q: j.id, d: [r2(j.x), r2(y0), r2(j.z)], p: [r2(ax), r2(ay), r2(az)], ms: Math.round(ms), v: T.v ? T.v.id : undefined, e: T.e ? T.e.id : undefined });
+        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push(Object.assign(T, { x: ax, z: az, ate: ag + ms })); const m = JSON.stringify({ t: 'fl', q: j.id, d: [r2(j.x), r2(y0), r2(j.z)], p: [r2(ax), r2(ay), r2(az)], ms: Math.round(ms), v: T.v ? T.v.id : undefined, e: T.e ? T.e.id : undefined });
         for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 160) manda(q, m); return;
       }
       case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
-        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais na bancada.');
+        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
         const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (D < .5 || D > M.ARCO.alcance + 3) return;
         const a = [j.x, y0, j.z].map(r2), b = [d.c[0], max(-6, min(y0 + 30, d.c[1])), d.c[2]].map(r2), casas = this.ils.filter(il => il.pc.size && hypot(j.x - il.x, j.z - il.z) < 80);
         const kf = M.paraVoo(a, b, (x, z) => this.alt(x, z), (u, q) => casas.some(il => M.cruzaParede(il.pc, u[0] - il.x, u[2] - il.z, q[0] - il.x, q[2] - il.z))), T = max(60, D / M.ARCO.vel * 1000), n = this.nFle = (this.nFle || 0) % 1e6 + 1;
-        c.fl--; j.tiro = j.golpe = ag; this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), n }, 160); return;
+        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), n }, 160); return;
       }
       case 'fz': {                                                  // fazer um feixe de flechas
-        if (!emMesa || !pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!paga(M.FLECHA.c)) return;
+        if (!pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!paga(M.FLECHA.c)) return;
         c.fl = min(M.FLECHA.max, c.fl + M.FLECHA.n); this.mis(j, 'f', ['flecha'], M.FLECHA.n); this.mudou(j); return;
       }
       case 'c': {                                                   // abrir caixa
@@ -230,10 +231,17 @@ class Mar {
       }
       case 'gj': { const v = this.dentro(j); if (!v || !v.jan) return this.janela(j); return this.noBauJ(j, v.jan, c.inv, 1); }          // guardar tudo no baú da jangada
       case 'wj': { const R = this.jangadaDe(j); if (!R || j.modo !== 0 || !R.k.conta.feitos.casco) return; if (R.k !== j && !this.jogo.noGrupo(c, R.k.conta)) return nao('Este baú é de ' + R.k.conta.n, 'Só quem está no grupo pode abrir.'); j.ver = { jan: R.k.conta }; return this.janela(j); }
-      case 'ct': { const v = this.dentro(j); if (!v) return this.janela(j); if (v.jan) return this.noBauJ(j, v.jan, v.it, 0); const g = this.quantoCabe(c, v.it); if (Object.keys(g).length) this.pega(j, v, g); else this.janela(j); return; }
+      case 'ct': { const v = this.dentro(j); if (!v) return this.janela(j); if (v.jan) return this.noBauJ(j, v.jan, v.it, 0); const g = this.quantoCabe(c, v.it), eq = v.o && v.o.eq ? v.o.eq.map(e => e.id) : []; if (Object.keys(g).length) this.pega(j, v, g); else if (!eq.length) this.janela(j); for (const id of eq) if (this.dentro(j) && !this.apanhaEq(j, id)) break; return; }
       case 'cd': {                                                  // arrastou para fora da janela: cai no chão
         if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; const n = min(d.n, c.inv[d.k]); if (n <= 0) return; c.inv[d.k] -= n; if (!carga(c)) c.comSaque = false; this.mudou(j); this.derruba(j, { [d.k]: n }); return;
       }
+      case 'eu': return this.usaEq(j, d.id);                         // equipamento: usar ou tirar, largar, pegar do chão, baú, bigorna
+      case 'ed': return this.largaEq(j, d.id);
+      case 'ep': return void this.apanhaEq(j, d.id);
+      case 'em': return noBau ? this.bauEq(j, d.id, !!d.d) : undefined;
+      case 'bz': return this.bigorna(j, d.id, naForja, !!d.s);
+      case 'az': return this.ara(j, d);                              // enxada e pá
+      case 'cv': return this.cava(j, d);
       case 'ps': return this.lanca(j, d);                            // pescar: jogar a linha e puxar
       case 'pu': return this.puxa(j);
       case 'pc': case 'tc': case 'pl': case 'rg': case 'hc': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
@@ -255,6 +263,7 @@ class Mar {
       }
       case 'r': { if (!noBau) return; for (const k of ['assada', 'coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c, k))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
       case 'o': {                                                   // construir
+        if (typeof d.k === 'string' && Object.hasOwn(M.EQUIP, d.k)) return this.fazEq(j, d.k);      // equipamento: em qualquer lugar
         const o = Object.hasOwn(M.OBRAS, d.k) && M.OBRAS[d.k], noCais = casa && M.NIVEIS.includes(d.k) && this.noCais(j, casa);      // melhorias da jangada também no cais, com ela lá
         const ni = casa && M.NIV[d.k], fa = ni && ni[1], ali = fa && Number.isFinite(d.x) && Number.isFinite(d.z) && Number.isFinite(d.r) && perto(casa.x + d.x, casa.z + d.z, 16);      // farol e cercado: quem constrói escolhe onde
         // o básico (mao) se faz em qualquer lugar, menos nadando; o que fica na ilha, só na bancada de casa; o resto, em qualquer bancada
@@ -267,7 +276,7 @@ class Mar {
           if (l) { const q = M.lugarMovel(casa.m, casa.pc, viva, qual, ...l, ob, bp, fa); if (q.e) return nao(q.e); } else l = M.vagaPara(casa.m, casa.pc, viva, qual, ob, bp, fa || 1, M.lugarDe(c.mv, qual));
           if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && (fa > 1 || qual === 'cercado')) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
         }
-        if (!paga(o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (qual === 'cercado' && c.cq) { delete c.cq; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); if (d.k === 'arco') c.fl = min(M.FLECHA.max, c.fl + 8); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
+        if (!paga(o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (qual === 'cercado' && c.cq) { delete c.cq; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
       case 'fi': {                                                  // fazer tábuas e panos na bancada, de 1 a 5 por vez. Vão para a mochila ou, se não couber, para o baú
         const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !pe || !emMesa) return; if (M.DERRETE[d.k] && !naForja) return nao('Precisa de uma forja', 'Ela fica ao lado da bancada.'); let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if ((bp && emCasa || cabe(c, d.k) > n) && paga(f)) n++; if (!n) return;
@@ -298,7 +307,7 @@ class Mar {
         c.mv = { ...c.mv, [d.k]: [r2(d.x), r2(d.z), r2(d.r % (PI * 2))] }; this.limpaLugar(j, casa); this.mudou(j, true); return;
       }
       case 'b-': {                                                  // guardar o baú: só vazio
-        if (!noBau) return; if (M.ITENS.some(k => c.bau[k] > 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de remover.'); if (this.arrombado(casa) || emAtaque) return nao('Estão atrás do seu baú!');
+        if (!noBau) return; if (c.be && c.be.length || M.ITENS.some(k => c.bau[k] > 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de remover.'); if (this.arrombado(casa) || emAtaque) return nao('Estão atrás do seu baú!');
         c.bp = 0; this.da(j, M.DEVOLVE_BAU); this.mudou(j, true); return;
       }
       case 't': { const n = min(5, M.TRONCOS - c.troncos, c.inv.madeira + c.bau.madeira); if (!casa || n <= 0 || !this.naVaga(j, casa) || !this.paga(c, { madeira: n })) return; c.troncos += n; this.mudou(j); return; }      // até 5 troncos por vez
@@ -413,7 +422,7 @@ class Mar {
     const v = j.ver, perto = (x, z) => hypot(j.x - x, j.z - z) < 4.2; if (!v) return null; if (v.jan) { const R = this.jangadaDe(j); return R && R.k.conta === v.jan && j.modo === 0 ? { o: null, it: v.jan.bj, n: 'Baú da jangada', jan: v.jan } : null; } if (v.k) return !v.k.ab && v.il.cxs[v.c] === v.k && perto(v.il.x + v.k.x, v.il.z + v.k.z) ? { o: v.k, it: v.k.loot, n: 'Caixa', caixa: v } : null;
     if (v.b && (!this.bolsas.includes(v.b) || !perto(v.b.x, v.b.z))) { if (!v.chao) return null; v.b = null; } if (v.b) return { o: v.b, it: v.b.itens, n: v.b.s ? 'Chão' : 'Mochila de ' + v.b.n }; return v.chao ? { o: null, it: {}, n: 'Chão' } : null;
   }
-  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, it: v.it, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined }); }
+  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => [e.id, e.k, e.r, e.u ?? -1, 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined }); }
   mostra(o) { for (const j of this.js.values()) if (j.ver && (j.ver.k === o || j.ver.b === o)) this.janela(j); }
   // põe (guarda) ou tira do baú da jangada, até onde couber
   noBauJ(j, dona, itens, guarda) {
@@ -422,22 +431,22 @@ class Mar {
     this.mudou(j); this.jogo.contas.suja(dona); for (const o of this.js.values()) if (o.ver && o.ver.jan === dona) this.janela(o);
   }
   // cabe tudo? pega na hora. Não cabe? abre a janela para escolher
-  abreOuPega(j) { const v = this.dentro(j); if (!v) { j.ver = null; return; } const q = this.quantoCabe(j.conta, v.it); for (const k in v.it) if (v.it[k] > (q[k] || 0)) return this.janela(j); j.ver = null; const g = {}; for (const k in v.it) if (v.it[k] > 0) g[k] = v.it[k]; this.pega(j, v, g); }
+  abreOuPega(j) { const v = this.dentro(j); if (!v) { j.ver = null; return; } if (v.o && v.o.eq && v.o.eq.length) return this.janela(j); const q = this.quantoCabe(j.conta, v.it); for (const k in v.it) if (v.it[k] > (q[k] || 0)) return this.janela(j); j.ver = null; const g = {}; for (const k in v.it) if (v.it[k] > 0) g[k] = v.it[k]; this.pega(j, v, g); }
   pega(j, v, g) {
     const c = j.conta, o = v.o; let achou = false;                                       // o que alguém pôs ali não conta como saque
     for (const k in g) { const p = o.postos && o.postos[k] || 0; if (g[k] > p) { achou = true; if (v.caixa) this.mis(j, 'c', [k], g[k] - p); } if (p) o.postos[k] = max(0, p - g[k]); v.it[k] -= g[k]; c.inv[k] += g[k]; }
-    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .3); this.raro(j, 'negra'); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
-    manda(j, { t: 'g', g, c: 1 }); this.mudou(j); const vazia = !M.ITENS.some(k => v.it[k] > 0);
+    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .3); if (random() < .05) this.achaEq(j); this.raro(j, 'negra'); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
+    manda(j, { t: 'g', g, c: 1 }); this.mudou(j); const vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length);
     if (v.caixa) { if (vazia) { o.ab = true; this.quemVe(v.caixa.il.i, { t: 'c', i: v.caixa.il.i, c: v.caixa.c }); } } else if (vazia) this.tiraBolsa(o); else if (o.s) this.todos({ t: 'bo', b: this.desenho(o) });
     this.mostra(o);
   }
 
   /* ── coisas no chão: a mochila de quem caiu ou itens soltos (s) ── */
-  desenho(b) { const l = [b.id, r2(b.x), r2(b.z), b.n, b.s ? b.itens : 0]; if (Number.isFinite(b.h)) l.push(r2(b.h)); return l; }
+  desenho(b) { const l = [b.id, r2(b.x), r2(b.z), b.n, b.s ? b.itens : 0]; if (Number.isFinite(b.h)) l.push(r2(b.h)); if (b.s && b.eq && b.eq.length) { if (l.length < 6) l.push(null); l.push(b.eq.map(e => [e.k, e.r])); } return l; }
   monte(j) { let m = null, md = 3.5; for (const b of this.bolsas) { const d = hypot(b.x - j.x, b.z - j.z); if (b.s && d < md && !(j.d && abs((b.h ?? j.d[2]) - j.d[2]) > 2.4)) { md = d; m = b; } } return m; }
-  derruba(j, itens, em) {
+  derruba(j, itens, em, eq) {
     let b = em || this.monte(j); if (!b) { b = { id: this.prox++, x: j.x + sin(j.yaw) * .9, z: j.z + cos(j.yaw) * .9, h: j.d ? j.d[2] : undefined, itens: vazio(), n: '', s: 1, de: j.conta.id, ate: 0 }; this.poeNoChao(b); } if (j.ver && j.ver.chao) j.ver.b = b;
-    for (const k in itens) b.itens[k] += itens[k]; this.todos({ t: 'bo', b: this.desenho(b) }); this.mostra(b);
+    for (const k in itens) b.itens[k] += itens[k]; if (eq) { b.eq = b.eq || []; eq.id = this.prox++; b.eq.push(eq); } this.todos({ t: 'bo', b: this.desenho(b) }); this.mostra(b);
   }
   /* ── ressaca: 10 minutos depois de alguém deixar algo no chão, o mar leva tudo o que está solto. Avisa 1 minuto antes e conta os últimos 10 segundos.
      A mochila de quem caiu não vai: ela tem os 5 minutos dela. res: quando a onda chega (0 = nada no chão); resA: já avisou ── */
@@ -579,5 +588,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./pesca.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./pesca.js'), require('./equipo.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };

@@ -2,6 +2,7 @@
 // Contas: a ilha, o baú e o progresso de cada jogador, gravados em disco (um arquivo por pessoa).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const M = require('../public/mundo.js');
+const { migra } = require('./eqbase.js');
 const LIMV = [8, 8, 3, 8, 8, 8];
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const codigo = n => Array.from(crypto.randomBytes(n), b => LETRAS[b & 31]).join('');
@@ -23,6 +24,7 @@ class Contas {
     if (!c.zero) { c.zero = 1; if (c.xp > 0 || c.troncos > 0 || M.ITENS.some(k => c.inv[k] + c.bau[k] > 0) || Object.keys(c.feitos).length) c.feitos.machado = c.feitos.picareta = c.feitos.mesa = 1; else c.bp = 0; }
     // a cabana pronta saiu do jogo: o material volta para o baú, e a vida extra agora vem da casa construída por peças
     if (c.feitos.cabana) { delete c.feitos.cabana; c.bau.madeira += 14; c.bau.fibra += 8; c.recados.push({ cab: 1, em: Date.now() }); }
+    migra(c);      // equipamento: c.eq e c.be
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
     if (M.temLar(M.mapaCasa(c.casa))) c.feitos.lar = 1; else delete c.feitos.lar;
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
