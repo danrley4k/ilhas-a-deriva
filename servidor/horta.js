@@ -32,7 +32,7 @@ module.exports = {
   // põe uma coisa na própria ilha. Devolve true se coube
   poeCoisa(j, casa, k, x, z, r, g) {
     const c = j.conta; c.co = c.co || []; const e = M.podeCoisa(casa.m, casa.pc, n => casa.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, k, x, z, r, g).e; if (e) { manda(j, { t: 'av', a: e, b: '' }); return false; }
-    c.coN = (c.coN || 0) + 1; c.co.push({ id: c.coN, k, x: r2(x), z: r2(z), r: M.COISAS[k].cerca ? round(r % (Math.PI * 2) * 1e4) / 1e4 : r2(r % (Math.PI * 2)), ...(M.COISAS[k].cerca ? { g: r2(g || M.COISAS[k].l * 2) } : {}) }); if (M.COISAS[k].cerca) this.fechou(j, casa); this.limpaLugar(j, casa); if (M.COISAS[k].horta && !c.sem) { this.daSemente(j, 'milho', 4); manda(j, { t: 'av', a: 'Você ganhou 4 sementes de milho', b: 'Chegue perto da terra para plantar.' }); } this.mudou(j); this.mandaCo(casa); return true;
+    c.coN = (c.coN || 0) + 1; c.co.push({ id: c.coN, k, x: r2(x), z: r2(z), r: M.COISAS[k].cerca ? round(r % (Math.PI * 2) * 1e4) / 1e4 : r2(r % (Math.PI * 2)), ...(M.COISAS[k].cerca ? { g: r2(g || M.COISAS[k].l * 2) } : {}) }); if (M.COISAS[k].cerca) this.fechou(j, casa); this.limpaLugar(j, casa); if (M.COISAS[k].horta && !c.sem) { this.daSemente(j, 'milho', 4); manda(j, { t: 'av', a: 'Você ganhou 4 sementes de milho', b: 'Chegue perto da terra para plantar.' }); } if (k === 'cama') { const n = c.co.filter(o => o.k === 'cama').length; c.cama = c.coN; manda(j, { t: 'av', a: n > 1 ? 'Outra cama pronta' : 'Cama pronta', b: 'Quando você cair, acorda do lado dela.' }); } this.mudou(j); this.mandaCo(casa); return true;
   },
   // a cerca mudou: fechou ou abriu algum pedaço?
   fechou(j, il) {
@@ -45,6 +45,7 @@ module.exports = {
       const T = Object.hasOwn(M.COISAS, d.k) && M.COISAS[d.k]; if (!casa || !T || ![d.x, d.z, d.r].every(Number.isFinite) || hypot(j.x - casa.x - d.x, j.z - casa.z - d.z) > 16) return; c.co = c.co || [];
       if (d.k === 'arado') return; for (const k in T.c) if (c.inv[k] + c.bau[k] < T.c[k]) return nao('Falta material'); if (this.poeCoisa(j, casa, d.k, d.x, d.z, d.r, Number.isFinite(d.g) ? d.g : undefined)) { this.paga(c, T.c); this.mudou(j); } return;      // terra arada só com a enxada
     }
+    if (d.a === 'cn') { const o = casa && (c.co || []).find(o => o.k === 'cama' && o.id === d.id); if (!o || hypot(j.x - casa.x - o.x, j.z - casa.z - o.z) > 5) return; c.cama = o.id; nao('Esta é a sua cama', 'Quando você cair, acorda aqui.'); return this.mudou(j); }
     if (d.a === 'tc') {                                             // tirar: o material volta, e a semente de quem estava crescendo também
       const k = casa && c.co ? c.co.findIndex(o => o.id === d.id) : -1; if (k < 0) return; const o = c.co[k]; if (hypot(j.x - casa.x - o.x, j.z - casa.z - o.z) > 16) return; if (pronta(o, ag)) return nao('Colha antes de remover'); c.co.splice(k, 1); if (M.ehCerca(o)) this.fechou(j, casa); this.da(j, M.COISAS[o.k].c); if (o.p) this.daSemente(j, o.p); this.mudou(j); return this.mandaCo(casa);
     }

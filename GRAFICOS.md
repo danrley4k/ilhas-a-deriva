@@ -213,7 +213,7 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - **Peso** (triângulos dela, antes e agora): Leve 4,8 e 5,2 mil; Média 7,0 e 9,1 mil; Alta 12,0 e 18,3 mil. Os pontos calculados quase não mudam na Leve e na Média.
 - Em `sup`, superfície muito fina agora acha a direção certa sozinha (o limite era alto demais e deixava manchas escuras).
 
-## Lampião, tocha e cama (três versões, falta ligar as regras)
+## Lampião, tocha e cama (três versões; a cama já está no jogo desde 24/12, faltam as regras do lampião e da tocha)
 
 O desenho está pronto em `MOVC`, em jogo.js, e entra na mesma malha da horta (`I.cog`), sem chamada a mais.
 

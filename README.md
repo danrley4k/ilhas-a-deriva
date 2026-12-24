@@ -158,6 +158,9 @@ O cercado antigo (`OBRAS.cercado`) e o celeiro de peças da casa (`CELEIRO`, mat
 ## Corpo com janela aberta e em cima de barco (24/12)
 Com uma janela aberta as teclas não valem, mas `corpoSo` termina o que o corpo começou (pulo, corrida, nado). Quem está em cima de um barco manda também `b: [altura dos pés em relação ao barco, se está no ar]` (`sobreB`; no servidor, `j.bh`): a onda de cada tela é diferente, e só com a altura do mundo a pessoa flutuava ou afundava no convés dos outros. Provas: `noar.js`, `pescaoutros.js` e `piscaporao.js`.
 
+## Cama (24/12)
+`COISAS.cama`, na lista `c.co`: vai no piso do térreo, embaixo de telhado, sem parede nem escada no meio (`podeCama`), até 4 por casa. Custa tábua, pano e prego. Quem cai acorda em pé ao lado da cama escolhida (`c.cama`; sem ela, a primeira): `emCasa` (jogo.js do servidor) usa `ladoCama` (`mundo.js`), e o recado `tp` leva a altura do piso em `h`. Com mais de uma, o botão ao lado dela troca (`cn`). Na barra de construir, cama e baú ficam na página Móveis (`OBSM`), para caber no celular em pé. Prova: `cama.js`.
+
 ## Casa no morro
 
 O piso pode ficar até 7 m acima do chão, em cima de estacas (`ESTACA`), e acompanha o nível do vizinho. Morro acima, um piso novo sobe até 1,3 m (`DEGRAU`), que dá para vencer andando, e cada nível tem o telhado na sua altura. Embaixo de um piso alto anda-se pelo chão: `chaoEm(x, z, y)` recebe a altura de quem olha.

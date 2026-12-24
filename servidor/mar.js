@@ -249,7 +249,7 @@ class Mar {
       case 'cv': return this.cava(j, d);
       case 'ps': return this.lanca(j, d);                            // pescar: jogar a linha e puxar
       case 'pu': return this.puxa(j);
-      case 'pc': case 'tc': case 'pl': case 'rg': case 'hc': case 'tq': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
+      case 'cn': case 'pc': case 'tc': case 'pl': case 'rg': case 'hc': case 'tq': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
       case 'lc': return this.compra(j, d.k, d.b);                        // loja do Navio Mercante
       case 'lv': return this.vende(j, d.k);
       case 'mr': return this.recebe(j, d.d);                        // prêmio de uma missão completa
