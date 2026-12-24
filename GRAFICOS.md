@@ -137,7 +137,7 @@ O modelo está em `public/navio.js`, em três versões, e quem monta e veste é 
 
 ## Ao publicar
 
-Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador entender). O servidor avisa quem está jogando com uma contagem de 15 segundos e mostra essas frases.
+Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador entender). Ponha só o que mudou agora: não copie as frases da publicação anterior, elas já estão na aba de atualizações. O servidor avisa quem está jogando com uma contagem de 15 segundos e mostra essas frases.
 
 ## Plantação (três versões)
 
