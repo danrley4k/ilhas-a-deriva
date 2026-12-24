@@ -288,6 +288,24 @@ Triângulos por pessoa, antes e depois:
 | capitão | 5.394 → 5.532 | 10.612 → 11.552 | 19.728 → 21.682 |
 | de longe | 1.396 (igual) | 1.396 (igual) | 1.396 (igual) |
 
+## Cabelo (três versões)
+Tudo em `moldePP`, na mesma malha da pessoa.
+- **`capa` (Leve e Média):** o cabelo é uma peça só, com as mechas em gomos e a beirada em pontas. Antes eram lascas soltas, e de lado apareciam fiozinhos separados da cabeça. `g(u,v,t)`: `t` vai de 0 (vão entre duas mechas) a 1 (meio da mecha). Sorteio por mecha (`J[i]`) tem de ser multiplicado por `t`: assim ele zera no vão e a luz não falha.
+- **Comprido e solto (`comprido`, `cai`, `SL`):** o cabelo sai da cabeça, passa **por cima** do saco de dormir e cai atrás da mochila. A parte que encosta na mochila segue o osso `mo`, então não atravessa mais correndo, pulando, nadando ou abaixando. Só a ponta balança (osso `cR`). Quem mudar o rolo de dormir (altura 1,425, raio 0,080, z -0,25) precisa mudar `SL`.
+- **Preso (`pux`):** todo puxado para trás até o elástico, com a nuca limpa. O rabo passa por cima do rolo.
+- **Grupo 32:** as peças de cabelo que passam por cima da mochila. A tripulação do Navio Mercante não tem mochila: `moldeTP` tira o grupo 32 e usa a versão rente às costas (grupo 40). No marujo, o cabelo some por baixo do lenço.
+- De longe nada mudou.
+
+Triângulos por pessoa, antes e depois:
+
+| | Leve | Média | Alta |
+|---|---|---|---|
+| homem, curto | 4.902 → 4.912 | 9.852 → 9.906 | 19.957 (igual) |
+| homem, comprido | 4.972 → 5.200 | 9.930 → 10.874 | 19.903 → 21.583 |
+| mulher, preso | 5.453 → 5.469 | 10.853 → 10.943 | 21.678 → 22.646 |
+| mulher, solto | 5.505 → 5.477 | 11.215 → 11.311 | 22.464 → 23.394 |
+| mulher, chanel | 5.331 → 5.461 | 10.953 → 11.223 | 21.978 (igual) |
+
 ## Falta fazer
 
 - nada pedido por enquanto
