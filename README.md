@@ -157,7 +157,10 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 
 - `GET /ranking` (servidor/ranking.js) devolve os números de cada conta e quem está no mar. Contadores na conta: `tp` (segundos jogados), `mt` (monstros), `ch` (chefes), `du` (jogadores vencidos), `saques`. Só saem dados que já aparecem no jogo.
 - A janela `#rank` serve para a tela de início e para dentro do jogo (`abreRank('rk')` ou `abreRank('on')`). O quadro da tela de início é `#top5`.
-- **Ao publicar, troque `novidades.json`** (`id` novo e até 6 frases curtas, para o jogador entender; só o que mudou agora, sem repetir as da publicação anterior). Ao desligar para atualizar, o servidor mostra um aviso grande com contagem de 15 s (`AVISO`, em segundos; fora de produção é 0) já com as frases novas, e depois cada jogador vê a lista uma vez.
+- **Ao publicar, troque `novidades.json`** (`id` novo e até 6 frases curtas, para o jogador entender; só o que mudou agora, sem repetir as da publicação anterior). O aviso aos jogadores é automático.
+- **Atualizar sem derrubar:** o servidor avisa com contagem de 5 s (`AVISO`, em segundos; fora de produção é 0) e fecha as conexões com o código 1012. No navegador, `pausaAtu` deixa o jogo parado na tela (`PAUS`: `passo` não roda) e tenta reconectar a cada 0,35 a 1,2 s; ao voltar, `entraMar` usa o caminho curto e `fimPausa` solta o jogo no mesmo lugar. Só depois de 25 s sem servidor aparece a tela de conexão perdida.
+- **Depois de voltar (`versao_`):** se só o servidor mudou, um quadro pequeno (`#atu`) mostra as frases novas por 12 s. Se a página também mudou, ele sugere recarregar (Recarregar agora ou Depois, e lembra de novo a cada 12 minutos). `recarrega()` marca `ilhas-volta` e a página entra sozinha no mar. Se o protocolo mudou (código 4003), recarrega sem perguntar.
+- O quadro não cobre o jogo nem os toques: no celular em pé fica abaixo da vida e do mapa; deitado e no PC, no alto, no meio. Teste: `pausa.js`.
 - **Histórico:** `GET /atualizacoes` (servidor/atualizacoes.js) guarda a hora em que cada `id` de `novidades.json` chegou ao servidor e aparece em Menu, Ajustes, Atualizações. Se o `id` não mudou, entra a frase do commit. Frase repetida, ou quase igual a uma que já saiu, é cortada na lista e no aviso (`semRepetir`, `soNovas`).
 - Quem voltou com a página antiga aberta (`PAGINA` diferente) recebe um convite para recarregar. Mudança que quebra a página antiga continua pedindo `PROTOCOLO` novo.
 
@@ -360,6 +363,11 @@ Bots do servidor (`servidor/piratas.js`; o cabeçalho explica os campos). Atacam
 
 Testes: `simpir.js` e `simluta.js` rodam só o servidor; `simgado.js` põe piratas contra os animais; `regrag.js` confere quem pode caçar o quê; `caca.js`, `pirgado.js` e `piratas.js` rodam no navegador.
 
+## Troca de qualidade e bonecos longe
+
+- **Troca em passos (`mudaQual`):** abre a tela de carregamento e troca modelos, casas, jangadas e luz aos poucos (`emPassos`, geradores terminados em `P`), um pouco por quadro, em vez de parar o aparelho por segundos. Enquanto isso as mensagens do servidor esperam na fila `TQ_` e são aplicadas no fim. A abertura do jogo e o teste do Automático usam o mesmo caminho. Parte nova que dependa da qualidade entra num desses geradores. Teste: `trocaaos.js`.
+- **Quem está longe (`vivaQ`):** fora da câmera e a mais de 10 m, a pose é calculada 1 a cada 4 quadros; a mais de 30 m, 1 a cada 2. O lugar continua a cada quadro, então ninguém anda aos pulos. Vale para animais, piratas, tripulação e outros jogadores.
+
 ## Ossos e sombra
 
 No celular a sombra é refeita um quadro sim, outro não, quando a pessoa está parada. O three só atualiza os ossos uma vez por número de quadro (`info.render.frame`), e a passada da sombra gasta esse número: por isso `R.render` está embrulhado e soma 1 antes de desenhar. Sem isso, tudo que tem osso (pessoas, bichos, tubarões) sai com a posição do quadro anterior e treme. Não tirar.
@@ -393,7 +401,7 @@ Quem está de carona continua na jangada mesmo com o jogo parado:
 - **Usar algo em cima da jangada andando:** no andar automático, o alvo pode ter `p.em`, que diz onde ele está agora (baú e remo na jangada, animais). `segueP` atualiza o ponto a cada quadro. Se o alvo sumir, ou depois de 20 s, a pessoa para.
 - **Mochila caída:** guarda `h`, a altura em que a pessoa caiu. No farol ou na casa, fica no piso daquele andar (`chaoB`) e só quem está perto dessa altura vê o botão de pegar. Na água, boia (`altoB`).
 - **Altura:** `lugarJ` guarda também `h`, a altura da pessoa, e ela volta no mesmo andar do farol ou da casa. Ao perguntar o chão embaixo de alguém, passe sempre a altura (`pisa(x, z, y, y)`): sem ela, no farol vale o térreo.
-- **Conexão caiu ou o jogo foi atualizado:** `lugarJ` guarda a posição em relação à jangada (`dono`, `u`, `w` na carona; `j` e `em` na própria), e `posDe` devolve a pessoa ao mesmo ponto do convés. Se o dono ainda não voltou, ela sobe assim que ele entrar (`chamaCarona`, mensagem `ca`).
+- **Conexão caiu ou o jogo foi atualizado:** `lugarJ` guarda a posição em relação à jangada (`dono`, `u`, `w` na carona; `j` e `em` na própria), e `posDe` devolve a pessoa ao mesmo ponto do convés. Se o dono ainda não voltou, ela sobe assim que ele entrar (`chamaCarona`, mensagem `ca`). Em casa a pessoa também volta para onde estava (`volta` com `livre`), sem mochila em risco.
 - Quem sai por ficar 8 minutos parado tem 10 minutos para voltar ao mesmo lugar e não perde a mochila.
 
 Teste: `volta.js` passa por todos os casos com dois jogadores.

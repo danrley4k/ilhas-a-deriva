@@ -1,8 +1,10 @@
 {
-  "id": "2026-12-24-cabelo-novo",
+  "id": "2026-12-24-pausa",
   "t": [
-    "Cabelo novo nas qualidades Leve e Média, sem lascas soltas",
-    "Cabelo comprido cai por cima da mochila e não atravessa mais",
-    "Rabo de cavalo refeito, com a nuca limpa"
+    "Atualizar não derruba mais: o jogo pausa um instante e continua do mesmo lugar",
+    "Aviso de atualização pequeno, que não cobre mais o jogo",
+    "Recarregou a página? Você volta para onde estava, também em casa",
+    "Trocar a qualidade não trava mais: é feito aos poucos, com tela de espera",
+    "Animais e pessoas longe pesam menos para o aparelho"
   ]
 }

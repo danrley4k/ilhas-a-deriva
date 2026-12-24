@@ -130,7 +130,8 @@ class Jogo {
   sai(j) {
     const c = j.conta, mar = j.mar, ju = mar ? mar.lugarJ(j) : {}; if (mar) mar.sai(j); if (!c || c.j !== j) return; c.j = null; c.visto = Date.now(); const l = c.lugar; if (l) { const il = l.mar.ils[l.i]; il.online = false; l.mar.avisaIlha(il);
       // fora de casa, a pessoa tem 90 segundos para reconectar; depois a mochila fica no mar. Quem saiu por ficar parado tem 10 minutos, e a mochila vai com ele para casa
-      if (mar && (mar !== l.mar || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.35)) c.volta = { mar, x: j.x, z: j.z, yaw: j.yaw || 0, b: j.modo === 1, ...ju, livre: j.parado || undefined, ate: Date.now() + (j.parado ? DESCANSO : VOLTA) }; }
+      // em casa também volta para onde estava (recarregou a página), só que sem mochila em risco
+      const casa = mar === l.mar && hypot(j.x - il.x, j.z - il.z) <= il.m.r * 1.35; if (mar) c.volta = { mar, x: j.x, z: j.z, yaw: j.yaw || 0, b: j.modo === 1, ...ju, livre: j.parado || casa || undefined, ate: Date.now() + (j.parado ? DESCANSO : VOLTA) }; }
     this.contas.suja(c); this.avisaAmigos(c); this.avisaGrupo(c.gr);
   }
   perdeu(c, v) { if (carga(c)) { if (this.mares.get(v.mar.id) === v.mar) v.mar.larga(c, v.x, v.z, v.h); else { for (const k in c.inv) c.inv[k] = 0; c.comSaque = false; } c.recados.push({ caiu: 1, em: Date.now() }); } this.contas.suja(c); }

@@ -178,8 +178,8 @@ setInterval(() => { try { contas.copia(); } catch (e) { console.error('cópia', 
 setInterval(() => { const ag = Date.now(); for (const ws of wss.clients) { const j = ws.j; if (!j) continue; if (!j.vivo) { ws.terminate(); continue; } if (j.mar && ag - j.mexeu > PARADO) { j.parado = true; ws.close(4001); continue; } j.vivo = false; try { ws.ping(); } catch (e) {} } if (ag - desde > 300e3) { desde = ag; gastoMs = 0; } }, 15000);
 
 servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em http://${HOST}:${PORTA}, ${contas.m.size} ilhas em ${DADOS}`));
-/* atualização: quem está jogando recebe um aviso grande com contagem e só depois o servidor desliga. O systemd espera (até 90 s) */
-const AVISO = process.env.AVISO !== undefined ? +process.env.AVISO : process.env.NODE_ENV === 'production' ? 15 : 0; let fecha_ = 0, novas_ = null;
+/* atualização: quem está jogando recebe um aviso com contagem curta e só depois o servidor desliga. A página pausa, espera o servidor novo (1 a 2 s) e continua do mesmo lugar. O systemd espera (até 90 s) */
+const AVISO = process.env.AVISO !== undefined ? +process.env.AVISO : process.env.NODE_ENV === 'production' ? 5 : 0; let fecha_ = 0, novas_ = null;
 const avisoFim = () => ({ t: 'atu', s: Math.max(1, Math.round((fecha_ - Date.now()) / 1000)), l: novas_ && novas_.id !== NOV.id ? novas_.t : undefined });
 const desliga = () => { guardaMares(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => {
