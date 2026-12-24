@@ -367,11 +367,20 @@ Triângulos por pessoa, antes e depois:
 - **`altV` em `jogo.js`:** a faixa nova é baixa (1,3 a 1,7 m) e ficaria com falhas de areia no meio do gramado. Longe da praia ela conta como chão alto na cor do chão e no capim. Só vale para as ilhas com `r0`.
 - **Capim e flores:** 1,5 vez a quantidade nas ilhas com `r0`, para não ficarem ralos. Triângulos por quadro: Leve +5%, Média +5%, Alta +10 a 17%.
 
+## Vida pequena: gaivota, passarinho, borboleta, vaga-lume e peixe (três versões, 24/12)
+
+- **Onde:** bloco "vida pequena" em `jogo.js`. `aveV(E,q)` faz qualquer ave a partir das medidas em `E` (`GAIV`, `PASS`); `borbV` e `peixV` fazem os outros. Ave nova = outra tabela de medidas e mais uma linha em `RECV`.
+- **Dois lugares por ponto:** `position` é voando e `aP2` é pousado; `aM.z` mistura os dois (asa que fecha, pé que desce). Cada tipo é uma chamada só (`mGai`, `mPas`, `mVoa` ou `mLum` à noite, `mPei`), e quem está pousado ganha uma sombra macia (`mSoV`, uma chamada, fora da Leve).
+- **Quantos aparecem:** `NVD` por qualidade. Triângulos por bicho (Leve, Média, Alta): gaivota 102, 288, 1.292; passarinho 102, 312, 1.196; borboleta 28, 164, 832; peixe 50, 258, 746. A Leve passou a ter todos.
+- **Jeito de agir:** a gaivota desce na areia, anda e levanta voo quando alguém chega; o passarinho chega voando, cisca, estica o pescoço e foge em bando; a borboleta vai de flor em flor (usa a lista de flores de `enfeiteDe`).
+- **Trocar de qualidade:** `vidaQ()` refaz as formas e já é chamada em `poeQualP`.
+
 ## Falta fazer
 
-- **Alta e Média (24/12):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). A causa principal era a resolução: a Alta tinha caído para 0,85x e saía borrada. Isso está corrigido (mínimo de 1,3x). Lado a lado na mesma nitidez, a grama da Alta sai mais clara e apagada que a da Média (`gc=mix(...,gc,.88)` e a mistura de texturas em `matChao`). Mexer nisso só se ele pedir depois de ver a Alta nítida.
+- **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
-- nada pedido por enquanto
+- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** chuva e tempestade, mar na praia, bichos com mais vida, entardecer e noite.
+- nada pedido pelo outro chat por enquanto
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
