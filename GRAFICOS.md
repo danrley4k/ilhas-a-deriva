@@ -332,6 +332,14 @@ Triângulos por pessoa, antes e depois:
 | homem | 4.936 → 4.996 | 9.910 → 10.030 | 20.053 → 20.261 |
 | mulher | 5.481 → 5.541 | 10.987 → 11.107 | 22.762 → 22.970 |
 
+## Movimentos (só visual, nenhum triângulo a mais)
+- **Passada (`anima`, `CADE`):** a perna apoiada varre o chão na velocidade certa (`AV` adianta o ciclo no meio do apoio). O pé deslizava de 20% a 40% do caminho; agora fica entre -7% e 12%. Teste: `patina.py`, na pasta de testes do chat dos gráficos. Quem mudar `ANDA` precisa medir de novo.
+- **Arrancada e freada:** o tronco vai para a frente ao arrancar, para trás ao frear, e os joelhos seguram o peso (`p.fr`).
+- **Cabelo com física (`balancaP`):** osso novo `cL` (alto da cabeça) para as mechas da frente, o chanel e as pontas do curto; `cR` (atrás) agora é medido a partir das costas, então o cabelo levanta, salta e joga para o lado, mas não entra na mochila.
+- **Vento no material:** a parte quebrada do tipo (`aT` 2 a 2,45 no cabelo, 5 a 5,45 no lenço) diz quanto o ponto treme. A força sai da diferença entre os dois ossos do ponto: parado é quase zero. Não custa chamada nem conta no processador.
+- **Golpes (`FERRO`, `gesto`):** `pa` = passo do pé da frente, recuo do de trás e quanto o quadril leva o peso. As pernas acham o chão com `apoia`. Golpes seguidos alternam três cortes (`luta`, `luta1`, `luta2`, em `p.gV`), e o risco de luz acompanha. Espada, sabre e martelo batem com uma mão; a outra equilibra ou segura o escudo. **O acerto continua em .5 e o tempo não mudou.**
+- **Parado (`ocio`):** depois de 5 a 20 s sem fazer nada, ajeita a alça, procura ao longe, enxuga a testa ou alonga. Com arco ou escudo, só alonga.
+
 ## Falta fazer
 
 - nada pedido por enquanto
