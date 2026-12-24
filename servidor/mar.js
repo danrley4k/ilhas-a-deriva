@@ -159,7 +159,7 @@ class Mar {
         if (!pe || ag - j.golpe < M.LIDA * 800 || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i]; if (!il.m || !inteiro(d.n, il.hp.length) || il.hp[d.n] <= 0) return;
         const p = il.m.plantas[d.n], x = il.x + p.x, z = il.z + p.z; if (!perto(x, z, p.r + 3.4)) return; j.golpe = ag;
         const t = M.TIPOS[p.tipo], g = {}; if (!t.mao && (t.item === 'madeira' && !c.feitos.machado || t.item === 'pedra' && !c.feitos.picareta)) return nao(t.item === 'pedra' ? 'Precisa de uma picareta' : 'Precisa de um machado', 'Faça em Criar.');
-        if (t.mac && !c.feitos.machado2) return nao('Precisa do machado de ferro', 'A madeira de bordo é dura demais para o de pedra.'); if (t.pic > M.nvPic(c.feitos)) return nao(t.pic > 2 ? 'Precisa da picareta de ouro' : 'Precisa da picareta de ferro', 'Faça em Criar.');
+        if (t.mac && !c.feitos.machado2) return nao('Precisa do machado de ferro', 'O tronco de bordo é duro demais para o de pedra.'); if (t.pic > M.nvPic(c.feitos)) return nao(t.pic > 2 ? 'Precisa da picareta de ouro' : 'Precisa da picareta de ferro', 'Faça em Criar.');
         const lenha = t.item === 'madeira' || t.item === 'bordo', f2 = lenha ? c.feitos.machado2 : t.item === 'pedra' && M.nvPic(c.feitos) > 1, q = t.mao ? 1 : min(f2 ? 2 : 1, il.hp[d.n]), fim = (il.hp[d.n] -= q) <= 0;      // ferramenta de ferro: vale por duas batidas
         if (!t.mao && (lenha || t.item === 'pedra' || t.pic)) this.gasta(j, this.qualEq(c, lenha ? 'machado' : 'picareta'));
         if (t.mao) g[t.item] = 1; else
@@ -278,7 +278,7 @@ class Mar {
         if (casa && M.MOVEL[qual]) {                                 // o lugar de fábrica pode estar com uma casa em cima
           const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c), c.co); let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
           if (l) { const q = M.lugarMovel(casa.m, casa.pc, viva, qual, ...l, ob, bp, fa); if (q.e) return nao(q.e); } else l = M.vagaPara(casa.m, casa.pc, viva, qual, ob, bp, fa || 1, M.lugarDe(c.mv, qual));
-          if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && qual === 'cocho') return nao('Escolha um lugar no celeiro', 'O cocho fica no piso do celeiro.'); if (!l && fa > 1) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
+          if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && qual === 'cocho') return nao('Não cabe aqui', 'Precisa de mais espaço livre.'); if (!l && fa > 1) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
         }
         if (!paga(o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (M.NIVEIS.includes(d.k)) { sincN(c); delete c.jv; c.barcos[c.bu | 0].e = {}; } if (qual === 'cercado' && c.cq) { delete c.cq; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
@@ -288,7 +288,7 @@ class Mar {
       }
       case 'cb': {                                                  // construir uma peça da casa
         if (!casa || !pe || !Object.hasOwn(M.PECAS, d.t) || !Number.isInteger(d.i) || !Number.isInteger(d.j) || !(d.r === 0 || d.r === 1 || d.t === 'e' && (d.r === 2 || d.r === 3)) || !perto(casa.x + (d.i + .5) * M.LADO, casa.z + (d.j + .5) * M.LADO, 16)) return;
-        const an = d.n === 1 || d.n === 2 ? d.n : 0, nv = d.v === 2 || d.v === 3 || d.v === 4 || d.v === M.CELEIRO ? d.v : 1, cel = nv === M.CELEIRO, q = M.podePor(casa.m, casa.pc, n => casa.hp[n] > 0, bp, d.t, d.i, d.j, d.r, M.presentes(c.mv, mascara(c), c.co), an, nv); if (q.e) return nao(q.e); if (!q.troca && c.casa.filter(p => M.ehCel(p) === cel).length >= (cel ? M.MAX_CEL : M.MAX_PECAS)) return cel ? nao('Celeiro no limite', `Cabem ${M.MAX_CEL} peças no celeiro.`) : nao('Casa no limite', `Cabem ${M.MAX_PECAS} peças em cada ilha.`);
+        const an = d.n === 1 || d.n === 2 ? d.n : 0, nv = d.v === 2 || d.v === 3 || d.v === 4 ? d.v : 1, q = M.podePor(casa.m, casa.pc, n => casa.hp[n] > 0, bp, d.t, d.i, d.j, d.r, M.presentes(c.mv, mascara(c), c.co), an, nv); if (q.e) return nao(q.e); if (!q.troca && c.casa.length >= M.MAX_PECAS) return nao('Casa no limite', `Cabem ${M.MAX_PECAS} peças em cada ilha.`);
         if (!this.paga(c, M.custoPeca(d.t, nv))) return nao('Falta material'); if (q.troca) { c.casa.splice(c.casa.indexOf(q.troca), 1); delete c.dn[M.chavePeca(...q.troca)]; this.da(j, M.custoPeca(q.troca[0], M.nvPeca(q.troca))); }
         delete c.dn[M.chavePeca(d.t, d.i, d.j, d.r, 0, 0, an)]; c.casa.push([d.t, d.i, d.j, M.naBorda(d.t) || d.t === 'e' ? d.r : 0, r2(q.y), ...(an ? [nv, an] : nv > 1 ? [nv] : [])]); this.casaMudou(j, casa);
         if (d.t === 'p' && !an) for (const p of casa.m.plantas) { const t = M.TIPOS[p.tipo]; if (t.mao && casa.hp[p.idx] > 0 && M.coberta(casa.pc, p)) { casa.hp[p.idx] = 0; casa.volta.set(p.idx, 20); this.quemVe(casa.i, { t: 'n', i: casa.i, n: p.idx, h: 0, y: 0, q: j.id }); this.da(j, { [t.item]: 1 }); } }      // o que estava no chão embaixo do piso vai para a mochila
@@ -302,7 +302,7 @@ class Mar {
       }
       case 'bm': {                                                  // levar o baú para outro lugar, ou pôr um novo
         if (!casa || !pe || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return; if (this.arrombado(casa)) return nao('Estão arrombando seu baú!'); if (emAtaque) return nao('Os piratas estão na ilha!', 'Defenda o baú onde ele está.');
-        const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, 'bau', d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co)); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 madeiras.');
+        const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, 'bau', d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co)); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 troncos.');
         c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2))]; this.mudou(j, true); return;
       }
       case 'mo': {                                                  // mudar de lugar a bancada, a fogueira, o coletor de chuva, o farol ou o cercado
@@ -482,7 +482,6 @@ class Mar {
   arrombado(il) { for (const q of this.js.values()) if (q.arr && q.arr.il === il) return true; return false; }
   casaMudou(j, il) {
     const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa);
-    const cel = M.comodos(il.pc, true).length > 0; if (cel !== !!c.feitos.celeiro) { if (cel) c.feitos.celeiro = 1; else delete c.feitos.celeiro; if (j) { this.jogo.conta(j); manda(j, cel ? { t: 'av', a: 'Seu celeiro está pronto', b: `Leve os animais com a corda, ou ponha comida e água no cocho. Agora cabem ${M.CASTRO(c.feitos)} na ilha.` } : { t: 'av', a: 'O celeiro ficou aberto', b: 'Os animais podem sair. Feche o telhado, as paredes e a porta.' }); } }
     if (M.temLar(il.pc) !== tinha) {
       if (tinha) delete c.feitos.lar; else c.feitos.lar = 1; c.corpo.v = tinha ? min(maxV(c), c.corpo.v) : c.corpo.v + 40; this.jogo.conta(j); this.mostraCorpo(j); this.vidaMudou(j);
       manda(j, tinha ? { t: 'av', a: 'A casa ficou aberta', b: 'Feche o telhado, as paredes e a porta para ter 140 de vida de novo.' } : { t: 'av', a: 'Sua casa está pronta', b: 'Sua vida máxima subiu para 140.' });

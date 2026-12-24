@@ -1,8 +1,12 @@
 [
   {
-    "n": "Cama e morar junto",
-    "d": "Você nasce onde está a cama. Com mais camas, até 4 pessoas moram na mesma ilha",
+    "n": "Tomar a jangada dos piratas",
+    "d": "Vença o ataque e a jangada deles pode ser sua. Os piratas ficam mais espertos e fortes",
     "f": 1
+  },
+  {
+    "n": "Cama e morar junto",
+    "d": "Você nasce onde está a cama. Com mais camas, até 4 pessoas moram na mesma ilha"
   },
   {
     "n": "Iluminação",

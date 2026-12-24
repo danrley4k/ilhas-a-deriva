@@ -207,7 +207,7 @@ module.exports = {
       if (il.pc.has(M.chavePeca(...q)) || c.casa.length >= M.MAX_PECAS) continue; const r = M.podePor(il.m, il.pc, x => il.hp[x] > 0, bauDe(c), q[0], q[1], q[2], q[3], M.presentes(c.mv, mascara(c)), M.andarDe(q), M.nvPeca(q)); if (r.e) continue; if (!this.paga(c, M.custoPeca(q[0], M.nvPeca(q)))) { falta = true; fica.push(q); continue; }
       const p = [q[0], q[1], q[2], q[3], r2(r.y), ...q.slice(5)]; if (r.troca) { c.casa.splice(c.casa.indexOf(r.troca), 1); il.pc.delete(M.chavePeca(...r.troca)); } c.casa.push(p); il.pc.set(M.chavePeca(...p), p); n++;
     }
-    c.qb = fica; if (!n && !falta) { this.casaMudou(j, il); return; } if (n) this.casaMudou(j, il); nao(n ? falta ? 'Consertou uma parte' : 'Tudo consertado' : 'Falta material', falta ? 'Traga mais madeira e fibra para terminar.' : '');
+    c.qb = fica; if (!n && !falta) { this.casaMudou(j, il); return; } if (n) this.casaMudou(j, il); nao(n ? falta ? 'Consertou uma parte' : 'Tudo consertado' : 'Falta material', falta ? 'Traga mais troncos e fibra para terminar.' : '');
   },
 
   /* ── o fim ── */

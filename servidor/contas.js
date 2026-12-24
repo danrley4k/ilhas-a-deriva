@@ -26,6 +26,8 @@ class Contas {
     if (c.feitos.cabana) { delete c.feitos.cabana; c.bau.madeira += 14; c.bau.fibra += 8; c.recados.push({ cab: 1, em: Date.now() }); }
     // o cercado saiu do jogo (24/12): o material volta para o baú e os animais ficam soltos na ilha
     if (c.feitos.cercado) { for (const k of ['cercado', 'cercado2']) if (c.feitos[k]) { delete c.feitos[k]; const q = M.OBRAS[k].c; for (const i in q) c.bau[i] += q[i]; } delete c.cq; if (c.mv) delete c.mv.cercado; c.recados.push({ cer: 1, em: Date.now() }); }
+    // o celeiro de peças saiu do jogo (24/12): tudo o que foi gasto nele volta para o baú
+    { const l = c.casa.filter(M.ehCel), q = c.qb.filter(M.ehCel), v = {}; if (l.length || q.length) { for (const p of [...l, ...q]) { const o = M.custoPeca(p[0], M.CELEIRO); for (const i in o) { c.bau[i] += o[i]; v[i] = (v[i] || 0) + o[i]; } } c.casa = c.casa.filter(p => !M.ehCel(p)); c.qb = c.qb.filter(p => !M.ehCel(p)); c.dn = {}; c.recados.push({ cel: v, em: Date.now() }); } delete c.feitos.celeiro; }
     migra(c);      // equipamento: c.eq e c.be
     require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
@@ -33,7 +35,7 @@ class Contas {
     if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.MOLDES[c.molde], c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
     if (c.hv !== M.HV) { const antes = { cenoura: 420, batata: 600, milho: 480, mandioca: 900, melancia: 780, algodao: 1200, abobora: 1800 }, ag = Date.now(); for (const o of c.co || []) if (o.p && antes[o.p]) { const T = antes[o.p]; o.g = Math.min(T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k] && M.COISAS[o.k].rap || 1)) / T * M.PLANTA[o.p].T; o.t = ag; } c.hv = M.HV; }
     for (const d in c.mi || {}) { const q = c.mi[d]; if (q && q.t === 'f' && q.a === 'metal') { q.a = 'barra'; q.m = d === 'd' ? 20 : 6; q.n = Math.min(q.m, q.n || 0); } }      // o minério agora vira barra
-    { const mc = M.mapaCasa(c.casa); if (M.temLar(mc)) c.feitos.lar = 1; else delete c.feitos.lar; if (M.comodos(mc, true).length) c.feitos.celeiro = 1; else delete c.feitos.celeiro; }
+    { const mc = M.mapaCasa(c.casa); if (M.temLar(mc)) c.feitos.lar = 1; else delete c.feitos.lar; } if (M.currais(c.co).l.length) c.feitos.curral = 1; else delete c.feitos.curral;
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }
   cria(nome) {
