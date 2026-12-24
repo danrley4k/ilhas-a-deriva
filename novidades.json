@@ -1,11 +1,11 @@
 {
-  "id": "2026-12-24-navio-e-bancadas",
+  "id": "2026-12-24-incomum-e-bancadas",
   "t": [
-    "Navio do nível 5 ao 20, separado da jangada. Ele é mais lento e muito mais forte",
-    "Na ponta do seu píer você escolhe qual usar, melhora o navio e constrói as peças",
-    "Canhões: 1 no nível 5, 2 no nível 9, 3 no nível 13 e 4 no nível 17",
-    "Chegue perto do canhão, use e mire no mar. Cada tiro gasta 1 bala e 1 pólvora",
-    "Bala e pólvora saem da forja. O enxofre vem das rochas do Vulcão Negro",
+    "Ferramenta, arma e armadura comum agora quebram de vez quando a durabilidade acaba",
+    "O incomum é feito do item comum, na bigorna. Dura mais e tem conserto",
+    "Ferramentas e armas: tábua e pregos. Armaduras e escudo: lã e couro",
+    "Pregos saem da forja: uma barra de ferro faz 6",
+    "A lã vem da cabra, junto com o leite. Dona Marola também vende",
     "Forja e bancadas trabalham de verdade: fogo, serra e malho se mexem, e o pronto empilha"
   ]
 }

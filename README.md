@@ -106,7 +106,21 @@ Cada nível também vigia em volta da ilha (`vigia`, em `mar.js`, uma vez por se
 
 ## Cais em níveis
 
-`cais2`, `cais3` e `cais4` são feitos na bancada e mudam o visual do cais de casa. O 2 deixa guardar a mochila inteira no baú sem sair do cais (ação `g`), o 3 traz a jangada de volta (ação `tj`) e o 4 faz a jangada andar 25% mais rápido a até 200 m dele (`PORTO`, conferido em `ritmo`, no `server.js`). `noDeque` diz onde se pisa.
+`cais2` a `cais12` são feitos na bancada e mudam o visual do cais de casa. `nvCais` diz o nível, `PORTOS` a partir de qual cada vantagem vale, `porto(nv)` até onde e quanto ele empurra o barco (conferido em `ritmo`, no `server.js`), e `noDeque` onde se pisa.
+
+| nível | o que faz |
+|---|---|
+| 2 | guarda a mochila inteira no baú sem sair do cais (ação `g`) |
+| 3 | traz o barco de volta (ação `tj`) |
+| 4 | barco 25% mais rápido a até 200 m |
+| 5 | 2º barco de cada morador |
+| 6 | conserto aqui rende o dobro, e barco afundado volta por metade |
+| 7 | guardar tudo leva junto o baú do barco (`descarrega`) |
+| 8 | 40% mais rápido a até 300 m |
+| 9 | barco parado se conserta sozinho (`cuidaBarcos`) |
+| 10 | piratas demoram 60% mais para voltar (`calma`) |
+| 11 | cada nível do barco pede 10% menos |
+| 12 | 50% mais rápido a até 400 m |
 
 ## Tamanho da ilha dos jogadores
 
@@ -257,18 +271,23 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - As duas são objetos da ilha como o coletor de chuva: mudam de lugar na página Criar (`MOVEL`, `PADRAO`).
 - **Árvore de bordo (`bordo`, em `TIPOS`):** 2 em cada Ilha da Mata e Ilha Gelada, sempre por último na lista de plantas. Pede machado de ferro (`mac: 2`), dá 3 madeiras de bordo e volta em 3 horas.
 - Provas: `bancada.js`, `verbancada.js`, `verbordo.js`. `FORJA=8` acelera as três.
-## Navio da pessoa, do nível 5 ao 20 (24/12)
+## Pedidos do dono para testar (`servidor/pedidos.js`)
 
-- **Separado da jangada.** A jangada vai do nível 1 ao 4; o navio começa no 5 e vai até o 20. A pessoa tem os dois e escolhe na ponta do píer qual fica na água (`c.nau.uso`). Cada um guarda a própria vida (`jv`), e o baú é o mesmo: se não cabe no outro, a troca não acontece.
-- **Conta:** `c.nau = { n, e, p, uso, q, jv }` (nível, material já entregue, peças, em uso, quebrado, vida do que está guardado). `sincN`, em `servidor/nau.js`, copia o que está em uso para `c.feitos` (`nau`, `nc`, `nl`, `na`, `nh`). O resto do jogo só olha para `feitos`.
-- **Medidas em um lugar só:** `casco(n)`, em `mundo.js` (convés, meia largura, leme, baú, mastros, canhões, cabine, vaga no píer). Vale para a jangada também (`cascoDe(feitos)`), no servidor e na tela.
-- **Níveis (`NAUS`) e peças (`PECAS_N`):** cada nível custa mais que o anterior. O material é entregue aos poucos (`ne`), da mochila e do baú de casa. Os canhões são construídos à parte: 1 do nível 5 ao 8, 2 do 9 ao 12, 3 do 13 ao 16 e 4 do 17 ao 20. Lanternas no 12, proa de ferro no 14 e chapas de aço no 17.
-- **Velocidade:** `VELN`, de 6 a 8,5 m/s, contra 13 ou mais da jangada com vela.
-- **Canhão (`CANHAO`, `tiroCanhao`):** a pessoa chega perto e usa. Na tela, a mira anda no mar (`MC`, em `jogo.js`), de 9 a 78 metros, e a vela some para não tapar. Cada tiro gasta 1 bala e 1 pólvora da mochila ou do baú do navio; só cai no mar. Quem é do grupo ou amigo do dono também atira. As proteções de iniciante, de grupo e do Navio Mercante valem aqui.
+Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do dono. O que havia antes fica em `c.antes`.
+
+## Barco da pessoa, do nível 1 ao 20 (24/12)
+
+- **Uma linha só.** A jangada (níveis 1 a 4) vai crescendo e vira navio (5 a 20). Pedido do dono: nada de dois barcos separados pulando nível. Tudo na janela da ponta do píer (`abreNau`), aba Nível, com os 20 níveis em sequência. Vela, casco e leme (2 a 4) também continuam na bancada.
+- **2º barco:** com o cais no nível 5 cada morador pode ter dois. O 2º começa do nível 1, igual ao primeiro. A pessoa escolhe qual fica na água; o outro aparece parado ao lado do píer (`b2` em `foto`, `I.jan2` na tela).
+- **Conta:** `c.barcos = [{ n, e, p, q, jv }]` (nível, material já entregue, peças, quebrado, vida de quem está guardado) e `c.bu` (qual está na água; a vida dele é `c.jv`). `sincN`, em `servidor/nau.js`, copia o que está na água para `c.feitos` (`vela`, `casco`, `leme`, `nau`, `nc`, `nl`, `na`, `nh`), e o resto do jogo só olha para `feitos`. Ele também passa as contas antigas (`c.nau`) para o formato novo: quem já tinha navio ficou com os dois barcos.
+- **Medidas em um lugar só:** `casco(n)`, em `mundo.js` (convés, meia largura, leme, baú, mastros, canhões, cabine, vaga no píer), no servidor e na tela (`cascoDe(feitos)`).
+- **Níveis (`NAUS`) e peças (`PECAS_N`):** cada nível custa mais que o anterior (`custoBarco` tira 10% com o cais 11) e o material é entregue aos poucos. Canhões construídos à parte: 1 do nível 5 ao 8, 2 do 9 ao 12, 3 do 13 ao 16 e 4 do 17 ao 20. Lanternas no 12, proa de ferro no 14 e chapas de aço no 17.
+- **Velocidade:** a jangada do nível 4 faz perto de 18 m/s. Do 5 ao 13 o barco vai ficando mais lento, de 13 a 8 (`VELN`), e com dois mastros (16) sobe para 9.
+- **Canhão (`CANHAO`, `tiroCanhao`):** a mira anda no mar (`MC`, em `jogo.js`), de 9 a 78 metros, e a vela some para não tapar. Cada tiro gasta 1 bala e 1 pólvora; só cai no mar. Amigo ou alguém do grupo do dono também atira. Valem as proteções de iniciante, de grupo e do Navio Mercante.
 - **Bala e pólvora:** na forja. O enxofre sai das rochas do Vulcão Negro.
-- **Afundou:** o navio fica quebrado (`q`), a pessoa volta para a jangada no píer e paga o conserto (`nr`) quando quiser. Nível e peças não se perdem.
-- **Mensagens:** `ub` com `a` = `ub` (trocar), `ne` (entregar), `np` (construir peça) e `nr` (consertar); `ca` (tiro); de volta, `ub`, `nn` e `ct`.
-- Provas: `nau.js` (só o servidor), `vernau.js` (`NV=18` escolhe o nível) e `galnau.js` (fotos dos 16 níveis).
+- **Afundou (nível 5 em diante):** o barco fica quebrado (`q`) e vai para a água o outro; quem só tem um usa uma jangada de reserva (nível 2) até consertar (`nr`). Nível e peças não se perdem. Do 1 ao 4 continua como antes: monta de novo com metade dos troncos.
+- **Mensagens:** `ne` (entregar), `np` (peça), `nr` (consertar) e `ub` (trocar), todas com `b` = 0 ou 1; `ca` (tiro); de volta, `ub`, `nn` e `ct`.
+- Provas: `barcos.js` (só o servidor), `verbarcos.js` (janela, cais e 2º barco), `vernau.js` (leme e canhão), `naudois.js` (carona) e `galnau.js` (fotos).
 
 ## Forja com tempo (24/12)
 
@@ -303,15 +322,16 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 
 ## Equipamento: durabilidade, raridade e bigorna
 
-Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As listas estão em `public/mundo.js` (`EQUIP`, `RARO_EQ`, `CHANCE_EQ`, `durMax`, `consertoEq`, `melhoraEq`) e as regras em `servidor/eqbase.js` (a conta) e `servidor/equipo.js` (as ações).
+Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As listas estão em `public/mundo.js` (`EQUIP`, `RARO_EQ`, `durMax`, `consertoEq`, `melhoraEq`) e as regras em `servidor/eqbase.js` (a conta) e `servidor/equipo.js` (as ações).
 
 - **Na conta:** `eq` é o que está com a pessoa e `be`, o que está no baú de casa. Cada um é `{ id, k, r, u, on }`: qual, raridade (0 comum, 1 incomum, 2 raro), usos que restam e se está em uso. Só um de cada família (`EQUIP[k].f`) fica em uso.
 - **`sinc` copia para `feitos` o que está em uso e inteiro.** Por isso o resto do jogo continua perguntando `feitos.machado`, `feitos.armadura2`. Nunca mude `feitos` de um equipamento direto: mude `eq` e chame `sinc` (ou `poe`, `novo`). `feitos.eqn` é quantos quadrados da mochila o equipamento ocupa; o que está vestido não ocupa.
-- **Criar:** em qualquer lugar, menos nadando, quantos quiser. Sai comum 82%, incomum 15%, raro 3%. O primeiro de cada tipo dá 25 de experiência; os outros, 3.
-- **Gastar:** 1 por golpe que pega, flecha, linha que deu peixe, terra arada ou buraco; armadura e escudo, 1 por golpe levado. Chegou a 1, sai do uso e fica na mochila; se houver outro da família, ele entra no lugar.
+- **Criar:** em qualquer lugar, menos nadando, quantos quiser. Sai sempre comum; incomum e raro também vêm das caixas do tesouro. O primeiro de cada tipo dá 25 de experiência; os outros, 3.
+- **Gastar:** 1 por golpe que pega, flecha, linha que deu peixe, terra arada ou buraco; armadura e escudo, 1 por golpe levado. **O comum que chega a 1 quebra de vez e some** (aviso `qp` com 10% dos usos). O incomum e o raro saem do uso e ficam na mochila até o conserto. Se houver outro da família, ele entra no lugar.
 - **Morrer:** nenhum equipamento cai, nem o que está solto na mochila. Tudo perde 20% dos usos (`morteEq`). Só os itens caem.
 - **Mover:** `eu` usa ou tira do corpo, `ed` larga no chão, `ep` pega do chão, `em` guarda ou pega do baú de casa. O baú da jangada não guarda equipamento.
-- **Bigorna (`bz`):** na forja o conserto custa material; a bordo do Navio Mercante, moedas. Melhorar custa material e moedas nos dois e devolve todos os usos.
+- **Bigorna (`bz`):** na forja o conserto custa material; a bordo do Navio Mercante, moedas. **Incomum é feito do item comum** (`melhoraEq`): lã e couro no que é de vestir, tábua e pregos nas ferramentas e armas, sem moedas. Raro é o dobro, com aço e 150 moedas. Os dois devolvem todos os usos. O botão também aparece na janela Criar, perto da bigorna.
+- **Lã (`la`) e prego (`prego`):** a cabra dá uma lã para cada leite (`daLa`) e duas no abate; uma barra de ferro faz 6 pregos na forja. Dona Marola vende os dois.
 - **Contas antigas:** `migra` transforma o que a pessoa tinha em equipamento comum e inteiro; o que tinha um melhor no lugar foi para o baú.
 - **Pá (`cv`):** cava pedra, fibra, moeda, semente e, raramente, pérola. Também vai abrir a cova das mudas de árvore.
 

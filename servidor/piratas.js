@@ -224,12 +224,13 @@ module.exports = {
   },
   soltaP(x, z, itens, c) { const b = { id: this.prox++, x, z, itens: { ...vazio(), ...itens }, n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); },
   venceram(il) {
-    const A = il.atq, c = il.conta, j = c.j, praia = A.f === 2 || A.f === 3; this.devolve(il); A.f = 5; A.t = 0; c.pt = CADA || 2100 + random() * 900; c.def = (c.def || 0) + 1; this.xp(c, 40);
+    const A = il.atq, c = il.conta, j = c.j, praia = A.f === 2 || A.f === 3; this.devolve(il); A.f = 5; A.t = 0; c.pt = CADA || (2100 + random() * 900) * this.calma(c); c.def = (c.def || 0) + 1; this.xp(c, 40);
     for (const o of this.js.values()) if (o !== j && this.jogo.noGrupo(c, o.conta) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 60) { this.xp(o.conta, 25); manda(o, { t: 'av', a: 'Vocês defenderam a ilha!', b: 'Os piratas foram derrotados.' }); }
     if (praia) { const k = max(6, hypot(A.lx, A.lz) - 5) / (hypot(A.lx, A.lz) || 1); this.soltaP(il.x + A.lx * k, il.z + A.lz * k, { madeira: 8, tabua: 3, metal: 2, pano: 2, perola: A.cap ? 1 : 0 }, c); }
     if (j) manda(j, { t: 'av', a: 'Ilha defendida!', b: praia ? 'A carga dos piratas ficou na praia.' : 'Eles nem chegaram à praia.' });
   },
-  fugiram(il, j) { const A = il.atq, c = il.conta, levou = !!A.leva; il.atq = null; il.ini = []; delete c.lp; c.pt = CADA || (levou ? 3600 : 2400) + random() * 600; this.jogo.contas.suja(c); manda(j, { t: 'av', a: levou ? 'Os piratas fugiram com o saque' : 'Os piratas desistiram', b: Object.keys(c.dn).length || c.qb.length || c.cq ? 'Conserte o que quebraram antes do próximo ataque.' : '' }); },
+  calma: c => M.nvCais(mascara(c)) >= M.PORTOS.forte ? 1.6 : 1,
+  fugiram(il, j) { const A = il.atq, c = il.conta, levou = !!A.leva; il.atq = null; il.ini = []; delete c.lp; c.pt = CADA || ((levou ? 3600 : 2400) + random() * 600) * this.calma(c); this.jogo.contas.suja(c); manda(j, { t: 'av', a: levou ? 'Os piratas fugiram com o saque' : 'Os piratas desistiram', b: Object.keys(c.dn).length || c.qb.length || c.cq ? 'Conserte o que quebraram antes do próximo ataque.' : '' }); },
   // o dono saiu: ninguém perde nada, e eles voltam outra hora
   somePiratas(il) { const c = il.conta; this.devolve(il); il.atq = null; il.ini = []; if (c) c.pt = max(300, CADA); },
 

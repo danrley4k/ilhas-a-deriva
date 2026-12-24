@@ -1,13 +1,12 @@
 'use strict';
-/* equipamento: criar (em qualquer lugar), gastar, quebrar, largar, guardar, consertar e melhorar. As listas (EQUIP, RARO_EQ, CHANCE_EQ) estão em mundo.js e a parte da conta, em eqbase.js.
+/* equipamento: criar (em qualquer lugar), gastar, quebrar, largar, guardar, consertar e melhorar. As listas (EQUIP, RARO_EQ, melhoraEq) estão em mundo.js e a parte da conta, em eqbase.js.
    Equipamento nunca cai quando a pessoa morre, nem o que está solto na mochila: tudo gasta MORTE da durabilidade. Só cai no chão o que ela mesma larga.
-   Chegou a 1: desequipa sozinho e fica na mochila até ser consertado. Bigorna: a forja de qualquer ilha (paga com material) ou o Mestre Bigorna, no Navio Mercante (paga com moedas).
+   O comum que chega a 1 quebra de vez e some. O incomum e o raro desequipam sozinhos e ficam na mochila até serem consertados. Bigorna: a forja de qualquer ilha (paga com material) ou o Mestre Bigorna, no Navio Mercante (paga com moedas).
    Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
 const { sinc, poe, novo, linha, inteiro } = require('./eqbase.js'), { hypot, random, ceil, max, floor } = Math, MORTE = .2;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cheia = c => M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos);
-const sorteia = p => { let s = random(), r = 0; while (r < p.length - 1 && (s -= p[r]) >= 0) r++; return r; };
 
 module.exports = {
   // entra na mochila; já fica equipado se não houver outro da família em uso ou se for melhor que ele
@@ -16,7 +15,7 @@ module.exports = {
     const c = j.conta, o = M.OBRAS[k], E = M.EQUIP[k], nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.modo === 2) return; const l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.35;
     const f = E.f, veste = E.v && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f); const inv = { ...c.inv }; for (const i in o.c) { if (inv[i] + (em ? c.bau[i] : 0) < o.c[i]) return nao('Falta material'); inv[i] = max(0, inv[i] - o.c[i]); }
     if (!veste && M.usados(inv, c.feitos) >= M.quadrados(c.feitos)) return nao('Mochila cheia', 'Libere um lugar para o equipamento novo.'); this.paga(c, o.c, !em);      // o lugar que o material deixou já conta
-    const r = E.u ? sorteia(M.CHANCE_EQ) : 0; c.eqF = c.eqF || {}; this.xp(c, c.eqF[k] ? 3 : 25); c.eqF[k] = 1; if (k === 'arco' && !c.arcoJa) { c.arcoJa = 1; c.fl = Math.min(M.FLECHA.max, c.fl + 8); } this.ganhaEq(j, novo(c, k, r)); manda(j, { t: 'ob', k, r });
+    const r = 0; c.eqF = c.eqF || {}; this.xp(c, c.eqF[k] ? 3 : 25); c.eqF[k] = 1; if (k === 'arco' && !c.arcoJa) { c.arcoJa = 1; c.fl = Math.min(M.FLECHA.max, c.fl + 8); } this.ganhaEq(j, novo(c, k, r)); manda(j, { t: 'ob', k, r });
   },
   // equipar, ou tirar do corpo
   usaEq(j, id) {
@@ -25,16 +24,16 @@ module.exports = {
   },
   // o que está em uso gasta n
   gasta(j, k, n = 1) {
-    const c = j.conta, e = c.eq && c.eq.find(e => e.on && e.k === k); if (!e || e.u === undefined) return; e.u = max(1, e.u - n); j.sujo = true; this.jogo.contas.suja(c); if (e.u <= 1) this.quebra(j, e);
+    const c = j.conta, e = c.eq && c.eq.find(e => e.on && e.k === k); if (!e || e.u === undefined) return; const era = e.u, lim = ceil(M.durMax(e.k, e.r) * .1); e.u = max(1, e.u - n); j.sujo = true; this.jogo.contas.suja(c); if (e.u <= 1) this.quebra(j, e); else if (!e.r && era > lim && e.u <= lim) manda(j, { t: 'qp', k: e.k, u: e.u });
   },
-  quebra(j, e) { const c = j.conta, f = M.EQUIP[e.k].f; e.u = 1; e.on = 0; const o = c.eq.find(o => o !== e && M.EQUIP[o.k].f === f && inteiro(o)); if (o) poe(c, o); else sinc(c); manda(j, { t: 'qb', k: e.k, o: o ? 1 : undefined }); this.mudou(j, true); },
+  quebra(j, e) { const c = j.conta, f = M.EQUIP[e.k].f, some = !e.r; e.u = 1; e.on = 0; if (some) c.eq.splice(c.eq.indexOf(e), 1); const o = c.eq.find(o => o !== e && M.EQUIP[o.k].f === f && inteiro(o)); if (o && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f)) poe(c, o); else sinc(c); manda(j, { t: 'qb', k: e.k, o: o ? 1 : undefined, s: some ? 1 : undefined }); this.mudou(j, true); },
   // qual equipamento de verdade está fazendo o serviço
   qualEq(c, b) { const f = c.feitos; return b === 'espada' ? f.espada2 ? 'espada2' : 'espada' : b === 'machado' ? f.machado2 ? 'machado2' : 'machado' : b === 'picareta' ? ['', 'picareta', 'picareta2', 'picareta3'][M.nvPic(f)] : b; },
   gastaArma(j, w) { const a = M.armaDe(j.conta.feitos, w); if (a !== 'soco') this.gasta(j, this.qualEq(j.conta, a)); },
   gastaCorpo(j) { for (const e of [...(j.conta.eq || [])]) if (e.on && M.EQUIP[e.k].v) this.gasta(j, e.k); },
   // morreu: tudo que está com a pessoa gasta uma parte, em uso ou não. O que estava em uso e quebrou dá lugar ao reserva
   morteEq(j) {
-    const c = j.conta, l = (c.eq || []).filter(e => e.u !== undefined); for (const e of l) e.u = max(1, e.u - ceil(M.durMax(e.k, e.r) * MORTE)); for (const e of l) if (e.on && e.u <= 1) this.quebra(j, e); sinc(c);
+    const c = j.conta, l = (c.eq || []).filter(e => e.u !== undefined), velho = new Set(l.filter(e => !inteiro(e))); for (const e of l) e.u = max(1, e.u - ceil(M.durMax(e.k, e.r) * MORTE)); for (const e of l) if (e.u <= 1 && (e.on || !e.r && !velho.has(e))) this.quebra(j, e); sinc(c);
   },
   /* ── chão e baú ── */
   largaEq(j, id) { const c = j.conta, i = c.eq.findIndex(e => e.id === id); if (i < 0 || j.modo === 1) return; const [e] = c.eq.splice(i, 1); e.on = 0; if (inteiro(e)) { const o = c.eq.find(o => M.EQUIP[o.k].f === M.EQUIP[e.k].f && inteiro(o)); if (o && !c.eq.some(q => q.on && M.EQUIP[q.k].f === M.EQUIP[e.k].f)) poe(c, o); } sinc(c); this.mudou(j, true); this.derruba(j, {}, undefined, e); },
@@ -54,7 +53,7 @@ module.exports = {
   /* ── bigorna ── na: a forja por perto; se não, precisa estar a bordo do navio ── */
   bigorna(j, id, na, sobe) {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), e = c.eq.find(e => e.id === id), nv = !na && this.aBordo(j); if (!e || e.u === undefined || !na && !nv) return; const mx = M.durMax(e.k, e.r), l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.35;
-    if (sobe) { if (e.r >= 2) return; const q = M.melhoraEq(e.k, e.r); if ((c.moedas | 0) < q.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); if (!this.paga(c, q.c, !em)) return nao('Falta material'); c.moedas -= q.m; e.r++; e.u = M.durMax(e.k, e.r); this.xp(c, 10 * (e.r + 1)); }
+    if (sobe) { if (e.r >= 2) return; if (!inteiro(e)) return nao('Está quebrado', 'Conserte antes de melhorar.'); const q = M.melhoraEq(e.k, e.r); if ((c.moedas | 0) < q.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); if (!this.paga(c, q.c, !em)) return nao('Falta material'); c.moedas -= q.m; e.r++; e.u = M.durMax(e.k, e.r); this.xp(c, 10 * (e.r + 1)); }
     else { if (e.u >= mx) return; const q = M.consertoEq(e.k, e.r, e.u); if (nv) { if ((c.moedas | 0) < q.m) return nao('Faltam moedas', 'Faça missões ou venda alguma coisa.'); c.moedas -= q.m; } else if (!this.paga(c, q.c, !em)) return nao('Falta material'); e.u = mx; }
     if (!c.eq.some(o => o.on && M.EQUIP[o.k].f === M.EQUIP[e.k].f)) poe(c, e); else sinc(c); manda(j, { t: 'bg', k: e.k, r: e.r, s: sobe ? 1 : 0 }); this.mudou(j, true);
   },
