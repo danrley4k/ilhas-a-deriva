@@ -96,6 +96,8 @@ O dono não quer ver a troca. O modelo de longe tem sempre a mesma forma, as mes
 - Caranguejo: `poseB` e `pisaP`. A pancada continua em meio segundo, que é quando o servidor tira a vida. O dedo de cima da garra é o que abre (`pE` e `pD`, giro negativo abre).
 - Ossos novos: `f1b`, `f1c` (canela e pé, e o mesmo para `f2`, `t1`, `t2`), `tr` (garupa), `ros` (cabeça), `boc` (queixo), `oE`, `oD` (orelhas) e, no caranguejo, `mE0` a `mD3` (canela). A coleira e a corda continuam presas em `cab`.
 
+- **Jeitos novos (24/12):** `humorG` escolhe em `a.hum`: 5 se espreguiça (sempre ao levantar), 6 se coça ou arruma as penas, 7 banho de terra da galinha e pulinhos de cabrito e leitão. `a.lad` é o lado e `a.dl` o lado em que o porco dorme. De noite deitam mais.
+- **Atenção (24/12):** `atentoG` procura a pessoa mais perto quatro vezes por segundo. O animal para de comer, levanta a cabeça e acompanha com os olhos por uns segundos, depois se acostuma. Se a pessoa vem correndo, leva um susto. É só pose: o lugar do animal continua vindo do servidor.
 - Morte e golpe: `cedeG` solta as pernas, o pescoço e as asas na queda de `tombaG`; o susto de quem apanha (`a.dor`) está em `poseG`.
 
 ## Ilhas de evento
@@ -384,11 +386,18 @@ Triângulos por pessoa, antes e depois:
 - **Raio:** `mRaio` sorteia caminho e galhos para cada trovão (`sorteiaRaio`); a hora do raio continua a mesma.
 - **Mar e céu:** com tempo fechado o mar perde cor (`uCv.y`). Quando o sol volta e ainda está molhado, aparece arco-íris do lado contrário ao sol (`uArc`, no `ceu`).
 
+## Mar na praia e rastro da jangada (três versões, 24/12)
+
+- **Onda que quebra:** `QUEBRA` (`fasQ` e `quebra`) é uma conta só, usada no mar e no chão. A crista vem do fundo, vira espuma no raso e continua como a lâmina de água que sobe na areia, para e volta. A areia molhada (`qb.z`) seca de cima para baixo. O ciclo tem 7,4 s e cada trecho de praia tem o seu atraso. É só desenho: a altura da água para jangada, pessoa e servidor continua a de `onda()`.
+- **Água de lado:** `dp` conta quanto de água a vista atravessa, então o fundo não aparece mais cortado em linha reta no raso. A cor atrás da água (`cFun`, em `clima()`) acompanha a luz.
+- **De noite** a espuma é azulada em todas.
+- **Rastro:** `mRas` tem braços em V, esteira que se desfaz e espuma na proa; o tamanho segue a velocidade e ele curva quando a jangada vira (`aV`: força, curva, livre, comprimento). Da Média para cima, gotas saltam da proa.
+
 ## Falta fazer
 
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
-- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** mar na praia, bichos com mais vida, entardecer e noite.
+- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** entardecer e noite.
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - nada pedido pelo outro chat por enquanto
 
