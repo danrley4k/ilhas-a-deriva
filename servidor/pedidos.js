@@ -8,7 +8,9 @@ const LISTA = [
   { id: 'barco10', faz: c => barco(c, 10) },
   // o 1º canhão no barco que está na água, com 30 balas e 30 pólvoras na mochila
   { id: 'canhao1', faz(c) { const b = c.barcos[c.bu | 0]; if (b.n < 5) throw new Error('barco abaixo do nível 5'); b.p = b.p || {}; b.p.can1 = 1; c.inv.bala += 30; c.inv.polvora += 30; sincN(c); } },
-  { id: 'barco15', faz: c => barco(c, 15) }
+  { id: 'barco15', faz: c => barco(c, 15) },
+  // o nível 20 completo: os 4 canhões, lanternas, proa de ferro e chapas
+  { id: 'barco20', faz(c) { const b = c.barcos[c.bu | 0]; b.p = b.p || {}; for (const k in M.PECAS_N) b.p[k] = 1; barco(c, 20); } }
 ];
 function pedidos(contas, dono) {
   const c = dono && contas.m.get(dono); if (!c) return 0; let n = 0; c.ord = Array.isArray(c.ord) ? c.ord : [];
