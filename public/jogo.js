@@ -1012,10 +1012,11 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
    /* cabeças de nível maior: machado de ferro (7), picareta de ferro (9) e de ouro (10). O cabo é o de sempre */
    {const S_=H_('fM',-.29);gq=7;ferro_(S_,[[0,.0015,.003,.158,0,0],[.09,.011,.012,.124,0,0],[.20,.026,.031,.078,0,0],[.40,.034,.041,.004,0,0],[.54,.025,.046,-.048,-.002,0],[.72,.0140,.094,-.100,-.010,.010],[.87,.0074,.134,-.148,-.020,.026],[1,.0006,.156,-.186,-.028,.042]],.55,Z(8,12,20,6),(u,v)=>v>.84?'#f4fafc':v>.60?'#b4c2cb':v>.27&&v<.50?'#d3a03c':'#8b9aa4',.55,.80,(u,v)=>.94+.08*sin(u*25+v*9));enrola(S_,.470,.488,.0185,.0265,.001,'#d3a03c',2);
     const Sp=H_('fP',-.29);for(const[g,a,b,c,d]of[[9,'#7f8e98','#b4c2cb','#f0f7fa','#4d5a62'],[10,'#d9992a','#ffcf57','#fff0b8','#8a5a18']]){gq=g;ferro_(Sp,[[0,.0014,.0016,.372,-.074,0],[.10,.0140,.0160,.300,-.044,0],[.26,.0260,.0290,.180,-.012,0],[.42,.0350,.0390,.066,.002,0],[.50,.0430,.0470,.004,.004,0],[.58,.0350,.0390,-.062,.002,0],[.74,.0260,.0290,-.184,-.012,0],[.90,.0140,.0160,-.312,-.046,0],[1,.0014,.0016,-.398,-.078,0]],.56,Z(8,12,20,6),(u,v)=>v<.16||v>.84?c:v>.40&&v<.60?d:v<.28||v>.72?b:a,.58,.62,(u,v)=>.92+.08*sin(u*19+v*31));enrola(Sp,.488,.508,.031,.036,0,g>9?'#fff0b8':'#d3a03c',2)}gq=0}
+   }
    /* armas especiais, também só no molde do equipamento (soFer): sabre pirata (13) e martelo de fogo (14) no osso do machado, arpão (15) no da lança. Seguem o golpe e o alcance de sempre */
-  {const S_=H_('fM',-.29),gira_=(T_,nu,nw,cor,tp,o_={})=>{const c_=curva(T_);pl=tp;S_((u,v)=>{const[x,y,z,d]=c_(v),a=u*2*PI;return[cos(a)*x,(d||0)+sin(a)*y,z]},nu,nw,cor,{c:[0,0,(T_[0][2]+T_[T_.length-1][2])/2],...o_});pl=0},tr4=L=>{const a=trilho(L),n=L.length-1;return t=>{const x=clamp(t,0,1)*n,i=min(n-1,floor(x));return[...a(t),lerp(L[i][3],L[i+1][3],x-i)]}},tubo_=(L,nu,nw,cor,tp)=>{const t_=tr4(L);pl=tp;S_((u,v)=>{const p=t_(v),q=t_(min(1,v+.02)),r=t_(max(0,v-.02)),dy=q[1]-r[1],dz=q[2]-r[2],l=hypot(dy,dz)||1,a=u*2*PI,c=cos(a)*p[3],s=sin(a)*p[3];return[p[0]+c,p[1]+s*dz/l,p[2]-s*dy/l]},nu,nw,cor,{c:[0,(L[0][1]+L[L.length-1][1])/2,(L[0][2]+L[L.length-1][2])/2],e:.01});pl=0},
-    OU='#dca63a',OC='#f2cf6e',OE='#a5761f';
-   gq=13;enrola(S_,-.105,.098,.0160,.0205,0,'#3a2130',9);if(!longe&&nv)for(const z of[-.045,.040])gira_([[0,.0180,.0225,z-.006],[.5,.0225,.0270,z],[1,.0180,.0225,z+.006]],Z(5,8,12),2,OU,9);
+  {const PS=PR&&!eq,S_=H_(PS?'fL':'fM',-.29),gira_=(T_,nu,nw,cor,tp,o_={})=>{const c_=curva(T_);pl=tp;S_((u,v)=>{const[x,y,z,d]=c_(v),a=u*2*PI;return[cos(a)*x,(d||0)+sin(a)*y,z]},nu,nw,cor,{c:[0,0,(T_[0][2]+T_[T_.length-1][2])/2],...o_});pl=0},tr4=L=>{const a=trilho(L),n=L.length-1;return t=>{const x=clamp(t,0,1)*n,i=min(n-1,floor(x));return[...a(t),lerp(L[i][3],L[i+1][3],x-i)]}},tubo_=(L,nu,nw,cor,tp)=>{const t_=tr4(L);pl=tp;S_((u,v)=>{const p=t_(v),q=t_(min(1,v+.02)),r=t_(max(0,v-.02)),dy=q[1]-r[1],dz=q[2]-r[2],l=hypot(dy,dz)||1,a=u*2*PI,c=cos(a)*p[3],s=sin(a)*p[3];return[p[0]+c,p[1]+s*dz/l,p[2]-s*dy/l]},nu,nw,cor,{c:[0,(L[0][1]+L[L.length-1][1])/2,(L[0][2]+L[L.length-1][2])/2],e:.01});pl=0},
+    [OU,OC,OE]=PS&&!CAP?['#94733a','#b8985a','#6b5228']:['#dca63a','#f2cf6e','#a5761f'];
+   gq=PS?0:13;enrola(S_,-.105,.098,.0160,.0205,0,'#3a2130',9);if(!longe&&nv)for(const z of[-.045,.040])gira_([[0,.0180,.0225,z-.006],[.5,.0225,.0270,z],[1,.0180,.0225,z+.006]],Z(5,8,12),2,OU,9);
     gira_([[0,.001,.001,-.166,.006],[.22,.018,.021,-.160,.006],[.55,.025,.029,-.136,.004],[.82,.019,.022,-.113,.001],[1,.014,.017,-.101,0]],Z(5,8,13,4),Z(3,5,9,2),OU,9);
     // copo: concha de latão que protege a mão, e o arco que volta até o pomo
     pl=9;S_((u,v)=>{const a=u*2*PI,r=.012+.056*pow(v,.75),b=1-.35*max(0,sin(a));return[cos(a)*r*.86,-.010+sin(a)*r*b,.112-.030*v*v]},Z(7,12,20,5),Z(2,4,7,1),(u,v)=>v>.84?OC:OU,{c:[0,0,-.3],duas:1});pl=0;
@@ -1023,7 +1024,7 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
     // lâmina curva: fio embaixo, costas grossas em cima, canaleta e a ponta que sobe
     {const w_=curva([[0,.0245,.0072,0],[.30,.0250,.0066,-.010],[.60,.0280,.0058,-.004],[.80,.0290,.0048,.018],[.93,.0185,.0034,.046],[1,.0006,.0006,.074]]),e_=[0,.55,.98,.72,.98,.90,.0];pl=9;for(const x of[1,-1])S_((u,v)=>{const[w,g,d]=w_(v),q=u*6,i=min(5,floor(q)),e=lerp(e_[i],e_[i+1],q-i),y=[-1,-.42,.02,.30,.58,.92,1];return[x*g*(v>.82&&i>1&&i<5?1-(1-e)*(1-ss(.82,.90,v)):e),d+w*lerp(y[i],y[i+1],q-i),lerp(.112,.925,v)]},longe?2:6,Z(5,10,20,3),(u,v)=>u<.17?'#f3f9fb':v<.13?OU:u>.45&&u<.70&&v<.80?'#93a5b1':'#c3d1d9',{c:[-x*.02,0,.5]});pl=0}
     // cordão vermelho com a franja, no pomo
-    if(!longe){tubo_([[0,-.004,-.158,.0050],[.012,-.040,-.180,.0048],[.018,-.085,-.176,.0052]],Z(3,4,6),Z(2,4,7),'#c03038',11);pl=11;S_((u,v)=>{const a=u*2*PI,q=v*PI,r=.0115*sin(q);return[.018+cos(a)*r,-.096-.012*cos(q),-.176+sin(a)*r]},Z(5,7,10),Z(3,4,6),'#e8b94a',{c:[.018,-.096,-.176],e:.02});S_((u,v)=>{const a=u*2*PI,r=(.0075+.0085*v)*(1+.16*cos(a*6));return[.018+cos(a)*r+.006*sin(v*3),-.104-.070*v,-.176+sin(a)*r]},Z(6,12,24),Z(1,2,4),(u,v)=>floor(u*6)%2?'#d8434b':'#a8242c',{duas:1,c:[.018,-.14,-.176],e:.02});pl=0}
+    if(!longe&&(!PS||CAP)){tubo_([[0,-.004,-.158,.0050],[.012,-.040,-.180,.0048],[.018,-.085,-.176,.0052]],Z(3,4,6),Z(2,4,7),'#c03038',11);pl=11;S_((u,v)=>{const a=u*2*PI,q=v*PI,r=.0115*sin(q);return[.018+cos(a)*r,-.096-.012*cos(q),-.176+sin(a)*r]},Z(5,7,10),Z(3,4,6),'#e8b94a',{c:[.018,-.096,-.176],e:.02});S_((u,v)=>{const a=u*2*PI,r=(.0075+.0085*v)*(1+.16*cos(a*6));return[.018+cos(a)*r+.006*sin(v*3),-.104-.070*v,-.176+sin(a)*r]},Z(6,12,24),Z(1,2,4),(u,v)=>floor(u*6)%2?'#d8434b':'#a8242c',{duas:1,c:[.018,-.14,-.176],e:.02});pl=0}
    // martelo de fogo: blocos de pedra do meteoro presos por cintas, com a brasa aparecendo nas frestas (tipo 15)
    gq=14;cabo_(S_,-.230,.665,[[0,.0225,.0255,0],[.06,.0235,.0265,0],[.14,.0185,.0215,0],[.55,.0190,.0225,0],[.85,.0225,.0255,0],[1,.0235,.0265,0]],'#4a3226',Z(3,6,12,3));enrola(S_,-.110,.085,.0190,.0220,0,'#8a2f22',7);if(nv)enrola(S_,.330,.362,.0225,.0255,0,'#c9973a',2);
     gira_([[0,.001,.001,-.262],[.35,.024,.026,-.250],[.7,.026,.029,-.226],[1,.021,.024,-.208]],Z(5,8,12,4),Z(2,4,7,2),'#5b666d',9);
@@ -1049,6 +1050,7 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
      // dente de tubarão pendurado
      duro([P(new T.ConeGeometry(.0155,.052,nv>1?6:4),'#f7f2e4',[-.29+.024,.765-.052,.005+.905],[PI,0,.15],[.55,1,1],.03)],'fL')}}
    gq=0}
+   if(!PR){
   /* enxada (11) e pá (12), no osso da picareta: o golpe é o dela. A lâmina da enxada desce em -y; a da pá segue o cabo */
    {const S_=H_('fP',-.29),chapa_=(f,n,cor,c,sh)=>{pl=9;S_(f,Z(8,14,26,6),n,cor,{c,sh});pl=0};
     gq=11;cabo_(S_,-.245,.868,[[0,.021,.025,0],[.05,.0225,.0265,0],[.13,.0178,.0205,.001],[.55,.0182,.0212,.004],[.90,.0205,.0240,.001],[1,.0195,.0230,0]],'#a4703f',Z(3,6,14,3));enrola(S_,-.105,.075,.0182,.0212,.001,'#5a371f',7);
@@ -1090,7 +1092,6 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
      for(let j=0;j<3;j++){const a=g+j*2.094,ca=cos(a),sa=sin(a);if(longe&&j==2)continue;A_((u,v)=>{const w=.034*pow(sin(PI*clamp(.10+.86*v,0,1)),.55)*u+.006;return[x+ca*w,.255+y+.135*v-.020*u,z+sa*w]},1,Z(1,3,6,1),k,{duas:1,c:gira(x,.3+y,z),sh:(u,v)=>.90+.10*u-(nv>1?.10*(.5+.5*sin(v*46+u*9)):0)})}}}
   }
   pl=0}
- for(const[f,ps]of PR?[['fL',pSabre(CAP,longe,alta)]]:[])duro(ps.map(q=>({...q,p:[q.p[0]-.29,q.p[1]+.765,q.p[2]+.005]})),f,0);
  // a corda vai das pontas do arco até os dedos
  const naMao=q=>({...q,p:[q.p[0]+.29,q.p[1]+.765,q.p[2]+.005]});
  if(!PR)duro(pCorda().map(naMao),(x,y,z)=>abs(z)<.3?['fN','fN',0]:['fA',z>0?'fC':'fB',1],0);
@@ -1175,12 +1176,6 @@ const pFlecha=()=>[P(tubo(.0115,.0125,.76,4),'#e0bd84',[0,0,0],[PI/2,0,0],1,.04)
 const pAljava=longe=>{const F=[[-.024,.02,.0,'#f0693f'],[.026,.03,.05,'#fff2d8'],[.004,-.03,.02,'#f0693f'],...(longe?[]:[[.03,-.016,-.015,'#3fa7a0']])];
  return[P(new T.CylinderGeometry(.068,.05,.46,longe?5:7,1,true),'#8a5230',[0,0,0],[0,0,0],1,.06),P(new T.CircleGeometry(.066,longe?5:7),'#2a1508',[0,.2,0],[-PI/2,0,0],1,.02),P(new T.CircleGeometry(.05,longe?5:7),'#4a2c17',[0,-.23,0],[PI/2,0,0],1,.02),...(longe?[]:[P(tubo(.076,.074,.05,7),'#5a371f',[0,.212,0],[0,0,0],1,.03),P(tubo(.0665,.0645,.045,7),'#e0a04a',[0,.09,0],[0,0,0],1,.03),P(tubo(.058,.054,.05,7),'#5a371f',[0,-.2,0],[0,0,0],1,.03)]),
   ...F.flatMap(([x,z,y,c],i)=>[P(tubo(.008,.008,.24,3),'#e0bd84',[x,.27+y,z],[0,0,0],1,.03),...[0,1].map(k=>P(pena(-.075,.075,.04,.03),c,[x,.33+y,z],[-PI/2,0,i*.7+k*PI/2+(k?0:0)],1,.05)),...(longe?[]:[P(pena(-.075,.075,.04,.03),c,[x,.33+y,z],[-PI/2,0,i*.7+PI*1.25],1,.05)])])]};
-// sabre: lâmina que curva para cima, guarda em concha e cabo. O capitão tem o dourado
-const pSabre=(ouro,longe,alta)=>{const n=longe?4:alta?10:7,L=.80,p=[],e=[],at=i=>{const t=i/n,h=.030*(1-.12*t)*(t>.8?(1-t)/.2*.85+.15:1),y=.125*t*t,z=.10+L*t;return[[-.0062,y+h*.75,z],[.0062,y+h*.75,z],[0,y-h*1.25,z],[-.0036,y-h*.55,z],[.0036,y-h*.55,z]]};
- for(let i=0;i<n;i++){const a=at(i),b=at(i+1),q=(L_,x,y)=>L_.push(...a[x],...b[y],...b[x],...a[x],...a[y],...b[y]);q(p,1,0);q(p,0,3);q(p,4,1);q(e,3,2);q(e,2,4)}
- const G=l=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(l,3));return g},O=ouro?'#e2b23f':'#8a7448';
- return[P(G(p),'#aebbc3',[0,0,0],[0,0,0],1,.03),P(G(e),'#eef4f6',[0,0,0],[0,0,0],1,.02),P(new T.CylinderGeometry(.017,.02,.17,6),ouro?'#5a1f22':'#4a3222',[0,0,.0],[PI/2,0,0],1,.05),P(new T.SphereGeometry(.026,6,4),O,[0,0,-.092],[0,0,0],1,.03),
-  P(new T.CylinderGeometry(.056,.035,.022,longe?6:10),O,[0,-.006,.094],[PI/2,0,0],[1,1,1.25],.03),...(longe?[]:[P(new T.TorusGeometry(.066,.0075,4,alta?12:8,PI*.92),O,[0,-.012,.005],[0,PI/2,PI/2+.12],[1.25,1,1],.03)])]};
 const pLanca=()=>[P(new T.CylinderGeometry(.021,.026,1.75,6),'#9a6a3e',[0,0,.32],[PI/2,0,0],1,.05),P(new T.CylinderGeometry(.03,.03,.22,6,1,true),'#5a371f',[0,0,.02],[PI/2,0,0]),P(new T.CylinderGeometry(.036,.03,.1,6),'#6d7a82',[0,0,1.2],[PI/2,0,0]),P(new T.OctahedronGeometry(1,0),'#dfe8ec',[0,0,1.42],[0,0,0],[.022,.075,.24],.05),P(new T.CylinderGeometry(.04,.04,.05,6),'#ff6b4a',[0,0,1.12],[PI/2,0,0]),P(cub(.012,.16,.05),'#ff6b4a',[.02,-.09,1.12],[.2,0,.2]),P(cub(.012,.13,.04),'#ffd35c',[-.02,-.08,1.1],[-.15,0,-.2])];
 
 // solda várias malhas em uma só (1 chamada de desenho em vez de várias)
@@ -3974,9 +3969,15 @@ const depoisG=(a,b)=>p=>a(b(p)),bauJ=levaG(BAUP[0],BAUP[1],BAUP[2],-PI/2,0,0,.86
 const panoJ=(u,v,dz,pir,al)=>{const a=u*2-1,l=1.52+.12*(1-v),q=min(1,max(0,v)),b=pir?-.34*hash(floor(u*10+.5)*3.7,2.1)-.05*sin(u*40):.10*abs(sin(u*PI*3));return[a*l,1.6+v*2.45+b*ss(.11,0,v)-.05*(1-abs(sin((u*5+.5)*PI)))*ss(.93,1,v),.62+.5*(1-a*a)*(.52+.48*sin(PI*min(1,q*.93+.13)))+.022*sin(u*PI*10)*q*q*q+(al?.012*sin(u*31+sin(v*9)*1.4)*(1-q)*(1-q)+.008*sin(v*22+u*13)*abs(a):0)+dz]},
  ventoJ=(x,y)=>['pano','pano',clamp((.35+(4.05-y)*.42)/1.5,0,.95)];
 function velaJ(F,[c1,c2],pir){
- const{sup,fio,cara,Z}=F,q=nvZ(Z),al=q>1,S_=(u,v,d=0)=>panoJ(u,v,d,pir,al),O={osso:ventoJ,tipo:9},CD='#e8d6a0',BU=[[.15,.33,.055,.085,1],[.86,.20,.06,.07,2],[.77,.75,.06,.065,3],[.23,.85,.05,.05,4],[.60,.10,.035,.10,5]],
-  fura=pir?(w,u,b)=>{const v=(b+w)/6;for(const[a,c,r,h_,s]of BU){const x=(u-a)/r,y=(v-c)/h_,t=atan2(y,x);if(x*x+y*y<.75+.35*sin(t*3+s)+.2*sin(t*7+s*2))return true}return false}:null;
- for(let b=0;b<6;b++){const c=b%2?c2:c1;sup((w,u)=>S_(u,(b+w)/6),Z(1,2,4),Z(6,10,22),{...O,duas:1,cen:[0,2.8,-3],fura:fura&&((w,u)=>fura(w,u,b)),cor:(x,y,z,w,u)=>al?miG(c,'#6b5a48',.10*ss(.35,0,(b+w)/6)+.07*abs(sin(u*PI*5))**8):c,sb:(x,y,z,w,u)=>(.86+.14*sin(PI*u))*(1+(hash(floor(u*5)+3,b+7)-.5)*.05)*lerp(.92,1,ss(0,.12,(b+w)/6))})}
+ const{sup,fio,cara,Z}=F,q=nvZ(Z),al=q>1,S_=(u,v,d=0)=>panoJ(u,v,d,pir,al),O={osso:ventoJ,tipo:9},CD='#e8d6a0',NU=Z(6,10,22),
+  // rasgos: cada um cabe em uma faixa de pano (b). As colunas u0 a u1 saem da faixa e um anel de pano liga o rasgo à beirada delas
+  BU=(pir?[[.15,1,.045,.054,1],[.88,3,.037,.050,2],[.77,4,.042,.052,3],[.21,5,.036,.045,4],[.62,0,.037,.048,5]].slice(0,Z(2,5,5)):[]).map(([a,b,r,h_,s])=>({b,a,c:(b+.5)/6,r,h:h_,s,u0:max(0,floor((a-r*1.5)*NU)/NU),u1:min(1,ceil((a+r*1.5)*NU)/NU)})),
+  fura=pir?(w,u,b)=>BU.some(h=>h.b==b&&u>h.u0&&u<h.u1):null;
+ for(let b=0;b<6;b++){const c=b%2?c2:c1;sup((w,u)=>S_(u,(b+w)/6),Z(1,2,4),NU,{...O,duas:1,cen:[0,2.8,-3],fura:fura&&((w,u)=>fura(w,u,b)),cor:(x,y,z,w,u)=>al?miG(c,'#6b5a48',.10*ss(.35,0,(b+w)/6)+.07*abs(sin(u*PI*5))**8):c,sb:(x,y,z,w,u)=>(.86+.14*sin(PI*u))*(1+(hash(floor(u*5)+3,b+7)-.5)*.05)*lerp(.92,1,ss(0,.12,(b+w)/6))})}
+ for(const h of BU){const c=h.b%2?c2:c1,P_=(r,t)=>{const g=t*2*PI,x=cos(g),y=sin(g),m=max(abs(x),abs(y)),R=1+.24*sin(3*g+h.s)+.13*sin(7*g+h.s*2),k=r<.5?r*.4:lerp(.2,1,r*2-1);return[lerp(h.a+x*h.r*R,h.a+x/m*(x>0?h.u1-h.a:h.a-h.u0)*1.012,k),lerp(h.c+y*h.h*R,h.c+y/m/12*1.008,k)]};
+  sup((r,t)=>S_(...P_(r,t)),Z(1,2,3),[8,16,24][q],{...O,duas:1,cen:[0,2.8,-3],cor:(x,y,z,r,t)=>{const[u,v]=P_(r,t),k=al?miG(c,'#6b5a48',.10*ss(.35,0,v)+.07*abs(sin(u*PI*5))**8):c;return q&&r<.2?miG(k,'#8a7860',.30):k},sb:(x,y,z,r,t)=>{const[u,v]=P_(r,t);return(.86+.14*sin(PI*u))*lerp(.92,1,ss(0,.12,v))*(r<.2?.8:1)}});
+  // fios soltos na beirada de cima do rasgo
+  if(al)for(const t of[.12,.21,.30,.40]){const[u,v]=P_(0,t),l=.05+.05*hash(t*9,h.s),p=S_(u,v),w=S_(u+.006*sin(t*40),v-l*.55,.012),e=S_(u-.004,v-l,.004);fio([[...p,.0055],[...w,.0045],[...e,.001]],3,3,{...O,ref:[1,0,0],cor:miG(c,'#a08c70',.45)})}}
  // o que é costurado acompanha a curva do pano, dos dois lados: P(a, b) dá o lugar em (u, v)
  const cose=(P_,nu,na,d,o)=>{for(const s of LADO)sup((a,b)=>{const[u,v]=P_(a,b);return S_(u,v,s*d)},nu,na,{...O,cen:[0,2.8,s>0?-9:9],...o})},
   tira=(u0,v0,u1,v1,du,dv,n,d,o)=>cose((a,b)=>[lerp(u0,u1,a)+du*(b*2-1),lerp(v0,v1,a)+dv*(b*2-1)],n,1,d,o);
@@ -3993,10 +3994,10 @@ function velaJ(F,[c1,c2],pir){
   for(const[d,l,w]of[[1,.40,.13],[0,.70,.17]])for(let i=0;i<4;i++)for(const s of LADO){const a=i*PI/2+d*PI/4,T_=[cos(a)*l,sin(a)*l],B_=[cos(a+s*PI/4)*w,sin(a+s*PI/4)*w];cose((t,b)=>{const k=1-t*.995,m=b*k;return X(T_[0]*t+B_[0]*m,T_[1]*t+B_[1]*m)},Z(1,3,8),1,d?.018:.022,{cor:(x,y)=>pt(s>0?e2:e1,x,y)})}
   const N=Z(16,24,56);cose((t,b)=>{const a=b*2*PI,r=lerp(.52,.565,t);return X(cos(a)*r,sin(a)*r)},1,N,.022,{cor:(x,y,z,t,b)=>pt(floor(b*16+.01)%2?e1:e2,x,y)});if(q)cose((t,b)=>{const a=b*2*PI,r=.085*(1-t*.97);return X(cos(a)*r,sin(a)*r)},Z(0,2,3),Z(0,9,18),.027,{cor:'#fff3cf'})}
  else{// caveira com os ossos cruzados
-  const os='#eee5d0',om='#cfc4a8',pr='#141012',el=(x,y,a,b,n,m,k,d,pf=1)=>cose((r,w)=>{const t=w*2*PI,sy=sin(t),e=1-r*.985;return X(x+cos(t)*a*e*(sy<0?lerp(1,pf,-sy):1),y+sy*b*e)},m,n,d,{cor:k,sb:(X_,Y_,Z_,r)=>k==pr?1:.90+.10*r}),q4=(A,B,C,D,nu,nv,k,d)=>cose((t,w)=>{const e=[0,1].map(i=>lerp(lerp(A[i],B[i],t),lerp(D[i],C[i],t),w));return X(...e)},nu,nv,d,{cor:k});
-  for(const e of LADO){const co=.87,si=.5*e,p=(u,w)=>[u*co-w*si,-.30+u*si+w*co],k=e>0?os:om;q4(p(-.80,-.05),p(.80,-.05),p(.80,.05),p(-.80,.05),Z(4,8,18),1,k,e>0?.021:.018);for(const a of LADO)for(const w of LADO){const o=p(a*.83,w*.065);el(o[0],o[1],.08,.08,Z(6,8,14),1,k,.022)}}
-  el(0,.17,.43,.40,Z(10,16,30),Z(1,3,7),os,.027,.80);q4([-.20,-.40],[.20,-.40],[.25,-.06],[-.25,-.06],Z(2,3,6),Z(1,2,5),os,.027);
-  for(const e of LADO){el(e*.17,.10,.12,.125,Z(7,10,20),Z(1,1,3),pr,.034);q4([e*.035-.028,-.10],[e*.035+.028,-.10],[e*.012+.012,.02],[e*.012-.012,.02],1,1,pr,.034)}for(const x of[-.12,-.04,.04,.12])q4([x-.009,-.40],[x+.009,-.40],[x+.009,-.22],[x-.009,-.22],1,1,pr,.034)}}
+  const os='#eee5d0',om='#cfc4a8',pr='#141012',man=k=>q&&k!=pr?(x,y)=>miG(k,'#9c8b6a',.42*ss(.50,.80,ruido(x*4.3+7,y*4.3))+.18*ss(.6,.9,ruido(x*13,y*13+4))):k,el=(x,y,a,b,n,m,k,d,pf=1)=>cose((r,w)=>{const t=w*2*PI,sy=sin(t),e=1-r*.996;return X(x+cos(t)*a*e*(sy<0?lerp(1,pf,-sy):1),y+sy*b*e)},m,n,d,{cor:man(k),sb:(X_,Y_,Z_,r)=>k==pr?1:.90+.10*r}),q4=(A,B,C,D,nu,nv,k,d)=>cose((t,w)=>{const e=[0,1].map(i=>lerp(lerp(A[i],B[i],t),lerp(D[i],C[i],t),w));return X(...e)},nu,nv,d,{cor:man(k)});
+  for(const e of LADO){const co=.87,si=.5*e,p=(u,w)=>[u*co-w*si,-.30+u*si+w*co],k=e>0?os:om;q4(p(-.80,-.05),p(.80,-.05),p(.80,.05),p(-.80,.05),Z(4,8,18),1,k,e>0?.021:.018);for(const a of LADO)for(const w of LADO){const o=p(a*.83,w*.065);el(o[0],o[1],.08,.08,Z(8,9,14),1,k,.022)}}
+  el(0,.17,.43,.40,Z(14,18,30),Z(1,3,7),os,.027,.80);q4([-.20,-.40],[.20,-.40],[.25,-.06],[-.25,-.06],Z(2,3,6),Z(1,2,5),os,.027);
+  for(const e of LADO){el(e*.17,.10,.12,.125,Z(10,12,20),Z(1,1,3),pr,.034);q4([e*.035-.028,-.10],[e*.035+.028,-.10],[e*.012+.012,.02],[e*.012-.012,.02],1,1,pr,.034)}for(const x of[-.12,-.04,.04,.12])q4([x-.009,-.40],[x+.009,-.40],[x+.009,-.22],[x-.009,-.22],1,1,pr,.034)}}
 function receitaJ(F,v,pir){
  const{cara,sup,tub,fio,folha,esf,duro,nota,Z}=F,q=nvZ(Z),al=q>1,CD='#e8d6a0',CD2='#cdb67c',MA='#85562f',OU='#e0a838',FE='#6d8f9e',FE2='#54727f',H=(a,b=0)=>hash(a*3.17+1.3,b*5.71+2.9),
   // ponta serrada: anéis do miolo até a casca
@@ -4117,7 +4118,7 @@ function receitaJ(F,v,pir){
   // travessão da proa
   pau([[-1.86,.24,2.2,.074],[0,.243,2.2,.084],[1.86,.24,2.2,.074]],MA,Z(2,5,12),Z(6,9,15),{ref:[0,0,1]});for(const d of LADO)fim([d*1.86,.24,2.2],[d,0,0],.074,'#dcb277','#a97a48',{n:Z(6,9,15)});for(const x of[-1.35,-.45,.45,1.35]){laco(x,.24,2.2,.096,.07);laco(x,.24,2.2,.100,-.07,{cor:CD2});if(q)laco(x,.24,2.2,.092,.004)}}
  function navioReceita(){nota('base');const G1='#3a4147',G2='#2a3035',X=-.98,Y=.24,A=Y+.40,Zc=1.35,MD='#5a3a24';
-  fio([[X,A,Zc-.56,.002],[X,A,Zc-.545,.040],[X,A,Zc-.50,.050],[X,A,Zc-.475,.034],[X,A,Zc-.46,.090],[X,A,Zc-.42,.155],[X,A,Zc-.35,.168],[X,A,Zc-.33,.155],[X,A,Zc+.02,.140],[X,A,Zc+.03,.154],[X,A,Zc+.08,.154],[X,A,Zc+.09,.134],[X,A,Zc+.58,.112],[X,A,Zc+.62,.136],[X,A,Zc+.70,.142],[X,A,Zc+.715,.120],[X,A,Zc+.712,.074],[X,A,Zc+.52,.070],[X,A,Zc+.51,.002]],18,Z(8,12,24),{ref:[0,1,0],tipo:4,cor:(x,y,z,u)=>u>.90?'#0c0e10':u>.5&&u<.62?G2:G1});
+  fio([[X,A,Zc-.56,.002],[X,A,Zc-.545,.040],[X,A,Zc-.50,.050],[X,A,Zc-.475,.034],[X,A,Zc-.46,.090],[X,A,Zc-.42,.155],[X,A,Zc-.35,.168],[X,A,Zc-.33,.155],[X,A,Zc+.02,.140],[X,A,Zc+.03,.154],[X,A,Zc+.08,.154],[X,A,Zc+.09,.134],[X,A,Zc+.58,.112],[X,A,Zc+.62,.136],[X,A,Zc+.70,.142],[X,A,Zc+.715,.120],[X,A,Zc+.712,.074],[X,A,Zc+.52,.070],[X,A,Zc+.51,.002]],18,Z(11,14,24),{ref:[0,1,0],tipo:4,cor:(x,y,z,u)=>u>.90?'#0c0e10':u>.5&&u<.62?G2:G1});
   for(const s of LADO){bloco(levaG(X+s*.185,Y+.20,Zc-.08,PI/2),[.41,.100,.038],MD,3,{topo:.86,b:.010});bloco(levaG(X+s*.185,Y+.36,Zc-.02,PI/2),[.21,.066,.038],MD,3,{topo:.8,b:.010});for(const z of[-.37,.21]){fio([[X+s*.224,Y+.10,Zc+z,.040],[X+s*.226,Y+.10,Zc+z,.100],[X+s*.286,Y+.10,Zc+z,.100],[X+s*.288,Y+.10,Zc+z,.036],[X+s*.306,Y+.10,Zc+z,.034],[X+s*.307,Y+.10,Zc+z,.002]],5,Z(8,11,20),{ref:[0,1,0],tipo:3,cor:(x,y,z_,u)=>u>.55?G2:'#6e4a2c'})}}
   if(q)for(const[x,y,z]of[[.50,.075,-.1],[.64,.075,.02],[.52,.075,.12],[.56,.19,.01]])esf([X+x,Y+y,Zc+z],[.076,.076,.076],[0,1,0],Z(0,6,11),Z(0,9,15),PI,{tipo:4,cor:G2});
   // barril de pólvora com a caveira pintada
