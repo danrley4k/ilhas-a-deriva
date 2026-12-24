@@ -384,11 +384,18 @@ Triângulos por pessoa, antes e depois:
 - **Raio:** `mRaio` sorteia caminho e galhos para cada trovão (`sorteiaRaio`); a hora do raio continua a mesma.
 - **Mar e céu:** com tempo fechado o mar perde cor (`uCv.y`). Quando o sol volta e ainda está molhado, aparece arco-íris do lado contrário ao sol (`uArc`, no `ceu`).
 
+## Mar na praia e rastro da jangada (três versões, 24/12)
+
+- **Onda que quebra:** `QUEBRA` (`fasQ` e `quebra`) é uma conta só, usada no mar e no chão. A crista vem do fundo, vira espuma no raso e continua como a lâmina de água que sobe na areia, para e volta. A areia molhada (`qb.z`) seca de cima para baixo. O ciclo tem 7,4 s e cada trecho de praia tem o seu atraso. É só desenho: a altura da água para jangada, pessoa e servidor continua a de `onda()`.
+- **Água de lado:** `dp` conta quanto de água a vista atravessa, então o fundo não aparece mais cortado em linha reta no raso. A cor atrás da água (`cFun`, em `clima()`) acompanha a luz.
+- **De noite** a espuma é azulada em todas.
+- **Rastro:** `mRas` tem braços em V, esteira que se desfaz e espuma na proa; o tamanho segue a velocidade e ele curva quando a jangada vira (`aV`: força, curva, livre, comprimento). Da Média para cima, gotas saltam da proa.
+
 ## Falta fazer
 
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
-- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** mar na praia, bichos com mais vida, entardecer e noite.
+- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** bichos com mais vida, entardecer e noite.
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - nada pedido pelo outro chat por enquanto
 
