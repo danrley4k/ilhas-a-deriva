@@ -160,7 +160,7 @@
   /* onde se pisa num barco, no ponto (u, w) de dentro dele, para quem está com os pés na altura y (contada da base dele): convés, escada e alto da cabine, buraco e fundo do porão. Sem y, o convés. Nulo fora do barco */
   pisoB = (K, u, w, y) => {
     if (!noCasco(K, u, w)) return null; if (!K.nau || y === undefined) return K.a; const P = K.por, E = K.esc;
-    if (P) { const t = (w - P.a) / (P.b - P.a), r = K.a + (P.f - K.a) * t, em = abs(u) < P.l && t > 0 && t < 1; if (em && r <= y + .8) return r; if (em && y > K.a - .7) return r; if (y < K.a - .7) return P.f; }
+    if (P) { const t = (w - P.a) / (P.b - P.a), r = K.a + (P.f - K.a) * t, em = abs(u) < P.l && t > 0 && t < 1; if (em && r <= y + .8 && y < r + .6) return r; if (!em && y < K.a - .7) return P.f; if (em && y < K.a - .7) return P.f; }      // em cima do buraco, longe da ponta de cima da escada, vale o convés: ninguém cai de lado
     if (E) { const top = K.a + K.cab.h + .08; if (y > top - .85 && abs(u) < K.cab.l + .16 && w > K.cab.w0 - .16 && w < K.cab.w1 + .16) return top; if (u > E.u0 - .1 && u < E.u1 + .1 && w < E.a && w > E.b - .5) { const r = K.a + (top - K.a) * Math.min(1, (E.a - w) / (E.a - E.b)); if (r <= y + .8) return r; } }
     return K.a;
   }, cascoDe = f => casco(f.nau || (f.vela ? 1 : 0)), noCasco = (k, u, w, q = 0) => abs(w) < k.c + q && abs(u) < k.meia(w) + q, temBarco = c => !!c.feitos.nau || c.troncos >= 20 && !!c.amarrada;
