@@ -266,6 +266,12 @@ Com a vara na mão (na barra), o botão de ataque joga a linha na água; quando 
 - A vara, a boia e a linha são três desenhos soltos (`criaPsc`), reaproveitados de uma pessoa para outra.
 - **Para testar:** `PESCA=2` faz morder em 2 segundos.
 
+## Ideias guardadas
+
+Pedidos do dono para depois. Não entram na aba "Próximas atualizações" enquanto ele não mandar fazer.
+
+- **Fogo na chuva (24/12):** a fogueira e as coisas com fogo, tipo tochas, ficam piscando na chuva e têm uma chance de apagar. O servidor já sabe quando chove (`chuvaEm`, em `mundo.js`). Fazer junto com "Iluminação e cama", quando houver tocha.
+
 ## Próximas atualizações
 
 A aba "Próximas atualizações", na janela do botão de atualizações, vem de `proximas.json` (nome, descrição e `f: 1` no que está sendo feito). Ao publicar uma parte, tire-a da lista e marque a seguinte.
