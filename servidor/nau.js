@@ -69,23 +69,34 @@ const Mar = {
   quebraN(c) { const o = c.barcos[1 - (c.bu | 0)]; ativo(c).q = 1; delete c.jv; if (o && o.n >= 1 && !o.q) { c.bu = 1 - (c.bu | 0); if (o.jv !== undefined) c.jv = o.jv; delete o.jv; } c.troncos = M.TRONCOS; c.amarrada = true; for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); },
   // cais dos mestres: uma vez por segundo, o barco parado no píer ganha um pouco de vida
   cuidaBarcos() { for (const j of this.js.values()) { const c = j.conta; if (!(c.jv >= 0) || j.modo === 1 || !j.jg || c.tp % 4 || nvC(c) < M.PORTOS.mestre) continue; const l = c.lugar, il = l && l.mar === this && this.ils[l.i], mx = M.VIDAJ(c.feitos); if (!il || !il.m || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > 15) continue; c.jv = min(mx, c.jv + Math.ceil(mx * .01)); if (c.jv >= mx) delete c.jv; manda(j, { t: 'jv', v: c.jv === undefined ? mx : c.jv, d: 0 }); } },
-  /* tiro de canhão: a pessoa está em pé ao lado dele, no próprio navio ou no de quem é do grupo ou amigo. Gasta uma bala e uma pólvora da mochila dela ou do baú do navio. Só cai no mar */
+  /* tiro de canhão: a pessoa está em pé ao lado dele, no próprio navio ou no de quem é do grupo ou amigo. Gasta uma bala e uma pólvora da mochila dela ou do baú do navio. Cai no mar ou na terra (caiCanhao) */
   tiroCanhao(j, d) {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), R = j.modo === 0 ? this.jangadaDe(j) : null, X = +d.x, Z = +d.z, i = d.k | 0; if (!R || !Number.isFinite(X) || !Number.isFinite(Z)) return; const D = R.k.conta, f = D.feitos, K = M.cascoDe(f); if (!K.nau || i < 0 || i >= (f.nc || 0)) return;
     if (R.k !== j && !this.jogo.noGrupo(c, D) && !this.jogo.contas.saoAmigos(c, D)) return nao('Este canhão é de ' + D.n, 'Só amigos e o grupo dele usam.');
     const [u, w] = K.can[i], s = sin(R.yaw), q = cos(R.yaw), x = R.jg[0] + u * q + w * s, z = R.jg[1] - u * s + w * q; if (hypot(j.x - x, j.z - z) > 3.4) return; const T_ = R.k.canT || (R.k.canT = []); if (ag < (T_[i] || 0)) return;
-    if (this.seguro(j.x, j.z) || this.seguro(X, Z)) return nao('Área segura', 'Perto do Navio Mercante ninguém pode atacar ninguém.'); const L = hypot(X - x, Z - z); if (L < M.CANHAO.min - 1 || L > M.CANHAO.max + 3) return; if (this.alt(X, Z) > .4) return nao('Mire no mar', 'A bala de canhão não vai na terra.');
+    if (this.seguro(j.x, j.z) || this.seguro(X, Z)) return nao('Área segura', 'Perto do Navio Mercante ninguém pode atacar ninguém.'); const L = hypot(X - x, Z - z); if (L < M.CANHAO.min - 1 || L > M.CANHAO.max + 3) return;
     const G = M.CANHAO.gasta, bj = D.bj || {}; for (const k in G) if ((c.inv[k] || 0) + (bj[k] || 0) < G[k]) return nao('Falta ' + M.NOME_F[k][0], k === 'bala' ? 'Faça na forja, com barra de ferro.' : 'Faça na forja, com enxofre do Vulcão Negro.'); for (const k in G) { const v = min(G[k], c.inv[k] || 0); c.inv[k] -= v; if (v < G[k]) bj[k] -= G[k] - v; }
     T_[i] = ag + M.CANHAO.carga(f.nau) * 1000 - 150; const T = max(.75, L / M.CANHAO.v), fo = M.CANHAO.forca(f.nau); this.tiros.push({ x: X, z: Z, t: T, q: { a: M.CANHAO.raio }, d: M.CANHAO.d * fo, jan: M.CANHAO.jan * fo, tipo: 'canhao', de: j, dono: R.k, ex: x, ez: z });
     this.voaTiro('bomba', 0, x, z, X, Z, T, M.CANHAO.raio); const m = JSON.stringify({ t: 'ct', id: R.k.id, k: i, x: r2(X), z: r2(Z), q: j.id }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 170) manda(o, m); this.jogo.contas.suja(c); this.jogo.contas.suja(D); this.mudou(j); if (R.k !== j) this.mudou(R.k);
   },
   podeCanhao(j, v) { const a = j.conta, b = v.conta; return v !== j && !this.seguro(v.x, v.z) && a.xp >= M.INICIANTE && b.xp >= M.INICIANTE && !this.jogo.noGrupo(a, b) && !this.jogo.contas.saoAmigos(a, b); },
+  /* a casa de il pode levar tiro de j? De quem não é amigo nem do grupo, sem escudo, os dois fora da proteção de iniciante, e só com o dono no jogo: ninguém perde a casa dormindo */
+  podeDerrubar(j, il) { const a = j.conta, b = il.conta; return !!b && b !== a && !!b.j && a.xp >= M.INICIANTE && b.xp >= M.INICIANTE && !(b.escudo > Date.now()) && !this.jogo.noGrupo(a, b) && !this.jogo.contas.saoAmigos(a, b); },
+  // o que a bala pega em terra: bichos e piratas, animais, árvores e pedras, paredes. O que cai da árvore e da pedra fica no chão
+  caiNaTerra(j, p) {
+    const a = p.q.a, ag = Date.now(); for (const g of [...this.gado]) if (!g.jp && hypot(g.x - p.x, g.z - p.z) < a + .5 && this.podeCacar(j, g)) this.fereGado(j, g, Math.round(p.d * 1.5), p.x, p.z);
+    for (const il of this.ils) {
+      if (!il.m || hypot(il.x - p.x, il.z - p.z) > il.m.r * 1.9 + 6) continue; const X = p.x - il.x, Z = p.z - il.z; for (const e of [...il.ini]) if (il.ini.includes(e) && hypot(e.x - p.x, e.z - p.z) < a + (e.f.r || .5) + .4) this.fereBicho(j, il, e, Math.round(p.d * 2));
+      const g = {}; for (const q of il.m.plantas) { const t = M.TIPOS[q.tipo], n = q.idx; if (t.mao || t.pic || t.mac || !(il.hp[n] > 0) || hypot(q.x - X, q.z - Z) > a + q.r) continue; il.hp[n] = max(0, il.hp[n] - 3); if (!il.hp[n]) { il.volta.set(n, t.volta); if (il.conta) { il.conta.cortes[n] = ag + t.volta * 1000; this.jogo.contas.suja(il.conta); } const k = t.item === 'fibra' ? 'fibra' : t.item; g[k] = (g[k] || 0) + 2; } this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], y: r2(atan2(q.x - X, q.z - Z)), q: j.id }); } if (Object.keys(g).length) this.soltaP(p.x, p.z, g, j.conta);
+      if (il.pc && il.pc.size && this.podeDerrubar(j, il)) { let bateu = false; for (const [k, q] of [...il.pc]) if (M.naBorda(q[0]) && !q[6] && il.pc.has(k) && M.ateBorda(X, Z, q[1], q[2], q[3]) < a) { bateu = true; this.batePeca(il, k, p.jan * 2); } if (bateu && ag - (il.avC || 0) > 12000) { il.avC = ag; manda(il.conta.j, { t: 'av', a: 'Tiro de canhão na sua casa!', b: `${j.conta.n} está atirando. Defenda a ilha.`, al: 1 }); } }
+    }
+  },
   // a bala de canhão de um jogador caiu
   caiCanhao(p) {
     const j = p.de, ag = Date.now(), a = p.q.a; if (j.mar !== this) return;
     for (const v of [...this.js.values()]) { if (v.jg && v.d && v.d[11] > -90 && v !== p.dono && this.podeCanhao(j, v)) { const K = M.cascoDe(v.conta.feitos); if (hypot(v.jg[0] - p.x, v.jg[1] - p.z) < a + K.rb * .8) { v.ferido = { por: j, em: ag }; this.gastaJ(v, p.jan * (v.conta.feitos.nh ? .66 : 1), j.conta.n); } } }
     for (const v of [...this.js.values()]) if (v.mar === this && hypot(v.x - p.x, v.z - p.z) < a + .35 && this.podeCanhao(j, v)) { v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, Math.round(p.d), 'jogador', { n: j.conta.n, y: r2(atan2(v.x - p.ex, v.z - p.ez)), p: 1.2 }); }
-    for (const e of [...this.mol.ini]) if (this.mol.ini.includes(e) && hypot(e.x - p.x, e.z - p.z) < a + (e.f.r || .5) + .4) this.fereBicho(j, this.mol, e, Math.round(p.d));
+    this.caiNaTerra(j, p); for (const e of [...this.mol.ini]) if (this.mol.ini.includes(e) && hypot(e.x - p.x, e.z - p.z) < a + (e.f.r || .5) + .4) this.fereBicho(j, this.mol, e, Math.round(p.d));
     if (this.cors) for (const o of [...this.cors]) if (o.f === 1 && hypot(o.x - p.x, o.z - p.z) < a + 3.2) this.fereCasco(j, o, p.jan); for (const s of this.tub) if (hypot(s.x - p.x, s.z - p.z) < 9) { s.fuga = 9; const y = atan2(s.x - p.x, s.z - p.z); s.tx = s.x + sin(y) * 60; s.tz = s.z + cos(y) * 60; }
   }
 };

@@ -1,10 +1,9 @@
 {
-  "id": "2026-12-24-andares",
+  "id": "2026-12-24-porao",
   "t": [
-    "A casa agora vai até 3 andares: parede em cima de parede, piso no alto e escada",
-    "Cada peça tem 4 níveis: troncos, tábuas, pedra e bordo. A mais forte aguenta 2000",
-    "Na barra de construir, escolha o material e o andar ao lado do botão Colocar",
-    "Para melhorar, ponha a peça nova em cima da antiga: o material antigo volta",
-    "Quem está dentro vê só o andar em que está"
+    "Navio do nível 13 em diante tem porão: desça pela escada do convés e ande lá dentro",
+    "No nível 18, suba a escada ao lado da cabine e pegue o leme no alto, sem pulo",
+    "A bala de canhão agora vale para tudo onde cair: gente, bicho, árvore e casa",
+    "Casa de outro jogador só apanha com ele no jogo e sem escudo"
   ]
 }
