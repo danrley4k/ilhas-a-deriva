@@ -243,6 +243,20 @@ O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha
 - Triângulos, marujo pirata: Leve 3,9 para 4,1 mil, Média 5,4 para 7,2 mil, Alta 9,5 para 14,4 mil. Capitão pirata: Leve 5,6 para 5,3 mil, Média 6,8 para 9,9 mil, Alta 10,8 para 18,4 mil. De longe: 1,2 a 1,6 mil, como antes.
 - **`sup`** (superfícies das pessoas): a ponta de peça redonda agora pega a luz da linha vizinha, e não vota no lado de fora. Antes podia nascer um ponto claro no meio da peça, ou a peça virada para dentro.
 
+## Jangada e sabre dos piratas (três versões)
+
+- **Vela** (`velaJ`, só com `pir`): os rasgos agora são anéis de pano em volta de um furo de beirada irregular (`BU`), com a borda puída e fios soltos na Alta. Cada rasgo cabe em uma faixa de pano; as colunas `u0` a `u1` saem da faixa e o anel ocupa o lugar. A caveira tem mais lados na Leve e manchas na Média e na Alta.
+- **Sabre**: os piratas usam o mesmo desenho do sabre pirata (`PS`, no osso `fL`, dentro do corpo deles). O do capitão é dourado, com cordão. `pSabre` saiu.
+- Jangada dos piratas, com a cópia da sombra: Leve 6,0 para 6,2 mil triângulos, Média 20,1 para 21,0 mil, Alta 42,4 para 44,4 mil. Nenhuma chamada a mais.
+
+## Mãos (três versões)
+
+- A mão é montada junto do braço, em `moldePP` (o antigo `mao` saiu). O punho continua o antebraço, a palma alarga até os nós e cada dedo é um tubo por um caminho (`dedo`), com a ponta redonda. Antes havia um vão entre o braço e a mão.
+- **Abrir a mão:** os dedos seguem `gE` e `gD` aos poucos, pelo caminho (`p.w`, que `sup` passa ao osso). Antes metade de um anel ia com o osso e a outra não, e a ponta virava lasca.
+- O fechado em volta do cabo tem o mesmo lugar e tamanho de sempre: as ferramentas não mudaram.
+- Também: pulseira com fivela assentada, cinto por fora da camisa na Leve, passadores encostados na calça e, na jangada dos piratas da Leve, a caveira que não some mais dentro do pano.
+- Triângulos por pessoa: Leve +58, Média +658, Alta +1.286. De longe não mudou.
+
 ## Falta fazer
 
 - nada pedido por enquanto
