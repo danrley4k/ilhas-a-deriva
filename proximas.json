@@ -1,12 +1,8 @@
 [
   {
-    "n": "Casa com andares",
-    "d": "Parede em cima de parede, escada para subir e 4 níveis: troncos, tábuas, pedra e bordo",
-    "f": 1
-  },
-  {
     "n": "Ilhas mais afastadas",
-    "d": "Mais mar entre as ilhas dos jogadores, com espaço para elas crescerem"
+    "d": "Mais mar entre as ilhas dos jogadores, com espaço para elas crescerem",
+    "f": 1
   },
   {
     "n": "Cama e morar junto",

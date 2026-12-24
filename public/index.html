@@ -270,7 +270,7 @@ body.toque :is(#esq,#cht,#dir,#bolsa,#bts,#mocB,#joy,#bInt,#obA,#fazB){will-chan
 #obra,#obB{display:none}#hud.obra #obra{display:grid;justify-items:center;gap:6px;position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}#hud.obra #obB{display:block}#hud.obra :is(#bolsa,#mocB,#bts,#bInt,#obA,#fazB){display:none}
 #obP{gap:5px}#obP .sl{height:58px;align-content:center;gap:1px;touch-action:none}#obP .sl svg.i{width:27px;height:27px}#obP .sl small{font-size:10.5px;line-height:1;font-weight:800}
 #obT{background:var(--areia);color:#2b1606;font-size:14px;font-weight:800;border-radius:10px;padding:5px 13px;white-space:nowrap;max-width:calc(var(--lw,100vw) - 20px);overflow:hidden;text-overflow:ellipsis}#obT.nao{background:#a3301b;color:#fff}
-#obB button{position:absolute;display:grid;place-content:center;justify-items:center;gap:0;line-height:1.1;touch-action:none}#obB svg.i{width:21px;height:21px}#obOk svg.i{width:32px;height:32px}#obB :is(#obX,#obG){font-size:10.5px}#obOk{right:22px;bottom:20px;width:78px;height:78px;font-size:14px!important;background:#3f7a2cc0;box-shadow:inset 0 0 0 3px #a7f08b,0 2px 10px #0006}#obOk.nao{background:#04202c94;box-shadow:inset 0 0 0 2.5px #ead9b680;opacity:.7}#obX{right:110px;bottom:20px;width:52px;height:52px;font-size:12.5px}#obG{right:94px;bottom:80px;width:52px;height:52px;font-size:12.5px}
+#obB button{position:absolute;display:grid;place-content:center;justify-items:center;gap:0;line-height:1.1;touch-action:none}#obB svg.i{width:21px;height:21px}#obOk svg.i{width:32px;height:32px}#obB :is(#obX,#obG){font-size:10.5px}#obOk{right:22px;bottom:20px;width:78px;height:78px;font-size:14px!important;background:#3f7a2cc0;box-shadow:inset 0 0 0 3px #a7f08b,0 2px 10px #0006}#obOk.nao{background:#04202c94;box-shadow:inset 0 0 0 2.5px #ead9b680;opacity:.7}#obX{right:110px;bottom:20px;width:52px;height:52px;font-size:12.5px}#obG{right:94px;bottom:80px;width:52px;height:52px;font-size:12.5px}#obB :is(#obN,#obD){right:22px;width:78px;height:50px;border-radius:14px;font-size:12px}#obN{bottom:108px}#obD{bottom:166px}
 /* controles do celular */
 #joy,#bts{display:none}
 .toque #joy{display:block;position:absolute;left:14px;bottom:78px;width:104px;height:104px;border-radius:50%;background:#04202c52;box-shadow:inset 0 0 0 2px #fff1d273;pointer-events:auto;touch-action:none}
@@ -298,7 +298,7 @@ body.toque :is(#esq,#cht,#dir,#bolsa,#bts,#mocB,#joy,#bInt,#obA,#fazB){will-chan
  #grupo{left:auto;right:5px;top:150px;width:88px;padding:4px 7px}#hud #grupo b{font-size:11px}
  #bolsa{--s:49px;bottom:7px;gap:5px;padding:5px}
  .toque :is(#obA,#fazB){left:20px;bottom:258px;width:46px;height:46px}.toque #fazB{left:16px!important;width:54px;height:54px;bottom:194px}
- #obP{gap:3px;padding:5px}#obP .sl{width:min(43px,calc((var(--lw,100vw) - 38px)/8));height:50px}#obP .sl svg.i{width:22px;height:22px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12.5px}#obOk{right:12px;bottom:122px;width:74px;height:74px}#obX{right:94px;bottom:122px;width:48px;height:48px}#obG{right:80px;bottom:178px;width:48px;height:48px}#hud.obra #joy{bottom:122px}
+ #obP{gap:3px;padding:5px}#obP .sl{width:min(43px,calc((var(--lw,100vw) - 38px)/9));height:50px}#obP .sl svg.i{width:22px;height:22px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12.5px}#obOk{right:12px;bottom:122px;width:74px;height:74px}#obX{right:94px;bottom:122px;width:48px;height:48px}#obG{right:80px;bottom:178px;width:48px;height:48px}#obB :is(#obN,#obD){right:12px;width:74px;height:46px}#obN{bottom:204px}#obD{bottom:256px}#hud.obra #joy{bottom:122px}
 }
 /* celular deitado: painéis em cima, controles embaixo */
 @media(max-height:480px){
@@ -318,7 +318,7 @@ body.toque :is(#esq,#cht,#dir,#bolsa,#bts,#mocB,#joy,#bInt,#obA,#fazB){will-chan
  .toque #joy{left:22px;bottom:14px}.toque :is(#obA,#fazB){left:140px;bottom:14px;width:46px;height:46px}.toque #fazB{left:136px!important;bottom:68px;width:52px;height:52px}
  .toque #bts{right:14px;bottom:12px}#bBate{width:70px;height:70px}#bPula{right:78px;width:46px;height:46px}
  #bInt{width:56px;height:56px;margin-left:-28px;bottom:66px}.toque #bInt{right:92px;bottom:66px;width:56px;height:56px;font-size:11px}#bInt svg.i{width:30px;height:30px}.toque #mocB{right:26px;bottom:92px;width:46px;height:46px}
- #hud.obra #obra{bottom:4px;gap:3px}#obP{gap:3px;padding:4px}#obP .sl{width:39px;height:46px}#obP .sl svg.i{width:20px;height:20px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12px;padding:3px 11px}#obOk{right:14px;bottom:12px;width:70px;height:70px;font-size:13px!important}#obX{right:92px;bottom:12px;width:46px;height:46px;font-size:12px}#obG{right:80px;bottom:66px;width:46px;height:46px;font-size:12px}
+ #hud.obra #obra{bottom:4px;gap:3px}#obP{gap:3px;padding:4px}#obP .sl{width:39px;height:46px}#obP .sl svg.i{width:20px;height:20px}#obP .sl small{font-size:9px}#obP .sl u{display:none}#obT{font-size:12px;padding:3px 11px}#obOk{right:14px;bottom:12px;width:70px;height:70px;font-size:13px!important}#obX{right:92px;bottom:12px;width:46px;height:46px;font-size:12px}#obG{right:80px;bottom:66px;width:46px;height:46px;font-size:12px}#obB :is(#obN,#obD){right:14px;width:70px;height:42px;font-size:11.5px}#obN{bottom:90px}#obD{bottom:138px}
 }
 </style>
 <div id="hud" aria-live="off">
@@ -356,7 +356,7 @@ body.toque :is(#esq,#cht,#dir,#bolsa,#bts,#mocB,#joy,#bInt,#obA,#fazB){will-chan
   <button id="obA" class="red" aria-label="Construir" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="#b9793f" d="M10.500 9h3.500v13h-3.500z"/><path fill="#c6d2d9" d="M5 3h12l4 3.500V9H5z"/></svg><span>Construir</span><kbd>B</kbd></button>
   <button id="fazB" class="red" aria-label="Criar" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Criar</span><kbd>C</kbd></button>
   <div id="obra"><div id="obT" role="status"></div><div id="obP"></div></div>
-  <div id="obB"><button id="obOk" class="red"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="certo"></svg><span>Colocar</span></button><button id="obG" class="red" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="trocar"></svg><span>Girar</span></button><button id="obX" class="red"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg><span>Sair</span></button></div>
+  <div id="obB"><button id="obOk" class="red"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="certo"></svg><span>Colocar</span></button><button id="obG" class="red" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="trocar"></svg><span>Girar</span></button><button id="obN" class="red" hidden aria-label="Mudar o material"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="parede"></svg><span></span></button><button id="obD" class="red" hidden aria-label="Mudar o andar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="escada"></svg><span></span></button><button id="obX" class="red"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg><span>Sair</span></button></div>
 </div>
 
 <style>

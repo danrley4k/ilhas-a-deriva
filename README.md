@@ -88,6 +88,17 @@ Nos estilos do jogo e dos menus use `var(--lw)` e `var(--lh)` no lugar de `100vw
 
 A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa fechada: telhado em cima de todo o piso, parede em volta e uma porta. Enquanto tiver, `feitos.lar` fica ligado e a vida máxima é 140 em vez de 100. Quem tinha a cabana recebeu 14 madeiras e 8 fibras no baú (`completa`, em `servidor/contas.js`).
 
+## Casa com andares e 4 níveis (24/12)
+
+- **Peça:** `[tipo, i, j, r, altura, nível, andar]`; os dois últimos só aparecem quando não são 1 e 0. Na chave (`chavePeca`), o andar de cima leva `^1` ou `^2`. Quem procura sem dizer o andar acha o térreo, então as regras antigas (piratas, baú, objetos) continuam só no térreo.
+- **Materiais (`MATERIAL`, `CUSTO_NV`, `custoPeca`, `vidaPeca`):** 1 troncos, 2 tábuas, 3 pedra e 4 bordo e pedra. Parede: 300, 600, 1200 e 2000 de vida. Cada peça tem o seu nível; pôr uma melhor em cima troca e devolve o material antigo.
+- **Andares (`ANDARES` = 3, `ANDAR` = 2,72 m de um piso ao outro):** parede em cima de parede, ou com piso ao lado. Piso de cima com parede embaixo a até 2 células. Tirou ou quebrou o que segura, o de cima cai junto (`semApoio`).
+- **Escada (`e`):** ocupa uma célula, sobe na direção `r` e deixa o buraco aberto em cima. `alturaE` e `pisoAlto` dizem onde se pisa; `ladoEscada`, em `jogo.js`, não deixa atravessar pelo lado.
+- **Na tela:** uma malha por andar (`I.larA`). `embaixo` acha o andar da pessoa (`I.andA`) e `mostraCasa` esconde telhado e andares de cima de quem está embaixo deles.
+- **Construir:** botões de material (tecla N) e de andar (tecla G) ao lado de Colocar. Mensagens `cb` e `cr` levam `n` (andar) e `v` (nível).
+- Baú, bancadas e o resto dos objetos continuam só no térreo.
+- Provas: `casa2.js` (regras), `casasrv.js` (servidor) e `vercasa.js` (navegador; `MODO=niveis` mostra os quatro materiais).
+
 ## Mudar objetos de lugar
 
 Baú, bancada, fogueira, coletor de chuva e farol podem ir para onde o dono quiser: página Criar, item pronto, "Mudar de lugar". O tamanho e as folgas de cada um estão em `MOVEL`, e os lugares de fábrica em `PADRAO` (`mundo.js`); o que a pessoa mudou fica em `conta.mv` (o baú, em `conta.bp`). `lugarMovel` diz se cabe, no navegador e no servidor: não vale em cima de parede, porta, planta, outro objeto, água ou caminho do píer. A fogueira e o farol só vão no chão, longe do piso, e o coletor precisa de céu aberto. Só reserva lugar o que já foi construído (`presentes`): se o lugar de fábrica estiver ocupado na hora de construir, `vagaPara` acha o livre mais perto. No navegador, `I.lg` tem `[x, z, giro, altura]` de cada um, e `obras` refaz o modelo da ilha quando algo muda.

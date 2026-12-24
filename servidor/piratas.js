@@ -67,7 +67,7 @@ module.exports = {
       G.cu[q] = k;
     }
     for (const p of m.plantas) if (il.hp[p.idx] > 0 && p.tipo !== 'arbusto' && !M.TIPOS[p.tipo].mao) { const r = p.r * .9 + .3; for (let b = floor(p.z - r + R); b <= p.z + r + R; b++) for (let a = floor(p.x - r + R); a <= p.x + r + R; a++) if (a >= 0 && b >= 0 && a < N && b < N && hypot(a - R + .5 - p.x, b - R + .5 - p.z) < r) G.cu[b * N + a] = Infinity; }
-    for (const [k, [t, i, j, r]] of il.pc) if (M.naBorda(t)) for (let q = 0; q < M.LADO; q++) r ? G.vx.set((j * 3 + q + R) * N + i * 3 + R, k) : G.vz.set((j * 3 + R) * N + i * 3 + q + R, k);
+    for (const [k, [t, i, j, r, , , an]] of il.pc) if (M.naBorda(t) && !an) for (let q = 0; q < M.LADO; q++) r ? G.vx.set((j * 3 + q + R) * N + i * 3 + R, k) : G.vz.set((j * 3 + R) * N + i * 3 + q + R, k);
     return G;
   },
   cel(G, x, z) { const a = max(0, min(G.N - 1, floor(x) + G.R)), b = max(0, min(G.N - 1, floor(z) + G.R)); return b * G.N + a; },
@@ -78,7 +78,7 @@ module.exports = {
     const { N, h, cu } = G, n = N * N, D = new Float32Array(n).fill(Infinity), prox = new Int32Array(n).fill(-1), dn = il.conta.dn, forca = max(1, il.ini.length), ini = this.cel(G, x, z), H = [], K = [];
     const poe = (k, v) => { let i = H.length; H.push(v); K.push(k); while (i) { const p = i - 1 >> 1; if (H[p] <= v) break; H[i] = H[p]; K[i] = K[p]; i = p; } H[i] = v; K[i] = k; };
     const tira = () => { const k = K[0], v = H.pop(), q = K.pop(), l = H.length; if (l) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= l) break; if (c + 1 < l && H[c + 1] < H[c]) c++; if (H[c] >= v) break; H[i] = H[c]; K[i] = K[c]; i = c; } H[i] = v; K[i] = q; } return k; };
-    const muro = k => { const p = il.pc.get(k); return p ? 1.5 + M.VIDA[p[0]] * (dn[k] ?? 100) / 100 / BATE * RITMO * 3 / forca : 0; };
+    const muro = k => { const p = il.pc.get(k); return p ? 1.5 + M.vidaPeca(p) * (dn[k] ?? 100) / 100 / BATE * RITMO * 3 / forca : 0; };
     D[ini] = 0; poe(ini, 0); const feito = new Uint8Array(n);
     while (H.length) {
       const u = tira(); if (feito[u]) continue; feito[u] = 1; const a = u % N, b = (u - a) / N;
@@ -194,7 +194,7 @@ module.exports = {
 
   /* ── paredes ── */
   batePeca(il, k, d) {
-    const c = il.conta, p = il.pc.get(k); if (!p) return; const v = (c.dn[k] ?? 100) - d / M.VIDA[p[0]] * 100; if (v > 0) { c.dn[k] = r2(v); this.quemVe(il.i, { t: 'pv', i: il.i, k, h: ceil(v) }); return this.jogo.contas.suja(c); }
+    const c = il.conta, p = il.pc.get(k); if (!p) return; const v = (c.dn[k] ?? 100) - d / M.vidaPeca(p) * 100; if (v > 0) { c.dn[k] = r2(v); this.quemVe(il.i, { t: 'pv', i: il.i, k, h: ceil(v) }); return this.jogo.contas.suja(c); }
     this.quemVe(il.i, { t: 'pv', i: il.i, k, h: 0 }); let fora = [p]; while (fora.length) { for (const q of fora) { const n = M.chavePeca(...q); il.pc.delete(n); delete c.dn[n]; c.qb.push(q); } fora = M.semApoio(il.pc); } if (c.qb.length > 80) c.qb.splice(0, c.qb.length - 80);
     c.casa = [...il.pc.values()]; const A = il.atq; if (A) { A.suja = true; if (!A.quebrou++ && c.j) manda(c.j, { t: 'av', a: `Quebraram uma ${M.PECAS[p[0]].n.toLowerCase()}!`, b: 'Eles estão entrando na casa.', al: 1 }); } this.casaMudou(c.j, il);
   },
@@ -202,10 +202,10 @@ module.exports = {
   conserta(j, il) {
     const c = il.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (il.atq && (il.atq.f === 2 || il.atq.f === 3)) return nao('Os piratas estão na ilha', 'Conserte depois que eles forem embora.'); let n = 0, falta = false;
     if (c.cq) { const nv = M.nvCerca(mascara(c)); let q = 0; for (let s = 0; s < 4; s++) if (c.cq[s] < 100) { if (this.paga(c, M.consertoCerca(nv, c.cq[s]))) { c.cq[s] = 100; q++; } else falta = true; } if (!nv || c.cq.every(h => h >= 100)) delete c.cq; if (q || !nv) { n += q; this.mandaCerca(il); this.mudou(j); } }
-    for (const k in c.dn) { const p = il.pc.get(k); if (!p) { delete c.dn[k]; continue; } if (this.paga(c, M.conserto({ [k]: c.dn[k] }, []))) { delete c.dn[k]; n++; } else falta = true; }
-    const ordem = { p: 0, w: 1, d: 1, j: 1, t: 2 }, fica = []; for (const q of [...c.qb].sort((a, b) => ordem[a[0]] - ordem[b[0]])) {
-      if (il.pc.has(M.chavePeca(...q)) || c.casa.length >= M.MAX_PECAS) continue; const r = M.podePor(il.m, il.pc, x => il.hp[x] > 0, bauDe(c), q[0], q[1], q[2], q[3], M.presentes(c.mv, mascara(c))); if (r.e) continue; if (!this.paga(c, M.PECAS[q[0]].c)) { falta = true; fica.push(q); continue; }
-      const p = [q[0], q[1], q[2], q[3], r2(r.y)]; c.casa.push(p); il.pc.set(M.chavePeca(...p), p); n++;
+    for (const k in c.dn) { const p = il.pc.get(k); if (!p) { delete c.dn[k]; continue; } if (this.paga(c, M.conserto({ [k]: c.dn[k] }, [], null, 0, il.pc))) { delete c.dn[k]; n++; } else falta = true; }
+    const ordem = { p: 0, w: 1, d: 1, j: 1, e: 2, t: 3 }, fica = []; for (const q of [...c.qb].sort((a, b) => M.andarDe(a) - M.andarDe(b) || ordem[a[0]] - ordem[b[0]])) {
+      if (il.pc.has(M.chavePeca(...q)) || c.casa.length >= M.MAX_PECAS) continue; const r = M.podePor(il.m, il.pc, x => il.hp[x] > 0, bauDe(c), q[0], q[1], q[2], q[3], M.presentes(c.mv, mascara(c)), M.andarDe(q), M.nvPeca(q)); if (r.e) continue; if (!this.paga(c, M.custoPeca(q[0], M.nvPeca(q)))) { falta = true; fica.push(q); continue; }
+      const p = [q[0], q[1], q[2], q[3], r2(r.y), ...q.slice(5)]; if (r.troca) { c.casa.splice(c.casa.indexOf(r.troca), 1); il.pc.delete(M.chavePeca(...r.troca)); } c.casa.push(p); il.pc.set(M.chavePeca(...p), p); n++;
     }
     c.qb = fica; if (!n && !falta) { this.casaMudou(j, il); return; } if (n) this.casaMudou(j, il); nao(n ? falta ? 'Consertou uma parte' : 'Tudo consertado' : 'Falta material', falta ? 'Traga mais madeira e fibra para terminar.' : '');
   },

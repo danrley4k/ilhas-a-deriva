@@ -1,8 +1,10 @@
 {
-  "id": "2026-12-24-colisao",
+  "id": "2026-12-24-andares",
   "t": [
-    "O barco não prende mais no nada: agora a colisão tem o formato de verdade do casco",
-    "Ele desliza na lateral do píer e sempre consegue sair",
-    "Barco contra barco também encosta no lugar certo"
+    "A casa agora vai até 3 andares: parede em cima de parede, piso no alto e escada",
+    "Cada peça tem 4 níveis: troncos, tábuas, pedra e bordo. A mais forte aguenta 2000",
+    "Na barra de construir, escolha o material e o andar ao lado do botão Colocar",
+    "Para melhorar, ponha a peça nova em cima da antiga: o material antigo volta",
+    "Quem está dentro vê só o andar em que está"
   ]
 }
