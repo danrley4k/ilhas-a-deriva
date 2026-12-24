@@ -235,6 +235,14 @@ O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha
 - **Tipo 15** no material das pessoas é brasa: a cor acende sozinha e pulsa.
 - **Conserto na Alta:** o brilho do metal, da pele, do cabelo e o dos animais não chegava à placa (um `replace` apagava o `#include` do outro). Quem trocar o `emissivemap_fragment` precisa pôr o `#include` de volta.
 
+## Piratas e tripulação de roupa nova (três versões)
+
+- **Piratas** (`moldePP` com `pi`): camisa com listras certas na altura da manga, colete com debrum, faixa torcida com nó, correia que abraça o corpo, lenço com pregas e bolinhas espalhadas, tapa-olho costurado, bigode curvo e barba em mechas que nasce rente à pele (`barbaP`). Continua uma chamada de desenho por pirata.
+- **Capitão pirata**: chapéu de três pontas com galão torcido, caveira e pluma, casaco com lapela, gola alta, abas com pregas, dragonas com franja, punho virado, renda, tranças com argola e pistola.
+- **Navio Mercante**: marujo (lenço), ferreiro (barba, óculos por cima do cabelo) e capitão (chapéu e casaco) usam as mesmas peças.
+- Triângulos, marujo pirata: Leve 3,9 para 4,1 mil, Média 5,4 para 7,2 mil, Alta 9,5 para 14,4 mil. Capitão pirata: Leve 5,6 para 5,3 mil, Média 6,8 para 9,9 mil, Alta 10,8 para 18,4 mil. De longe: 1,2 a 1,6 mil, como antes.
+- **`sup`** (superfícies das pessoas): a ponta de peça redonda agora pega a luz da linha vizinha, e não vota no lado de fora. Antes podia nascer um ponto claro no meio da peça, ou a peça virada para dentro.
+
 ## Falta fazer
 
 - nada pedido por enquanto
