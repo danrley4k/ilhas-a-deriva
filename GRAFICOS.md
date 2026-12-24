@@ -216,6 +216,16 @@ O desenho está pronto em `MOVC`, em jogo.js, e entra na mesma malha da horta (`
 - **Peso** (triângulos na Leve, Média e Alta): lampião 0,3, 0,5 e 2,2 mil; tocha 0,4, 0,6 e 1,7 mil; cama 0,4, 1,2 e 4,4 mil.
 - Falta ícone para a barra de construir, se precisar.
 
+## Mudas de árvore (três versões, falta ligar as regras)
+
+O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha da horta (`I.cog`). As folhas balançam com o vento.
+
+- **Cova:** `COISAS.cova` (meia largura e meio fundo de 0,5). `w` diz se está regada: a terra escurece e brilha.
+- **Árvores:** `arvore` (mata), `palma` (coqueiro, nasce de um coco) e `pinheiro`. Use esses nomes em `PLANTA`, com `T` e `da`: a fase sai de `faseC`, como nas plantas da horta.
+- **Fases:** 0 recém-plantada com estaca, 1 pequena, 2 jovem (2 m). A fase 3 mostra a 2: quando ela chegar, troque a cova por uma árvore de verdade da ilha (`I.nos`), que já tem corte, sombra e versão de longe.
+- **Peso** (triângulos da fase 2 na Leve, Média e Alta): árvore 0,2, 0,7 e 3,0 mil; coqueiro 0,1, 0,6 e 1,8 mil; pinheiro 0,3, 0,7 e 2,1 mil. Com muitas mudas plantadas, um limite por ilha (8 a 10) mantém a Alta leve.
+- Muda nova: uma função em `muda`. O nome entra sozinho na lista `mudas`.
+
 ## Falta fazer
 
 - nada pedido por enquanto
