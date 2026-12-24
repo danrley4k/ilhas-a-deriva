@@ -1,0 +1,50 @@
+'use strict';
+/* golpes especiais dos bichos, tiros e bando. O que cada um sabe fazer está em BICHOS (mundo.js):
+   tiro: { k (o que voa), min, max (de que distância atira), d (parte do dano do golpe), a (raio de onde cai), nv (a partir de que nível da ilha), ven (segundos de veneno), len (segundos de lentidão) }: mira onde a pessoa está; quem sai do lugar escapa.
+   bote: { min, max }: agacha e pula em cima. inv: { min, max }: investida em linha reta; se bater em algo, fica tonto. salto: { r }: pula e cai com uma pancada em volta; pular na hora certa escapa.
+   nd: com que parte da velocidade ele nada. Sem nd, não entra na água.
+   No bicho: e.es (o especial em andamento), e.ce (segundos até poder usar outro), e.per (segundos que ainda persegue quem sumiu de perto), e.tonto. Estas funções entram na classe Mar. */
+const M = require('../public/mundo.js');
+const { hypot, atan2, sin, cos, min, max, abs, random, exp } = Math, r2 = v => Math.round(v * 100) / 100;
+const LONGE_M = 46;      // quantos metros da beira da ilha o bicho ainda nada atrás de alguém
+const altura = (mar, j) => j.d ? j.d[2] - max(mar.alt(j.x, j.z), -.3) : 0;
+
+module.exports = {
+  // quem o bicho pode pegar: em pé, nadando ou na jangada, desde que ele alcance
+  alvoDe(il, e, j) { if (this.seguro(j.x, j.z) || altura(this, j) > 2.6) return false; return j.modo === 0 && this.alt(j.x, j.z) > -.5 || !!e.f.nd && hypot(j.x - il.x, j.z - il.z) < il.m.r + LONGE_M; },
+  // os da mesma ilha que estão perto vêm junto
+  bando(il, e, id, R) { for (const o of il.ini) if (o !== e && !o.pir && !(o.brabo > 1) && hypot(o.x - e.x, o.z - e.z) < R) { o.brabo = 9; o.alvo = id; o.esc = 0; } },
+  aviso_(e, il, k, T, X, Z) { this.quemVe(il.i, { t: 'ez', e: e.id, k, T: r2(T), x: r2(X), z: r2(Z) }); },
+  // tenta começar um golpe especial. d: distância até o alvo. Devolve true se começou
+  especial(il, e, a, d) {
+    const f = e.f, ri = f.ritmo || 1, serve = q => q && d >= q.min && d <= q.max && (il.nv || 1) >= (q.nv || 0); if (e.ce > 0 || e.cd > .6 && !f.tiro) return false; const y = atan2(a.x - e.x, a.z - e.z);
+    if (f.salto && d < f.salto.r + 2.5 && random() < .5) { e.es = { k: 'salto', t: 0, T: .95 / ri }; this.aviso_(e, il, 'salto', e.es.T, e.x, e.z); }
+    else if (serve(f.bote)) { e.es = { k: 'bote', t: 0, T: .38 / ri, y, n: min(d + .8, 8) / 13, ja: new Set() }; this.aviso_(e, il, 'bote', e.es.T, a.x, a.z); }
+    else if (serve(f.inv)) { e.es = { k: 'inv', t: 0, T: .8 / ri, y, n: 1.15, ja: new Set() }; this.aviso_(e, il, 'inv', e.es.T, e.x + sin(y) * 13, e.z + cos(y) * 13); }
+    else if (serve(f.tiro)) { e.golpe = 0; e.bt = false; e.mira = a.id; e.ce = (3.2 + random() * 2.6) / ri; e.yaw = y; return true; }
+    else return false;
+    e.golpe = -1; e.ce = (5.5 + random() * 3.5) / ri; e.yaw = y; return true;
+  },
+  // anda com o especial. Devolve a velocidade, para a animação
+  passoEspecial(il, e, dt) {
+    const s = e.es, f = e.f; s.t += dt; const acerta = (R, q) => { for (const j of [...this.js.values()]) if (!s.ja.has(j) && hypot(j.x - e.x, j.z - e.z) < R && this.alvoDe(il, e, j) && !(j.modo === 0 && altura(this, j) > 1.25)) { s.ja.add(j); this.fere(j, Math.round(f.d * q), e.tipo, { y: r2(atan2(j.x - e.x, j.z - e.z)), p: s.k === 'inv' ? 4 : 1 }); } };
+    if (s.k === 'salto') { if (s.t < s.T) return 0; s.ja = new Set(); acerta(f.salto.r, 1.1); this.quemVe(il.i, { t: 'ez', e: e.id, k: 'cai', T: 0, x: r2(e.x), z: r2(e.z), r: f.salto.r }); e.es = null; e.cd = 1.3; return 0; }
+    if (s.t < s.T) return 0; const v = s.k === 'bote' ? 13 : 11.5; if (!this.anda(il, e, sin(s.y) * v * dt, cos(s.y) * v * dt)) { e.es = null; e.tonto = s.k === 'inv' ? 1.8 : .5; e.cd = max(e.cd, e.tonto); if (s.k === 'inv') this.quemVe(il.i, { t: 'ez', e: e.id, k: 'tonto', T: e.tonto, x: r2(e.x), z: r2(e.z) }); return 0; }
+    acerta(s.k === 'bote' ? 1.5 : f.r + .9, s.k === 'bote' ? 1.25 : 1.2); if (s.t > s.T + s.n) { e.es = null; e.cd = s.k === 'inv' ? 1.1 : .7; } return v;
+  },
+  // o tiro sai no meio do golpe e cai onde a pessoa estava. A bala do almirante é quase na hora
+  atira(il, e) {
+    const j = this.js.get(e.mira), q = e.f.tiro; e.mira = 0; if (!j || !this.alvoDe(il, e, j)) return; const d = hypot(j.x - e.x, j.z - e.z), bala = q.k === 'bala', T = bala ? max(.18, d / 34) : min(1.7, max(.55, d / 11)), l = bala ? 0 : min(1, (il.nv || 1) / 14) * .55 * T, v = j.d ? min(j.d[5], 6) : 0, s = bala ? .5 + d * .03 : .25;
+    const X = j.x + (j.d ? sin(j.d[4]) * v * l : 0) + (random() - .5) * s * 2, Z = j.z + (j.d ? cos(j.d[4]) * v * l : 0) + (random() - .5) * s * 2; this.tiros.push({ x: X, z: Z, t: T, q, d: e.f.d * q.d, tipo: e.tipo, il, ex: e.x, ez: e.z });
+    const o = JSON.stringify({ t: 'pj', k: q.k, e: e.id, x: r2(e.x), z: r2(e.z), X: r2(X), Z: r2(Z), T: r2(T), a: q.a || 1.1 }); for (const w of this.js.values()) if (hypot(w.x - e.x, w.z - e.z) < 110 && w.ws.readyState === 1) w.ws.send(o);
+  },
+  passoTiros(dt) {
+    for (let i = this.tiros.length - 1; i >= 0; i--) {
+      const p = this.tiros[i]; if ((p.t -= dt) > 0) continue; this.tiros.splice(i, 1);
+      for (const j of [...this.js.values()]) {
+        if (hypot(j.x - p.x, j.z - p.z) > (p.q.a || 1.1) + .35 || this.seguro(j.x, j.z) || altura(this, j) > 2.4) continue; const antes = j.conta.corpo.v; this.fere(j, max(1, Math.round(p.d)), p.tipo, p.q.a ? { y: r2(atan2(j.x - p.ex, j.z - p.ez)), p: 1.2 } : undefined); if (j.mar !== this || !(j.conta.corpo.v < antes)) continue;
+        if (p.q.ven) { const novo = !(j.ven > 0); j.ven = max(j.ven || 0, p.q.ven); if (novo) this.mostraCorpo(j); } if (p.q.len && j.ws.readyState === 1) j.ws.send(JSON.stringify({ t: 'lt', s: p.q.len }));
+      }
+    }
+  }
+};

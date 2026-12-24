@@ -401,6 +401,8 @@ Triângulos por pessoa, antes e depois:
 
 - **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** entardecer e noite.
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
+- **Tiros dos bichos (24/12):** `VOA`, em `jogo.js`, usa uma bola simples para pedra, rocha, gelo, fogo, veneno e bala. Dá para fazer cada uma nas três versões. O círculo vermelho do chão (`umAv`) precisa continuar bem visível.
+- **Bicho nadando:** `e.na` diz que ele está na água. O corpo só boia, com a mesma pose de andar; falta a de nadar.
 - **Itens novos (24/12, modelo simples pronto):** `barra`, `barrao` e `aco`, em `SOLTOS`, e os ícones em `ICO`. Se quiser, capriche nas três versões.
 - **Forja trabalhando:** `forjando(dt)`, em `jogo.js`, só solta fumaça e brasa enquanto `I.fn.l` tem fila. Falta o fogo aceso dentro dela, a luz à noite e as barras prontas empilhadas ao lado (`I.fn.p`).
 

@@ -230,6 +230,16 @@ São `NTUB` (14) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`
 
 Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, que gasta fome como a corrida.
 
+## Predadores: golpes de longe, bando e água (24/12)
+
+`servidor/golpes.js`; o que cada bicho sabe fazer está em `BICHOS` (`mundo.js`), nos campos `tiro`, `bote`, `inv`, `salto` e `nd`.
+
+- **De longe (`tiro`):** pedra (caranguejo, do nível 4 da ilha em diante), gelo que deixa lento (gelado), fogo (brasa), veneno (cobra), rocha (rei e colosso) e bala (almirante). O tiro cai onde a pessoa estava; o círculo vermelho mostra onde, e sair dele escapa.
+- **Especiais:** lobo dá o bote, urso faz investida em linha reta (se bater em algo, fica tonto por 1,8 s), rei pula e cai com uma pancada em volta (pular na hora certa escapa).
+- **Bando:** quem apanha chama os que estão a até 15 m (lobos, 26 m). Do nível 3 da ilha em diante, quem vê alguém também chama os vizinhos.
+- **Água:** `nd` é a parte da velocidade que ele mantém nadando. Persegue até 46 m da beira, pega quem nada e quem está na jangada, e volta para casa quando desiste. Brasa não entra na água.
+- `dific.js` mede quanto cada ilha cobra, por nível, de quem luta parado e de quem desvia. Provas: `golpes.js`, `vergolpe.js`.
+
 ## Forja com tempo (24/12)
 
 `servidor/forno.js`, listas em `FORNO`, `FILA_F` e `NOME_F` (`mundo.js`). A forja transforma minério em barra e barra em placa de aço, uma de cada vez: barra de ferro 1 min (2 minérios, ou 3 metais das caixas), barra de ouro 1 min 30 s, placa de aço 3 min (2 barras e 5 madeiras). Continua com a pessoa longe ou fora do jogo. Cabem 12 entre as que esperam e as prontas.

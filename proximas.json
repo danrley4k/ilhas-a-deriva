@@ -1,12 +1,8 @@
 [
   {
-    "n": "Predadores mais fortes",
-    "d": "Bandos que atacam juntos, golpe de longe e golpe especial. E eles entram na água atrás de você",
-    "f": 1
-  },
-  {
     "n": "Jangada com durabilidade",
-    "d": "Bater em pedra, píer ou outra jangada gasta a sua. Se quebrar, você cai no mar"
+    "d": "Bater em pedra, píer ou outra jangada gasta a sua. Se quebrar, você cai no mar",
+    "f": 1
   },
   {
     "n": "Da jangada ao navio pequeno",
