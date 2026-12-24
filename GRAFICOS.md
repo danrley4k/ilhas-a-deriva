@@ -166,14 +166,15 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - Pinheiro da Alta: material `mRe`, com tipo 6 (galho), 7 (galho com neve; por baixo mostra o 6) e 8 (miolo). A textura de `texFolhas` agora tem 1024 x 1024: folhas embaixo, pinheiro em cima.
 - A troca de perto e de longe das pedras é a 14 m no celular e 24 m no PC; seixo e graveto, 8 e 14 m.
 
-## Tubarão (três versões, refeito em 24/12)
+## Tubarão-branco (três versões, refeito em 24/12)
 
-- `tubaR` é a receita (para `carneP`), `moldeTB(nv)` guarda cada versão e `vesteT` troca conforme a qualidade. Acima de 46 m da câmera fica a da Leve, que tem a mesma forma.
-- **Corpo:** a pele é uma só; na frente, as colunas de baixo sobem e viram o céu da boca (`ceu`), então a boca é um buraco de verdade, com garganta escura. A queixada (`fj`) é uma casca que começa sob a garganta, para a pele esticar.
-- **Ossos novos (`OSSOT`):** `gen` (gengiva e dentes de cima, que avançam na mordida e se recolhem com a boca fechada), `oE` e `oD` (o olho vira e fica branco). `boca` continua sendo a queixada.
-- **Bote (`MOT`, `mordeT`, `tubaroes`):** só cena; alcance, dano e fuga continuam no servidor. Ele abre a boca a partir de 8,5 m, de frente para quem nada; morde com 1 rad de abertura, fecha em 0,1 s e sacode por meio segundo preso à vítima (`s.px`, `s.pz`), mesmo que o servidor já o leve embora. A mensagem `d` com `q: 'tubarao'` chama `mordidoT`; para os outros jogadores a cena começa pela distância (`P.nd` diz quem está nadando). Sem sangue: só água e espuma.
-- `asa(osso, frente, trás, grossura, cor)` faz qualquer barbatana em perfil de asa. A pele da Alta é o tipo 11 do material dos bichos. Escala na cena: 1,13.
-- Triângulos: 0,9 mil na Leve, 3,5 mil na Média e 10,1 mil na Alta (antes 0,7, 2,5 e 7,3 mil). Uma chamada de desenho cada, e são no máximo três no mar.
+- Feito a partir de uma referência realista gerada no ElevenLabs (pedido do dono). `tubaR` é a receita (para `carneP`), `moldeTB(nv)` guarda cada versão e `vesteT` troca conforme a qualidade. Acima de 46 m da câmera fica a da Leve, que tem a mesma forma.
+- **Corpo:** duas peças com a mesma forma (barriga branca e costas cinza), divididas na linha `SB`, para o limite entre as cores ficar nítido sem triângulo a mais. Na Alta o material (tipo 11 com `man`) recorta esse limite pixel a pixel e mancha as costas.
+- **Boca:** na frente, as colunas de baixo da barriga sobem e viram o céu da boca, então ela é um buraco de verdade, com garganta. A queixada (`fj`) é uma casca que começa sob a garganta, para a pele esticar.
+- **Ossos novos (`OSSOT`):** `gen` (gengiva e dentes de cima, que avançam na mordida e se recolhem com a boca fechada), `oE` e `oD` (não há pálpebra: o olho vira e fica branco). `boca` continua sendo a queixada.
+- **Bote (`MOT`, `mordeT`, `tubaroes`):** só cena; alcance, dano e fuga continuam no servidor. Ele abre a boca a partir de 8,5 m, de frente para quem nada; morde bem aberto, a queixada fecha primeiro e a gengiva de cima desce logo depois, e ele sacode por meio segundo preso à vítima (`s.px`, `s.pz`), mesmo que o servidor já o leve embora. A mensagem `d` com `q: 'tubarao'` chama `mordidoT`; para os outros jogadores a cena começa pela distância (`P.nd` diz quem está nadando). Sem sangue: só água e espuma.
+- `asa(osso, frente, trás, grossura, cor)` faz qualquer barbatana em perfil de asa. Escala na cena: 1,13.
+- Triângulos: 0,9 mil na Leve, 3,4 mil na Média e 9,4 mil na Alta (antes 0,7, 2,5 e 7,3 mil). Uma chamada de desenho cada, e são no máximo três no mar.
 
 ## Enxada, pá e equipamento no chão (três versões)
 
