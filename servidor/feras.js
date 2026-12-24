@@ -65,7 +65,7 @@ module.exports = {
       }
       this.poePolvo(p);
       for (const b of p.br) if (b.golpe >= 0) {
-        b.golpe += dt * M.LENTO; if (!b.bt && b.golpe > .5) { b.bt = true; for (const o of [...this.js.values()]) if (o.modo !== 2 && b.lu && hypot(o.x - b.lu.x, o.z - b.lu.z) < 1.2) this.fere(o, b.f.d, 'polvo'); } if (b.golpe > .85) { b.golpe = -1; b.lu = null; }
+        b.golpe += dt * M.LENTO; if (!b.bt && b.golpe > .5) { b.bt = true; for (const o of [...this.js.values()]) if (o.modo !== 2 && b.lu && hypot(o.x - b.lu.x, o.z - b.lu.z) < 1.2) this.fere(o, b.f.d, 'polvo'); this.gastaJ(j, 5 + p.n * .4); if (j.mar !== this || !j.jg) break; } if (b.golpe > .85) { b.golpe = -1; b.lu = null; }
       }
     }
   },

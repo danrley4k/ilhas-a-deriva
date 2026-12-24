@@ -177,6 +177,7 @@ class Mar {
         if (!pe || ag - j.golpe < 380) return; const a = this.gado.find(a => a.id === d.id); if (!a || a.jp === j.id || !perto(a.x, a.z, 4.4)) return; j.golpe = ag;
         if (this.podeCacar(j, a)) { const D = M.danoDe(c.feitos, d.w)[0]; this.gastaArma(j, d.w); this.fereGado(j, a, D, j.x, j.z); } return;
       }
+      case 'jc': return this.consertaJ(j);
       case 'fn': case 'fp': if (pe) this.acaoForno(j, d); return;      // pôr na forja e pegar o que ficou pronto
       case 'as': case 'ap': if (pe) this.acaoFogo(j, d); return;       // pôr para assar e pegar o que ficou pronto
       case 'p': {                                                   // bater em outro jogador
@@ -599,5 +600,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./pesca.js'), require('./equipo.js'), require('./fogo.js'), require('./forno.js'), require('./golpes.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./pesca.js'), require('./equipo.js'), require('./fogo.js'), require('./forno.js'), require('./golpes.js'), require('./jangada.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };
