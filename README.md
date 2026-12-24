@@ -226,6 +226,8 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 - **Para testar:** `HORTA=60` faz tudo crescer 60 vezes mais rápido.
 
 - **Terra arada (`COISAS.arado`, até 16):** feita só com a enxada (ação `az`), sem material. No canteiro a planta cresce 20% mais rápido (`rap`).
+- **Tanque de chuva (`COISAS.tanque`, até 2):** enche com a chuva (`enche`: segundos de chuva forte até ficar cheio; uma pancada dá uns 55%) e rega sozinho o que estiver plantado e seco até `rg` metros, gastando `gole` por planta. `acertaTanques`, em `horta.js`, refaz a chuva desde a última vez, então também vale com a pessoa fora do jogo (até 2 dias). Dá para beber e encher o cantil nele (`tq`), em qualquer ilha. Na lista `hr`, `g` é o nível (0 a 1) e `w` diz se as bicas estão abertas.
+- **Chuva:** `chuvaEm` fica em `mundo.js` e sai do relógio, igual para o servidor e para a tela. Mudar a conta muda as duas coisas juntas.
 - **Cenoura e batata** também nascem sozinhas nas ilhas do tesouro (`TIPOS.cenouraM` e `batataM`, `mato`): a cada volta da ilha, só parte delas está lá. Dão o legume e a semente. As caixas, às vezes, trazem o legume.
 
 ## Equipamento: durabilidade, raridade e bigorna

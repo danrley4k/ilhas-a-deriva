@@ -244,7 +244,7 @@ class Mar {
       case 'cv': return this.cava(j, d);
       case 'ps': return this.lanca(j, d);                            // pescar: jogar a linha e puxar
       case 'pu': return this.puxa(j);
-      case 'pc': case 'tc': case 'pl': case 'rg': case 'hc': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
+      case 'pc': case 'tc': case 'pl': case 'rg': case 'hc': case 'tq': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
       case 'lc': return this.compra(j, d.k, d.b);                        // loja do Navio Mercante
       case 'lv': return this.vende(j, d.k);
       case 'mr': return this.recebe(j, d.d);                        // prêmio de uma missão completa
@@ -498,7 +498,7 @@ class Mar {
     for (const j of this.js.values()) if (j.cc && j.d) this.levaParado(j, ag);
     for (const j of [...this.js.values()]) { this.corpo(j, dt, ag); if (j.mar !== this) continue; if (j.modo === 2 && this.alt(j.x, j.z) < -2.6) j.fundo += dt; else j.fundo = max(0, j.fundo - dt * 2); if (j.arr) { if (j.modo !== 0 || !this.noBauDe(j, j.arr.il)) this.paraArrombar(j); else if (ag >= j.arr.ate) this.conclui(j); } }
     for (const il of this.ils) {
-      if (!il.m) continue;
+      if (!il.m) continue; if (il.conta && il.conta.co && ag > (il.tqP || 0)) { il.tqP = ag + 1000; this.passoTanques(il, ag); }
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && M.ocupada(il.pc, il.conta.mv, mascara(il.conta), p, il.conta.co)) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; if (il.conta) delete il.conta.cortes[n]; this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
       if (il.i >= CASAS) { if (il.i >= EVENTOS) this.mareEvento(il, dt); else this.mare(il, dt); if (!il.m) continue; if (il.ini.length) this.bichos(il, dt); } else if (il.atq) this.passoPiratas(il, dt, ag);
     }

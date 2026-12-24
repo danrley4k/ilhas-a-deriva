@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const M = require('../public/mundo.js');
 const { migra } = require('./eqbase.js');
-const LIMV = [8, 8, 3, 8, 8, 8];
+const LIMV = [8, 8, 1024, 8, 8, 8];      // o terceiro junta corte (32) e chapéu (32): corte + 32 × chapéu
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const codigo = n => Array.from(crypto.randomBytes(n), b => LETRAS[b & 31]).join('');
 const resumo = s => crypto.createHash('sha256').update(s).digest('hex');

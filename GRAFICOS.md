@@ -350,13 +350,13 @@ Triângulos por pessoa, antes e depois:
 - **Outros jogadores:** `corpoPar` monta corte novo na fila (`prepara`), em passos; até ficar pronto aparece o corte de sempre.
 - **Peso:** sem chapéu fica mais leve que com chapéu (Leve 4.650 a 5.370 triângulos). Uma chamada de desenho, como antes.
 
-**PEDIDO PARA O OUTRO CHAT (servidor), do dono, 24/12:** aumentar o limite do visual, porque vamos criar ainda mais cortes e chapéus. Em `servidor/contas.js`, trocar `LIMV` de `[8, 8, 3, 8, 8, 8]` para `[8, 8, 1024, 8, 8, 8]` (32 cortes × 32 chapéus). É só isso, e fica servindo para os próximos. O chat dos gráficos liga as opções na tela (`VLIM[2]` em `public/jogo.js`) depois que esse limite estiver no ar; ligar antes faz o servidor recusar a escolha. Testado assim em uma cópia: guarda, volta e os outros veem.
+**Limite do visual (feito, 24/12):** `LIMV` em `servidor/contas.js` já é `[8, 8, 1024, 8, 8, 8]` (32 cortes × 32 chapéus). O chat dos gráficos já pode ligar as opções na tela (`VLIM[2]` em `public/jogo.js`).
 
-## Coletor de chuva com tanque (24/12, só o desenho)
+## Coletor de chuva com tanque (24/12)
 
 - **O que é:** calha de lona que leva a chuva para uma tina de aduelas sobre estrado, tubo de nível com boia vermelha, torneira com balde e quatro bicas de bambu com chuveirinho de coco. Está em `jogo.js`, junto com as outras coisas do quintal: `tanque(F,N,q)`, nas três versões (1.029, 3.269 e 7.959 triângulos), dentro da malha única da horta. Nenhuma chamada a mais.
 - **Água viva:** só os pontos da água mudam de altura (`aguaCo`, `tanqueVivo`), sem refazer a malha. Com chuva, a água escorre pela calha e cai na tina.
-- **PEDIDO PARA O OUTRO CHAT (regras):** o tanque só aparece quando `COISAS.tanque` existir em `mundo.js`. Medidas para o encaixe: `l: .95, f: 1.0, t: 1.4`; `max` e custo ficam com vocês; `rg` é até onde rega (sem ele, 5,5 m). Em cada item de `I.co`: `g` de 0 a 1 é quanto tem de água e `w` ligado mostra as bicas regando os canteiros em volta.
+- **Regras (feitas, 24/12):** `COISAS.tanque` em `mundo.js` (`rg: 5.5`, até 2 por ilha) e `acertaTanques` em `servidor/horta.js`. Em cada item de `I.co`: `g` de 0 a 1 é quanto tem de água e `w` fica ligado uns 7 segundos quando rega.
 
 ## Falta fazer
 
