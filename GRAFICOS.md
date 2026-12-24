@@ -158,6 +158,15 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - `ESPL.on` fica ligado enquanto o reflexo é desenhado. Quem tem cópia simples (`userData.sb` ou `lg`) usa ela ali: não se nota e poupa de 25 a 60 mil triângulos na Alta.
 - `T.Material.prototype.onBuild` junta os valores das duas versões de um material. Sem isso, depois de ir e voltar de qualidade, faltava textura e o objeto sumia.
 
+## Natureza: pedra, basalto, gelo, seixo, graveto e pinheiro (três versões)
+
+- Ficam no bloco antes de `modelo`. `sob(nome, conta)` deixa o modelo para ser feito só quando a qualidade pede. `B` é da Leve, sem letra da Média, `A` da Alta e `LA` o da Alta de longe, tirado da mesma conta.
+- Na Alta usam o `mTo` (`mPedra` escolhe): `alisa` junta as faces com quina suave e dá o `aS`, `pinta` colore ponto a ponto. O tipo 14 de `superf` é rocha bruta: grão, rachas e líquen.
+- **Só manchas largas em `pinta`:** ruído fino na cor dos pontos fica quadriculado. O miúdo é do material.
+- Na ilha gelada a pedra vira `rochaN`, com neve em cima (`nomeP`). O nome do tipo não muda para o resto do jogo.
+- Pinheiro da Alta: material `mRe`, com tipo 6 (galho), 7 (galho com neve; por baixo mostra o 6) e 8 (miolo). A textura de `texFolhas` agora tem 1024 x 1024: folhas embaixo, pinheiro em cima.
+- A troca de perto e de longe das pedras é a 14 m no celular e 24 m no PC; seixo e graveto, 8 e 14 m.
+
 ## Falta fazer
 
 - **Enxada e pá (`pEnxada` e `pPa`, em `jogo.js`, modelo simples):** presas no osso da picareta (`fP`), com o cabo no eixo z e a lâmina para −y, como as outras. Em `empunha`, `fEn` e `fPa`. O golpe é o da picareta
@@ -166,8 +175,8 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - **O que está no fogo:** o espeto mostra carne também quando é peixe. O servidor já manda o tipo em `chegaAssa`: `d.c` é o que está assando agora (`carne`, `sardinha`, `robalo`…)
 
 
-- só Leve e Média, falta a Alta realista: pedra grande
-- um modelo só para todas: graveto, pedrinha, pinheiro, tubarão
+- um modelo só para todas: tubarão
+- rosto com expressões
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
