@@ -189,9 +189,16 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - **Piscar:** agora vem do osso `ol`: o recuo dele em z diz ao material `mPe` quanto a pálpebra (tipo 8) fecha. Os dois números da conta estão em `rosto` e no material; quem mudar um muda o outro.
 - **Dentes e vão da boca:** só aparecem quando a boca abre. Superfície muito pequena feita com `sup` precisa de `e:.05`, senão sai virada do avesso.
 
+## Partículas: pó, fumaça, água, faísca, folha e lasca (três versões)
+
+- **Como usar:** nada muda para quem chama `solta(x, y, z, cor, n, opções)`. O tipo sai da cor e das opções (`tipoPt`): cor forte com um canal no máximo é faísca (com `c` ou tamanho acima de 0,25 é fogo), com `c` é pó ou fumaça, azul-clara é água, `fixo` é pedaço redondo e o resto é lasca, ou folha se for verde. Para mandar no tipo, passe `k` (0 pó, 1 água, 2 faísca, 3 fogo, 4 lasca, 5 redondo).
+- **Peso:** uma chamada de desenho para todas e 2 triângulos por partícula (antes eram 20). Não entram no reflexo da água.
+- **Versões:** a Leve usa forma simples, a Média ganha textura e brilho, a Alta ganha volume pela luz. Na Média e na Alta, respingo grande levanta névoa, pancada grande levanta pó e a fogueira solta fumaça.
+- **Dados:** a matriz de cada partícula não é uma matriz: guarda posição, tamanho, velocidade, tipo, vida e giro. Não use `setMatrixAt` nela, a não ser com `zero` para apagar.
+
 ## Falta fazer
 
-- fumaça e faíscas macias
+- nada pedido por enquanto
 
 ## Farol que dá para entrar (níveis 2 a 5)
 

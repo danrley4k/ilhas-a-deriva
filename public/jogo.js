@@ -1306,7 +1306,7 @@ Object.assign(U,{uO:{value:null},uR:{value:null},uRM:{value:new T.Matrix4()},uCh
 const ESPL={rt:null,on:false,c:new T.PerspectiveCamera(),k:0,f:V(),p:new T.Plane(),v:new T.Vector4(),q:new T.Vector4(),cor:new T.Color(),fog:new T.Color(),tam:new T.Vector2()};
 // o que não aparece no reflexo fica na camada 1: mar, céu, capim, letreiros e partículas
 const soAqui=o=>{o.layers.set(1);return o};
-function agua(){mLava.defines.QAG=mNuv.material.defines.QAG=QA.agua;const d=mar.material.defines;if(d.QAG!==QA.agua){d.QAG=QA.agua;mar.material.needsUpdate=true}
+function agua(){mLava.defines.QAG=mNuv.material.defines.QAG=mP.material.defines.QAG=QA.agua;const d=mar.material.defines;if(d.QAG!==QA.agua){d.QAG=QA.agua;mar.material.needsUpdate=true}
  if(QA.agua==2){if(!U.uO.value)U.uO.value=ondas();S.traverse(o=>{const m=o.material;if(m&&m.transparent&&o!==muro&&o!==mNuv)o.layers.set(1)})}else if(ESPL.rt){ESPL.rt.dispose();ESPL.rt=null;U.uR.value=null}}
 /* desenha a cena vista de baixo do nível do mar em uma imagem pequena. O alvo finge ser a tela, para usar os mesmos materiais já prontos, sem preparar tudo de novo */
 function espelho(){
@@ -3501,12 +3501,74 @@ function bichos(dt){
   e.b0.visible=e.b1.visible=v;if(v){const y=e.y+(e.f.ht?e.f.ht+.35:1.5*e.f.e),w=e.k==11?4.4:e.k==3?1.7:e.k==7?1.35:.95,q=max(.001,e.hp/100);e.b0.position.set(e.x,y,e.z);e.b0.scale.set(w+.08,.17,1);e.b1.position.copy(e.b0.position);e.b1.center.set(.5/q,.5);e.b1.scale.set(w*q,.1,1)}}}
 function morreB(d){const e=BI.get(d.e);if(!e)return;const p=hypot(PL.x-e.x,PL.z-e.z)<60;if(d.a){if(p)solta(e.x,0,e.z,'#eafffb',14,{e:1});tiraB(e);return}e.cai=.001;e.b0.visible=e.b1.visible=false;if(p)sonoro('morreu',e.x,e.z,65,fimS(e));if(e.k==3&&p)aviso('Rei caranguejo derrotado');if(e.k==7&&p)aviso('Urso derrotado')}
 
-/* ───────── partículas ───────── */
-const NP=260,pt=[...Array(NP)].map(()=>({v:0})),mP=new T.InstancedMesh(ico3(1,0),new T.MeshLambertMaterial(),NP);mP.frustumCulled=false;mP.setColorAt(0,new T.Color());S.add(mP);let ip=0;
-const cT=new T.Color(),zero=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<NP;i++)mP.setMatrixAt(i,zero);
-function solta(x,y,z,cor,n,o={}){for(let i=0;i<n;i++){const p=pt[ip],a=random()*6.28,f=(o.f??3)*(.4+random());Object.assign(p,{x:x+(random()-.5)*(o.e??.4),y:y+(random()-.5)*(o.e??.4)*.6,z:z+(random()-.5)*(o.e??.4),vx:cos(a)*f*.6+(o.vx||0),vy:(o.vy??3)*(.6+random()*.7),vz:sin(a)*f*.6+(o.vz||0),g:o.g??-11,s:(o.s??.09)*(.6+random()*.8),c:o.c??0,a:o.a??1,v:o.h?o.v:(o.v??.8)*(.7+random()*.6),q:o.q??null,h:o.h||0});if(o.fixo)p.s=o.s;p.t=p.v;mP.setColorAt(ip,cT.set(cor).multiplyScalar(.85+random()*.3));ip=(ip+1)%NP}mP.instanceColor.needsUpdate=true}
+/* ───────── partículas: uma chamada de desenho para todas. Cada uma é um quadradinho virado para a câmera e o material desenha conforme o tipo:
+   0 poeira e fumaça (tufo macio), 1 água (gota), 2 faísca e brasa (risco de luz), 3 fogo que vira fumaça, 4 lasca, folha ou caco girando, 5 pedaço redondo.
+   solta() descobre o tipo pela cor e pelas opções (tipoPt); k nas opções força um. A matriz de cada uma guarda dados: [x,y,z,tamanho] [velocidade,tipo] [vida 1→0, sorteio, achatado, giro] ───────── */
+const NP=260,pt=[...Array(NP)].map(()=>({v:0})),mP=soAqui(new T.InstancedMesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,defines:{QAG:0},transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+ vertexShader:`uniform vec2 uF;varying vec2 vL;varying vec3 vC;varying vec4 vP;varying vec2 vR;varying float vN;
+void main(){vec4 A=instanceMatrix[0],B=instanceMatrix[1],C=instanceMatrix[2];vL=position.xy;vC=instanceColor;vP=vec4(B.w,C.y,C.x,C.w);vR=vec2(1.);vN=0.;float s=A.w,t=B.w;
+ if(s<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}
+ vec4 v=viewMatrix*vec4(A.xyz,1.);vec2 q=position.xy;float fr=0.;
+ if(t<.5||t>2.5&&t<3.5){float g=C.y*6.28+C.w*.12,c=cos(g),n=sin(g);vR=vec2(c,n);v.xy+=vec2(q.x,q.y*mix(1.,C.z,.6))*s*2.3;fr=s*1.7;vN=smoothstep(.45,1.7,-v.z);}
+ else if(t<2.5){vec2 w=(viewMatrix*vec4(B.xyz,0.)).xyz.xy;float l=length(w);vec2 d=l>.02?w/l:vec2(0.,1.);float W=s*(t<1.5?.60+.35*fract(C.y*5.):1.2),L=W*(t<1.5?C.z:1.)+(t<1.5?min(l*.016,s*2.2):min(l*.026,s*9.));vR=vec2(L/W,1.);v.xy+=d*q.x*L+vec2(-d.y,d.x)*q.y*W;}
+ else{float g=C.y*6.28+C.w,c=cos(g),n=sin(g),f=t<4.5?.28+.72*abs(cos(C.w*.73+C.y*9.)):1.;vN=f;bool fo=vC.g>vC.r*1.12;vec2 p=t<4.5?vec2(q.x*(fo?1.5:1.45),q.y*(fo?.86:.34+.62*fract(C.y*7.))*f):q*1.04;p.y*=mix(1.,C.z,.7);v.xy+=vec2(p.x*c-p.y*n,p.x*n+p.y*c)*s;}
+ gl_Position=projectionMatrix*v;
+ // o tufo chega um pouco para a frente, para o chão não cortar a borda dele
+ if(fr>0.){vec4 z=projectionMatrix*vec4(v.xyz*(1.-min(.5,fr/max(.1,-v.z))),1.);gl_Position.z=z.z/z.w*gl_Position.w;}
+}`,
+ fragmentShader:`uniform sampler2D uN;uniform float uLuz;uniform vec3 uSol,uSolC;varying vec2 vL;varying vec3 vC;varying vec4 vP;varying vec2 vR;varying float vN;
+void main(){float t=vP.x,k=vP.z,r=length(vL),a=1.,ad=0.;vec3 c=vC,lz=mix(vec3(.16,.19,.27),vec3(1.),uLuz);
+ if(t<.5||t>2.5&&t<3.5){if(r>1.)discard;vec2 u=vec2(vL.x*vR.x-vL.y*vR.y,vL.x*vR.y+vL.y*vR.x);
+#if QAG>0
+  vec4 n=texture2D(uN,u*.105+vec2(fract(vP.y*7.3),fract(vP.y*3.1))+(1.-k)*.03);float e=smoothstep(1.,.12,r+(.5-n.a)*(.75+.5*(1.-k)));
+#else
+  vec4 n=vec4(.5);float e=smoothstep(1.,.05,r)*.8;
+#endif
+  a=e*min(1.,k*1.7)*smoothstep(0.,.10,1.-k)*vN*.50;
+#if QAG>1
+  vec2 g=vec2(n.a-texture2D(uN,u*.105+vec2(fract(vP.y*7.3)+.02,fract(vP.y*3.1)+.02)+(1.-k)*.03).a);float lu=clamp(.62+.34*vL.y*(1.-.4*r)+g.x*1.6,0.,1.25);
+#else
+  float lu=.70+.26*vL.y;
+#endif
+  c*=(.62+.55*lu+(n.r-.5)*.22)*lz;
+  if(t>2.5){float q=smoothstep(.25,.85,k+(n.a-.5)*.5);c=mix(vec3(.10,.085,.08)*lz,mix(vC*vec3(1.,.62,.5),vec3(1.,.62,.16),e*e*.75),q);ad=q*.30;a=min(1.,a*1.35);}}
+ else if(t<1.5){vec2 p=vL*vec2(1.,1.);r=length(p);if(r>1.)discard;a=smoothstep(1.,.70,r)*(.66+.32*r*r)*min(1.,k*3.);c*=(.86+.22*vL.x)*lz;
+#if QAG>0
+  float b=smoothstep(.34,.10,length(p-vec2(.34,.30)));c+=b*lz;a=max(a,b*min(1.,k*3.));
+#endif
+ }
+ else if(t<2.5){vec2 p=vec2(vL.x*vR.x,vL.y);float x=max(abs(p.x)-vR.x+1.,0.),q=length(vec2(x,p.y));if(q>1.)discard;float ca=vR.x>1.25?mix(.12,1.,smoothstep(-1.,.75,vL.x)):1.,co=smoothstep(.40,.12,q),ha=1.-q;ha*=ha;
+#if QAG>1
+  ha=ha*ha*.45+ha*.20;
+#else
+  ha*=.36;
+#endif
+  float f=min(1.,k*2.4)*ca;c=mix(vC*mix(vec3(1.,.42,.16),vec3(1.,.80,.46),smoothstep(.1,.8,k)),vec3(1.,.93,.70),co*.75*smoothstep(.35,.9,k));a=(co+ha*(1.-co))*f;ad=1.-co*.95;}
+ else if(t<4.5){vec2 p=vL;float j=.5+.5*sin(p.x*9.+vP.y*40.),l;if(vC.g>vC.r*1.12)l=abs(p.y)-(1.-p.x*p.x)*.92;else l=max(abs(p.y)-(.92-.38*abs(p.x)-.22*j),abs(p.x)-(.96-.22*sin(p.y*7.+vP.y*20.)*.5-.11));
+  if(l>0.)discard;c*=(.55+.62*vN)*(1.+.20*vL.y)*lz;if(vC.g>vC.r*1.12)c*=1.-.28*smoothstep(.10,.02,abs(p.y));
+#if QAG>0
+  else c*=.82+.36*texture2D(uN,p*vec2(.03,.16)+vP.y).r;
+#endif
+  a=min(1.,k*5.);}
+ else{float an=atan(vL.y,vL.x),R=1.-.10*(1.+sin(an*3.+vP.y*30.))*.5-.07*(1.+sin(an*5.-vP.y*50.))*.5;r/=R;if(r>1.)discard;vec3 n=vec3(vL/R,sqrt(max(0.,1.-r*r)));vec3 l=normalize((viewMatrix*vec4(uSol,0.)).xyz);float d=max(dot(n,l),0.);
+#if QAG>0
+  c*=.62+.76*texture2D(uN,vL*.13+vP.y).a;c+=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),18.)*.07*lz;
+#endif
+  c*=(.42+.75*d+.10*n.y)*lz;a=smoothstep(1.,.93,r)*min(1.,k*5.);}
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ gl_FragColor=vec4(gl_FragColor.rgb*a,a*(1.-ad));}`}),NP));mP.frustumCulled=false;mP.renderOrder=8.5;mP.setColorAt(0,new T.Color());S.add(mP);let ip=0;
+const cT=new T.Color(),cPo=new T.Color('#d8ccb2'),zero=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<NP;i++)mP.setMatrixAt(i,zero);
+// o tipo pela cor: luz é cor forte com um canal no máximo, água é azul-clara, e o que cresce (c) é poeira ou fumaça
+const tipoPt=(c,o)=>{const M=max(c.r,c.g,c.b),h=c.getHex(),r=h>>16&255,g=h>>8&255,b=h&255;return o.fixo?5:M>1.001||max(r,g,b)>253&&min(r,g,b)<214?o.c||o.s>.25?3:2:o.c?0:b>=r&&b>=g*.95?1:4};
+function solta(x,y,z,cor,n,o={}){cT.set(cor);const k=o.k??tipoPt(cT,o),M=max(1,cT.r,cT.g,cT.b),cr=cT.r/M,cg=cT.g/M,cb=cT.b/M;for(let i=0;i<n;i++){const p=pt[ip],a=random()*6.28,f=(o.f??3)*(.4+random());Object.assign(p,{x:x+(random()-.5)*(o.e??.4),y:y+(random()-.5)*(o.e??.4)*.6,z:z+(random()-.5)*(o.e??.4),vx:cos(a)*f*.6+(o.vx||0),vy:(o.vy??3)*(.6+random()*.7),vz:sin(a)*f*.6+(o.vz||0),g:o.g??-11,s:(o.s??.09)*(.6+random()*.8),c:o.c??0,a:o.a??1,v:o.h?o.v:(o.v??.8)*(.7+random()*.6),q:o.q??null,h:o.h||0,k,w:0,wv:(random()-.5)*(k==4?26:k==5?8:3),r:random()});if(o.fixo)p.s=o.s;p.t=p.v;cT.setRGB(cr,cg,cb).multiplyScalar(k==2||k==3?1:.85+random()*.3);mP.setColorAt(ip,cT);ip=(ip+1)%NP}mP.instanceColor.needsUpdate=true;
+ // respingo grande levanta névoa, e pancada grande levanta pó (Média e Alta)
+ if(QL&&k!=0&&!o.c&&(k==1&&n>=8||k==4&&n>=12&&cg<cr))solta(x,y+.12,z,k==1?'#eefbff':cT.setRGB(cr,cg,cb).lerp(cPo,.6),QL==2?4:3,{k:0,e:(o.e??.4)*1.3,f:(o.f??3)*.3,vy:1.1,g:-1.2,s:.10,c:2.2,v:k==1?.75:.6})}
 let nViv=0;
-function particulas(dt){let u=-1;for(let i=0;i<NP;i++)if(pt[i].v>0)u=i;if(u<0){mP.visible=false;nViv=0;return}mP.visible=true;mP.count=nViv=u+1;for(let i=0;i<=u;i++){const p=pt[i];if(p.v<=0)continue;p.v-=dt;if(p.v<=0){mP.setMatrixAt(i,zero);continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.q!==null&&p.y<p.q&&p.vy<0){p.y=p.q;p.vy*=-.42;p.vx*=.6;p.vz*=.6}if(p.h&&p.t-p.v>p.h){const k=1-Math.exp(-dt*11);p.g=0;p.vy=p.vx=p.vz=0;p.q=null;p.x+=(PL.x-p.x)*k;p.y+=(PL.y+1.15-p.y)*k;p.z+=(PL.z-p.z)*k}const k=p.v/p.t,s=p.s*(p.c?(1+(1-k)*p.c)*min(1,k*3):min(1,k*2.5));M4.makeScale(s,s*p.a,s).setPosition(p.x,p.y,p.z);mP.setMatrixAt(i,M4)}mP.instanceMatrix.needsUpdate=true}
+function particulas(dt){let u=-1;for(let i=0;i<NP;i++)if(pt[i].v>0)u=i;if(u<0){mP.visible=false;nViv=0;return}mP.visible=true;mP.count=nViv=u+1;const E=mP.instanceMatrix.array,ar=Math.exp(-dt*2.4);for(let i=0;i<=u;i++){const p=pt[i],j=i*16;if(p.v<=0)continue;p.v-=dt;if(p.v<=0){E[j+3]=0;continue}
+  // poeira e fumaça perdem o embalo e ficam no ar
+  if(p.k==0){p.vx*=ar;p.vz*=ar;p.vy=p.vy*ar+p.g*dt*(p.g<0?.3:1)}else p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.w+=p.wv*dt;if(p.q!==null&&p.y<p.q&&p.vy<0){p.y=p.q;p.vy*=-.42;p.vx*=.6;p.vz*=.6;p.wv*=.45}if(p.h&&p.t-p.v>p.h){const k=1-Math.exp(-dt*11);p.g=0;p.vy=p.vx=p.vz=0;p.q=null;p.x+=(PL.x-p.x)*k;p.y+=(PL.y+1.15-p.y)*k;p.z+=(PL.z-p.z)*k}
+  const k=p.v/p.t;S_=p.s*(p.c?(1+(1-k)*p.c)*(p.k==0||p.k==3?1:min(1,k*3)):min(1,k*2.5));E[j]=p.x;E[j+1]=p.y+(p.k==0?S_*1.1:0);E[j+2]=p.z;E[j+3]=S_;E[j+4]=p.vx;E[j+5]=p.vy;E[j+6]=p.vz;E[j+7]=p.k;E[j+8]=k;E[j+9]=p.r;E[j+10]=p.a;E[j+11]=p.w}mP.instanceMatrix.needsUpdate=true}
 
 /* ───────── folhas soltas: caem em zigue-zague, pousam no chão e somem depois de um tempo. Uma chamada de desenho, só quando há alguma ───────── */
 const NFO=44,FOL=[...Array(NFO)].map(()=>({v:0})),mFol=(()=>{const g=new T.BufferGeometry(),p=[],n=[],c=[],U_=[0,.16,.46,.8,1],W_=[0,.30,.40,.25,0],a=new T.Color('#3f8c36'),b=new T.Color('#ffffff'),q=new T.Color(),v=U_.map((u,i)=>[-1,0,1].map(s=>{q.set('#79b85a').lerp(b,.25+u*.6+(s?0:.12));return[[s*W_[i],Math.sin(u*PI)*.10+abs(s)*W_[i]*.22,u-.5],V(-s*.42,1,-cos(u*PI)*.3).normalize().toArray(),q.toArray()]})),t3=(...l)=>{for(const[i,j]of l){p.push(...v[i][j][0]);n.push(...v[i][j][1]);c.push(...v[i][j][2])}};
@@ -5233,7 +5295,7 @@ function vidas(dt){
 /* ───────── chão que reage: capim que abre passagem, pegadas na areia, na neve e na cinza, e água que espirra no raso. Desligado na Leve ───────── */
 // 0 nada (piso, píer, jangada), 1 areia, 2 neve, 3 cinza, 4 grama, 5 água rasa
 function chaoTipo(x,z,y){const I=ilhaEm(x,z,1.7);if(!I)return 0;const h=altI(I,x,z)-I.sink;if(abs(y-h)>.2)return 0;if(h<ondaR(x,z)-.03)return 5;const b=I.m.b,X=x-I.x,Z=z-I.z;if(b=='gelo')return 2;return h<1.2||trilha(I.m,X,Z)>.5||b=='praia'&&tomChao(I.m,X,Z)<.5?b=='vulcao'?3:1:b=='vulcao'?3:4}
-const POEIRA=['#d9c48d','#efd79b','#ffffff','#6b5f5c','#8fae6a','#eafcff'];
+const POEIRA=['#d9c48d','#efd79b','#ffffff','#6b5f5c','#bdb489','#eafcff'];
 const NPG=96,mPeg=(()=>{const g=new T.PlaneGeometry(2,2).rotateX(-PI/2).rotateY(PI);g.setAttribute('aP',new T.InstancedBufferAttribute(new Float32Array(NPG*4),4));
  const m=new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:`attribute vec4 aP;uniform float uT;uniform vec3 uSol;varying vec2 vL,vS;varying float vA,vK,vE;void main(){vL=position.xz;vK=aP.z;vE=aP.w;float t=uT-aP.x;
  vec4 w=instanceMatrix*vec4(position,1.),v=viewMatrix*w;vA=(1.-smoothstep(.45,1.,t/max(aP.y,.01)))*(1.-smoothstep(26.,48.,-v.z));vS=vec2(dot(normalize(instanceMatrix[0].xyz),uSol),dot(normalize(instanceMatrix[2].xyz),uSol));
@@ -5287,7 +5349,7 @@ const cLv=new T.Color();
 function fumo(){const c=estado=='inicio'?ISL[0]:PL;let I=null,md=900;for(const q of ISL)if(q.m.b=='vulcao'&&q.g.visible){const d=hypot(c.x-q.x,c.z-q.z);if(d<md){md=d;I=q}}mFum.visible=!!I;if(!I)return;const n=[9,16,NFU][QL];mFum.count=n;mFum.material.uniforms.uNf.value=n;mFum.position.set(I.x,I.m.topo-3.6-I.sink,I.z)}
 function efeitos(dt){
  tFum-=dt;if(tFum<=0){tFum=.16;fogoP=null;let md=70;const c=estado=='inicio'?ISL[0]:PL;for(const I of ISL){const d=hypot(c.x-I.x,c.z-I.z);if(I.m.b=='vulcao'&&d<130&&!leve&&random()<.34){const a=random()*6.28,r=random()*3.4,y=I.m.topo-3.3-I.sink;solta(I.x+cos(a)*r,y,I.z+sin(a)*r,cLv.set(random()<.5?'#ff9a2a':'#ff5a10').multiplyScalar(lerp(46,3.2,ss(.1,.75,U.uLuz.value))),QL==2?6:3,{e:.3,f:1.5,vy:6.2,g:-9.5,s:.075,v:1.5,q:y-.4})}if(I.fogo&&I.f&1&&d<md){md=d;fogoP=I}}
-  if(fogoP){const f=fogoP.fogo.position;solta(fogoP.x+f.x,f.y+1-fogoP.sink,fogoP.z+f.z,'#ff9a3c',1,{e:.45,f:.35,vy:1.9,g:.5,s:.032,v:1.3})}}
+  if(fogoP){const f=fogoP.fogo.position;solta(fogoP.x+f.x,f.y+1-fogoP.sink,fogoP.z+f.z,'#ff9a3c',1,{e:.45,f:.35,vy:1.9,g:.5,s:.032,v:1.3});if(QL&&random()<.5)solta(fogoP.x+f.x,f.y+1.5-fogoP.sink,fogoP.z+f.z,'#b3aca6',1,{e:.20,f:.10,vy:1.9,g:1.9,s:.10,c:3.8,v:2.8,vx:.30})}}
  if(fogoP&&fogoP.m&&fogoP.fogo){const f=fogoP.fogo;const cl=1.25-U.uLuz.value,tr=sin(uT.value*11)*.12+sin(uT.value*23)*.09;brasa.intensity=38*(1+tr)*cl;brasa.position.set(fogoP.x+f.position.x,f.position.y+1.3-fogoP.sink,fogoP.z+f.position.z);f.scale.set(1+sin(uT.value*13)*.08,1+sin(uT.value*9)*.14,1);f.updateMatrixWorld()}else brasa.intensity=0;fumo();rastros(dt);chaoVivo(dt);aros(dt);gaivotas();riscos(dt);precipita(dt);vidas(dt);
  if(jg.leme.visible){const v=lerp(jg.vl||0,clamp((B.inc||0)*4.6,-.62,.62),firme(6,dt));jg.vl=v;for(const m of jg.folhas)m.rotation.y=v}
  {const bt=jg.tampa,q=bt.userData,ab=!!(CXA&&CXA.m)&&estado=='base'&&!CAR&&jg.casco.visible;if(q.a===undefined)q.a=0;if(ab&&!q.ab){SOM.bau();const p=jg.bau.localToWorld(kcP.set(.1,.8,0));solta(p.x,p.y,p.z,'#ffd35c',8,{e:.5,f:.6,vy:2,g:-3.5,s:.03,v:.8})}else if(!ab&&q.ab)SOM.fechaBau();q.ab=ab;if(mola(q,ab?1.72:0,dt))bt.rotation.x=-q.a}jg.ossos();
