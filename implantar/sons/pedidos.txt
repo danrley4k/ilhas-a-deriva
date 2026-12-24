@@ -1,0 +1,120 @@
+passo_areia|dry beach sand
+machada|Axe chopping
+l_praia|waves rolling onto
+passo_grama|walking on short grass
+passo_madeira|wooden dock planks
+passo_pedra|on a stone floor
+passo_agua|ankle-deep
+passo_neve|fresh snow
+passo_cinza|volcanic gravel
+cai|Feet landing
+pula|Quick jump
+braca|swimming arm stroke
+agua|Person falling into the sea
+arvore|Tree cracking
+pedra|striking hard rock
+quebra|Big rock breaking
+ferro|iron ore
+ouro|gold ore
+obsidiana|volcanic glass
+terra|Shovel digging
+fibra|plant fibers
+quebrou|tool handle snapping
+madeira|Wooden log set down
+obra|three quick hits
+martelo|Hammer hitting a wooden plank, one
+desfaz|pried loose
+bigorna|anvil
+derrete|Molten metal
+bau|chest lid opening
+fechaBau|chest lid closing
+abre|crate being cracked
+porta_abre|door opening
+porta_fecha|door closing
+come|crunchy fruit
+come_coco|Coconut
+bebe|drinking water
+chia|hot grill, short
+puxa|bow being drawn
+solta|Bow releasing
+crava|Arrow hitting
+golpe_leve|Fast stick swing
+golpe_pesado|heavy axe swing
+golpe_espada|sword slash
+acerto_carne|Blunt weapon
+acerto_espada|Sword hit landing
+acerto_casca|big crab shell, one
+acerto_mole|wet octopus
+acerto_fantasma|Hit on a ghost
+dano_h|Adult man taking
+dano_m|Adult woman taking
+morte_h|Adult man defeated
+morte_m|Adult woman defeated
+morreu|Animal body dropping
+morreu_caranguejo|shell crumbling
+morreu_lobo|Wolf short whimper
+morreu_urso|Big bear low
+morreu_polvo|Giant sea creature
+morreu_pirata|Gruff pirate man defeated
+morreu_fantasma|Ghost dissolving
+morreu_chefe|golem collapsing
+rosna|Wolf aggressive
+uivo|wolf howling
+urra|bear roaring
+silva|Snake hissing
+abocanha|claw snapping
+patas|legs scuttling
+cacareja|hen clucking
+grunhe|pig grunting
+bale|goat bleating
+pirata|battle yell
+corneta|war horn
+lamento|Ghost moaning
+tubarao|Underwater danger
+monstro|sea monster roar
+tentaculo|tentacle slamming
+pisao|giant heavy footstep
+pancada|stone fist
+meteoro|Meteor falling
+estrondo|Huge explosion
+surge|Island rising
+onda|huge ocean wave
+nevoa|Ghost ship
+trovao|Close thunder
+trovao_longe|Distant thunder
+gaivota|seagull
+passarinho|tropical bird
+coruja|owl hooting
+range|raft creaking
+pano|Canvas sail
+coracao|heartbeat
+veneno|Poison effect
+barriga|stomach growling
+l_mar|Open calm sea
+l_vento|sea breeze
+l_chuva|tropical rain
+l_teto|wooden roof
+l_fogo|campfire
+l_fritura|Meat sizzling
+l_casco|small wooden raft moving
+l_vulcao|Volcano crater
+l_noite|soft crickets
+clique|Wooden button click
+abreJ|backpack flap
+erro|action denied
+aviso|Friendly game notification
+msg|Chat message
+chama|Friend invitation
+alerta|Danger alert
+conta|Countdown tick
+meta|Task completed
+fisga|Fish biting
+sino|ship bell
+moeda|gold coins
+raro|Rare treasure
+vence|Victory fanfare
+nivel|Level up
+pega|Picking up a small item
+tilinta|metal pieces clinking
+brilho|Precious gem
+corda|Rope being pulled

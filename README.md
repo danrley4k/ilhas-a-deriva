@@ -167,7 +167,10 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 ### Sons (public/som.js)
 
 - Só toca gravação: nenhum som é gerado por código. `som.js` tem o motor e a lista `SOM`; `jogo.js` só diz quando tocar. Passos, nado, queda, bichos e o som de fundo saem de `sons(dt)`.
-- As gravações vêm em um arquivo só (`PACOTE`, no alto de `som.js`; o formato está explicado lá). Vazio, o jogo fica mudo e nem liga o áudio do aparelho. Nome sem gravação também fica mudo.
+- As gravações vêm em um arquivo só, `public/sons.pac` (2,4 MB; o formato está explicado no alto de `som.js`). Ele é baixado no primeiro toque na tela e fica guardado no navegador; o nome leva a versão (`?v=`), então pacote novo é baixado de novo.
+- As mais usadas são abertas logo, uma por vez. As de evento, chefe e tempestade (`r: 1`) só quando alguém pede, e tocam assim que ficam prontas. Som contínuo que para de ser usado sai da memória.
+- **Trocar ou criar um som:** as gravações foram feitas no ElevenLabs, no fluxo "Ilhas à Deriva - sons". Em `implantar/sons` estão os pedidos (`pedidos.txt`), quem baixa (`baixa.py`), as medidas (`mede.py`) e quem limpa, separa os passos, iguala o volume e junta tudo (`monta.py`, com o volume de cada som em `VOL`). Gravação ruim vai para `fora.txt`. Depois de montar, troque a versão em `PACOTE`.
+- Teste: `sons.js` toca todos no jogo e mede o volume de cada um; `mudo.js` confere que nada toca com o pacote vazio.
 - `SOM.nome()` toca no centro; `sonoro('nome', x, z, alcance, ...)` toca vindo daquele lugar (baixo e abafado de longe, do lado certo). Atraso sempre com `at`, nunca com setTimeout.
 - `Som.ambiente({...})` diz quanto de cada som contínuo (mar, vento, chuva, fogo, casco, vulcão, grilos) deve estar tocando; em zero, ele é desligado de verdade.
 - Volume: `ilhas-volE` e `ilhas-volA` (0 a 100, 70 é o normal). `Som.quieto(ms)`: não tocou nada nesse tempo (passos e fundo não contam); serve para o clique e o aviso não tocarem em cima de outro som.
