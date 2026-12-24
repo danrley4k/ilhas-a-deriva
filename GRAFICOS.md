@@ -249,6 +249,14 @@ O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha
 - **Sabre**: os piratas usam o mesmo desenho do sabre pirata (`PS`, no osso `fL`, dentro do corpo deles). O do capitão é dourado, com cordão. `pSabre` saiu.
 - Jangada dos piratas, com a cópia da sombra: Leve 6,0 para 6,2 mil triângulos, Média 20,1 para 21,0 mil, Alta 42,4 para 44,4 mil. Nenhuma chamada a mais.
 
+## Mãos (três versões)
+
+- A mão é montada junto do braço, em `moldePP` (o antigo `mao` saiu). O punho continua o antebraço, a palma alarga até os nós e cada dedo é um tubo por um caminho (`dedo`), com a ponta redonda. Antes havia um vão entre o braço e a mão.
+- **Abrir a mão:** os dedos seguem `gE` e `gD` aos poucos, pelo caminho (`p.w`, que `sup` passa ao osso). Antes metade de um anel ia com o osso e a outra não, e a ponta virava lasca.
+- O fechado em volta do cabo tem o mesmo lugar e tamanho de sempre: as ferramentas não mudaram.
+- Também: pulseira com fivela assentada, cinto por fora da camisa na Leve, passadores encostados na calça e, na jangada dos piratas da Leve, a caveira que não some mais dentro do pano.
+- Triângulos por pessoa: Leve +58, Média +658, Alta +1.286. De longe não mudou.
+
 ## Falta fazer
 
 - nada pedido por enquanto
