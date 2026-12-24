@@ -1,10 +1,10 @@
 {
-  "id": "2026-12-24-navio",
+  "id": "2026-12-24-barco20",
   "t": [
-    "Navio do nível 5 ao 20, separado da jangada. Ele é mais lento e muito mais forte",
-    "Na ponta do seu píer você escolhe qual usar, melhora o navio e constrói as peças",
-    "Canhões: 1 no nível 5, 2 no nível 9, 3 no nível 13 e 4 no nível 17",
-    "Chegue perto do canhão, use e mire no mar. Cada tiro gasta 1 bala e 1 pólvora",
-    "Bala e pólvora saem da forja. O enxofre vem das rochas do Vulcão Negro"
+    "O barco agora é um só: a jangada vai evoluindo do nível 1 ao 20 e vira navio",
+    "Tudo na ponta do píer, no botão Evoluir. Quem já tinha navio ficou com os dois barcos",
+    "O píer agora vai até o nível 12, e cada nível tem uma vantagem nova",
+    "Píer nível 5: libera o 2º barco. Você escolhe qual fica na água",
+    "Se o seu único barco afundar, você usa uma jangada de reserva até consertar"
   ]
 }

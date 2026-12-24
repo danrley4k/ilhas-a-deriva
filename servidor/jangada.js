@@ -4,7 +4,7 @@
    Perto do Navio Mercante nada gasta. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
 const { hypot, abs, max, min, round, sin, cos } = Math;
-const { vazio } = require('./contas.js'), { sincN } = require('./nau.js');
+const { vazio, mascara } = require('./contas.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const mx = c => M.VIDAJ(c.feitos), temJ = M.temBarco, vida = c => min(mx(c), c.jv === undefined ? mx(c) : c.jv);
 
@@ -26,13 +26,13 @@ module.exports = {
   naufraga(j) {
     const c = j.conta, [x, z] = j.jg, g = {}; for (const k in c.bj) if (c.bj[k] > 0) g[k] = c.bj[k];
     for (const a of [...this.gado]) if (a.mas === c.id) this.gado.splice(this.gado.indexOf(a), 1); c.nav = []; if (Object.keys(g).length) { c.bj = vazio(); const b = { id: this.prox++, x, z, h: .1, itens: vazio(), n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); for (const k in g) b.itens[k] = g[k]; this.todos({ t: 'bo', b: this.desenho(b) }); }
-    const nau = !!c.feitos.nau; if (nau) { const N = c.nau; N.q = 1; N.uso = 0; if (N.jv === undefined) delete c.jv; else c.jv = N.jv; delete N.jv; sincN(c); } else { c.amarrada = false; c.troncos = M.TRONCOS >> 1; delete c.jv; } const s = JSON.stringify({ t: 'nf', nau: nau ? 1 : undefined, id: j.id, x: round(x * 10) / 10, z: round(z * 10) / 10 }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 200) o.ws.readyState === 1 && o.ws.send(s);
+    const nau = !!c.feitos.nau; if (nau) this.quebraN(c); else { c.amarrada = false; c.troncos = M.TRONCOS >> 1; delete c.jv; } const s = JSON.stringify({ t: 'nf', nau: nau ? 1 : undefined, id: j.id, x: round(x * 10) / 10, z: round(z * 10) / 10 }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 200) o.ws.readyState === 1 && o.ws.send(s);
     j.jg = null; if (nau && temJ(c) && c.lugar && c.lugar.mar === this) { const il = this.ils[c.lugar.i], v = M.cascoDe(c.feitos).vaga; j.jg = [il.x + v[0], il.z + il.m.pier.z0 + v[1]]; } if (j.modo === 1) j.modo = 2; if (j.d) j.d[11] = -99; this.mudou(j, true); this.jogo.conta(j);
   },
   // conserto em cima dela parada, ou ao lado do cais: cada vez gasta M.CONSERTAJ
   consertaJ(j) {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), q = M.CONSERTAJ(c.feitos); if (!temJ(c) || !j.jg || j.modo !== 0 || ag - (j.conE || 0) < 900 || hypot(j.x - j.jg[0], j.z - j.jg[1]) > max(6, M.cascoDe(c.feitos).raio)) return; const m = mx(c), v = vida(c); if (v >= m) return;
     if (j.d && abs(j.d[11]) > 1.5) return nao(c.feitos.nau ? 'Pare o navio antes' : 'Pare a jangada antes'); const l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.9;
-    if (!this.paga(c, q.c, !em)) return nao('Falta material'); j.conE = ag; c.jv = min(m, v + q.v); if (c.jv >= m) delete c.jv; manda(j, { t: 'jv', v: vida(c), d: -q.v }); this.mudou(j);
+    if (!this.paga(c, q.c, !em)) return nao('Falta material'); j.conE = ag; const doca = em && M.nvCais(mascara(c)) >= M.PORTOS.doca && hypot(j.jg[0] - casa.x, j.jg[1] - casa.z - casa.m.pier.z0) < 18; c.jv = min(m, v + q.v * (doca ? 2 : 1)); if (c.jv >= m) delete c.jv; manda(j, { t: 'jv', v: vida(c), d: -q.v }); this.mudou(j);
   }
 };
