@@ -340,6 +340,18 @@ Triângulos por pessoa, antes e depois:
 - **Golpes (`FERRO`, `gesto`):** `pa` = passo do pé da frente, recuo do de trás e quanto o quadril leva o peso. As pernas acham o chão com `apoia`. Golpes seguidos alternam três cortes (`luta`, `luta1`, `luta2`, em `p.gV`), e o risco de luz acompanha. Espada, sabre e martelo batem com uma mão; a outra equilibra ou segura o escudo. **O acerto continua em .5 e o tempo não mudou.**
 - **Parado (`ocio`):** depois de 5 a 20 s sem fazer nada, ajeita a alça, procura ao longe, enxuga a testa ou alonga. Com arco ou escudo, só alonga.
 
+## Cortes de cabelo e chapéu (24/12)
+
+- **Um número só:** `vis[2]` = corte (0 a 7) + 8 × chapéu. `moldePP` separa: `corte&7` e `hat=corte>>3`. Chapéu: 0 palha, 1 nenhum, 2 lenço (`lencoP`, o mesmo do marujo), 3 boné.
+- **Cortes dele:** curto, careca, comprido, raspado, moicano, coque, black power, tranças. **Dela:** preso, solto, chanel, trança, coque, chiquinhas, black power, curtinho.
+- **Peças:** `copa` (alto da cabeça, do redemoinho para baixo), `paraTras` (penteado para trás), `leque` (cabelo puxado para um ponto), `rente` (raspado), `blackP`, `coqueB`, `raboP`. As chiquinhas balançam no osso `cL`; tranças e rabo no `cR`.
+- **Sem chapéu:** `MK` guarda onde estão as peças do alto e `MK.el` o tamanho delas; o cabelo de baixo encosta por dentro, antes de a cabeça ser aumentada (`CABECA`). Careca, raspado e moicano usam a cabeça redonda (`RED`).
+- **De longe:** cada corte novo usa a forma antiga mais parecida, mais o volume do black power, o coque, as chiquinhas e a crista.
+- **Outros jogadores:** `corpoPar` monta corte novo na fila (`prepara`), em passos; até ficar pronto aparece o corte de sempre.
+- **Peso:** sem chapéu fica mais leve que com chapéu (Leve 4.650 a 5.370 triângulos). Uma chamada de desenho, como antes.
+
+**PEDIDO PARA O OUTRO CHAT (regras):** as opções novas estão prontas, mas escondidas, porque o servidor só aceita corte de 0 a 2. Para ligar, no mesmo commit: em `servidor/contas.js`, `LIMV` de `[8, 8, 3, 8, 8, 8]` para `[8, 8, 32, 8, 8, 8]`, e em `public/jogo.js`, `VLIM` igual. A tela já mostra os cortes e a aba Chapéu sozinha. Testado assim em uma cópia: guarda, volta e os outros veem.
+
 ## Falta fazer
 
 - nada pedido por enquanto
