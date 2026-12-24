@@ -1711,7 +1711,7 @@ function fazTorre(nv){const T=FAROL[nv],{Ri,Re,H,Rg,B}=T,AZ='#fbf4e6',VM='#e8452
   const f=a0+PLAT*2*PI;for(const r of[.5,Ri-.12])pd.push(P(tubo(.045,.045,.95,5),'#6b4528',[sin(f)*r,H+.47,cos(f)*r]));pd.push(viga(rod(.4,f,H+.92),rod(Ri-.05,f,H+.92),.04,'#8a5f3a',5));
   pd.push(...lanterna(sin(INI+4)*.6,2.3,cos(INI+4)*.6,.3));
   // mureta em volta da escada
-  const ab=nv<3?Math.asin(VAO/Re):ABRE;for(let i=0;i<10;i++){const a=lerp(ab,2*PI-ab,i/10),b=lerp(ab,2*PI-ab,(i+1)/10),m=(a+b)/2,q=(r,s)=>quadro_([sin(m)*s,0,cos(m)*s],rod(r,a,H-.02),rod(r,b,H-.02),rod(r,b,H+.55),rod(r,a,H+.55));pd.push(P(q(Re-.01,1),AZ,[0,0,0],[0,0,0],1,.02),P(q(Re-.17,-1),'#d8ccb0',[0,0,0],[0,0,0],1,.02,{g:.2}),P(quadro_([0,1,0],rod(Ri-.02,a,H-.015),rod(Re-.05,a,H-.015),rod(Re-.05,b,H-.015),rod(Ri-.02,b,H-.015)),'#b9b2a2',[0,0,0],[0,0,0],1,.02,{g:.2}),P(quadro_([0,1,0],rod(Re-.17,a,H+.55),rod(Re-.01,a,H+.55),rod(Re-.01,b,H+.55),rod(Re-.17,b,H+.55)),'#3f4b53',[0,0,0],[0,0,0],1,.02))}}
+  const ab=nv<3?Math.asin(VAO/Re):ABRE;for(let i=0;i<10;i++){const a=lerp(ab,2*PI-ab,i/10),b=lerp(ab,2*PI-ab,(i+1)/10),m=(a+b)/2,q=(r,s)=>quadro_([sin(m)*s,0,cos(m)*s],rod(r,a,H-.02),rod(r,b,H-.02),rod(r,b,H+.55),rod(r,a,H+.55));pd.push(P(q(Re-.01,1),AZ,[0,0,0],[0,0,0],1,.02),P(q(Re-.17,-1),'#d8ccb0',[0,0,0],[0,0,0],1,.02,{g:.2}),P(quadro_([0,1,0],rod(Ri-.02,a,H-.015),rod(Re-.05,a,H-.015),rod(Re-.05,b,H-.015),rod(Ri-.02,b,H-.015)),'#b9b2a2',[0,0,0],[0,0,0],1,.02,{g:.2}),...(nv<3?[P(quadro_([0,1,0],rod(Re-.17,a,H+.55),rod(Re-.01,a,H+.55),rod(Re-.01,b,H+.55),rod(Re-.17,b,H+.55)),'#3f4b53',[0,0,0],[0,0,0],1,.02)]:[P(quadro_([0,1,0],rod(Re-.24,a,H+.60),rod(Re+.07,a,H+.60),rod(Re+.07,b,H+.60),rod(Re-.24,b,H+.60)),'#cfc8b8',[0,0,0],[0,0,0],1,.03),...[[Re+.07,1],[Re-.24,-1]].map(([r,s])=>P(quadro_([sin(m)*s,0,cos(m)*s],rod(r,a,H+.50),rod(r,b,H+.50),rod(r,b,H+.60),rod(r,a,H+.60)),'#b9b2a2',[0,0,0],[0,0,0],1,.02))]))}if(nv>2)for(const s of[1,-1])pd.push(P(cub(.30,.80,.34),'#bdb6a6',[sin(s*ab)*(Re-.085),H+.38,cos(s*ab)*(Re-.085)],[0,s*ab,0],1,.03),P(cub(.38,.09,.42),'#d6cfbf',[sin(s*ab)*(Re-.085),H+.82,cos(s*ab)*(Re-.085)],[0,s*ab,0],1,.02),P(ico3(.11,0),'#d8a441',[sin(s*ab)*(Re-.085),H+.95,cos(s*ab)*(Re-.085)]))}
  return{fora:assenta(junta(ps),-.2,2.6,.75),dentro:junta(pd)}}
 // base do farol: pedra até o chão mais baixo, degraus da porta e sacada. fundo: quanto a pedra desce
 function baseTorre(nv,fundo,deg){const T=FAROL[nv],b=[],B=T.B||2.65;if(nv<2){b.push(P(tubo(2.6,2.9,fundo,10),'#a7a396',[0,-fundo/2,0],[0,0,0],1,.08,{b:[-fundo,0,'#7d786c']}));return junta(b)}
@@ -1865,8 +1865,21 @@ const torreR=(...a)=>tudo(torreP(...a));function*torreP(nv,alta){const T=FAROL[n
  yield;const zi=Math.sqrt(Ri*Ri-.5),ze=raio(0)+.13;arcoF(F,0,zi,ze,.34);folhaP(F,.02,-(VAO+.03),ze+.06,PI+.40);F.caixa([0,-.02,(zi+ze)/2+.05],[VAO,0,0],[0,.035,0],[0,0,(ze-zi)/2+.08],'#8f897c',7);
  // lanterna da porta, num braço de ferro
  yield;{const y=3.02,z=raio(3)-.02;F.haste([0,y,z],[0,y,ze+.52],.026,alta?6:4,PINT.FE,4);F.haste([0,y-.42,z],[0,y-.02,ze+.3],.018,alta?5:3,PINT.FE,4);F.poe(lanterna(0,y-.30,ze+.46,.1))}
- // mureta em volta da escada: fica no fuste, para quem está em cima ver onde não passa
- yield;const ab=nv<3?Math.asin(VAO/Re):ABRE,mu=r=>[[0,H-.21,H+.56,sin(ab)*r]];F.parede(()=>Re,[nv<3?H-.2:H-.02,H+.55],mu(Re),N,[PINT.AZ],2);F.parede(()=>Re-.17,[H-.02,H+.55],mu(Re-.17),N,['#d8ccb0'],2,{dentro:true});{const e=nv<3?0:.05;F.roda([[Re+e,H+.5],[Re+e,H+.6],[Re-.17-e,H+.6],[Re-.17-e,H+.5]],N,nv<3?'#b9b2a2':PINT.FE,nv<3?7:4,{a0:ab,a1:2*PI-ab})}for(const s of[1,-1])F.cx(s*ab,Re-.085,H+.29,0,.035,.31,.12,nv<3?'#b9b2a2':PINT.FE,nv<3?7:4);
+ // mureta em volta da escada: fica no fuste, para quem está em cima ver onde não passa. Do nível 3 em diante: rodapé e capa de pedra, pilares e almofadas pintadas
+ yield;const ab=nv<3?Math.asin(VAO/Re):ABRE,mu=r=>[[0,H-.21,H+.56,sin(ab)*r]];F.parede(()=>Re,[nv<3?H-.2:H-.02,H+.55],mu(Re),N,[PINT.AZ],2);F.parede(()=>Re-.17,[H-.02,H+.55],mu(Re-.17),N,['#d8ccb0'],2,{dentro:true});
+ if(nv<3){F.roda([[Re,H+.5],[Re,H+.6],[Re-.17,H+.6],[Re-.17,H+.5]],N,'#b9b2a2',7,{a0:ab,a1:2*PI-ab});for(const s of[1,-1])F.cx(s*ab,Re-.085,H+.29,0,.035,.31,.12,'#b9b2a2',7)}
+ else{const o={a0:ab,a1:2*PI-ab},PC='#cfc8b8',np=[0,0,0,6,8,10][nv],Rm=Re-.085,da=(2*PI-2*ab)/np;
+  // rodapé e capa: pedras cortadas, com a beirada boleada
+  F.roda([[Re+.055,H-.02],[Re+.055,H+.09],[Re+.025,H+.125],[Re-.01,H+.13]],N,'#a9a294',7,o);F.roda([[Re-.16,H+.10],[Re-.215,H+.08],[Re-.215,H-.02]],N,'#a9a294',7,o);
+  F.roda(alta?[[Re-.01,H+.46],[Re+.05,H+.475],[Re+.10,H+.515],[Re+.10,H+.565],[Re+.07,H+.60],[Re+.02,H+.615],[Re-.19,H+.615],[Re-.24,H+.60],[Re-.27,H+.565],[Re-.27,H+.515],[Re-.22,H+.475],[Re-.16,H+.46]]:[[Re-.01,H+.47],[Re+.09,H+.52],[Re+.09,H+.60],[Re-.26,H+.60],[Re-.26,H+.52],[Re-.16,H+.47]],N,PC,7,o);
+  // juntas da capa, na Alta
+  if(alta)for(let i=0;i<np*2;i++)if(i%2){const a=ab+da*i/2,q=(r,y,s)=>rod(r,a+s*.0035,y);F.hexa([q(Re-.255,H+.6165,-1),q(Re+.085,H+.6165,-1),q(Re+.085,H+.6165,1),q(Re-.255,H+.6165,1)],[q(Re-.255,H+.60,-1),q(Re+.085,H+.60,-1),q(Re+.085,H+.60,1),q(Re-.255,H+.60,1)],'#7d776a',0,{tira:'b0123'})}
+  // pilares, com medalhão de latão dos dois lados a partir do nível 4
+  for(let i=0;i<=np;i++){const a=ab+da*i,fim=!i||i==np,w=fim?.16:.105,d=fim?.175:.135,h=fim?.80:.50,R=[sin(a),0,cos(a)];F.cx(a,Rm,H-.02+h/2,0,w,h/2,d,'#bdb6a6',7,{tira:fim?'':'2'});F.cx(a,Rm,H+.05,0,w+.03,.07,d+.03,'#a9a294',7);
+   if(fim){F.cx(a,Rm,H+.81,0,w+.05,.045,d+.05,PC,7);F.cx(a,Rm,H+.875,0,w-.01,.03,d-.01,PC,7);F.em(R[0]*Rm,H+.90,R[2]*Rm,0,()=>F.roda([[.055,0],[.045,.03],[.085,.075],[.105,.13],[.085,.185],[.04,.215],[.018,.25],[0,.27]],alta?14:7,PINT.LAT,4))}
+   else if(nv>3)for(const s of[1,-1]){const p=[R[0]*(Rm+s*d),H+.27,R[2]*(Rm+s*d)],q=k=>[p[0]+R[0]*s*k,p[1],p[2]+R[2]*s*k];F.haste(q(-.01),q(.022),.075,alta?14:6,PINT.LAT,4,{topo:PINT.LAT});if(alta)F.haste(q(.02),q(.032),.045,4,PINT.VM,4,{topo:PINT.VM})}}
+  // almofadas entre os pilares
+  if(nv>3||alta)for(let i=0;i<np;i++){const m=alta?4:2,a0=ab+da*i+.17/Re*1.4,a1=ab+da*(i+1)-.17/Re*1.4;for(const[r,sg]of[[Re+.012,1],[Re-.206,-1]])for(let e=0;e<m;e++){const a=lerp(a0,a1,e/m),b=lerp(a0,a1,(e+1)/m),c=(a+b)/2,Nn=[sin(c)*sg,0,cos(c)*sg],v=(t,y,u)=>[rod(r,t,y),Nn,F.cor(nv>4?'#2f6190':PINT.VM,.01),[u,y],2,sg<0?.2:0];F.quad(v(a,H+.185,a*Re),v(b,H+.185,b*Re),v(b,H+.405,b*Re),v(a,H+.405,a*Re))}}}
  yield;const nF=F.conta();
  yield;if(nv<3){const y=H+2.4,pt=[0,H-.01,y,VAO],jn=[[1.95,H+1.4],[-1.95,H+1.4]];F.parede(()=>Re,alta?[H+.55,y]:fi(H+.55,y,2),[pt,...vaoJ(jn)],N,[PINT.AZ],2);for(const[a,q]of jn)janelaF(F,a,q-JAH,q+JAH,JAL,Re);arcoF(F,H,zi,Re+.12,.26);
   F.roda([[Re-.02,y-.04],[Re+.10,y+.02],[Re+.14,y+.10],[Re+.30,y+.16],[Re+.30,y+.27],[Re+.2,y+.28]],N,'#b9b2a2',7);F.roda([[Re+.36,y+.26],[Re+.36,y+.32],[1.9,y+.55],[1.16,y+.98]],N,PINT.VM,6,{m:q=>lerp(.86,1.04,ss(y,y+1,q))});
@@ -1884,7 +1897,7 @@ const torreR=(...a)=>tudo(torreP(...a));function*torreP(nv,alta){const T=FAROL[n
  yield;const D=forja(alta,800+nv),meio=(m,n)=>m[0]*n[0]+m[2]*n[2]<-.2*hypot(m[0],m[2])||abs(n[1])>.9&&hypot(m[0],m[2])<Ri,LD=lampF(nv),nI=round(H/(alta?H:.8));
  yield;D.parede(()=>Ri,alta?[0,H-.02]:fi(0,H-.02,nI),bur,N,alta?['#d3c7ab']:['#d6cbb0','#cbbf9f','#d1c5a8'],1,{dentro:true,solta:!alta,m:y=>lerp(.8,1,ss(-.1,.9,y))});
  yield;D.so=meio;for(const[a,y]of J)janelaF(D,a,y-JAH,y+JAH,JAL,Ri,true);
- yield;const sobe=s=>s/(2*PI)*T.passo,fim=T.voltas*2*PI,NC=alta?round(fim/(2*PI)*18):round(fim/(2*PI)*9);let ult=null;for(let i=0;i<=NC;i++){const s=lerp(.15,fim,i/NC),q=rod(Ri-.09,INI+s,sobe(s)+.98);if(ult)D.haste(ult,q,.028,alta?6:4,'#d8c08e',3,{j:.02});if(i%(alta?3:2)==0){D.haste(rod(Ri+.02,INI+s,sobe(s)+.92),rod(Ri-.10,INI+s,sobe(s)+.94),.016,alta?4:3,PINT.FE,4)}ult=q}
+ yield;const sobe=s=>s/(2*PI)*T.passo,fim=T.voltas*2*PI,NC=alta?round(fim/(2*PI)*18):round(fim/(2*PI)*9);let ult=null;for(let i=0;i<=NC;i++){const s=lerp(.15,fim,i/NC),al_=nv<3?99:H+.76,yc=min(sobe(s)+.98,al_),q=rod(Ri-.09,INI+s,yc);if(ult)D.haste(ult,q,.028,alta?6:4,'#d8c08e',3,{j:.02});if(i%(alta?3:2)==0){if(yc<H-.05)D.haste(rod(Ri+.02,INI+s,yc-.06),rod(Ri-.10,INI+s,yc-.04),.016,alta?4:3,PINT.FE,4);else if(yc>H+.60)D.haste(rod(Ri-.09,INI+s,H+.60),rod(Ri-.09,INI+s,yc),.014,alta?4:3,PINT.FE,4)}if(i==NC&&nv>2)D.F_fim=q;ult=q}if(D.F_fim){const q=D.F_fim;D.haste([q[0],H+.60,q[2]],[q[0],q[1]+.05,q[2]],.026,alta?7:4,PINT.LAT,4);D.poe([P(ico3(.05,alta?1:0),PINT.LAT,[q[0],q[1]+.08,q[2]])],4)}
  yield;for(const[x,y,z,a]of LD){D.haste(rod(Ri+.02,a,y+.34),rod(Ri-.27,a,y+.34),.018,alta?5:3,PINT.FE,4);D.poe(lanterna(x,y,z,.12))}D.so=null;
  // coluna, degraus e piso de cima
  yield;D.haste([0,0,0],[0,H-.02,0],EIXO,alta?16:8,'#7b5637',3);for(let y=.12;y<H;y+=1.6)D.roda([[EIXO+.005,y-.05],[EIXO+.025,y-.04],[EIXO+.025,y+.04],[EIXO+.005,y+.05]],alta?16:8,PINT.FE,4);
@@ -2225,7 +2238,7 @@ function poeCq(I,l){I.cq=l&&l.length?l:null;const s=I.cq?I.cq.map(estCerca).join
 function chegaCerca(d){const I=LUG[d.i];if(!I||!I.m)return;poeCq(I,d.l||null);if(d.s===undefined||!I.lg||!I.lg.cercado)return;const L=I.lg.cercado,C=CERCA[L[4]];let x=0,z=0,md=1e9;      // as lascas saem onde está o pirata
  for(let k=-3;k<4;k++){const q=k/3.4,[X,Z]=doFarol(L,...(d.s==0?[q*C.l,C.f]:d.s==1?[C.l,q*C.f]:d.s==2?[q*C.l,-C.t]:[-C.l,q*C.f]));let m=1e8+k*k;for(const e of BI.values())if(e.p&&!e.cai)m=min(m,hypot(e.x-I.x-X,e.z-I.z-Z));if(m<md){md=m;x=I.x+X;z=I.z+Z}}
  const D=hypot(x-PL.x,z-PL.z),y=chaoEm(x,z);if(D>60)return;solta(x,y+.7,z,'#c79a68',I.cq&&I.cq[d.s]<=0?22:7,{e:.6,f:2.6,s:.07});sonoro(I.cq&&I.cq[d.s]<=0?'quebra':'madeira',x,z,50)}
-function trocaCasas(){for(const I of ISL){for(const c of I.cxs)c.pt=null;if(I.bauG)I.bauG.userData.pt=null;bausPerto(I)}for(const I of ISL)if(I.casa){I.pend=false;I.casa.geometry=geoObras(I,I.cl||0);vesteTorre(I)}for(const k in CASAS)if(!k.endsWith('q'+QL)){CASAS[k].dispose();delete CASAS[k]}for(const I of ISL)if(I.pl.length&&I.ps!='[]'){const l=I.pl,g=larGeo(l,I.m,I.dn,I.lc),e=telhaGeo(l);if(I.lar&&g){I.lar.geometry.dispose();I.lar.geometry=g}if(I.telha&&e){I.telha.geometry.dispose();I.telha.geometry=e}}}
+function trocaCasas(){for(const I of ISL){for(const c of I.cxs)c.pt=null;if(I.bauG)I.bauG.userData.pt=null;bausPerto(I)}for(const I of ISL)if(I.casa){I.pend=false;I.casa.geometry=geoObras(I,I.cl||0);vesteTorre(I)}for(const k in CASAS)if(!k.endsWith('q'+QL)){CASAS[k].dispose();delete CASAS[k]}for(const I of ISL)if(I.pl.length&&I.ps!='[]'){const l=I.pl,g=larGeo(l,I.m,I.dn,I.lc),e=telhaGeo(l,I.tc);if(I.lar&&g){I.lar.geometry.dispose();I.lar.geometry=g}if(I.telha&&e){I.telha.geometry.dispose();I.telha.geometry=e}}}
 {const g=forja(true,1);g.tri([[0,0,0],[0,1,0],[1,1,1],[0,0],1],[[0,0,1e-3],[0,1,0],[1,1,1],[0,1],1],[[1e-3,0,0],[0,1,0],[1,1,1],[1,0],1]);var pTo=new T.Mesh(g.fecha(),mS);pTo.receiveShadow=true;pTo.visible=false;S.add(pTo)}   // só para preparar o material antes do jogo
 /* todas as construções de uma ilha soldadas em uma peça só: 1 chamada de desenho por ilha */
 const CASAS={},CLAROS={},PB=[[1,'fogueira'],[4,'chuva'],[8,'farol']],BANCO=1.48,FABRICA=new Map(),noForno=(x,z,r)=>[x+1.62*cos(r),z-1.62*sin(r)];   // BANCO: do começo do modelo da bancada até o meio dela
@@ -2338,7 +2351,7 @@ function canteiro(tp=3){
  // tronco redondo em pé, com a luz contornando
  const tronco=(x,z,y0,y1,r0,r1,n,h,s0=.7,topo=null)=>{const k=corM(h);for(let i=0;i<n;i++){const a=i/n*2*PI+.3,b=(i+1)/n*2*PI+.3,A=[cos(a),0,sin(a)],B=[cos(b),0,sin(b)],p=[x+A[0]*r0,y0,z+A[2]*r0],q=[x+B[0]*r0,y0,z+B[2]*r0],r=[x+B[0]*r1,y1,z+B[2]*r1],s=[x+A[0]*r1,y1,z+A[2]*r1];tri(p,s,r,k,s0,1,1,0,[A,A,B]);tri(p,r,q,k,s0,1,s0,0,[A,B,B]);if(topo)tri([x,y1,z],r,s,corM(topo))}};
  const geo=()=>{if(!pos.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('aG',new T.Float32BufferAttribute(bri,1));if(QL>1)g.setAttribute('aS',new T.Float32BufferAttribute(sup,3));g.computeBoundingSphere();return g};
- return{pos,nor,col,bri,sup,tri,face,bloco,tronco,geo}}
+ return{pos,nor,col,bri,sup,tri,face,bloco,tronco,geo,set tipo(v){tp=v}}}
 // piso, paredes, portas e janelas em uma malha só. Sem a ilha (m), é só o molde transparente
 /* dn: peças que os piratas machucaram (chave -> % de vida). O estágio (1 a 3, `estrago` em mundo.js): 1 racha e solta, 2 abre buraco e pendura a folha da porta ou da janela, 3 arranca quase tudo e deixa pedaços no chão */
 // K: as peças já feitas desta casa. Só a que mudou é refeita, então pôr uma parede ou quebrar uma tábua não refaz a casa toda
@@ -2349,14 +2362,24 @@ function*larPassos(l,m,dn,K=new Map()){
  for(const[t,i,j,r,y]of l){const a=i*3,b=j*3;if(t=='t')continue;
   if(t=='p'){
    const em=(x,h,z)=>[a+x,y+h,b+z];
-   const cai=(a,b)=>{const v=tem.get(a+','+b);return v===undefined?1:v<y-.02?y-v:0},N=cai(i,j-1),S=cai(i,j+1),O=cai(i-1,j),E=cai(i+1,j);
+   const O_=v=>v?1:0,cai=(a,b)=>{const v=tem.get(a+','+b);return v===undefined?1:v<y-.02?y-v:0},N=cai(i,j-1),S=cai(i,j+1),O=cai(i-1,j),E=cai(i+1,j);
    const ch=['p',i,j,y,N,S,O,E,ha(i,j-1),ha(i,j+1),ha(i-1,j),ha(i+1,j)].join();if(!K.has(ch)){yield;
    // cinco fiadas de tábuas, com a emenda em lugar diferente em cada uma
-   for(let k=0;k<5;k++){const z0=k*.6,z1=z0+.6,e=1+floor(hash(i*5+k,j*3+k*2)*3)*.5;for(const[x0,x1,n]of[[0,e,0],[e,3,1]])face(em(x0,0,z1),em(x1,0,z1),em(x1,0,z0),em(x0,0,z0),tomDe(PISC,i*4+n*9+k,j*2+k),[1.04,1.04,.84,.84])}
+   if(QL){const al=QL>1,n=al?12:10,w=3/n,g=al?.008:.011,q=al?.016:0;face(em(0,-.014,3),em(3,-.014,3),em(3,-.014,0),em(0,-.014,0),'#4b301b');
+    for(let k=0;k<n;k++){const z0=k*w+g,z1=(k+1)*w-g,f=k+j*n,e=.35+2.3*hash(f*1.7,i*3.1+5),ce=(a,b)=>tomDe(PISC,floor(a)+f*3,b);
+     for(const[x0,x1,m]of[[0,e-g*.7,0],[e+g*.7,3,1]]){const c=m?ce(i+1+hash(f,i+1)*9,f):ce(i+hash(f,i)*9,f),h=.90+.18*hash(f*2.3+m,i*1.9+m*7),y0=al?-.0045*hash(f*3.7,i+m*2.9):0,F_=(a,b,u,v,l,r)=>face(em(x0,a,b),em(x1,a,b),em(x1,u,v),em(x0,u,v),c,[l*h,l*h,r*h,r*h]);
+      if(al){F_(y0-.007,z1,y0,z1-q,.72,.98);F_(y0,z1-q,y0,z0+q,1.0,.96);F_(y0,z0+q,y0-.007,z0,.94,.66);
+       // um par de pregos em cada emenda
+       const px=m?x0+.055:x1-.055;for(const pz of[z0+.055,z1-.055])face(em(px-.008,y0+.002,pz+.008),em(px+.008,y0+.002,pz+.008),em(px+.008,y0+.002,pz-.008),em(px-.008,y0+.002,pz-.008),'#4a4038')}
+      else F_(0,z1,0,z0,1.0,.90)}}}
+   else for(let k=0;k<5;k++){const z0=k*.6,z1=z0+.6,e=1+floor(hash(i*5+k,j*3+k*2)*3)*.5;for(const[x0,x1,n]of[[0,e,0],[e,3,1]])face(em(x0,0,z1),em(x1,0,z1),em(x1,0,z0),em(x0,0,z0),tomDe(PISC,i*4+n*9+k,j*2+k),[1.04,1.04,.84,.84])}
    // beirada, vigas e estacas só onde o piso termina
    // degrau entre dois pisos: fechado de tábuas até o piso de baixo
    for(const[q,a,b,d]of[[S,i,j+1,'f'],[N,i,j-1,'b'],[E,i+1,j,'r'],[O,i-1,j,'l']])if(q&&ha(a,b)){const u=d=='f'||d=='r'?2.94:.02;d=='f'||d=='b'?bloco(em,0,3,-q,-.16,u,u+.04,'#8a5f3a',d):bloco(em,u,u+.04,-q,-.16,0,3,'#8a5f3a',d)}
-   if(S)bloco(em,0,3,-.18,0,2.9,3.02,VIG,'f');if(N)bloco(em,0,3,-.18,0,-.02,.1,VIG,'b');if(E)bloco(em,2.9,3.02,-.18,0,0,3,VIG,'r');if(O)bloco(em,-.02,.1,-.18,0,0,3,VIG,'l');
+   if(S)bloco(em,0,3,-.18,0,3,3.02,VIG,'ft');if(N)bloco(em,0,3,-.18,0,-.02,0,VIG,'bt');if(E)bloco(em,3,3.02,-.18,0,0,3,VIG,'rt');if(O)bloco(em,-.02,0,-.18,0,0,3,VIG,'lt');
+   // testeira clara por cima da viga, e a ponta dos barrotes
+   if(QL){const TS='#a9794a';if(S)bloco(em,-.05*O_(O),3+.05*O_(E),-.045,.004,3.02,3.06,TS,'ftu');if(N)bloco(em,-.05*O_(O),3+.05*O_(E),-.045,.004,-.06,-.02,TS,'btu');if(E)bloco(em,3.02,3.06,-.045,.004,-.05*O_(N),3+.05*O_(S),TS,'rtu');if(O)bloco(em,-.06,-.02,-.045,.004,-.05*O_(N),3+.05*O_(S),TS,'ltu');
+    for(const p of QL>1?[.4,1.15,1.9,2.65]:[.75,2.25]){const a=p-.055,b=p+.055,B='#8f6236';if(S)bloco(em,a,b,-.165,-.055,3.02,3.055,B,'flru');if(N)bloco(em,a,b,-.165,-.055,-.055,-.02,B,'blru');if(E)bloco(em,3.02,3.055,-.165,-.055,a,b,B,'rfbu');if(O)bloco(em,-.055,-.02,-.165,-.055,a,b,B,'lfbu')}}
    if(N||S||O||E)face(em(0,-.18,0),em(3,-.18,0),em(3,-.18,3),em(0,-.18,3),'#4a2f1b')}
    fecha(ch);
    if(m)for(const[u,v,q]of[[0,0,N||O],[1,0,N||E],[0,1,S||O],[1,1,S||E]]){const k='e'+(i+u)+','+(j+v)+','+y;if(!q||ja.has(k))continue;const x=a+u*3+(u?-.12:.12),z=b+v*3+(v?-.12:.12),c=altM(m,x,z);if(y-.18-c<.1)continue;ja.set(k,EST.length);EST.push([x,z,c,y])}
@@ -2439,42 +2462,94 @@ function*larPassos(l,m,dn,K=new Map()){
  const A={};for(const k of['pos','nor','col','luz',...(QL>1?['sup']:[])]){A[k]=new Float32Array(FAT.reduce((s,p)=>s+p[k].length,0));let o=0;for(const p of FAT){A[k].set(p[k],o);o+=p[k].length}yield}if(!A.pos.length)return null;
  const g=new T.BufferGeometry();for(const[a,k,n]of[['position','pos',3],['normal','nor',3],['color','col',3],['aG','luz',1],...(QL>1?[['aS','sup',3]]:[])])g.setAttribute(a,new T.BufferAttribute(A[k],n));g.computeBoundingSphere();return g}
 /* o telhado se ajusta sozinho: a altura de cada ponto é a distância até a beirada, então ele sobe no meio e faz as quinas em qualquer formato de casa.
-   Cada água é feita de camadas de palha: a de cima passa por cima da de baixo, com a ponta levantada */
-function telhaGeo(l){const TE=[];
- const Q=new Map();for(const p of l)if(p[0]=='t')Q.set(p[1]+','+p[2],p[4]);if(!Q.size)return null;let Y=0;const cel=(a,b)=>Q.get(floor(a/2)+','+floor(b/2)),ha=(a,b)=>cel(a,b)===Y,tem=(a,b)=>cel(a,b)!==undefined,muro=new Set(l.filter(p=>naBorda(p[0])).map(p=>p[1]+','+p[2]+','+p[3]+','+r2(p[4]+2.7))),me=new Map(),C=canteiro(10),{tri,face}=C;
+   Leve: duas camadas de palha por degrau. Média e Alta: feixes de palha em fiadas, com a ponta desfiada por cima da fiada de baixo, cumeeira e espigões amarrados, varas cruzadas, pico e caibros embaixo do beiral.
+   K guarda cada quadro de 3 m já pronto: só refaz o que mudou em volta da peça nova. raso: durante o jogo, o quadro novo aparece simples na hora, e telhaDepois põe a palha detalhada em passos. No fim da malha vai a versão simples (lg), que é a que aparece de longe */
+const telhaGeo=(l,K,nq,raso)=>tudo(telhaPassos(l,K,nq,raso));
+function*telhaPassos(l,K=new Map(),nq=QL,raso=false){const TE=[];if(K.q!==nq){K.clear();K.q=nq}
+ const Q=new Map();for(const p of l)if(p[0]=='t')Q.set(p[1]+','+p[2],p[4]);if(!Q.size)return null;let Y=0;const cel=(a,b)=>Q.get(floor(a/2)+','+floor(b/2)),ha=(a,b)=>cel(a,b)===Y,tem=(a,b)=>cel(a,b)!==undefined,muro=new Set(l.filter(p=>naBorda(p[0])).map(p=>p[1]+','+p[2]+','+p[3]+','+r2(p[4]+2.7))),me=new Map(),C=canteiro(10),{tri,face}=C,TA=['pos','nor','col','bri','sup'],FAT=[],usa=new Set();
  const dist=(u,v)=>{const c=u+','+v;if(me.has(c))return me.get(c);let r=5;for(let d=1;d<6&&r==5;d++)for(let a=-d;a<d&&r==5;a++)for(let b=-d;b<d;b++)if(max(a<0?-a:a+1,b<0?-b:b+1)==d&&!ha(u+a,v+b)){r=d-1;break}me.set(c,r);return r};
  const pt=(u,v,y)=>{const d=dist(u,v);let x=u*1.5,z=v*1.5,h=y+d*.95;if(!d){let p=0,q=0;for(const a of[-1,0])for(const b of[-1,0]){const s=tem(u+a,v+b)?-1:1;p+=s*(a?-1:1);q+=s*(b?-1:1)}x+=Math.sign(p)*.35;z+=Math.sign(q)*.35;h-=.18}return[x,h,z]};
- const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k],SOBE=.075;
- // corta um triângulo nas duas camadas de palha do seu degrau e levanta a ponta de baixo de cada uma; por baixo vai uma folha lisa e escura, que fecha as frestas
+ const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k],SOBE=.075,mais=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k,p[2]+v[2]*k];
+ // triângulo virado para o lado N
+ const tv=(a,b,c,k,x,y,z,N)=>{const n=crG(suG(b,a,-1),suG(c,a,-1));n[0]*N[0]+n[1]*N[1]+n[2]*N[2]<0?tri(a,c,b,k,x,z,y):tri(a,b,c,k,x,y,z)},qv=(a,b,c,d,k,f,N)=>{tv(a,b,c,k,f[0],f[1],f[2],N);tv(a,c,d,k,f[0],f[2],f[3],N)};
+ // vara de A até B, de n lados
+ const vara=(A,B,r,n,h,q=1)=>{C.tipo=3;const d=unG(suG(B,A,-1)),e=unG(crG(d,abs(d[1])>.9?[1,0,0]:[0,1,0])),w=crG(d,e),k=corM(h),p=(P,a)=>[P[0]+(e[0]*cos(a)+w[0]*sin(a))*r,P[1]+(e[1]*cos(a)+w[1]*sin(a))*r,P[2]+(e[2]*cos(a)+w[2]*sin(a))*r];for(let i=0;i<n;i++){const a=i/n*2*PI+.4,b=(i+1)/n*2*PI+.4,m=(a+b)/2,N=[e[0]*cos(m)+w[0]*sin(m),e[1]*cos(m)+w[1]*sin(m),e[2]*cos(m)+w[2]*sin(m)],s=q*lerp(.72,1,N[1]*.5+.5);qv(p(A,a),p(A,b),p(B,b),p(B,a),k,[s,s,s,s],N)}C.tipo=10};
+ // corta um triângulo nas duas camadas de palha do seu degrau e levanta a ponta de baixo de cada uma; por baixo vai uma folha lisa e escura, que fecha as frestas (Leve, e de longe em todas)
  const palha=(P,y0,n)=>{const ys=P.map(p=>p[1]),lo=min(...ys),hi=max(...ys),al=hi-lo,cor=c=>corM(PALC[(round((c-y0)/.475)*3%4+4)%4]),z=.965+(n%5)*.018;if(al<.12){tri(P[0],P[1],P[2],cor(lo),z,z,z);return}
   tri(...P.map(p=>[p[0],p[1]-.02,p[2]]),corM('#8d6a35'),.8,.8,.8);const m=lo+al*.5;
   for(const cima of[false,true]){const a=cima?m:lo,b=cima?hi:m,S=[];for(let i=0;i<3;i++){const p=P[i],q=P[(i+1)%3];if(p[1]>=a-1e-6&&p[1]<=b+1e-6)S.push(p);if((p[1]-m)*(q[1]-m)<-1e-9)S.push(mix(p,q,(m-p[1])/(q[1]-p[1])))}
    const k=cor(a),w=S.map(p=>{const t=(p[1]-a)/(b-a);return[[p[0],p[1]+SOBE*(1-t),p[2]],lerp(1.1,.64,t)*z]});for(let i=1;i<w.length-1;i++)tri(w[0][0],w[i][0],w[i+1][0],k,w[0][1],w[i][1],w[i+1][1])}};
+ /* palha da Média e da Alta. Cada fiada é uma faixa do triângulo, com a beirada de baixo grossa e desfiada */
+ const PAL=['#dcb768','#cfa653','#e6c67c','#c79c4a','#d8b064','#bf9550','#cbb07a'],tomP=(x,z,s)=>{const n=ruido(x*.42+7,z*.42+3),h=hash(x*5.3+s,z*4.1+s*2.7);return corM(n>.62&&h<.5?PAL[6]:n<.36&&h<.35?PAL[5]:PAL[floor(h*4.99)])},NF=[2,3,4][nq],PS=[0,.20,.118][nq],al2=nq>1;
+ const corta=(P,a,b)=>{let S=P;for(const[l,s]of[[a,1],[b,-1]]){const R=[];for(let i=0;i<S.length;i++){const p=S[i],q=S[(i+1)%S.length],u=(p[1]-l)*s,v=(q[1]-l)*s;if(u>=-1e-7)R.push(p);if(u*v<-1e-12)R.push(mix(p,q,u/(u-v)))}S=R}return S};
+ // mechas ao longo de uma beirada: saem de A–B e descem na direção D; c0 a c1: comprimento
+ const mechas=(A,B,D,N,passo,c0,c1,s0,sb=1)=>{const L=hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),n=max(1,round(L/passo)),X=[(B[0]-A[0])/L,(B[1]-A[1])/L,(B[2]-A[2])/L];for(let j=0;j<n;j++){const h=hash(A[0]*7.1+j*1.7+s0,A[2]*5.9+j*.9),h2=hash(j*3.3+s0,A[0]+A[2]*2.1),w=L/n*(.50+.26*h2),m=mix(A,B,(j+.5)/n),c=lerp(c0,c1,h*h),k=tomP(m[0]+h*3,m[2]+h2*3,s0+j),e=(h2-.5)*L/n*1.3;tv(mais(m,X,-w),mais(m,X,w),mais(mais(m,D,c),X,e),k,1.04*sb,1.04*sb,lerp(.70,.98,h2)*sb,N)}};
+ const palhaR=(P,y,beira)=>{const ys=P.map(p=>p[1]),lo=min(...ys),hi=max(...ys),al=hi-lo;let N=unG(crG(suG(P[1],P[0],-1),suG(P[2],P[0],-1)));if(N[1]<0)N=N.map(v=>-v);if(al<.12){tv(...P,tomP(P[0][0],P[0][2],1),1,1,1,N);return}
+  const D=unG([N[0]*N[1],-(N[0]*N[0]+N[2]*N[2]),N[2]*N[1]]);
+  for(let k=0;k<NF;k++){const a=lo+al*k/NF,b=lo+al*(k+1)/NF,S=corta(P,a,b);if(S.length<3)continue;const x=S.reduce((s,p)=>s+p[0],0)/S.length,z=S.reduce((s,p)=>s+p[2],0)/S.length,c=tomP(floor(x/.75),floor(z/.75),k*1.3),w=S.map(p=>{const t=(p[1]-a)/(b-a);return[mais(p,N,.012+(al2?.062:.072)*(1-t)),lerp(1.05,.70,t)]});for(let i=1;i<w.length-1;i++)tv(w[0][0],w[i][0],w[i+1][0],c,w[0][1],w[i][1],w[i+1][1],N);
+   // a beirada desta fiada
+   if(k||!beira)for(let i=0;i<S.length;i++){const e=(i+1)%S.length;if(S[i][1]>a+1e-4||S[e][1]>a+1e-4)continue;const A=w[i][0],B=w[e][0],G_=[D[0],D[1]*.3,D[2]];if(hypot(B[0]-A[0],B[2]-A[2])<.02)continue;qv(A,B,mais(S[e],N,-.01),mais(S[i],N,-.01),corM('#a47c3a'),[.98,.98,.66,.66],G_);mechas(mais(A,D,-.02),mais(B,D,-.02),unG(mais(D,N,-.22)),N,PS,.05,.15,k*3.7+y);if(al2)mechas(mais(mais(A,D,-.05),N,.006),mais(mais(B,D,-.05),N,.006),unG(mais(D,N,-.10)),N,PS*2.8,.04,.11,k*5.1+y+9,1.06)}}};
+ // capa de palha enrolada numa quina, de a até b: feixes amarrados com corda e a ponta caindo dos dois lados
+ const capaR=(a,b,cruz)=>{const L=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),T_=unG(suG(b,a,-1)),X=unG([T_[2],0,-T_[0]]),U=unG(crG(T_,X)),up=U[1]<0?U.map(v=>-v):U,g=max(1,round(L/(al2?.38:.75))),na=al2?4:3,rn=al2?2:1,cai=cruz?.62:.50,r_0=.155,P=(t,q,r)=>{const f=(q-.5)*2*1.25,p=mix(a,b,t);return[0,1,2].map(i=>p[i]+X[i]*sin(f)*r*1.22+up[i]*(cos(f)*r-.045))};
+  for(let s=0;s<g;s++){const k=tomP(a[0]+s*2.1,a[2]+s*1.3,s+4);for(let e=0;e<rn;e++){const t0=(s+e/rn)/g,t1=(s+(e+1)/rn)/g,r=t=>.155+.022*sin(PI*((t*g)%1||(t>=1?1:0)));for(let i=0;i<na;i++){const q0=i/na,q1=(i+1)/na,m=(q0+q1-1)*1.25,Nn=[0,1,2].map(j=>X[j]*sin(m)+up[j]*cos(m)),z=lerp(.80,1.08,cos(m));qv(P(t0,q0,r(t0)),P(t0,q1,r(t0)),P(t1,q1,r(t1+(e==rn-1?-1e-6:0))),P(t1,q0,r(t1+(e==rn-1?-1e-6:0))),k,[z,z,z,z],Nn)}}
+   // a ponta de baixo é fechada
+   if(!s&&!cruz)for(let i=0;i<na;i++)tv(mais(a,up,-.05),P(0,i/na,r_0),P(0,(i+1)/na,r_0),corM('#a47c3a'),.7,.95,.95,T_.map(v=>-v));
+   // corda
+   {const t=(s+.5)/g,h=.016/L*1.6;C.tipo=3;for(let i=0;i<na;i++){const m=((i*2+1)/na-1)*1.25,Nn=[0,1,2].map(j=>X[j]*sin(m)+up[j]*cos(m));qv(P(t-h,i/na,.176),P(t-h,(i+1)/na,.176),P(t+h,(i+1)/na,.176),P(t+h,i/na,.176),corM('#6d4a26'),[1,1,.8,.8],Nn)}C.tipo=10}}
+  for(const s of[1,-1]){const D=unG([0,1,2].map(i=>X[i]*s-up[i]*cai)),A=mais(mais(a,X,s*.155),up,.012),B=mais(mais(b,X,s*.155),up,.012);mechas(A,B,D,up,al2?.10:.19,.06,.15,s*3+L)}
+  // varas cruzadas em cima da cumeeira
+  if(cruz){const c=max(1,round(L/.75));for(let i=0;i<c;i++){const p=mix(a,b,(i+.5)/c);for(const s of[1,-1]){const o=mais(p,T_,s*.022);vara(mais(mais(o,X,s*.50),up,-.20),mais(mais(o,X,-s*.20),up,.33),.021,al2?6:4,s>0?'#8a6038':'#7a5230')}}}};
+ // pico: feixe amarrado em volta de um pau, no ponto mais alto
+ const pico=p=>{const n=[4,7,11][nq],F=[[.36,-.20],[.25,.02],[.11,.34],[.125,.40],[.07,.47]].slice(0,nq?5:3),c0=corM('#c99f4d');for(let i=0;i<F.length-1;i++)for(let j=0;j<n;j++){const a=j/n*2*PI,b=(j+1)/n*2*PI,m=(a+b)/2,q=(e,t)=>[p[0]+cos(t)*F[e][0],p[1]+F[e][1],p[2]+sin(t)*F[e][0]],z=(j%2?.93:1.04)*(i==2?.9:1);qv(q(i,a),q(i,b),q(i+1,b),q(i+1,a),nq?tomP(j,i,p[0]):c0,[z*.86,z*.86,z,z],[cos(m),.5,sin(m)])}
+  if(nq){vara([p[0],p[1]+.40,p[2]],[p[0],p[1]+.72,p[2]],.028,al2?7:4,'#7a5230');C.tipo=3;const o=[p[0],p[1]+.76,p[2]],R=.062,h=al2?8:5,v=al2?5:3;for(let i=0;i<v;i++)for(let j=0;j<h;j++){const f=(e,t)=>{const a=e/v*PI,b=t/h*2*PI;return[o[0]+sin(a)*cos(b)*R,o[1]+cos(a)*R,o[2]+sin(a)*sin(b)*R]},N=suG(f(i+.5,j+.5),o,-1);qv(f(i,j),f(i,j+1),f(i+1,j+1),f(i+1,j),corM('#b5803f'),[1,1,.85,.85],N)}const n2=al2?10:6;for(let j=0;j<n2;j++){const a=j/n2*2*PI,b=(j+1)/n2*2*PI,q=(t,e)=>[p[0]+cos(t)*.135,p[1]+.335+e,p[2]+sin(t)*.135];qv(q(a,0),q(b,0),q(b,.04),q(a,.04),corM('#6d4a26'),[1,1,1,1],[cos(a),0,sin(a)])}C.tipo=10;
+   for(let j=0;j<(al2?22:10);j++){const a=j/(al2?22:10)*2*PI+.1,h=hash(j,p[0]),D=unG([cos(a),-.62,sin(a)]),A=[p[0]+cos(a)*.33,p[1]-.165,p[2]+sin(a)*.33],X=[-sin(a),0,cos(a)];tv(mais(A,X,-.06),mais(A,X,.06),mais(A,D,.10+.10*h),tomP(j*1.7,p[2],3),1.02,1.02,.8,[cos(a),1,sin(a)])}}};
+ const junta_=()=>{const p={};for(const k of TA){p[k]=Float32Array.from(C[k]);C[k].length=0}return p};
  // cada altura de telhado é um telhado próprio; o vão entre um mais alto e um mais baixo é fechado de tábuas
- for(const[c,y]of[...Q].sort((a,b)=>a[1]-b[1])){if(y!==Y){Y=y;me.clear()}const[i,j]=c.split(',').map(Number),X=i*3,Z=j*3;
-  for(const[a,b,x0,z0,x1,z1,w]of[[i,j+1,X,Z+3,X+3,Z+3,[i,j+1,0]],[i,j-1,X+3,Z,X,Z,[i,j,0]],[i+1,j,X+3,Z+3,X+3,Z,[i+1,j,1]],[i-1,j,X,Z,X,Z+3,[i,j,1]]]){const q=Q.get(a+','+b);if(q===undefined||q>y-.02||muro.has(w.join()+','+r2(y)))continue;face([x0,q,z0],[x1,q,z1],[x1,y,z1],[x0,y,z0],'#8a5f3a');face([x1,q,z1],[x0,q,z0],[x0,y,z0],[x1,y,z1],'#6b4528')}
-  // forro: de baixo o telhado aparece fechado
-  face([X,y+.005,Z],[X+3,y+.005,Z],[X+3,y+.005,Z+3],[X,y+.005,Z+3],'#7c5c31');
-  for(let u=i*2;u<i*2+2;u++)for(let v=j*2;v<j*2+2;v++){
-   const A=pt(u,v,y),B=pt(u+1,v,y),D=pt(u,v+1,y),E=pt(u+1,v+1,y),t=abs(A[1]-E[1])>=abs(B[1]-D[1])?[[A,D,E],[A,E,B]]:[[A,D,B],[D,E,B]],n=floor(hash(u*1.3+5,v*2.1+2)*9);
-   t.forEach(q=>{palha(q,y-.18,n);for(const v of q)TE.push(v[0],v[1],v[2])});
-   // beirada desfiada e o fundo do beiral
-   for(const[a,b,p,q,w0,w1]of[[u,v-1,A,B,[u,v],[u+1,v]],[u,v+1,E,D,[u+1,v+1],[u,v+1]],[u-1,v,D,A,[u,v+1],[u,v]],[u+1,v,B,E,[u+1,v],[u+1,v+1]]])if(!ha(a,b)&&!(cel(a,b)>y)){
-    const P=[p[0],p[1]+SOBE,p[2]],R=[q[0],q[1]+SOBE,q[2]],bx=(s,h)=>[s[0],s[1]-h,s[2]];face(P,R,bx(R,.12),bx(P,.12),'#c79b4c',[1,1,.8,.8]);
-    for(let k=0;k<3;k++){const s=bx(mix(P,R,k/3),.12),e=bx(mix(P,R,(k+1)/3),.12),o=bx(mix(P,R,(k+.5+(hash(u+k,v)-.5)*.4)/3),.24+hash(u*3+k,v+a)*.07);tri(s,e,o,corM(k%2?'#b98d43':'#c79b4c'),.86,.86,.7)}
-    face([w0[0]*1.5,y,w0[1]*1.5],[w1[0]*1.5,y,w1[1]*1.5],bx(R,.12),bx(P,.12),'#7c5c31')}
-   // cumeeira: capa de palha amarrada onde as duas águas se encontram
-   const d=dist(u,v);if(d>0){if(dist(u+1,v)==d&&max(dist(u,v-1),dist(u+1,v-1),dist(u,v+1),dist(u+1,v+1))<d)capa(A,B,0,1);if(dist(u,v+1)==d&&max(dist(u-1,v),dist(u-1,v+1),dist(u+1,v),dist(u+1,v+1))<d)capa(A,D,1,0)}}}
- function capa(a,b,x,z){const s=.27,h=.13,k='#b5893f',P=(p,q,e)=>[p[0]+x*q,p[1]+e,p[2]+z*q],w=x?[a,b]:[b,a];face(P(w[0],s,-h*.7),P(w[1],s,-h*.7),P(w[1],0,h),P(w[0],0,h),k,[.8,.8,1.1,1.1]);face(P(w[1],-s,-h*.7),P(w[0],-s,-h*.7),P(w[0],0,h),P(w[1],0,h),k,[.8,.8,1.1,1.1])}
- const g=C.geo();if(g)g.userData.te=TE;return g}
+ for(const[c,y]of[...Q].sort((a,b)=>a[1]-b[1])){if(y!==Y){Y=y;me.clear()}const[i,j]=c.split(',').map(Number),X=i*3,Z=j*3,L4=[[i,j+1,X,Z+3,X+3,Z+3,[i,j+1,0]],[i,j-1,X+3,Z,X,Z,[i,j,0]],[i+1,j,X+3,Z+3,X+3,Z,[i+1,j,1]],[i-1,j,X,Z,X,Z+3,[i,j,1]]];
+  // o que decide a forma deste quadro: as distâncias em volta e os vizinhos
+  const D9=[];for(let u=-1;u<4;u++)for(let v=-1;v<4;v++)D9.push(dist(i*2+u,j*2+v));for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)D9.push(Q.get((i+a)+','+(j+b))??'');for(const q of L4)D9.push(muro.has(q[6].join()+','+r2(y))?1:0);const ch=[i,j,y].join()+'|'+D9.join(),MC=[];
+  for(let u=i*2;u<i*2+2;u++)for(let v=j*2;v<j*2+2;v++){const A=pt(u,v,y),B=pt(u+1,v,y),D=pt(u,v+1,y),E=pt(u+1,v+1,y),t=abs(A[1]-E[1])>=abs(B[1]-D[1])?[[A,D,E],[A,E,B]]:[[A,D,B],[D,E,B]];for(const q of t)for(const w of q)TE.push(w[0],w[1],w[2]);MC.push([u,v,A,B,D,E,t])}
+  usa.add(ch);let p=K.get(ch);if(p&&(p.R||!nq)){FAT.push(p);continue}yield;
+  const base=()=>{for(const[a,b,x0,z0,x1,z1,w]of L4){const q=Q.get(a+','+b);if(q===undefined||q>y-.02||muro.has(w.join()+','+r2(y)))continue;C.tipo=3;face([x0,q,z0],[x1,q,z1],[x1,y,z1],[x0,y,z0],'#8a5f3a');face([x1,q,z1],[x0,q,z0],[x0,y,z0],[x1,y,z1],'#6b4528');C.tipo=10}
+   // forro: de baixo o telhado aparece fechado
+   C.tipo=3;face([X,y+.005,Z],[X+3,y+.005,Z],[X+3,y+.005,Z+3],[X,y+.005,Z+3],'#7c5c31');C.tipo=10},
+   fora=(u,v,a,b)=>!ha(a,b)&&!(cel(a,b)>y),lados=(u,v,A,B,D,E)=>[[u,v-1,A,B,[u,v],[u+1,v],[0,0,-1]],[u,v+1,E,D,[u+1,v+1],[u,v+1],[0,0,1]],[u-1,v,D,A,[u,v+1],[u,v],[-1,0,0]],[u+1,v,B,E,[u+1,v],[u+1,v+1],[1,0,0]]],bx=(s,h)=>[s[0],s[1]-h,s[2]],
+   // quinas: cumeeira (reta) e espigão (na diagonal). f recebe os dois pontos e se é cumeeira
+   quinas=(u,v,A,B,D,E,f)=>{const d=dist(u,v);if(d>0){if(dist(u+1,v)==d&&max(dist(u,v-1),dist(u+1,v-1),dist(u,v+1),dist(u+1,v+1))<d)f(A,B,1);if(dist(u,v+1)==d&&max(dist(u-1,v),dist(u-1,v+1),dist(u+1,v),dist(u+1,v+1))<d)f(A,D,1)}const s=A[1]+E[1]-B[1]-D[1];if(abs(s)>.3){if(abs(A[1]-E[1])>=abs(B[1]-D[1])){if(s>0)f(...(A[1]<E[1]?[A,E]:[E,A]),0)}else if(s<0)f(...(B[1]<D[1]?[B,D]:[D,B]),0)}},
+   cume=(u,v)=>{const d=dist(u,v);if(d<1||d>4)return false;let ig=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(a||b){const e=dist(u+a,v+b);if(e>d)return false;if(e==d)ig++}return ig<2},
+   simples=()=>{base();for(const[u,v,A,B,D,E,t]of MC){const n=floor(hash(u*1.3+5,v*2.1+2)*9);t.forEach(q=>palha(q,y-.18,n));
+     // beirada desfiada e o fundo do beiral
+     for(const[a,b,p,q,w0,w1]of lados(u,v,A,B,D,E))if(fora(u,v,a,b)){const P=[p[0],p[1]+SOBE,p[2]],R=[q[0],q[1]+SOBE,q[2]];face(P,R,bx(R,.12),bx(P,.12),'#c79b4c',[1,1,.8,.8]);
+      for(let k=0;k<3;k++){const s=bx(mix(P,R,k/3),.12),e=bx(mix(P,R,(k+1)/3),.12),o=bx(mix(P,R,(k+.5+(hash(u+k,v)-.5)*.4)/3),.24+hash(u*3+k,v+a)*.07);tri(s,e,o,corM(k%2?'#b98d43':'#c79b4c'),.86,.86,.7)}
+      face([w0[0]*1.5,y,w0[1]*1.5],[w1[0]*1.5,y,w1[1]*1.5],bx(R,.12),bx(P,.12),'#7c5c31')}
+     quinas(u,v,A,B,D,E,(a,b)=>{const T_=unG(suG(b,a,-1)),X_=unG([T_[2],0,-T_[0]]),s=.25,k=corM('#b5893f'),P=(p,q,e)=>[p[0]+X_[0]*q,p[1]+e,p[2]+X_[2]*q];for(const m of[1,-1])qv(P(a,s*m,-.05),P(b,s*m,-.05),P(b,0,.14),P(a,0,.14),k,[.82,.82,1.1,1.1],[X_[0]*m,.8,X_[2]*m])});if(cume(u,v))pico0(A)}},
+   pico0=p=>{const c=corM('#c39a48');for(let j=0;j<4;j++){const a=j/4*2*PI+.78,b=a+PI/2,m=(a+b)/2,z=j%2?.88:1.05,r=(t,e,h)=>[p[0]+cos(t)*e,p[1]+h,p[2]+sin(t)*e];qv(r(a,.32,-.14),r(b,.32,-.14),r(b,.07,.42),r(a,.07,.42),c,[z*.85,z*.85,z,z],[cos(m),.6,sin(m)])}},
+   rico=function*(){base();
+    // barrotes que aparecem por baixo
+    C.tipo=3;for(const z of al2?[.4,1.15,1.9,2.65]:[.75,2.25]){const q=.045,h=.12;face([X,y-h,Z+z-q],[X+3,y-h,Z+z-q],[X+3,y-h,Z+z+q],[X,y-h,Z+z+q],'#5f4023');face([X,y-h,Z+z+q],[X+3,y-h,Z+z+q],[X+3,y,Z+z+q],[X,y,Z+z+q],'#7a5230');face([X+3,y-h,Z+z-q],[X,y-h,Z+z-q],[X,y,Z+z-q],[X+3,y,Z+z-q],'#7a5230')}C.tipo=10;
+    for(const[u,v,A,B,D,E,t]of MC){yield;const eb=lados(u,v,A,B,D,E).filter(([a,b])=>fora(u,v,a,b));t.forEach(q=>palhaR(q,y,min(...q.map(p=>p[1]))<y-.1));
+     for(const[,,p,q,w0,w1,O]of eb){const N=unG([O[0]*.55,1,O[2]*.55]),P=mais(p,N,.072),R=mais(q,N,.072),P2=mais(bx(p,.085),O,-.03),R2=mais(bx(q,.085),O,-.03),W0=[w0[0]*1.5,y,w0[1]*1.5],W1=[w1[0]*1.5,y,w1[1]*1.5];
+      // topo cortado dos feixes, o fundo do beiral e as mechas que caem
+      qv(P,R,R2,P2,corM('#c0954a'),[1.05,1.05,.62,.62],O);C.tipo=3;qv(W0,W1,mais(R2,O,-.02),mais(P2,O,-.02),corM('#7c5c31'),[.8,.8,.95,.95],[0,-1,0]);C.tipo=10;
+      const G_=unG([O[0]*.42,-1,O[2]*.42]);mechas(mais(P2,O,.028),mais(R2,O,.028),G_,O,PS*.95,.08,.19,u*3.1+v,.88);mechas(mais(mais(P,O,.012),N,-.03),mais(mais(R,O,.012),N,-.03),unG([O[0]*.62,-1,O[2]*.62]),O,PS*.72,.09,.22,u*1.9+v*2.3+5);
+      // caibros: a ponta aparece embaixo da palha
+      for(const s of al2?[.17,.5,.83]:[.25,.75]){const a=mix(W0,W1,s),b=mix(p,q,s);a[1]=y-.045;vara(a,mais([b[0],b[1]-.075,b[2]],O,.075),al2?.038:.042,al2?6:4,'#80583a')}}
+     quinas(u,v,A,B,D,E,(a,b,c)=>capaR(a,b,c));if(cume(u,v))pico(A)}};
+  if(!p){simples();K.set(ch,p={S:junta_(),R:null})}if(nq&&!raso){yield;yield*rico();p.R=junta_()}FAT.push(p)}
+ for(const c of K.keys())if(!usa.has(c))K.delete(c);yield;
+ const parte=FAT.some(p=>p.R),lista=[...FAT.map(p=>p.R||p.S),...(parte?FAT.map(p=>p.S):[])],nR=FAT.reduce((s,p)=>s+(p.R||p.S).pos.length/3,0),g=new T.BufferGeometry();for(const[a,k,n]of[['position','pos',3],['normal','nor',3],['color','col',3],['aG','bri',1],...(QL>1?[['aS','sup',3]]:[])]){const r=new Float32Array(lista.reduce((s,p)=>s+p[k].length,0));let o=0;for(const p of lista){r.set(p[k],o);o+=p[k].length}g.setAttribute(a,new T.BufferAttribute(r,n));yield}
+ g.computeBoundingSphere();if(parte)g.userData.lg=[nR,g.attributes.position.count-nR];g.userData.te=TE;g.userData.falta=nq>0&&FAT.some(p=>!p.R);return g}
+// de longe (acima de 60 m) o telhado usa a versão simples, que já está no fim da mesma malha
+const telhaM=g=>{const o=new T.Mesh(g,mLar);o.onBeforeRender=(r,s,c)=>{const g=o.geometry,q=g.userData.lg;if(!q)return;const b=g.boundingSphere.center,m=o.matrixWorld.elements,d=hypot(m[12]+b.x-c.matrixWorld.elements[12],m[14]+b.z-c.matrixWorld.elements[14]);d>60?g.setDrawRange(q[0],q[1]):g.setDrawRange(0,q[0])};return o};
+function telhaDepois(I,vez){const m=I.m,outra=()=>I.m!==m||I.lv!==vez||!I.telha;let g=null;prepara('telha'+I.i+'.'+vez,'telhado de uma casa',outra,function*(){g=yield*telhaPassos(I.pl,I.tc)},2,()=>{if(!g)return;if(outra()){g.dispose();return}I.telha.geometry.dispose();I.telha.geometry=g})}
 // o jogador está embaixo do telhado desta ilha? Depois de esconder, só volta quando ele sai de verdade, para não piscar na beirada
 function embaixo(I){if(estado=='inicio')return false;const q=I.sob?.45:0,t=(a,b)=>{const p=I.pc.get('t'+floor((PL.x+a-I.x)/3)+','+floor((PL.z+b-I.z)/3));return!!p&&PL.y+I.sink>p[4]-4.2&&PL.y+I.sink<p[4]+.5};return I.sob=t(0,0)||q>0&&(t(q,0)||t(-q,0)||t(0,q)||t(0,-q))}
 function sombraCasa(l,te){const p=[],q=(a,b,c,d)=>p.push(...a,...b,...c,...a,...c,...d);for(const[t,i,j,r,y]of l){const x=i*3,z=j*3,ret=(a,b,h,k)=>{const e=(u,v)=>r?[x,y+v,z+u]:[x+u,y+v,z];q(e(a,h),e(b,h),e(b,k),e(a,k))};
   if(t=='p')q([x,y-.04,z],[x+3,y-.04,z],[x+3,y-.04,z+3],[x,y-.04,z+3]);else if(t=='d'){ret(0,.87,0,2.65);ret(2.13,3,0,2.65);ret(.87,2.13,2.2,2.65)}else if(t=='j'){ret(0,3,0,1.08);ret(0,.85,1.08,2.16);ret(2.15,3,1.08,2.16);ret(0,3,2.16,2.65)}else if(t=='w')ret(0,3,0,2.65)}
  const n=p.length/3;if(te)for(let i=0;i<te.length;i++)p.push(te[i]);if(!p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeBoundingSphere();g.userData.n=n;return g}
-function poePecas(I,l,dn=I.dn,qb=I.qb){if(!I.m||!I.m.casa)return;I.dn=dn||{};I.qb=qb||[];const t=JSON.stringify(l),es=estagios(I.dn);if(t===I.ps){if(es!==I.es)refazParedes(I);return}I.es=es;SPA.suja=true;I.ps=t;I.pl=l;I.pc=mapaCasa(l);FEZ.push('peças da casa');const longa=emJogo()&&!I.lar&&l.length>3,vez=I.lv=(I.lv||0)+1;if(!I.lc||longa)I.lc=new Map();for(const[k,g]of[['lar',longa?null:larGeo(l,I.m,I.dn,I.lc)],['telha',telhaGeo(l)]]){if(I[k]){I.g.remove(I[k]);I[k].geometry.dispose();I[k]=null}if(g){const o=I[k]=new T.Mesh(g,mLar);o.receiveShadow=true;o.renderOrder=-1;I.g.add(o)}}if(longa)larDepois(I,vez);if(I.somb){I.g.remove(I.somb);I.somb.geometry.dispose();I.somb=null}{const g=sombraCasa(l,I.telha&&I.telha.geometry.userData.te);if(g){const o=I.somb=new T.Mesh(g,mD);o.castShadow=true;o.onBeforeShadow=()=>g.setDrawRange(0,I.telha&&I.telha.visible?Infinity:g.userData.n);o.onBeforeRender=()=>g.setDrawRange(0,-1);I.g.add(o)}}if(I.casa)obras(I);grama(I);poeBau(I);I.g.updateMatrixWorld(true);if(estado!='inicio')visiveis()}
+function poePecas(I,l,dn=I.dn,qb=I.qb){if(!I.m||!I.m.casa)return;I.dn=dn||{};I.qb=qb||[];const t=JSON.stringify(l),es=estagios(I.dn);if(t===I.ps){if(es!==I.es)refazParedes(I);return}I.es=es;SPA.suja=true;I.ps=t;I.pl=l;I.pc=mapaCasa(l);FEZ.push('peças da casa');const longa=emJogo()&&!I.lar&&l.length>3,vez=I.lv=(I.lv||0)+1;if(!I.lc||longa)I.lc=new Map();for(const[k,g]of[['lar',longa?null:larGeo(l,I.m,I.dn,I.lc)],['telha',telhaGeo(l,longa?new Map():I.tc||(I.tc=new Map()),longa?0:QL,emJogo())]]){if(I[k]){I.g.remove(I[k]);I[k].geometry.dispose();I[k]=null}if(g){const o=I[k]=k=='telha'?telhaM(g):new T.Mesh(g,mLar);o.receiveShadow=true;o.renderOrder=-1;I.g.add(o)}}if(longa)larDepois(I,vez);else if(I.telha&&I.telha.geometry.userData.falta)telhaDepois(I,vez);if(I.somb){I.g.remove(I.somb);I.somb.geometry.dispose();I.somb=null}{const g=sombraCasa(l,I.telha&&I.telha.geometry.userData.te);if(g){const o=I.somb=new T.Mesh(g,mD);o.castShadow=true;o.onBeforeShadow=()=>g.setDrawRange(0,I.telha&&I.telha.visible?Infinity:g.userData.n);o.onBeforeRender=()=>g.setDrawRange(0,-1);I.g.add(o)}}if(I.casa)obras(I);grama(I);poeBau(I);I.g.updateMatrixWorld(true);if(estado!='inicio')visiveis()}
 // a casa de uma ilha que acaba de chegar perto: montada em passos, e aparece quando fica pronta
-function larDepois(I,vez){const m=I.m,K=I.lc,outra=()=>I.m!==m||I.lv!==vez;let g=null,es;prepara('lar'+I.i+'.'+vez,'casa de uma ilha',outra,function*(){es=I.es;g=yield*larPassos(I.pl,m,I.dn,K)},1,()=>{if(!g)return;if(outra()){g.dispose();return}const o=I.lar=new T.Mesh(g,mLar);o.receiveShadow=true;o.renderOrder=-1;I.g.add(o);o.updateWorldMatrix(true,false);if(I.es!==es)refazParedes(I);SPA.suja=true;visiveis()})}
+function larDepois(I,vez){const m=I.m,K=I.lc,outra=()=>I.m!==m||I.lv!==vez;let g=null,gt=null,es;prepara('lar'+I.i+'.'+vez,'casa de uma ilha',outra,function*(){es=I.es;g=yield*larPassos(I.pl,m,I.dn,K);if(QL&&I.telha&&!outra())gt=yield*telhaPassos(I.pl,I.tc=new Map())},1,()=>{if(!g){if(gt)gt.dispose();return}if(outra()){g.dispose();if(gt)gt.dispose();return}if(gt&&I.telha){I.telha.geometry.dispose();I.telha.geometry=gt}const o=I.lar=new T.Mesh(g,mLar);o.receiveShadow=true;o.renderOrder=-1;I.g.add(o);o.updateWorldMatrix(true,false);if(I.es!==es)refazParedes(I);SPA.suja=true;visiveis()})}
 // só as paredes, quando alguma muda de estágio
 const estagios=dn=>{let s='';for(const k in dn)s+=k+estrago(dn[k])+';';return s};
 function refazParedes(I){I.es=estagios(I.dn);if(!I.lar)return;FEZ.push('parede quebrada');const g=larGeo(I.pl,I.m,I.dn,I.lc);if(g){I.lar.geometry.dispose();I.lar.geometry=g}}
@@ -2504,7 +2579,7 @@ function faz(I,m){FEZ.push('ilha nova');
  for(const c of m.obst)I.col.push({x:I.x+c.x,z:I.z+c.z,r:c.r});
  planta(I);I.palmas=I.nos.filter(n=>n&&n.tipo=='palma');S.add(I.g);I.g.position.set(I.x,0,I.z);I.g.updateMatrixWorld(true);assa(I,m)}
 function desfaz(I){
- if(!I.m)return;largaTomba(I);if(I.cerq){I.cerq.geometry.dispose();I.cerq=null}I.pend=false;I.velho=null;I.cq=null;I.cqs='';I.lc=null;I.lv=(I.lv||0)+1;largaGeo(I);if(iCoc===I)soltaCocos();for(const k of['lar','telha','somb','cog'])if(I[k]){I[k].geometry.dispose();I[k]=null}I.co=[];I.coS=I.coF=I.coL='';I.pl=[];I.pc=new Map();I.bauG=null;const m=I.m;for(const l of[I.alta,I.med,I.peq])for(const o of l)o.traverse(q=>{if(q.isInstancedMesh)q.dispose()});S.remove(I.g);if(I.placa){S.remove(I.placa);I.placa.material.map&&I.placa.material.map.dispose();I.placa.material.dispose();I.placa=null;I.placaT=''}
+ if(!I.m)return;largaTomba(I);if(I.cerq){I.cerq.geometry.dispose();I.cerq=null}I.pend=false;I.velho=null;I.cq=null;I.cqs='';I.lc=I.tc=null;I.lv=(I.lv||0)+1;largaGeo(I);if(iCoc===I)soltaCocos();for(const k of['lar','telha','somb','cog'])if(I[k]){I[k].geometry.dispose();I[k]=null}I.co=[];I.coS=I.coF=I.coL='';I.pl=[];I.pc=new Map();I.bauG=null;const m=I.m;for(const l of[I.alta,I.med,I.peq])for(const o of l)o.traverse(q=>{if(q.isInstancedMesh)q.dispose()});S.remove(I.g);if(I.placa){S.remove(I.placa);I.placa.material.map&&I.placa.material.map.dispose();I.placa.material.dispose();I.placa=null;I.placaT=''}
  I.m=null;I.g=null;I.d=null;I.nos=[];I.cxs=[];I.casa=I.claro=I.tampa=I.fogo=I.jan=I.tf=I.td=I.port=null;I.nv=I.nc=0;I.cl=undefined;I.bau=null;assa(I,m)}
 /* o que muda na ilha de um jogador: construções, placa, jangada parada no píer */
 function veste(I){
