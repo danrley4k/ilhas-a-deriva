@@ -206,6 +206,16 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - **Peso** (triângulos dela, antes e agora): Leve 4,8 e 5,2 mil; Média 7,0 e 9,1 mil; Alta 12,0 e 18,3 mil. Os pontos calculados quase não mudam na Leve e na Média.
 - Em `sup`, superfície muito fina agora acha a direção certa sozinha (o limite era alto demais e deixava manchas escuras).
 
+## Lampião, tocha e cama (três versões, falta ligar as regras)
+
+O desenho está pronto em `MOVC`, em jogo.js, e entra na mesma malha da horta (`I.cog`), sem chamada a mais.
+
+- **Para ligar:** crie em `COISAS` (mundo.js) uma entrada com o nome `lampiao`, `tocha` ou `cama`. O resto do desenho já funciona sozinho: a peça, a sombra, a peça transparente na hora de escolher o lugar, a altura (chão ou piso da casa, `yCo`) e a luz.
+- **Tamanho para o encaixe** (meia largura `l` e meio fundo `f`): lampião 0,35 e 0,35; tocha 0,2 e 0,2; cama 0,6 e 1,1. A frente vira para +z; a cabeceira da cama fica em -z. O braço do lampião sai para +x.
+- **Luz:** `LUZC` guarda o ponto, o alcance, o brilho e a altura da chama de cada um. `luzCo` junta tudo em uma malha por ilha (`I.luzC`), que só aparece de noite, ou sempre se houver tocha. A luz é desenho: não clareia as paredes.
+- **Peso** (triângulos na Leve, Média e Alta): lampião 0,3, 0,5 e 2,2 mil; tocha 0,4, 0,6 e 1,7 mil; cama 0,4, 1,2 e 4,4 mil.
+- Falta ícone para a barra de construir, se precisar.
+
 ## Falta fazer
 
 - nada pedido por enquanto
