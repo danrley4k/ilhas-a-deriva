@@ -226,6 +226,15 @@ O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha
 - **Peso** (triângulos da fase 2 na Leve, Média e Alta): árvore 0,2, 0,7 e 3,0 mil; coqueiro 0,1, 0,6 e 1,8 mil; pinheiro 0,3, 0,7 e 2,1 mil. Com muitas mudas plantadas, um limite por ilha (8 a 10) mantém a Alta leve.
 - Muda nova: uma função em `muda`. O nome entra sozinho na lista `mudas`.
 
+## Armas especiais e armas aprimoradas (três versões, falta ligar as regras)
+
+- **Na mão:** `empunha(p, f)` com `fSb` (sabre pirata), `fMt` (martelo de fogo) ou `fAr` (arpão). O sabre e o martelo usam o osso e o golpe do machado; o arpão, os da lança (golpe `estoca`). `FOS` diz em que osso cada uma mora. São os grupos 13, 14 e 15 do equipamento, costurados por `soFer`: nenhuma chamada a mais.
+- **No chão:** `chaoP` já conhece as chaves `sabre`, `martelof` e `arpao` (`ESPQ`). Elas precisam existir em `EQUIP`, com a família (`f`).
+- **Aprimorada:** `aprimora(p, n)`, com n de 0 a 5, para mim (`H`) e para os outros (`P.p`). +1 branco, +2 azul, +3 verde-água, +4 roxo, +5 dourado, com uma faixa de luz que corre pelo metal. O nível viaja no tamanho do osso (0,2% por nível), então também não custa chamada nem malha. Vale para espada, lança, machado, picareta, martelo e as especiais; no arco não há metal, e ele não brilha.
+- **Faíscas:** saem sozinhas do martelo de fogo e das armas +5 (`faiscaA`), até 18 m.
+- **Tipo 15** no material das pessoas é brasa: a cor acende sozinha e pulsa.
+- **Conserto na Alta:** o brilho do metal, da pele, do cabelo e o dos animais não chegava à placa (um `replace` apagava o `#include` do outro). Quem trocar o `emissivemap_fragment` precisa pôr o `#include` de volta.
+
 ## Falta fazer
 
 - nada pedido por enquanto
