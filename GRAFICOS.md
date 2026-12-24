@@ -410,7 +410,6 @@ Triângulos por pessoa, antes e depois:
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - **Árvore de bordo (24/12):** é a árvore da mata com as cores trocadas (laço depois de `modelo`, em `jogo.js`), nas três versões. Se quiser, dê a ela uma copa própria e folhas caindo no chão.
 - **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
-- **Barco da pessoa, do nível 5 ao 20 (24/12, modelo simples pronto; a jangada 1 a 4 vira ele):** `nauG(code, s, q)`, em `jogo.js`, devolve o casco e a mastreação em duas malhas (a mastreação some enquanto a pessoa mira o canhão). As imagens aprovadas pelo dono estão em `docs/navio/arte-*.jpg`, e o que cada nível tem, em `lista-*.jpg`. Casco, balsa, velas, toldo, remo, baú e chapas já estão nas três versões; faltam a cabine, o porão por dentro, o canhão, a proa de ferro, as lanternas, o cesto e o golfinho. Origem no meio, na linha da água, proa em +z. **Não mude as medidas de `casco(n)`, em `mundo.js`**: altura do convés (`a`), meia largura (`meia`), leme (`ass`), baú, mastros, canhões (`can`) e cabine (`cab`, com escada no 18 em diante); é por elas que a pessoa anda. Peças: `nc` canhões, `nl` lanternas, `na` proa de ferro, `nh` chapas. As listras da vela usam a cor da pessoa (`CORES[s].v`).
 - **Casa em 4 níveis, andares e escada (24/12, modelo simples pronto):** a imagem aprovada está em `docs/navio/casa.jpg`. Em `larPassos`, o nível (`nq`) só troca as cores (`MADN`, `PISN`) e usa `pedras()` na parede de pedra; a escada é `escadaF`; o telhado do nível 2 em diante é o simples (`simples()`, cores `TELN`), igual nas três qualidades. Falta: porta e janela de cada nível, telha de verdade, viga e ferragem do nível 4, em três versões. **Medidas que não podem mudar:** andar a 2,72 (`ANDAR`), escada com 1,7 de largura no meio da célula de 3 m, subindo os 3 m inteiros. Andares de cima: `K.alto` diz o andar, sem estacas e com forro por baixo.
 - **Lã e prego (24/12, modelo simples pronto):** `SOLTOS.la`, `SOLTOS.prego` e os ícones em `ICO`. Falta a cabra com lã e a tosquia, se quiser.
 - **Cais do 5 ao 12 (24/12, modelo simples pronto):** é o cais 4 (`caisP` e `fazCais` já aceitam até o 12, com a plataforma mais larga do 8 em diante) mais `caisMais(nv)`, igual nas três qualidades. O que cada nível põe: 5 estaleiro à esquerda com o esqueleto de um casco, 6 doca à direita com madeira e bancada, 7 carga empilhada, 8 mastros com bandeiras no portal, 9 telhado do mestre, 10 dois canhões na ponta, 11 pilares com lanterna, 12 dourado e estrela. Falta nas três versões. O que é duro está em `duroCais` e as luzes em `LAMP`; se mudar algo de lugar, mude lá.
@@ -419,8 +418,7 @@ Triângulos por pessoa, antes e depois:
 - **Cocho (24/12, modelo simples pronto):** `cochoR`; a comida e a água são outra malha (`poeCocho`), que sobe e desce. Falta nas três versões, com palha solta e água de verdade.
 - **Cerca e porteira soltas (24/12, modelo simples pronto):** o celeiro de peças saiu do jogo; agora são peças no chão, em qualquer ângulo, com comprimento que muda (0,8 a 4,3 m). `cercaG(o)` faz uma cerca, `fazCercas(I)` junta todas numa malha (`I.cerM`) e põe as folhas das porteiras (`I.pts`), que abrem sozinhas. Falta nas três versões. O tamanho e o lugar das pontas são da regra (`pontas` em `mundo.js`): não mude.
 - **Mar maior (24/12):** `NEBLINA` 1180 e `MAR` 1250 (eram 880 e 950). As ilhas dos jogadores ficaram a uns 360 m uma da outra, então aparecem mais longe e mais dentro da neblina (`S.fog.far` 560). O fundo do mar assado foi de 1520 para 2000 pontos de lado.
-- **Escada da cabine e porão (24/12, modelo simples pronto):** as medidas estão em `casco(n)`: `esc` (escada na lateral, do 18 em diante), `por` (buraco, piso e tamanho do porão, do 13 em diante) e convés a 1,32 ou mais do 13 em diante. `poraoG(n)` é o porão por dentro, sem parede de fora, para dar para ver de qualquer lado. Falta nas três versões, com redes, luz de lanterna e carga conforme o baú.
-- **Canhão, mira e peças (24/12, modelo simples pronto):** `canG` (o cano gira separado), `miraC` (círculo no mar e os pontos do caminho da bala), `nauLuz` (lanternas). Itens novos em `SOLTOS` e `ICO`: `bala`, `polvora`, `enxofre`. Falta recuo com fumaça mais bonita e o balanço das lanternas.
+- **Canhão (24/12, só o efeito):** o desenho já está nas três versões (`canP`). Falta a fumaça do tiro de cada nível, se quiser.
 - **Bala de canhão (24/12):** `VOA.bomba` é uma bola preta com fumaça na saída e água para o alto ao cair.
 
 ## Bordas redondas e forja trabalhando (24/12)
@@ -443,10 +441,19 @@ Triângulos por pessoa, antes e depois:
 - **Nado:** `e.sw` vai de 0 a 1 com `e.na`. `remaF` rema as quatro patas do lobo e do urso, a cobra ondula mais aberto e o caranguejo bate as patas, com o corpo mais fundo. `aros` põe a espuma em volta deles.
 
 ## Barco do 5 ao 20: casco, balsa e velas (24/12)
-- **`nauP(code, s, q)`** monta o barco em passos (q 0, 1 e 2) e devolve `[casco, mastreação]`; `nauG` faz de uma vez. Cache em `GNAU[code.s.q]`. O que ainda é simples entra pela lista `b`, no fim da função.
+- **`nauP(code, s, q)`** monta o barco em passos (q 0, 1 e 2) e devolve `[casco, mastreação]`; `nauG` faz de uma vez. Cache em `GNAU[code.s.q]`.
 - **`longeN`** (chamada em `visiveis`): barco a menos de 46 m (26 no Leve do celular) usa o modelo da qualidade, montado aos poucos por `prepara`; os outros ficam no simples. O seu já entra pronto na tela de carregamento. `nauQ` volta tudo ao simples quando a qualidade muda.
 - A mastreação usa `mJa`, o material do pano da jangada: `aOs` diz quanto cada ponto balança com o vento. A sombra usa a versão simples (`userData.sb`).
 - Peças que servem para outras coisas: `toraR` (tora, maciça ou oca), `cordaN` (corda com barriga), `argolaN` (volta de corda ou anel de ferro), `pranchasR` (piso de tábuas com emendas), `cascoH` (superfície do casco a partir de cinco pontos) e `meteG` (põe um modelo pronto dentro de outro).
+
+## Barco do 5 ao 20: o que vai em cima e o porão (24/12)
+- As medidas de `casco(n)`, `pisoB` e `MEIAP` (`mundo.js`) não mudaram: é por elas que se anda. O desenho segue `docs/navio/arte-*.jpg`.
+- **Cabine (`cabN`):** 11 e 12 com teto reto e grade baixa; 13 a 16 com teto verde de tábuas; 17 com telhas de madeira; 18 em diante é a do capitão, com convés em cima, grade e, no 20, a barra de telhas verdes. Porta em arco (`portaN`), janelas (`janN`), grade (`gradeN`), escada (`escN`), timão (`timN` e `peN`) e boca do porão com a grade (`bocaN`).
+- **Peças à parte:** `arieteN` (proa de ferro), `lampN` e `bracoN` (lanternas, nos lugares de `luzN`, que o clarão `nauLuz` também usa), `golfN`, `guirN` e `cestoN` (só no 20; o cesto fica acima da verga).
+- **Canhão (`canP(q)`, `canG(q)`):** cano torneado, reparo de madeira, rodas e a base redonda com aro de ferro. `ponheN` troca o canhão junto com o casco. Os do cais usam `canG()`, a versão Leve.
+- **Porão por dentro (`poraoP(n, q)`):** barris, caixas, sacos, balas, rede de dormir, corda, mapa e lanternas. A luz já vai na cor: escuro nos cantos e dourado perto das lanternas. Quem sobe num barco com porão já deixa o dele montado aos poucos (`mostraPorao`).
+- Ferramentas novas: `eixoN` (peça torneada em qualquer direção), `fitaN` (perfil que segue um caminho) e `tabN` (parede de tábuas).
+- Triângulos no nível 20, casco e velas: Leve 5,7 mil e 1,2 mil; Média 20 mil e 5,4 mil; Alta 49 mil e 13 mil. Cada canhão: 0,8, 2,7 e 5 mil. De longe e na sombra vale sempre o da Leve.
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
