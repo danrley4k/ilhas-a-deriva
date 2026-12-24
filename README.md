@@ -44,7 +44,7 @@ Tudo que aparece na tela tem três versões (Leve, Média e Alta). As regras e o
 - tocar em baú, caixa, mesa, árvore ou pedra faz o personagem andar até lá e usar
 - o servidor decide vida, fome, sede, dano, cura, morte, itens, construções e a velocidade máxima a pé, nadando e na jangada. O navegador só mostra; mudar números nele não adianta. `TESTE_VEL` afrouxa a velocidade só para robôs de teste
 - arco: feito na bancada, vem com 8 flechas; cada feixe faz 5 (máximo 40, fora da mochila). Atira até 30 m na pessoa selecionada ou no bicho à frente. O servidor confere alcance, morro, parede e tempo entre tiros; a flecha mira onde o alvo vai estar, então mudar de direção escapa. Vale a regra do grupo e a dos iniciantes
-- conversas (botão de balão ou Enter): local é o mesmo mar, com balão em cima de quem falou; global é todo mundo; amigos é mensagem direta para quem está online. Nada fica gravado: o servidor guarda só as 30 últimas do global, na memória. 5 mensagens a cada 10 segundos, sem links no local e no global, e cada um pode silenciar quem quiser
+- conversas (botão de balão ou Enter): local é o mesmo mar, com balão em cima de quem falou; global é todo mundo; amigos é mensagem direta para quem está online. O local e o global ficam guardados por 24 horas (`conversas.json`, ao lado das contas; até 300 por canal), e quem entra recebe as 80 últimas de cada um com a hora. O que um amigo diz ao outro não é guardado. `/local` e `/global` trocam de canal; com um texto depois, já mandam. 5 mensagens a cada 10 segundos, sem links no local e no global, e cada um pode silenciar quem quiser
 - na aba Amigos: adicionar pelo apelido (a pessoa precisa aceitar), convite por link, grupo e “Ir para o mar dele”, que leva a ilha inteira; a pessoa começa em casa
 - clicar no nome no chat abre o perfil: nível, poder, saques, derrotas, construções e se está jogando. Não mostra o que a pessoa tem no baú nem na mochila
 - quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
@@ -224,12 +224,19 @@ Um navio grande que chega, ancora no meio do mar por 15 minutos, vai embora e vo
 - **Desenho e tripulação em `public/navio.js`.** A tripulação só existe na tela de cada um; o servidor não sabe dela.
 - **Para testar:** `NAVIO=5` faz ele chegar em 5 segundos, e `NAVIO_FICA=60` encurta a visita.
 
+## Tubarões e nado
+
+São `NTUB` (14) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`). Cada um tem a sua casa, sorteada pelo número do mar: é sempre a mesma, para todo mundo, a mais de 105 m de qualquer ilha e 190 m do navio. Ele ronda até `TOCA` metros da casa, só caça quem nada a menos de `FARO` metros e desiste a `LONGE_T` da casa. Ninguém é caçado a menos de `COSTA_T` metros do meio de uma ilha. O tubarão nunca muda de lugar de repente: onde não tem, dá para nadar. A página recebe os 3 mais próximos, até 190 m.
+
+Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, que gasta fome como a corrida.
+
 ## Plantação
 
 Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 12). Em cada um se planta uma semente, que se rega com o cantil e se colhe.
 
 - **Listas em `public/mundo.js`:** `COISAS` (o que se põe na terra: tamanho, custo e limite), `PLANTA` (tempo e o que dá), `COME` (o que cada comida devolve), `SEM_ARB` e `SEM_CX` (sementes achadas em arbustos e em caixas). `podeCoisa` diz se cabe no lugar.
 - **Regras em `servidor/horta.js`:** `pc` põe, `tc` tira, `pl` planta, `rg` rega (um gole molha tudo em volta) e `hc` colhe tudo que está pronto por perto. O servidor manda `hr` com a lista da ilha e `sm` quando a pessoa ganha semente.
+- **Tempos (24/12, umas quatro vezes mais devagar, para deixar o jogo mais difícil):** com água, cenoura 30 min, milho 40, batata 45, melancia 60, mandioca 70, algodão 90 e abóbora 2 h; seca, o dobro. Ao mudar `T`, aumente `HV` e ponha os tempos antigos em `contas.js`, para o que já está plantado não voltar atrás.
 - **Guardado na conta:** `co` (as coisas, com quanto cada planta já cresceu) e `sem` (sementes, fora da mochila). A planta cresce com a pessoa fora do jogo; sem água, na metade da velocidade.
 - **Quem mexe:** o dono e o grupo dele. Visitante e pirata não colhem.
 - `COISAS` serve também para o que vier depois (lampião, cama, mudas).
@@ -349,7 +356,7 @@ Todo animal tem vida e deixa coisas (`hp` e `ab` em `GADO`): galinha 1 carne; po
 
 De quem se pode caçar (`podeCacar`): bicho sem dono e os próprios, sempre. Os dos outros em qualquer lugar (solto, no cercado, na corda ou na jangada), menos os de amigo, do grupo, de iniciante e de quem está com escudo. Depois de perder 2 animais, a pessoa tem trégua de 1 hora (8 horas se estiver fora do jogo): `abate` na conta.
 
-Fogueira: com carne na mochila aparece "Assar" (ação `as`). O servidor assa uma a cada `ASSA` segundos enquanto a pessoa fica perto (`j.assa`). A assada dá 45 de fome e 15 de vida (`COMIDA`); a crua não se come. O couro serve para o colete (`OBRAS.colete`), que tira um quinto de cada golpe (`COLETE`, em `fere`).
+Fogueira (`servidor/fogo.js`, guardada em `c.fg` na conta do dono da ilha): com carne ou peixe na mochila aparece "Assar" (ação `as`), e tudo vai para o fogo, até `FOGO` (12). Assa um de cada vez, `ASSA` (30) segundos cada, mesmo com a pessoa longe ou fora do jogo. O pronto espera ali até alguém pegar (ação `ap`), e qualquer um pode pegar; o dono é avisado se não for amigo nem do grupo. Prova: `parte1.js`. A assada dá 45 de fome e 15 de vida (`COMIDA`); a crua não se come. O couro serve para o colete (`OBRAS.colete`), que tira um quinto de cada golpe (`COLETE`, em `fere`).
 
 A jangada cresce 22% com a vela (`JAN` em `mundo.js`): tudo que mede o convés multiplica pela escala dela. O casco reforçado traz um baú de 20 quadrados (`bj` na conta); abre quem está no convés e é o dono ou do grupo.
 

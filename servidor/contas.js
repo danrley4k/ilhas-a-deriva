@@ -27,6 +27,7 @@ class Contas {
     migra(c);      // equipamento: c.eq e c.be
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
     if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.MOLDES[c.molde], c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
+    if (c.hv !== M.HV) { const antes = { cenoura: 420, batata: 600, milho: 480, mandioca: 900, melancia: 780, algodao: 1200, abobora: 1800 }, ag = Date.now(); for (const o of c.co || []) if (o.p && antes[o.p]) { const T = antes[o.p]; o.g = Math.min(T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k] && M.COISAS[o.k].rap || 1)) / T * M.PLANTA[o.p].T; o.t = ag; } c.hv = M.HV; }
     if (M.temLar(M.mapaCasa(c.casa))) c.feitos.lar = 1; else delete c.feitos.lar;
     c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }

@@ -72,7 +72,7 @@ const servidor = http.createServer((req, res) => {
 const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
 // quantos metros por segundo dá para andar em cada modo, com folga para a internet oscilar. TESTE_VEL só serve para os robôs de teste
 const VEL = +process.env.TESTE_VEL || 1;
-const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], porto = il && il.m && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < M.PORTO[0] + 30 ? M.PORTO[1] : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * ((f.vela ? 14.5 : 7.4) + (f.casco ? 3 : 0) + (f.leme ? 2.5 : 0)) * 1.2 : modo === 2 ? 4 : M.ANDA.corre * 1.35); };
+const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], porto = il && il.m && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < M.PORTO[0] + 30 ? M.PORTO[1] : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * ((f.vela ? 14.5 : 7.4) + (f.casco ? 3 : 0) + (f.leme ? 2.5 : 0)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35); };
 function posicao(j, d) {
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
   const p = []; for (let i = 0; i < 12; i++) { const v = d.p[i]; if (typeof v !== 'number' || !Number.isFinite(v)) return; p.push(Math.min(LIM[i][1], Math.max(LIM[i][0], v))); }
@@ -166,6 +166,11 @@ try { const f = JSON.parse(fs.readFileSync(RETOMAR, 'utf8')); jogo.restaura(f); 
 try { fs.unlinkSync(RETOMAR); } catch (e) {}
 const guardaMares = () => { try { fs.writeFileSync(RETOMAR + '.novo', JSON.stringify(jogo.foto())); fs.renameSync(RETOMAR + '.novo', RETOMAR); } catch (e) { console.error('não guardou os mares', e.message); } };
 
+// as conversas das últimas 24 horas
+const CONVERSAS = path.join(DADOS, 'conversas.json');
+try { jogo.leConversas(JSON.parse(fs.readFileSync(CONVERSAS, 'utf8'))); } catch (e) { if (e.code !== 'ENOENT') console.error('conversas.json', e.message); }
+const guardaConversas = () => { if (!jogo.falou) return; jogo.falou = false; try { fs.writeFileSync(CONVERSAS + '.novo', JSON.stringify(jogo.conversas()), { mode: 0o600 }); fs.renameSync(CONVERSAS + '.novo', CONVERSAS); } catch (e) { console.error('não guardou as conversas', e.message); } };
+
 /* ── relógios ── */
 const mede = f => { const t = process.hrtime.bigint(); try { f(); } catch (e) { console.error(e); } gastoMs += Number(process.hrtime.bigint() - t) / 1e6; };
 let antes = Date.now();
@@ -173,7 +178,7 @@ setInterval(() => mede(() => { const ag = Date.now(), dt = Math.min(.25, (ag - a
 setInterval(() => mede(() => jogo.posicoes()), 80);
 setInterval(() => mede(() => jogo.bichos()), 100);
 setInterval(() => mede(() => jogo.lento()), 1000);
-setInterval(() => mede(() => contas.grava()), 4000);
+setInterval(() => mede(() => { contas.grava(); guardaConversas(); }), 4000);
 setInterval(() => { try { contas.copia(); } catch (e) { console.error('cópia', e.code); } }, 3600e3);
 setInterval(() => { const ag = Date.now(); for (const ws of wss.clients) { const j = ws.j; if (!j) continue; if (!j.vivo) { ws.terminate(); continue; } if (j.mar && ag - j.mexeu > PARADO) { j.parado = true; ws.close(4001); continue; } j.vivo = false; try { ws.ping(); } catch (e) {} } if (ag - desde > 300e3) { desde = ag; gastoMs = 0; } }, 15000);
 
@@ -181,7 +186,7 @@ servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em htt
 /* atualização: quem está jogando recebe um aviso com contagem curta e só depois o servidor desliga. A página pausa, espera o servidor novo (1 a 2 s) e continua do mesmo lugar. O systemd espera (até 90 s) */
 const AVISO = process.env.AVISO !== undefined ? +process.env.AVISO : process.env.NODE_ENV === 'production' ? 5 : 0; let fecha_ = 0, novas_ = null;
 const avisoFim = () => ({ t: 'atu', s: Math.max(1, Math.round((fecha_ - Date.now()) / 1000)), l: novas_ && novas_.id !== NOV.id ? novas_.t : undefined });
-const desliga = () => { guardaMares(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
+const desliga = () => { guardaMares(); guardaConversas(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => {
   if (fecha_) return; const l = [...wss.clients].map(w => w.j).filter(j => j && j.mar); fecha_ = Date.now() + AVISO * 1e3; if (!AVISO || !l.length) return desliga();
   novas_ = leNovidades(); novas_.t = soNovas(novas_.t); for (const j of l) manda(j, avisoFim()); setTimeout(desliga, AVISO * 1e3);

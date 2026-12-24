@@ -9,8 +9,9 @@ const CASAS = M.CASAS, DENTRO = M.DENTRO, COLADO = 160;                // uma il
 const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online === on ? 1 : 0), 0);
 
 const lugarNaJangada = q => { try { const c = JSON.parse(q.txt)[3]; return c ? [c[1], c[2], c[3]] : [.9, .7, 0]; } catch { return [.9, .7, 0]; } };
+const GUARDA = 300;      // mensagens guardadas em cada canal
 class Jogo {
-  constructor(contas) { this.contas = contas; this.mares = new Map(); this.grupos = new Set(); this.geral = []; }
+  constructor(contas) { this.contas = contas; this.mares = new Map(); this.grupos = new Set(); this.geral = []; this.locais = new Map(); this.falou = false; }
   get jogadores() { let n = 0; for (const m of this.mares.values()) n += m.js.size; return n; }
   novoMar() { if (this.mares.size >= MARES) return null; let i = 1; while (this.mares.has(i)) i++; const m = new Mar(i, this); this.mares.set(i, m); return m; }
   // 70% das vezes procura gente parecida, 20% mais forte, 10% mais fraca
@@ -70,7 +71,7 @@ class Jogo {
     const il = mar.ils[c.lugar.i]; if (!il.online) { il.online = true; mar.avisaIlha(il); }
     if (c.volta) { const v = c.volta; c.volta = null; if (v.ate > Date.now() && this.mares.get(v.mar.id) === v.mar) { mar = v.mar; pos = mar.posDe(j, v); } else if (!v.livre) this.perdeu(c, v); }
     this.conta(j); { const b = c.corpo; manda(j, { t: 'co', v: r2(b.v), f: r2(b.f), s: r2(b.s) }); } if (c.recados.length) { manda(j, { t: 'rec', l: c.recados }); c.recados = []; } this.contas.suja(c); mar.entra(j, pos || this.emCasa(c));
-    this.contas.convite(c); this.amigos(j); if (!j.leu) { j.leu = true; if (this.geral.length) manda(j, { t: 'chh', l: this.geral.map(m => [m.n, m.x]) }); } this.avisaAmigos(c); if (c.gr) this.avisaGrupo(c.gr);
+    this.contas.convite(c); this.amigos(j); this.avisaAmigos(c); if (c.gr) this.avisaGrupo(c.gr);
     if (com && com.i === undefined) { const ja = this.contas.saoAmigos(c, com.a); manda(j, { t: 'av', a: 'Mar de ' + com.a.n, b: ja ? 'Siga o minimapa e vá de jangada até lá.' : `Vá de jangada até a ilha de ${com.a.n} e toque em Adicionar.` }); if (com.a.j) manda(com.a.j, { t: 'av', a: c.n + ' entrou no seu mar', b: ja ? 'Seu amigo aparece no minimapa.' : 'Veio pelo seu convite.' }); }
     return true;
   }
@@ -99,7 +100,12 @@ class Jogo {
     for (const id of c.ped) { const a = this.contas.m.get(id); if (a) p.push({ id, n: a.n }); } manda(j, { t: 'ams', l, p, k: c.cv ? c.cv.k : '' });
   }
   avisaAmigos(c) { for (const id in c.am) { const a = this.contas.m.get(id); if (a && a.j && a.j.mar) this.amigos(a.j); } }
-  // chat: l local (o mesmo mar), g global (todos os mares), a um amigo. Nada fica gravado; quem chega vê só as últimas do global
+  /* conversa: l local (o mesmo mar), g global (todos os mares), a um amigo. O local e o global ficam guardados por 24 horas (conversas.json, ao lado das contas), e quem chega vê as últimas. O que um amigo diz ao outro não é guardado */
+  conversas() { this.poda(); return { g: this.geral, l: [...this.locais] }; }
+  leConversas(o) { const vale = l => (Array.isArray(l) ? l : []).filter(m => m && typeof m.n === 'string' && typeof m.x === 'string' && Number.isFinite(m.em)).slice(-GUARDA); this.geral = vale(o.g); for (const [k, l] of o.l || []) this.locais.set(k, vale(l)); this.poda(); }
+  poda() { const de = Date.now() - 864e5; while (this.geral.length && (this.geral[0].em < de || this.geral.length > GUARDA)) this.geral.shift(); for (const [k, l] of this.locais) { while (l.length && (l[0].em < de || l.length > GUARDA)) l.shift(); if (!l.length) this.locais.delete(k); } }
+  guardaFala(l, c, x, ag) { l.push({ n: c.n, x, em: ag }); this.falou = true; if (l.length > GUARDA) l.shift(); }
+  historico(j) { this.poda(); const f = l => (l || []).slice(-80).map(m => [m.n, m.x, m.em]); manda(j, { t: 'chh', g: f(this.geral), l: f(j.mar && this.locais.get(j.mar.id)) }); }
   fala(j, d) {
     const c = j.conta, ag = Date.now(), av = (a, b) => manda(j, { t: 'av', a, b: b || '' }), x = String(d.x ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); if (!x) return;
     j.falas = (j.falas || []).filter(t => ag - t < 10e3); if (j.falas.length >= 5) return av('Calma', 'Espere alguns segundos para falar de novo.'); j.falas.push(ag);
@@ -108,8 +114,8 @@ class Jogo {
       manda(o.j, { t: 'ch', c: 'a', o: c.id, n: c.n, x }); manda(j, { t: 'ch', c: 'a', o: o.id, n: c.n, x, eu: 1 }); return;
     }
     if (/https?:|www\.|\.(com|net|org|gg|io|br|me|ly)\b/i.test(x)) return av('Links não são permitidos', 'No chat local e no global.');
-    if (d.c === 'l') { const s = JSON.stringify({ t: 'ch', c: 'l', i: j.id, n: c.n, x }); for (const q of j.mar.js.values()) manda(q, s); }
-    else if (d.c === 'g') { this.geral.push({ n: c.n, x, em: ag }); if (this.geral.length > 30) this.geral.shift(); const s = JSON.stringify({ t: 'ch', c: 'g', i: j.id, n: c.n, x }); for (const m of this.mares.values()) for (const q of m.js.values()) manda(q, s); }
+    if (d.c === 'l') { let l = this.locais.get(j.mar.id); if (!l) this.locais.set(j.mar.id, l = []); this.guardaFala(l, c, x, ag); const s = JSON.stringify({ t: 'ch', c: 'l', i: j.id, n: c.n, x }); for (const q of j.mar.js.values()) manda(q, s); }
+    else if (d.c === 'g') { this.guardaFala(this.geral, c, x, ag); const s = JSON.stringify({ t: 'ch', c: 'g', i: j.id, n: c.n, x }); for (const m of this.mares.values()) for (const q of m.js.values()) manda(q, s); }
   }
   // leva a ilha para o mar do amigo. A pessoa começa em casa: até o amigo, é de jangada
   mudaMar(j, id) {
