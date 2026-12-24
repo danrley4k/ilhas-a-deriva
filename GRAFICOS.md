@@ -350,7 +350,7 @@ Triângulos por pessoa, antes e depois:
 - **Outros jogadores:** `corpoPar` monta corte novo na fila (`prepara`), em passos; até ficar pronto aparece o corte de sempre.
 - **Peso:** sem chapéu fica mais leve que com chapéu (Leve 4.650 a 5.370 triângulos). Uma chamada de desenho, como antes.
 
-**Limite do visual (feito, 24/12):** `LIMV` em `servidor/contas.js` já é `[8, 8, 1024, 8, 8, 8]` (32 cortes × 32 chapéus). O chat dos gráficos já pode ligar as opções na tela (`VLIM[2]` em `public/jogo.js`).
+**Limite do visual (feito, 24/12):** `LIMV` em `servidor/contas.js` e `VLIM` em `public/jogo.js` são `[8, 8, 1024, 8, 8, 8]` (32 cortes × 32 chapéus), e as opções já aparecem na tela. Para um corte ou chapéu novo: desenhar em `moldePP`, pôr o nome em `VCORTE` ou `VCHA` e aumentar `NCORTE` ou `NCHA`. O servidor não muda.
 
 ## Coletor de chuva com tanque (24/12)
 
