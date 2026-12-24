@@ -151,7 +151,6 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 
 - `varaR` e `boiaR` (receitas), `vestePsc` (troca de qualidade) e `dobraV`, que entorta a vara ao jogar a linha e quando o peixe puxa. A mão fica em y 0 e a ponta em `VARA_P`.
 - Peixes: `peixeG` faz um peixe por anéis; as medidas e cores de cada um estão em `PXC`. **Peixe novo:** uma linha em `PXC` e uma em `SOLTOS`.
-- Falta saber o que está no fogo: o espeto mostra carne também quando é peixe. O servidor manda o tipo em `chegaAssa` (`d.c`).
 
 ## Reflexo na água e troca de qualidade
 
@@ -174,12 +173,15 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - `asa(osso, frente, trás, grossura, cor)` faz qualquer barbatana em perfil de asa. A pele da Alta é o tipo 11 do material dos bichos.
 - Triângulos: 0,7 mil na Leve, 2,5 mil na Média e 7,3 mil na Alta. Antes eram 0,4 mil nas três.
 
+## Enxada, pá e equipamento no chão (três versões)
+
+- **Enxada e pá:** ficam em `moldeP`, nos grupos 11 e 12, no osso da picareta. São costuradas no corpo por `soFer`, como a espada: nenhuma chamada a mais. Ferramenta nova: um grupo livre, um número em `soFer` e o nome em `FEX`.
+- **No chão:** `chaoP(k, q)` tira a peça do molde da pessoa, então é igual à da mão. Vara, corda e cantil têm receita própria (`varaR`, `cordaR`, `cantilR`). Até quatro peças da mesma bolsa viram uma malha só (`montaChao`). Equipamento novo que já tenha grupo no molde: só falta uma linha em `chaoP`.
+- **Espeto:** `espeixeP(peixe, q)` atravessa o peixe na vara; quem escolhe é `ASSO.c`, que vem do servidor.
+- **Cenoura e batata do mato:** `matoG` faz as três versões. As normais viradas para baixo são invertidas, para a folha não ficar preta por trás.
+
 ## Falta fazer
 
-- **Enxada e pá (`pEnxada` e `pPa`, em `jogo.js`, modelo simples):** presas no osso da picareta (`fP`), com o cabo no eixo z e a lâmina para −y, como as outras. Em `empunha`, `fEn` e `fPa`. O golpe é o da picareta
-- **Equipamento largado no chão (`chaoE`, em `jogo.js`, modelo simples):** um desenho por ferramenta, arma e armadura, deitado. Os que já existem na mão usam a mesma peça; arco, vara, espada, escudo, colete, armaduras, corda e cantil são só formas básicas
-- **Pé de cenoura e de batata do mato (`mato(tipo)`, em `public/horta.js`):** usa as plantas da horta na Leve e na Média (`matoG`); na Alta aparece a Média
-- **O que está no fogo:** o espeto mostra carne também quando é peixe. O servidor já manda o tipo em `chegaAssa`: `d.c` é o que está assando agora (`carne`, `sardinha`, `robalo`…)
 
 
 - rosto com expressões
