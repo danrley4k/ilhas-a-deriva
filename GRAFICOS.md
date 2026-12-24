@@ -375,11 +375,21 @@ Triângulos por pessoa, antes e depois:
 - **Jeito de agir:** a gaivota desce na areia, anda e levanta voo quando alguém chega; o passarinho chega voando, cisca, estica o pescoço e foge em bando; a borboleta vai de flor em flor (usa a lista de flores de `enfeiteDe`).
 - **Trocar de qualidade:** `vidaQ()` refaz as formas e já é chamada em `poeQualP`.
 
+## Chuva, raio e tudo molhado (três versões, 24/12)
+
+- **Molhado:** `CLI.mo` (0 a 1) sobe em uns 20 s de chuva e seca em uns 100 (`molhado(dt)`). `MOLHA` e `CEUM` são vetores comuns (`Float32Array`) postos no material padrão do three (`T.ShaderLib.lambert`), então **todo material com luz já escurece sozinho**; na Alta ganha o brilho da água. Material que cuida disso por conta própria leva `defines={SECO:1}` (é o caso do chão, em `MOLC`). Roupa e cabelo escurecem mais (`aT`, no `mPe`).
+- **Poças:** Média e Alta, só no que é plano, com o céu refletido e anéis de pingo (`anelC`, também usado no mar).
+- **Pingos:** `mPin`, uma chamada, 20, 64 ou 110 ao mesmo tempo: anel no chão ou na água e coroa de gotas. Nada cai embaixo de telhado (`temTeto`). Da beira do telhado escorre água.
+- **Riscos:** `mGot` (até 420 no celular, 700 no PC). **Cortina ao longe:** `mCort`, só na Alta.
+- **Raio:** `mRaio` sorteia caminho e galhos para cada trovão (`sorteiaRaio`); a hora do raio continua a mesma.
+- **Mar e céu:** com tempo fechado o mar perde cor (`uCv.y`). Quando o sol volta e ainda está molhado, aparece arco-íris do lado contrário ao sol (`uArc`, no `ceu`).
+
 ## Falta fazer
 
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
-- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** chuva e tempestade, mar na praia, bichos com mais vida, entardecer e noite.
+- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** mar na praia, bichos com mais vida, entardecer e noite.
+- **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - nada pedido pelo outro chat por enquanto
 
 ## Farol que dá para entrar (níveis 2 a 5)
