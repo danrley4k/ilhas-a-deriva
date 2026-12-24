@@ -180,11 +180,18 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - **Espeto:** `espeixeP(peixe, q)` atravessa o peixe na vara; quem escolhe é `ASSO.c`, que vem do servidor.
 - **Cenoura e batata do mato:** `matoG` faz as três versões. As normais viradas para baixo são invertidas, para a folha não ficar preta por trás.
 
+## Rosto com expressões (três versões)
+
+- **Ossos:** a cabeça leva cinco ossos pequenos: `ol` (íris), `sE` e `sD` (sobrancelhas), `bC` (cantos da boca) e `bL` (lábio de baixo). Ficam só no modelo de perto e não criam nenhuma chamada de desenho.
+- **Caras:** estão na tabela `CARA`. Cada uma tem seis números: pálpebra, altura da sobrancelha, inclinação, canto da boca, abertura e largura. Cara nova: uma linha na tabela e a condição dela em `rosto(p, e, dt)`, que `poseia` chama para quem está a menos de 22 m da câmera.
+- **Quando aparece:** sorri ao colher, faz força no golpe e no martelo, fecha os olhos na dor, arregala no pulo, abre a boca correndo e nadando, fica triste com pouca vida, fome ou sede. Pirata (`bravo: 1`) tem a cara fechada.
+- **Olhar:** olha para quem está na frente a até 8 m e, sem ninguém, para pontos soltos.
+- **Piscar:** agora vem do osso `ol`: o recuo dele em z diz ao material `mPe` quanto a pálpebra (tipo 8) fecha. Os dois números da conta estão em `rosto` e no material; quem mudar um muda o outro.
+- **Dentes e vão da boca:** só aparecem quando a boca abre. Superfície muito pequena feita com `sup` precisa de `e:.05`, senão sai virada do avesso.
+
 ## Falta fazer
 
-
-
-- rosto com expressões
+- fumaça e faíscas macias
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
