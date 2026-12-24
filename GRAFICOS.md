@@ -401,7 +401,8 @@ Triângulos por pessoa, antes e depois:
 
 - **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** entardecer e noite.
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
-- nada pedido pelo outro chat por enquanto
+- **Itens novos (24/12, modelo simples pronto):** `barra`, `barrao` e `aco`, em `SOLTOS`, e os ícones em `ICO`. Se quiser, capriche nas três versões.
+- **Forja trabalhando:** `forjando(dt)`, em `jogo.js`, só solta fumaça e brasa enquanto `I.fn.l` tem fila. Falta o fogo aceso dentro dela, a luz à noite e as barras prontas empilhadas ao lado (`I.fn.p`).
 
 ## Farol que dá para entrar (níveis 2 a 5)
 

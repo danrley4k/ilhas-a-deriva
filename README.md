@@ -230,6 +230,14 @@ São `NTUB` (14) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`
 
 Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, que gasta fome como a corrida.
 
+## Forja com tempo (24/12)
+
+`servidor/forno.js`, listas em `FORNO`, `FILA_F` e `NOME_F` (`mundo.js`). A forja transforma minério em barra e barra em placa de aço, uma de cada vez: barra de ferro 1 min (2 minérios, ou 3 metais das caixas), barra de ouro 1 min 30 s, placa de aço 3 min (2 barras e 5 madeiras). Continua com a pessoa longe ou fora do jogo. Cabem 12 entre as que esperam e as prontas.
+
+O que ficou pronto espera na forja. Dono, amigos e grupo pegam; quem é de fora pode **roubar** só o que está pronto, menos de iniciante e de quem está com escudo. O dono é avisado na hora ou por recado.
+
+O que é de metal (`fo: 1` em `OBRAS`) só se faz perto de uma forja, com barras. Aço entra no leme, no Grande porto, do farol 3 em diante e no equipamento de obsidiana. O minério não vira mais "metal"; missão antiga de derreter metal vira de barra (`contas.js`). Provas: `forno.js`, `verforno.js`, `forja.js`.
+
 ## Subir pela beirada e o que é duro no cais
 
 Quem nada, ou pula sem alcançar, de encontro ao cais, a uma jangada ou ao cais do navio segura na borda e sobe (`agarra`, `sobeB`, `escala`, em `jogo.js`): mãos na borda, puxa o corpo, apoia o joelho e fica em pé, em 0,7 a 1,15 s. Na jangada, o ponto acompanha as ondas e o movimento dela. Os outros veem pela mensagem `sb`.

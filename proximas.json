@@ -1,8 +1,20 @@
 [
   {
-    "n": "Iluminação e cama",
-    "d": "Lampiões, tochas e cama para a sua casa",
+    "n": "Predadores mais fortes",
+    "d": "Bandos que atacam juntos, golpe de longe e golpe especial. E eles entram na água atrás de você",
     "f": 1
+  },
+  {
+    "n": "Jangada com durabilidade",
+    "d": "Bater em pedra, píer ou outra jangada gasta a sua. Se quebrar, você cai no mar"
+  },
+  {
+    "n": "Da jangada ao navio pequeno",
+    "d": "Muitos níveis, até um barco em que você anda em pé. Depois vêm pólvora, canhão e batalhas no mar com amigos"
+  },
+  {
+    "n": "Iluminação e cama",
+    "d": "Lampiões, tochas e cama para a sua casa"
   },
   {
     "n": "Mudas de árvores",
