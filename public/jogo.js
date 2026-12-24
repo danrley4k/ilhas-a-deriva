@@ -5964,7 +5964,7 @@ function achaCarona(){if(!PL.bordo&&!PL.nada&&!morto)for(const P of PAR.values()
 let tLeva=0,tVolta=-1e9;      // tVolta: quando o jogo voltou a rodar depois de ficar parado
 function leva(){const ag=performance.now();if(ag-tLeva>700)tVolta=ag;tLeva=ag;if(ESP){const P=PAR.get(ESP[0]);if(P&&P.on&&P.r.visible){const e=ESP;ESP=null;sobeCarona(P,[e[1],e[2]])}else if(performance.now()>ESP[3])ESP=null}
  if(!CAR)return;const P=CAR.P,r=P.r;if(morto||PL.bordo||PAR.get(P.id)!==P||!r.visible){CAR=null;return}
- const[x,z]=doJan(r.position,r.rotation.y,CAR.u,CAR.w),dx=x-PL.x,dz=z-PL.z,g=dif(CAR.r,r.rotation.y);if(hypot(dx,dz)>90&&ag-tVolta>4000){CAR=null;return}const y=PL.chao?noConves(x,z):-99,dy=y>-50?y-PL.y:0;
+ const[x,z]=doJan(r.position,r.rotation.y,CAR.u,CAR.w),dx=x-PL.x,dz=z-PL.z,g=dif(CAR.r,r.rotation.y);if(hypot(dx,dz)>90&&ag-tVolta>4000){CAR=null;return}const y=PL.chao?noConves(x,z,PL.y):-99,dy=y>-50?y-PL.y:0;
  CAR.r=r.rotation.y;PL.x=x;PL.z=z;PL.y+=dy;PL.yaw+=g;cy+=g;alv.x+=dx;alv.y+=dy;alv.z+=dz;H.g.position.x+=dx;H.g.position.y+=dy;H.g.position.z+=dz;H.g.rotation.y=PL.yaw}
 function sobeCarona(P,q){ const[x,z]=doJan(P.r.position,P.r.rotation.y,q[0],q[1]);Object.assign(PL,{x,z,y:P.r.position.y+.35,vy:0,vel:0,nada:false,chao:true});SOM.madeira();achaCarona()}
 // a borda do navio: no convés, só passa para fora pulando ou se do outro lado tem o píer
