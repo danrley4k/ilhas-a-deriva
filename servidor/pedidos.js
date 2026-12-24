@@ -2,10 +2,13 @@
 /* ajustes que o dono do jogo pede na própria conta, para testar. Cada um vale uma vez só, na partida do servidor: fica anotado em c.ord, e o que havia antes, em c.antes (para poder voltar).
    Só mexe na conta do dono (servidor/porta.js acha essa conta pelo número guardado em dono.json, não pelo apelido). Pedido já feito pode sair da lista */
 const { sincN } = require('./nau.js'), M = require('../public/mundo.js');
+// sobe o barco que está na água até o nível n, inteiro
+const barco = (c, n) => { const b = c.barcos[c.bu | 0]; b.n = Math.max(b.n, n); b.e = {}; delete b.q; delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; sincN(c); };
 const LISTA = [
-  { id: 'barco10', faz(c) { const b = c.barcos[c.bu | 0]; b.n = Math.max(b.n, 10); b.e = {}; delete b.q; delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; sincN(c); } },
+  { id: 'barco10', faz: c => barco(c, 10) },
   // o 1º canhão no barco que está na água, com 30 balas e 30 pólvoras na mochila
-  { id: 'canhao1', faz(c) { const b = c.barcos[c.bu | 0]; if (b.n < 5) throw new Error('barco abaixo do nível 5'); b.p = b.p || {}; b.p.can1 = 1; c.inv.bala += 30; c.inv.polvora += 30; sincN(c); } }
+  { id: 'canhao1', faz(c) { const b = c.barcos[c.bu | 0]; if (b.n < 5) throw new Error('barco abaixo do nível 5'); b.p = b.p || {}; b.p.can1 = 1; c.inv.bala += 30; c.inv.polvora += 30; sincN(c); } },
+  { id: 'barco15', faz: c => barco(c, 15) }
 ];
 function pedidos(contas, dono) {
   const c = dono && contas.m.get(dono); if (!c) return 0; let n = 0; c.ord = Array.isArray(c.ord) ? c.ord : [];
