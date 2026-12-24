@@ -342,7 +342,7 @@ Triângulos por pessoa, antes e depois:
 
 ## Cortes de cabelo e chapéu (24/12)
 
-- **Um número só:** `vis[2]` = corte (0 a 7) + 8 × chapéu. `moldePP` separa: `corte&7` e `hat=corte>>3`. Chapéu: 0 palha, 1 nenhum, 2 lenço (`lencoP`, o mesmo do marujo), 3 boné.
+- **Um número só:** `vis[2]` = corte + 32 × chapéu, com espaço para 32 cortes e 32 chapéus. `moldePP` separa: `corte&31` e `hat=corte>>5`. Quantos já estão desenhados: `NCORTE` e `NCHA`; número maior que isso (jogo antigo aberto) vira o corte e o chapéu de sempre em `visOk`. Chapéu: 0 palha, 1 nenhum, 2 lenço (`lencoP`, o mesmo do marujo), 3 boné.
 - **Cortes dele:** curto, careca, comprido, raspado, moicano, coque, black power, tranças. **Dela:** preso, solto, chanel, trança, coque, chiquinhas, black power, curtinho.
 - **Peças:** `copa` (alto da cabeça, do redemoinho para baixo), `paraTras` (penteado para trás), `leque` (cabelo puxado para um ponto), `rente` (raspado), `blackP`, `coqueB`, `raboP`. As chiquinhas balançam no osso `cL`; tranças e rabo no `cR`.
 - **Sem chapéu:** `MK` guarda onde estão as peças do alto e `MK.el` o tamanho delas; o cabelo de baixo encosta por dentro, antes de a cabeça ser aumentada (`CABECA`). Careca, raspado e moicano usam a cabeça redonda (`RED`).
@@ -350,7 +350,7 @@ Triângulos por pessoa, antes e depois:
 - **Outros jogadores:** `corpoPar` monta corte novo na fila (`prepara`), em passos; até ficar pronto aparece o corte de sempre.
 - **Peso:** sem chapéu fica mais leve que com chapéu (Leve 4.650 a 5.370 triângulos). Uma chamada de desenho, como antes.
 
-**PEDIDO PARA O OUTRO CHAT (regras):** as opções novas estão prontas, mas escondidas, porque o servidor só aceita corte de 0 a 2. Para ligar, no mesmo commit: em `servidor/contas.js`, `LIMV` de `[8, 8, 3, 8, 8, 8]` para `[8, 8, 32, 8, 8, 8]`, e em `public/jogo.js`, `VLIM` igual. A tela já mostra os cortes e a aba Chapéu sozinha. Testado assim em uma cópia: guarda, volta e os outros veem.
+**PEDIDO PARA O OUTRO CHAT (servidor), do dono, 24/12:** aumentar o limite do visual, porque vamos criar ainda mais cortes e chapéus. Em `servidor/contas.js`, trocar `LIMV` de `[8, 8, 3, 8, 8, 8]` para `[8, 8, 1024, 8, 8, 8]` (32 cortes × 32 chapéus). É só isso, e fica servindo para os próximos. O chat dos gráficos liga as opções na tela (`VLIM[2]` em `public/jogo.js`) depois que esse limite estiver no ar; ligar antes faz o servidor recusar a escolha. Testado assim em uma cópia: guarda, volta e os outros veem.
 
 ## Coletor de chuva com tanque (24/12, só o desenho)
 
