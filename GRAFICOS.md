@@ -411,6 +411,10 @@ Triângulos por pessoa, antes e depois:
 - **Tiros dos bichos (24/12):** `VOA`, em `jogo.js`, usa uma bola simples para pedra, rocha, gelo, fogo, veneno e bala. Dá para fazer cada uma nas três versões. O círculo vermelho do chão (`umAv`) precisa continuar bem visível.
 - **Bicho nadando:** `e.na` diz que ele está na água. O corpo só boia, com a mesma pose de andar; falta a de nadar.
 - **Itens novos (24/12, modelo simples pronto):** `barra`, `barrao` e `aco`, em `SOLTOS`, e os ícones em `ICO`. Se quiser, capriche nas três versões.
+- **Bancada de carpinteiro e bancada de pedra (24/12, modelo simples pronto):** `PECA.carp` e `PECA.pedr`, em `jogo.js`; hoje valem para as três qualidades (`movR`). Origem no meio, frente em +z, tampo a 0,9, cabendo em 2,3 por 1,35. As imagens aprovadas pelo dono estão em `docs/navio/bancadas.jpg`. Falta nas três versões e a serra ou o cinzel mexendo enquanto `I.cp.l` ou `I.pd.l` tem fila.
+- **Árvore de bordo (24/12):** é a árvore da mata com as cores trocadas (laço depois de `modelo`, em `jogo.js`), nas três versões. Se quiser, dê a ela uma copa própria e folhas caindo no chão.
+- **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
+- **Navio do 5 ao 20 (24/12, a caminho):** as imagens aprovadas estão em `docs/navio/arte-*.jpg`. O outro chat vai pôr modelos simples com as medidas; não precisa começar antes disso.
 - **Forja trabalhando:** `forjando(dt)`, em `jogo.js`, só solta fumaça e brasa enquanto `I.fn.l` tem fila. Falta o fogo aceso dentro dela, a luz à noite e as barras prontas empilhadas ao lado (`I.fn.p`).
 
 ## Farol que dá para entrar (níveis 2 a 5)

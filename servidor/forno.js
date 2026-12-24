@@ -1,38 +1,38 @@
 'use strict';
-/* a forja trabalha sozinha: minério vira barra e barra vira placa de aço, uma de cada vez, no tempo de M.FORNO, mesmo com a pessoa longe ou fora do jogo.
-   O que ficou pronto espera ali. Quem é de fora pode roubar o que está pronto (nunca o que ainda está no fogo), menos de iniciante e de quem está com escudo.
-   Na conta do dono da ilha: c.fn = { l: [[receita, quantas], …] na ordem, t: quando começou a que está no fogo, p: { item: quantos prontos } }. Estas funções entram na classe Mar.
+/* oficinas: a forja, a bancada de carpinteiro e a bancada de pedra trabalham sozinhas, uma peça de cada vez, no tempo de M.OFICINA, mesmo com a pessoa longe ou fora do jogo.
+   O que ficou pronto espera ali. Quem é de fora pode roubar o que está pronto (nunca o que ainda está sendo feito), menos de iniciante e de quem está com escudo.
+   Na conta do dono da ilha, uma por oficina (c.fn forja, c.cp carpinteiro, c.pd pedra): { l: [[receita, quantas], …] na ordem, t: quando começou a atual, p: { item: quantos prontos } }. Estas funções entram na classe Mar.
    FORJA=vezes mais rápido, no ambiente, é para testar */
 const M = require('../public/mundo.js');
-const { hypot, min, max, ceil } = Math, RAPIDO = +process.env.FORJA || 1, PI2 = Math.PI * 2;
+const { hypot, min, max, ceil } = Math, RAPIDO = +process.env.FORJA || 1, OF = M.OFICINA, TODAS = Object.keys(OF);
 const { cabe } = require('./contas.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
-const soma = o => Object.values(o).reduce((s, n) => s + n, 0), naFila = f => f.l.reduce((s, e) => s + e[1], 0), tempo = k => M.FORNO[k].T * 1000 / RAPIDO;
-function acerta(c, ag) { const f = c.fn; let mudou = false; if (!f) return false; while (f.l.length && ag - f.t >= tempo(f.l[0][0])) { const e = f.l[0], sai = M.FORNO[e[0]].da || e[0]; f.t += tempo(e[0]); f.p[sai] = (f.p[sai] || 0) + 1; if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
+const soma = o => Object.values(o).reduce((s, n) => s + n, 0), naFila = f => f.l.reduce((s, e) => s + e[1], 0), tempo = (o, k) => OF[o].R[k].T * 1000 / RAPIDO;
+function acerta(c, o, ag) { const f = c[o]; let mudou = false; if (!f) return false; while (f.l.length && ag - f.t >= tempo(o, f.l[0][0])) { const e = f.l[0], sai = OF[o].R[e[0]].da || e[0]; f.t += tempo(o, e[0]); f.p[sai] = (f.p[sai] || 0) + 1; if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
+const DIZ = { fn: ['A forja terminou', 'esta forja é', 'Forja cheia', 'a sua forja'], cp: ['O carpinteiro terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de carpinteiro'], pd: ['A bancada de pedra terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de pedra'] };
 
 module.exports = {
   // [fila, prontos, segundos até a próxima, segundos até acabar tudo]
-  fotoForno(c, ag = Date.now()) { if (!c.fn) return undefined; acerta(c, ag); const f = c.fn; if (!f.l.length && !soma(f.p)) return undefined; const q = f.l.length ? tempo(f.l[0][0]) - (ag - f.t) : 0; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(e[0]), 0) - tempo(f.l[0][0])) / 1000) : 0]; },
-  mandaForno(il) { this.quemVe(il.i, { t: 'fn', i: il.i, f: this.fotoForno(il.conta) || 0 }); },
+  fotoForno(c, o = 'fn', ag = Date.now()) { if (!c[o]) return undefined; acerta(c, o, ag); const f = c[o]; if (!f.l.length && !soma(f.p)) return undefined; const q = f.l.length ? tempo(o, f.l[0][0]) - (ag - f.t) : 0; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(o, e[0]), 0) - tempo(o, f.l[0][0])) / 1000) : 0]; },
+  mandaForno(il, o = 'fn') { this.quemVe(il.i, { t: 'fn', i: il.i, o, f: this.fotoForno(il.conta, o) || 0 }); },
   passoForno(il, ag) {
-    const c = il.conta; if (!c || !c.fn || !c.fn.l.length || !acerta(c, ag)) return; this.jogo.contas.suja(c); this.mandaForno(il);
-    if (!c.fn.l.length && c.j) manda(c.j, { t: 'av', a: 'A forja terminou', b: 'Busque o que ficou pronto antes que alguém leve.' });
+    const c = il.conta; if (!c) return; for (const o of TODAS) { if (!c[o] || !c[o].l.length || !acerta(c, o, ag)) continue; this.jogo.contas.suja(c); this.mandaForno(il, o); if (!c[o].l.length && c.j) manda(c.j, { t: 'av', a: DIZ[o][0], b: 'Busque o que ficou pronto antes que alguém leve.' }); }
   },
-  // a forja que está ao alcance: fica ao lado da bancada
-  fornoPerto(j) { return this.ils.find(il => { if (!il.conta || !il.m || !il.conta.feitos.mesa || !il.conta.feitos.forja || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.5) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return hypot(j.x - il.x - l[0], j.z - il.z - l[1]) < 4.6; }); },
+  // a oficina que está ao alcance. A forja fica ao lado da bancada; as outras, onde a pessoa pôs
+  fornoPerto(j, o = 'fn') { return this.ils.find(il => { if (!il.conta || !il.m || !il.conta.feitos[OF[o].ob] || o === 'fn' && !il.conta.feitos.mesa || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.5) return false; const l = M.lugarDe(il.conta.mv, o === 'fn' ? 'mesa' : OF[o].ob); return hypot(j.x - il.x - l[0], j.z - il.z - l[1]) < 4.6; }); },
   acaoForno(j, d) {
-    const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = this.fornoPerto(j); if (!il) return nao('Chegue perto de uma forja', 'Ela fica ao lado da bancada.');
-    const D = il.conta, meu = D === c, junto = meu || this.amigos_(D, c), f = D.fn || (D.fn = { l: [], t: ag, p: {} }); acerta(D, ag);
+    const o = typeof d.o === 'string' && Object.hasOwn(OF, d.o) ? d.o : 'fn', T = OF[o], z = DIZ[o], c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = this.fornoPerto(j, o); if (!il) return nao(o === 'fn' ? 'Chegue perto de uma forja' : 'Chegue perto da bancada', o === 'fn' ? 'Ela fica ao lado da bancada.' : T.n + '.');
+    const D = il.conta, meu = D === c, junto = meu || this.amigos_(D, c), f = D[o] || (D[o] = { l: [], t: ag, p: {} }); acerta(D, o, ag);
     if (d.a === 'fn') {
-      const R = typeof d.k === 'string' && Object.hasOwn(M.FORNO, d.k) && M.FORNO[d.k]; if (!R) return; if (!junto) return nao('Esta forja é de ' + D.n, 'Só o dono, os amigos e o grupo dele usam.');
-      const livre = M.FILA_F - naFila(f) - soma(f.p); if (livre <= 0) return nao('Forja cheia', 'Pegue o que já está pronto ou espere terminar.');
-      const q = min(livre, max(1, min(10, d.n | 0))); let n = 0; while (n < q && this.paga(c, R.c, !meu)) n++; if (!n) return nao('Falta material');
+      const R = typeof d.k === 'string' && Object.hasOwn(T.R, d.k) && T.R[d.k]; if (!R) return; if (!junto) return nao(z[1][0].toUpperCase() + z[1].slice(1) + ' de ' + D.n, 'Só o dono, os amigos e o grupo dele usam.');
+      const livre = T.fila - naFila(f) - soma(f.p); if (livre <= 0) return nao(z[2], 'Pegue o que já está pronto ou espere terminar.');
+      const q = min(livre, max(1, min(20, d.n | 0))); let n = 0; while (n < q && this.paga(c, R.c, !meu)) n++; if (!n) return nao('Falta material');
       if (!f.l.length) f.t = ag; const u = f.l[f.l.length - 1]; if (u && u[0] === d.k) u[1] += n; else f.l.push([d.k, n]); this.mis(j, 'f', [R.da || d.k], n);
     } else {
       if (!soma(f.p)) return; if (!junto) { if (D.xp < M.INICIANTE) return nao('Ilha de iniciante', 'Ninguém leva nada daqui.'); if (D.escudo > ag) return nao('Protegida pelo escudo'); if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Isso começa com ${M.INICIANTE} de experiência.`); }
       const g = {}; for (const k in f.p) { const n = min(f.p[k], cabe(c, k)); if (n <= 0) continue; f.p[k] -= n; if (!f.p[k]) delete f.p[k]; c.inv[k] += n; g[k] = n; } if (!soma(g)) return nao('Mochila cheia');
-      if (!meu && !junto) { c.comSaque = true; if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou a sua forja', b: Object.entries(g).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g, fj: 1, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
+      if (!meu && !junto) { c.comSaque = true; if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou ' + z[3], b: Object.entries(g).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g, fj: o === 'fn' ? 1 : o === 'cp' ? 2 : 3, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
     }
-    this.jogo.contas.suja(D); this.mudou(j); this.mandaForno(il);
+    this.jogo.contas.suja(D); this.mudou(j); this.mandaForno(il, o);
   }
 };

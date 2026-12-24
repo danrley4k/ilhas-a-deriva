@@ -249,6 +249,15 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - **No zero (`naufraga`):** a pessoa cai no mar, o baú dela fica boiando, os animais presos se perdem, e no píer faltam 10 troncos e a corda para montar de novo. Os níveis continuam.
 - A barra dela entra no lugar da linha do nível, só a bordo ou perto dela quebrada. Prova: `durajan.js`.
 
+## Bancadas de carpinteiro e de pedra, e árvore de bordo (24/12)
+
+- **Oficinas (`OFICINA`, em `mundo.js`; regras em `servidor/forno.js`):** a forja (`fn`), a bancada de carpinteiro (`cp`) e a de pedra (`pd`) usam o mesmo código: fila, tempo, prontos à espera e roubo. As mensagens levam `o` com a chave; na conta do dono ficam em `c.fn`, `c.cp` e `c.pd`, e na tela em `I.fn`, `I.cp` e `I.pd`.
+- **Carpinteiro (`carp`, bit 32768):** 20 madeiras e 6 fibras, com as mãos. 3 madeiras viram 1 tábua em 10 s; 2 madeiras de bordo viram 1 tábua de bordo (`tbordo`) em 3 min. Cabem 40. A tábua não sai mais da bancada comum (`FEITIO` ficou só com pano).
+- **Pedra (`pedr`, bit 65536):** 20 madeiras e 30 pedras, na bancada. 3 pedras viram 1 `bloco` em 20 s.
+- As duas são objetos da ilha como o coletor de chuva: mudam de lugar na página Criar (`MOVEL`, `PADRAO`).
+- **Árvore de bordo (`bordo`, em `TIPOS`):** 2 em cada Ilha da Mata e Ilha Gelada, sempre por último na lista de plantas. Pede machado de ferro (`mac: 2`), dá 3 madeiras de bordo e volta em 3 horas.
+- Provas: `bancada.js`, `verbancada.js`, `verbordo.js`. `FORJA=8` acelera as três.
+
 ## Forja com tempo (24/12)
 
 `servidor/forno.js`, listas em `FORNO`, `FILA_F` e `NOME_F` (`mundo.js`). A forja transforma minério em barra e barra em placa de aço, uma de cada vez: barra de ferro 1 min (2 minérios, ou 3 metais das caixas), barra de ouro 1 min 30 s, placa de aço 3 min (2 barras e 5 madeiras). Continua com a pessoa longe ou fora do jogo. Cabem 12 entre as que esperam e as prontas.
@@ -315,7 +324,10 @@ Pedidos do dono para depois. Não entram na aba "Próximas atualizações" enqua
   - Sons: um volume para cada grupo: animais, ambiente, música, efeitos e outros.
 - **Fogo na chuva (24/12):** a fogueira e as coisas com fogo, tipo tochas, ficam piscando na chuva e têm uma chance de apagar. O servidor já sabe quando chove (`chuvaEm`, em `mundo.js`). Fazer junto com "Iluminação e cama", quando houver tocha.
 
-- **Da jangada ao navio pequeno (24/12, pedido do dono, ainda não fazer):** muitos níveis até um navio pequeno, "não grande demais", em que a pessoa caiba, fique em pé e ande. Depois: visão de dentro para o canhão, o amigo ajudando e batalhas no mar. Antes disso, pólvora e outros itens novos. Ele quer ver exemplos em imagem primeiro.
+- **Navio do 5 ao 20 (24/12, aprovado, em andamento):** imagens, níveis e materiais em `docs/navio/`. O navio é separado da jangada (que vai do 1 ao 4), bem mais lento, e a pessoa escolhe no píer qual usar. Canhões construídos à parte: 1 do nível 5 ao 8, 2 do 9 ao 12, 3 do 13 ao 16, 4 do 17 ao 20. Cada nível pede mais que o anterior e o navio cresce um pouco.
+- **Casa com andares (24/12, aprovado):** parede em cima de parede, piso no alto e escada parecida com a do Navio Mercante, do tamanho da casa. Junto vêm os 4 níveis (troncos, tábuas, pedra, bordo), peça por peça.
+- **Ilhas dos jogadores mais afastadas (24/12, aprovado):** antes de morar junto, para sobrar espaço.
+- **Cama e morar junto (24/12, aprovado):** nasce onde está a cama; cada cama a mais é lugar para um morador, até 4. A ilha cresce um pouco por morador, e construções e baús são de todos. Antes de aceitar, um aviso claro sobre o perigo de confiar em qualquer pessoa. Quando alguém deixa de morar, a ilha diminui e a ilha dela reaparece no mapa. Sem teletransporte em nenhum cenário.
 
 ## Próximas atualizações
 
