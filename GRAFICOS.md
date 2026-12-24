@@ -354,7 +354,7 @@ Triângulos por pessoa, antes e depois:
 
 ## Coletor de chuva com tanque (24/12, só o desenho)
 
-- **O que é:** calha de lona que leva a chuva para uma tina de aduelas sobre estrado, tubo de nível com boia vermelha, torneira com balde e quatro bicas de bambu com chuveirinho de coco. Está em `horta.js`/`jogo.js` como as outras coisas do quintal: `tanque(F,N,q)`, nas três versões (1.029, 3.269 e 7.959 triângulos), dentro da malha única da horta. Nenhuma chamada a mais.
+- **O que é:** calha de lona que leva a chuva para uma tina de aduelas sobre estrado, tubo de nível com boia vermelha, torneira com balde e quatro bicas de bambu com chuveirinho de coco. Está em `jogo.js`, junto com as outras coisas do quintal: `tanque(F,N,q)`, nas três versões (1.029, 3.269 e 7.959 triângulos), dentro da malha única da horta. Nenhuma chamada a mais.
 - **Água viva:** só os pontos da água mudam de altura (`aguaCo`, `tanqueVivo`), sem refazer a malha. Com chuva, a água escorre pela calha e cai na tina.
 - **PEDIDO PARA O OUTRO CHAT (regras):** o tanque só aparece quando `COISAS.tanque` existir em `mundo.js`. Medidas para o encaixe: `l: .95, f: 1.0, t: 1.4`; `max` e custo ficam com vocês; `rg` é até onde rega (sem ele, 5,5 m). Em cada item de `I.co`: `g` de 0 a 1 é quanto tem de água e `w` ligado mostra as bicas regando os canteiros em volta.
 
