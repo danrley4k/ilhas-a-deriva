@@ -1,9 +1,7 @@
 {
-  "id": "2026-12-24-porao",
+  "id": "2026-12-24-subir",
   "t": [
-    "Navio do nível 13 em diante tem porão: desça pela escada do convés e ande lá dentro",
-    "No nível 18, suba a escada ao lado da cabine e pegue o leme no alto, sem pulo",
-    "A bala de canhão agora vale para tudo onde cair: gente, bicho, árvore e casa",
-    "Casa de outro jogador só apanha com ele no jogo e sem escudo"
+    "Voltou a dar para subir no navio grande pela água, agora com o botão Subir",
+    "Se dois barcos ficarem no mesmo lugar, um deles vai sozinho para a água livre"
   ]
 }
