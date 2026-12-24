@@ -115,7 +115,7 @@ class Mar {
   assa(j, dt) {
     const a = j.assa, c = j.conta; if (j.modo !== 0 || hypot(j.x - a.x, j.z - a.z) > 4.6 || !cru(c)) { j.assa = null; return manda(j, { t: 'as', n: 0, f: a.n, k: a.k }); } if ((a.t += dt) < M.ASSA) return; a.t = 0; const k = cru(c), [sai, n] = M.CRU[k]; a.k = sai;
     c.inv[k]--; if (cabe(c, sai) < n) { c.inv[k]++; j.assa = null; manda(j, { t: 'as', n: 0, f: a.n, k: sai }); return manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); } c.inv[sai] += n; a.n += n; this.mis(j, 'f', ['assada'], n); this.mudou(j);
-    const falta = crus(c); if (!falta) j.assa = null; manda(j, { t: 'as', n: falta, k: sai, f: falta ? undefined : a.n, x: r2(a.x), z: r2(a.z), u: 1 });
+    const falta = crus(c); if (!falta) j.assa = null; manda(j, { t: 'as', n: falta, c: falta ? cru(c) : undefined, k: sai, f: falta ? undefined : a.n, x: r2(a.x), z: r2(a.z), u: 1 });
   }
   mostraCorpo(j) { const b = j.conta.corpo; j.co = [b.v, b.f, b.s]; manda(j, { t: 'co', v: r2(b.v), f: r2(b.f), s: r2(b.s), n: j.ven > 0 ? 1 : undefined }); }
   // a vida em % para quem está vendo a pessoa e para o grupo
@@ -179,7 +179,7 @@ class Mar {
       }
       case 'as': {                                                  // pôr carne para assar: uma de cada vez, enquanto ficar perto do fogo
         if (!pe || j.assa) { j.assa = null; return manda(j, { t: 'as', n: 0 }); } if (!cru(c)) return; const il = this.ils.find(il => { if (!il.conta || !il.conta.feitos.fogueira) return false; const l = M.lugarDe(il.conta.mv, 'fogueira'); return perto(il.x + l[0], il.z + l[1], 4); }); if (!il) return;
-        const l = M.lugarDe(il.conta.mv, 'fogueira'); j.assa = { x: il.x + l[0], z: il.z + l[1], t: 0, n: 0 }; return manda(j, { t: 'as', n: crus(c), x: r2(j.assa.x), z: r2(j.assa.z) });
+        const l = M.lugarDe(il.conta.mv, 'fogueira'); j.assa = { x: il.x + l[0], z: il.z + l[1], t: 0, n: 0 }; return manda(j, { t: 'as', n: crus(c), c: cru(c), x: r2(j.assa.x), z: r2(j.assa.z) });
       }
       case 'p': {                                                   // bater em outro jogador
         if (!pe || ag - j.golpe < 380) return; const v = this.js.get(d.id); if (!v || v === j || v.modo === 1 || !perto(v.x, v.z, 4)) return; j.golpe = ag;
