@@ -267,6 +267,27 @@ O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha
 - **Colete e armadura na Leve e na Média:** o lenço, a camisa e o cinto não furam mais o peito. Peças que encostam uma na outra usam o mesmo número de lados.
 - Triângulos por pessoa: Leve +76, Média +108, Alta +144. De longe +16.
 
+## Rosto (três versões)
+Tudo em `moldePP`, na mesma malha de sempre (nenhuma chamada de desenho a mais).
+- **Olhos:** o branco e a íris são cascas (`eS`) em volta do meio da cabeça, o mesmo ponto em que o osso `ol` gira. Por isso a íris desliza para os lados sem afundar nem ficar cortada. A íris tem aro escuro, cor que clareia embaixo, pupila e dois brilhos.
+- **Pálpebra:** não gira mais como uma bola: **desliza** rente ao olho. O quanto cada ponto desce vai na parte quebrada do tipo (`aT` de 7,55 a 8,45 = de 0 a 6,6 cm, função `tip8`) e o material faz a conta. Quem mexer no tipo 8 precisa manter essa faixa. O recuo do osso `ol` em z continua dizendo quanto o olho fecha (`rosto()` não mudou).
+- **Cílios dela:** apontam para cima com o olho aberto e para baixo com ele fechado.
+- **Nariz:** faz parte da malha da cabeça (`hN` dentro de `peleR`), sem emenda. A grade da cabeça tem mais linhas só onde há nariz (`gC`, `gL`). Narinas na Média e na Alta.
+- **Orelhas:** com dobra, concha e lóbulo.
+- **Cabelo do homem:** mechas nas têmporas cobrem o canto reto que aparecia do lado da testa.
+- **Ferreiro:** cabelo curto de verdade, com entradas, costeleta e contorno da orelha (antes era uma tampa com buracos).
+- `sup` ganhou `esf` e `ce`: a luz bate como em uma bola de centro `ce` (bom para peça fina encostada na pele).
+
+Triângulos por pessoa, antes e depois:
+
+| | Leve | Média | Alta |
+|---|---|---|---|
+| homem | 4.732 → 4.902 | 8.840 → 9.852 | 17.763 → 19.957 |
+| mulher | 5.330 → 5.453 | 9.856 → 10.853 | 19.643 → 21.678 |
+| pirata | 4.188 → 4.358 | 7.978 → 8.990 | 15.830 → 18.024 |
+| capitão | 5.394 → 5.532 | 10.612 → 11.552 | 19.728 → 21.682 |
+| de longe | 1.396 (igual) | 1.396 (igual) | 1.396 (igual) |
+
 ## Falta fazer
 
 - nada pedido por enquanto
