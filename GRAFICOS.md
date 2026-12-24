@@ -366,6 +366,8 @@ Triângulos por pessoa, antes e depois:
 
 ## Falta fazer
 
+- **Alta e Média (24/12):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). A causa principal era a resolução: a Alta tinha caído para 0,85x e saía borrada. Isso está corrigido (mínimo de 1,3x). Lado a lado na mesma nitidez, a grama da Alta sai mais clara e apagada que a da Média (`gc=mix(...,gc,.88)` e a mistura de texturas em `matChao`). Mexer nisso só se ele pedir depois de ver a Alta nítida.
+
 - nada pedido por enquanto
 
 ## Farol que dá para entrar (níveis 2 a 5)

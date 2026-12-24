@@ -276,6 +276,8 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 
 **Desempenho não muda o visual** (pedido do dono, 24/12): nada de cortar detalhe sozinho. O corte que existiu por um dia ("fôlego") foi tirado. Ganho só no que não aparece.
 
+**Resolução mínima** (24/12): a Alta não desce de 1,3x e a Média não desce de 1x no celular. Antes a Alta ia até 0,85x, ficava guardada assim (`ilhas-niv`) e saía mais borrada que a Média. O aviso de "gráfico pesado" só aparece depois de 15 segundos abaixo de 40 fps, e uma vez por escolha de qualidade (`ilhas-pesado`).
+
 **Resolução só baixa se ajudar** (`rendeR`, `fixaR`): no celular em que o limite é o processador (Realme com Mali-G57: a cena em meia resolução leva o mesmo tempo), baixar só borrava. O jogo compara o fps andando em cada resolução; se umas abaixo não renderam 2,5 fps, volta para a mais nítida e fica nela por 10 minutos e na próxima partida (`ilhas-fixa`). `ajuste.js` simula os casos.
 
 **Tela de 90 Hz**: o Realme fica em 60 Hz parado e sobe para 90 quando o dedo encosta. Com o limite de 60, sobram 11 ms por quadro em dois de cada três, e qualquer trabalho a mais vira atraso. O log separa os atrasos com "tela acima de 60 Hz" e "dedo na tela".
@@ -312,6 +314,8 @@ Todo som passa por `G.tudo`, o volume geral. O botão em Ajustes zera só esse v
 Em `mundo.js`: `ANDA` (a pé 4 m/s, correndo 6,3, nadando 2,6) e `LIDA` (0,85 s por golpe em árvore, pedra e arbusto; golpe em inimigo continua em 0,48 s). O servidor usa os mesmos números para o limite de distância (`ritmo`) e para o tempo mínimo entre golpes. Mudou a velocidade, reveja os bichos (`v` em `BICHOS` e `GADO`) e os limites da animação de corrida (`anima`). As plantas voltam em 45 min (palmeira), 60 min (outras árvores) e 40 min (arbusto), em `TIPOS`.
 
 ## Medir o fps
+
+**A volta na ilha (log v17):** as três primeiras medidas são o jogo de verdade, pedido do dono em 24/12. `pilota` segura o analógico e corre uma volta em torno da ilha, com a câmera virando e tudo ligado (regras, servidor, botões); quando bate em algo, pula e muda de caminho. Uma volta é como está, outra na resolução mais nítida (`nit`) e outra com cada quadro desenhado duas vezes (`FORCA`, com `gl.flush()` no meio para a placa não pular a primeira). O log mostra o fps de cada segundo. Se a volta nítida rodar lisa (56 fps ou mais), o jogo fica nela. Um toque na tela para. Os cenários parados continuam lá, desmarcados.
 
 No jogo, `fps · log` embaixo do minimapa. São 10 cenários fixos (`CENAS`, em `public/jogo.js`): cada um roda 2,5 segundos de verdade, com a câmera girando, e depois mede quanto cada parte pesa. A casa, as pessoas e as ilhas de teste só existem na tela de quem mede. Peça nova que aparece na tela entra em `PARTES`.
 
