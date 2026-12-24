@@ -196,6 +196,16 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - **Versões:** a Leve usa forma simples, a Média ganha textura e brilho, a Alta ganha volume pela luz. Na Média e na Alta, respingo grande levanta névoa, pancada grande levanta pó e a fogueira solta fumaça.
 - **Dados:** a matriz de cada partícula não é uma matriz: guarda posição, tamanho, velocidade, tipo, vida e giro. Não use `setMatrixAt` nela, a não ser com `zero` para apagar.
 
+## Cabeça, chapéu, cabelo e mochila das pessoas (três versões)
+
+- **Cabeça:** `HD` guarda meia largura, fundo da frente, fundo de trás e centro em cada altura, e `relR` põe o relevo (queixo, maçãs, testa). `peleR(ângulo, altura, para fora)` devolve o ponto da pele e `zf(x, y)` a frente do rosto: tudo que encosta no rosto usa uma das duas. A malha é mais fina na frente e mais larga atrás, onde o cabelo cobre.
+- **Chapéu:** `rev` gira um perfil em volta da cabeça. A flor dela é feita de pétalas (`pet`).
+- **Mochila:** `sq(largura, altura, fundo, x, y, z, cor, osso, ...)` é uma almofada de cantos redondos, e `aro(...)` uma fivela. As duas servem para outras peças.
+- **Cabelo dela:** franja de lado, mechas roliças ao lado do rosto, rabo de cavalo por trás do rolo e o chanel sem degrau, com o lado de dentro fechado.
+- **De longe** continua o modelo antigo, com a mesma silhueta.
+- **Peso** (triângulos dela, antes e agora): Leve 4,8 e 5,2 mil; Média 7,0 e 9,1 mil; Alta 12,0 e 18,3 mil. Os pontos calculados quase não mudam na Leve e na Média.
+- Em `sup`, superfície muito fina agora acha a direção certa sozinha (o limite era alto demais e deixava manchas escuras).
+
 ## Falta fazer
 
 - nada pedido por enquanto
