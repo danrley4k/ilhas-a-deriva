@@ -118,3 +118,5 @@ pega|Picking up a small item
 tilinta|metal pieces clinking
 brilho|Precious gem
 corda|Rope being pulled
+m_calma|Relaxed tropical island acoustic
+m_tensa|Tense tribal battle music

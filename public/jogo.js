@@ -4402,12 +4402,12 @@ function bolsasNoChao(){for(const b of BOL.values()){const D=hypot(PL.x-b.x,PL.z
 /* ───────── som: o motor e a lista de sons estão em som.js. Aqui fica só quando cada um toca ───────── */
 let mudo=le('ilhas-som')=='0';const{SOM}=Som,sonoro=Som.em,pintaSom=()=>$('somB').textContent='Som: '+(mudo?'desligado':'ligado'),valeSom=()=>Som.muda(mudo),COLH={madeira:'machada',pedra:'pedra',ferro:'ferro',ouro:'ouro',obsidiana:'obsidiana',fibra:'fibra'},CHAO=['','areia','neve','cinza','grama','agua'];valeSom();pintaSom();
 document.addEventListener('visibilitychange',()=>Som.acorda());function ligaSom(){Som.liga()}
-for(const[k,q]of[['volE','fx'],['volA','amb']]){const e=$(k),v=clamp(+(le('ilhas-'+k)??70),0,100),f=()=>{$(k+'n').textContent=e.value+'%';Som.volume(q,(e.value/70)**1.6)};e.value=v;f();e.oninput=f;e.onchange=()=>{grava('ilhas-'+k,e.value);if(q=='fx')SOM.pega()}}
+for(const[k,q]of[['volE','fx'],['volA','amb'],['volM','mus']]){const e=$(k),v=clamp(+(le('ilhas-'+k)??70),0,100),f=()=>{$(k+'n').textContent=e.value+'%';Som.volume(q,(e.value/70)**1.6)};e.value=v;f();e.oninput=f;e.onchange=()=>{grava('ilhas-'+k,e.value);if(q=='fx')SOM.pega()}}
 // botões: um clique curto, se a própria ação não tiver tocado nada
 document.addEventListener('click',e=>{if(Som.ligado()&&e.target.closest('button,.it,[role=tab]')&&Som.quieto(70))SOM.clique()});
 // que tipo de alvo é (para o golpe que pega) e como ele cai
 const alvoS=e=>e.k<4||e.k==11?'casca':e.k==9||e.k==10?'mole':e.k>11?'fantasma':'carne',fimS=e=>e.k==3||e.k==11||e.k==13?'chefe':['caranguejo','caranguejo','caranguejo','','pirata','pirata','lobo','urso','cobra','polvo','polvo','','fantasma'][e.k];
-let pasS=0,chS=true,vyS=0,nadS=0,ambS=0,raiS=0,barS=40,tubS=0;const tipoChao=(x,z,y)=>CHAO[chaoTipo(x,z,y)]||(PL.tor&&hypot(x-PL.x,z-PL.z)<9?'pedra':'madeira');
+let pasS=0,chS=true,vyS=0,nadS=0,ambS=0,raiS=0,barS=40,perS=0,tubS=0;const tipoChao=(x,z,y)=>CHAO[chaoTipo(x,z,y)]||(PL.tor&&hypot(x-PL.x,z-PL.z)<9?'pedra':'madeira');
 /* o que toca sozinho conforme o que está acontecendo. Chamado em todo quadro; o som de fundo, 4 vezes por segundo */
 function sons(dt){
  if(!Som.ligado())return;if(estado=='inicio'||estado=='caiu'||medindo){Som.cala();return}Som.ouvido(PL.x,PL.z,cy);const vivo_=!morto&&estado=='jogo';
@@ -4424,7 +4424,9 @@ function sons(dt){
  if(CLI.raio&&CLI.raio!==raiS){raiS=CLI.raio;SOM.trovao(.35+random()*.65,.25+random()*2.2)}
  if((barS-=dt)<=0){barS=1;if(vivo_&&(J.fome<12||J.sede<8)){barS=30;SOM.barriga()}}
  if((ambS+=dt)<.25)return;const I=ilhaEm(PL.x,PL.z,1.75),h=I?altI(I,PL.x,PL.z)-I.sink:-9,b=I?I.m.b:'',L=I&&I.lg,noMar_=!I||h<-1.5,fo=fogoP&&fogoP.lg?hypot(PL.x-fogoP.x-fogoP.lg.fogueira[0],PL.z-fogoP.z-fogoP.lg.fogueira[1]):99,fj=I&&I.f&16384&&L?hypot(PL.x-I.x-L.mesa[0],PL.z-I.z-L.mesa[1]):99,vj=PL.bordo||naMinha()?abs(B.v):CAR?abs(CAR.P.vj||0):0;
- Som.ambiente({praia:noMar_?.25:ss(4.2,.7,h),aberto:noMar_?1:0,vento:clamp(.12+.55*CLI.nu+(b=='gelo'?.45:0)+(noMar_?.2:0)+vj*.03,0,1),alto:ss(7,24,PL.y),chuva:CLI.c,abrigo:CLI.c>.05&&(PL.tor||noSeco())?1:0,fogo:ss(13,1.6,fo),forja:ss(9,2,fj),fritura:ASSO&&hypot(ASSO.x-PL.x,ASSO.z-PL.z)<9?1:0,casco:min(1,vj/13),vulcao:pertoDe('vulcao'),noite:U.uLuz.value<.45,vivo:b=='tropical'||b=='mata',mata:b=='mata'?2:b=='tropical'?1:0,vida:morto?1:J.hp/maxV()},ambS);ambS=0}
+ Som.ambiente({praia:noMar_?.25:ss(4.2,.7,h),aberto:noMar_?1:0,vento:clamp(.12+.55*CLI.nu+(b=='gelo'?.45:0)+(noMar_?.2:0)+vj*.03,0,1),alto:ss(7,24,PL.y),chuva:CLI.c,abrigo:CLI.c>.05&&(PL.tor||noSeco())?1:0,fogo:ss(13,1.6,fo),forja:ss(9,2,fj),fritura:ASSO&&hypot(ASSO.x-PL.x,ASSO.z-PL.z)<9?1:0,casco:min(1,vj/13),vulcao:pertoDe('vulcao'),noite:U.uLuz.value<.45,vivo:b=='tropical'||b=='mata',mata:b=='mata'?2:b=='tropical'?1:0,vida:morto?1:J.hp/maxV()},ambS);
+ // música: piratas, fantasmas ou chefe por perto (ou a jangada pirata chegando) pedem a tensa, que ainda dura 9 s depois do perigo
+ perS-=ambS;if(!morto){let p=false;for(const e of BI.values()){if(e.cai||e.esc)continue;const k=e.k,r=k==3||k==9||k==10||k==11||k==13?62:k==4||k==5||k==12?38:0;if(r&&hypot(e.x-PL.x,e.z-PL.z)<r){p=true;break}}if(!p)for(const N of NAV.values())if(N.f==1&&hypot(N.x-PL.x,N.z-PL.z)<130){p=true;break}if(p)perS=9}else perS=0;Som.musica(estado=='fim'||morto?'':perS>0?'tensa':'calma',ambS);ambS=0}
 
 /* ───────── interface ───────── */
 const hud=$('hud'),mareEl=$('mare'),marca=$('marca'),fx=$('faixa');let tf=0,estado='inicio',acao=null,morto=false;

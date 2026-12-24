@@ -5,13 +5,13 @@
    Som.SOM.nome() toca no centro. Som.em('nome', x, z, alcance, ...args) toca vindo de um lugar: mais baixo e abafado de longe, do lado certo.
    Som.ambiente({...}) é chamado algumas vezes por segundo e só diz quanto de cada som contínuo (mar, vento, chuva, fogo...) deve estar tocando; os que ficam em zero são desligados de verdade. */
 const Som = (() => {
-  const PACOTE = 'sons.pac?v=144f58fb';
-  let ac = null, mudo = false, G = {}, saida = null, vivos = 0, ult = -1e9, vol = { fx: 1, amb: 1 }, ouv = [0, 0, 0]; const rnd = Math.random, lim = (v, a, b) => Math.max(a, Math.min(b, v)), va = (k = .06) => 1 + (rnd() * 2 - 1) * k;
+  const PACOTE = 'sons.pac?v=144f58fb', PACOTEM = 'musica.pac?v=1d601ea9';
+  let ac = null, mudo = false, G = {}, saida = null, vivos = 0, ult = -1e9, vol = { fx: 1, amb: 1, mus: 1 }, ouv = [0, 0, 0]; const rnd = Math.random, lim = (v, a, b) => Math.max(a, Math.min(b, v)), va = (k = .06) => 1 + (rnd() * 2 - 1) * k;
   const agora = () => ac.currentTime + (ac.length ? .4 : 0), pode = () => ac && !mudo && vivos < 60;
   function liga(ctx) {
     if (!PACOTE && !ctx) return; if (ac && !ctx) return acorda(); try { ac = ctx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { ac = null; return; }
     const g = (v, p) => { const n = ac.createGain(); n.gain.value = v; n.connect(p); return n; }, c = ac.createDynamicsCompressor(); c.threshold.value = -13; c.knee.value = 10; c.ratio.value = 7; c.attack.value = .003; c.release.value = .18; c.connect(ac.destination);
-    LA = {}; G = {}; G.tudo = g(mudo ? 0 : 1, c); G.fx = g(vol.fx, G.tudo); G.ui = g(.8 * vol.fx, G.tudo); G.amb = g(vol.amb, G.tudo); saida = G.fx; vivos = 0; acorda(); carrega();
+    LA = {}; G = {}; G.tudo = g(mudo ? 0 : 1, c); G.fx = g(vol.fx, G.tudo); G.ui = g(.8 * vol.fx, G.tudo); G.amb = g(vol.amb, G.tudo); G.mus = g(vol.mus, G.tudo); MU = null; saida = G.fx; vivos = 0; acorda(); carrega();
   }
   const acorda = () => { if (!ac) return; G.tudo.gain.value = mudo ? 0 : 1; if (!ac.suspend || ac.length) return; const p = mudo || document.hidden ? ac.suspend() : ac.resume(); p && p.catch && p.catch(() => { }); };
 
@@ -82,8 +82,31 @@ const Som = (() => {
     const s = saida, u = ult; saida = G.amb; if ((o.casco || 0) > .1 && (tR -= dt) <= 0) { tR = 1.4 + rnd() * 3.2; rnd() < .7 ? SOM.range() : SOM.pano(); } if (!o.noite && ch < .35) { if ((o.praia > .15 || o.aberto) && (tG -= dt) <= 0) { tG = 9 + rnd() * 22; SOM.gaivota(); } if (o.vivo && o.mata && (tP -= dt) <= 0) { tP = 2.5 + rnd() * (o.mata > 1 ? 4 : 9); SOM.passarinho(); } } else if (o.noite && o.vivo && ch < .3 && (tP -= dt) <= 0) { tP = 24 + rnd() * 45; SOM.coruja(); }
     saida = s; ult = u; if (o.vida < .28 && o.vida > 0) { if ((tC -= dt) <= 0) { tC = .75 + o.vida * 1.4; SOM.coracao(.5 + (.28 - o.vida) * 1.8); } } else tC = .2;
   }
-  const cala = () => { if (ac) for (const n in LA) { const l = LA[n]; l.v = 0; l.g.gain.setTargetAtTime(0, agora(), .3); } };
-  const volume = (q, v) => { vol[q] = lim(v, 0, 1.5); if (!ac) return; if (q === 'fx') { G.fx.gain.value = vol.fx; G.ui.gain.value = .8 * vol.fx; } else G.amb.gain.value = vol.amb; };
-  return { SOM, em, liga, acorda, ouvido, ambiente, cala, volume, vol, poe, muda: v => { mudo = v; acorda(); }, ligado: () => !!ac && !mudo, quieto: ms => !ac || agora() - ult > ms / 1000, quantos: () => vivos, lacos: () => Object.keys(LA), prontos: () => Object.keys(BUF) };
+
+  /* ── música ──
+     calma: toca, acaba e descansa de 1,5 a 3 minutos. tensa: entra com piratas ou chefe por perto e dá voltas enquanto durar.
+     Cada faixa vem em pedaços de poucos segundos (musica.pac, mesmo formato dos sons, com C: segundos de cada pedaço, M: sobra de cada lado). Só dois ou três pedaços ficam abertos: a faixa inteira ocuparia dezenas de megas. As sobras se cruzam, então não há emenda. */
+  let MU = null, IM = null, DM = null, pediuM = false, desc = 20;
+  function carregaM() {
+    if (pediuM || !PACOTEM || !DADOS || abrindo) return; pediuM = true;
+    fetch(PACOTEM).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const n = new DataView(b).getUint32(0, true); IM = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); DM = b.slice(4 + n); }).catch(() => { setTimeout(() => { pediuM = false; }, 60000); });
+  }
+  function comecaM(k) { const g = ac.createGain(), n = agora(); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(1, n + (k === 'tensa' ? 1.2 : 5)); g.connect(G.mus); MU = { k, i: 0, t: n + .5, g, f: [], ab: false }; }
+  function paraM(d) { const m = MU; if (!m) return; MU = null; const n = agora(); m.g.gain.cancelScheduledValues(n); m.g.gain.setTargetAtTime(0, n, d / 3); for (const s of m.f) try { s.stop(n + d * 1.6); } catch (e) { } }
+  // q: 'calma', 'tensa' ou '' (nada). Chamada algumas vezes por segundo
+  function musica(q, dt) {
+    if (!ac || mudo) return; if (vol.mus < .01) q = ''; if (q) carregaM(); if (!IM) return;
+    if (MU && MU.k !== q) { paraM(q === 'tensa' ? 1 : 4); desc = q === 'tensa' ? 0 : 45 + rnd() * 40; } if (!MU) { if (!q || q === 'calma' && (desc -= dt) > 0) return; comecaM(q); }
+    const m = MU, x = IM[m.k], n = agora(); if (m.ab || m.t - n > 4) return;
+    if (m.i >= x.l.length) { if (!x.volta) { if (n > m.t + 1) { m.g.disconnect(); MU = null; desc = 90 + rnd() * 90; } return; } m.i = 0; }
+    m.ab = true; const [a, b] = x.l[m.i], d = DM.slice(a, a + b), fim = b => {
+      m.ab = false; if (MU !== m) return; m.i++; if (!b) { m.t += x.C; return; } if (m.t < agora() + .15) m.t = agora() + .15;
+      const s = ac.createBufferSource(), g = ac.createGain(), T = m.t - x.M, A = T + .05, Z = T + .13; s.buffer = b; g.gain.setValueAtTime(0, T); g.gain.setValueAtTime(0, A); g.gain.linearRampToValueAtTime(x.v, Z); g.gain.setValueAtTime(x.v, A + x.C); g.gain.linearRampToValueAtTime(0, Z + x.C); s.connect(g).connect(m.g); s.start(T); s.stop(Z + x.C + .02);     // o mp3 começa com uns 35 ms de silêncio: a troca espera passar m.f.push(s); s.onended = () => { g.disconnect(); m.f.splice(m.f.indexOf(s), 1); }; m.t += x.C;
+    };
+    try { new OfflineAudioContext(2, 1, 32000).decodeAudioData(d.slice(0), fim, () => ac.decodeAudioData(d, fim, () => fim())); } catch (e) { ac.decodeAudioData(d, fim, () => fim()); }
+  }
+  const cala = () => { if (ac && MU) paraM(1.5); if (ac) for (const n in LA) { const l = LA[n]; l.v = 0; l.g.gain.setTargetAtTime(0, agora(), .3); } };
+  const volume = (q, v) => { vol[q] = lim(v, 0, 1.5); if (!ac) return; if (q === 'fx') { G.fx.gain.value = vol.fx; G.ui.gain.value = .8 * vol.fx; } else G[q].gain.value = vol[q]; };
+  return { SOM, em, liga, acorda, ouvido, ambiente, musica, tocandoM: () => MU && MU.k, cala, volume, vol, poe, muda: v => { mudo = v; acorda(); }, ligado: () => !!ac && !mudo, quieto: ms => !ac || agora() - ult > ms / 1000, quantos: () => vivos, lacos: () => Object.keys(LA), prontos: () => Object.keys(BUF) };
 })();
 if (typeof window !== 'undefined') window.Som = Som;
