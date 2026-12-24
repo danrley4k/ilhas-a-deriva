@@ -431,18 +431,17 @@ const BRILHO=`#include <emissivemap_fragment>
   vec3 k=n<1.5?vec3(.62,.74,.82):n<2.5?vec3(.12,.42,1.):n<3.5?vec3(.08,.85,.62):n<4.5?vec3(.58,.16,1.):vec3(1.,.50,.07);diffuseColor.rgb*=mix(vec3(1.),k*1.25+.08,.14+.10*n);totalEmissiveRadiance+=k*((.05+.075*n)*(.40+1.9*b*b)+s*(.14+.15*n));}`;
 const peBase=mPe.onBeforeCompile;mPe.customProgramCacheKey=()=>'pessoa'+(QA.agua>1);mPe.onBeforeCompile=s=>{peBase(s);s.uniforms.uT=uT;
  s.vertexShader=`attribute float aT;varying vec2 vBr;float aP=0.;
-// gira a pálpebra em volta do olho, que é um pouco virado para fora
-vec3 giraP(vec3 v,vec2 e){float s=sin(.36)*sign(position.x),c=cos(.36);v.xz=vec2(v.x*c-v.z*s,v.x*s+v.z*c);vec2 q=v.yz/e;v.yz=vec2(q.x*cos(aP)-q.y*sin(aP),q.x*sin(aP)+q.y*cos(aP))*e;v.xz=vec2(v.x*c+v.z*s,v.z*c-v.x*s);return v;}
 `+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
 #ifdef USE_SKINNING
  if(aT>7.5&&aT<8.5){mat4 mc=getBoneMatrix(skinIndex.x),mo=getBoneMatrix(skinIndex.y);const vec4 po=vec4(0.,${(1.46+.183*CABECA).toFixed(5)},0.,1.);float e=-dot((mo*po-mc*po).xyz,mc[2].xyz)/dot(mc[2].xyz,mc[2].xyz);
-  aP=1.58*(e<.0012?e/.002:.6+(e-.0012)/.009)-.11;objectNormal=giraP(objectNormal,vec2(1.));}
+  // a pálpebra desce rente ao olho: a parte quebrada do tipo diz quanto cada ponto desce (0 a 6,6 cm)
+  aP=clamp((e<.0012?e/.002:.6+(e-.0012)/.009)*1.17-.08,-.26,1.)*(aT-7.55)*.07333;objectNormal=normalize(objectNormal-vec3(0.,aP/.1857,0.));}
 #endif`).replace('#include <begin_vertex>',`#include <begin_vertex>
  vBr=vec2(0.,position.z+position.y*.4);
 #ifdef USE_SKINNING
  if(aT>14.5)vBr.x=-1.;else if(aT>8.5&&aT<9.5||aT>13.5){mat4 b0=getBoneMatrix(0.);vBr.x=max(0.,(length(bX[0].xyz)/length(b0[0].xyz)-1.)*500.);}
 #endif
- if(aT>7.5&&aT<8.5){vec3 oc=vec3(sign(position.x)*${(.0665*CABECA).toFixed(5)},${(1.46+.183*CABECA).toFixed(5)},${(.16*CABECA).toFixed(5)});transformed=oc+giraP(transformed-oc,vec2(${(.0392*CABECA).toFixed(5)},${(.0225*CABECA).toFixed(5)}));}`);
+ if(aT>7.5&&aT<8.5){float r=${(.1857*CABECA).toFixed(5)},y=transformed.y-${(1.46+.183*CABECA).toFixed(5)},q=r*r-transformed.x*transformed.x,z=sqrt(max(0.,q-y*y));y-=aP*${CABECA.toFixed(4)};transformed.y-=aP*${CABECA.toFixed(4)};transformed.z+=sqrt(max(0.,q-y*y))-z;}`);
  s.fragmentShader='uniform float uT;varying vec2 vBr;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',BRILHO);
  if(QA.agua<2)return;s.uniforms.uN=U.uN;s.vertexShader='varying float vTp;varying vec3 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vTp=aT;vGr=position;');
  s.fragmentShader='uniform sampler2D uN;varying float vTp;varying vec3 vGr;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -568,6 +567,7 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
  /* superfície lisa: f(u,v) devolve o ponto. O lado de fora é descoberto sozinho, a partir do meio do corpo (o.c). duas: aparece dos dois lados */
  const sup=(f,nu,nw,k,b,o_={})=>{if(nao())return;if(FP){const a=gq,e=pl;FP.push(()=>{gq=a;pl=e;sup(f,nu,nw,k,b,o_)});return}const e=o_.e||.004,C_=o_.c||[0,null,0],P=[],q3=(u,v)=>f(u,v);let s=0;for(let i=0;i<=nu;i++){P.push([]);for(let j=0;j<=nw;j++){const u=i/nu,v=j/nw,p=q3(u,v),a=q3(min(1,u+e),v),b_=q3(max(0,u-e),v),d=q3(u,min(1,v+e)),g=q3(u,max(0,v-e));A.set(a[0]-b_[0],a[1]-b_[1],a[2]-b_[2]);B.set(d[0]-g[0],d[1]-g[1],d[2]-g[2]);N.crossVectors(A,B);const po=N.lengthSq()<1e-20;if(po)N.set(p[0]-C_[0],.2,p[2]-C_[2]);N.normalize();P[i].push([p,[N.x,N.y,N.z],u,v,po]);if(!po)s+=N.x*(p[0]-C_[0])+N.y*(C_[1]==null?0:p[1]-C_[1])+N.z*(p[2]-C_[2])}}
   s=s<0?-1:1;for(const j of[0,nw])if(P.every(l=>l[j][4])){N.set(0,0,0);for(let i=0;i<nu;i++)N.add(A.fromArray(P[i][j?nw-1:1][1]));if(N.lengthSq()>.04*nu){N.normalize();for(const l of P)l[j][1]=[N.x,N.y,N.z]}else if(s<0)for(const l of P)l[j][1]=l[j][1].map(x=>-x)}
+  if(o_.esf)for(const l of P)for(const a of l){const p=a[0],n=a[1],h=s*o_.esf/Math.hypot(p[0]-o_.ce[0],p[1]-o_.ce[1],p[2]-o_.ce[2]);N.set(lerp(n[0],0,o_.esf)+(p[0]-o_.ce[0])*h,lerp(n[1],0,o_.esf)+(p[1]-o_.ce[1])*h,lerp(n[2],0,o_.esf)+(p[2]-o_.ce[2])*h).normalize();a[1]=[N.x,N.y,N.z]}/* esf: a luz bate como na bola de centro ce */
   const bo=p=>b.call?b(p[0],p[1],p[2],p.w):b,pinta=(a,cc,m)=>vt(a[0],m<0?a[1].map(x=>-x):a[1],cc,(o_.sh?o_.sh(a[2],a[3],a[0]):1)*(m*s<0&&o_.duas?.8:1),bo(a[0]));
   for(let i=0;i<nu;i++)for(let j=0;j<nw;j++){const q=[P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]],h=k.call?k((i+.5)/nu,(j+.5)/nw):k;c.set(h);tg=tagDe.get(h)||0;const cc=c.clone();for(const m of o_.duas?[1,-1]:[s])for(const t of m>0?[0,1,2,0,2,3]:[0,2,1,0,3,2])pinta(q[t],cc,m)}};
  // curva macia por uma tabela [altura, a, b, c...]
@@ -742,33 +742,53 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
  const HD=curva(F?[[1.474,.050,.108,.100,.014],[1.487,.082,.137,.120,.014],[1.510,.112,.150,.140,.013],[1.540,.139,.160,.154,.011],[1.563,.153,.168,.164,.008],[1.61,.170,.182,.180,.003],[1.67,.177,.186,.186,0],[1.75,.175,.184,.184,-.004],[1.84,.140,.150,.150,-.01],[1.864,.070,.075,.075,-.01]]:[[1.468,.058,.108,.100,.014],[1.482,.101,.139,.122,.015],[1.508,.129,.152,.144,.015],[1.540,.149,.162,.158,.012],[1.563,.159,.169,.169,.009],[1.61,.175,.183,.183,.002],[1.67,.178,.186,.186,0],[1.75,.175,.184,.184,-.004],[1.84,.140,.150,.150,-.01],[1.864,.070,.075,.075,-.01]]),
   gs_=(q,s)=>Math.exp(-((q/s)**2)),relR=(x,y)=>{const X=abs(x);return(F?.0085:.0080)*gs_(x,F?.024:.036)*gs_(y-(F?1.499:1.496),.015)-.0050*gs_(x,.032)*gs_(y-1.5235,.0085)+.0030*gs_(x,.040)*gs_(y-1.556,.018)+(F?.0070:.0045)*gs_(X-.098,.034)*gs_(y-1.592,.027)-.0025*gs_(X-.070,.036)*gs_(y-1.655,.030)+(F?.0010:.0045)*gs_(X-.055,.045)*gs_(y-1.702,.014)-.0040*gs_(X-.165,.030)*gs_(y-1.690,.030)},
   zf=(x,y)=>{const[X,Z_,,m]=HD(y),e=Math.sqrt(max(0,1-(x/X)**2));return m+(Z_+relR(x,y))*e},
+  // nariz: ponte, ponta e asas, somadas à pele
+  nzS=F?.84:1,hN=(x,y)=>{const X=abs(x),yT_=F?1.688:1.696,t=clamp((y-1.612)/(yT_-1.612),0,1),br=(F?.0130:.0170)*pow(1-t,1.05)*gs_(x,lerp(.0125,.0088,t)*nzS)*ss(1.590,1.606,y)*(1-.55*gs_(y-1.6065,.012)),po=(F?.0205:.0235)*gs_(x,.0135*nzS)*gs_(y-1.6065,y>1.6065?.0165:.0105),as=(F?.0085:.0110)*gs_(X-.0162*nzS,.0075*nzS)*gs_(y-1.6015,.0085);return(br+po+as)*ss(1.580,1.5935,y)},
+  // colunas (ângulo a partir da frente) e linhas (altura) da grade da cabeça
+  gC=[[0,.055,.125,.22,.42,.72,1.15,1.8,PI],[0,.035,.075,.12,.18,.28,.44,.66,.95,1.35,1.95,PI],[0,.025,.05,.075,.105,.14,.19,.26,.36,.48,.62,.80,1.02,1.30,1.65,2.1,2.6,PI]][nv],gL=[[0,.018,.043,.071,.097,.117,.128,.138,.153,.181,.221,.276,.331,.389],[0,.013,.031,.053,.076,.096,.111,.1205,.128,.135,.144,.157,.176,.201,.231,.266,.316,.389],[0,.009,.020,.033,.048,.064,.080,.095,.108,.117,.123,.128,.133,.1385,.145,.153,.163,.176,.192,.211,.233,.261,.296,.336,.389]][nv],nC=(gC.length-1)*2,nL=gL.length-1,
   // ponto da pele no ângulo a e na altura y, f para fora
-  peleR=(a,y,f=0)=>{const sa=sin(a),ca=cos(a),[X,Zf,Zb,m]=HD(y),d=relR(ca*X,y)*ss(-.05,.4,sa)+f,su=(F?.040:.030)*pow(1-max(0,sa),1.5)*(sa<0?1+.45*sa:1)*ss(1.580,1.485,y);return[ca*(X+d),y+su,m+sa*((sa>0?Zf:Zb)+d)]};
+  peleR=(a,y,f=0)=>{const sa=sin(a),ca=cos(a),[X,Zf,Zb,m]=HD(y),d=relR(ca*X,y)*ss(-.05,.4,sa)+(sa>.93?hN(ca*X,y):0)+f,su=(F?.040:.030)*pow(1-max(0,sa),1.5)*(sa<0?1+.45*sa:1)*ss(1.580,1.485,y);return[ca*(X+d),y+su,m+sa*((sa>0?Zf:Zb)+d)]};
  if(longe){const w=F?.94:1;tubo([[1.468,.07,.08,0,.01,C1,o.pele,.72],[1.49,.118,.13,0,.014,C1,o.pele,.86],[1.555,.16,.17,0,.008,C1,nuca(0,2)],[1.65,.178,.186,0,0,C1,nuca(0,1.5)],[1.75,.175,.184,0,-.004,C1,liso?o.pele:cabl],[1.84,.14,.15,0,-.01,C1,liso?o.pele:cabl],[1.86,.09,.09,0,-.01,C1,liso?o.pele:cabl]],11,{fecha:1})}
- else{const yc=v=>1.470+(F?.004:-.002)+.390*pow(v,1.18);const an=u=>{const t=(u-.5)*2*PI;return FR+t-.52*sin(t)};sup((u,v)=>peleR(an(u),yc(v)),Z(12,16,31),Z(9,11,22),(u,v)=>{const y=yc(v),f=frente(an(u));return liso||y<1.60||y<1.67&&f<1.7||y<1.74&&f<1.5?o.pele:cabl},C1,{c:[0,1.64,0],sh:(u,v)=>.80+.20*ss(.02,.16,v)});
+ else{const tab=(l,x)=>{const j=clamp(x,0,l.length-1),i=min(l.length-2,floor(j));return lerp(l[i],l[i+1],j-i)},yc=v=>(F?1.474:1.468)+tab(gL,v*nL)*(F?.986:1),an=u=>{const t=(u-.5)*nC;return FR+Math.sign(t)*tab(gC,abs(t))};sup((u,v)=>peleR(an(u),yc(v)),nC,nL,(u,v)=>{const y=yc(v),f=frente(an(u));return liso||y<1.60||y<1.67&&f<1.7||y<1.775&&f<1.5?o.pele:cabl},C1,{c:[0,1.64,0],e:.002,sh:(u,v,p)=>{const y=p[1],X=abs(p[0]),z=p[2]>.1;return(.80+.20*ss(1.472,1.512,y))*(z?1-.17*gs_(X-.0250*nzS,.0065)*gs_(y-1.600,.012)-.09*gs_(X-.0190*nzS,.0070)*ss(1.605,1.625,y)*ss(1.690,1.655,y)-.22*gs_(X,.016)*ss(1.5985,1.590,y)*ss(1.578,1.588,y):1)}});
   sup((u,v)=>{const a=an(u),sa=sin(a),y=yc(0),[X,Zf,Zb,m]=HD(y),su=(F?.040:.030)*pow(1-max(0,sa),1.5)*(sa<0?1+.45*sa:1);return[cos(a)*X*v,lerp(y+.012,y+su,v),m+sa*(sa>0?Zf:Zb)*v]},Z(12,16,31),1,o.pele,C1,{c:[0,1.9,0],sh:()=>.74})}
- if(!liso)tubo([[1.52,.15,.16,0,-.02,C1,cabl,.8],[1.57,.182,.19,0,-.012,C1,cabl,.9],[1.68,.196,.204,0,-.008,C1,cabl],PR?[1.75,.186,.194,0,-.008,C1,cabl]:[1.8,.186,.194,0,-.008,C1,cabl]],nn(11,14),{onda:longe?null:(a,i)=>i==0?.048*ss(2.95,2.15,frente(a)):i==1?.055*ss(2.35,1.60,frente(a)):0,pula:(a,i)=>frente(a)<(i<1?2.15:i<2?1.65:1.3)});
+ if(!liso)tubo([[1.52,.15,.16,0,-.02,C1,cabl,.8],[1.57,.182,.19,0,-.012,C1,cabl,.9],[1.68,.196,.204,0,-.008,C1,cabl],PR?[1.75,.186,.194,0,-.008,C1,cabl]:[1.8,.186,.194,0,-.008,C1,cabl]],nn(11,14),{onda:longe?null:(a,i)=>i==0?.048*ss(2.95,2.15,frente(a)):i==1?.055*ss(2.35,1.60,frente(a)):i==2?.065*ss(1.85,1.32,frente(a)):0,pula:(a,i)=>frente(a)<(i<1?2.15:i<2?1.65:1.3)});
  // rosto: zf é a frente da cabeça naquele ponto
- if(!longe){const nz=F?.82:1,EY=1.643;
-  const PAL_=[['cab',1],['ol',0]];for(const k of[-1,1]){const X0=k*.0665,ro=[0,k*.36,0],ab=F?.305:.345,cs=cos(.36),sn=sin(.36)*k,pal=(th,fi,m)=>{const a=.0345*m*sin(th)*sin(fi),y=.0392*m*cos(th),z=.0225*m*sin(th)*cos(fi);return[X0+a*cs+z*sn,EY+y,.16-a*sn+z*cs]};
-   meia([.0325,.0368,.0195],[X0,EY,.16],k*.36,'#fbf7ef','cab',Z(10,10,20),Z(2,2,3),(x,y)=>y>EY+.012?.86:1);
-   meia([.0205,.0238,.0062],[k*.0632,EY-.002,.1756],k*.33,F?'#5d3a1e':'#4a2a16','ol',Z(10,10,18),2,(x,y)=>y<EY-.01?1.5:.9);
-   meia([.0118,.0142,.0019],[k*.0630,EY-.001,.1807],k*.33,'#120b08','ol',Z(8,8,14),1);
-   meia([.0056,.0062,.0014],[k*.0626+.0075,EY+.0085,.1814],k*.20,'#ffffff','ol',6,1);
-   // pálpebra e cílios piscam juntos (tipo 8, no material)
-   pl=8;bola([.0352,.0392,.0225],[X0,EY,.16],ro,cl(o.pele,.96),PAL_,Z(9,10,18),Z(2,2,4),1,PI*ab);
-   fio([-1.25,-.7,0,.7,1.25].map((f,i)=>[...pal(PI*ab+(i%4?0:.12),f,1.03),(F?.0036:.0022)*(i%4?1:.6)]).concat(F&&k>0?[[X0+.044,EY+.026,.152,.0012]]:[]),3,'#1d120e',PAL_);
-   if(F&&k<0)fio([[...pal(PI*ab+.1,-1.15,1.02),.0034],[X0-.044,EY+.026,.152,.0012]],3,'#1d120e',PAL_);pl=0;
+ if(!longe){const EY=1.643;
+  /* olhos: o branco e a íris são cascas em volta do mesmo ponto em que o osso ol gira (o meio da cabeça), então a íris desliza sem afundar no branco. eS: a casca; off: quanto para fora.
+     A pálpebra de cima (tipo 8, pisca no material) tem a beirada em arco; a de baixo é da pele e não se mexe */
+  const PAL_=[['cab',1],['ol',0]],RE=.1857,eS=(x,y,off=0)=>{const d=y-EY,z=Math.sqrt(max(.0001,RE*RE-x*x-d*d)),f=1+off/RE;return[x*f,EY+d*f,z*f]},CI=F?['#3a2110','#6b4421','#9a6a34']:['#2f1a0c','#56331a','#84562b'];
+  /* as pálpebras são cascas rentes à mesma esfera: a de cima desliza por ela quando o olho pisca. Quanto cada ponto desce vai na parte quebrada do tipo (7,55 a 8,45 = de zero a DPI) e o material faz a conta. s: de um canto (-1) ao outro (1) */
+  const DPI=.066,HA=F?.0240:.0208,HB=-.0228,arq=(s,p,e)=>pow(max(0,1-pow(abs(s),p)),e);
+  for(const k of[-1,1]){const X0=k*.0665,cO=[X0,EY,.05],xO=s=>X0+.0342*s,
+    yK=s=>lerp(-.0046,F?.0062:.0030,clamp((s*k+1)/2,0,1)),yA=s=>yK(s)+(HA-yK(s))*arq(s-.10*k*(1-s*s),2.5,.92),yB_=s=>yK(s)+(HB-yK(s))*arq(s+.12*k*(1-s*s),2.5,.95),yT_=s=>yK(s)*.6+(.0365-yK(s)*.6)*arq(s,2.6,.62),
+    desce=s=>yA(s)-yB_(s)+.0006,tip8=d=>{pl=7.55+.9*clamp(d/DPI,0,1)};
+   sup((u,v)=>{const a=u*2*PI,x=cos(a)*v;return eS(X0+x*.0318,EY+yK(x)*abs(x)+sin(a)*(sin(a)>0?.0285:.0262)*v)},Z(10,14,22),Z(1,2,3),'#fbf7ef',C1,{c:cO,e:.02,sh:(u,v)=>(1-.30*ss(-.10,.75,sin(u*2*PI)*v))*(1-.12*v*v*v)});
+   // íris: aro escuro, cor que clareia embaixo, pupila e a córnea saltada
+   {const ix=X0-k*.0022,iy=EY-.0020,I_=(r,a,o_)=>eS(ix+cos(a)*.0212*r,iy+sin(a)*.0238*r,.0010+.0021*(1-r*r)+o_),nr=[[.46,.60,.88,1],[.44,.58,.74,.88,1],[.43,.47,.58,.70,.82,.90,1]][nv];
+    sup((u,v)=>I_(v*.45,u*2*PI,.0001),Z(9,12,18),1,'#0f0906','ol'.length?[['ol',1]]:0,{c:cO,e:.05,sh:()=>1});
+    sup((u,v)=>{const j=v*(nr.length-1),i=min(nr.length-2,floor(j));return I_(lerp(nr[i],nr[i+1],j-i),u*2*PI,0)},Z(10,14,24),nr.length-1,(u,v)=>{const r=lerp(.45,1,v),b=.5-.5*sin(u*2*PI),f=nv>1?.5+.5*sin(u*2*PI*17):.5;return r>.86?CI[0]:r<.50?CI[0]:'#'+c.set(CI[1]).lerp(new T.Color(CI[2]),clamp(b*b*1.15-.10+(f-.5)*.30*(1-abs(r-.68)*3),0,1)).getHexString()},[['ol',1]],{c:cO,e:.02,sh:(u,v)=>(1-.42*ss(.05,.8,sin(u*2*PI)))*1.12});
+    // brilho grande em cima e um pequeno embaixo
+    for(const[bx,by,r]of[[.0072,.0088,.0056],...(nv?[[-.0066,-.0080,.0026]]:[])])sup((u,v)=>{const a=u*2*PI;return eS(ix+bx+cos(a)*r*v,iy+by+sin(a)*r*1.12*v,.0036)},Z(6,8,12),1,'#ffffff',[['ol',1]],{c:cO,e:.05,sh:()=>1.1})}
+   // pálpebra de cima, com a dobra, e a linha dos cílios
+   pl=8;sup((u,v)=>{const s=sin((u-.5)*PI);return eS(xO(s),EY+lerp(yT_(s),yA(s),v),.0046*pow(v,.42)*(.25+.75*arq(s,4,.5)))},Z(8,12,20),Z(2,4,6),cl(o.pele,.985),PAL_,{c:cO,e:.01,esf:.72,ce:[0,EY,0],sh:(u,v)=>{const s=sin((u-.5)*PI);tip8(v*desce(s));return .97-.13*ss(.40,.05,v)-.04*ss(.75,1,v)}});
+   {const s1=F?1.13:1.0,Ls=q=>{const s=q>1?1:q,f=max(0,q-1)/.13;return[s,f]},q0=-.97;
+    sup((u,v)=>{const q=lerp(q0,s1,u)*k,[s,f]=Ls(abs(q)),z=s*Math.sign(q),a=v*2*PI,w=(q*k+1)/2,r=(F?lerp(.0012,.0031,min(1,w)):lerp(.0011,.0022,min(1,w)))*(1-.80*f)*(.55+.45*ss(0,.12,u)),p=eS(xO(z)+k*f*.0085,EY+yA(z)+f*.0058+cos(a)*r,.0050*(.25+.75*arq(z,4,.5))+sin(a)*r*.75);return p},Z(6,10,17),Z(3,4,6),'#1d120e',PAL_,{c:cO,e:.01,sh:(u,v)=>{const q=lerp(q0,s1,u)*k;tip8(abs(q)>1?0:desce(q));return 1}});
+    // cílios dela, em leque no canto de fora: apontam para cima com o olho aberto e para baixo com ele fechado
+    if(F&&nv)for(let i=0,n=Z(0,3,5);i<n;i++){const w=lerp(.12,.93,i/(n-1)),s=w*k,l=lerp(.0066,.0104,i/(n-1)),p0=eS(xO(s),EY+yA(s),.0052),R_=.0013;sup((u,v)=>{const a=u*2*PI,r=R_*(1-.85*v);return[p0[0]+k*l*.95*w*v+cos(a)*r,p0[1]+l*1.0*v*(.45+.55*v)+sin(a)*r*.6,p0[2]+l*(.95*v-.35*v*v)+sin(a)*r*.6]},3,Z(1,2,2),'#1d120e',PAL_,{c:[p0[0]+k*l*.4*w,p0[1]+l*.4,p0[2]+l*.35],sh:(u,v)=>{tip8(desce(s)+l*1.55*v*(.45+.55*v));return 1}})}}
+   pl=0;
+   // pálpebra de baixo: beirada rosada que encosta no olho e some na pele
+   sup((u,v)=>{const s=sin((u-.5)*PI);return eS(xO(s),EY+lerp(yB_(s),yK(s)*.6+(-.0350-yK(s)*.6)*arq(s,2.6,.65),v),(.0030-.0030*v*v+(nv?.0008*sin(PI*min(1,v*2)):0))*(.25+.75*arq(s,4,.5)))},Z(8,12,20),Z(2,3,5),(u,v)=>v<Z(.4,.3,.18)?o.bo2:o.pele,C1,{c:cO,e:.01,esf:.6,ce:[0,EY,0],sh:(u,v)=>.86+.11*ss(0,.35,v)});
    const S=(a,y,r,m=.003)=>[k*a,y,zf(a,y)+m,r];
    {const P_=F?[[.036,1.698,.0032],[.066,1.707,.0054],[.1,1.697,.0026]]:PR?[[.03,1.686,.0072],[.066,1.701,.0098],[.108,1.703,.005]]:[[.032,1.698,.0058],[.066,1.708,.0088],[.108,1.696,.0045]],n=Z(2,4,8);
     fio(faixa(0,1,n).map(t=>{const w=[(1-t)*(1-2*t),4*t*(1-t),t*(2*t-1)],q=e=>w[0]*P_[0][e]+w[1]*P_[1][e]+w[2]*P_[2][e];return S(q(0),q(1),q(2)*(n>2?1-.35*abs(2*t-1)**5:1))}),Z(4,4,6),cl(cabl,F?.66:.82),k>0?'sE':'sD')}
-   bola([.0165,.0345,.024],[k*.18,1.628,-.004],[0,k*.25,-k*.08],o.pele,'cab',Z(7,8,14),Z(5,6,10));bola([.007,.021,.0135],[k*.1925,1.63,.004],[0,k*.25,-k*.08],cl(o.pele,.74),'cab',5,3);
+   // orelha: concha funda, a borda enrolada em volta e o lóbulo, grudada na lateral da cabeça
+   sup((u,v)=>{const a=u*2*PI,r=v,S=sin(a),z=-.004+cos(a)*(F?.0200:.0235)*r*(1-.30*ss(0,-1,S)),y=(F?1.632:1.630)+S*(F?.0350:.0415)*r,[X,Zf,Zb,m]=HD(y),d=(z-m)/(z>m?Zf:Zb),h=.0155*Math.exp(-(((r-.79)/.20)**2))*(1-.35*ss(-.55,-1,S))+.0060*gs_(cos(a)*r-.60,.17)*gs_(S*r+.02,.22)+(r>.96?-.0035:0);return[k*(X*Math.sqrt(max(0,1-d*d))+h*(1+.75*max(0,-cos(a)))),y,z]},Z(8,12,22),Z(4,5,8),o.pele,C1,{c:[k*.12,1.63,-.004],sh:(u,v)=>v<.58?.74+.26*ss(.28,.58,v):1});
    if(F)bola([.0085,.0125,.0085],[k*.186,1.584,.0],[0,0,0],'#ffd35c','cab',5,3);
    // bochecha rosada, que some na pele em volta
    {const m=F?1:.72,yc=1.590,cr=(h,p,n)=>{c.set(h);tg=tagDe.get(h)||0;vt(p,n,c.clone(),1,C1)},pt=(a,q)=>{const A_=FR-k*(.66+cos(a)*.215*m*q),y=yc+sin(a)*.0285*m*q,p=peleR(A_,y,.0016+.0026*(1-q*q)),b=peleR(A_+.02,y),d=peleR(A_-.02,y),e=peleR(A_,y+.006),g=peleR(A_,y-.006),n=V(b[0]-d[0],b[1]-d[1],b[2]-d[2]).cross(V(e[0]-g[0],e[1]-g[1],e[2]-g[2])).normalize();if(n.x*p[0]+n.z*p[2]<0)n.negate();return[p,n.toArray()]},co=[o.boc,o.bo2,o.pele];
-    pl=1;for(let i=0,n=Z(9,12,20);i<n;i++){const a=i/n*2*PI*k,b=(i+1)/n*2*PI*k,A0=pt(0,0),A1=pt(a,.52),B1=pt(b,.52),A2=pt(a,1),B2=pt(b,1),t3=(...l)=>{for(const[p,h]of l)cr(co[h],p[0],p[1])};t3([A0,0],[A1,1],[B1,1]);t3([A1,1],[B2,2],[B1,1]);t3([A1,1],[A2,2],[B2,2])}pl=0}
-   bola([.0115*nz,.0105*nz,.0125],[k*.0155*nz,1.6,.184],[0,0,0],o.pele,'cab',5,4,(x,y)=>y<1.597?.8:1)}
-  fio([[0,1.67,.176,.007*nz],[0,1.638,.1855,.0105*nz],[0,1.61,.191,.0135*nz]],Z(6,6,10),cl(o.pele,1.03),'cab');bola([.0195*nz,.0175*nz,.0185],[0,1.606,.1925],[-.2,0,0],cl(o.pele,1.04),'cab',Z(7,7,12),Z(5,5,8),(x,y)=>y<1.598?.84:1);
+    pl=1;for(let i=0,n=Z(9,12,20);i<n;i++){const a=i/n*2*PI*k,b=(i+1)/n*2*PI*k,A0=pt(0,0),A1=pt(a,.52),B1=pt(b,.52),A2=pt(a,1),B2=pt(b,1),t3=(...l)=>{for(const[p,h]of l)cr(co[h],p[0],p[1])};t3([A0,0],[A1,1],[B1,1]);t3([A1,1],[B2,2],[B1,1]);t3([A1,1],[A2,2],[B2,2])}pl=0}}
+  // narinas
+  if(nv)for(const k of[-1,1])sup((u,v)=>{const a=u*2*PI,x=k*.0092*nzS+cos(a)*.0040*nzS*v,y=1.5945+sin(a)*.0021*v;return[x,y,zf(abs(x),y)+hN(x,y)+.0014]},Z(5,6,10),1,cl(o.boc,.42),C1,{c:[0,1.60,0],e:.05,sh:()=>1});
   // boca: dois lábios e a linha do sorriso
   const bc=(dy,r,m,l=.032)=>(nv?faixa(-1,1,Z(4,6,12)):[-1,-.55,0,.55,1]).map(u=>{const x=u*l,y=1.549+dy*(1-u*u)+u*u*.0085;return[x,y,zf(abs(x),y)+m,r*(1-.72*u*u)]}),la=F?'#c9535f':cl(o.boc,.74),lb=F?'#d9707a':cl(o.boc,.84);
   /* os cantos seguem o osso bC, o lábio de baixo o bL. Entre os lábios há um vão escuro e os dentes de cima, que só aparecem quando a boca abre */
@@ -795,7 +815,9 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
   const franja=(n,y,des,w,ab=.78)=>{for(let i=0;i<n;i++){const t=n>1?i/(n-1)*2-1:0,a=FR-t*ab,yy=y+.022*(rk()-.4)+.030*t*t*0,d=des*(.6+.6*rk());mecha([hp(a+.05,yT+.004,.002),hp(a-d*.35,lerp(yT,yy,.5),.012),hp(a-d,yy,.004)],w*(.85+.3*rk()),tom(),C1_)}};
   if(!liso&&!F){
    if(!PR)franja(Z(3,6,10,3),1.725,.30,.034,.70);
-   // dos lados e na nuca: mechas curtas, com costeleta em ponta
+   // têmpora: mechas que descem da frente para o lado e escondem o canto da base
+  if(corte==0&&!longe)for(const s of[1,-1])for(let i=0,m=Z(2,3,5);i<m;i++){const q=i/(m-1),a=FR-s*lerp(1.02,1.30,q);mecha([hp(a-s*.02,yT+.003,.004),hp(a-s*.05,lerp(yT,1.70,.55),.013),peleR(a-s*(.10+.06*q),lerp(1.712,1.664,q)+.010*(rk()-.5),.004)],Z(.034,.028,.021)*(.9+.3*rk()),tom(),C1_,.24)}
+  // dos lados e na nuca: mechas curtas, com costeleta em ponta
    const n=Z(8,14,30,7);for(const ca of nv?[0,1]:[0])for(let i=0;i<n;i++){const t=i/(n-1),a=FR+1.22+t*(2*PI-2.44)+(rk()-.5)*.08,fr=frente(a),co=fr<1.42,y1=(co?1.612:fr<1.95?1.552:1.520)+.050*(rk()-.5)+ca*.050,r=(rk()-.5)*.26-.10*sin(a*2);if(corte==2&&fr>1.7&&!ca)continue;mecha(co?[hp(a,yT,.003+ca*.004),peleR(a+r*.15,lerp(yT,y1,.55),.015+ca*.004),peleR(a+r*.3,y1,.002)]:[hp(a,yT,.003+ca*.004),hp(a+r*.4,lerp(yT,y1,.55),.009+ca*.005),hp(a+r,y1,.002+.008*rk())],(co?.028:.040+.018*rk())*(ca?.8:1)*(longe?1.5:nv>1?.72:1.1),tom(),C1_,.17)}
    // comprido dele: mechas soltas nas costas
    if(corte==2){const m=Z(5,9,17,4),ar_=q=>Math.sqrt(max(0,1-q*q));for(let i=0;i<m;i++){const t=m>1?i/(m-1)*2-1:0,x=t*.150,y1=1.235+.05*rk()+.05*t*t,j=(rk()-.5)*.03;mecha([[x*1.05,1.70,-.012-.205*ar_(x/.2)],[x*1.06,1.58,-.095-.142*ar_(x/.19)],[x*1.02,1.50,-.235-.108*ar_(x/.178)],[x*.96+j,1.41,-.345-.064*ar_(x/.172)],[x*.84+j*2,y1,-.380-.030*ar_(x/.17)]],Z(.060,.044,.030,.075),tom(),hb,.26,Z(3,5,8,3))}}}
@@ -944,7 +966,11 @@ const moldeP=(...a)=>tudo(moldePP(...a));function*moldePP(fem,corte,longe=false,
    sup((u,v)=>{const ab=.84,a=FR+(u-.5)*2*ab,y=lerp(.90,1.335-.045*Math.exp(-(((u-.5)*3.2)**2)),v);return noTor(a,y,.0085)},Z(4,7,12,3),Z(9,9,18,5),(u,v)=>floor(v*(longe?4.99:8.99))%2?'#f3ead6':'#2f5583',osT)}
   if(tr=='ferreiro'){avental_('#6b4327','#4a2c18',1.285,.47,12);pl=12;for(const k of[1,-1]){const a=k>0?'aE':'aD',A=[[a,1]];tubo([[1.035,.070,.075,.29*k,0,A,'#7d4f2c'],[1.02,.076,.081,.29*k,0,A,'#7d4f2c'],[.96,.064,.069,.29*k,0,A,'#6b4327'],[.875,.049,.056,.29*k,.003,A,'#6b4327'],[.862,.040,.047,.29*k,.003,A,'#5a371f']],nn(8,alta?16:11),{})}pl=0;
    // óculos de forja na testa
-   for(const s of[-1,1])duro([P(new T.CylinderGeometry(.040,.046,.034,longe?7:alta?18:11).rotateX(PI/2).rotateY(s*.34),'#8a6a3a',[s*.066,1.748,.196],[-.30,0,0],1,.03),P(new T.CylinderGeometry(.031,.031,.037,longe?6:alta?16:9).rotateX(PI/2).rotateY(s*.34),'#2b3b44',[s*.066,1.749,.1975],[-.30,0,0],1,.02)],'cab',0);sup((u,v)=>{const a=u*2*PI;return[cos(a)*.209,1.733+.028*v-.012*sin(a),-.004+sin(a)*.217]},Z(10,16,26,8),1,'#3a2416',CC);sup((u,v)=>{const a=u*2*PI,q=v*PI/2,e=longe?0:.0045*sin(a*13+4*sin(a*2))*sin(PI*min(1,v*1.2));return[cos(a)*(.192*cos(q)+e)+.012*sin(q),1.782+.098*sin(q)+e,-.008-.030*sin(q)+sin(a)*(.200*cos(q)+e)]},Z(10,16,30,8),Z(3,4,8,2),cl(o.cab,1.08),CC,{c:[0,1.70,0],sh:(u,v)=>.86+.14*v+.08*sin(u*2*PI*13+4*sin(u*4*PI))});if(!longe)duro([P(new T.CylinderGeometry(.012,.014,.17,6),'#a4703f',[.235,.84,.05],[.1,0,.08],1,.04),P(cub(.05,.045,.085),'#6d7a82',[.232,.925,.056],[.1,0,.08],1,.04)],'quadril')}
+   for(const s of[-1,1])duro([P(new T.CylinderGeometry(.040,.046,.034,longe?7:alta?18:11).rotateX(PI/2).rotateY(s*.34),'#8a6a3a',[s*.066,1.748,.196],[-.30,0,0],1,.03),P(new T.CylinderGeometry(.031,.031,.037,longe?6:alta?16:9).rotateX(PI/2).rotateY(s*.34),'#2b3b44',[s*.066,1.749,.1975],[-.30,0,0],1,.02)],'cab',0);sup((u,v)=>{const a=u*2*PI;return[cos(a)*.209,1.733+.028*v-.012*sin(a),-.004+sin(a)*.217]},Z(10,16,26,8),1,'#3a2416',CC);
+   // cabelo bem curto do ferreiro: acompanha a cabeça, com as entradas na testa, a costeleta que encontra a barba e o contorno da orelha
+   {const gF=longe?[0,.8,1.3,2,PI]:nv>1?[0,.25,.5,.74,.94,1.10,1.22,1.32,1.42,1.51,1.60,1.80,1.98,2.2,2.5,2.8,PI]:nv?[0,.4,.74,1,1.22,1.40,1.56,1.84,2.05,2.5,PI]:[0,.55,.95,1.24,1.46,1.84,2.4,PI],nF=gF.length-1,LF=[[0,1.803],[.5,1.806],[.76,1.818],[.98,1.792],[1.2,1.735],[1.30,1.650],[1.47,1.640],[1.56,1.700],[1.84,1.705],[2.02,1.610],[2.4,1.560],[PI,1.545]],lF=f=>{let i=0;while(i<LF.length-2&&f>LF[i+1][0])i++;return lerp(LF[i][1],LF[i+1][1],clamp((f-LF[i][0])/(LF[i+1][0]-LF[i][0]),0,1))};
+    sup((u,v)=>{const t=(u-.5)*2*nF,m=abs(t),h=min(nF-1,floor(m)),f=lerp(gF[h],gF[h+1],m-h),a=FR+Math.sign(t)*f,w=min(1,v/.8),q=max(0,(v-.8)/.2),y=lerp(lF(f),1.862,pow(w,1.12)),p=peleR(a,y,.0005+.0125*ss(0,.22,v)+(longe?0:.0016*sin(a*21+y*60)*ss(.05,.3,v)));return[p[0]*(1-q),y+.017*q*(2-q),lerp(p[2],-.012,q)]},nF*2,Z(4,6,9,3),o.cab,CC,{c:[0,1.70,0],e:.006,sh:(u,v)=>.80+.20*ss(0,.3,v)})}
+   if(!longe)duro([P(new T.CylinderGeometry(.012,.014,.17,6),'#a4703f',[.235,.84,.05],[.1,0,.08],1,.04),P(cub(.05,.045,.085),'#6d7a82',[.232,.925,.056],[.1,0,.08],1,.04)],'quadril')}
   if(tr=='avental')avental_('#d9c49a','#2f7f86',1.255,.50,0);
   if(tr=='cozinha'){avental_('#f6f0e2','#e2d7be',1.275,.46,0);const G_=(a,y)=>.045*abs(sin(a*6))*ss(1.86,1.92,y);tubo([[1.745,.202,.210,0,-.004,CC,'#e9e2d0'],[1.75,.206,.214,0,-.004,CC,'#f7f3ea'],[1.862,.204,.212,0,-.006,CC,'#f7f3ea'],[1.885,.212,.220,0,-.006,CC,'#e4dcc8'],[1.945,.262,.270,0,-.004,CC,'#fbf8f0'],[2.02,.272,.280,.012,-.002,CC,'#fbf8f0'],[2.075,.215,.223,.02,-.002,CC,'#f4eee0'],[2.09,.06,.06,.02,0,CC,'#eee7d6']],nn(12,alta?36:22),{fecha:2,dobra:G_})}
   if(tr=='colete'){tubo([[1.752,.199,.207,0,-.004,CC,'#46524a'],[1.775,.207,.215,0,-.004,CC,'#56645a'],[1.80,.238,.246,0,.006,CC,'#5d6c61'],[1.838,.244,.252,.004,.010,CC,'#66766a'],[1.875,.185,.193,.006,.006,CC,'#66766a'],[1.888,.03,.03,.006,.006,CC,'#5d6c61']],nn(12,18),{fecha:2});sup((u,v)=>{const a=FR+(u-.5)*2.1,r=lerp(.196,.300,v*pow(max(0,cos((u-.5)*2.1*.72)),.5));return[cos(a)*r,1.772-.030*v*v,-.004+sin(a)*r*1.04]},Z(4,8,14,3),Z(1,2,4,1),'#46524a',CC,{duas:1,c:[0,1.6,0]});
