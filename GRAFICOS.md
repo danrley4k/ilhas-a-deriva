@@ -410,7 +410,6 @@ Triângulos por pessoa, antes e depois:
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - **Tiros dos bichos (24/12):** `VOA`, em `jogo.js`, usa uma bola simples para pedra, rocha, gelo, fogo, veneno e bala. Dá para fazer cada uma nas três versões. O círculo vermelho do chão (`umAv`) precisa continuar bem visível.
 - **Bicho nadando:** `e.na` diz que ele está na água. O corpo só boia, com a mesma pose de andar; falta a de nadar.
-- **Itens novos (24/12, modelo simples pronto):** `barra`, `barrao` e `aco`, em `SOLTOS`, e os ícones em `ICO`. Se quiser, capriche nas três versões.
 - **Bancada de carpinteiro e bancada de pedra (24/12, modelo simples pronto):** `PECA.carp` e `PECA.pedr`, em `jogo.js`; hoje valem para as três qualidades (`movR`). Origem no meio, frente em +z, tampo a 0,9, cabendo em 2,3 por 1,35. As imagens aprovadas pelo dono estão em `docs/navio/bancadas.jpg`. Falta nas três versões e a serra ou o cinzel mexendo enquanto `I.cp.l` ou `I.pd.l` tem fila.
 - **Árvore de bordo (24/12):** é a árvore da mata com as cores trocadas (laço depois de `modelo`, em `jogo.js`), nas três versões. Se quiser, dê a ela uma copa própria e folhas caindo no chão.
 - **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
@@ -419,7 +418,16 @@ Triângulos por pessoa, antes e depois:
 - **2º barco parado (24/12):** `I.jan2`, ao lado esquerdo do píer, usa os mesmos modelos do barco.
 - **Canhão, mira e peças (24/12, modelo simples pronto):** `canG` (o cano gira separado), `miraC` (círculo no mar e os pontos do caminho da bala), `nauLuz` (lanternas). Itens novos em `SOLTOS` e `ICO`: `bala`, `polvora`, `enxofre`. Falta recuo com fumaça mais bonita e o balanço das lanternas.
 - **Bala de canhão (24/12):** `VOA.bomba` é uma bola preta com fumaça na saída e água para o alto ao cair.
-- **Forja trabalhando:** `forjando(dt)`, em `jogo.js`, só solta fumaça e brasa enquanto `I.fn.l` tem fila. Falta o fogo aceso dentro dela, a luz à noite e as barras prontas empilhadas ao lado (`I.fn.p`).
+
+## Bordas redondas e forja trabalhando (24/12)
+- **`maciaG(g, {co, w, wc, se})`** arredonda uma geometria sem gastar triângulo: nos pontos em que as faces se encontram, a normal e a cor viram a média. `co` é o cosseno do ângulo a partir do qual a quina continua viva. Usada na pedra, pedrinha, graveto, minério, tronco, copa e peças da Leve (`PECA`, `PECAL`, baú).
+- **`forja()` (o construtor de peças):** `roda` e `haste` agora têm luz redonda nas três versões (`faceta:1` volta ao facetado) e `hexa`/`caixa` têm a quina macia (`vivo:1` tira). Novos: `F.malha(f, nu, nv, cor, tipo)`, para qualquer superfície lisa, e `F.almo`, pedra de face cheia e beirada redonda. `canto4` e `volta4` são contornos de retângulo com canto redondo.
+- **Copa da mata na Leve:** tufos com mais pontos e sem as faces enterradas (`poda`). Folha da Média com ponta redonda.
+- **Beira do mar:** `bd` faz a água sumir aos poucos na areia, em vez de acabar em linha reta. A costa da ilha de longe (`pa` 2 ou mais) anda até a linha da água.
+- **Forja (`fornoR(q)`, q 0, 1 e 2):** pedra redonda, boca funda, coifa em sino. `PECA.forja` é a da Leve e também a de longe e a da sombra.
+- **Forja acesa:** `FOF` tem o fogo, o clarão e a pilha de barras prontas (`I.fn.p`), só da forja mais perto: três chamadas. `poeFof` monta, `luzForja` traz para a boca da forja a única luz de fogo (`brasa`) quando ela está mais perto de quem joga do que a fogueira. A última barra sai em brasa e esfria em 14 s (`FOF.q0`, em `chegaForno`).
+- **Barras:** `barraG` faz barra fundida e placa, nas três versões; `lingotes`, `aco` e `metal` usam.
+- `noPiso` agora também tira o capim de dentro da forja e de baixo da bancada (`naForja`).
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
