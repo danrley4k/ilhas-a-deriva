@@ -410,7 +410,6 @@ Triângulos por pessoa, antes e depois:
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - **Tiros dos bichos (24/12):** `VOA`, em `jogo.js`, usa uma bola simples para pedra, rocha, gelo, fogo, veneno e bala. Dá para fazer cada uma nas três versões. O círculo vermelho do chão (`umAv`) precisa continuar bem visível.
 - **Bicho nadando:** `e.na` diz que ele está na água. O corpo só boia, com a mesma pose de andar; falta a de nadar.
-- **Bancada de carpinteiro e bancada de pedra (24/12, modelo simples pronto):** `PECA.carp` e `PECA.pedr`, em `jogo.js`; hoje valem para as três qualidades (`movR`). Origem no meio, frente em +z, tampo a 0,9, cabendo em 2,3 por 1,35. As imagens aprovadas pelo dono estão em `docs/navio/bancadas.jpg`. Falta nas três versões e a serra ou o cinzel mexendo enquanto `I.cp.l` ou `I.pd.l` tem fila.
 - **Árvore de bordo (24/12):** é a árvore da mata com as cores trocadas (laço depois de `modelo`, em `jogo.js`), nas três versões. Se quiser, dê a ela uma copa própria e folhas caindo no chão.
 - **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
 - **Navio da pessoa, do nível 5 ao 20 (24/12, modelo simples pronto):** `nauG(code, s)`, em `jogo.js`, devolve o casco e a mastreação em duas malhas (a mastreação some enquanto a pessoa mira o canhão). As imagens aprovadas pelo dono estão em `docs/navio/arte-*.jpg`, e o que cada nível tem, em `lista-*.jpg`. Falta nas três versões. Origem no meio, na linha da água, proa em +z. **Não mude as medidas de `casco(n)`, em `mundo.js`**: altura do convés (`a`), meia largura (`meia`), leme (`ass`), baú, mastros, canhões (`can`) e cabine (`cab`, com escada no 18 em diante); é por elas que a pessoa anda. Peças: `nc` canhões, `nl` lanternas, `na` proa de ferro, `nh` chapas. As listras da vela usam a cor da pessoa (`CORES[s].v`).
@@ -426,6 +425,11 @@ Triângulos por pessoa, antes e depois:
 - **Forja acesa:** `FOF` tem o fogo, o clarão e a pilha de barras prontas (`I.fn.p`), só da forja mais perto: três chamadas. `poeFof` monta, `luzForja` traz para a boca da forja a única luz de fogo (`brasa`) quando ela está mais perto de quem joga do que a fogueira. A última barra sai em brasa e esfria em 14 s (`FOF.q0`, em `chegaForno`).
 - **Barras:** `barraG` faz barra fundida e placa, nas três versões; `lingotes`, `aco` e `metal` usam.
 - `noPiso` agora também tira o capim de dentro da forja e de baixo da bancada (`naForja`).
+
+## Bancadas de carpinteiro e de pedra (24/12)
+- **`carpR(q)` e `pedrR(q)`** (q 0, 1 e 2) são os modelos parados, por `movR`; `PECA.carp` e `PECA.pedr` são os da Leve, feitos quando alguém pede. `vigaR` faz viga ou prancha: caixa de quina macia na Leve e na Média, canto redondo na Alta.
+- **`OFI`** tem o que se mexe, só na bancada mais perto de cada tipo: a serra (`serraP`) e o malho (`malhoP`), que trabalham enquanto `I.cp.l` ou `I.pd.l` tem fila, e as pilhas do que ficou pronto (`I.cp.p`, `I.pd.p`) na prateleira de baixo, até 40. Duas chamadas por bancada perto. `ofiQ` troca o modelo com a qualidade.
+- `OFPD` diz onde a talhadeira encosta na pedra: o malho bate ali.
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
