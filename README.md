@@ -270,6 +270,9 @@ Com a vara na mão (na barra), o botão de ataque joga a linha na água; quando 
 
 Pedidos do dono para depois. Não entram na aba "Próximas atualizações" enquanto ele não mandar fazer.
 
+- **Configurações em abas (24/12), a próxima da fila:** Jogo, Ajustes, Gráficos, Sons e Conta.
+  - Gráficos: Auto, Leve, Média e Alta em cima. Embaixo, cada coisa separada: sombras (alta, média ou baixa), antialiasing e reflexo na água (ligado ou desligado). Mexer em uma delas vira o modo "Personalizado".
+  - Sons: um volume para cada grupo: animais, ambiente, música, efeitos e outros.
 - **Fogo na chuva (24/12):** a fogueira e as coisas com fogo, tipo tochas, ficam piscando na chuva e têm uma chance de apagar. O servidor já sabe quando chove (`chuvaEm`, em `mundo.js`). Fazer junto com "Iluminação e cama", quando houver tocha.
 
 ## Próximas atualizações
