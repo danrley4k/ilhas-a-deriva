@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const M = require('./public/mundo.js');
-const { ranking } = require('./servidor/ranking.js'), { historico } = require('./servidor/atualizacoes.js');
+const { ranking } = require('./servidor/ranking.js'), { historico, soNovas } = require('./servidor/atualizacoes.js');
 const { Contas, nomeLimpo, nomeVale, corDe } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
@@ -39,7 +39,7 @@ const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join
 
 // proximas.json: o que vem por aí, na ordem. [{ n: nome, d: o que é, f: 1 se já está sendo feito }]. Quem publica tira da lista o que acabou de chegar
 const PROX = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(__dirname, 'proximas.json'), 'utf8')); return JSON.stringify(l.slice(0, 20).map(p => ({ n: String(p.n).slice(0, 60), d: String(p.d || '').slice(0, 160), f: p.f ? 1 : 0 }))); } catch (e) { return '[]'; } })();
-const HIST = historico(DADOS, NOV, versao);
+const HIST = historico(DADOS, NOV, versao); NOV.t = soNovas(NOV.t);
 const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), porta = new Porta(DADOS, contas), porIp = new Map(), novas = new Map();
 let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
 
@@ -184,5 +184,5 @@ const avisoFim = () => ({ t: 'atu', s: Math.max(1, Math.round((fecha_ - Date.now
 const desliga = () => { guardaMares(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => {
   if (fecha_) return; const l = [...wss.clients].map(w => w.j).filter(j => j && j.mar); fecha_ = Date.now() + AVISO * 1e3; if (!AVISO || !l.length) return desliga();
-  novas_ = leNovidades(); for (const j of l) manda(j, avisoFim()); setTimeout(desliga, AVISO * 1e3);
+  novas_ = leNovidades(); novas_.t = soNovas(novas_.t); for (const j of l) manda(j, avisoFim()); setTimeout(desliga, AVISO * 1e3);
 });
