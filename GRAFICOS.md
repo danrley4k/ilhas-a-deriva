@@ -395,11 +395,18 @@ Triângulos por pessoa, antes e depois:
 - **De noite** a espuma é azulada em todas.
 - **Rastro:** `mRas` tem braços em V, esteira que se desfaz e espuma na proa; o tamanho segue a velocidade e ele curva quando a jangada vira (`aV`: força, curva, livre, comprimento). Da Média para cima, gotas saltam da proa.
 
+## Céu, sol, lua e noite (três versões, 24/12)
+
+- **Sol e lua que se veem:** `uAst` é onde eles aparecem no céu; `uSol` continua sendo de onde vem a luz e a sombra (`POR`, `NASCE` e `CEUS` são do outro chat). O sol desce até encostar no mar e nasce de dentro dele. O brilho no mar segue `uAst`.
+- **Nascente e poente:** `uPo` (0 a 1) e `uPoe` (de que lado). Pintam a faixa de fogo no horizonte, a barriga das nuvens e o reflexo do mar.
+- **Noite:** estrelas redondas com tamanho, cor e piscar próprios (`estrelas`), lua com mares e crateras e clarão sem beirada. Da Média para cima, via láctea e uma estrela cadente de vez em quando; na Alta, mais estrelas miúdas na faixa. Com tempo fechado tudo isso some (`uCv.y`).
+- **Fogueira:** a luz (`brasa`) ficou mais laranja e o tremor menos regular.
+- O céu tem `defines.QV`, trocado em `vidaQ()`.
+
 ## Falta fazer
 
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
-- **Em andamento no chat dos gráficos (o dono pediu todos, 24/12):** entardecer e noite.
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - **Tiros dos bichos (24/12):** `VOA`, em `jogo.js`, usa uma bola simples para pedra, rocha, gelo, fogo, veneno e bala. Dá para fazer cada uma nas três versões. O círculo vermelho do chão (`umAv`) precisa continuar bem visível.
 - **Bicho nadando:** `e.na` diz que ele está na água. O corpo só boia, com a mesma pose de andar; falta a de nadar.
