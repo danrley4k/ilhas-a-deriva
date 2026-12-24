@@ -1,0 +1,1 @@
+clique_1 clique_2 golpe_leve_1 golpe_leve_2 madeira_1 martelo_2 abocanha_1 conta_2 msg_1

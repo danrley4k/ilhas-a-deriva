@@ -5,7 +5,7 @@
    Som.SOM.nome() toca no centro. Som.em('nome', x, z, alcance, ...args) toca vindo de um lugar: mais baixo e abafado de longe, do lado certo.
    Som.ambiente({...}) é chamado algumas vezes por segundo e só diz quanto de cada som contínuo (mar, vento, chuva, fogo...) deve estar tocando; os que ficam em zero são desligados de verdade. */
 const Som = (() => {
-  const PACOTE = '';
+  const PACOTE = 'sons.pac?v=144f58fb';
   let ac = null, mudo = false, G = {}, saida = null, vivos = 0, ult = -1e9, vol = { fx: 1, amb: 1 }, ouv = [0, 0, 0]; const rnd = Math.random, lim = (v, a, b) => Math.max(a, Math.min(b, v)), va = (k = .06) => 1 + (rnd() * 2 - 1) * k;
   const agora = () => ac.currentTime + (ac.length ? .4 : 0), pode = () => ac && !mudo && vivos < 60;
   function liga(ctx) {
@@ -16,22 +16,24 @@ const Som = (() => {
   const acorda = () => { if (!ac) return; G.tudo.gain.value = mudo ? 0 : 1; if (!ac.suspend || ac.length) return; const p = mudo || document.hidden ? ac.suspend() : ac.resume(); p && p.catch && p.catch(() => { }); };
 
   /* ── gravações ──
-     Pacote: 4 bytes com o tamanho do índice, o índice em JSON e os arquivos em seguida. Índice: nome -> { l: [[começo, tamanho], ...] variações, v: volume, L: segundos da volta (som contínuo), r: 1 só prepara quando precisar } */
-  let IDX = null, DADOS = null, BUF = {}, fila = [], abrindo = false, pediu = false;
+     Pacote: 4 bytes com o tamanho do índice, o índice em JSON e os arquivos em seguida. Índice: nome -> { l: [[começo, tamanho], ...] variações, v: volume, L: segundos da volta (som contínuo), r: 1 só prepara quando precisar, h: pontos por segundo } */
+  let IDX = null, DADOS = null, BUF = {}, fila = [], abrindo = false, pediu = false, espera = [];
   function carrega() {
     if (pediu || !PACOTE) return; pediu = true;
     fetch(PACOTE).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(poe).catch(() => { pediu = false; });
   }
   function poe(b) { const n = new DataView(b).getUint32(0, true); IDX = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); DADOS = b.slice(4 + n); BUF = {}; for (const k in IDX) if (!IDX[k].r) pede(k); }
-  const pede = k => { const r = IDX && IDX[k]; if (!r || r.p) return; r.p = 1; r.l.forEach((p, i) => fila.push([k, i, p])); abre(); };
+  // ja: alguém pediu agora, então passa na frente da fila
+  const pede = (k, ja) => { const r = IDX && IDX[k]; if (!r || ja && BUF[k]) return; if (r.p) { if (ja) fila.sort((a, b) => (b[0] === k) - (a[0] === k)); return; } r.p = 1; r.l.forEach((p, i) => ja ? fila.splice(i, 0, [k, i, p]) : fila.push([k, i, p])); abre(); };
   // abre um arquivo por vez, com folga entre eles, para não pesar no meio do jogo; a 32 mil pontos por segundo ocupa menos memória
   function abre() {
-    if (abrindo || !fila.length) return; abrindo = true; const [k, i, [a, t]] = fila.shift(), d = DADOS.slice(a, a + t), fim = b => { if (b) (BUF[k] = BUF[k] || [])[i] = b; abrindo = false; setTimeout(abre, 60); };
-    try { new OfflineAudioContext(1, 1, 32000).decodeAudioData(d.slice(0), fim, () => ac.decodeAudioData(d, fim, () => fim())); } catch (e) { ac.decodeAudioData(d, fim, () => fim()); }
+    if (abrindo || !fila.length) return; abrindo = true; const [k, i, [a, t]] = fila.shift(), d = DADOS.slice(a, a + t), fim = b => { if (b) { (BUF[k] = BUF[k] || [])[i] = b; const n = agora(); espera = espera.filter(e => { if (e.k !== k) return n - e.n < .7; if (n - e.n < .7) { const s = saida; saida = e.s; toca(k, e.o); saida = s; } return false; }); } abrindo = false; setTimeout(abre, espera.length ? 0 : 60); };
+    try { new OfflineAudioContext(1, 1, IDX[k].h || 32000).decodeAudioData(d.slice(0), fim, () => ac.decodeAudioData(d, fim, () => fim())); } catch (e) { ac.decodeAudioData(d, fim, () => fim()); }
   }
   // toca uma variação, nunca a mesma duas vezes seguidas. v: volume; at: atraso em segundos; t: velocidade (1 normal); d: quanto a velocidade varia
-  function toca(k, { v = 1, at = 0, t = 1, d = .05 } = {}) {
-    const r = IDX && IDX[k]; if (!r || !pode() || v < .002) return false; const l = BUF[k]; if (!l) { pede(k); return false; }
+  function toca(k, o = {}) {
+    const { v = 1, at = 0, t = 1, d = .05 } = o;
+    const r = IDX && IDX[k]; if (!r || !pode() || v < .002) return false; const l = BUF[k]; if (!l) { if (espera.length < 12) espera.push({ k, o, s: saida, n: agora() }); pede(k, true); return true; }     // ainda não foi preparada: toca assim que ficar pronta, se não demorar
     const q = l.map((b, i) => b ? i : -1).filter(i => i >= 0 && (i !== r.u || l.length < 2)); if (!q.length) return false; const i = q[Math.floor(rnd() * q.length)]; r.u = i;
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = l[i]; s.playbackRate.value = t * va(d); g.gain.value = v * (r.v ?? 1); s.connect(g).connect(saida); vivos++; s.onended = () => { vivos--; g.disconnect(); }; s.start(agora() + at); ult = agora(); return true;
   }
@@ -47,10 +49,11 @@ const Som = (() => {
     golpe(a) { toca(a === 'espada' ? 'golpe_espada' : a === 'machado' || a === 'picareta' ? 'golpe_pesado' : 'golpe_leve'); },
     // q: casca (caranguejo), carne, mole (polvo), gente, fantasma; a: a arma
     acerto(q = 'carne', a = '') { toca(q === 'casca' ? 'acerto_casca' : q === 'mole' ? 'acerto_mole' : q === 'fantasma' ? 'acerto_fantasma' : a === 'espada' ? 'acerto_espada' : 'acerto_carne'); },
-    morreu(q) { toca('morreu_' + q) || toca('morreu'); },
+    morreu(q) { toca(IDX && IDX['morreu_' + q] ? 'morreu_' + q : 'morreu'); },
     porta(ab) { toca(ab ? 'porta_abre' : 'porta_fecha'); },
-    come(k) { toca(k === 'coco' ? 'come_coco' : k === 'assada' ? 'come_assada' : 'come'); if (k === 'coco') SOM.bebe(); },
+    come(k) { toca(k === 'coco' ? 'come_coco' : 'come', { t: k === 'assada' ? .8 : 1 }); if (k === 'coco') SOM.bebe(); },
     dano(m) { toca(m ? 'dano_m' : 'dano_h'); }, morte(m) { toca(m ? 'morte_m' : 'morte_h'); },
+    caixa() { SOM.abre(); }, estala() { SOM.madeira(.6); }, fechaJ() { if (!ac) return; const s = saida; saida = G.ui; toca('abreJ', { t: .84, v: .8, d: 0 }); saida = s; },
     // cada animal da criação tem a sua voz: i muda o tom
     cacareja(k = 1, i = 0) { toca('cacareja', { v: k, t: .94 + (i % 5) * .03 }); }, grunhe(k = 1, i = 0) { toca('grunhe', { v: k, t: .92 + (i % 4) * .05 }); }, bale(k = 1, i = 0) { toca('bale', { v: k, t: .92 + (i % 4) * .05 }); },
     trovao(k = 1, at = 0) { toca(k > .65 ? 'trovao' : 'trovao_longe', { v: k, at }); }
@@ -67,8 +70,8 @@ const Som = (() => {
   /* ── sons contínuos ── */
   let LA = {};
   function laco(n, v) {
-    const r = IDX && IDX[n]; if (!r) return; v *= r.v ?? 1; let l = LA[n]; if (!l) { if (v < .001) return; const b = BUF[n] && BUF[n][0]; if (!b) { pede(n); return; } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; if (r.L) { s.loopStart = .1; s.loopEnd = .1 + r.L; } g.gain.value = 0; s.connect(g).connect(G.amb); s.start(agora(), rnd() * (r.L || 1)); l = LA[n] = { s, g, v: 0, t: 0 }; }
-    if (Math.abs(l.v - v) > .001 || v === 0 && l.v) { l.v = v; l.g.gain.setTargetAtTime(v, agora(), .5); } if (v < .001) { if (++l.t > 14) { l.s.stop(); l.g.disconnect(); delete LA[n]; } } else l.t = 0;
+    const r = IDX && IDX[n]; if (!r) return; v *= r.v ?? 1; let l = LA[n]; if (!l) { if (v < .001) return; const b = BUF[n] && BUF[n][0]; if (!b) { pede(n, true); return; } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; if (r.L) { s.loopStart = .1; s.loopEnd = .1 + r.L; } g.gain.value = 0; s.connect(g).connect(G.amb); s.start(agora(), rnd() * (r.L || 1)); l = LA[n] = { s, g, v: 0, t: 0 }; }
+    if (Math.abs(l.v - v) > .001 || v === 0 && l.v) { l.v = v; l.g.gain.setTargetAtTime(v, agora(), .5); } if (v < .001) { if (++l.t > 14) { l.s.stop(); l.g.disconnect(); delete LA[n]; if (r.r) { delete BUF[n]; r.p = 0; } } } else l.t = 0;
   }
   /* o: praia (0 a 1, perto da água), aberto (no mar), vento (0 a 1), alto (0 a 1, no topo do farol ou do morro), chuva (0 a 1), abrigo (0 ou 1), fogo e forja (0 a 1, perto), fritura, casco (0 a 1, jangada andando), vulcao, noite, mata, vivo (tem bicho cantando), vida (0 a 1) */
   let tG = 9, tP = 4, tC = 3, tR = 2;
