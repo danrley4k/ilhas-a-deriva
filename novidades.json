@@ -1,10 +1,11 @@
 {
-  "id": "2026-12-24-navio",
+  "id": "2026-12-24-navio-e-forja",
   "t": [
     "Navio do nível 5 ao 20, separado da jangada. Ele é mais lento e muito mais forte",
     "Na ponta do seu píer você escolhe qual usar, melhora o navio e constrói as peças",
     "Canhões: 1 no nível 5, 2 no nível 9, 3 no nível 13 e 4 no nível 17",
     "Chegue perto do canhão, use e mire no mar. Cada tiro gasta 1 bala e 1 pólvora",
-    "Bala e pólvora saem da forja. O enxofre vem das rochas do Vulcão Negro"
+    "Bala e pólvora saem da forja. O enxofre vem das rochas do Vulcão Negro",
+    "Pedras, árvores e praia mais redondas. A forja acende e empilha as barras prontas"
   ]
 }
