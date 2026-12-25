@@ -484,10 +484,32 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 ## Passarela das vagas do píer (25/12)
 - `alaP(n, q, pd)`: n braços, três versões. Com `pd` (cais do nível 4 para cima) ganha beirada de blocos de pedra, pilares de pedra, frades de ferro e poste de ferro com lanterna. As medidas são as de `Mundo.ala`.
 
+## Fogueira na chuva (25/12)
+- **`fogoChuva`** continua dizendo só se está apagada (`I.apg`). O desenho é de `fogoVivo(dt)`: `I.fk` é o tamanho da chama (encolhe em 1,8 s e volta em 2,6 s), `I.fb` a brasa que resta (uns 15 s) e `I.fm` quanto está molhada (seca em 9 s).
+- **Lenha molhada:** uma segunda passada do mesmo modelo (`MOLF`, `mMolha`), só na fogueira molhada mais perto, até 44 m. Uma chamada a mais, só na chuva.
+- **Luz:** a luz de verdade e o clarão do chão seguem `I.fk`. No `clarao`, os pontos da fogueira levam .25 a mais no tipo e são os únicos que leem `uFk`; quem mexer na linha `LAMP.fogueira` não precisa fazer nada.
+- **Vapor:** gota no fogo ainda aceso, fumaça branca ao apagar e respingo nas pedras (Média e Alta).
+
+## Caído e socorro (25/12)
+- **`socorros(dt)`** (chamada em `quedas`) lê `TOM` e `P.tom` e guarda em `p.cai`: `fe` (esperando ajuda), `u` (0 no chão, 1 em pé, andando com os 4 s do servidor) e `s` (de que lado está quem ajuda). Nada disso vai para o servidor: cada tela faz a mesma conta e as duas pessoas veem a mesma cena.
+- **Quem caiu (`poseFerido`):** respira, de vez em quando ergue a cabeça e estica a mão, mexe a perna. Com ajuda, dá a mão, fica de joelhos, põe um pé na frente e levanta. Usa a `poseCai` por baixo.
+- **Quem ajuda (`poseAju`, `p.aju`):** chega ao lado, ajoelha, segura a mão (`maoU`) e apoia as costas. Só o desenho sai do lugar (até 1,5 m); `PL.x` e `PL.z` ficam como estão. Substitui a pose `muda` que `tomboVivo` usava.
+- **Com ajuda, `p.cai.t` não anda para trás:** quem tem `fe` termina quando `u` chega a 1. Queda sem espera (morte na hora) segue como era.
+- Se a pessoa se afastar, `u` volta devagar e ela deita de novo.
+
+## A pessoa sente o clima (25/12)
+- **`sente(p,e,dt)`**, no fim de `poseia`, guarda em `p.cl`: `m` (molhado), `h` (até que altura do corpo), `f` (frio), `c` (chuva em cima dela) e `q` (ilha do vulcão). A conta sai do lugar da pessoa, duas ou três vezes por segundo; nada vai para o servidor e todos veem o mesmo.
+- **Molhado:** nadou, molha tudo; entrou na água até a cintura, só dali para baixo. Seca em uns 50 s, mais rápido perto do fogo (`fogoEm`). O número chega ao desenho pelo canto vazio da textura dos ossos (ponto 15,15, lido em `mPe`), sem chamada nem material a mais. A Alta soma o brilho e os fios de água.
+- **Gestos (`ocioC`, escolhidos por `qualOcio`):** 5 esfrega os braços, 6 sopra as mãos, 7 mão na testa na chuva, 8 abana o rosto no vulcão, 9 sacode a água ao sair do mar. Com ferramenta na mão, só a esquerda trabalha.
+- **Bafo (`bafo`)** no ritmo da respiração (`p.re`), só na neve, até 26 m. Caras novas: `CARA.frio` e `CARA.chuva`.
+
+## Junto da fogueira (25/12)
+- **`noFogo(p,e,dt)`** (em `maisPose`), estado em `p.fg`: parado de frente para uma fogueira acesa, entre 1 e 3,2 m, a pessoa estende as mãos depois de 2,4 s e senta depois de 8 s (antes disso, se estiver com frio). Andar, bater, comer ou qualquer ação levanta em 0,35 s.
+- **Sentada (volta de 24 s, `VG_` e `G_J`):** esquenta as mãos, abraça os joelhos e joga um graveto (`SOLTOS.lenha`, na mão e no ar por `maoFogo`), que solta faísca.
+- É só desenho: `PL` e o que vai para o servidor não mudam, e a mesma conta vale para os outros jogadores. Pés e quadril acham o chão com `chaoEm` uma vez, ao sentar.
+
 ## Falta fazer
 - **Atenção com posições (25/12):** objeto parado não é mais recalculado. Se mexer direto em `matrix` ou `matrixWorld`, use `matrixAutoUpdate=false`. Esqueleto novo: `new T.Skeleton(soOssos(lista))`. Um material não pode servir a uma malha e a um `InstancedMesh` (a porta agora usa `mLarP`).
-- **Fogueira apagada pela chuva (25/12):** `fogoChuva`, em jogo.js. Hoje a chama some (`I.fogo.visible`, `I.apg`) e sobe um pouco de fumaça. Falta o desenho: lenha molhada e escura, brasa que vai apagando, vapor da gota no fogo, e a chama encolhendo em vez de sumir.
-- **Caído no chão e ser levantado (25/12):** quem espera ajuda usa a queda de sempre (`poseCai`), e `p.cai.sobe` faz o caminho de volta. Falta: caído que respira e se mexe um pouco, quem ajuda ajoelhado com a mão estendida (hoje é a pose `muda`), e os dois se levantando juntos.
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 
 
