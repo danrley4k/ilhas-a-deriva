@@ -302,15 +302,18 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - **No zero (`naufraga`):** a pessoa cai no mar, o baú dela fica boiando, os animais presos se perdem, e no píer faltam 10 troncos e a corda para montar de novo. Os níveis continuam.
 - A barra dela entra no lugar da linha do nível, só a bordo ou perto dela quebrada. Prova: `durajan.js`.
 
-## Cavar e minerar o solo (25/12)
+## Escavação (25/12)
 
-- **Regras em `servidor/cavar.js`, números em `CAVA`, `VEIOS` e `SOLO` (`mundo.js`).** A pá não dá mais nada ao bater no chão: ela abre um buraco. São 3 batidas por camada e 3 camadas. No fim de cada uma aparece um veio (pedra, ferro, enxofre, ouro, obsidiana), uma pérola, um baú enterrado ou só terra.
-- **O veio sai com a picareta** (ferro e ouro pedem a de ferro; obsidiana, a de ouro). Pérola e baú enterrado, com a mão. Tirou tudo, dá para cavar mais fundo. O que tem depende da ilha e da profundidade.
-- **Dica:** depois da primeira batida de cada camada, o botão diz o que a terra mostra (`d` em `VEIOS`).
-- **Sem sorteio repetido:** o lugar de cada veio é fixo por pedaço de terra de 2,5 m (`veio`, com um número secreto do servidor). Veio esgotado volta em 2 horas. Buraco parado fecha em 10 minutos; cada pessoa tem até 3 abertos. Nada disso vai para o disco.
-- Na ilha de alguém só cavam os donos, amigos e grupo. Construir em cima fecha o buraco (`tapaBur`).
-- Pedidos `cv` (pá) e `mn` (picareta ou mão); mensagem `bu`. Provas: `cavar.js`, `vercav.js`.
-- **Na tela (`buracos`):** o chão não é cortado. Cada buraco é um disco no nível da terra, e o material `mBur` segue o olhar para dentro e pinta a tigela que estaria ali. A terra em volta é `rimG(q)`. Duas chamadas de desenho para todos.
+- **O chão afunda de verdade e fica assim para sempre.** Cada ilha tem um `Solo` (`mundo.js`): uma grade de 0,5 m, contada do meio da ilha, com a profundidade de cada ponto em unidades de 5 cm. A pazada abaixa os pontos em volta (`perfil`), então o buraco é redondo. Números em `CAVA`.
+- **De cima para baixo:** terra (`terraAte`, de 0,7 a 2,8 m; sai com a pá e não dá nada), pedra (picareta; dá pedra) e a rocha que ninguém quebra, a 8 m (`CAVA.lim`). No caminho: pedra solta, ferro, enxofre, ouro e obsidiana (`SOLO`, em pedaços de uns 1,5 m), pérola e baú enterrado (`achadoEm`). O sorteio (`c.cvs`) só o servidor conhece; a página recebe o que está à mostra.
+- **Onde fica guardado:** `c.cav` (a lista do `Solo`), `c.cds` (cordas) e `c.cvs`, da ilha (`ILHA`, em `morar.js`). A cada segundo o que mudou passa para a conta (`guardaCav`). Ilha sem dono vai na foto do mar e some quando a maré leva a ilha.
+- **Onde não cava:** beira da água, caminho do píer, embaixo da casa, raiz de árvore viva, coisa construída (`naoCava`). Na ilha de alguém só cavam os donos, amigos e grupo. Até 3.600 pontos por ilha, uns 250 buracos.
+- **Subir:** rampa (até uns 60 graus), pulo (1 m) ou corda (`cc`, 8 fibras, até 12 por ilha). Sem pá e sem fibra dá para escalar, bem devagar.
+- **Muda de árvore só se planta em buraco raso**, de 20 cm a 1,2 m (`pm`, `plantaMuda`): a terra volta em volta dela.
+- **Tapar:** Construir, Remover, apontar para o buraco (`tb`, meio metro por vez). Terra que voltou não tem minério de novo (bits 12 a 19 do `Solo`).
+- Bicho, animal e pirata desviam (`noBuraco`). Móvel e cerca não vão em cima de buraco (`furado`). Graveto e pedrinha do lugar vão para a mochila e não nascem de novo ali.
+- Pedidos `cv`, `tb`, `pm` e `cc`; mensagem `bu { i, d: [ponto, valor, ...], c }`, e `cv` no `det`. Provas: `cavar.js`, `mudas.js` (regras), `vercav.js`, `rampa.js`, `tapar.js` (tela).
+- **Na tela:** `chaoFuro` tira da malha da ilha os quadrados com buraco (zera os triângulos na fila, sem refazer) e `pedacoC` faz a malha nova, em pedaços de 12 m, com pontos a cada 25 cm e as curvas alisadas. Refazer um pedaço custa uns 2 ms. O material é o do chão (`mCava`), então a beirada emenda sem aparecer. `altF` é a altura já com o buraco; `alt` continua a do chão de antes (água, construção e plantas usam ela).
 
 ## Recurso de cada animal e cozinha (25/12)
 
@@ -397,7 +400,7 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 ## Árvores plantadas (25/12, servidor/arvores.js)
 
 - **Tirar a muda:** pá na mão, perto de uma árvore (`{a:'mu', i, n}`). Palmeira, árvore da mata, pinheiro e bordo (`M.MUDA`). A árvore continua em pé, e a mesma só dá outra depois de 30 min (`MUDA_V`, em `il.mz`, só na memória). A muda fica em `c.sem`, com as sementes, e não se perde na morte.
-- **Plantar:** Construir, Horta, Mudas (`COISAS.mpalma`, `marvore`, `mpinheiro`, `mbordo`; pedido `pc`). Precisa de terra, céu aberto e distância das outras (`podeCoisa`). Até 24 por ilha (`ARVS`), 10 crescendo ao mesmo tempo (`NOVAS`).
+- **Plantar:** só em buraco raso, cavado com a pá (pedido `pm`, `plantaMuda` em `cavar.js`). As regras de distância continuam em `COISAS.mpalma`, `marvore`, `mpinheiro` e `mbordo`. Precisa de terra, céu aberto e distância das outras (`podeCoisa`). Até 24 por ilha (`ARVS`), 10 crescendo ao mesmo tempo (`NOVAS`).
 - **Crescer:** sozinha, sem regar, com a pessoa fora também: 40 min a palmeira, 50 a da mata e o pinheiro, 2 h o bordo. Enquanto cresce, não dá para cortar. Depois é uma árvore como as outras: dá madeira (ou bordo) e volta sozinha.
 - **Mudar de lugar:** a pá em uma árvore plantada tira ela e devolve a muda. Só quem mora na ilha.
 - **Como fica guardado:** `c.pm = [{ k, x, z, r, s, ate, c }]`, da ilha (está em `ILHA`, em `morar.js`). Entra no fim de `il.m.plantas` por `M.arvoredo`, então corte, volta, caminho dos bichos e piso funcionam igual. A posição na lista muda quando a ilha cresce ou uma sai: `arvores(il)` refaz e guarda o estado de cada uma; o corte delas fica em `c`, não em `c.cortes`.
@@ -418,7 +421,7 @@ Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As li
 - **Roupa (`ROUPA`: capacete, luvas, colete, calca, botas):** a mesma peça muda de nome e de visual com a raridade (`NOMES_R`): couro, reforçado e de corsário. `feitos.rp` tem um número por peça, nessa ordem (0 nada, 1 a 3 a raridade). `PROT` é quanto do dano passa, `LUVA` a chance de a ferramenta não gastar e `BOTA` quanto da fome ainda cai. Os outros recebem o `rp` no fim de `poeTxt`. Na tela, os lugares do corpo ficam em `#eqP` (`VESTE`), ao lado da mochila.
 - **Lã (`la`) e prego (`prego`):** a cabra dá uma lã para cada leite (`daLa`) e duas no abate; uma barra de ferro faz 6 pregos na forja. Dona Marola vende os dois.
 - **Contas antigas:** `migra` transforma o que a pessoa tinha em equipamento comum e inteiro; o que tinha um melhor no lugar foi para o baú.
-- **Pá (`cv`):** cava pedra, fibra, moeda, semente e, raramente, pérola. Também vai abrir a cova das mudas de árvore.
+- **Pá (`cv`):** escava o chão. Veja Escavação.
 
 Testes: `equipo.js` (regras) e `verequipo.js` (navegador).
 

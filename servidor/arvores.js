@@ -1,5 +1,5 @@
 'use strict';
-/* árvores plantadas pela pessoa. Com a pá, cada árvore dá uma muda de tempos em tempos; a muda fica em c.sem (junto das sementes, não se perde na morte) e é plantada na própria ilha.
+/* árvores plantadas pela pessoa. Com a pá, cada árvore dá uma muda de tempos em tempos; a muda fica em c.sem (junto das sementes, não se perde na morte) e é plantada em um buraco raso na própria ilha (plantaMuda, em cavar.js).
    c.pm = [{ k (qual árvore, em M.MUDA), x, z, r, s (tamanho), ate (quando fica do tamanho certo), c (cortada: quando cresce de novo) }]. É da ilha: quem mora junto usa a mesma.
    Elas entram no fim de il.m.plantas (M.arvoredo), então cortar, crescer de novo, bater e desviar funcionam como nas outras. A posição delas na lista muda quando a ilha cresce ou uma é tirada: arvores() refaz tudo e guarda o estado de cada uma.
    HORTA=vezes mais rápido, no ambiente, é para testar. Estas funções entram na classe Mar. */
@@ -27,11 +27,6 @@ module.exports = {
     if (dona && dona !== c.dc && (p.o || !this.jogo.noGrupo(c, dona))) return nao('Esta árvore é de ' + dona.n); if (!p.o && il.hp[d.n] <= 0) return; j.golpe = ag;
     if (p.o) { this.gasta(j, 'pa'); dona.pm.splice(p.pm, 1); this.mudouArv(il); this.daSemente(j, p.tipo); return manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); }
     il.mz = il.mz || new Map(); const f = il.mz.get(d.n); if (f > ag) { nao('Esta árvore já deu uma muda', `Tente outra, ou volte em ${M.tempoM(f - ag)}.`); j.golpe = 0; return this.cava(j, d); }      // cava a terra do lado, como em qualquer lugar
-    il.mz.set(d.n, ag + M.MUDA_V * 1000 / RAPIDO); this.gasta(j, 'pa'); this.daSemente(j, p.tipo); manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); if (!c.jm) { c.jm = 1; nao('Muda de ' + T.o, 'Plante em Construir, na página Horta, em Mudas.'); }
-  },
-  // plantar na própria ilha. T: a coisa (M.COISAS), com a árvore em T.muda
-  plantaMuda(j, casa, d, T) {
-    const c = j.conta, k = T.muda, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (!(c.sem && c.sem[k] > 0)) return nao('Você não tem esta muda', 'Use a pá em uma árvore.'); const e = M.podeCoisa(casa.m, casa.pc, n => casa.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, d.k, d.x, d.z, d.r).e; if (e) return nao(e);
-    const [a, b] = M.MUDA[k].e; c.sem[k]--; c.pm.push({ k, x: r2(d.x), z: r2(d.z), r: r2(random() * 6.28), s: r2(a + random() * (b - a)), ate: Date.now() + M.MUDA[k].T * 1000 / RAPIDO }); this.mudouArv(casa); this.xp(c, 2); this.mudou(j);
+    il.mz.set(d.n, ag + M.MUDA_V * 1000 / RAPIDO); this.gasta(j, 'pa'); this.daSemente(j, p.tipo); manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); if (!c.jm) { c.jm = 1; nao('Muda de ' + T.o, 'Cave um buraco raso na sua ilha e plante nele.'); }
   }
 };

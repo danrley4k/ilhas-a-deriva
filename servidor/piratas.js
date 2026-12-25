@@ -66,6 +66,7 @@ module.exports = {
       const x = a - R + .5, z = b - R + .5, q = b * N + a, p = M.pisoDe(il.pc, x, z), h = p === null ? M.altM(m, x, z) : p; G.h[q] = h; let k = h < -1.7 ? Infinity : h < -.3 ? 3 : 0;
       if (P && abs(x) < P.w + .5 && z < P.z1 && h < .9) k = Infinity;
       for (const [n, A, nv, r] of ob) { if (n === 'cercado') { const [u, w] = M.praFarol(A, x, z), T = M.CERCA[nv]; const s = abs(w - T.f) < .6 && abs(u) < T.l + .6 && !(cq & 1) ? 0 : abs(u - T.l) < .6 && w > -T.t - .6 && w < T.f + .6 && !(cq & 2) ? 1 : abs(w + T.t) < .6 && abs(u) < T.l + .6 && !(cq & 4) ? 2 : abs(u + T.l) < .6 && w > -T.t - .6 && w < T.f + .6 && !(cq & 8) ? 3 : -1; if (s >= 0) { k += cq ? 60 : 12; G.ce.set(q, s); } } else { const d = hypot(x - A[0], z - A[1]); if (d < r) k = n === 'mesa' || n === 'fogueira' ? k + 14 : Infinity; } }
+      if (p === null && this.noBuraco(il, il.x + x, il.z + z)) k = Infinity;      // escavação: dão a volta
       G.cu[q] = k;
     }
     for (const p of m.plantas) if (il.hp[p.idx] > 0 && p.tipo !== 'arbusto' && !M.TIPOS[p.tipo].mao) { const r = p.r * .9 + .3; for (let b = floor(p.z - r + R); b <= p.z + r + R; b++) for (let a = floor(p.x - r + R); a <= p.x + r + R; a++) if (a >= 0 && b >= 0 && a < N && b < N && hypot(a - R + .5 - p.x, b - R + .5 - p.z) < r) G.cu[b * N + a] = Infinity; }

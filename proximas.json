@@ -1,12 +1,8 @@
 [
   {
-    "n": "Escavação de verdade",
-    "d": "O chão em blocos: cave cada vez mais fundo, ache pedra e minério e desça de corda",
-    "f": 1
-  },
-  {
     "n": "Luz do farol",
-    "d": "A luz chega na água e clareia por onde passa"
+    "d": "A luz chega na água e clareia por onde passa",
+    "f": 1
   },
   {
     "n": "Ovelha, vaca, pato e coelho",
