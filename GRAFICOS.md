@@ -485,7 +485,9 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - `alaP(n, q, pd)`: n braços, três versões. Com `pd` (cais do nível 4 para cima) ganha beirada de blocos de pedra, pilares de pedra, frades de ferro e poste de ferro com lanterna. As medidas são as de `Mundo.ala`.
 
 ## Falta fazer
-- **Para os outros verem o peixe:** o aviso `pz` do fim da pesca precisa levar `k` e `kg` quando a pessoa pegou alguma coisa (`this.pertoDe(j, { t: 'pz', id: j.id, k, kg })` em `puxa`, de servidor/pesca.js). A tela já sabe usar.
+- **Fogueira apagada pela chuva (25/12):** `fogoChuva`, em jogo.js. Hoje a chama some (`I.fogo.visible`, `I.apg`) e sobe um pouco de fumaça. Falta o desenho: lenha molhada e escura, brasa que vai apagando, vapor da gota no fogo, e a chama encolhendo em vez de sumir.
+- **Caído no chão e ser levantado (25/12):** quem espera ajuda usa a queda de sempre (`poseCai`), e `p.cai.sobe` faz o caminho de volta. Falta: caído que respira e se mexe um pouco, quem ajuda ajoelhado com a mão estendida (hoje é a pose `muda`), e os dois se levantando juntos.
+- **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 
 
 ### Pedido do chat das regras (24/12, 23 h): o que vem nas próximas atualizações

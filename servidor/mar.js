@@ -135,7 +135,7 @@ class Mar {
     if (j.ven > 0) { j.ven -= dt; b.v -= dt * M.VENENO; if (b.v <= 0) { j.ven = 0; return this.morre(j, 'veneno'); } if (j.ven <= 0) this.mostraCorpo(j); }
     if (b.f <= 0 || b.s <= 0) { b.v -= dt * 1.6; if (b.v <= 0) return this.morre(j, b.s <= 0 ? 'sede' : 'fome'); } else if (b.f > 45 && b.s > 45 && !(j.ven > 0)) b.v = min(mx, b.v + dt * 1.1);
     if (j.modo !== 0) return; if (this.aBordo(j)) b.v = min(mx, b.v + dt * 3); const il = this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); if (!il) return;
-    if (il.conta && il.conta.feitos.fogueira && hypot(j.x - il.x - M.lugarDe(il.conta.mv, 'fogueira')[0], j.z - il.z - M.lugarDe(il.conta.mv, 'fogueira')[1]) < 5) b.v = min(mx, b.v + dt * 7);
+    if (il.conta && il.conta.feitos.fogueira && !this.apagada(il, ag) && hypot(j.x - il.x - M.lugarDe(il.conta.mv, 'fogueira')[0], j.z - il.z - M.lugarDe(il.conta.mv, 'fogueira')[1]) < 5) b.v = min(mx, b.v + dt * 7);
     if (il.m.b === 'vulcao' && M.lavaEm(il, j.x, j.z)) { const h = (j.d ? j.d[2] : 0) - this.alt(j.x, j.z); if ((h < .25 || h > 1.7) && ag - (j.lava || 0) > 500) { j.lava = ag; this.fere(j, 14, 'lava'); } }
   }
   fere(j, d, q, mais) { const ag = Date.now(), b = j.conta.corpo; if (ag < (j.imune || 0) || j.tom || j.mar !== this) return; if (q !== 'lava') { d = max(1, Math.round(d * M.protege(j.conta.feitos))); this.gastaCorpo(j); } b.v -= d; const mo = b.v <= 0; manda(j, { t: 'd', d, q, h: max(0, Math.round(b.v)), ...mais }); if (mo) this.morre(j, q, mais && mais.n); else { this.mostraCorpo(j); this.vidaMudou(j); } }

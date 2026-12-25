@@ -33,7 +33,7 @@ window.Ajuda = {
   tocha: [['luz', 'Vai na terra ou dentro de casa e fica sempre acesa.']],
   cerca: [['cerca', 'Ponha as peças em volta: as pontas grudam uma na outra. Feche com uma porteira.'], ['corda', 'Leve os animais com a corda e solte lá dentro.'], ['cocho', 'Com um cocho cheio, dois animais do mesmo tipo dão filhote.']],
   cocho: [['cocho', 'Ponha dentro da cerca. De um lado vai comida, do outro água.'], ['animal', 'Com os dois lados cheios, os animais dão ovo, leite e lã, e nascem filhotes.']],
-  fogueira: [['fogueira', 'Chegue perto e ponha carne, peixe ou legumes. Volte quando estiver pronto.'], [null, 'Ficar perto do fogo recupera a sua vida.']],
+  fogueira: [['fogueira', 'Chegue perto e ponha carne, peixe ou legumes. Volte quando estiver pronto.'], [null, 'Ficar perto do fogo recupera a sua vida.'], [null, 'A chuva apaga o fogo a céu aberto, e ele volta quando ela passa. Para não apagar, estenda o telhado da casa até em cima da fogueira.']],
   chuva: [['chuva', 'Chegue perto para beber e para encher o cantil. A água dele não acaba.']],
   farol: [['farol', 'Ele avisa quem chega perto da sua ilha e mostra os inimigos no mapa. Cada nível enxerga mais longe.'], [null, 'Do nível 2 em diante dá para entrar e subir até o alto.']],
   cais: [['cais', 'O cais fica na frente da sua ilha. Cada barco tem o seu lugar nele.'], [null, 'Com o nível 2 você chama o barco de volta. O nível 5 libera o segundo barco.']],

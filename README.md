@@ -196,6 +196,8 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 ### Dificuldade das ilhas do tesouro
 
+**Fogo na chuva (25/12):** a chuva apaga a fogueira a céu aberto: para de assar e de cozinhar (`cz`), não cura e não ilumina, e continua de onde estava quando a chuva passa. Telhado em cima da célula dela protege (`sobTeto`). A conta sai do relógio (`fogoMolha`, `fogoAte`, em `mundo.js`), então vale com todo mundo fora. No servidor, `fogo.js` (`fimFogo`, `apagada`); no jogo, `fogoChuva` e `I.apg`. A forja tem toldo e não para. Prova: `fogochuva.js`.
+
 **Ajuda da tela Criar (25/12):** o botão Ajuda de cada item, e cada material, abre os passos com foto (`public/ajuda.js`, com o texto, e `public/ajuda/*.webp`, 39 fotos de 640x360 tiradas do próprio jogo). Os dois só são baixados quando alguém abre a Ajuda. No jogo: `abreAj`, `pintaAj` e `AJP` (por onde a pessoa passou). Item ou material novo pede uma entrada em `ajuda.js`. As fotos saem de `ajudafotos.js` + `ajudalista.js` + `ajudawebp.py` (fora do repositório, no chat do servidor): quando um modelo mudar muito, é só pedir para tirar de novo. Prova: `mesa2.corpo`.
 
 **Cair e esperar ajuda (25/12):** `servidor/tombo.js`. Quem está em grupo, ou mora junto, com alguém dele de pé no mesmo mar, não morre na hora: `morre` chama `tomba`, e a pessoa fica no chão 45 s (`j.tom`). Ação `lv` levanta (4 s, perto), `dt` desiste; sair do jogo caído é desistir. No leme, na água, na lava ou sem ninguém para ajudar, morre direto. Mensagem `tb`. No jogo é o estado `tombo` (nada responde, só a conversa), `TOM` e `P.tom`. Provas: `tombo.js` e `tombotela.js`.
