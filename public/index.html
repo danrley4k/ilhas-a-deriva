@@ -6,6 +6,22 @@
 <meta name="claude:search" content="Jogo 3D de sobrevivência e extração no navegador, em português. O jogador junta madeira em uma ilha tropical, monta uma jangada tronco por tronco, navega até outras ilhas, abre caixas, enfrenta caranguejos gigantes e volta antes de a maré cobrir tudo. Cada jogador tem a própria ilha, que outros podem visitar e saquear. Visual low poly com mar turquesa, palmeiras, vulcão e farol. Também: jogo de jangada, survival, extraction, ilhas no mar.">
 <meta name="description" content="Jogo online de sobrevivência no navegador: monte uma jangada, saqueie ilhas e defenda a sua.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+/* Celular com "Site para computador" ligado: o Chrome finge uma tela de 980 pontos em um aparelho de 360. O jogo desenhava quase o dobro dos pontos que a tela tem (Mali-G57 em 31 fps) e os botões saíam pela metade.
+   Aqui a página vira só uma moldura, e o jogo abre dentro dela com o tamanho de verdade do aparelho: medidas, toques e regras de estilo saem iguais às do modo normal. Prova: testes/modopc.js */
+(function(){
+  if(self!==top||!(navigator.maxTouchPoints>0)||!matchMedia('(pointer:coarse)').matches)return;
+  var D=document,E=D.documentElement,larg=function(){return E.clientWidth||innerWidth},alt=function(){return innerHeight||E.clientHeight},
+    real=function(){var v=window.visualViewport;if(v&&v.scale<.95)return v.width*v.scale;var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);return larg()>alt()?b:a};
+  if(!(larg()/real()>1.1))return;
+  window.stop();
+  E.innerHTML='<head><title>Ilhas à Deriva</title><style>html,body{height:100%;margin:0;overflow:hidden;background:#2f1d11;touch-action:none;overscroll-behavior:none}iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style></head><body></body>';
+  var f=D.createElement('iframe');f.allow='fullscreen; autoplay; clipboard-write; clipboard-read; screen-wake-lock; identity-credentials-get';f.title='Ilhas à Deriva';
+  var ant='',cabe=function(){var w=larg(),h=alt(),r=real(),k=w/r,c=[w,h,Math.round(r)].join();if(c===ant||!(r>0))return;ant=c;f.style.width=Math.round(r)+'px';f.style.height=Math.round(h/k)+'px';f.style.transform='scale('+w/Math.round(r)+')'};
+  cabe();f.src=location.pathname+location.search+location.hash;D.body.appendChild(f);f.focus();
+  addEventListener('resize',cabe);if(window.visualViewport)visualViewport.addEventListener('resize',cabe);f.onload=function(){cabe();try{f.contentWindow.focus();if(location.search)history.replaceState(null,'',location.pathname)}catch(e){}};
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap">
 <link rel="preload" href="deriva.woff2" as="font" type="font/woff2" crossorigin>
 <style>
