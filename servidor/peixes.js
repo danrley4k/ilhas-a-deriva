@@ -29,7 +29,7 @@ module.exports = {
       // foge de quem está na água, e um pouco de barco que passa correndo
       let fx = 0, fz = 0, f = 0; const longe = s.il ? 5.2 : 7.5;
       for (const j of na) { const dx = s.x - j.x, dz = s.z - j.z, d = hypot(dx, dz); if (d < longe) { const q = 1 - d / longe, e = q * (.18 + min(1, Math.abs(j.d[5] || 0) / 3) * 1.1); fx += dx / (d || 1) * e; fz += dz / (d || 1) * e; f = max(f, e); } }
-      for (const j of js) if (j.modo === 1 && (j.d ? Math.abs(j.d[11]) : 0) > 2.5) { const dx = s.x - j.x, dz = s.z - j.z, d = hypot(dx, dz); if (d < 5) { const q = 1 - d / 5; fx += dx / (d || 1) * q; fz += dz / (d || 1) * q; f = max(f, q); } }
+      for (const j of js) if (j.modo === 1 && (j.d ? Math.abs(j.d[11]) : 0) > 2.5 || j.pl && this.js.get(j.pl)?.pb && Math.abs(this.js.get(j.pl).pb[4]) > 2.5) { const dx = s.x - j.x, dz = s.z - j.z, d = hypot(dx, dz); if (d < 5) { const q = 1 - d / 5; fx += dx / (d || 1) * q; fz += dz / (d || 1) * q; f = max(f, q); } }
       s.p = f > .02 ? min(1, s.p + dt * f * 5) : max(0, s.p - dt * .22);
       if (hypot(s.tx - s.x, s.tz - s.z) < 1.2 || (s.em -= dt) < 0) { s.em = 6 + random() * 9; const a = s.il ? atan2(s.z - s.il.z, s.x - s.il.x) + (random() - .5) * .9 : random() * 6.28, l = s.il ? this.lugarPeixe(s.il, a) : [s.x + cos(a) * 26, s.z + sin(a) * 26]; if (l) { s.tx = l[0]; s.tz = l[1]; } }
       let dx = s.tx - s.x, dz = s.tz - s.z, l = hypot(dx, dz) || 1; dx = dx / l + fx * 3.2; dz = dz / l + fz * 3.2; l = hypot(dx, dz) || 1; const alvo = s.p > .12 ? 1.2 + 4.2 * s.p : s.il ? .55 : 1.5; s.v += (alvo - s.v) * (1 - exp(-dt * (alvo > s.v ? 5 : .9))); s.y += M.dif(s.y, atan2(dx, dz)) * (1 - exp(-dt * (s.p > .12 ? 6 : 1.4)));

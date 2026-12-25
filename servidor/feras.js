@@ -37,8 +37,8 @@ module.exports = {
   // uma vez por segundo: conta o tempo de cada jangada no mar aberto. Longe das ilhas e do nível 4 em diante, uma hora ele aparece; de noite, mais cedo
   chamaPolvo() {
     const esc = M.noite(Date.now()) ? 1.7 : 1; for (const j of this.js.values()) {
-      if (j.modo !== 1 || !j.jg || !j.d || M.nivel(j.conta.xp) < 4 || !this.marAberto(j.x, j.z)) continue; j.mAb = (j.mAb || 0) + esc; if (!j.mLim) j.mLim = ESPERA || 150 + random() * 170;
-      if (j.mAb < j.mLim || this.polvos.some(p => hypot(p.x - j.x, p.z - j.z) < 90)) continue; j.mAb = 0; j.mLim = 0; this.nascePolvo(j);
+      if (j.modo !== 1 && !j.pil || !j.jg || !j.d || M.nivel(j.conta.xp) < 4 || !this.marAberto(j.jg[0], j.jg[1])) continue; j.mAb = (j.mAb || 0) + esc; if (!j.mLim) j.mLim = ESPERA || 150 + random() * 170;
+      if (j.mAb < j.mLim || this.polvos.some(p => hypot(p.x - j.jg[0], p.z - j.jg[1]) < 90)) continue; j.mAb = 0; j.mLim = 0; this.nascePolvo(j);
     }
   },
   marAberto(x, z) { if (this.alt(x, z) > -10 || this.seguro(x, z)) return false; for (const il of this.ils) if (il.m && hypot(x - il.x, z - il.z) < il.m.r + 45) return false; return true; },
