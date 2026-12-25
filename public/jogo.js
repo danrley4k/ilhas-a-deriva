@@ -6610,9 +6610,39 @@ function quadroTu(m,ag){const e=$('meta');if(!TUF&&TUQ.length&&estado=='jogo'){c
  $('tuL').hidden=i<0;$('tuB').hidden=!q;if(q){$('tuB').firstElementChild.firstElementChild.style.width=q[0]/q[1]*100+'%';$('tuB').lastElementChild.textContent=q[0]+' de '+q[1]}$('tuP').hidden=i<0||!!f||!(tuP>ag)}
 if(window.ResizeObserver)new ResizeObserver(()=>{const e=$('esq');$('hud').style.setProperty('--eb',e.offsetTop+e.offsetHeight+5+'px')}).observe($('esq'));
 $('meta').addEventListener('click',e=>{const b=e.target.closest('#tuP button');if(b){tuP=0;manda({a:'tu',v:+b.dataset.p});SOM.toque?.();return}if(!e.target.closest('button')&&$('meta').classList.contains('tu'))tuP=tuP>performance.now()?0:performance.now()+7000});
-/* rastro no chão: setas que correm do pé da pessoa até o lugar do passo, contornando árvores e pedras, e um anel no alvo. No barco, as setas vão na água. Uma malha de setas e uma do anel, só durante o tutorial */
-const mSet=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.95,depthWrite:false,fog:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),NRA=24,SETAS=(()=>{const p=[],c=[],L=[[0,.52],[.37,.04],[.37,-.36],[0,.12]],q=(e,y,h1,h2)=>{const a=new T.Color(h1),b=new T.Color(h2),v=L.map(([x,z])=>[x*e+(x?Math.sign(x)*(e-1)*.05:0),y,(z-.04)*e+.04]);for(const s of[1,-1])for(const[i,j,k]of[[0,1,2],[0,2,3]])for(const o of[i,j,k]){p.push(v[o][0]*s,v[o][1],v[o][2]);const C=o==0||o==1?a:b;c.push(C.r,C.g,C.b)}};q(1.2,0,'#6b2c00','#6b2c00');q(1,.012,'#ffc21a','#ff8a00');const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));const m=new T.InstancedMesh(g,mSet,NRA);for(let i=0;i<NRA;i++)m.setMatrixAt(i,zero);m.frustumCulled=false;m.renderOrder=6.5;m.visible=false;S.add(soAqui(m));return m})(),
- ANELR=(()=>{const g=new T.RingGeometry(.74,1,36,1).rotateX(-PI/2),n=g.attributes.position.count,c=[];for(let i=0;i<n;i++){const k=new T.Color(i<n/2?'#ff8a00':'#ffc21a');c.push(k.r,k.g,k.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));const m=new T.Mesh(g,mSet);m.frustumCulled=false;m.renderOrder=6.5;m.visible=false;S.add(soAqui(m));return m})(),oRa=new T.Object3D();oRa.rotation.order='YXZ';
+/* rastro no chão: setas que correm do pé da pessoa até o lugar do passo, contornando árvores e pedras, e um círculo de luz no alvo. No barco, as setas vão na água. Uma malha de setas e uma do alvo, só durante o tutorial.
+   O desenho sai da conta no shader, não da malha: borda lisa em qualquer tamanho, contorno escuro (aparece na areia e na neve) e brilho (aparece no capim e à noite). aU: [x, y, tipo]. tipo 0 seta, 1 círculo, 2 facho. uQs: 0 Leve, 1 Média, 2 Alta */
+const uQs={value:1},mSet=new T.ShaderMaterial({uniforms:{uT,uQs},transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+ vertexShader:`attribute vec3 aU;varying vec3 vU;varying float vI;varying float vD;void main(){vU=aU;vI=0.;vec4 p=vec4(position,1.);
+ #ifdef USE_INSTANCING
+  vI=float(gl_InstanceID);p=instanceMatrix*p;
+ #endif
+  vec4 q=modelViewMatrix*p;vD=-q.z;gl_Position=projectionMatrix*q;}`,
+ fragmentShader:`uniform float uT,uQs;varying vec3 vU;varying float vI,vD;
+ float seg(vec2 p,vec2 a,vec2 b){p-=a;b-=a;return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
+ float hs(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 OU=vec3(1.,.36,.008),CL=vec3(1.,.74,.13),ES=vec3(.115,.028,.004);vec2 p=vU.xy;vec3 c;float a;
+  if(vU.z<.5){// seta: divisa de pontas redondas, com uma menor atrás; a luz passa de trás para a frente
+   vec2 m=vec2(abs(p.x),p.y);float w=fwidth(p.y)+.004,d=seg(m,vec2(0.,.27),vec2(.315,-.055))-.158;if(uQs>.5)d=min(d,seg(m,vec2(0.,-.20),vec2(.190,-.395))-.075);
+   float o=pow(.5+.5*cos((vI*.15-uT*1.05)*6.2832),3.),br=exp(-pow((p.y*.55-fract(uT*1.05-vI*.15+.5)*2.2+1.1)*3.4,2.)),f=smoothstep(w,-w,d),k=smoothstep(w,-w,d-.060),re=smoothstep(-.012,-.075,d);
+   c=mix(OU,CL,clamp(re*.45+p.y*.45+o*.40,0.,1.));if(uQs>.5){float lu=smoothstep(.03,-.03,seg(m-vec2(0.,.055),vec2(0.,.27),vec2(.315,-.055))-.040);c=mix(c,vec3(1.,.97,.80),lu*(.18+.42*o));}c+=CL*br*.38;c=mix(ES,c,f);a=k*(.86+.14*o);
+   float g=exp(-max(d,0.)*(uQs>1.5?6.5:9.))*(uQs<.5?.0:.34)*(.35+.65*o);c=mix(OU*1.15,c,k);a=max(a,g);
+   if(uQs>1.5){for(int i=0;i<3;i++){float t=uT*.55+float(i)*.37+vI*.21,n=floor(t);vec2 s=vec2(hs(vec2(n,vI+float(i)*7.))-.5,hs(vec2(n+3.,vI+float(i)*5.))-.5)*.92;float e=sin(fract(t)*3.1416);vec2 q=abs(p-s);float z=max(0.,1.-(q.x+q.y)*11.)+max(0.,1.-length(q)*26.)*.8;z*=e;c=mix(c,vec3(1.,.98,.86),clamp(z,0.,1.));a=max(a,z);}}
+   a*=smoothstep(.62,.50,max(abs(p.x),abs(p.y)));}
+  else if(vU.z<1.5){// círculo do alvo: aro com traços que giram, uma onda que abre e o miolo de luz
+   float r=length(p),an=atan(p.y,p.x),w=fwidth(r)+.004,t=fract(uT*.55),tr=smoothstep(-.12,.12,sin(an*8.-uT*1.6)+.35),d1=abs(r-.80)-.072,d2=abs(r-.60)-.022,on=abs(r-mix(.15,.98,t))-.022;
+   float f=smoothstep(w,-w,d1)*tr,k=smoothstep(w,-w,d1-.045)*smoothstep(-.42,-.12,sin(an*8.-uT*1.6)+.35);c=mix(ES,mix(OU,CL,.35+.35*sin(an*3.+uT*2.)),f);a=k*.96;
+   float s=smoothstep(w,-w,d2);c=mix(c,CL,s);a=max(a,s*.85);float v=smoothstep(w,-w,on)*(1.-t);c=mix(c,CL,v*step(a,.5));a=max(a,v*.9);
+   float g=(uQs<.5?.16:.30)*pow(max(0.,1.-r),1.3)*(.8+.2*sin(uT*3.));c=mix(OU*1.1,c,step(g,a));a=max(a,g);}
+  else{// facho de luz que sobe do alvo
+   float y=p.y,u=p.x*6.2832,l=pow(1.-y,1.7),s=.60+.40*sin(u*5.+uT*.9)*sin(u*3.-uT*.6);if(uQs>.5)s*=.72+.42*smoothstep(.25,1.,sin(u*7.+hs(vec2(floor(p.x*14.),1.))*6.+y*2.-uT*2.4));c=mix(OU,CL,.45+.4*(1.-y));a=l*s*(uQs<.5?.42:.60);
+   if(uQs>1.5){vec2 q=vec2(p.x*18.,y*5.-uT*.55),i=floor(q);vec2 b=fract(q)-vec2(.25+.5*hs(i),.25+.5*hs(i+9.));float z=max(0.,1.-length(b*vec2(1.,1.35))*7.)*step(.55,hs(i+3.))*(1.-y);c=mix(c,vec3(1.,.97,.82),z);a=max(a,z*.95);}}
+  a*=smoothstep(90.,60.,vD);if(a<.01)discard;gl_FragColor=vec4(c,a);
+  #include <colorspace_fragment>
+ }`}),NRA=24,
+ malhaU=(p,u,x)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aU',new T.Float32BufferAttribute(u,3));g.setIndex(x);return g},
+ SETAS=(()=>{const L=.64,g=malhaU([-L,0,-L,L,0,-L,L,0,L,-L,0,L],[-L,-L,0,L,-L,0,L,L,0,-L,L,0],[0,2,1,0,3,2]),m=new T.InstancedMesh(g,mSet,NRA);for(let i=0;i<NRA;i++)m.setMatrixAt(i,zero);m.frustumCulled=false;m.renderOrder=6.5;m.visible=false;S.add(soAqui(m));return m})(),
+ ANELR=(()=>{const p=[-1,0,-1,1,0,-1,1,0,1,-1,0,1],u=[-1,-1,1,1,-1,1,1,1,1,-1,1,1],x=[0,2,1,0,3,2],N=20;for(let i=0;i<=N;i++){const a=i/N*2*PI;for(const y of[0,1]){p.push(cos(a)*(.72+.05*y),y*2.5,sin(a)*(.72+.05*y));u.push(i/N,y,2)}if(i<N){const b=4+i*2;x.push(b,b+1,b+2,b+2,b+1,b+3)}}const m=new T.Mesh(malhaU(p,u,x),mSet);m.frustumCulled=false;m.renderOrder=6.6;m.visible=false;S.add(soAqui(m));return m})(),oRa=new T.Object3D();oRa.rotation.order='YXZ';
 let alvoR=null,RAP=[],tRa=0;
 function caminhoR(A){const b=PL.bordo,L=[[PL.x,PL.z]],P=MINHA&&MINHA.m.pier;let X=A.x,Z=A.z;
  // o píer: entra por terra e segue pelo deque
@@ -6623,8 +6653,8 @@ function caminhoR(A){const b=PL.bordo,L=[[PL.x,PL.z]],P=MINHA&&MINHA.m.pier;let 
  let y=PL.y;for(const p of o){const h=b?-9:pisa(p[0],p[1],y+.6,y+.6),a=ondaR(p[0],p[1]);p[2]=h<a-.05?null:h;if(p[2]!==null)y=h}for(let i=0;i<o.length;i++){const p=o[i],q=o[i+1]||[X,Z,p[2]],h=q[2]??p[2];p[3]=atan2(q[0]-p[0],q[1]-p[1]);p[4]=p[2]===null||h===null?0:clamp(atan2(h-p[2],st),-.8,.8)}
  return o}
 function rastro(dt){const A=alvoR,on=!!A&&estado=='jogo'&&!morto&&!MC&&!TUF,d=on?hypot(A.x-PL.x,A.z-PL.z):0;if(!on||d<1.6){if(SETAS.visible)SETAS.visible=ANELR.visible=false;tRa=0;return}
- if((tRa-=dt)<=0){tRa=.12;RAP=caminhoR(A)}const t=uT.value,b=PL.bordo,e=b?3.1:1;let n=0;for(let i=0;i<RAP.length;i++){const p=RAP[i];if(p[2]===null&&!b&&!PL.nada)continue;const k=pow(.5+.5*cos((i*.15-t*1.05)*2*PI),3),s=e*(.74+.36*k)*min(1,(i+1.4)/2.4);oRa.position.set(p[0],p[2]===null?ondaR(p[0],p[1])+.30:p[2]+.15,p[1]);oRa.rotation.set(-p[4],p[3],0);oRa.scale.setScalar(s);oRa.updateMatrix();SETAS.setMatrixAt(n++,oRa.matrix)}
- SETAS.count=n;SETAS.visible=n>0;SETAS.instanceMatrix.needsUpdate=true;const h=pisa(A.x,A.z,A.y,A.y),a=ondaR(A.x,A.z),k=(t*.9)%1;ANELR.visible=d<60;ANELR.position.set(A.x,(h<a?a+.12:h+.14),A.z);ANELR.scale.setScalar((b?4:1)*(.62+.55*k));ANELR.scale.y=1}
+ if((tRa-=dt)<=0){tRa=.12;RAP=caminhoR(A)}const t=uT.value,b=PL.bordo,e=b?3.1:1;let n=0;for(let i=0;i<RAP.length;i++){const p=RAP[i];if(p[2]===null&&!b&&!PL.nada)continue;const k=pow(.5+.5*cos((n*.15-t*1.05)*2*PI),3),s=e*(.90+.20*k)*min(1,(i+1.4)/2.4);oRa.position.set(p[0],p[2]===null?ondaR(p[0],p[1])+.30:p[2]+(QL>1?.24:.17)+.04*k,p[1]);oRa.rotation.set(-p[4],p[3],0);oRa.scale.set(s*1.06,1,s*1.42);oRa.updateMatrix();SETAS.setMatrixAt(n++,oRa.matrix)}
+ uQs.value=QL;SETAS.count=n;SETAS.visible=n>0;SETAS.instanceMatrix.needsUpdate=true;const h=pisa(A.x,A.z,A.y,A.y),a=ondaR(A.x,A.z);ANELR.visible=d<75;ANELR.position.set(A.x,(h<a?a+.12:h+.14),A.z);ANELR.scale.setScalar(b?4:1.15);ANELR.scale.y=b?2:1}
 function metaV(){if(CAR&&CAR.P.vj>1.5)return['Carona com '+CAR.P.n,'Aproveite a viagem',null];
  const v=J.inv.metal+J.inv.perola;
  if(perdida&&(perdida.mar!==marN||perdida.ate<Date.now()))perdida=null;
@@ -7991,7 +8021,7 @@ $('lCopia').onclick=async()=>{try{await navigator.clipboard.writeText(textoLog()
 /* desenha tudo uma vez antes de começar, para não travar na primeira aparição. Material novo que não está na cena desde o começo (plantação, pano do navio, molde da enxada) entra em AQM: cada um ganha um triângulo só para o efeito dele ficar pronto */
 // a árvore que fica na frente da câmera abre um furo e troca de material (FURA): os dois precisam estar prontos
 // tudo que só aparece depois (porão, risco da flecha, aviso do golpe, sombra da casa, navio fantasma) também fica pronto no carregamento: montar um efeito com o jogo rodando trava. Prova: efeitos.js
-const AQM=[mHor,mPano,mAra,mTampa,mAviso,mD,mNavF,mNev],AQG=()=>[[gRisco,mRisco]],AQI=()=>[...new Set([mTf,...ALTAS.map(t=>FURA.get(mAlta(t)))].flatMap(m=>[m,PRE.get(m)]).filter(Boolean))];
+const AQM=[mSet,mHor,mPano,mAra,mTampa,mAviso,mD,mNavF,mNev],AQG=()=>[[gRisco,mRisco]],AQI=()=>[...new Set([mSet,mTf,...ALTAS.map(t=>FURA.get(mAlta(t)))].flatMap(m=>[m,PRE.get(m)]).filter(Boolean))];
 const aquece=()=>tudo(aqueceP(true));
 function*aqueceP(junto,k0=0){const aq=[...AQM.map(m=>new T.Mesh(VAZIA,m)),...AQG().map(([g,m])=>new T.Mesh(g,m)),...AQI().map(m=>{const o=new T.InstancedMesh(VAZIA,m,1);o.setMatrixAt(0,zero);o.setColorAt(0,cI);return o})].map(o=>{o.castShadow=o.receiveShadow=true;S.add(o);return o}),m=[],cs=sol.castShadow,bv=brasa.visible;for(const I of ISL)I.g.updateMatrixWorld(true);enquadra(true);S.traverse(o=>{m.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});R.setPixelRatio(1);R.setSize(64,64,false);camInicio(0);segue();AQUECE=true;
  for(const c of[QA.som]){ligaSombra(c);for(const b of[true,false]){brasa.visible=b;
