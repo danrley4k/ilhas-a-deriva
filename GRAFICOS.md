@@ -450,6 +450,14 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - Os outros veem a queda sem mensagem nova: quando chega uma mochila (`bo`) com o nome de alguém que estava ali, `viuQueda` desenha o corpo por 3,6 s e a mochila aparece quando ele some. Quem cai **sem nada na mochila** não gera `bo`, então some como antes. Um aviso `{t:'cai', id}` para quem está perto resolveria (no cliente: a mesma conta de `viuQueda`).
 - **Comer, beber e regar só aparecem para quem faz.** Se quiser que os outros vejam, basta avisar quem está perto; no cliente, `comecaBoca(P.p, k)` já funciona para os outros. Regar ainda usa o `PL`.
 
+## Iglu, ruínas da mata, navio naufragado, árvore queimada e cogumelos (25/12)
+- **`DEQ[nome](q)`** monta o iglu (`gelo`), as ruínas (`mata`) e o navio (`naufragio`) em passos, com a forja. `DEC[nome]` continua com o lugar e o giro; `DEC[nome].g` é a versão da Leve, feita na primeira vez que alguém pede. O tamanho, o lugar e o `OBST` de mundo.js não mudaram.
+- **Qual aparece:** de longe (`I.longe`) e na Leve, a simples. Com a ilha perto, na Média e na Alta, `vesteDec(I)` pede a boa ao `prepara` e troca quando ela fica pronta. Ficam guardadas em `DQ[nome+q]`. Uma chamada de desenho cada, como antes.
+- **Triângulos (Leve, Média, Alta):** iglu 450, 3,1 mil e 6,7 mil; ruínas 1,3 mil, 6,7 mil e 17 mil; navio 1,6 mil (eram 2,3 mil), 4,6 mil e 10,6 mil.
+- **Ajudas novas:** `blocoR(F,q,centro,X,Y,Z,cor,tipo,o)` faz um bloco de beirada redonda; `musgo(cor,força,sorteio)` dá a cor de pedra com musgo por cima; `mixH`, `lerp3`; o tipo 15 da `superf` é a neve lisa. `F.cor` da forja agora aceita cor pronta (lista) além do texto.
+- **Árvore queimada:** `secaB`, `seca` e `secaA` seguem o mesmo desenho (`SECA`), com `L` e `X` de longe e `secaS` na sombra. Na Alta usa `mSec`: é o `mRe` sem a passada que marca a profundidade, porque ela não tem folha.
+- **Cogumelos:** `cogumeloB`, `cogumelo` e `cogumeloA`; na Alta, os de longe usam o simples (`cogumeloL`).
+
 ## Falta fazer
 
 - **PRIMEIRO DA FILA: prancha do navio (25/12).** O dono do jogo achou a atual "artificial demais". Hoje `praG()` é um modelo simples (três tábuas e travessas) esticado no comprimento, só para funcionar. Fazer as três versões: madeira com desgaste e grossura de verdade, travessas pregadas, corrimão de corda com balaústres, ferragem que prende na borda do navio, ponta que assenta na areia ou no deque, e a descida com peso (cede e balança um pouco ao encostar). Não esticar a textura: repetir tábuas conforme o comprimento (3 a 10 m). Medidas e pontos: `pranchas(dt)`; quem pisa usa `pisoPr`.
