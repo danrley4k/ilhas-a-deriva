@@ -132,7 +132,8 @@ class Jogo {
     if (!l || d(l) > d(il) - 60) return av('Não tem lugar livre mais perto', 'Tente de novo quando alguém sair do mar.');
     mar.sai(j); if (!this.entra(j, { mar, a: o, i: l.i })) { j.ws.close(1013); return; } av(d(l) < M.VIZINHO ? 'Agora você é vizinho de ' + o.n : 'Sua ilha ficou mais perto de ' + o.n, 'Ele aparece no mapa. Vá de jangada até lá.');
   }
-  emCasa(c) { const il = c.lugar.mar.ils[c.lugar.i]; return { x: il.x, z: il.z + 2.5, yaw: PI, b: 0 }; }
+  // acorda ao lado da cama escolhida (c.cama), da primeira que houver, ou no meio da ilha
+  emCasa(c) { const il = c.lugar.mar.ils[c.lugar.i], l = (c.co || []).filter(o => o.k === 'cama'), o = l.find(o => o.id === c.cama) || l[0]; if (o && il.pc && il.m) { const [x, z, h, y] = M.ladoCama(il.pc, o, il.m); return { x: il.x + x, z: il.z + z, yaw: y, b: 0, h: r2(h) }; } return { x: il.x, z: il.z + 2.5, yaw: PI, b: 0 }; }
   sai(j) {
     const c = j.conta, mar = j.mar, ju = mar ? mar.lugarJ(j) : {}; if (mar) mar.sai(j); if (!c || c.j !== j) return; c.j = null; c.visto = Date.now(); const l = c.lugar; if (l) { const il = l.mar.ils[l.i]; il.online = false; l.mar.avisaIlha(il);
       // fora de casa, a pessoa tem 90 segundos para reconectar; depois a mochila fica no mar. Quem saiu por ficar parado tem 10 minutos, e a mochila vai com ele para casa
@@ -141,7 +142,7 @@ class Jogo {
     this.contas.suja(c); this.avisaAmigos(c); this.avisaGrupo(c.gr);
   }
   perdeu(c, v) { if (carga(c)) { if (this.mares.get(v.mar.id) === v.mar) v.mar.larga(c, v.x, v.z, v.h); else { for (const k in c.inv) c.inv[k] = 0; c.comSaque = false; } c.recados.push({ caiu: 1, em: Date.now() }); } this.contas.suja(c); }
-  voltaPraCasa(j) { const c = j.conta, l = c.lugar; if (j.mar !== l.mar) { j.mar.sai(j); l.mar.entra(j, this.emCasa(c)); this.avisaAmigos(c); this.avisaGrupo(c.gr); } else { const p = this.emCasa(c); j.x = p.x; j.z = p.z; j.modo = 0; j.folga = 60; manda(j, { t: 'tp', ep: ++j.ep, x: p.x, z: p.z, y: r2(p.yaw), casa: 1 }); j.mar.visao(j); } }
+  voltaPraCasa(j) { const c = j.conta, l = c.lugar; if (j.mar !== l.mar) { j.mar.sai(j); l.mar.entra(j, this.emCasa(c)); this.avisaAmigos(c); this.avisaGrupo(c.gr); } else { const p = this.emCasa(c); j.x = p.x; j.z = p.z; j.modo = 0; j.folga = 60; manda(j, { t: 'tp', ep: ++j.ep, x: p.x, z: p.z, y: r2(p.yaw), h: p.h, casa: 1 }); j.mar.visao(j); } }
   atravessa(j) {
     const c = j.conta, de = j.mar, casa = c.lugar.mar, b = M.NEBLINA - 40, livre = a => Math.min(...M.LUGARES.map(([x, z]) => hypot(cos(a) * b - x, sin(a) * b - z))), a = [...Array(24).keys()].map(k => atan2(j.z, j.x) + PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .035).find(a => livre(a) > 135) ?? PI / 18, pos = { x: cos(a) * b, z: sin(a) * b, yaw: atan2(-cos(a), -sin(a)), b: 1 }; let para = casa;
     if (de === casa) {
@@ -153,7 +154,7 @@ class Jogo {
     for (const [q, r] of vao) { if (para.js.size >= POR_MAR) { manda(q, { t: 'av', a: 'O outro mar está cheio', b: 'A jangada foi sem você.' }); continue; } de.sai(q); para.entra(q, { x: pos.x, z: pos.z, yaw: pos.yaw, b: 0, ca: [j.id, r ? r.u : .9, r ? r.w : .7] }); this.avisaAmigos(q.conta); this.avisaGrupo(q.conta.gr); manda(q, { t: 'av', a: para === q.conta.lugar.mar ? 'De volta ao seu mar' : 'Outro mar', b: 'Você veio na jangada de ' + c.n + '.' }); }
     manda(j, { t: 'av', a: para === casa ? 'De volta ao seu mar' : 'Outro mar', b: para === casa ? 'Guarde o saque no baú.' : 'Para voltar, atravesse a neblina de novo.' });
   }
-  conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', bc: c.barcos, bu: c.bu | 0, bx: Object.values(c.bj || {}).some(n => n > 0) ? 1 : 0, ag: c.agua ?? -1, fl: c.fl, n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, jv: c.jv, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()), mi: foto(c), moe: c.moedas | 0, ra: c.raros, se: c.sem, pz: c.pz, eq: fotoEq(c), be: fotoBe(c), rc: c.rac ? [floor(c.rac.c), floor(c.rac.a)] : undefined, lj: j.mar ? j.mar.fotoLoja(c) : undefined }); }
+  conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', cm: c.cama, bc: c.barcos, bu: c.bu | 0, bx: Object.values(c.bj || {}).some(n => n > 0) ? 1 : 0, ag: c.agua ?? -1, fl: c.fl, n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, jv: c.jv, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()), mi: foto(c), moe: c.moedas | 0, ra: c.raros, se: c.sem, pz: c.pz, eq: fotoEq(c), be: fotoBe(c), rc: c.rac ? [floor(c.rac.c), floor(c.rac.a)] : undefined, lj: j.mar ? j.mar.fotoLoja(c) : undefined }); }
   /* ── atualização do jogo: guarda onde cada um está e continua dali ── */
   foto() {
     const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, ju: m.lugarJ(j), livre: true });

@@ -1,8 +1,9 @@
 'use strict';
 /* piratas: bots que chegam de jangada na ilha de quem está jogando, quebram a casa até achar o baú, levam uma parte e fogem.
    il.atq = o ataque em andamento nesta ilha: { f (fase), x, z, yaw (a jangada deles), d (quanto falta até a praia), ... }
-     f: 1 vindo pelo mar, 2 em terra, 3 fugindo, 4 indo embora, 5 derrotados (a jangada afunda)
+     f: 1 vindo pelo mar, 2 em terra, 3 fugindo, 4 indo embora, 5 a jangada afunda, 6 derrotados: a jangada fica GUARDA segundos na praia, para quem venceu tomar (tomaJangada, em nau.js)
    Cada pirata fica em il.ini, junto com o que seria um caranguejo: por isso golpe, flecha, vida e mira valem para eles sem código a mais.
+     at: 1, o que atira de pistola (fica de longe e troca de lugar; a bala vai para onde a pessoa estava quando ele mirou); medo: segundos em que recua para se curar (uma vez só, fugiu); rc: segundos dando um passo para trás depois de bater
      caca: vai atrás dos animais, e só depois do baú; bi: o animal em que está batendo;
      pir: 1; bordo: está na jangada; y: altura dos pés; saco: leva o roubo; peca: a parede em que está batendo
    Na conta: c.pt (segundos de jogo até o próximo ataque), c.dn (peças machucadas: chave -> % de vida), c.qb (peças quebradas, para consertar), c.cq (quanto resta de cada lado do cercado; sem isso, está inteiro), c.lp (roubo que ainda não saiu da ilha).
@@ -11,7 +12,7 @@ const M = require('../public/mundo.js'), { mascara, bauDe, vazio } = require('./
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, ceil, random } = Math, r2 = v => Math.round(v * 100) / 100, CASAS = M.CASAS;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const CADA = +process.env.PIRATAS || 0;                                          // só para teste: segundos entre um ataque e outro
-const BATE = 10, RITMO = 1.1, ABRE = 9, LEVA = .1, BATEG = 14, VMAR = 4.5, SOBE = .9;       // quanto cada pancada tira de uma peça, segundos entre pancadas, segundos para abrir o baú, parte que levam, dano em animal, velocidade da jangada, maior degrau
+const GUARDA = 240, BATE = 12, RITMO = 1.1, ABRE = 9, LEVA = .1, BATEG = 14, VMAR = 4.5, SOBE = .9;       // quanto cada pancada tira de uma peça, segundos entre pancadas, segundos para abrir o baú, parte que levam, dano em animal, velocidade da jangada, maior degrau
 const AVISA = [90, 140, 200, 270, 380, 520];                                    // de que distância o farol de cada nível avisa
 const VENTO = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
 const CONVES = [[0, 1.5], [-1.1, .5], [1.1, .5], [-1.1, -1.3], [1.1, -1.3], [0, -.3], [0, -2]];      // onde cada um vai na jangada
@@ -27,25 +28,26 @@ module.exports = {
     }
   },
   /* por onde a jangada chega: uma linha reta de água funda até a praia, longe do cais */
+  // Entre os lugares que servem, escolhem o que fica longe de quem está na ilha e perto do baú
   rota(il) {
-    const m = il.m, P = m.pier, l = []; for (let k = 0; k < 40; k++) l.push(k * PI / 20 + random() * .1); l.sort(() => random() - .5);
-    for (const longe of [300, 230, 170]) for (const a of l) {
+    const j = il.conta && il.conta.j, b = il.conta && bauDe(il.conta), boas = [], nota = r => (j ? min(70, hypot(il.x + r.lx - j.x, il.z + r.lz - j.z)) * .6 : 0) - (b ? hypot(r.lx - b[0], r.lz - b[1]) * .5 : 0) + random() * 12, m = il.m, P = m.pier, l = []; for (let k = 0; k < 40; k++) l.push(k * PI / 20 + random() * .1); l.sort(() => random() - .5);
+    for (const longe of [300, 230, 170]) { for (const a of l) {
       const u = cos(a), w = sin(a); let d = m.r * 1.5; while (d > 5 && M.altM(m, u * d, w * d) < -.75) d -= .5; if (d < 12) continue;
       const cais = q => P && abs(u * q) < 9 && w * q < P.z1 + 4 && w * q > P.z0 - 14; let ok = !cais(d);
       for (let q = d + 5; q < longe && ok; q += 5) if (this.alt(il.x + u * q, il.z + w * q) > -1.1 || cais(q) || hypot(il.x + u * q, il.z + w * q) > M.NEBLINA - 25) ok = false;
-      if (ok) return { u, w, fim: d + 2.4, d: longe, lx: u * (d - 1.5), lz: w * (d - 1.5) };
-    }
-    return null;
+      if (ok) { const r = { u, w, fim: d + 2.4, d: longe, lx: u * (d - 1.5), lz: w * (d - 1.5) }; r.q = nota(r); boas.push(r); if (boas.length > 8) break; }
+    } if (boas.length) break; }
+    return boas.length ? boas.reduce((a, b) => b.q > a.q ? b : a) : null;
   },
   ataca(il) {
     const c = il.conta, r = this.rota(il); if (!r) return false; const nv = M.nivel(c.xp); let n = 2 + floor((nv - 2) / 3), gr = 0;
     for (const o of this.js.values()) if (o.conta !== c && this.jogo.noGrupo(c, o.conta) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 150) gr++;      // com gente do grupo ajudando vêm mais
-    n = max(2, min(5, n)) + min(2, gr); const A = il.atq = { ...r, f: 1, t: 0, x: 0, z: 0, yaw: atan2(-r.u, -r.w), n0: n, ab: 0, leva: null, av: false, suja: true, G: null, C: null, V: null, quebrou: 0, cap: nv > 4, para: 0, mortos: 0, mata: min(3, 1 + floor(nv / 4)) };
+    n = max(2, min(6, n)) + min(2, gr); const A = il.atq = { ...r, f: 1, t: 0, x: 0, z: 0, yaw: atan2(-r.u, -r.w), n0: n, ab: 0, leva: null, av: false, suja: true, G: null, C: null, V: null, quebrou: 0, cap: nv > 4, para: 0, mortos: 0, mata: min(3, 1 + floor(nv / 4)) };
     const cacam = this.gado.some(a => a.dono === c.id && a.i === il.i && !a.mas) ? n > 3 ? 2 : 1 : 0;      // um ou dois vão atrás dos animais
     il.ini = []; this.poeNavio(il);
     for (let k = 0; k < n; k++) {
-      const tipo = A.cap && !k ? 'capitao' : 'pirata', b = M.BICHOS[tipo], f = { ...b, hp: Math.round(min(140, 60 + nv * 8) * (k || !A.cap ? 1 : 1.7)), d: min(13, 5 + nv) + (k || !A.cap ? 0 : 3) };
-      il.ini.push({ id: this.prox++, tipo, f, hp: f.hp, x: A.x, z: A.z, y: -50, yaw: A.yaw, cd: random(), golpe: -1, bt: false, rec: 0, kx: 0, kz: 0, brabo: 0, alvo: null, vs: 0, pir: 1, bordo: true, saco: false, lug: k, peca: null, mira: 0, preso: 0, bi: 0, caca: k >= n - cacam });
+      const tipo = A.cap && !k ? 'capitao' : 'pirata', b = M.BICHOS[tipo], at = n > 2 && nv > 2 && k < n - cacam && (k === 1 || k === 3 && nv > 9) ? 1 : 0, f = { ...b, hp: Math.round(min(340, 70 + nv * 14) * (k || !A.cap ? at ? .75 : 1 : 2)), d: Math.round(min(22, 5 + nv * 1.1)) + (k || !A.cap ? 0 : 5) };
+      il.ini.push({ id: this.prox++, tipo, f, hp: f.hp, x: A.x, z: A.z, y: -50, yaw: A.yaw, cd: random(), golpe: -1, bt: false, rec: 0, kx: 0, kz: 0, brabo: 0, alvo: null, vs: 0, pir: 1, bordo: true, saco: false, lug: k, peca: null, mira: 0, preso: 0, bi: 0, caca: k >= n - cacam, at, medo: 0, rc: 0, alvoT: null });
     }
     this.poeNavio(il); return true;
   },
@@ -113,6 +115,9 @@ module.exports = {
   passoPiratas(il, dt, ag) {
     const A = il.atq, c = il.conta, j = c && c.j; if (!j || j.mar !== this) return this.somePiratas(il); A.t += dt;
     if (A.f === 5) { if (A.t > 6) il.atq = null; return; }
+    if (A.f === 6) {      // vencidos: se foi no mar, o vento traz a jangada até a praia
+      if (A.d > A.fim) { A.d = max(A.fim, A.d - VMAR * .8 * dt); A.t = 0; this.poeNavio(il); if (A.d <= A.fim) manda(j, { t: 'av', a: 'A jangada dos piratas encalhou', b: 'Chegue perto dela para tomar.' }); } if (A.t > GUARDA) { A.f = 5; A.t = 0; manda(j, { t: 'av', a: 'A jangada dos piratas afundou', b: 'Ninguém tomou a tempo.' }); } return;
+    }
     if (A.f === 1) {
       A.d -= VMAR * dt; if (!A.av && A.d < AVISA[M.nvFarol(mascara(c))]) this.avisaPiratas(il, j);
       if (A.d > A.fim) return this.poeNavio(il); A.d = A.fim; this.poeNavio(il); A.f = 2; A.t = 0; A.suja = true; this.prepara(il); if (!A.av) this.avisaPiratas(il, j);
@@ -123,7 +128,7 @@ module.exports = {
     // com um menu aberto ninguém é atacado; quem acabou de acordar em casa tem uns segundos de sossego
     const js = []; for (const o of this.js.values()) { if (o.h) continue; if (o.caiu) { o.caiu = 0; o.calma = ag + 4000; } if (ag < (o.calma || 0)) continue; if (o.modo === 0 && o.d && ag > (o.imune || 0) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 40) js.push(o); }
     if (A.f === 2 && A.t > 200) { A.f = 3; A.t = 0; }                              // demorou demais: desistem
-    A.mexe = false; for (const e of [...il.ini]) this.pirata(il, A, e, js, dt); if (il.atq !== A || !il.ini.length) return;
+    A.mexia = A.mexe; A.mexe = false; A.manda = il.ini.some(e => e.tipo === 'capitao'); for (const e of [...il.ini]) this.pirata(il, A, e, js, dt); if (il.atq !== A || !il.ini.length) return;
     if (A.f === 2 && A.ab >= ABRE) this.roubam(il, j); else if (!A.mexe) A.ab = max(0, A.ab - dt * .5);
     if (A.f === 3 && (A.t > 70 || il.ini.every(e => e.bordo))) { for (const e of il.ini) e.bordo = true; A.f = 4; A.t = 0; }
   },
@@ -133,24 +138,35 @@ module.exports = {
   avisaPiratas(il, j) { const A = il.atq, nv = M.nvFarol(mascara(il.conta)), s = Math.round((A.d - A.fim) / VMAR); A.av = true; manda(j, { t: 'av', a: 'Piratas à vista!', b: `${nv > 2 ? A.n0 + ' piratas' + (nv > 3 && A.cap ? ' e um capitão' : '') + ' vindo' : 'Uma jangada vindo'} do ${VENTO[(Math.round(atan2(A.u, -A.w) / (PI / 4)) + 8) % 8]}${s > 4 ? `. Chegam em ${s} s` : ''}. Defenda o seu baú.`, al: 1 }); },
 
   pirata(il, A, e, js, dt) {
-    const f = e.f, G = A.G; if (e.bordo) return; e.cd -= dt; e.brabo = max(0, e.brabo - dt); e.vs = 0; e.abre = false;
+    const f = e.f, G = A.G; if (e.bordo) return; e.cd -= dt; e.brabo = max(0, e.brabo - dt); e.vs = 0; const abria = e.abre; e.abre = false;
     const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - Math.exp(-dt * q)); }, x = e.x - il.x, z = e.z - il.z, u = this.cel(G, x, z);
     // altura: acompanha o chão; em degrau alto escala antes de seguir
     if (e.sobe !== undefined) { e.y = min(e.sobe, e.y + 2.6 * dt); if (e.y < e.sobe - .3) { e.vs = .6; return; } e.sobe = undefined; }
-    { const p = M.pisoDe(il.pc, x, z), h = max(-1, p === null ? M.altM(il.m, x, z) : p); e.y += max(-9 * dt, min(6 * dt, h - e.y)); }
+    { const p = M.pisoDe(il.pc, x, z), h = max(-1, p === null ? M.altM(il.m, x, z) : p) + (il.conta.co && this.curral(il).s.some(g => M.ateSeg(x, z, g) < .5) ? 1 : 0); e.y += max(-9 * dt, min(6 * dt, h - e.y)); }
     if (e.rec > 0) { e.rec -= dt; this.andaP(il, G, e, e.kx * dt, e.kz * dt, false); return; }
     if (e.golpe >= 0) {
-      e.golpe += dt; if (!e.bt && e.golpe > .5) { e.bt = true; if (e.peca) { const d = e.tipo === 'capitao' ? BATE * 1.7 : BATE; e.peca[0] === 'c' ? this.bateCerca(il, +e.peca[1], d) : this.batePeca(il, e.peca, d); } else if (e.bi) { const a = this.gado.find(a => a.id === e.bi); if (a && hypot(a.x - e.x, a.z - e.z) < 2.3) this.fereGado(null, a, BATEG, e.x, e.z, il); } else { const a = this.js.get(e.mira); if (a && a.d && !a.h && a.modo === 0 && hypot(a.x - e.x, a.z - e.z) < f.al + .7 && abs(a.d[2] - e.y) < 2.3) this.fere(a, f.d, e.tipo); } }
-      if (il.atq !== A) return; if (e.golpe > .85) { e.golpe = -1; e.cd = e.peca ? RITMO - .85 : .8 + random() * .4; } return;
+      e.golpe += dt; if (!e.bt && e.golpe > .5) { e.bt = true; if (e.peca) { const d = e.tipo === 'capitao' ? BATE * 1.7 : BATE; e.peca[0] === 'c' ? this.bateCerca(il, +e.peca[1], d) : this.batePeca(il, e.peca, d); } else if (e.bi) { const a = this.gado.find(a => a.id === e.bi); if (a && hypot(a.x - e.x, a.z - e.z) < 2.3) this.fereGado(null, a, BATEG, e.x, e.z, il); } else if (e.alvoT) this.tiroP(il, e); else { const a = this.js.get(e.mira); if (a && a.d && !a.h && a.modo === 0 && hypot(a.x - e.x, a.z - e.z) < f.al + .7 && abs(a.d[2] - e.y) < 2.3) this.fere(a, f.d, e.tipo); } }
+      if (il.atq !== A) return; if (e.golpe > .85) { e.golpe = -1; e.cd = e.peca ? RITMO - .85 : e.alvoT ? 1.5 + random() * .9 : .55 + random() * .4; if (!e.peca && !e.bi && !e.alvoT && random() < .4) e.rc = .45; e.alvoT = null; } return;
     }
-    // quem luta: metade vai atrás de quem estiver perto, a outra metade só pensa no baú, a não ser que apanhe
-    let a = null, da = e.brabo > 0 ? 15 : A.f === 3 ? 2.4 : e.lug % 2 || e.caca ? 3 : 9; for (const o of js) { const d = hypot(o.x - e.x, o.z - e.z) - (e.brabo > 0 && e.alvo === o.id ? 5 : 0); if (d < da && abs(o.d[2] - e.y) < 2.3 && !this.tapado(G, x, z, o.x - il.x, o.z - il.z)) { da = d; a = o; } }
+    /* quem luta: metade vai atrás de quem estiver perto, a outra metade só pensa no baú, a não ser que apanhe. Com o baú sendo aberto, todos os outros protegem quem abre; na fuga, quem não leva o saco segura quem vem atrás */
+    if (e.medo > 0 && (e.medo -= dt) <= 0) e.hp = min(f.hp, e.hp + f.hp * .3);
+    const foge = e.medo > 0, vf = f.v * (A.manda ? 1.1 : 1); let a = null, da = foge ? f.al : e.brabo > 0 ? 16 : A.f === 3 ? A.leva && !e.saco && A.t < 16 ? 8 : 2.4 : abria ? 2.2 : e.at ? 15 : A.mexia ? 11 : e.lug % 2 || e.caca ? 3 : 9; for (const o of js) { const d = hypot(o.x - e.x, o.z - e.z) - (e.brabo > 0 && e.alvo === o.id ? 5 : 0); if (d < da && abs(o.d[2] - e.y) < 2.3 && !this.tapado(G, x, z, o.x - il.x, o.z - il.z)) { da = d; a = o; } }
     if (a && !(e.saco && !(e.brabo > 0))) {
-      const dx = a.x - e.x, dz = a.z - e.z, d = hypot(dx, dz) || 1; gira(atan2(dx, dz), 10);
-      if (d < f.al) { if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.mira = a.id; } return; }
-      if (this.andaP(il, G, e, dx / d * f.v * dt, dz / d * f.v * dt, false)) { e.vs = f.v; this.afasta(il, G, e, dt); return; }
+      const dx = a.x - e.x, dz = a.z - e.z, d = hypot(dx, dz) || 1, anda = (mx, mz, v) => { const q = hypot(mx, mz) || 1; if (!this.andaP(il, G, e, mx / q * v * dt, mz / q * v * dt, false)) return false; e.vs = v; this.afasta(il, G, e, dt); return true; }, lado = sin(A.t * 1.3 + e.id * 1.9) > 0 ? 1 : -1; gira(atan2(dx, dz), 10);
+      if (e.rc > 0) { e.rc -= dt; anda(-dx - dz * lado * .6, -dz + dx * lado * .6, vf * .8); return; }
+      if (e.at && d > 2.8) {      // pistola: atira de longe, não deixa chegar perto e não fica parado
+        if (e.cd <= 0 && d < 16) { const v = a.d[5] > .5 ? min(a.d[5], 6.5) * .3 : 0; e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.mira = a.id; e.alvoT = [a.x + sin(a.d[4]) * v, a.z + cos(a.d[4]) * v]; return; }
+        const k = d < 6 ? -1 : d > 11 ? 1 : 0; anda(dx * k - dz * lado * (k ? .5 : d), dz * k + dx * lado * (k ? .5 : d), vf * (k ? .95 : .55)); return;
+      }
+      if (d < f.al) { if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.alvoT = null; e.mira = a.id; return; } }
+      // cercam: de perto, cada um que está batendo na mesma pessoa procura o seu lado em volta dela. Se a pessoa está com o arco na mão, vêm em zigue-zague
+      e.cer = a.id; e.cerT = A.t; if (d < 4.5) {
+        const l = il.ini.filter(o => o.cer === a.id && A.t - o.cerT < .6 && !o.at).sort((p, q) => p.id - q.id), eu = atan2(-dx, -dz), v = l.length > 1 ? M.dif(eu, atan2(l[0].x - a.x, l[0].z - a.z) + l.indexOf(e) * 2 * PI / l.length) : 0, r = max(-1, min(1, (d - 1.45) * 1.5)), g = max(-1, min(1, v * 2)); if (abs(g) < .12 && d < f.al) return;
+        if (anda(dx / d * r + cos(eu) * g, dz / d * r - sin(eu) * g, vf * (d < f.al ? .75 : 1)) || d < f.al) return;
+      }
+      const zz = a.arc && d > 4 ? lado * d * .7 : 0; if (anda(dx - dz / d * zz, dz + dx / d * zz, vf) || anda(dx, dz, vf)) return;
     }
-    let presa = null; if (e.caca && (A.f === 2 || A.t < 58)) {                                     // atrás de um animal
+    let presa = null; if (e.caca && !foge && (A.f === 2 || A.t < 58)) {                                     // atrás de um animal
       presa = A.mortos < A.mata ? this.presaDe(il, e) : null; if (!presa) e.caca = false; else {
         const px = presa.x - il.x, pz = presa.z - il.z, dx = px - x, dz = pz - z, d = hypot(dx, dz) || 1;
         if (d < 6 && !this.tapado(G, x, z, px, pz) && !this.cercado_(G, x, z, px, pz)) {
@@ -160,11 +176,11 @@ module.exports = {
         if (!e.C || e.G !== G || A.t > e.tC) { e.C = this.campo(il, G, px, pz); e.G = G; e.tC = A.t + 1.5 + random() * .5; }
       }
     }
-    if (A.f === 2 && !presa) {                                                     // achou o baú?
+    if (foge) { if (hypot(A.lx - x, A.lz - z) < 3) return; } else if (A.f === 2 && !presa) {                                                     // achou o baú?
       const b = bauDe(il.conta); if (b) { const d = hypot(b[0] - x, b[1] - z); if (d < 1.75 && !this.tapado(G, x, z, b[0], b[1])) { gira(atan2(b[0] - x, b[1] - z), 9); e.abre = true; if (!A.mexe) { A.mexe = true; if (!A.ab) manda(il.conta.j, { t: 'av', a: 'Estão abrindo o seu baú!', b: `Derrube os piratas em ${ABRE} segundos.`, al: 1 }); A.ab += dt; } return; } }
     } else if (A.f !== 2 && !presa && hypot(A.lx - x, A.lz - z) < 2.6) { e.bordo = true; this.poeNavio(il); return; }
-    const C = presa ? e.C : A.f === 2 ? A.C : A.V, n = C.prox[u]; let tx, tz, v = f.v * (A.f === 3 ? 1.25 : 1);
-    if (n < 0) { if (C.D[u] === 0) { const b = presa ? [presa.x - il.x, presa.z - il.z] : A.f === 2 ? bauDe(il.conta) : [A.lx, A.lz]; tx = b[0]; tz = b[1]; } else { const q = this.livreP(G, C, u); if (q < 0) return; tx = q % G.N - G.R + .5; tz = floor(q / G.N) - G.R + .5; e.x += (tx - x) * min(1, dt * 3); e.z += (tz - z) * min(1, dt * 3); return; } }
+    const C = foge ? A.V : presa ? e.C : A.f === 2 ? A.C : A.V, n = C.prox[u]; let tx, tz, v = vf * (foge ? 1.35 : A.f === 3 ? 1.25 : 1);
+    if (n < 0) { if (C.D[u] === 0) { const b = foge ? [A.lx, A.lz] : presa ? [presa.x - il.x, presa.z - il.z] : A.f === 2 ? bauDe(il.conta) : [A.lx, A.lz]; tx = b[0]; tz = b[1]; } else { const q = this.livreP(G, C, u); if (q < 0) return; tx = q % G.N - G.R + .5; tz = floor(q / G.N) - G.R + .5; e.x += (tx - x) * min(1, dt * 3); e.z += (tz - z) * min(1, dt * 3); return; } }
     else {
       const m = this.lado(G, u, n) && this.divisa(G, u, n); if (m) {            // uma parede no caminho: bate nela
         const d = n - u; gira(d === 1 ? PI / 2 : d === -1 ? -PI / 2 : d === G.N ? 0 : PI, 12); if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = m; } e.preso = 0; return;
@@ -177,6 +193,16 @@ module.exports = {
     const dx = tx - x, dz = tz - z, d = hypot(dx, dz) || 1, ax = e.x, az = e.z; gira(atan2(dx, dz), 8); v *= G.h[u] < -.3 ? .6 : 1; const ok = this.andaP(il, G, e, dx / d * min(d, v * dt), dz / d * min(d, v * dt), true); e.vs = ok ? v : 0; this.afasta(il, G, e, dt);
     // preso em algum canto: escorrega para o quadrado seguinte
     if (hypot(e.x - ax, e.z - az) < v * dt * .25 && e.sobe === undefined) { if ((e.preso += dt) > 1.2) { e.x = il.x + tx; e.z = il.z + tz; e.preso = 0; } } else e.preso = max(0, e.preso - dt);
+  },
+  // apanhou: até dois que estão perto vêm ajudar, e quem está muito ferido recua uma vez para se curar
+  chamaP(il, e, id) {
+    const l = il.ini.filter(o => o !== e && o.pir && !o.bordo && !o.saco && !(o.brabo > 1) && hypot(o.x - e.x, o.z - e.z) < 14).sort((a, b) => hypot(a.x - e.x, a.z - e.z) - hypot(b.x - e.x, b.z - e.z)); for (const o of l.slice(0, 2)) { o.brabo = 7; o.alvo = id; }
+    if (e.tipo !== 'capitao' && !e.fugiu && !e.saco && !e.bordo && e.hp < e.f.hp * .35 && il.ini.length > 1) { e.fugiu = 1; e.medo = 3.4; }
+  },
+  // a bala da pistola: vai para onde a pessoa estava (ou ia) quando ele mirou. Parede no caminho segura
+  tiroP(il, e) {
+    const [X0, Z0] = e.alvoT, d = hypot(X0 - e.x, Z0 - e.z), s = .25 + d * .03, X = X0 + (random() - .5) * s * 2, Z = Z0 + (random() - .5) * s * 2, T = max(.16, d / 34); if (this.tapado(il.atq.G, e.x - il.x, e.z - il.z, X - il.x, Z - il.z)) return;
+    this.tiros.push({ x: X, z: Z, t: T, q: { k: 'bala' }, d: e.f.d * .8, tipo: e.tipo, il, ex: e.x, ez: e.z }); this.voaTiro('bala', e.id, e.x, e.z, X, Z, T, 1.1);
   },
   lado(G, p, q) { const d = abs(q - p); return d === 1 || d === G.N; },
   livreP(G, C, u) { let m = -1, md = 1e9; const a = u % G.N, b = floor(u / G.N); for (let q = -4; q < 5; q++) for (let p = -4; p < 5; p++) { const v = (b + q) * G.N + a + p; if (a + p < 0 || a + p >= G.N || v < 0 || v >= G.N * G.N || C.D[v] === Infinity || G.cu[v] === Infinity) continue; const d = hypot(p, q); if (d < md) { md = d; m = v; } } return m; },
@@ -224,10 +250,10 @@ module.exports = {
   },
   soltaP(x, z, itens, c) { const b = { id: this.prox++, x, z, itens: { ...vazio(), ...itens }, n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); },
   venceram(il) {
-    const A = il.atq, c = il.conta, j = c.j, praia = A.f === 2 || A.f === 3; this.devolve(il); A.f = 5; A.t = 0; c.pt = CADA || (2100 + random() * 900) * this.calma(c); c.def = (c.def || 0) + 1; this.xp(c, 40);
-    for (const o of this.js.values()) if (o !== j && this.jogo.noGrupo(c, o.conta) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 60) { this.xp(o.conta, 25); manda(o, { t: 'av', a: 'Vocês defenderam a ilha!', b: 'Os piratas foram derrotados.' }); }
+    const A = il.atq, c = il.conta, j = c.j, praia = A.f === 2 || A.f === 3; this.devolve(il); A.f = 6; A.t = 0; c.pt = CADA || (2100 + random() * 900) * this.calma(c); c.def = (c.def || 0) + 1; this.xp(c, 40);
+    for (const o of this.js.values()) if (o !== j && this.jogo.noGrupo(c, o.conta) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 60) { this.xp(o.conta, 25); manda(o, { t: 'av', a: 'Vocês defenderam a ilha!', b: 'A jangada dos piratas ficou na praia, para quem tomar primeiro.' }); }
     if (praia) { const k = max(6, hypot(A.lx, A.lz) - 5) / (hypot(A.lx, A.lz) || 1); this.soltaP(il.x + A.lx * k, il.z + A.lz * k, { madeira: 8, tabua: 3, metal: 2, pano: 2, perola: A.cap ? 1 : 0 }, c); }
-    if (j) manda(j, { t: 'av', a: 'Ilha defendida!', b: praia ? 'A carga dos piratas ficou na praia.' : 'Eles nem chegaram à praia.' });
+    if (j) manda(j, { t: 'av', a: 'Ilha defendida!', b: praia ? 'A carga e a jangada deles ficaram na praia. Chegue perto da jangada para tomar.' : 'O vento está trazendo a jangada deles para a praia.' });
   },
   calma: c => M.nvCais(mascara(c)) >= M.PORTOS.forte ? 1.6 : 1,
   fugiram(il, j) { const A = il.atq, c = il.conta, levou = !!A.leva; il.atq = null; il.ini = []; delete c.lp; c.pt = CADA || ((levou ? 3600 : 2400) + random() * 600) * this.calma(c); this.jogo.contas.suja(c); manda(j, { t: 'av', a: levou ? 'Os piratas fugiram com o saque' : 'Os piratas desistiram', b: Object.keys(c.dn).length || c.qb.length || c.cq ? 'Conserte o que quebraram antes do próximo ataque.' : '' }); },
@@ -240,7 +266,7 @@ module.exports = {
       const il = this.ils[i], A = il.atq; if (!A) continue; const dn = hypot(j.x - A.x, j.z - A.z), di = hypot(j.x - il.x, j.z - il.z); if (min(dn, di - il.m.r) > 560) continue;
       n.push([i, r2(A.x), r2(A.z), r2(A.yaw), A.f, il.ini.length, A.n0, A.leva ? 1 : 0, r2(A.ab / ABRE), A.av && il.conta === j.conta ? max(0, Math.round((A.d - A.fim) / VMAR)) : -1]);
       if (dn > 170 && di > il.m.r + 105) continue;
-      if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), ceil(e.hp / e.f.hp * 100), e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, r2(e.y), (e.bordo ? 1 : 0) + (e.saco ? 2 : 0) + (e.abre ? 4 : 0) + (e.golpe >= 0 && e.peca ? 8 : 0)])])); l.push(cache.get(i));
+      if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), ceil(e.hp / e.f.hp * 100), e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, r2(e.y), (e.bordo ? 1 : 0) + (e.saco ? 2 : 0) + (e.abre ? 4 : 0) + (e.golpe >= 0 && e.peca ? 8 : 0) + (e.at ? 16 : 0)])])); l.push(cache.get(i));
     }
   }
 };

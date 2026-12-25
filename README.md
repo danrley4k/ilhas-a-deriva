@@ -155,6 +155,12 @@ A cerca e a porteira são coisas da ilha (`COISAS.cerca`, `COISAS.porteira`, na 
 
 O cercado antigo (`OBRAS.cercado`) e o celeiro de peças da casa (`CELEIRO`, material 5) saíram do jogo no mesmo dia: `contas.js` devolve para o baú tudo o que foi gasto neles.
 
+## Corpo com janela aberta e em cima de barco (24/12)
+Com uma janela aberta as teclas não valem, mas `corpoSo` termina o que o corpo começou (pulo, corrida, nado). Quem está em cima de um barco manda também `b: [altura dos pés em relação ao barco, se está no ar]` (`sobreB`; no servidor, `j.bh`): a onda de cada tela é diferente, e só com a altura do mundo a pessoa flutuava ou afundava no convés dos outros. Provas: `noar.js`, `pescaoutros.js` e `piscaporao.js`.
+
+## Cama (24/12)
+`COISAS.cama`, na lista `c.co`: vai no piso do térreo, embaixo de telhado, sem parede nem escada no meio (`podeCama`), até 4 por casa. Custa tábua, pano e prego. Quem cai acorda em pé ao lado da cama escolhida (`c.cama`; sem ela, a primeira): `emCasa` (jogo.js do servidor) usa `ladoCama` (`mundo.js`), e o recado `tp` leva a altura do piso em `h`. Com mais de uma, o botão ao lado dela troca (`cn`). Na barra de construir, cama e baú ficam na página Móveis (`OBSM`), para caber no celular em pé. Prova: `cama.js`.
+
 ## Casa no morro
 
 O piso pode ficar até 7 m acima do chão, em cima de estacas (`ESTACA`), e acompanha o nível do vizinho. Morro acima, um piso novo sobe até 1,3 m (`DEGRAU`), que dá para vencer andando, e cada nível tem o telhado na sua altura. Embaixo de um piso alto anda-se pelo chão: `chaoEm(x, z, y)` recebe a altura de quem olha.
@@ -508,7 +514,9 @@ Bots do servidor (`servidor/piratas.js`; o cabeçalho explica os campos). Atacam
 - Com animais na ilha, um ou dois piratas são caçadores (`e.caca`): vão ao animal mais perto, dentro ou fora do cercado, e só depois ao baú. Matam no máximo de 1 a 3 (`atq.mata`, pelo nível), nunca filhote, e a carne fica no chão. Se o baú já foi roubado, ainda têm uns 58 segundos antes de fugir.
 - Cercado: cada lado tem a sua vida (`VCERCA`; `c.cq`: % da frente, direita, fundo e esquerda). Ninguém pula a cerca: quem precisa passar derruba o lado que está no caminho. Lado caído (`furos`) deixa passar gente e bicho, e com ele caído não nasce filhote. "Consertar" arruma junto com a casa. No navegador, `tombaCerca` gira os pontos do próprio modelo do cercado em volta da linha do chão, então vale para as três qualidades.
 - Levam 10% do baú. Quem carrega tem o saco nas costas: derrubado em terra, o saco cai no chão; no mar, tudo volta para o baú.
-- Força pelo nível do dono: de 2 a 5 piratas, um capitão a partir do nível 5 e até 2 a mais se tiver gente do grupo ajudando.
+- Força pelo nível do dono: de 2 a 6 piratas, um capitão a partir do nível 5 (com ele vivo, todos andam 10% mais rápido) e até 2 a mais se tiver gente do grupo ajudando. A partir do nível 3, em ataque de 3 ou mais, um tem pistola (`e.at`): atira de longe, no lugar onde a pessoa estava quando ele mirou, e não deixa chegar perto.
+- O que eles sabem fazer (24/12): desembarcam longe de quem está na ilha e perto do baú (`rota`); cercam, cada um de um lado (`e.cer`); vêm em zigue-zague contra o arco; quem apanha chama até dois (`chamaP`); muito ferido, recua uma vez e se cura (`e.medo`); com o baú sendo aberto ou o saque nas costas, os outros protegem; pulam a cerca solta.
+- **Jangada tomada (24/12):** vencidos, a jangada fica 4 minutos na praia (`atq.f` 6, `GUARDA`); se foi no mar, o vento a traz. Quem defendeu chega perto e toma (`tomaJangada`, em `nau.js`). `tomaEm` (`mundo.js`) decide onde ela entra: lugar vago, no lugar da jangada mais fraca (nível 1 a 3), ou desmontada (`JAN_P`). No barco fica `pi: 1`, e enquanto é jangada `c.feitos.pj` pinta a vela preta (`corJ` na tela). Provas: `tomajangada.js` e `verpirata.js`.
 - No navegador eles entram em `BI` como os caranguejos (golpe, flecha e barra de vida valem sozinhos), com o boneco das pessoas (`criaPi`, `pirata`). A jangada deles está em `NAV`.
 
 Testes: `simpir.js` e `simluta.js` rodam só o servidor; `simgado.js` põe piratas contra os animais; `regrag.js` confere quem pode caçar o quê; `caca.js`, `pirgado.js` e `piratas.js` rodam no navegador.
