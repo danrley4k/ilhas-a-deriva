@@ -1,5 +1,46 @@
 [
   {
+    "n": "Arco em 1ª pessoa",
+    "d": "Segurando o ataque, a mira fica livre e segue o mouse ou o dedo, até o céu",
+    "f": 1
+  },
+  {
+    "n": "Predadores avisam antes de avançar",
+    "d": "Um tempo para recuar e escapar antes do ataque"
+  },
+  {
+    "n": "Cavar até 2 vezes",
+    "d": "Sai o buraco fundo: cada ponto dá para cavar duas vezes"
+  },
+  {
+    "n": "Regar as mudas",
+    "d": "As árvores plantadas também crescem mais rápido com água"
+  },
+  {
+    "n": "Mais espaço com mais moradores",
+    "d": "30 plantações por ilha, e o limite dobra a cada novo morador. Vale para animais e outras coisas"
+  },
+  {
+    "n": "Barco de quem mora junto",
+    "d": "Usar a jangada e o navio dos moradores mesmo com o dono fora do jogo"
+  },
+  {
+    "n": "Ilhas fáceis e difíceis",
+    "d": "Dificuldade fixa por ilha, e mais monstros quando vai o grupo"
+  },
+  {
+    "n": "Ilhas dos jogadores fixas no mar",
+    "d": "Todas as ilhas no mesmo lugar, e o minimapa mostrando os 20 jogadores"
+  },
+  {
+    "n": "Cair e esperar ajuda",
+    "d": "Em grupo, o amigo levanta você antes do tempo acabar"
+  },
+  {
+    "n": "Ajuda no Criar",
+    "d": "Para que serve cada item, com imagens ensinando"
+  },
+  {
     "n": "Fogo na chuva",
     "d": "A fogueira sofre com a chuva, e o telhado protege"
   },

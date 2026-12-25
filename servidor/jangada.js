@@ -34,6 +34,6 @@ module.exports = {
   consertaJ(j) {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), q = M.CONSERTAJ(c.feitos); if (!temJ(c) || !j.jg || j.modo !== 0 || ag - (j.conE || 0) < 900 || hypot(j.x - j.jg[0], j.z - j.jg[1]) > max(6, M.cascoDe(c.feitos).raio)) return; const m = mx(c), v = vida(c); if (v >= m) return;
     if (j.d && abs(j.d[11]) > 1.5) return nao(c.feitos.nau ? 'Pare o navio antes' : 'Pare a jangada antes'); const l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.9;
-    if (!this.paga(c, q.c, !em)) return nao('Falta material'); j.conE = ag; const doca = em && M.nvCais(mascara(c)) >= M.PORTOS.doca && hypot(j.jg[0] - casa.x, j.jg[1] - casa.z - casa.m.pier.z0) < 18; c.jv = min(m, v + q.v * (doca ? 2 : 1)); if (c.jv >= m) delete c.jv; manda(j, { t: 'jv', v: vida(c), d: -q.v }); this.mudou(j);
+    if (!this.paga(c, q.c, !em)) return nao('Falta material'); j.conE = ag; const doca = em && M.nvCais(mascara(c)) >= M.PORTOS.doca && hypot(j.jg[0] - casa.x, j.jg[1] - casa.z - casa.m.pier.z0) < this.raioP(c); c.jv = min(m, v + q.v * (doca ? 2 : 1)); if (c.jv >= m) delete c.jv; manda(j, { t: 'jv', v: vida(c), d: -q.v }); this.mudou(j);
   }
 };

@@ -1,8 +1,10 @@
 {
-  "id": "2026-12-25-escolhe-lugar",
+  "id": "2026-12-25-vagas-pier",
   "t": [
-    "Bancada, forja, fogueira e coletor: você escolhe o lugar antes de fazer",
-    "A forja agora fica onde você quiser, longe ou perto da bancada",
-    "A jangada dos piratas ficou dura: dá para pisar nela e ela bate nos barcos"
+    "Cada barco tem a sua vaga no píer: até 8, duas por morador",
+    "O navio baixa uma prancha quando para na ilha: pessoas e animais sobem por ela",
+    "Jangada dos piratas: quem pegar o leme primeiro fica com ela",
+    "Pegue o leme do 2º barco direto na vaga dele",
+    "A água não passa mais por cima dos barcos parados no píer"
   ]
 }
