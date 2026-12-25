@@ -1,10 +1,11 @@
 {
-  "id": "2026-12-24-baus",
+  "id": "2026-12-24-cercas",
   "t": [
+    "Cerca, porteira e cocho com desenho novo. A porteira tem um lampião que acende à noite",
+    "O pirata que atira agora usa chapéu de pluma e mira antes do tiro",
+    "Lã, pregos, pólvora e enxofre com desenho novo no chão",
     "Baú com limite: cabem 1000 itens em cada um",
-    "Até 20 baús por ilha, no chão ou dentro de casa. Todos abrem o mesmo estoque",
-    "Para pôr mais um: Construir, Móveis, Mais baú (6 troncos)",
-    "Quem já tinha mais de 1000 itens não perde nada",
-    "Casa nos 4 níveis com desenho novo"
+    "Até 20 baús por ilha. Todos abrem o mesmo estoque (Construir, Móveis, Mais baú)",
+    "Quem já tinha mais de 1000 itens não perde nada"
   ]
 }
