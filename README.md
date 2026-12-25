@@ -144,6 +144,8 @@ De ponta a ponta a ilha tem uns 86 m (até 24/12 eram uns 70). Ela cresceu sem m
 - **Plantas:** são sorteadas no chão antigo, com os mesmos números (a conta guarda quais foram cortadas pelo número). Só as palmeiras e pedras da beira andam junto com a praia.
 - **Casas perto da praia antiga:** `assentaCasa` levanta o grupo de peças inteiro, o que faltar para o piso ficar acima da terra (no máximo uns 50 cm). Roda ao carregar a conta e não muda nada em quem já está certo.
 - **Jangada:** a que estava no raso quando o servidor reiniciou vai para a vaga do píer (`soltaRaso`).
+- **Mais gente morando (25/12):** cada pessoa a mais dá `MAIS_G` = 12 m de terra dos lados e atrás (eram 6), nunca do lado do píer. Com 4 pessoas a ilha tem 2,6 vezes a terra de uma ilha sozinha. O chão de antes não muda, ponto por ponto (`node /tmp/ilha.js` media isso: `grande(i, 0)` contra `grande(i, 3)`). Quem mudar esse número muda junto o `r` em `grande`, e o mapa dos piratas (`chaoP`) já segue.
+- **Fundo do mar:** o quadrado da ilha grande entra no da vizinha; `assa` guarda o mais raso dos dois.
 - **Se aumentar de novo:** o meio precisa continuar igual. Confira com casas feitas pelas regras antigas antes de publicar.
 
 ## Telhado, altura e câmera da casa (24/12)
@@ -396,6 +398,8 @@ Quem nada, ou pula sem alcançar, de encontro ao cais, a uma jangada ou ao cais 
 `duroCais(nivel)` lista o que segura a pessoa no cais (mourões, portal, barril, caixotes, guindaste, cobertura, mastro, grade de corda), nos mesmos lugares de `caisP`; quem mudar o desenho do cais muda essa lista junto. Mastro e baú das jangadas também seguram. A grade só segura quem anda: pulando, passa por cima. Prova: `sobe.js`.
 
 ## Plantação
+
+O canteiro de madeira saiu do jogo em 25/12: `contas.js` troca cada um por terra arada no mesmo lugar, com a planta e o que ela já cresceu, e devolve a madeira e a fibra ao baú. Agora só se planta em terra arada (enxada), até 28 pedaços. No Construir, a página Plantio tem o tanque de chuva e um atalho que põe a enxada na mão. O que este texto diz de canteiro vale para a terra arada.
 
 Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 12). Em cada um se planta uma semente, que se rega com o cantil e se colhe.
 
