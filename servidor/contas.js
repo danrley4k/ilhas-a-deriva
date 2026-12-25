@@ -16,6 +16,7 @@ class Contas {
     try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (e) { this.falhou = true; console.error('sem lugar para gravar em', dir, e.code, '- as ilhas só duram enquanto o servidor estiver ligado'); return; }
     for (const f of fs.readdirSync(dir)) if (/^[A-Z2-9]{8}\.json$/.test(f)) try { const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); this.m.set(c.id, this.completa(c)); if (c.g) this.porG.set(c.g, c); } catch (e) { console.error('conta ilegível', f); }
     morar.religa(this.m);      // quem mora na ilha de outro
+    require('./nau.js').religaEmp(this.m);      // quem está com o barco de outro morador
     // se dois já usavam o mesmo apelido, fica com quem chegou primeiro; o outro escolhe um novo ao entrar
     for (const c of [...this.m.values()].sort((a, b) => a.criada - b.criada)) { const k = chaveNome(c.n); if (nomeVale(c.n) && !this.porNome.has(k)) this.porNome.set(k, c); }
   }

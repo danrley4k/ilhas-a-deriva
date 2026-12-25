@@ -1,8 +1,8 @@
 {
-  "id": "2026-12-25-limites",
+  "id": "2026-12-25-emprestimo",
   "t": [
-    "Cada ilha tem até 30 plantações, e o limite dobra a cada novo morador: 60, 120, 240",
-    "Vale também para animais, árvores, cercas, luzes, tanques e baús",
-    "Se alguém sai da ilha, o limite volta e o que passou vira material no baú"
+    "Quem mora junto usa os barcos um do outro, mesmo com o dono fora do jogo",
+    "Suba no barco parado na vaga e pegue o leme: o seu espera no píer",
+    "Se o dono voltar, ele fica com o outro barco dele, ou recebe este na hora"
   ]
 }

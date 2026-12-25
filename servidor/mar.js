@@ -196,7 +196,7 @@ class Mar {
       }
       case 'jc': return this.consertaJ(j);
       case 'pch': return this.mexePrancha(j, d.v);
-      case 'bp': return this.lemeParado(j, d.i === 1 ? 1 : 0);
+      case 'bp': return this.lemeParado(j, d.i === 1 ? 1 : 0, Number.isInteger(d.p) ? d.p : undefined);
       case 'lp': return this.pegaLeme(j, d.id);
       case 'ls': return this.soltaLeme(j);
       case 'ub': case 'ne': case 'np': case 'nr': if (pe) this.acaoNau(j, d); return;      // o navio, no píer (servidor/nau.js)
@@ -301,7 +301,7 @@ class Mar {
         // o básico (mao) se faz em qualquer lugar, menos nadando; o que fica na ilha, só na bancada de casa; o resto, em qualquer bancada
         const fixo = !!M.MOVEL[ni ? ni[0] : d.k] || !!M.NIV[d.k] || !!M.NVC[d.k]; if (o && fixo && !casa) return nao('Volte para o seu mar', 'Isto fica na sua ilha.');
         if (!o || o.fora || !(o.mao ? j.modo !== 2 : pe) || !(o.mao || noCais || (fixo ? naMesa || ali && emCasa : o.fo ? naForja : emMesa)) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada)) return;
-        if (M.NIVEIS.includes(d.k) && c.barcos[c.bu | 0].q) return nao('Conserte o seu barco antes', 'Esta é só a jangada de reserva.');
+        if (M.NIVEIS.includes(d.k) && c.emp) return nao('Este barco é emprestado', 'Volte para o seu antes de evoluir.'); if (M.NIVEIS.includes(d.k) && c.barcos[c.bu | 0].q) return nao('Conserte o seu barco antes', 'Esta é só a jangada de reserva.');
         const mv = { ...c.mv }, qual = ni ? ni[0] : d.k; if (M.MOVEL[qual] && Number.isFinite(d.x) && !ali) return nao('Longe demais', 'Chegue perto do lugar.');
         if (casa && M.MOVEL[qual]) {                                 // o lugar de fábrica pode estar com uma casa em cima
           const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c), c.co), na = d.n === 1 || d.n === 2 ? d.n : 0; let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
