@@ -49,17 +49,17 @@ module.exports = {
     if (d.a === 'tc') {                                             // tirar: o material volta, e a semente de quem estava crescendo também
       const k = casa && c.co ? c.co.findIndex(o => o.id === d.id) : -1; if (k < 0) return; const o = c.co[k]; if (hypot(j.x - casa.x - o.x, j.z - casa.z - o.z) > 16) return; if (pronta(o, ag)) return nao('Colha antes de remover'); if (o.k === 'cama' && c.dc.mor.length && c.co.filter(q => q.k === 'cama').length <= c.dc.mor.length + 1) return nao('Alguém dorme nesta cama', 'Quem mora na ilha precisa de uma cama.'); if (o.k === 'bau2') { if (this.arrombado(casa)) return nao('Estão arrombando seu baú!'); if (M.somaBau(c.bau) > M.cabeBau(c.co, bauDe(c)) - M.BAU_CABE) return nao('Tem coisa demais guardada', 'Tire um pouco antes de remover um baú.'); } c.co.splice(k, 1); if (M.ehCerca(o)) this.fechou(j, casa); this.da(j, M.COISAS[o.k].c); if (o.p) this.daSemente(j, o.p); this.mudou(j); return this.mandaCo(casa);
     }
-    if (d.a === 'tq') {                                             // beber do tanque e encher o cantil: gasta um gole. Vale em qualquer ilha, como o coletor
+    if (d.a === 'tq') {                                             // beber do tanque: gasta um gole. Vale em qualquer ilha. O cantil só enche no coletor da própria ilha
       for (const il of this.ils) { const o = il.conta && il.conta.co && hypot(j.x - il.x, j.z - il.z) < 70 && il.conta.co.find(o => o.k === 'tanque' && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 3.8); if (!o) continue;
-        const can = c.feitos.cantil && (c.agua | 0) < M.GOLES; if (c.corpo.s > 97 && !can) return; acertaTanques(il.conta, ag); if (o.g < M.COISAS.tanque.gole) return nao('Tanque vazio', 'Ele enche quando chove.');
-        o.g -= M.COISAS.tanque.gole; c.corpo.s = 100; if (can) c.agua = M.GOLES; this.mostraCorpo(j); this.mudou(j); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
+        if (c.corpo.s > 97) return; acertaTanques(il.conta, ag); if (o.g < M.COISAS.tanque.gole) return nao('Tanque vazio', 'Ele enche quando chove.');
+        o.g -= M.COISAS.tanque.gole; c.corpo.s = 100; this.mostraCorpo(j); this.mudou(j); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
     }
     const q = this.canteiro(j, d.id, 7); if (!q) return; const { il, c: dono, o } = q, muda = () => { this.jogo.contas.suja(dono); this.mandaCo(il); };
     if (d.a === 'pl') {                                             // plantar
       if (o.p || !Object.hasOwn(M.PLANTA, d.s) || !(c.sem && c.sem[d.s] > 0)) return; c.sem[d.s]--; o.p = d.s; o.g = 0; o.t = ag; o.w = 0; this.mudou(j); return muda();
     }
     if (d.a === 'rg') {                                             // regar: um gole do cantil molha todos os canteiros em volta
-      if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha na beira do mar.'); let n = 0; for (const v of dono.co) if (v.p && !v.w && !pronta(v, ag) && hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 4.5) { v.g = cresceu(v, ag); v.t = ag; v.w = 1; n++; } if (!n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n }); return muda();
+      if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha no coletor de chuva da sua ilha.'); let n = 0; for (const v of dono.co) if (v.p && !v.w && !pronta(v, ag) && hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 4.5) { v.g = cresceu(v, ag); v.t = ag; v.w = 1; n++; } if (!n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n }); return muda();
     }
     if (d.a === 'hc') {                                             // colher tudo que está pronto por perto
       let n = 0; const da = {}; for (const v of dono.co) if (pronta(v, ag) && (v === o || hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 3.4)) { const P = M.PLANTA[v.p]; for (const k in P.da) da[k] = (da[k] || 0) + P.da[k]; const s = v.p; this.daSemente(j, s, 1 + (random() < .35 ? 1 : 0)); v.p = v.g = v.t = v.w = undefined; n++; } if (!n) return;

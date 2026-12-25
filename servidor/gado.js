@@ -60,7 +60,7 @@ module.exports = {
   racao(j, qual) {
     const c = j.conta, nao = (a, b) => manda(j, { t: 'av', a, b: b || '' }), il = this.ils.find(o => o.conta && o.m && o.conta.feitos.cocho && (l => hypot(j.x - o.x - l[0], j.z - o.z - l[1]) < 4)(M.lugarDe(o.conta.mv, 'cocho'))); if (!il || j.modo !== 0) return; const o = il.conta; if (o !== c.dc && !this.jogo.contas.saoAmigos(c, o) && !this.jogo.noGrupo(c, o)) return;
     const r = o.rac || (o.rac = { c: 0, a: 0 }), K = M.COCHO;
-    if (qual === 'rw') { const g = min(c.agua | 0, Math.ceil((K.cabe - r.a) / K.gole)); if (!(c.agua > 0)) return nao('O cantil está vazio', 'Encha na beira do mar.'); if (g <= 0) return nao('O cocho está cheio de água'); c.agua -= g; r.a = min(K.cabe, r.a + g * K.gole); }
+    if (qual === 'rw') { const g = min(c.agua | 0, Math.ceil((K.cabe - r.a) / K.gole)); if (!(c.agua > 0)) return nao('O cantil está vazio', 'Encha no coletor de chuva da sua ilha.'); if (g <= 0) return nao('O cocho está cheio de água'); c.agua -= g; r.a = min(K.cabe, r.a + g * K.gole); }
     else { const k = Object.keys(M.RACAO).find(k => c.inv[k] > 0); if (!k) return nao('Nada para dar aos animais', 'Serve fibra, fruta, coco e tudo da horta.'); const n = min(c.inv[k], K.vez, Math.ceil((K.cabe - r.c) / M.RACAO[k])); if (n <= 0) return nao('O cocho está cheio de comida'); c.inv[k] -= n; r.c = min(K.cabe, r.c + n * M.RACAO[k]); }
     this.mudou(j); if (o.j && o.j !== j) this.mudou(o.j); this.jogo.contas.suja(o); this.jogo.contas.suja(c);
   },

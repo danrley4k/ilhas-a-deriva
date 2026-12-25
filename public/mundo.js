@@ -76,7 +76,7 @@
     machado: { n: 'Machado', d: 'Corta palmeiras: muito mais troncos, fibra e coco.', c: { madeira: 3, pedra: 2 }, p: 0, mao: 1 },
     picareta: { n: 'Picareta', d: 'Quebra as pedras grandes.', c: { madeira: 3, pedra: 3 }, p: 0, mao: 1 },
     mesa: { n: 'Bancada', d: 'Perto de qualquer bancada, sua ou dos outros, dá para fazer o resto.', c: { madeira: 8, pedra: 4 }, p: 0, m: 16, mao: 1 },
-    cantil: { n: 'Cantil', d: 'Encha no mar e beba até 3 vezes.', c: { coco: 1, fibra: 3 }, p: 0 },
+    cantil: { n: 'Cantil', d: 'Encha no coletor de chuva da sua ilha e beba até 3 vezes.', c: { coco: 1, fibra: 3 }, p: 0 },
     vela: { n: 'Vela', d: 'Nível 2. A jangada cresce, fica bem mais rápida e pode levar animais.', c: { tabua: 8, pano: 8 }, p: 12 },
     fogueira: { n: 'Fogueira', d: 'Assa a carne e recupera a vida de quem fica por perto.', c: { madeira: 5, pedra: 4 }, p: 5, m: 1 },
     mochila: { n: 'Mochila grande', d: 'Mochila de 30 quadrados em vez de 20.', c: { fibra: 10, metal: 4 }, p: 10, mao: 1 },
@@ -100,7 +100,7 @@
     calca: { n: 'Calça de couro', d: 'Protege as pernas: cada golpe tira um pouco menos.', c: { couro: 5, fibra: 6 }, p: 6 },
     luvas: { n: 'Luvas de couro', d: 'Ferramentas e armas gastam menos. Também protege um pouco.', c: { couro: 2, fibra: 4 }, p: 4 },
     botas: { n: 'Botas de couro', d: 'A fome cai mais devagar. Também protege um pouco.', c: { couro: 3, fibra: 4 }, p: 4 },
-    chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
+    chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha. É o único lugar que enche o cantil.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
     cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Chame daqui a jangada ou o navio, de onde ele estiver.', c: { madeira: 30, pedra: 20, fibra: 10 }, p: 6, m: 512 },
     cercado: { n: 'Cercado', d: 'Nível 1. Os animais ficam presos nele e a ilha passa a ter lugar para 12. Dois do mesmo tipo dão filhote.', c: { madeira: 30, fibra: 12 }, p: 8, m: 4096, fora: 1 },
     casco: { n: 'Casco reforçado', d: 'Nível 3. Mais veloz, aguenta mais batidas e vem com um baú de 20 quadrados para o saque.', c: { tabua: 20, metal: 12, barra: 4 }, p: 15 },
@@ -291,7 +291,7 @@
      k: nome; t: título; m: moedas; ok(c, tem, g): já fez? tem(i): quantos na mochila e no baú; g: animais na ilha. TU_1: quantos são da primeira parte; quem já passou do nível TU_NV não precisa dele */
   const TU_1 = 12, TU_NV = 8, TU_FIM = 40, TUTOR = [
     { k: 'graveto', t: 'Pegue gravetos no chão', m: 5, q: 6, ok: (c, tem) => tem('madeira') >= 6 || c.feitos.machado }, { k: 'pedrinha', t: 'Pegue pedras no chão', m: 5, q: 5, ok: (c, tem) => tem('pedra') >= 5 || c.feitos.machado }, { k: 'baga', t: 'Colha bagas nos arbustos', m: 5, q: 3, ok: (c, tem) => tem('fruta') >= 3 },
-    { k: 'machado', t: 'Faça um machado', m: 10, ok: c => c.feitos.machado }, { k: 'picareta', t: 'Faça uma picareta', m: 10, ok: c => c.feitos.picareta }, { k: 'mesa', t: 'Monte a bancada', m: 10, ok: c => c.feitos.mesa }, { k: 'bau', t: 'Faça um baú', m: 10, ok: c => c.bp !== 0 }, { k: 'cantil', t: 'Faça um cantil e encha no mar', m: 10, ok: c => c.feitos.cantil && c.agua > 0 },
+    { k: 'machado', t: 'Faça um machado', m: 10, ok: c => c.feitos.machado }, { k: 'picareta', t: 'Faça uma picareta', m: 10, ok: c => c.feitos.picareta }, { k: 'mesa', t: 'Monte a bancada', m: 10, ok: c => c.feitos.mesa }, { k: 'bau', t: 'Faça um baú', m: 10, ok: c => c.bp !== 0 }, { k: 'cantil', t: 'Faça um cantil', m: 10, ok: c => c.feitos.cantil },
     { k: 'tronco', t: 'Coloque 20 troncos no píer', m: 15, ok: c => c.troncos >= TRONCOS }, { k: 'amarra', t: 'Amarre a jangada', m: 15, ok: c => c.troncos >= TRONCOS && c.amarrada }, { k: 'caixa', t: 'Abra uma caixa em outra ilha', m: 20, ok: c => c.comSaque || c.saques > 0 }, { k: 'guarda', t: 'Guarde o saque no seu baú', m: 25, ok: c => c.saques > 0 },
     { k: 'casa', t: 'Construa a sua casa', m: 30, ok: c => c.feitos.lar }, { k: 'carp', t: 'Faça a bancada de carpinteiro', m: 15, ok: c => c.feitos.carp }, { k: 'vela', t: 'Ponha a vela na jangada', m: 30, ok: c => c.feitos.vela || (c.barcos || []).some(b => b.n > 1) }, { k: 'animal', t: 'Traga um animal para a sua ilha', m: 25, ok: (c, tem, g) => g > 0 },
     { k: 'cais2', t: 'Melhore o píer para o nível 2', m: 25, ok: c => c.feitos.cais2 }, { k: 'forja', t: 'Faça a forja', m: 30, ok: c => c.feitos.forja }, { k: 'pirata', t: 'Vença um ataque de piratas', m: 40, ok: c => c.def > 0 }, { k: 'amigo', t: 'Chame um amigo para jogar', m: 40, ok: c => Object.keys(c.am || {}).length > 0 }];
