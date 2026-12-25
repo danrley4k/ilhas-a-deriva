@@ -123,7 +123,7 @@
     cais11: { n: 'Porto dos mares', d: 'Nível 11. Cada nível do barco pede 10% menos material.', c: { tabua: 210, bloco: 150, tbordo: 62, barra: 58, barrao: 12, aco: 50 }, p: 36, m: 8388608 },
     cais12: { n: 'Porto real', d: 'Nível 12. O maior de todos. A até 400 m dele o seu barco anda 50% mais rápido.', c: { tabua: 240, bloco: 180, tbordo: 80, barra: 68, barrao: 18, aco: 62, perola: 30 }, p: 40, m: 16777216 },
     picareta2: { n: 'Picareta de ferro', d: 'Quebra minério de ferro e de ouro, e pedra na metade das batidas.', c: { madeira: 6, metal: 12 }, p: 15 },
-    forja: { n: 'Forja', d: 'Fica ao lado da bancada da sua ilha. Transforma minério em barra e barra em placa de aço. É também a sua bigorna: conserta e melhora equipamento.', c: { pedra: 60, metal: 12, madeira: 15 }, p: 20, m: 16384 },
+    forja: { n: 'Forja', d: 'Você escolhe onde ela fica na sua ilha. Transforma minério em barra e barra em placa de aço. É também a sua bigorna: conserta e melhora equipamento.', c: { pedra: 60, metal: 12, madeira: 15 }, p: 20, m: 16384 },
     carp: { n: 'Bancada de carpinteiro', d: 'Serra os troncos: 1 tronco vira 1 tábua. Tronco de bordo vira tábua de bordo, bem mais devagar.', c: { madeira: 20, fibra: 6 }, p: 5, m: 32768, mao: 1 },
     pedr: { n: 'Bancada de pedra', d: 'Corta pedra e faz bloco, para a casa de pedra.', c: { madeira: 20, pedra: 30 }, p: 8, m: 65536 },
     machado2: { n: 'Machado de ferro', d: 'Derruba árvore na metade das batidas, bate mais forte e é o único que corta árvore de bordo.', c: { madeira: 6, barra: 5 }, p: 12, fo: 1 },
@@ -134,7 +134,7 @@
     picareta3: { n: 'Picareta de ouro', d: 'A única que quebra obsidiana, no Vulcão Negro.', c: { barra: 6, barrao: 5 }, p: 25, fo: 1 },
     espada2: { n: 'Espada de obsidiana', d: 'Mais que o dobro do dano da lança.', c: { obsidiana: 12, barrao: 4, aco: 4 }, p: 45, fo: 1 },
     armadura2: { n: 'Armadura de obsidiana', d: 'Cada golpe tira metade da vida que tiraria.', c: { obsidiana: 14, barrao: 5, aco: 6 }, p: 45, fo: 1 } };
-  // o que cada um usa. fo: só na bancada que tem forja ao lado
+  // o que cada um usa. fo: só perto de uma forja
   const nvPic = f => f.picareta3 ? 3 : f.picareta2 ? 2 : f.picareta ? 1 : 0, 
     // roupa vestida: f.rp tem um número por peça, na ordem de ROUPA (0 nada, 1 couro, 2 reforçado, 3 corsário). PROT: quanto do dano ainda passa. LUVA: chance de a ferramenta não gastar. BOTA: quanto da fome ainda cai
     ROUPA = ['capacete', 'luvas', 'colete', 'calca', 'botas'], roupa = (f, i) => f.rp ? +f.rp[i] || 0 : i === 2 && f.colete ? 1 : 0,
@@ -419,8 +419,8 @@
   const bordasDe = (i, j) => [[i, j, 0], [i, j + 1, 0], [i, j, 1], [i + 1, j, 1]], ladosDe = (i, j, r) => r ? [[i, j], [i - 1, j]] : [[i, j], [i, j - 1]], vizinhas = (i, j) => [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]];
   /* objetos da ilha. Tamanho a partir do meio: l para cada lado, f para a frente, t para trás; q: folga até plantas; p: folga até um piso novo; solta: não encosta em parede.
      O dono muda de lugar o baú (conta.bp), a bancada, a fogueira e o coletor (conta.mv); sem isso valem os lugares de fábrica (PADRAO: x, z e giro) */
-  const MOVEL = { bau: { n: 'Baú', l: .66, f: .53, t: .47, q: .7 }, mesa: { bit: 16, n: 'Bancada', l: 1.17, f: .47, t: .5, q: 1, p: 1.4 }, fogueira: { bit: 1, n: 'Fogueira', l: 1, f: 1, t: 1, q: .9, p: 1.2, solta: 1 }, chuva: { bit: 4, n: 'Coletor de chuva', l: 1.72, f: 1.72, t: 1.72, q: 1.3, p: 1.5 }, carp: { bit: 32768, n: 'Bancada de carpinteiro', l: 1.15, f: .75, t: .6, q: 1, p: 1.4 }, pedr: { bit: 65536, n: 'Bancada de pedra', l: 1.15, f: .75, t: .6, q: 1, p: 1.4 }, farol: { bit: 8, n: 'Farol', l: 2.6, f: 2.6, t: 2.6, q: 3, p: 3, solta: 1 }, cocho: { bit: 33554432, n: 'Cocho', l: 1.08, f: .45, t: .42, q: .7, p: 1.1 }, cercado: { bit: 4096, n: 'Cercado', l: 3, f: 3, t: 3, q: 3, p: 3, solta: 1 } };
-  const PADRAO = { mesa: [...MESA, -.5], fogueira: [...FIX.fogueira, 0], chuva: [...FIX.chuva, 0], carp: [11, -4.5, -.5], pedr: [12.5, -8, -.5], farol: [...FIX.farol, 0], cocho: [16, 6, 0], cercado: [10, 13, PI] }, OBJETOS = Object.keys(PADRAO), lugarDe = (mv, k) => mv && mv[k] || PADRAO[k];
+  const MOVEL = { bau: { n: 'Baú', l: .66, f: .53, t: .47, q: .7 }, mesa: { bit: 16, n: 'Bancada', l: 1.17, f: .47, t: .5, q: 1, p: 1.4 }, forja: { bit: 16384, n: 'Forja', l: .62, f: .56, t: .52, q: .9, p: 1.3 }, fogueira: { bit: 1, n: 'Fogueira', l: 1, f: 1, t: 1, q: .9, p: 1.2, solta: 1 }, chuva: { bit: 4, n: 'Coletor de chuva', l: 1.72, f: 1.72, t: 1.72, q: 1.3, p: 1.5 }, carp: { bit: 32768, n: 'Bancada de carpinteiro', l: 1.15, f: .75, t: .6, q: 1, p: 1.4 }, pedr: { bit: 65536, n: 'Bancada de pedra', l: 1.15, f: .75, t: .6, q: 1, p: 1.4 }, farol: { bit: 8, n: 'Farol', l: 2.6, f: 2.6, t: 2.6, q: 3, p: 3, solta: 1 }, cocho: { bit: 33554432, n: 'Cocho', l: 1.08, f: .45, t: .42, q: .7, p: 1.1 }, cercado: { bit: 4096, n: 'Cercado', l: 3, f: 3, t: 3, q: 3, p: 3, solta: 1 } };
+  const PADRAO = { mesa: [...MESA, -.5], forja: [MESA[0] + 1.62 * cos(.5), MESA[1] + 1.62 * Math.sin(.5), -.5], fogueira: [...FIX.fogueira, 0], chuva: [...FIX.chuva, 0], carp: [11, -4.5, -.5], pedr: [12.5, -8, -.5], farol: [...FIX.farol, 0], cocho: [16, 6, 0], cercado: [10, 13, PI] }, OBJETOS = Object.keys(PADRAO), lugarDe = (mv, k) => mv && mv[k] || PADRAO[k];
   /* farol, por nível. O 1 é maciço; do 2 em diante dá para entrar e subir.
      B: raio da base (o chão de dentro fica na altura dela). Ri, Re: raio por dentro e por fora da parede. voltas x passo = H, a altura do piso de cima.
      Rg: até onde vai a sacada (sac: meia largura dela, só na frente; sem isso ela dá a volta toda). luz: altura da lâmpada.
@@ -730,7 +730,7 @@
   }
   function lugarMovel(m, mc, viva, k, x, z, ry, ob = presentes(), bau, nv = 1, an = 0) {
     if (an) return lugarAlto(mc, k, x, z, ry, ob, bau, an); if (furado(mc, x, z, .9) && pisoDe(mc, x, z) === null) return FURADO;
-    const P = m.pier, q = tamanho(k, nv), fa = k == 'farol', ce = k == 'cercado', h = altM(m, x, z), y = pisoDe(mc, x, z), A = [x, z, ry], C = pontos(k, A, .85, nv), F = fa && baseFarol(m, A, nv); if (hypot(x, z) > 48 + (m.g || 0) * 5 || (fa ? h < .25 || F.lo < -1.4 : h < .7 || C.some(c => altM(m, ...c) < .5))) return { e: 'Perto demais da água' };
+    const P = m.pier, q = tamanho(k, nv), fa = k == 'farol', ce = k == 'cercado', h = altM(m, x, z), y = pisoDe(mc, x, z), A = [x, z, ry], C = pontos(k, A, .85, nv), F = fa && baseFarol(m, A, nv); if (hypot(x, z) > 48 + (m.g || 0) * MAIS_G * 1.25 || (fa ? h < .25 || F.lo < -1.4 : h < .7 || C.some(c => altM(m, ...c) < .5))) return { e: 'Perto demais da água' };
     if (k == 'cocho' && y !== null) return { e: 'O cocho fica na terra, fora da casa' };
     if (abs(x) < P.w + q.q + .2 && z < P.z1 + q.q + .2) return { e: 'O caminho do píer fica livre' };
     if ((k == 'fogueira' || fa || ce) && (y !== null || pontos(k, A, 1, nv).some(c => pisoDe(mc, ...c) !== null))) return { e: fa || ce ? `O ${MOVEL[k].n.toLowerCase()} fica no chão, longe do piso` : 'A fogueira fica no chão, longe do piso' };
@@ -800,7 +800,7 @@
     if (COISAS[k].cerca) return podeCerca(m, mc, viva, ob, bau, co, k, x, z, ry, g);
     if (COISAS[k].muda) { if (m.plantas.length - (m.bs || m).plantas.length >= ARVS) return { e: `Cabem ${ARVS} árvores plantadas na ilha` }; const ag = Date.now(); if (m.plantas.filter(p => jovem(p, ag)).length >= NOVAS) return { e: `Já tem ${NOVAS} mudas crescendo: espere uma` }; for (const p of m.plantas) if (!TIPOS[p.tipo].mao && hypot(p.x - x, p.z - z) < (p.tipo == 'arbusto' ? 1.2 : p.r + 1.5)) return { e: TIPOS[p.tipo].item == 'pedra' ? 'Perto demais de uma pedra' : p.tipo == 'arbusto' ? 'Perto demais de um arbusto' : 'Perto demais de outra árvore' }; }
     const T = COISAS[k], P = m.pier, A = [x, z, ry], C = pontos(k, A, 1), hs = C.map(c => altM(m, ...c)), hi = Math.max(...hs), lo = Math.min(...hs); if ((co || []).filter(o => o.k == k).length >= T.max) return { e: `Cabem ${T.max} na ilha` };
-    if (hypot(x, z) > 48 + (m.g || 0) * 5 || lo < .8) return { e: 'Perto demais da água' }; if (abs(x) < P.w + T.q + .2 && z < P.z1 + T.q + .2) return { e: 'O caminho do píer fica livre' };
+    if (hypot(x, z) > 48 + (m.g || 0) * MAIS_G * 1.25 || lo < .8) return { e: 'Perto demais da água' }; if (abs(x) < P.w + T.q + .2 && z < P.z1 + T.q + .2) return { e: 'O caminho do píer fica livre' };
     if (C.some(c => pisoDe(mc, ...c) !== null)) return { e: 'Fica na terra, fora da casa' }; if (T.ceu && [[x, z], ...C].some(c => temTeto(mc, floor(c[0] / LADO), floor(c[1] / LADO)))) return { e: 'Precisa de céu aberto' }; if (hi - lo > .75) return { e: 'Muito inclinado aqui' };
     for (const [o, p, n] of ob) if (juntos(k, A, o, p, 1, n)) return { e: nomeOb(o) + ' no caminho' }; if (bau && juntos(k, A, 'bau', bau, 1)) return { e: 'O baú está no caminho' };
     for (const p of m.plantas) if (!TIPOS[p.tipo].mao && viva(p.idx) && noObjeto(k, A, 1, p.x, p.z, raioDe(p) + .1)) return { e: falta(p) }; return { y: hi };

@@ -104,6 +104,10 @@ A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa f
 
 ## Mudar objetos de lugar
 
+**Escolher o lugar antes de fazer (25/12).** Tudo que fica no chão da ilha (`MOVEL` em `mundo.js`: bancada, forja, fogueira, coletor, carpinteiro, pedra, cocho, farol) abre o molde transparente quando a pessoa toca em "Escolher o lugar" na tela Criar, e só é feito e cobrado quando ela confirma (`constroi` → `abreObra(k, k)` → `o` com `x`, `z`, `r`). A bancada precisa estar por perto só na hora de abrir a tela; o lugar pode ser em qualquer ponto da ilha, a até 16 m da pessoa.
+
+**Forja com lugar próprio.** Antes ela era desenhada encostada na bancada. Agora é um objeto como os outros (`mv.forja`); `contas.js` deixou as que já existiam no mesmo ponto de antes. O que pede forja (`fo`) vale perto dela, e não mais perto da bancada. Provas: `ondefazer.js` (servidor) e `ondetela.js` (tela).
+
 Baú, bancada, fogueira, coletor de chuva e farol podem ir para onde o dono quiser: página Criar, item pronto, "Mudar de lugar". O tamanho e as folgas de cada um estão em `MOVEL`, e os lugares de fábrica em `PADRAO` (`mundo.js`); o que a pessoa mudou fica em `conta.mv` (o baú, em `conta.bp`). `lugarMovel` diz se cabe, no navegador e no servidor: não vale em cima de parede, porta, planta, outro objeto, água ou caminho do píer. A fogueira e o farol só vão no chão, longe do piso, e o coletor precisa de céu aberto. Só reserva lugar o que já foi construído (`presentes`): se o lugar de fábrica estiver ocupado na hora de construir, `vagaPara` acha o livre mais perto. No navegador, `I.lg` tem `[x, z, giro, altura]` de cada um, e `obras` refaz o modelo da ilha quando algo muda.
 
 ## Farol em níveis
@@ -626,6 +630,8 @@ Teste: `regram.js` (regras) e `criar.js` (navegador).
 `servidor/porta.js`. O dono (conta achada uma vez pelo apelido CR7 e guardada pelo número em `dono.json`, na pasta de dados) vê, em Menu, Conta, o botão **Fechar o jogo**. Todo mundo é avisado e sai em 30 segundos; só o dono entra até ele abrir de novo. Continua fechado mesmo se o servidor reiniciar. `/saude` mostra `aberto` e `dono`.
 
 ## Piratas
+
+- **A jangada deles é dura (25/12):** dá para ficar em pé nela, o mastro e o baú seguram quem anda, os barcos encostam no casco, e em movimento ela empurra o barco que está na frente. No navegador é o `NAV` dentro de `noConves`, `duros` e `barcosB`; no servidor, `noConves` em `mar.js`. Prova: `ondetela.js`.
 
 Bots do servidor (`servidor/piratas.js`; o cabeçalho explica os campos). Atacam a ilha de quem está jogando e perto de casa, a partir de `INICIANTE` de experiência, com baú e sem escudo. O primeiro vem uns 5 minutos depois de cumprir isso; os outros, a cada 35 a 70 minutos de jogo (`c.pt` conta só o tempo jogado). Se o dono sai, eles somem e ninguém perde nada. `PIRATAS=5` no ambiente encurta para 5 segundos, só para teste.
 

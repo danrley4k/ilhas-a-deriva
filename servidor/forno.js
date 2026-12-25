@@ -18,10 +18,10 @@ module.exports = {
   passoForno(il, ag) {
     const c = il.conta; if (!c) return; for (const o of TODAS) { if (!c[o] || !c[o].l.length || !acerta(c, o, ag)) continue; this.jogo.contas.suja(c); this.mandaForno(il, o); if (!c[o].l.length && c.j) manda(c.j, { t: 'av', a: DIZ[o][0], b: 'Busque o que ficou pronto antes que alguém leve.' }); }
   },
-  // a oficina que está ao alcance. A forja fica ao lado da bancada; as outras, onde a pessoa pôs
-  fornoPerto(j, o = 'fn') { return this.ils.find(il => { if (!il.conta || !il.m || !il.conta.feitos[OF[o].ob] || o === 'fn' && !il.conta.feitos.mesa || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.5) return false; const l = M.lugarDe(il.conta.mv, o === 'fn' ? 'mesa' : OF[o].ob); return hypot(j.x - il.x - l[0], j.z - il.z - l[1]) < 4.6; }); },
+  // a oficina que está ao alcance, onde a pessoa pôs
+  fornoPerto(j, o = 'fn') { return this.ils.find(il => { if (!il.conta || !il.m || !il.conta.feitos[OF[o].ob] || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.5) return false; const l = M.lugarDe(il.conta.mv, OF[o].ob); return hypot(j.x - il.x - l[0], j.z - il.z - l[1]) < 4.6; }); },
   acaoForno(j, d) {
-    const o = typeof d.o === 'string' && Object.hasOwn(OF, d.o) ? d.o : 'fn', T = OF[o], z = DIZ[o], c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = this.fornoPerto(j, o); if (!il) return nao(o === 'fn' ? 'Chegue perto de uma forja' : o === 'cz' ? 'Chegue perto da fogueira' : 'Chegue perto da bancada', o === 'fn' ? 'Ela fica ao lado da bancada.' : T.n + '.');
+    const o = typeof d.o === 'string' && Object.hasOwn(OF, d.o) ? d.o : 'fn', T = OF[o], z = DIZ[o], c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = this.fornoPerto(j, o); if (!il) return nao(o === 'fn' ? 'Chegue perto de uma forja' : o === 'cz' ? 'Chegue perto da fogueira' : 'Chegue perto da bancada', o === 'fn' ? '' : T.n + '.');
     const D = il.conta, meu = D === c.dc, junto = meu || this.amigos_(D, c), f = D[o] || (D[o] = { l: [], t: ag, p: {} }); acerta(D, o, ag);
     if (d.a === 'fn') {
       const R = typeof d.k === 'string' && Object.hasOwn(T.R, d.k) && T.R[d.k]; if (!R) return; if (!junto) return nao(z[1][0].toUpperCase() + z[1].slice(1) + ' de ' + D.n, 'Só o dono, os amigos e o grupo dele usam.');
