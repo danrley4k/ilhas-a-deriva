@@ -584,6 +584,13 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - **Sombra:** onde o sol não bate também chega menos luz do céu (`lights_fragment_end`), em todo material com luz, sem custo.
 - **Provas:** `veragua.js` (cenas: praia, mar, nau, bat, por, boia, nada, corre, peixe, pega, vitrine, sombra, custo) e `cardume.js` (regras dos peixes).
 
+### "Site para computador" no celular (25/12, log do Mali-G57: 31 fps na Média)
+
+- Com essa opção do Chrome ligada, a página finge ter 980 pontos de largura em um aparelho de 360. O log mostrava `tela 980x1791`: eram 1,75 milhão de pontos por quadro em uma tela que tem 0,95. As regras (2,6 ms) e o desenho (3,5 ms) estavam ótimos; faltava placa. E os botões saíam pela metade do tamanho.
+- O começo de `index.html` percebe isso, para de ler a página e abre o jogo em uma moldura (`iframe`) com o tamanho de verdade, ampliada para encher a tela. Lá dentro tudo é igual ao modo normal. `MOLD`, em `jogo.js`, é a página de fora: só a tela cheia precisa dela. As medidas guardadas de qualidade e resolução são separadas (`f`).
+- O log diz `na moldura (Site para computador ligado)`. Prova: `modopc.js`.
+- **Corpo de jogador:** a última parte (juntar pontos iguais) saía de uma vez e parava o jogo por 196 ms quando alguém entrava. Agora vai em passos.
+
 ### Só refaz o que se mexeu (25/12)
 
 - **Posições** (`anda` e `mexeu`, perto de `new T.Scene`): o three refazia a posição de tudo em todo quadro. Agora cada objeto guarda a última posição, giro e tamanho (`cM`) e só é refeito se um deles mudou ou se o pai mudou. Quem escreve em `matrix` à mão precisa de `matrixAutoUpdate=false`; esses são refeitos sempre.
