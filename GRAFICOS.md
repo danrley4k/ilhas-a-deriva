@@ -472,6 +472,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **`empPorta(p, x, z, giro, X, Z, pts, ab)`** começa o gesto de quem está indo para a porta. `poseEmp` leva a mão até a folha e acompanha enquanto ela abre: as duas mãos na porta de duas folhas; só a esquerda para quem está com ferramenta na direita. Vale para a porta da casa, as porteiras e a cabine do navio, e também aparece nos outros jogadores.
 - **Quanto abre:** `alvoP` faz a folha andar junto com a mão, a partir de 72 cm do vão. A regra de quem passa (`passaP`) não mudou. As porteiras agora giram para o lado de quem vai (`la`), e não mais contra a pessoa; `porteiraAl` serve às duas.
 
+## Acordar na cama (25/12)
+- **`comecaAcordar(d)`** roda quando o servidor manda acordar em casa depois da queda. `PL` já está de pé ao lado da cama, como antes; só o boneco (`H.aco`) começa deitado na cama mais perto, senta esfregando o olho, põe as pernas para fora, levanta e se espreguiça. Dura 3,75 s, e andar apressa. Sem cama, acorda deitado no chão.
+- **Janela "Você não voltou":** enquanto ela está aberta, o boneco continua dormindo, de olhos fechados. Só quem acordou vê.
+- **Contas:** `poseAcorda` cuida do corpo e `acordando`, chamada junto com `quedas`, do lugar. O colchão fica a 53 cm do piso; quem mudar a altura da cama (`MOVC.cama`) muda `a.h`.
+
 ## Falta fazer
 - **Para os outros verem o peixe:** o aviso `pz` do fim da pesca precisa levar `k` e `kg` quando a pessoa pegou alguma coisa (`this.pertoDe(j, { t: 'pz', id: j.id, k, kg })` em `puxa`, de servidor/pesca.js). A tela já sabe usar.
 
