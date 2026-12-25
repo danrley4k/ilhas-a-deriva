@@ -481,10 +481,12 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **`pranchaP(q, L)`** monta a prancha no comprimento certo, de 25 em 25 cm, em três versões (cerca de 340, 1,2 mil e 4,7 mil triângulos em 5 m): duas longarinas, tábuas gastas com emendas desencontradas, travessas pregadas, balaústres com corda de mão, ganchos de ferro na borda do navio e chapa de ferro na ponta. Fica guardada em `PRG`; `vestePr` troca quando muda a qualidade ou o comprimento, e a escala só acerta os centímetros que faltam.
 - **Peso:** desce tombando cada vez mais rápido, bate com poeira ou respingo, balança e cede no meio. Quem passa por cima faz ceder mais (`pesoPr`, `cedePr`); `pisoPr` acompanha essa curva. Recolhida, ela escorrega para dentro do casco em vez de encolher.
 
+## Passarela das vagas do píer (25/12)
+- `alaP(n, q, pd)`: n braços, três versões. Com `pd` (cais do nível 4 para cima) ganha beirada de blocos de pedra, pilares de pedra, frades de ferro e poste de ferro com lanterna. As medidas são as de `Mundo.ala`.
+
 ## Falta fazer
 - **Para os outros verem o peixe:** o aviso `pz` do fim da pesca precisa levar `k` e `kg` quando a pessoa pegou alguma coisa (`this.pertoDe(j, { t: 'pz', id: j.id, k, kg })` em `puxa`, de servidor/pesca.js). A tela já sabe usar.
 
-- **Passarela das vagas do píer (25/12):** `alaP(n, q)` em jogo.js (n braços, três qualidades). Está no estilo do deque; falta acabamento nos cais de pedra (nível 4 para cima). As medidas são de `Mundo.ala`.
 
 ### Pedido do chat das regras (24/12, 23 h): o que vem nas próximas atualizações
 
