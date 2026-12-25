@@ -36,6 +36,8 @@ class Contas {
     if (c.alt !== 2) { M.subeCasa(c.casa); M.subeCasa(c.qb); c.alt = 2; }      // paredes mais altas
     if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.grande(c.molde, c.tam | 0), c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
     if (c.hv !== M.HV) { const antes = { cenoura: 420, batata: 600, milho: 480, mandioca: 900, melancia: 780, algodao: 1200, abobora: 1800 }, ag = Date.now(); for (const o of c.co || []) if (o.p && antes[o.p]) { const T = antes[o.p]; o.g = Math.min(T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k] && M.COISAS[o.k].rap || 1)) / T * M.PLANTA[o.p].T; o.t = ag; } c.hv = M.HV; }
+    // o canteiro de madeira saiu do jogo (25/12): vira terra arada no mesmo lugar, com a planta que estava nele, e a madeira e a fibra voltam para o baú
+    { const l = (c.co || []).filter(o => o.k === 'canteiro'), ag = Date.now(); if (l.length) { for (const o of l) { if (o.p && M.PLANTA[o.p]) { o.g = Math.min(M.PLANTA[o.p].T, (o.g || 0) + (ag - o.t) / 1000 * (o.w ? 1 : .5) * 1.2); o.t = ag; } o.k = 'arado'; } const v = { madeira: 4 * l.length, fibra: 3 * l.length }; for (const k in v) c.bau[k] += v[k]; c.recados.push({ hor: v, em: ag }); } }
     for (const d in c.mi || {}) { const q = c.mi[d]; if (q && q.t === 'f' && q.a === 'metal') { q.a = 'barra'; q.m = d === 'd' ? 20 : 6; q.n = Math.min(q.m, q.n || 0); } }      // o minério agora vira barra
     { const mc = M.mapaCasa(c.casa); if (M.temLar(mc)) c.feitos.lar = 1; else delete c.feitos.lar; } if (M.currais(c.co).l.length) c.feitos.curral = 1; else delete c.feitos.curral;
     morar.prepara(c); c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
