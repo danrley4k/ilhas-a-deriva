@@ -508,7 +508,7 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 ### Sem piscar e sem travar
 
 - **O número de luzes da cena não muda nunca.** A luz do fogo (`brasa`) saía da cena de dia, e o three trocava o programa de todos os materiais no mesmo quadro: 979 ms parado às 3h30, na hora em que amanheceu. Agora ela fica sempre na cena; apagada vale zero (`brasaViva`) e a conta dela é pulada na placa. A carga também monta um terço de efeitos a menos (130 para 90). Prova: `amanhece.js`.
-- **O primeiro buraco cavado** montava um efeito na hora. `mCava` entrou em `AQG`.
+- **O primeiro buraco cavado** montava um efeito na hora. `mCava` entrou em `AQM`.
 - **Resolução nova entra no quadro seguinte** (`medeQ`), que é desenhado uma vez só. Antes o quadro era desenhado duas vezes e custava de 40 a 80 ms. Depois de baixar, ela espera 70 segundos bons para subir, e o tempo dobra se cair de novo em menos de 60.
 - **Nada vazio vai para a placa.** `InstancedMesh` com `count` 0 é pulado (`layers.test`, perto de `new T.Scene`), menos na primeira vez de cada modelo, para ele já ficar pronto. A cópia que só faz sombra precisa de `soSombra`, senão a sombra some (aconteceu em 24/12). E `S.updateMatrixWorld` pula o que está escondido. Provas: `igual.js` (a imagem com e sem os atalhos, ponto a ponto; rode sempre que mexer nisso), `matrizes.js` (posições iguais às do three), `contagl.js` (pedidos de desenho) e `cpuanda.js` (tempo do processador parado e andando com o dedo).
 - **Cor do céu, do sol e da neblina 10 vezes por segundo** (`climaQ`), e não 60: elas mudam devagar, e cada mudança era mandada de novo a todos os materiais (uns 90 comandos por quadro). Com relâmpago, em todo quadro. Quem chama `clima()` direto continua valendo na hora.
