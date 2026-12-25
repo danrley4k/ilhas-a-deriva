@@ -514,6 +514,23 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **O que mexe:** capim e copas (`vegetal`), água que arrepia e escurece (mar), vela (`uVp`), cabelo e lenço (`balancaP`), corpo inclinado e a mão que segura o chapéu (gesto 10 em `ocioC`), folhas, capim solto e poeira. Nenhuma chamada de desenho a mais.
 - **Para o som (outro chat):** `rajada(PL.x,PL.z)` pode somar no `vento` de `Som.ambiente`, para o assobio subir junto.
 
+## Golfinhos e baleia (25/12)
+- **Só enfeite:** não estão no servidor, não atacam, não batem no barco e não são pescados. Lugar e hora saem do relógio do servidor, então quem está perto vê os mesmos.
+- **`golfinhos(dt)`:** num barco andando em mar fundo, na metade das vezes um grupo acompanha por uns 45 s (`GOL`). Em cada pedaço do mar de 260 m (`passaMar`), de tempos em tempos passa um grupo ou uma baleia (`BAL`): ela sobe três vezes, solta o jato e mergulha com o rabo para fora. Se um barco chega perto, afunda.
+- **Desenho:** `SOLTOS.golfinho` e `SOLTOS.baleia`, focinho em z=0. O material `mMar_` dobra o corpo pelo caminho do salto (`aJ`, `aK`), sem ossos. Uma chamada para todos os golfinhos e uma para a baleia, só quando aparecem.
+- **Peso** (Leve, Média e Alta): 3, 4 e 5 golfinhos. Na Alta, 3,1 mil triângulos cada um, e a baleia 4,1 mil.
+
+## Tora no ombro (25/12)
+- **`comecaTora(p, tipo)`**, chamada em `natureN` quando a árvore cai, para quem deu o golpe (`d.q`). `p.ton` guarda o tempo; `poseTora` faz a pessoa e `maoTora` desenha a tora (`SOLTOS.ombro`, e `ombrob` para o bordo) na malha das coisas de mão, sem material novo.
+- Depois que a árvore encosta no chão (1,95 s), pega, põe no ombro esquerdo e guarda depois de 9 m andando ou 13 s. Bater, comer, nadar ou qualquer ação guarda na hora.
+- Só desenho: a madeira entra na conta no corte, como sempre.
+- **Conserto junto:** o corpo dos outros fica dentro do grupo deles, em 0,0,0. O que lia `p.g.position` ou `p.g.rotation` achava todos no meio do mapa: rosto parado, nada na mão, efeito longe. Em função que serve para qualquer pessoa, use `gDe(p)`.
+
+## Conversa com gestos (25/12)
+- **`comecaConversa(p, texto)`**, chamada em `chegaFala` (canais local e do grupo): escolhe o gesto pelo texto (`GCON`: riso, oi, não, sim, dúvida, vem, aponta; o resto fala com as mãos) e guarda em `p.con`. A boca mexe em `rosto`.
+- Quem está a até 8 m ganha `p.ouv` e vira a cabeça para quem fala (`viraPara`), concordando de vez em quando. Correr, bater ou agir desfaz.
+- Só a mão livre trabalha. Palavra nova: ponha na expressão do gesto em `GCON`.
+
 ## Falta fazer
 - **Atenção com posições (25/12):** objeto parado não é mais recalculado. Se mexer direto em `matrix` ou `matrixWorld`, use `matrixAutoUpdate=false`. Esqueleto novo: `new T.Skeleton(soOssos(lista))`. Um material não pode servir a uma malha e a um `InstancedMesh` (a porta agora usa `mLarP`).
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
