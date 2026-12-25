@@ -146,23 +146,24 @@
   const CANHAO = { min: 9, max: 78, v: 30, raio: 2.6, d: 34, jan: 46, gasta: { bala: 1, polvora: 1 }, carga: n => n >= 15 ? 4.5 : 6.5, forca: n => n >= 19 ? 1.35 : 1 };
   const VELN = n => n >= 16 ? 9 : [13, 12, 11, 10.4, 9.8, 9.2, 8.7, 8.3, 8, 8, 8][n - 5];      // m/s com o vento de lado. Vai caindo do nível 5 ao 13; a jangada do nível 4 faz perto de 18
   /* medidas de cada barco, em metros, vistas de dentro (u para o lado, w para a frente). l meia largura, c meio comprimento, a altura do convés, meia(w) meia largura em cada ponto; ass onde fica quem dirige [u, w, quanto acima do convés]; bau; mastros [u, w, raio]; can lugares dos canhões; cab a cabine {l, w0, w1, h}.
-     n: 0 jangada sem vela, 1 com vela, 5 a 20 navio */
+     n: 0 jangada sem vela, 1 com vela, 5 a 20 navio.
+     cab: { l, w0, w1, h, ud meio da porta, dh meia largura da porta }. can: [u, w, altura do berço]; sem altura, o canhão fica no convés; com ela, fica no porão e só atira para o lado dele */
   const CASCOS = [], casco = n => {
     n = n >= 5 ? Math.min(NAU_MAX, n) : n ? 1 : 0; if (CASCOS[n]) return CASCOS[n]; if (n < 5) { const e = n ? 1.22 : 1, l = 2.05 * e; return CASCOS[n] = { n, nau: 0, e, l, c: 2.45 * e, a: .2 * e, raio: 3.4 * e, rb: 2.35 * e, px: 2.7 * e, lado: 1.9 * e, ass: [0, -1.38 * e, 0], bau: [1.42 * e, -1.5 * e], mastros: n ? [[0, .5 * e, .13 * e]] : [], can: [], cab: null, meia: () => l, vaga: [0, -3.7, Math.PI] }; }
-    const c = (7.3 + (n - 5) * .513) / 2, l = 2.2 + (n - 5) * .055, tipo = n < 7 ? 0 : n < 8 ? 1 : n < 9 ? 2 : 3, a = n >= 13 ? 1.32 + (n - 13) * .01 : [.42, .7, .45, .85][tipo] + (tipo > 2 ? (n - 9) * .018 : 0), cab = n >= 11 ? { l: l * .62, w0: -c + .45, w1: -c + (n >= 18 ? 3.6 : 3), h: 2.05 } : null, s = l - .95;
+    const c = (7.3 + (n - 5) * .513) / 2, l = 2.2 + (n - 5) * .055, tipo = n < 7 ? 0 : n < 8 ? 1 : n < 9 ? 2 : 3, a = n >= 13 ? 1.5 + (n - 13) * .01 : [.42, .7, .45, .85][tipo] + (tipo > 2 ? (n - 9) * .018 : 0), cab = n >= 11 ? { l: l * .72, w0: -c + .45, w1: -c + (n >= 18 ? 3.6 : 3), h: 2.05, ud: n >= 18 ? -.3 : 0, dh: .55 } : null, s = l - .95;
     const meia = tipo < 2 ? () => l : w => { const t = w / c; return l * (t < -.5 ? 1 - .24 * Math.pow(Math.min(1, (-.5 - t) / .5), 1.6) : t < .28 ? 1 : Math.sqrt(Math.max(.012, 1 - Math.pow(Math.min(1, (t - .28) / .72), 2)))); };
+    // 13 em diante: porão. u e l: meio e meia largura do buraco, que fica à direita; desce de w = a (no convés, do lado da cabine) até b (no fundo); f: altura do piso; r e v: até onde ele vai, atrás e na frente
+    const pa = n >= 18 ? cab.w1 + 3.8 : n >= 16 ? -.12 * c + .95 : n >= 13 ? cab.w1 + 1.35 : 0, por = n >= 13 ? { u: l * .42, l: .65, a: pa, b: pa + 2.4, f: -.5, r: -.78 * c, v: .70 * c } : null, cp = n >= 13 && [meia(pa - 1.35) * .97 - .55, pa - 1.35, .02];
     return CASCOS[n] = { n, nau: n, e: 1, tipo, l, c, a, raio: c + .9, rb: c * .62, px: c * .97, lado: l + .25, cab, meia, ass: cab ? n >= 18 ? [0, cab.w1 - 1.1, cab.h + .1] : [0, cab.w1 + .75, 0] : [0, -c + 1.25, 0], bau: n >= 18 ? [-(cab.l - .45), cab.w1 + .5] : cab ? [-(l - .72), cab.w1 + .55] : [l - .72, -c + 1.9], mastros: n < 16 ? [[0, .10 * c, .15]] : [[0, .36 * c, .15], [0, -.12 * c, .17]],
-      can: [[0, tipo < 2 ? c - 1.3 : c * .60], [s, .06 * c], [-s, .06 * c], [-s, -.25 * c]], vaga: [.24 * c, -(l + .55), Math.PI / 2],
-      // 18 em diante: escada na lateral direita da cabine, de w = a (embaixo) até b (no alto). u0 e u1: de que lado a que lado
-      esc: n >= 18 ? { u0: cab.l + .06, u1: cab.l + .96, a: cab.w1 + .45, b: cab.w1 - 1.95 } : null,
-      // 13 em diante: porão. l: meia largura do buraco; desce de w = a (no convés) até b (no fundo); f: altura do piso; r e v: até onde ele vai, atrás e na frente
-      por: n >= 13 ? { l: .5, a: n >= 16 ? .15 * c + 1.02 : -.27 * c, b: n >= 16 ? .15 * c - .98 : .05 * c, f: -.5, r: -.78 * c, v: .70 * c } : null };
+      can: [[0, tipo < 2 ? c - 1.3 : c * .60], cp || [s, .06 * c], cp ? [-cp[0], cp[1], cp[2]] : [-s, .06 * c], [-s, -.25 * c]], por, vaga: [.24 * c, -(l + .55), Math.PI / 2],
+      // 18 em diante: escada na frente da cabine, à direita da porta, de w = a (embaixo) até b (no alto). u0 e u1: de que lado a que lado
+      esc: n >= 18 ? { u0: cab.l - 1.4, u1: cab.l, a: cab.w1 + 2.7, b: cab.w1 + .15 } : null };
   }, MEIAP = (K, w) => K.meia(w) * .56,      // meia largura do piso do porão
   /* onde se pisa num barco, no ponto (u, w) de dentro dele, para quem está com os pés na altura y (contada da base dele): convés, escada e alto da cabine, buraco e fundo do porão. Sem y, o convés. Nulo fora do barco */
   pisoB = (K, u, w, y) => {
     if (!noCasco(K, u, w)) return null; if (!K.nau || y === undefined) return K.a; const P = K.por, E = K.esc;
-    if (P) { const t = (w - P.a) / (P.b - P.a), r = K.a + (P.f - K.a) * t, em = abs(u) < P.l && t > 0 && t < 1; if (em && r <= y + .8 && y < r + .6) return r; if (!em && y < K.a - .7) return P.f; if (em && y < K.a - .7) return P.f; }      // em cima do buraco, longe da ponta de cima da escada, vale o convés: ninguém cai de lado
-    if (E) { const top = K.a + K.cab.h + .08; if (y > top - .85 && abs(u) < K.cab.l + .16 && w > K.cab.w0 - .16 && w < K.cab.w1 + .16) return top; if (u > E.u0 - .1 && u < E.u1 + .1 && w < E.a && w > E.b - .5) { const r = K.a + (top - K.a) * Math.min(1, (E.a - w) / (E.a - E.b)); if (r <= y + .8) return r; } }
+    if (P) { const t = (w - P.a) / (P.b - P.a), r = K.a + (P.f - K.a) * t; if (abs(u - P.u) < P.l && t > 0 && t < 1 && r <= y + .8) return r; if (y < K.a - .7) return P.f; }      // a grade em volta do buraco é quem não deixa cair de lado (noNavioP, em jogo.js)
+    if (E) { const top = K.a + K.cab.h + .08; if (y > top - .85 && abs(u) < K.cab.l + .16 && w > K.cab.w0 - .16 && w < K.cab.w1 + .16) return top; if (u > E.u0 - .05 && u < E.u1 + .05 && w < E.a && w > E.b - .1) { const r = K.a + (top - K.a) * Math.min(1, (E.a - w) / (E.a - E.b)); if (r <= y + .8) return r; } }
     return K.a;
   }, cascoDe = f => casco(f.nau || (f.vela ? 1 : 0)), noCasco = (k, u, w, q = 0) => abs(w) < k.c + q && abs(u) < k.meia(w) + q, temBarco = c => !!c.feitos.nau || c.troncos >= 20 && !!c.amarrada;
   const VIDAJ = f => f.nau ? NAUS[f.nau].v : f.leme ? 340 : f.casco ? 240 : f.vela ? 150 : 100, BATE_V = 3.2, CONSERTAJ = f => f.nau ? { c: { tabua: 5, barra: 2 }, v: 120 } : f.leme ? { c: { tabua: 3, barra: 1 }, v: 80 } : f.casco ? { c: { tabua: 3 }, v: 55 } : { c: { madeira: 6 }, v: 35 };
