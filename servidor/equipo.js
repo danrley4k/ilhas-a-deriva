@@ -14,7 +14,7 @@ module.exports = {
   // mudou de roupa: os outros veem na hora, mesmo com a pessoa parada
   veste(j) { if (j.d) { this.poeTxt(j); j.mudou = true; } },
   fazEq(j, k) {
-    const c = j.conta, o = M.OBRAS[k], E = M.EQUIP[k], nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.modo === 2) return; const l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.35;
+    const c = j.conta, o = M.OBRAS[k], E = M.EQUIP[k], nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.modo === 2 || o.esp) return; const l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.35;
     const f = E.f, veste = E.v && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f); const inv = { ...c.inv }; for (const i in o.c) { if (inv[i] + (em ? c.bau[i] : 0) < o.c[i]) return nao('Falta material'); inv[i] = max(0, inv[i] - o.c[i]); }
     if (!veste && M.usados(inv, c.feitos) >= M.quadrados(c.feitos)) return nao('Mochila cheia', 'Libere um lugar para o equipamento novo.'); this.paga(c, o.c, !em);      // o lugar que o material deixou já conta
     const r = 0; c.eqF = c.eqF || {}; this.xp(c, c.eqF[k] ? 3 : 25); c.eqF[k] = 1; if (k === 'arco' && !c.arcoJa) { c.arcoJa = 1; c.fl = Math.min(M.FLECHA.max, c.fl + 8); } this.ganhaEq(j, novo(c, k, r)); manda(j, { t: 'ob', k, r });
@@ -30,7 +30,7 @@ module.exports = {
   },
   quebra(j, e) { const c = j.conta, f = M.EQUIP[e.k].f, some = !e.r; e.u = 1; e.on = 0; if (some) c.eq.splice(c.eq.indexOf(e), 1); const o = c.eq.find(o => o !== e && M.EQUIP[o.k].f === f && inteiro(o)); if (o && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f)) poe(c, o); else sinc(c); manda(j, { t: 'qb', k: e.k, o: o ? 1 : undefined, s: some ? 1 : undefined, r: e.r || undefined }); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j); },
   // qual equipamento de verdade está fazendo o serviço
-  qualEq(c, b) { const f = c.feitos; return b === 'espada' ? f.espada2 ? 'espada2' : 'espada' : b === 'machado' ? f.machado2 ? 'machado2' : 'machado' : b === 'picareta' ? ['', 'picareta', 'picareta2', 'picareta3'][M.nvPic(f)] : b; },
+  qualEq(c, b) { const f = c.feitos; return b === 'espada' ? f.espada2 ? 'espada2' : 'espada' : b === 'especial' ? f.especial : b === 'machado' ? f.machado2 ? 'machado2' : 'machado' : b === 'picareta' ? ['', 'picareta', 'picareta2', 'picareta3'][M.nvPic(f)] : b; },
   gastaArma(j, w) { const a = M.armaDe(j.conta.feitos, w); if (a !== 'soco') this.gasta(j, this.qualEq(j.conta, a)); },
   gastaCorpo(j) { for (const e of [...(j.conta.eq || [])]) if (e.on && M.EQUIP[e.k].v) this.gasta(j, e.k); },
   // morreu: tudo que está com a pessoa gasta uma parte, em uso ou não. O que estava em uso e quebrou dá lugar ao reserva

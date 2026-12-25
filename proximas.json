@@ -1,11 +1,7 @@
 [
   {
-    "n": "Armas especiais",
-    "d": "Cada uma com um efeito que se mexe, como a Espada de Fogo com a lâmina em chamas",
-    "f": 1
-  },
-  {
     "n": "Animais e comidas novas",
-    "d": "Ovo, lã e leite de cada animal, animais novos e receitas com esses recursos"
+    "d": "Ovo, lã e leite de cada animal, animais novos e receitas com esses recursos",
+    "f": 1
   }
 ]
