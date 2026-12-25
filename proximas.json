@@ -1,12 +1,8 @@
 [
   {
-    "n": "Cada baú com as suas coisas",
-    "d": "Cada baú guarda o que você puser nele, e sementes e ferramentas também entram",
-    "f": 1
-  },
-  {
     "n": "Ilhas dos jogadores fixas no mar",
-    "d": "Todas as ilhas no mesmo lugar, e o minimapa mostrando os 20 jogadores"
+    "d": "Todas as ilhas no mesmo lugar, e o minimapa mostrando os 20 jogadores",
+    "f": 1
   },
   {
     "n": "Cair e esperar ajuda",
