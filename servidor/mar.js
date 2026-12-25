@@ -225,11 +225,13 @@ class Mar {
       case 'jt': return this.tomaJangada(j);
       case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': case 'go': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
-        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
-        const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (D < .5 || D > M.ARCO.alcance + 3) return;
+        // d.v: tiro livre para uma direção, até para o céu (lancaF). ARCO.livre: até onde a mira alcança alguém ou o chão
+        const tres = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite); if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !tres(d.v) && !tres(d.c)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
+        const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, dl = tres(d.v) ? hypot(...d.v) : 0; if (tres(d.v) && !(dl > .5 && dl < 2)) return; const lv = dl ? M.lancaF([j.x, y0, j.z], d.v.map(v => v / dl), (x, z) => max(0, this.alt(x, z))) : null; if (lv) d.c = lv.b;
+        const D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (!lv && (D < .5 || D > M.ARCO.livre + 3)) return; const h = lv ? lv.h : D > M.ARCO.alcance ? D * D * .00117 : undefined;
         const a = [j.x, y0, j.z].map(r2), b = [d.c[0], max(-6, min(y0 + 30, d.c[1])), d.c[2]].map(r2), casas = this.ils.filter(il => il.pc.size && hypot(j.x - il.x, j.z - il.z) < 80);
-        const kf = M.paraVoo(a, b, (x, z) => this.alt(x, z), (u, q) => casas.some(il => M.cruzaParede(il.pc, u[0] - il.x, u[2] - il.z, q[0] - il.x, q[2] - il.z, (u[1] + q[1]) / 2))), T = max(60, D / M.ARCO.vel * 1000), n = this.nFle = (this.nFle || 0) % 1e6 + 1;
-        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), n }, 160); return;
+        const kf = M.paraVoo(a, b, (x, z) => this.alt(x, z), (u, q) => casas.some(il => M.cruzaParede(il.pc, u[0] - il.x, u[2] - il.z, q[0] - il.x, q[2] - il.z, (u[1] + q[1]) / 2)), h), T = lv ? lv.T * 1000 : max(60, D / M.ARCO.vel * 1000), n = this.nFle = (this.nFle || 0) % 1e6 + 1;
+        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, h, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), h: h && r2(h), n }, 160); return;
       }
       case 'fz': {                                                  // fazer um feixe de flechas
         if (!pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!paga(M.FLECHA.c)) return;
@@ -437,7 +439,7 @@ class Mar {
   }
   // flecha da mira livre: a cada passo, vê quem está no pedaço que ela acabou de voar. Devolve true quando acabou
   flechaLivre(f, ag) {
-    const { j } = f; if (j.mar !== this) return true; const k = min(f.kf, (ag - f.t0) / f.T), A = M.voo(f.a, f.b, f.u), B = M.voo(f.a, f.b, k), dx = B[0] - A[0], dz = B[2] - A[2], L = dx * dx + dz * dz || 1; f.u = k; let m = null, ms = 2;
+    const { j } = f; if (j.mar !== this) return true; const k = min(f.kf, (ag - f.t0) / f.T), A = M.voo(f.a, f.b, f.u, f.h), B = M.voo(f.a, f.b, k, f.h), dx = B[0] - A[0], dz = B[2] - A[2], L = dx * dx + dz * dz || 1; f.u = k; let m = null, ms = 2;
     const passa = (x, y, z, r, alto, o) => { const s = max(0, min(1, ((x - A[0]) * dx + (z - A[2]) * dz) / L)), h = A[1] + (B[1] - A[1]) * s; if (s < ms && hypot(A[0] + dx * s - x, A[2] + dz * s - z) < r && h > y - .3 && h < y + alto) { ms = s; m = o; } };
     for (const v of this.js.values()) if (v !== j && v.d && ag > (v.imune || 0)) passa(v.x, v.modo === 1 ? .3 : v.modo === 2 ? -.7 : v.d[2], v.z, .7 + min(.6, abs(v.modo === 1 ? v.d[11] : v.d[5]) * .07) + (v.car ? .4 : 0), 2, { v });
     for (const il of [...this.ils, this.mol]) if (il.mol || il.m && il.ini && (il.atq || hypot(il.x - A[0], il.z - A[2]) < il.m.r + 40)) for (const e of il.ini) passa(e.x, this.altB(e), e.z, e.f.r + .4 + min(.4, e.f.mol ? 0 : e.vs * .06), (e.f.ht || (e.pir ? 1.85 : 1.2) * e.f.e) + .3, { e, il });

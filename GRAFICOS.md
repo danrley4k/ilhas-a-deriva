@@ -452,8 +452,8 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 
 ## Falta fazer
 
+- **PRIMEIRO DA FILA: prancha do navio (25/12).** O dono do jogo achou a atual "artificial demais". Hoje `praG()` é um modelo simples (três tábuas e travessas) esticado no comprimento, só para funcionar. Fazer as três versões: madeira com desgaste e grossura de verdade, travessas pregadas, corrimão de corda com balaústres, ferragem que prende na borda do navio, ponta que assenta na areia ou no deque, e a descida com peso (cede e balança um pouco ao encostar). Não esticar a textura: repetir tábuas conforme o comprimento (3 a 10 m). Medidas e pontos: `pranchas(dt)`; quem pisa usa `pisoPr`.
 - **Passarela das vagas do píer (25/12):** `alaP(n, q)` em jogo.js (n braços, três qualidades). Está no estilo do deque; falta acabamento nos cais de pedra (nível 4 para cima). As medidas são de `Mundo.ala`.
-- **Prancha do navio (25/12):** `praG()` é um modelo simples só, esticado no comprimento. Faltam as três versões.
 
 ### Pedido do chat das regras (24/12, 23 h): o que vem nas próximas atualizações
 
