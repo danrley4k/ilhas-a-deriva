@@ -414,6 +414,23 @@ Triângulos por pessoa, antes e depois:
 - **Fogueira:** a luz (`brasa`) ficou mais laranja e o tremor menos regular.
 - O céu tem `defines.QV`, trocado em `vidaQ()`.
 
+## Tiro do canhão, lida com os animais e luva de corsário (três versões, 25/12)
+
+**Tiro do canhão.** Tudo nasce em `chegaTiroC` (mensagem `ct`), que chama `recua(q, x, z, K)`: ele acha a boca do canhão, chama `disparo(M, D, n, B)` e põe a bala saindo de lá. A mensagem `pj` de `bomba` só cria a bala.
+- **Por nível do navio (`nvTiro`):** 5 a 9, uma língua de fogo; 10 em diante, mais dois jatos de lado; 15 (o que carrega mais rápido), um anel de fumaça e respingo na água; 19 (bala mais forte), língua dupla e brasas. Tamanho do fogo, quantidade de fumaça, recuo e tremor crescem junto.
+- **Clarão:** `mTic`, uma malha só para todos os tiros (2 triângulos por peça), que só aparece por uns 0,2 s. `clarTi` leva a luz da `brasa` para a boca nesse instante; não há luz nova na cena.
+- **Fumaça:** as partículas de sempre, com rumo dado (`tufoT`). Por tiro: 6 a 14 na Leve, 12 a 26 na Média e 20 a 43 na Alta.
+- **Recuo:** `recuos` empurra o canhão e a base redonda fica parada. `canRec(g)` separa os dois com a mesma memória (só muda o trecho desenhado: `userData.sb` agora aceita `[sombra, quantos, início, quantos]`, e `sombraS` entende). É uma chamada a mais por tiro, durante 1,5 s.
+
+**Tosquiar e ordenhar.** `minhaLida(a)` começa o gesto quando mando `gl` ou `gt`. É só desenho: o corpo caminha até o lado do animal, trabalha uns 3 s e volta; `PL.x` e `PL.z` não mudam, e andar, atacar ou pegar outra coisa larga o gesto na hora. Com cerca no caminho, no barco ou longe demais, vale o gesto de pegar do chão.
+- Poses em `MAOS.tosa` e `MAOS.ordenha`. Enquanto isso o animal fica quieto na tela (`a.seg`) e depois anda até onde o servidor diz (`andaG`). A lã encolhe aos poucos (`a.lv` segue `a.la`).
+- Tesoura, balde e leite (`SOLTOS.tesoura`, `balde`, `leiteb`): no máximo 3 chamadas, só enquanto alguém trabalha. Triângulos nas três versões: tesoura 96, 290 e 702; balde com leite 370, 750 e 1.312.
+- Partícula nova: `k: 6`, tufo de lã.
+- **Os outros:** quem está perto vê a tosquia, porque o `la` da ovelha cai para todo mundo (`viuLida`). A ordenha dos outros não aparece: o `lt` só vai para o dono. **Para o chat do servidor, se quiser:** mandar um aviso para quem está perto quando alguém ordenha (id da pessoa e do animal); no cliente basta chamar `comecaLida(P.p, a, P.x, P.y, P.z)`.
+- **Som:** não pus nenhum. Os momentos bons são os do `f.so` em `lidas` (a tesoura e cada jato de leite).
+
+**Luva de corsário.** Punho comprido de couro com forro vermelho, galão e bordado: grupo 55 sem o casaco, 56 por cima da manga dele e 58 para os frisos da mão. Com a luva e o casaco juntos, o punho e a renda do casaco (grupos 42 e 41 de `moldeCo`) somem. Uma pessoa vestida ganhou de 0,2 a 0,4 mil triângulos, sem chamada a mais. O pulso, que ficava cor de pele em qualquer luva, agora é pintado.
+
 ## Falta fazer
 
 ### Pedido do chat das regras (24/12, 23 h): o que vem nas próximas atualizações
