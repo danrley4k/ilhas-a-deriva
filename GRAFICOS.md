@@ -468,10 +468,22 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Modelos:** `SOLTOS.px_*`, em três versões: os cinco peixes, a alga, a bota, a garrafa e a concha, pendurados pela boca. O tamanho segue o peso. São pedidos ao `prepara` quando a linha é lançada.
 - **Contas:** `poseFis` cuida do corpo; `poeFisga`, chamada em `maosCheias`, cuida da vara, da linha e do peixe. Uma chamada de desenho enquanto dura.
 
+## Portas empurradas com a mão (25/12)
+- **`empPorta(p, x, z, giro, X, Z, pts, ab)`** começa o gesto de quem está indo para a porta. `poseEmp` leva a mão até a folha e acompanha enquanto ela abre: as duas mãos na porta de duas folhas; só a esquerda para quem está com ferramenta na direita. Vale para a porta da casa, as porteiras e a cabine do navio, e também aparece nos outros jogadores.
+- **Quanto abre:** `alvoP` faz a folha andar junto com a mão, a partir de 72 cm do vão. A regra de quem passa (`passaP`) não mudou. As porteiras agora giram para o lado de quem vai (`la`), e não mais contra a pessoa; `porteiraAl` serve às duas.
+
+## Acordar na cama (25/12)
+- **`comecaAcordar(d)`** roda quando o servidor manda acordar em casa depois da queda. `PL` já está de pé ao lado da cama, como antes; só o boneco (`H.aco`) começa deitado na cama mais perto, senta esfregando o olho, põe as pernas para fora, levanta e se espreguiça. Dura 3,75 s, e andar apressa. Sem cama, acorda deitado no chão.
+- **Janela "Você não voltou":** enquanto ela está aberta, o boneco continua dormindo, de olhos fechados. Só quem acordou vê.
+- **Contas:** `poseAcorda` cuida do corpo e `acordando`, chamada junto com `quedas`, do lugar. O colchão fica a 53 cm do piso; quem mudar a altura da cama (`MOVC.cama`) muda `a.h`.
+
+## Prancha do navio (25/12)
+- **`pranchaP(q, L)`** monta a prancha no comprimento certo, de 25 em 25 cm, em três versões (cerca de 340, 1,2 mil e 4,7 mil triângulos em 5 m): duas longarinas, tábuas gastas com emendas desencontradas, travessas pregadas, balaústres com corda de mão, ganchos de ferro na borda do navio e chapa de ferro na ponta. Fica guardada em `PRG`; `vestePr` troca quando muda a qualidade ou o comprimento, e a escala só acerta os centímetros que faltam.
+- **Peso:** desce tombando cada vez mais rápido, bate com poeira ou respingo, balança e cede no meio. Quem passa por cima faz ceder mais (`pesoPr`, `cedePr`); `pisoPr` acompanha essa curva. Recolhida, ela escorrega para dentro do casco em vez de encolher.
+
 ## Falta fazer
 - **Para os outros verem o peixe:** o aviso `pz` do fim da pesca precisa levar `k` e `kg` quando a pessoa pegou alguma coisa (`this.pertoDe(j, { t: 'pz', id: j.id, k, kg })` em `puxa`, de servidor/pesca.js). A tela já sabe usar.
 
-- **PRIMEIRO DA FILA: prancha do navio (25/12).** O dono do jogo achou a atual "artificial demais". Hoje `praG()` é um modelo simples (três tábuas e travessas) esticado no comprimento, só para funcionar. Fazer as três versões: madeira com desgaste e grossura de verdade, travessas pregadas, corrimão de corda com balaústres, ferragem que prende na borda do navio, ponta que assenta na areia ou no deque, e a descida com peso (cede e balança um pouco ao encostar). Não esticar a textura: repetir tábuas conforme o comprimento (3 a 10 m). Medidas e pontos: `pranchas(dt)`; quem pisa usa `pisoPr`.
 - **Passarela das vagas do píer (25/12):** `alaP(n, q)` em jogo.js (n braços, três qualidades). Está no estilo do deque; falta acabamento nos cais de pedra (nível 4 para cima). As medidas são de `Mundo.ala`.
 
 ### Pedido do chat das regras (24/12, 23 h): o que vem nas próximas atualizações
