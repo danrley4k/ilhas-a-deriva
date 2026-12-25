@@ -223,14 +223,15 @@ O desenho está pronto em `MOVC`, em jogo.js, e entra na mesma malha da horta (`
 - **Peso** (triângulos na Leve, Média e Alta): lampião 0,3, 0,5 e 2,2 mil; tocha 0,4, 0,6 e 1,7 mil; cama 0,4, 1,2 e 4,4 mil.
 - Falta ícone para a barra de construir, se precisar.
 
-## Mudas de árvore (três versões, falta ligar as regras)
+## Mudas de árvore (três versões, no jogo)
 
 O desenho está em `cova` e `muda`, em `public/horta.js`, e entra na mesma malha da horta (`I.cog`). As folhas balançam com o vento.
 
-- **Cova:** `COISAS.cova` (meia largura e meio fundo de 0,5). `w` diz se está regada: a terra escurece e brilha.
-- **Árvores:** `arvore` (mata), `palma` (coqueiro, nasce de um coco) e `pinheiro`. Use esses nomes em `PLANTA`, com `T` e `da`: a fase sai de `faseC`, como nas plantas da horta.
-- **Fases:** 0 recém-plantada com estaca, 1 pequena, 2 jovem (2 m). A fase 3 mostra a 2: quando ela chegar, troque a cova por uma árvore de verdade da ilha (`I.nos`), que já tem corte, sombra e versão de longe.
-- **Peso** (triângulos da fase 2 na Leve, Média e Alta): árvore 0,2, 0,7 e 3,0 mil; coqueiro 0,1, 0,6 e 1,8 mil; pinheiro 0,3, 0,7 e 2,1 mil. Com muitas mudas plantadas, um limite por ilha (8 a 10) mantém a Alta leve.
+- **Como entra:** a árvore plantada é uma planta da ilha (`I.nos`, no fim da lista), com `n.jov` enquanto cresce. Nesse tempo o nó não é desenhado, e `fazCo` põe a cova e a muda na malha da horta (`mudasDe`, `faseM`). Quando fica pronta, o nó aparece crescendo do tamanho da fase 2 até o normal.
+- **Cova:** `v.0` seca e `v.1` molhada (hoje só a seca: muda não precisa de água).
+- **Árvores:** `arvore` (mata), `palma` (coqueiro, nasce de um coco) e `pinheiro`. O `bordo` é a `arvore` com a folha vermelha (o chat das regras fez só a cor; pode trocar por um modelo próprio).
+- **Fases:** 0 recém-plantada com estaca, 1 pequena, 2 jovem (2 m).
+- **Peso** (triângulos da fase 2 na Leve, Média e Alta): árvore 0,2, 0,7 e 3,0 mil; coqueiro 0,1, 0,6 e 1,8 mil; pinheiro 0,3, 0,7 e 2,1 mil. O jogo deixa 10 crescendo ao mesmo tempo, e 24 árvores plantadas por ilha.
 - Muda nova: uma função em `muda`. O nome entra sozinho na lista `mudas`.
 
 ## Armas especiais e armas aprimoradas (três versões, falta ligar as regras)
@@ -416,7 +417,7 @@ O dono do jogo mandou seguir a lista sem parar. As regras saem com um modelo sim
    - O traje de corsário usa o casaco e o chapéu do capitão do Navio Mercante (`moldeCo`). Falta, se quiser: costura e textura de couro na Alta nas calças, calça listrada e luva de punho largo mais bonita. Ícones em `ICO.capacete`, `_1` e `_2`.
 3. **Morar junto (no ar):** até 4 pessoas na mesma ilha, e ela cresce uma faixa de praia por morador. O molde maior vem de `Mundo.grande(i, g)` (g de 1 a 3), com `m.i` próprio (100 em diante) e `m.base` = o molde de sempre: quem guarda coisa por `m.i` funciona sozinho; quem usa `MOLDES[r.m]` precisa usar `moldeDe(r)`. Falta: uma placa de madeira na entrada do píer com os nomes dos moradores (`I.d.n` e `I.d.mo`). O texto eu ponho por cima.
 4. **Iluminação (no ar):** `COISAS.lampiao` e `COISAS.tocha` já estão no jogo, com os modelos de vocês, na terra e no piso da casa. Se quiser, falta um lampião de parede (`lampPar`) e um poste para caminho (`poste`), com a chama e o clarão no mesmo jeito de `LUZC`.
-5. **Mudas de árvores:** a muda no chão em três tamanhos (recém-plantada, média, quase adulta) para cada árvore das ilhas: palmeira, bordo, pinheiro com neve e as da mata. E o ícone da muda na mochila (`muda`).
+5. **Mudas de árvores (no ar):** com os modelos de vocês (seção "Mudas de árvore"). Os ícones `muda`, `mpalma`, `marvore`, `mpinheiro` e `mbordo` são meus e simples. Falta, se quiser: um `bordo` próprio em `muda` e folhas caídas embaixo do bordo plantado (`caidas` só olha as plantas de fábrica).
 6. **Aprimorar armas, de +1 a +5:** o Mestre Bigorna (um ferreiro forte, de avental de couro e braço grosso, ao lado de uma bigorna grande, no Navio Mercante). Brilho na arma conforme o nível: +1 e +2 fio claro, +3 brilho azul, +4 roxo, +5 dourado com faíscas. Efeito de deu certo e de deu errado na bigorna.
 7. **Armas especiais, feitas com os itens raros:** `martelo` de fogo (Coração do Colosso, com brasa na cabeça), `sabre` pirata (Bússola do Almirante), `arpao` (Olho do Polvo), `adaga` (Presa do Lobo Branco), `machadog` machado de guerra (Garra do Urso) e a `lamina` negra (Pérola Negra). Na mão, no chão e o ícone de cada uma.
    - **Efeito vivo na arma (o dono pediu em 24/12, 23:05: "espada de fogo aparecer o fogo na espada se mexendo"):** toda arma especial tem um efeito preso nela, que se mexe o tempo todo na mão, e não só no golpe. Tem de aparecer também na mão dos outros jogadores. Entra a **espada de fogo** (`espfogo`), que ainda não existia.

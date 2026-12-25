@@ -43,7 +43,7 @@ module.exports = {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (j.modo !== 0) return;
     if (d.a === 'pc') {                                             // pôr uma coisa na própria ilha
       const T = Object.hasOwn(M.COISAS, d.k) && M.COISAS[d.k]; if (!casa || !T || ![d.x, d.z, d.r].every(Number.isFinite) || hypot(j.x - casa.x - d.x, j.z - casa.z - d.z) > 16) return; c.co = c.co || [];
-      if (d.k === 'arado') return; for (const k in T.c) if (c.inv[k] + c.bau[k] < T.c[k]) return nao('Falta material'); if (this.poeCoisa(j, casa, d.k, d.x, d.z, d.r, Number.isFinite(d.g) ? d.g : undefined)) { this.paga(c, T.c); this.mudou(j); } return;      // terra arada só com a enxada
+      if (d.k === 'arado') return; if (T.muda) return this.plantaMuda(j, casa, d, T); for (const k in T.c) if (c.inv[k] + c.bau[k] < T.c[k]) return nao('Falta material'); if (this.poeCoisa(j, casa, d.k, d.x, d.z, d.r, Number.isFinite(d.g) ? d.g : undefined)) { this.paga(c, T.c); this.mudou(j); } return;      // terra arada só com a enxada
     }
     if (d.a === 'cn') { const o = casa && (c.co || []).find(o => o.k === 'cama' && o.id === d.id); if (!o || hypot(j.x - casa.x - o.x, j.z - casa.z - o.z) > 5) return; c.cama = o.id; nao('Esta é a sua cama', 'Quando você cair, acorda aqui.'); return this.mudou(j); }
     if (d.a === 'tc') {                                             // tirar: o material volta, e a semente de quem estava crescendo também

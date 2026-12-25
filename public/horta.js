@@ -104,7 +104,7 @@ window.MODELO_HORTA = ({ levaG, blocoG, miG, ss, ruido, unG, nvZ, P, ico3, cub }
   };
 
   /* mudas de árvore: a cova e três fases (0 recém-plantada, 1 pequena, 2 jovem). A quarta é a árvore de sempre do jogo. O pé sai de (0, .04, 0).
-     arvore é a da mata, palma o coqueiro (nasce de um coco) e pinheiro o da ilha gelada */
+     arvore é a da mata, bordo a de folha vermelha, palma o coqueiro (nasce de um coco) e pinheiro o da ilha gelada */
   const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const cova = agua => F => {
     const { Z } = F, q = nvZ(Z), c = agua ? '#3a2415' : '#77502f', c2 = agua ? '#50331d' : '#96683f', c3 = agua ? '#241509' : '#4a2f1b', borda = r => Math.exp(-(((r - .335) / .085) ** 2));
@@ -120,13 +120,15 @@ window.MODELO_HORTA = ({ levaG, blocoG, miG, ss, ruido, unG, nvZ, P, ico3, cub }
   const fronde = (F, p, a, L, e, c, n, k1, k2) => { const { Z } = F, q = nvZ(Z), em = t => [p[0] + sin(a) * L * t * (1 - .12 * t), p[1] + L * (e * t - c * t * t), p[2] + cos(a) * L * t * (1 - .12 * t)]; if (!q) { folha(F, p, a, L, L * .125, e, c, k1, k2, 3, 2, { b: .2, v: .7 }); return; }
     talo(F, [[...em(0), L * .016], [...em(.35), L * .012], [...em(.7), L * .008], [...em(1), L * .003]], Z(1, 3, 6), Z(3, 3, 5), '#9aa84e'); for (let j = 0; j < n; j++) { const t = .16 + .82 * j / (n - 1), P0 = em(t), l = L * .40 * pow(sin(PI * (.20 + .70 * t)), .8), inc = e - 2 * c * t; for (const s of [1, -1]) folha(F, P0, a + s * (1.05 - .62 * t), l, L * .024, inc * .55 + .16, .55 + .25 * t, k1, k2, Z(1, 2, 3), 1, { b: .30, v: .2 }); } };
   const muda = {
-    arvore(F, f) {
-      const { Z } = F, q = nvZ(Z), H = [.60, 1.05, 1.95][f], r = [.0100, .017, .042][f], tx = .03 * H, em = t => [tx * sin(t * 2.6), .03 + (H - .03) * t, -tx * .8 * t * t], K = ['#35702a', '#559a36', '#86c654', '#a2da68'];
+    arvore(F, f, K = ['#35702a', '#559a36', '#86c654', '#a2da68'], K0 = ['#5f9f3a', '#b0dc74', '#84c154']) {
+      const { Z } = F, q = nvZ(Z), H = [.60, 1.05, 1.95][f], r = [.0100, .017, .042][f], tx = .03 * H, em = t => [tx * sin(t * 2.6), .03 + (H - .03) * t, -tx * .8 * t * t];
       talo(F, [[0, -.05, 0, r * 1.5], [...em(.06), r * 1.12], [...em(.35), r * .92], [...em(.68), r * .62], [...em(.93), r * .30]], Z(2, 4, 9), Z(4, 6, 11), (X, y, W, u, A) => f ? miG('#5d432d', '#8b6c4a', .5 + .5 * sin(A * 2 * PI * 4 + y * 9)) : miG('#7a6a3e', '#86a951', u), { tipo: f ? 10 : 0, des: q > 1 && f > 1 ? ((u, A) => .05 * sin(A * 2 * PI * 5 + u * 6)) : null });
-      if (!f) { const n = Z(5, 7, 10); for (let k = 0; k < n; k++) { const t = .34 + .66 * k / (n - 1), a = k * 2.4, s = 1 - .35 * t; folha(F, em(t), a, .21 * s + .04, .054 * s + .008, .95 + t * .7, .95, '#5f9f3a', t > .8 ? '#b0dc74' : '#84c154', Z(2, 3, 5), Z(1, 2, 2), { b: .20, v: .45 }); } estaca(F, .62, .30); return; }
+      if (!f) { const n = Z(5, 7, 10); for (let k = 0; k < n; k++) { const t = .34 + .66 * k / (n - 1), a = k * 2.4, s = 1 - .35 * t; folha(F, em(t), a, .21 * s + .04, .054 * s + .008, .95 + t * .7, .95, K0[0], t > .8 ? K0[1] : K0[2], Z(2, 3, 5), Z(1, 2, 2), { b: .20, v: .45 }); } estaca(F, .62, .30); return; }
       const nb = f > 1 ? Z(5, 6, 8) : Z(3, 4, 5), rb = [0, .155, .31][f]; for (let i = 0; i < nb; i++) { const t = lerp(f > 1 ? .46 : .42, .84, i / (nb - 1)), a = i * 2.4 + .6, l = H * lerp(.27, .15, i / (nb - 1)), p = em(t), e = [p[0] + sin(a) * l, p[1] + l * .52, p[2] + cos(a) * l]; talo(F, [[...p, r * .50], [lerp(p[0], e[0], .55), lerp(p[1], e[1], .42), lerp(p[2], e[2], .55), r * .36], [...e, r * .16]], Z(1, 2, 4), Z(3, 4, 6), '#6f5338', { tipo: 10 }); tufo(F, e, rb * lerp(1, .82, i / (nb - 1)), Z(3, 11, f > 1 ? 38 : 26), f > 1 ? .23 : .150, i, K); }
       tufo(F, em(1), rb * .95, Z(3, 11, f > 1 ? 38 : 26), f > 1 ? .23 : .150, 9, K); if (f < 2) estaca(F, .72, .46);
     },
+    // o bordo é a mesma muda, com a folha vermelha
+    bordo(F, f) { muda.arvore(F, f, ['#7e2119', '#b93320', '#e0592b', '#f08a3c'], ['#a83a24', '#f0a04a', '#d9562e']); },
     palma(F, f) {
       const { Z } = F, q = nvZ(Z);
       if (f < 2) { const co = v => [v[0] * (1 + .04 * sin(v[1] * 40)), v[1], v[2]]; F.esf([.0, .055, .0], [.098, .082, .112], [0, .25, 1], Z(4, 6, 10), Z(7, 10, 18), PI, { em: co, tipo: 10, cor: (X, y, W, u, A) => miG('#4f3320', '#8a6239', .5 + .5 * sin(A * 2 * PI * 6 + u * 5) * (q ? .7 : .3)) }); }

@@ -5,7 +5,7 @@
    c.dc: a conta dona da ilha em que a pessoa mora (ela mesma, se for a dela). Compare sempre il.conta e a.dono com c.dc.
    Ninguém é teletransportado: para mudar, a pessoa precisa estar em pé na ilha do dono; ao sair, a ilha dela aparece no mar e ela vai de barco. */
 const M = require('../public/mundo.js'), { hypot, max, min, abs } = Math;
-const ILHA = ['bau', 'be', 'bp', 'mv', 'casa', 'co', 'coN', 'gado', 'cria', 'cortes', 'dn', 'qb', 'fg', 'fn', 'cp', 'pd', 'cq', 'rac', 'escudo', 'molde', 'tam', 'lugar'];
+const ILHA = ['bau', 'be', 'bp', 'mv', 'casa', 'co', 'coN', 'gado', 'cria', 'cortes', 'pm', 'dn', 'qb', 'fg', 'fn', 'cp', 'pd', 'cq', 'rac', 'escudo', 'molde', 'tam', 'lugar'];
 const FEITOS_I = new Set(['mesa', 'bau', 'lar', 'cama', 'forja', 'tranca', 'carp', 'pedr', 'fogueira', 'chuva', 'cocho', 'cercado', 'cercado2', 'curral', 'farol', 'farol2', 'farol3', 'farol4', 'farol5', ...Object.keys(M.NVC)]);
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const camas = c => (c.co || []).filter(o => o.k === 'cama').length;
@@ -66,7 +66,7 @@ const Jogo = {
   cabeEm(H, g) {
     const de = M.grande(H.molde, H.tam), m = M.grande(H.molde, g), igual = (x, z) => abs(M.altM(m, x, z) - M.altM(de, x, z)) < .12, L = M.LADO;
     for (const p of [...H.casa, ...H.qb]) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5]]) if (!igual((p[1] + a) * L, (p[2] + b) * L)) return false;
-    for (const o of H.co || []) if (!igual(o.x, o.z)) return false; for (const k in H.mv || {}) if (Array.isArray(H.mv[k]) && !igual(H.mv[k][0], H.mv[k][1])) return false; return !(H.bp && H.bp !== 0 && !igual(H.bp[0], H.bp[1]));
+    for (const o of [...(H.co || []), ...(H.pm || [])]) if (!igual(o.x, o.z)) return false; for (const k in H.mv || {}) if (Array.isArray(H.mv[k]) && !igual(H.mv[k][0], H.mv[k][1])) return false; return !(H.bp && H.bp !== 0 && !igual(H.bp[0], H.bp[1]));
   },
   // sair (quem), por vontade própria ou porque o dono pediu. A ilha da pessoa aparece no mesmo mar; se ela está fora do jogo, aparece quando ela entrar
   saiDeCasa(j, id) {

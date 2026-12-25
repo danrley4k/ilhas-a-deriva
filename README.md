@@ -364,6 +364,16 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 - **Chuva:** `chuvaEm` fica em `mundo.js` e sai do relógio, igual para o servidor e para a tela. Mudar a conta muda as duas coisas juntas.
 - **Cenoura e batata** também nascem sozinhas nas ilhas do tesouro (`TIPOS.cenouraM` e `batataM`, `mato`): a cada volta da ilha, só parte delas está lá. Dão o legume e a semente. As caixas, às vezes, trazem o legume.
 
+## Árvores plantadas (25/12, servidor/arvores.js)
+
+- **Tirar a muda:** pá na mão, perto de uma árvore (`{a:'mu', i, n}`). Palmeira, árvore da mata, pinheiro e bordo (`M.MUDA`). A árvore continua em pé, e a mesma só dá outra depois de 30 min (`MUDA_V`, em `il.mz`, só na memória). A muda fica em `c.sem`, com as sementes, e não se perde na morte.
+- **Plantar:** Construir, Horta, Mudas (`COISAS.mpalma`, `marvore`, `mpinheiro`, `mbordo`; pedido `pc`). Precisa de terra, céu aberto e distância das outras (`podeCoisa`). Até 24 por ilha (`ARVS`), 10 crescendo ao mesmo tempo (`NOVAS`).
+- **Crescer:** sozinha, sem regar, com a pessoa fora também: 40 min a palmeira, 50 a da mata e o pinheiro, 2 h o bordo. Enquanto cresce, não dá para cortar. Depois é uma árvore como as outras: dá madeira (ou bordo) e volta sozinha.
+- **Mudar de lugar:** a pá em uma árvore plantada tira ela e devolve a muda. Só quem mora na ilha.
+- **Como fica guardado:** `c.pm = [{ k, x, z, r, s, ate, c }]`, da ilha (está em `ILHA`, em `morar.js`). Entra no fim de `il.m.plantas` por `M.arvoredo`, então corte, volta, caminho dos bichos e piso funcionam igual. A posição na lista muda quando a ilha cresce ou uma sai: `arvores(il)` refaz e guarda o estado de cada uma; o corte delas fica em `c`, não em `c.cortes`.
+- **Na tela:** `pm` vai na receita da ilha. `I.m` de ilha de casa é uma cópia do molde (`I.m.bs` é o molde): compare com `semBs(I.m)`. `trocaArv` refaz só o tipo de árvore que mudou.
+- Teste: `mudas.js` (servidor) e `vermuda.js` (tela).
+
 ## Equipamento: durabilidade, raridade e bigorna
 
 Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As listas estão em `public/mundo.js` (`EQUIP`, `RARO_EQ`, `durMax`, `consertoEq`, `melhoraEq`) e as regras em `servidor/eqbase.js` (a conta) e `servidor/equipo.js` (as ações).
