@@ -515,18 +515,22 @@ const BRILHO=`#include <emissivemap_fragment>
   else{float d=abs(a-1.02),z=1.-smoothstep(.05,.16,w);diffuseColor.rgb*=1.-.42*z*(1.-smoothstep(.012,.030+w,d));float c=smoothstep(.030+w,.014,abs(d-.115))*step(.36,fract(y*30.))*z;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*2.1+vec3(.055,.035,.015),c*.85);
    diffuseColor.rgb*=1.+.10*sin(y*47.+a*2.)*smoothstep(.10,0.,abs(y-.47))*z;}}`;
 const peBase=mPe.onBeforeCompile;mPe.customProgramCacheKey=()=>'pessoa'+(QA.agua>1);mPe.onBeforeCompile=s=>{peBase(s);s.uniforms.uT=uT;
- s.vertexShader=`attribute float aT;uniform float uT;uniform vec2 uMol;varying vec3 vBr;float aP=0.;
+ s.vertexShader=`attribute float aT;uniform float uT;uniform vec2 uMol;varying vec4 vBr;float aP=0.;
 `+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
 #ifdef USE_SKINNING
  if(aT>7.5&&aT<8.5){mat4 mc=getBoneMatrix(skinIndex.x),mo=getBoneMatrix(skinIndex.y);const vec4 po=vec4(0.,${(1.46+.183*CABECA).toFixed(5)},0.,1.);float e=-dot((mo*po-mc*po).xyz,mc[2].xyz)/dot(mc[2].xyz,mc[2].xyz);
   // a pálpebra desce rente ao olho: a parte quebrada do tipo diz quanto cada ponto desce (0 a 6,6 cm)
   aP=clamp((e<.0012?e/.002:.6+(e-.0012)/.009)*1.17-.08,-.26,1.)*(aT-7.55)*.07333;objectNormal=normalize(objectNormal-vec3(0.,aP/.1857,0.));}
 #endif`).replace('#include <begin_vertex>',`#include <begin_vertex>
- vBr=vec3(0.,position.z+position.y*.4,position.y);
+ vBr=vec4(0.,position.z+position.y*.4,position.y,0.);
+#ifdef USE_SKINNING
+ // molhado (veja sente): quanto e até que altura
+ {vec4 ag=texelFetch(boneTexture,ivec2(15),0);if(ag.x>.004)vBr.w=ag.x*smoothstep(ag.y+.05,ag.y-.10,position.y+.035*sin(position.x*29.+position.z*17.));}
+#endif
  // calça da roupa: 16 couro costurado, 17 listrada. y: o lugar em volta da perna, de -1 a 1
  if(aT>15.5){vBr.x=aT<16.5?.2:.3;vBr.y=(abs(position.x)-.110)/mix(.066,.110,smoothstep(.22,.80,position.y));}
 #ifdef USE_COLOR
- if(uMol.x>.004&&aT>1.5){float r=aT<2.5?.38:aT<6.5||aT>10.5&&aT<13.5||aT>15.5?.36:0.;vColor.rgb*=1.-r*uMol.x;}
+ {float mw=max(uMol.x,vBr.w*1.32);if(mw>.004){float r=aT<1.5?.06:aT<2.5?.38:aT<6.5||aT>10.5&&aT<13.5||aT>15.5?.36:0.;if(aT>1.5||vBr.w>.004)vColor.rgb*=1.-r*mw;}}
 #endif
 #ifdef USE_SKINNING
  // cabelo e pano tremem com o vento. A força sai da diferença entre os dois ossos do ponto: parado é quase zero, correndo cresce
@@ -534,7 +538,7 @@ const peBase=mPe.onBeforeCompile;mPe.customProgramCacheKey=()=>'pessoa'+(QA.agua
  if(aT>14.5&&aT<15.5)vBr.x=-1.;else if(aT>8.5&&aT<9.5||aT>13.5&&aT<14.5){mat4 b0=getBoneMatrix(0.);vBr.x=max(0.,(length(bX[0].xyz)/length(b0[0].xyz)-1.)*500.);}
 #endif
  if(aT>7.5&&aT<8.5){float r=${(.1857*CABECA).toFixed(5)},y=transformed.y-${(1.46+.183*CABECA).toFixed(5)},q=r*r-transformed.x*transformed.x,z=sqrt(max(0.,q-y*y));y-=aP*${CABECA.toFixed(4)};transformed.y-=aP*${CABECA.toFixed(4)};transformed.z+=sqrt(max(0.,q-y*y))-z;}`);
- s.fragmentShader='uniform float uT;varying vec3 vBr;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',BRILHO);
+ s.fragmentShader='uniform float uT;varying vec4 vBr;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',BRILHO);
  if(QA.agua<2)return;s.uniforms.uN=U.uN;s.vertexShader='varying float vTp;varying vec3 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vTp=aT;vGr=position;');
  s.fragmentShader='uniform sampler2D uN;varying float vTp;varying vec3 vGr;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float dP=length(vViewPosition),lP=1.-smoothstep(7.,30.,dP),pP=1.-smoothstep(1.3,4.2,dP);int tP=int(vTp+.5);
@@ -549,6 +553,8 @@ const peBase=mPe.onBeforeCompile;mPe.customProgramCacheKey=()=>'pessoa'+(QA.agua
   else if(tP==0||tP==11)diffuseColor.rgb*=1.+lP*(texture2D(uN,vec2(vGr.x+vGr.z*.7,vGr.y)*2.2).a-.5)*.3;}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 #if NUM_DIR_LIGHTS>0
  {vec3 l=directionalLights[0].direction,lc=directionalLights[0].color;float nl=dot(normal,l);
+  // saiu da água: brilho molhado e fios de água descendo
+  if(vBr.w>.01){vec3 v=normalize(vViewPosition);float s=max(dot(normal,normalize(l+v)),0.),f=1.-max(dot(normal,v),0.),g=texture2D(uN,vec2((vGr.x+vGr.z*.8)*7.,vGr.y*1.6+uT*.05)).a,k=smoothstep(.56,.70,g);totalEmissiveRadiance+=vBr.w*(lc*smoothstep(-.05,.25,nl)*(pow(s,30.)*(.16+.55*k)+pow(s,7.)*.035)+uCeM*f*f*f*(.20+.25*k));}
   // a pele deixa passar um pouco de luz na beirada da sombra; o cabelo brilha em faixa
   if(tP==1||tP==7||tP==8)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.046,.022,.013)*lc*smoothstep(-.35,.02,nl)*smoothstep(.42,.04,nl);
   else if(tP==9){vec3 v=normalize(vViewPosition),h=normalize(l+v);float s=max(dot(normal,h),0.),f=1.-max(dot(normal,v),0.);totalEmissiveRadiance+=lc*(pow(s,46.)*.85+pow(s,9.)*.10)*smoothstep(0.,.2,nl)*diffuseColor.rgb+lc*vec3(.10,.14,.17)*(f*f*f+.12*max(normal.y,0.));}
@@ -8268,14 +8274,48 @@ function corda(p,e){
  p.fN.position.set(x,y,z);p.fC.rotation.x=(CORDA-y)*.8;p.fB.rotation.x=(y-CORDA)*.8;
  f=f&&p===H;p.fF.scale.setScalar(f?1:1e-4);if(f)p.fF.quaternion.setFromUnitVectors(PARAB,cPu.set(.032-x,-y,-z).normalize())}
 /* o que a pessoa faz quando fica parada: 1 ajeita a alça, 2 procura ao longe, 3 enxuga a testa, 4 alonga. Só a mão esquerda, que costuma estar livre. t de 0 a 1 */
-const OCIO=[0,1.9,3.4,2.2,3.2],qOc=[new T.Quaternion(),new T.Quaternion()];
-function ocio(p,g,t){const w=ss(0,.2,t)*(1-ss(.8,1,t)),s=sin(t*2*PI),c=p.corpo.rotation,h=p.cab.rotation;
+const OCIO=[0,1.9,3.4,2.2,3.2,3.8,3.2,3.4,2.8,1.5],qOc=[new T.Quaternion(),new T.Quaternion()];
+function ocio(p,g,t){if(g>4){ocioC(p,g,t);return}const w=ss(0,.2,t)*(1-ss(.8,1,t)),s=sin(t*2*PI),c=p.corpo.rotation,h=p.cab.rotation;
  if(g<4){qOc[0].copy(p.bE.quaternion);qOc[1].copy(p.aE.quaternion);
   if(g==1){const u=ss(.30,.45,t)*(1-ss(.52,.66,t));alcanca(p,'E',.135,.27+.055*u,.185,.8,-.6,.1);c.x+=(.05-.10*u)*w;c.z+=.05*u*w;h.x+=(.12-.05*u)*w;h.y+=.22*w}
   else if(g==2){const a=sin(ss(.22,.80,t)*2*PI);alcanca(p,'E',.155,.782,.205,.9,-.15,.1);c.y+=a*.30*w;h.y+=a*.34*w;h.x+=(.02-.04*w);c.x+=.06*w}
   else{const u=ss(.26,.50,t);alcanca(p,'E',lerp(.03,.205,u),.790-.025*u,.200,.9,-.1,.15);h.x-=.14*w;h.z+=.08*w*(u*2-1);c.x-=.05*w}
   p.bE.quaternion.copy(qOc[0].slerp(p.bE.quaternion,w));p.aE.quaternion.copy(qOc[1].slerp(p.aE.quaternion,w))}
  else{c.y+=s*.34*w;c.z+=sin(t*4*PI)*.07*w;h.z+=-s*.26*w;h.y+=s*.14*w;p.bE.rotation.z+=.22*w;p.bD.rotation.z-=.10*w}}
+/* ───────── a pessoa sente o clima: sai da água pingando, com a roupa escura até onde molhou; na neve solta bafo, treme e esfrega os braços; na chuva se encolhe e protege os olhos ─────────
+   p.cl, de cada boneco: m (quanto está molhado), h (até que altura do corpo em pé), f (frio), c (chuva em cima dele), q (calor do vulcão), sa (acabou de sair do mar). Tudo sai do lugar em que a pessoa está, então cada tela faz a mesma conta e nada vai para o servidor.
+   O molhado chega ao desenho pelo canto vazio da textura dos ossos (ponto 15,15), sem material nem chamada a mais */
+const fogoEm=(x,z)=>{let b=null,m=9;for(const I of ISL)if(I.fogo&&I.lg&&I.f&1&&(I.fk??1)>.3){const l=I.lg.fogueira,d=hypot(x-I.x-l[0],z-I.z-l[1]);if(d<m){m=d;b=I}}return b?[m,b]:null};
+function bafo(p,k){const m=p.bC.matrixWorld,g=gDe(p),y=g.rotation.y+p.cab.rotation.y*.9+p.corpo.rotation.y,s=sin(y),c=cos(y);vG1.setFromMatrixPosition(m);solta(vG1.x+s*.07,vG1.y,vG1.z+c*.07,'#f3f8fb',[1,2,4][QL],{e:.03,f:.07,vx:s*.62,vy:-.06,vz:c*.62,g:.10,s:.030+.012*k,c:[2.4,2.6,3.0][QL],v:1.0+.3*k,a:[.34,.26,.17][QL]*(.6+.4*k)})}
+const PING=['gE','gD','gE','gD','jE','jD','pE','pD','cab'];
+function sente(p,e,dt){
+ const q=p.cl||(p.cl={m:0,h:0,f:0,c:0,q:0,tf:0,tc:0,ag:0,fo:0,ts:0,go:0,ci:0,sa:0,d:0,s:random()*6}),nd=e.modo==2,vel=e.vel||0;
+ if(dt>0){
+  if((q.ts-=dt)<=0){const g=gDe(p).position,x=e.x??g.x,y=e.y??g.y,z=e.z??g.z;q.d=hypot(x-cam.position.x,z-cam.position.z);q.ts=q.d>40?1.5:.35+random()*.2;
+   if(estado=='inicio'||medindo||q.d>60)q.tf=q.tc=q.q=q.ag=0;
+   else{const I=ilhaEm(x,z,1.1),T_=I&&!e.modo?chaoTipo(x,z,y):0,te=p===H?noSeco():temTeto(x,z),fo=fogoEm(x,z);q.fo=fo?ss(4.6,2.2,fo[0]):0;q.ag=T_==5?ondaR(x,z)-y:0;q.tc=te||nd?0:CLI.c;q.q=I&&I.m.b=='vulcao'?1:0;
+    q.tf=max(I&&I.m.b=='gelo'?1:0,CLI.neve*.75,q.m>.35?(U.uLuz.value<.35?.7:.32)*ss(.35,.8,q.m):0,CLI.c>.3&&!te&&U.uLuz.value<.35?.45:0)*(te?.55:1)*(1-q.fo)*(1-q.q)}}
+  q.f+=clamp(q.tf-q.f,-dt*.45,dt*.16);q.c+=clamp(q.tc-q.c,-dt*.9,dt*.9);
+  if(nd){q.m=1;q.h=2;q.sa=1}else if(q.ag>.06){const h=q.ag+.05;q.h=q.m<.25?h:max(q.h,h);q.m=min(1,q.m+dt*2.5)}else{q.m=max(0,q.m-dt*(.020+.045*q.fo+.02*q.q));q.h=max(.25,q.h-dt*.011)}
+  // gotas que caem das mãos, da barra da calça e do cabelo
+  if(q.m>.12&&!nd&&q.d<17&&!q.ag){const sc=p.oG==9;q.go+=dt*(sc?[14,30,55][QL]:q.m*q.m*[3,7,13][QL]);if(q.go>1){const n=min(3,floor(q.go));q.go%=1;for(let i=0;i<n;i++){const k=PING[floor(random()*PING.length)],b=q.h<1.15&&!sc?p[random()<.5?'jE':'jD']:p[sc?PING[floor(random()*4)]:k];vG1.setFromMatrixPosition(b.matrixWorld);solta(vG1.x,vG1.y,vG1.z,'#c4e8f3',1,{e:.10,f:sc?1.5:.06,vy:sc?1.1:-.25,g:-8,s:.024,v:sc?.55:.42})}}}
+  // bafo no frio, no ritmo da respiração: quem corre solta mais vezes
+  const ci=floor((p.re||0)*.38);if(ci!==q.ci){q.ci=ci;if(q.f>.3&&q.tf>.6&&!nd&&!e.modo&&q.d<26&&p.oG!=6)bafo(p,ss(.3,.8,q.f))}}
+ const B=p.malha.skeleton;if(B.boneTexture&&B.boneMatrices.length>=1024){B.boneMatrices[1020]=q.m*(nd?.75:1);B.boneMatrices[1021]=q.h}
+ // quem acabou de sair do mar se sacode; no frio, na chuva e no calor os gestos de quem está parado mudam
+ if(q.sa&&!nd&&q.m<.55)q.sa=0;if(q.sa&&!nd&&(p.oT||0)>.7)p.oN=0;else if(!p.oG&&(q.f>.5||q.c>.35||q.q)&&p.oN>5.5)p.oN=2.5+random()*3;
+ if(e.modo||e.ar||p.cai||p.aco||p.aju||p.leme||e.golpe>=0||e.mart>=0||e.pega>=0||p.fu>.2)return;
+ const f=ss(.25,.85,q.f),pa=1-ss(.4,3,vel),k=max(f*.75,q.c),c=p.corpo.rotation,h=p.cab.rotation,li=p.ocup||p.oG?0:pa;
+ if(k>.01){c.x+=.10*k*(.5+.5*pa);h.x+=(.13*q.c-.03*f)*(.6+.4*pa);if(li){p.bE.rotation.z-=.07*k;p.bD.rotation.z+=.07*k;p.aE.rotation.x-=.30*f;if(!p.fer)p.aD.rotation.x-=.30*f}}
+ if(f>.05){const t=uT.value+q.s,r=f*(.3+.7*pa)*ss(-.35,.4,sin(t*.9)+.4*sin(t*2.3)),a=sin(t*58),b=sin(t*51+1);c.z+=a*.022*r;h.z+=b*.030*r;h.x+=a*.016*r;if(!p.ocup){p.bE.rotation.x+=b*.055*r;p.bD.rotation.x+=a*.050*r}}}
+/* os gestos do clima, somados aos de ocio: 5 abraça e esfrega os braços, 6 sopra as mãos, 7 mão na testa contra a chuva, 8 abana o rosto, 9 sacode a água. Com ferramenta na mão, só a esquerda trabalha */
+function ocioC(p,g,t){const w=ss(0,.15,t)*(1-ss(.85,1,t)),so=p.fer||p.esc?'E':null,c=p.corpo.rotation,h=p.cab.rotation,T_=t*OCIO[g];
+ if(g==5){const r=sin(T_*8.5)*.06;c.x+=.15*w;h.x+=.12*w;c.z+=sin(T_*4.2)*.03*w;c.y+=(so?-.16:0)*w;bracosG(p,w,()=>{alcanca(p,'E',-.20,.19+r,.175,.75,-.55,.45);if(!so)alcanca(p,'D',.22,.14-r,.205,-.75,-.55,.45)},so)}
+ else if(g==6){const s=sin(PI*clamp((t-.24)/.20,0,1))+sin(PI*clamp((t-.56)/.20,0,1)),r=sin(T_*15)*.022*(1-min(1,s));c.x+=.10*w;h.x+=(.15+.05*s)*w;bracosG(p,w,()=>{alcanca(p,'E',.035,.535+r,.262,.85,-.6,.25);if(!so)alcanca(p,'D',-.035,.525-r,.268,-.85,-.6,.25)},so);const q=p.cl,n=t>.30&&t<.40||t>.62&&t<.72?1:0;if(q&&n&&!q.bs&&q.d<26)bafo(p,1);if(q)q.bs=n}
+ else if(g==7){h.x-=.10*w;h.y+=sin(ss(.2,.85,t)*2*PI)*.42*w;c.y+=sin(ss(.2,.85,t)*2*PI)*.14*w;bracosG(p,w,()=>alcanca(p,'E',.045,.800,.225,.92,-.05,.25),'E')}
+ else if(g==8){h.x-=.12*w;c.x-=.05*w;h.z+=.06*w;bracosG(p,w,()=>alcanca(p,'E',.13+sin(T_*15)*.055,.60,.315,.85,-.6,.15),'E')}
+ else{const v=sin(T_*24),a=sin(PI*clamp(t*1.15,0,1));c.x+=.24*w;c.y+=v*.10*a;h.y-=v*.36*a;h.x+=.10*w;bracosG(p,w,()=>{alcanca(p,'E',.34+.05*v,-.02+.05*sin(T_*31),.24,.8,.1,-.6);if(!so)alcanca(p,'D',-.34+.05*v,-.02-.05*sin(T_*31),.24,-.8,.1,-.6)},so)}}
+function qualOcio(p){const q=p.cl,r=random(),um=p.fer=='fA'||p.esc;if(q&&!um){if(q.sa&&q.m>.55){q.sa=0;return 9}if(q.f>.5)return r<.55?5:6;if(q.c>.35&&r<.75)return r<.5?7:3;if(q.q&&r<.7)return r<.4?8:3}return um?4:1+floor(random()*4)}
 /* junta tudo e passa de uma pose para a outra sem tranco. Vale para mim e para os outros jogadores */
 /* o que balança sozinho: mochila, cabelo comprido e ponta do lenço. Cada um é uma mola empurrada pelo passo, pela curva e pelo vento de quem corre */
 function balancaP(p,e,dt){
@@ -8290,10 +8330,10 @@ function balancaP(p,e,dt){
 /* ───────── rosto: piscar, olhar, sobrancelhas e boca. Só para quem está perto da câmera.
    Cinco ossos presos na cabeça: ol (íris, gira em volta do meio da cabeça; o recuo em z diz ao material quanto a pálpebra fecha), sE e sD (sobrancelhas), bC (cantos da boca) e bL (lábio de baixo)
    Cada cara: [pálpebra, sobrancelha sobe, inclina (mais: brava, menos: triste), canto da boca, abre a boca, largura] ───────── */
-const CARA={calma:[.05,0,0,.24,0,0],bravo:[.16,-.15,.75,-.40,0,0],forca:[.30,-.45,1,-.10,.42,.65],dor:[.95,.35,-1,-.75,.7,.25],pulo:[-.16,.85,-.25,.05,.55,-.2],feliz:[.18,.40,-.10,1,.42,.55],triste:[.30,.15,-.85,-.65,0,-.1],alerta:[-.12,.45,.12,-.15,.05,0],corre:[.08,-.10,.22,-.02,.26,.1],nada:[.14,.18,-.1,0,.34,0],dorme:[1,.1,0,.05,0,0]},FBN=['l','s','t','c','a','w'];
+const CARA={calma:[.05,0,0,.24,0,0],bravo:[.16,-.15,.75,-.40,0,0],forca:[.30,-.45,1,-.10,.42,.65],dor:[.95,.35,-1,-.75,.7,.25],pulo:[-.16,.85,-.25,.05,.55,-.2],feliz:[.18,.40,-.10,1,.42,.55],triste:[.30,.15,-.85,-.65,0,-.1],alerta:[-.12,.45,.12,-.15,.05,0],corre:[.08,-.10,.22,-.02,.26,.1],nada:[.14,.18,-.1,0,.34,0],dorme:[1,.1,0,.05,0,0],frio:[.20,.32,-.65,-.30,.10,-.55],chuva:[.40,-.12,-.15,-.15,0,-.2]},FBN=['l','s','t','c','a','w'];
 function rosto(p,e,dt){
  if(!p.ol)return;const O=OSSO,X=p.g.position.x,Z_=p.g.position.z,D=hypot(cam.position.x-X,cam.position.z-Z_),F=p.fa||(p.fa={l:0,s:0,t:0,c:0,a:0,w:0,gx:0,gy:0,ax:0,ay:0,tg:0,pe:0,pi:random()*4});if(D>22)return;
- const eu=p===H,v=e.vel||0,g=e.golpe>=0?e.golpe:e.mart>=0?e.mart*3%1:-1;let c=e.bravo?CARA.bravo:CARA.calma,f=1,r=8,ab=0;
+ const eu=p===H,v=e.vel||0,g=e.golpe>=0?e.golpe:e.mart>=0?e.mart*3%1:-1;let c=e.bravo?CARA.bravo:p.cl&&p.cl.f>.55?CARA.frio:p.cl&&p.cl.c>.4?CARA.chuva:CARA.calma,f=1,r=8,ab=0;
  // para onde olha: quem está perto e na frente, ou um ponto qualquer, trocando de lugar em saltos
  if((F.tg-=dt)<=0){F.tg=.45+random()*2.1;F.pe=0;let b=null,bd=8;const ya=p.g.rotation.y+p.cab.rotation.y+p.corpo.rotation.y,vê=(o,h,per)=>{if(o.x===undefined||o.cai||o.esc)return;const dx=o.x-X,dz=o.z-Z_,d=hypot(dx,dz);if(d>.4&&d<bd){const a=dif(ya,atan2(dx,dz));if(per&&d<7)F.pe=1;if(abs(a)<1.15){bd=d;b=[a,clamp(((o.y??p.g.position.y)+h-p.g.position.y-1.6)/d*2,-1,1)]}}};
   for(const o of BI.values())if(o.p!==p)vê(o,o.p?1.6:.6,!e.bravo);if(eu||!e.bravo){for(const o of PAR.values())if(o.on&&o.p!==p)vê(o,1.6,0);for(const o of GD.values())vê(o,.4,0)}if(!eu&&!morto)vê(PL,1.6,0);
@@ -8332,10 +8372,12 @@ function poseia(p,e,dt){
   if(e.golpe>=0)gesto(p,e.tipo||'luta',e.golpe,1-ss(.4,2.5,e.vel));else if(e.mart>=0)gesto(p,'martelo',e.mart,1-ss(.4,2.5,e.vel));else if(e.pega>=0)gesto(p,e.tp||'chao',e.pega);else if(e.arr)gesto(p,'bau',(uT.value*1.4)%1);
   maisPose(p,e,dt);
   if(p.ocup||e.ar||e.vel>.05||p.fu>.2||e.golpe>=0||e.mart>=0||e.pega>=0||e.arr||e.dor>0||e.bravo||dt<1e-4){p.oG=p.oT=0;p.oN=p.oN||5+random()*8}
-  else if(p.oG){p.oA+=dt/OCIO[p.oG];if(p.oA>=1){p.oG=p.oT=0;p.oN=9+random()*12}else ocio(p,p.oG,p.oA)}else if((p.oT=(p.oT||0)+dt)>(p.oN||8)){p.oG=p.fer=='fA'||p.esc?4:1+floor(random()*4);p.oA=0}
+  else if(p.oG){p.oA+=dt/OCIO[p.oG];if(p.oA>=1){p.oG=p.oT=0;p.oN=9+random()*12}else ocio(p,p.oG,p.oA)}else if((p.oT=(p.oT||0)+dt)>(p.oN||8)){p.oG=qualOcio(p);p.oA=0}
+  
   if(dt>1e-4){const v=e.vel||0,a=clamp((v-(p.va??v))/dt,-30,30),w=clamp(dif(p.ya??p.g.rotation.y,p.g.rotation.y)/dt,-7,7),k=firme(9,dt);p.va=v;p.ya=p.g.rotation.y;p.la=lerp(p.la||0,a*.0105,k);p.vp=max(v,(p.vp||0)-dt*14);p.fr=max((p.fr||0)-dt*3,clamp((-a-9)/18,0,1)*min(1,p.vp/5));p.lw=lerp(p.lw||0,w*min(1,v/5)*.045,k)}if(!(e.ar&&p.noAr>.05)&&!(e.golpe>=0)){p.corpo.rotation.x+=p.la||0;p.quadril.rotation.z-=(p.lw||0)*.7;p.corpo.rotation.z-=(p.lw||0)*.6;p.cab.rotation.z+=(p.lw||0)*.9;p.cab.rotation.y+=(p.lw||0)*1.1;p.cab.rotation.x-=(p.la||0)*.6}
   {const d=e.dor>0?e.dor*e.dor:0;if(d>.02){p.corpo.rotation.x-=.34*d;p.corpo.rotation.z+=.1*d;p.cab.rotation.x+=.3*d;p.bE.rotation.z+=.35*d;p.bD.rotation.z-=.35*d}const m=e.dor>.74?mPeF:mPe;const q=p.fan?mFanta(m):m;if(p.malha.material!==q)p.malha.material=q}
   p.pouso=max(0,(p.pouso||0)-dt);const h=agac+(p.pouso>0?sin(PI*pow(p.pouso/.3,.6))*.2*p.forca:0)+.085*(p.fr||0)*(e.ar?0:1);if(!(e.ar&&p.noAr>.05))dobra(p,h*(1-.7*p.fu));if(p.pouso>0)p.corpo.rotation.x+=h*.9;if(p.fu>.01&&e.golpe>=0){p.corpo.rotation.x+=.16*p.fu;p.cab.rotation.x-=.22*p.fu}}
+ sente(p,e,dt);
  {const m=e.modo==1,g=e.golpe>=0||e.mart>=0,na=e.co!==undefined,fE=m||na||p.ocup==1||p.fer=='fA'||g&&p.fer!=null||e.pega>=0||e.arr,fD=m||na||p.ocup&3||e.arma1||p.fer!=null&&p.fer!='fA'||e.pega>=0||e.arr||p.fer=='fA'&&g||g&&e.tipo=='luta';const ab=lerp(.92,.24,e.modo?0:ss(3.4,5.6,e.vel||0));p.gE.rotation.set(0,0,fE?0:ab);p.gD.rotation.set(0,0,fD?0:-ab)}
  if(!p.qA){p.qA=NG.map(k=>p[k].quaternion.clone());p.hA=p.quadril.position.y}
  const k=dt<1e-4?1:firme(e.golpe>=0||e.mart>=0?52:e.modo==0&&!e.ar&&e.vel>1?lerp(44,78,ss(2,8,e.vel)):30,dt);NG.forEach((n,i)=>{p[n].quaternion.copy(p.qA[i].slerp(p[n].quaternion,k))});p.hA=p.quadril.position.y=lerp(p.hA,p.quadril.position.y,k);p.hX=p.quadril.position.x=lerp(p.hX||0,p.quadril.position.x,k);p.hZ=p.quadril.position.z=lerp(p.hZ||0,p.quadril.position.z,k);balancaP(p,e,dt);corda(p,e);if(p===H)p.col=!!J.feitos.colete;rosto(p,e,dt);const g=soFer(p.malha.geometry,p);if(g!==p.malha.geometry)p.malha.geometry=g}

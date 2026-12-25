@@ -497,6 +497,12 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Com ajuda, `p.cai.t` não anda para trás:** quem tem `fe` termina quando `u` chega a 1. Queda sem espera (morte na hora) segue como era.
 - Se a pessoa se afastar, `u` volta devagar e ela deita de novo.
 
+## A pessoa sente o clima (25/12)
+- **`sente(p,e,dt)`**, no fim de `poseia`, guarda em `p.cl`: `m` (molhado), `h` (até que altura do corpo), `f` (frio), `c` (chuva em cima dela) e `q` (ilha do vulcão). A conta sai do lugar da pessoa, duas ou três vezes por segundo; nada vai para o servidor e todos veem o mesmo.
+- **Molhado:** nadou, molha tudo; entrou na água até a cintura, só dali para baixo. Seca em uns 50 s, mais rápido perto do fogo (`fogoEm`). O número chega ao desenho pelo canto vazio da textura dos ossos (ponto 15,15, lido em `mPe`), sem chamada nem material a mais. A Alta soma o brilho e os fios de água.
+- **Gestos (`ocioC`, escolhidos por `qualOcio`):** 5 esfrega os braços, 6 sopra as mãos, 7 mão na testa na chuva, 8 abana o rosto no vulcão, 9 sacode a água ao sair do mar. Com ferramenta na mão, só a esquerda trabalha.
+- **Bafo (`bafo`)** no ritmo da respiração (`p.re`), só na neve, até 26 m. Caras novas: `CARA.frio` e `CARA.chuva`.
+
 ## Falta fazer
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 
