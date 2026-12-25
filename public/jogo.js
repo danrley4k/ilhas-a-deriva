@@ -5867,7 +5867,7 @@ function acoes(longe){
 
  if(!longe&&!J0&&!lev&&MINHA&&MINHA.cv>1&&noDeque(MINHA.m,MINHA.cv,PL.x-MINHA.x,PL.z-MINHA.z,.4)){
   if(MINHA.bau&&(carga()||J.bx&&caisAgora()>=PORTOS.carga&&VAGA&&hypot(B.x-VAGA.x,B.z-VAGA.z)<15))poe(1.1,9,{t:'Guardar tudo no baú',r:'Guardar',i:'bau',f:()=>{SOM.fechaBau();manda({a:'g'});aviso('Guardado no baú','',1500)}});
-  if(MINHA.cv>2&&pronta()&&VAGA&&hypot(B.x-VAGA.x,B.z-VAGA.z)>16)poe(1,9,{t:J.feitos.nau?'Trazer o navio':'Trazer a jangada',r:'Trazer',i:J.feitos.nau?'barco':'vela',f:()=>{manda({a:'jt'});SOM.madeira()}})}
+  if(MINHA.cv>2&&pronta()&&VAGA&&hypot(B.x-VAGA.x,B.z-VAGA.z)>16)poe(1,9,{t:J.feitos.nau?'Trazer o navio':'Trazer a jangada',r:'Trazer',i:J.feitos.nau?'barco':'vela',f:()=>{manda({a:'tj'});SOM.madeira()}})}
  if(!J0&&!longe&&!lev&&(pronta()||J.bc.length>1||(J.bc[0]||{}).q)&&pertoPier())poe(PL.z-MINHA.z-MINHA.m.pier.z0<2.6?1.02:1.15,9,{t:'Evoluir o barco, construir peças e escolher qual usar',r:'Evoluir',i:'martelo',f:()=>{abreNau();SOM.madeira()}});
  if(!J0&&pronta()&&!longe){
   poe(max(0,d(B.x,B.z)-(J.feitos.nau?KJ().l+.6:2.6*jg.g.scale.x)),2.6,{t:J.feitos.nau?'Suba no navio e pegue o leme':'Pule na jangada para remar',f:0})}
