@@ -203,7 +203,7 @@ class Mar {
         c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push(Object.assign(T, { x: ax, z: az, ate: ag + ms })); const m = JSON.stringify({ t: 'fl', q: j.id, d: [r2(j.x), r2(y0), r2(j.z)], p: [r2(ax), r2(ay), r2(az)], ms: Math.round(ms), v: T.v ? T.v.id : undefined, e: T.e ? T.e.id : undefined });
         for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 160) manda(q, m); return;
       }
-      case 'tj': return this.tomaJangada(j);
+      case 'jt': return this.tomaJangada(j);
       case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
         if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
