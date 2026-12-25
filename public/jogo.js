@@ -9180,17 +9180,21 @@ const ARO=(()=>{const k=document.createElement('canvas');k.width=k.height=300;co
 // minimapa leve: o aro fica parado por baixo, cada ilha vira um carimbo pronto e nada é refeito com tudo parado
 $('mapaB').style.background='url('+ARO.toDataURL()+') center/100% 100% no-repeat';
 const CARIMB=new Map();let mapaU='',mapaV=0;
-function carimboMapa(I){const k=I.m.i+(I.d?corDono(I):'');let q=CARIMB.get(k);if(!q){if(CARIMB.size>80)CARIMB.clear();const e=122/335,l=ceil(I.m.r*1.5*e)+8;q=document.createElement('canvas');q.width=q.height=l*2;desenhaIlha(q.getContext('2d'),{m:I.m,d:I.d,sink:0},l,l,e,0);CARIMB.set(k,q)}return q}
+function carimboMapa(I){const k=I.m.i+(I.d?corDono(I):'');let q=CARIMB.get(k);if(!q){if(CARIMB.size>80)CARIMB.clear();const e=122/410,l=ceil(I.m.r*1.5*e)+8;q=document.createElement('canvas');q.width=q.height=l*2;desenhaIlha(q.getContext('2d'),{m:I.m,d:I.d,sink:0},l,l,e,0);CARIMB.set(k,q)}return q}
 /* o que o farol da ilha conta ao dono, uma vez por segundo. l: inimigos [id, x, z, nome, nível, com saque]; b: bichos [tipo (9 é tubarão), x, z]; m: outros mares [número, quantos, o mais forte, nível dele] */
 let VG={em:-1e9,nv:0,l:[],b:[],m:[]};const vigia=()=>performance.now()-VG.em<4200?VG:null;
 // inimigos à vista, com a posição mais nova. am: está perto da minha ilha
 const inimigos=()=>{const v=vigia();return v?v.l.map(([id,x,z,n,nv,s])=>{const P=PAR.get(id),q=P&&P.on?P:null;if(q){x=q.x;z=q.z}return{id,x,z,n,nv,s,am:!!MINHA&&hypot(x-MINHA.x,z-MINHA.z)<MINHA.m.r+75}}):[]};
-function mapa(){const mu=[round(PL.x),round(PL.z),round(cy*40),round(PL.yaw*20),BOL.size,DEST?DEST.x:'',J.feitos.vela?round(vento*20):''].join();if(mu===mapaU&&++mapaV%4&&!(VG.l.length&&vigia()))return;mapaU=mu;const s=300,c=s/2,Q=122,ALC=430,e=Q/ALC,C=cos(cy)*e,D=sin(cy)*e,pr=(x,z)=>{const dx=x-PL.x,dz=z-PL.z;return[c-dx*C+dz*D,c-dx*D-dz*C]};
+function mapa(){const mu=[round(PL.x),round(PL.z),round(cy*40),round(PL.yaw*20),BOL.size,DEST?DEST.x:'',J.feitos.vela?round(vento*20):''].join();if(mu===mapaU&&++mapaV%4&&!(VG.l.length&&vigia()))return;mapaU=mu;const s=300,c=s/2,Q=122,ALC=400,QA_=Q*.76,e=QA_/ALC,C=cos(cy)*e,D=sin(cy)*e,reto=(x,z)=>{const dx=x-PL.x,dz=z-PL.z;return[c-dx*C+dz*D,c-dx*D-dz*C]},
+  // até ALC metros o mapinha está em escala; daí para fora o mar inteiro é apertado na faixa da beirada, para as 20 ilhas de jogadores caberem sempre em volta
+  pr=(x,z)=>{const q=reto(x,z),d=hypot(x-PL.x,z-PL.z);if(d<=ALC)return q;const k=(QA_+(Q-9-QA_)*(1-Math.exp((ALC-d)/480)))/(d*e);return[c+(q[0]-c)*k,c+(q[1]-c)*k]};
  mc.save();mc.clearRect(0,0,s,s);mc.save();mc.beginPath();mc.arc(c,c,Q+.8,0,7);mc.clip();mc.fillStyle='#0f6f86';mc.fillRect(0,0,s,s);mc.strokeStyle='#ffffff1c';mc.lineWidth=2;for(const r of[100,200])mc.beginPath(),mc.arc(c,c,r*e,0,7),mc.stroke();
  mc.fillStyle='#ffffff1f';mc.beginPath();mc.moveTo(c,c);mc.arc(c,c,c,-PI/2-.5,-PI/2+.5);mc.fill();
- if(hypot(PL.x,PL.z)>NEBLINA-ALC-20){const[a,b]=pr(0,0);mc.strokeStyle='#e6f3f6c0';mc.lineWidth=60*e;mc.beginPath();mc.arc(a,b,(NEBLINA+30)*e,0,7);mc.stroke()}
- const beira=(x,z,m)=>{let[a,b]=pr(x,z);const d=hypot(a-c,b-c),f=d>Q-m;if(f){a=c+(a-c)*(Q-m)/d;b=c+(b-c)*(Q-m)/d}return[a,b,f]};
- for(const I of ISL)if(hypot(I.x-PL.x,I.z-PL.z)<ALC+I.m.r){const[a,b]=pr(I.x,I.z),q=carimboMapa(I);mc.save();mc.globalAlpha=clamp(1-I.sink/8,.18,1);mc.translate(a,b);mc.rotate(cy);mc.drawImage(q,-q.width/2,-q.height/2);mc.restore();pontosD(mc,I,a,b,4)}
+ mc.strokeStyle='#ffffff14';mc.lineWidth=1.5;mc.beginPath();mc.arc(c,c,QA_,0,7);mc.stroke();if(hypot(PL.x,PL.z)>NEBLINA-ALC-20){const[a,b]=reto(0,0);mc.strokeStyle='#e6f3f6c0';mc.lineWidth=60*e;mc.beginPath();mc.arc(a,b,(NEBLINA+30)*e,0,7);mc.stroke()}
+ const beira=(x,z,m)=>{let[a,b]=pr(x,z);const d=hypot(a-c,b-c),f=hypot(x-PL.x,z-PL.z)>ALC+20;if(d>Q-m){a=c+(a-c)*(Q-m)/d;b=c+(b-c)*(Q-m)/d}return[a,b,f]};
+ // ilha de jogador fora da escala: uma bolinha com a cor do dono
+ for(const I of ISL)if(I.d&&I!==MINHA&&hypot(I.x-PL.x,I.z-PL.z)>=ALC){const[a,b]=pr(I.x,I.z);mc.fillStyle=corDono(I);mc.strokeStyle='#0b2c38';mc.lineWidth=2.5;mc.beginPath();mc.arc(a,b,6,0,7);mc.fill();mc.stroke()}
+ for(const I of ISL)if(hypot(I.x-PL.x,I.z-PL.z)<ALC){const[a,b]=pr(I.x,I.z),q=carimboMapa(I);mc.save();mc.globalAlpha=clamp(1-I.sink/8,.18,1);mc.translate(a,b);mc.rotate(cy);mc.drawImage(q,-q.width/2,-q.height/2);mc.restore();pontosD(mc,I,a,b,4)}
  mc.restore();mc.save();
  for(const[t,x,z]of[['N',0,-1],['L',1,0],['S',0,1],['O',-1,0]]){const a=c+(-x*cos(cy)+z*sin(cy))*132,b=c+(-x*sin(cy)-z*cos(cy))*132;mc.fillStyle='#22130a';mc.strokeStyle=t=='N'?'#ffcf6b':'#a9713f';mc.lineWidth=3;mc.beginPath();mc.arc(a,b,16.5,0,7);mc.fill();mc.stroke();mc.fillStyle=t=='N'?'#ffcf6b':'#ffe3ae';mc.font='800 23px Nunito,system-ui,sans-serif';mc.textAlign='center';mc.textBaseline='middle';mc.fillText(t,a,b+1)}
  if(MINHA){const[a,b,f]=beira(MINHA.x,MINHA.z,14);if(f||PL.bordo||area!==MINHA){mc.fillStyle='#ff6b4a';mc.strokeStyle='#2a180c';mc.lineWidth=3;casinha(mc,a,b,1);mc.fill();mc.stroke()}}
