@@ -503,6 +503,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Gestos (`ocioC`, escolhidos por `qualOcio`):** 5 esfrega os braços, 6 sopra as mãos, 7 mão na testa na chuva, 8 abana o rosto no vulcão, 9 sacode a água ao sair do mar. Com ferramenta na mão, só a esquerda trabalha.
 - **Bafo (`bafo`)** no ritmo da respiração (`p.re`), só na neve, até 26 m. Caras novas: `CARA.frio` e `CARA.chuva`.
 
+## Junto da fogueira (25/12)
+- **`noFogo(p,e,dt)`** (em `maisPose`), estado em `p.fg`: parado de frente para uma fogueira acesa, entre 1 e 3,2 m, a pessoa estende as mãos depois de 2,4 s e senta depois de 8 s (antes disso, se estiver com frio). Andar, bater, comer ou qualquer ação levanta em 0,35 s.
+- **Sentada (volta de 24 s, `VG_` e `G_J`):** esquenta as mãos, abraça os joelhos e joga um graveto (`SOLTOS.lenha`, na mão e no ar por `maoFogo`), que solta faísca.
+- É só desenho: `PL` e o que vai para o servidor não mudam, e a mesma conta vale para os outros jogadores. Pés e quadril acham o chão com `chaoEm` uma vez, ao sentar.
+
 ## Falta fazer
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 
