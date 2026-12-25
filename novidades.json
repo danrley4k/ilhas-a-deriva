@@ -1,6 +1,9 @@
 {
-  "id": "2026-12-24-cama",
+  "id": "2026-12-24-portas",
   "t": [
-    "Cama: ponha dentro de casa, em Construir, Móveis. Quando você cair, acorda ao lado dela"
+    "Portas da casa: fechadas, e só abrem para o dono e para quem está no grupo dele",
+    "Animais, borboletas e passarinhos não entram mais em casa nem encostam na parede",
+    "Agora cabem 50 animais por ilha",
+    "O dia ficou mais longo: 30 minutos, com 20 de sol"
   ]
 }

@@ -149,7 +149,7 @@ As paredes têm `ALTURA` 3,2 e cada andar, `ANDAR` 3,22: dá para pular (1,28 m)
 ## Cerca solta e cocho (24/12)
 A cerca e a porteira são coisas da ilha (`COISAS.cerca`, `COISAS.porteira`, na lista `c.co`), postas no chão em qualquer lugar e em qualquer ângulo. Cada uma guarda o meio (`x`, `z`), o giro `r` e o comprimento `g`; `pontas(o)` dá as duas pontas. `podeCerca` é a regra dos dois lados (terra, fora da casa, caminho do píer livre, nada embaixo, nunca uma em cima da outra). Na tela, `miraCerca` gira de 15 em 15 graus (`voltaO`), gruda na ponta solta mais perto e, apontando para um vão entre duas pontas soltas, a peça já sai do tamanho e no ângulo dele.
 
-`currais(co)` acha os pedaços de terra fechados num quadriculado de meio metro: `s` são as cercas, `em(x, z)` diz em qual pedaço o ponto está (0 = fora), `l` as células, `p` as porteiras (dentro e fora) e `rumo` o caminho até um ponto rodeando as cercas. Com pelo menos um pedaço fechado, `c.feitos.curral` vale 1 e cabem 20 animais em vez de 8 (`CASTRO`).
+`currais(co)` acha os pedaços de terra fechados num quadriculado de meio metro: `s` são as cercas, `em(x, z)` diz em qual pedaço o ponto está (0 = fora), `l` as células, `p` as porteiras (dentro e fora) e `rumo` o caminho até um ponto rodeando as cercas. Com pelo menos um pedaço fechado, `c.feitos.curral` vale 1.
 
 **Os animais ficam soltos e só entram de dois jeitos:** levados pela corda, ou sozinhos se o cocho lá dentro tiver comida e água (`temRacao`). Sozinhos, vão pelo `rumoP` até a porteira mais perto. Cerca nenhuma se atravessa; quem está dentro fica quando a comida acaba. Filhote só nasce dentro, com comida e água. `RACAO` diz quanto cada coisa rende e `COCHO`, quanto cabe e quanto cada animal come (`come`, só com o dono no jogo). A pessoa não atravessa a pé (`cercaSolta`), mas pula. Provas: `cerca.js` e `vercerca.js`.
 
@@ -160,6 +160,11 @@ Com uma janela aberta as teclas não valem, mas `corpoSo` termina o que o corpo 
 
 ## Cama (24/12)
 `COISAS.cama`, na lista `c.co`: vai no piso do térreo, embaixo de telhado, sem parede nem escada no meio (`podeCama`), até 4 por casa. Custa tábua, pano e prego. Quem cai acorda em pé ao lado da cama escolhida (`c.cama`; sem ela, a primeira): `emCasa` (jogo.js do servidor) usa `ladoCama` (`mundo.js`), e o recado `tp` leva a altura do piso em `h`. Com mais de uma, o botão ao lado dela troca (`cn`). Na barra de construir, cama e baú ficam na página Móveis (`OBSM`), para caber no celular em pé. Prova: `cama.js`.
+
+## Portas, animais fora de casa e o relógio (24/12)
+- **Portas:** ficam fechadas e abrem para o dono da ilha e para quem está no grupo dele (`donoP`), dos dois lados da tela (`portasCasa`). Amigo fora do grupo, inimigo e animal não abrem; quem está dentro de um cômodo fechado sempre sai (`noComodo`). As folhas são uma malha só por ilha (`I.fol`, forma em `folhaG`, desenhada por `larPassos` com `K.so`); porta machucada pelos piratas volta a ser peça parada e aberta. `passaP` é a colisão e `portaFecha`, a câmera. Prova: `portas.js`.
+- **Animais:** `muros` (mundo.js) dá paredes e portas do térreo como linhas, e `naParede` (gado.js) guarda a distância do focinho (`FOCINHO`). Ao carregar a ilha, quem estava dentro de casa vai para fora (`foraDeCasa`); com a corda não dá para soltar lá dentro. Borboletas, vaga-lumes e passarinhos também não entram (`naCasa`). Cabem 50 por ilha (`CASTRO`), e na rede só vai inteiro quem mudou.
+- **Relógio:** `DIA` é o dia inteiro em segundos (30 minutos; eram 11) e `DUR`, cada pedaço de tempo seco ou de chuva (8 minutos; eram 4).
 
 ## Casa no morro
 
