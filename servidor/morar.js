@@ -5,7 +5,7 @@
    c.dc: a conta dona da ilha em que a pessoa mora (ela mesma, se for a dela). Compare sempre il.conta e a.dono com c.dc.
    Ninguém é teletransportado: para mudar, a pessoa precisa estar em pé na ilha do dono; ao sair, a ilha dela aparece no mar e ela vai de barco. */
 const M = require('../public/mundo.js'), { hypot, max, min, abs } = Math;
-const ILHA = ['bau', 'be', 'bp', 'mv', 'casa', 'co', 'coN', 'gado', 'cria', 'cortes', 'pm', 'dn', 'qb', 'fg', 'fn', 'cp', 'pd', 'cq', 'rac', 'escudo', 'molde', 'tam', 'lugar'];
+const ILHA = ['bau', 'be', 'bp', 'mv', 'casa', 'co', 'coN', 'gado', 'cria', 'cortes', 'pm', 'dn', 'qb', 'fg', 'fn', 'cp', 'pd', 'cz', 'chg', 'cq', 'rac', 'escudo', 'molde', 'tam', 'lugar'];
 const FEITOS_I = new Set(['mesa', 'bau', 'lar', 'cama', 'forja', 'tranca', 'carp', 'pedr', 'fogueira', 'chuva', 'cocho', 'cercado', 'cercado2', 'curral', 'farol', 'farol2', 'farol3', 'farol4', 'farol5', ...Object.keys(M.NVC)]);
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const camas = c => (c.co || []).filter(o => o.k === 'cama').length;

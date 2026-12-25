@@ -9,7 +9,7 @@ const tutor = require('./tutor.js');
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
 const NTUB = 24, TOCA = 60, FARO = 42, LONGE_T = 120;
-const VALOR = ['aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
+const VALOR = ['aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
@@ -28,7 +28,7 @@ class Mar {
     if (!il.m) return { i: il.i, m: -1 }; const c = il.conta, ag = Date.now();
     return { i: il.i, m: il.m.base ?? il.m.i, g: il.m.g || undefined, pm: c ? this.fotoArv(c, ag) : undefined, e: [il.est, Math.round(il.t * 10) / 10, r2(il.sink), il.nv || 0], d: c ? { n: c.n, mo: c.mor.length ? this.jogo.gente(c).slice(1).map(o => o.n) : undefined, k: corDe(c), o: il.online ? 1 : 0, f: mascara(c), p: c.poder, v: M.nivel(c.xp), s: c.escudo > ag ? Math.ceil((c.escudo - ag) / 60000) : 0, c: c.xp < M.INICIANTE ? 1 : 0, b: c.troncos >= M.TRONCOS && c.amarrada ? 1 + (c.feitos.vela ? 1 : 0) + (c.feitos.casco ? 2 : 0) + (c.feitos.leme ? 4 : 0) + (c.feitos.pj ? 8 : 0) : 0, na: codigoN(c.feitos) || undefined, b2: codigoB(c.barcos && c.barcos[1 - (c.bu | 0)]) || undefined, u: c.bp, mv: Object.keys(c.mv).length ? c.mv : undefined } : undefined };
   }
-  detalhe(il) { const h = []; il.hp.forEach((v, k) => { if (v !== M.TIPOS[il.m.plantas[k].tipo].hp) h.push([k, v]); }); return { t: 'det', i: il.i, h, c: il.cxs.map(c => [r2(c.x), r2(c.z), r2(c.ry), c.ab ? 1 : 0]), p: il.conta && il.conta.casa.length ? il.conta.casa : undefined, dn: il.conta ? il.conta.dn : undefined, qb: il.conta && il.conta.qb.length ? il.conta.qb : undefined, cq: il.conta ? il.conta.cq : undefined, co: il.conta && il.conta.co && il.conta.co.length ? this.fotoCo(il.conta) : undefined, fg: il.conta ? this.fotoFogo(il.conta) : undefined, fn: il.conta ? this.fotoForno(il.conta) : undefined, cp: il.conta ? this.fotoForno(il.conta, 'cp') : undefined, pd: il.conta ? this.fotoForno(il.conta, 'pd') : undefined }; }
+  detalhe(il) { const h = []; il.hp.forEach((v, k) => { if (v !== M.TIPOS[il.m.plantas[k].tipo].hp) h.push([k, v]); }); return { t: 'det', i: il.i, h, c: il.cxs.map(c => [r2(c.x), r2(c.z), r2(c.ry), c.ab ? 1 : 0]), p: il.conta && il.conta.casa.length ? il.conta.casa : undefined, dn: il.conta ? il.conta.dn : undefined, qb: il.conta && il.conta.qb.length ? il.conta.qb : undefined, cq: il.conta ? il.conta.cq : undefined, co: il.conta && il.conta.co && il.conta.co.length ? this.fotoCo(il.conta) : undefined, fg: il.conta ? this.fotoFogo(il.conta) : undefined, fn: il.conta ? this.fotoForno(il.conta) : undefined, cp: il.conta ? this.fotoForno(il.conta, 'cp') : undefined, pd: il.conta ? this.fotoForno(il.conta, 'pd') : undefined, cz: il.conta ? this.fotoForno(il.conta, 'cz') : undefined, cg: il.conta && il.conta.chg && il.conta.chg.length ? il.conta.chg : undefined }; }
   poeCasa(i, conta, online) {
     const il = this.ils[i], ag = Date.now(); il.m = null; il.mz = undefined; il.conta = conta; il.online = online; conta.lugar = { mar: this, i }; this.arvores(il);
     for (const k in conta.cortes) { const f = (conta.cortes[k] - ag) / 1000; if (f > 0) { il.hp[k] = 0; il.volta.set(+k, f); } else delete conta.cortes[k]; }
@@ -157,7 +157,7 @@ class Mar {
     const perto = (x, z, r) => hypot(j.x - x, j.z - z) < r, pe = j.modo === 0;
     const me = M.lugarDe(c.mv, 'mesa'), naMesa = !!casa && !!c.feitos.mesa && perto(casa.x + me[0], casa.z + me[1], 3.8), emCasa = !!casa && perto(casa.x, casa.z, casa.m.r * 1.35),
       // qualquer bancada serve, a própria ou a dos outros. Longe da própria ilha só vale o que está na mochila
-      emMesa = naMesa || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), naForja = naMesa && !!c.feitos.forja || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !il.conta.feitos.forja || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), noBau = bp && pe && [bp, ...(c.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z])].some(b => perto(casa.x + b[0], casa.z + b[1], 3.6)), livreB = () => max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau)), cheioB = () => nao('Baú cheio', `Cabem ${M.BAU_CABE} itens em cada baú. Ponha outro: até ${M.BAUS} por ilha.`), nao = (a, b = '') => manda(j, { t: 'av', a, b });
+      emMesa = naMesa || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), naForja = naMesa && !!c.feitos.forja || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !il.conta.feitos.forja || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), noBau = bp && pe && [bp, ...(c.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z, 0, o.a | 0])].some(b => perto(casa.x + b[0], casa.z + b[1], 3.6) && this.mesmoAndar(j, casa, b[0], b[1], b[3])), livreB = () => max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau)), cheioB = () => nao('Baú cheio', `Cabem ${M.BAU_CABE} itens em cada baú. Ponha outro: até ${M.BAUS} por ilha.`), nao = (a, b = '') => manda(j, { t: 'av', a, b });
     const emAtaque = !!casa && !!casa.atq && (casa.atq.f === 2 || casa.atq.f === 3);
     switch (d.a) {
       case 'cs': { if (casa && pe && perto(casa.x, casa.z, casa.m.r * 1.35)) this.conserta(j, casa); return; }      // consertar a casa
@@ -210,7 +210,7 @@ class Mar {
         for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 160) manda(q, m); return;
       }
       case 'jt': return this.tomaJangada(j);
-      case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': return this.acaoGado(j, d);
+      case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': case 'go': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
         if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
         const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (D < .5 || D > M.ARCO.alcance + 3) return;
@@ -227,7 +227,7 @@ class Mar {
         j.ver = { il, k, c: d.c }; return this.abreOuPega(j);
       }
       case 'm': {                                                   // pegar mochila caída
-        const b = this.bolsas.find(b => b.id === d.id); if (!b || j.modo === 1 || !perto(b.x, b.z, 3.4)) return; j.ver = { b }; return this.abreOuPega(j);
+        const b = this.bolsas.find(b => b.id === d.id); if (!b || j.modo === 1 || !perto(b.x, b.z, 3.4) || Number.isFinite(b.h) && j.d && Number.isFinite(j.d[2]) && Math.abs(b.h - j.d[2]) > 2.8 && b.h > 1) return; j.ver = { b }; return this.abreOuPega(j);
       }
       case 'w': j.ver = { chao: 1, b: this.monte(j) }; return this.janela(j);          // abrir a mochila: do outro lado fica o chão
       case 'cf': j.ver = null; return;
@@ -267,8 +267,8 @@ class Mar {
       case 'g': {                                                   // guardar tudo no baú
         if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; let L = livreB(); for (const k of M.ITENS) { const n = min(L, c.inv[k]); c.bau[k] += n; c.inv[k] -= n; L -= n; } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
-      case 'tj': {                                                  // cais 3: trazer a jangada de volta para a ponta dele
-        if (!casa || !pe || !c.feitos.cais3 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2)) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao('Tem gente na sua jangada', 'Espere descerem dela.');
+      case 'tj': {                                                  // chamar o barco de volta para a ponta do píer: do píer (nível 2) ou de qualquer praia da ilha (nível 3)
+        if (!casa || !pe || !c.feitos.cais2 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2) && !(c.feitos.cais3 && perto(casa.x, casa.z, casa.m.r * 1.5))) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao('Tem gente na sua jangada', 'Espere descerem dela.');
         const [x, z] = this.vagaB(j, casa); j.jg = [x, z]; manda(j, { t: 'tj', x: r2(x), z: r2(z) }); return;
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
@@ -287,8 +287,8 @@ class Mar {
         if (o.fo && !naForja) return nao('Precisa de uma forja', 'Ela fica ao lado da bancada.'); if (M.NIVEIS.includes(d.k) && c.barcos[c.bu | 0].q) return nao('Conserte o seu barco antes', 'Esta é só a jangada de reserva.');
         const mv = { ...c.mv }, qual = ni ? ni[0] : d.k;
         if (casa && M.MOVEL[qual]) {                                 // o lugar de fábrica pode estar com uma casa em cima
-          const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c), c.co); let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
-          if (l) { const q = M.lugarMovel(casa.m, casa.pc, viva, qual, ...l, ob, bp, fa); if (q.e) return nao(q.e); } else l = M.vagaPara(casa.m, casa.pc, viva, qual, ob, bp, fa || 1, M.lugarDe(c.mv, qual));
+          const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c), c.co), na = d.n === 1 || d.n === 2 ? d.n : 0; let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
+          if (l) { const q = M.lugarMovel(casa.m, casa.pc, viva, qual, ...l, ob, bp, fa, na); if (q.e) return nao(q.e); if (na) l.push(na); } else l = M.vagaPara(casa.m, casa.pc, viva, qual, ob, bp, fa || 1, M.lugarDe(c.mv, qual));
           if (l && String(l) !== String(M.PADRAO[qual])) mv[qual] = l; else delete mv[qual]; if (!l && qual === 'cocho') return nao('Não cabe aqui', 'Precisa de mais espaço livre.'); if (!l && fa > 1) return nao('Não cabe aqui', 'Precisa de mais espaço livre.');
         }
         if (!paga(o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (M.NIVEIS.includes(d.k)) { sincN(c); delete c.jv; c.barcos[c.bu | 0].e = {}; } if (qual === 'cercado' && c.cq) { c.cq = undefined; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
@@ -307,29 +307,30 @@ class Mar {
       }
       case 'cr': {                                                  // tirar uma peça: o material volta inteiro, e o que ficou sem apoio sai junto
         if (!casa || !pe || !Number.isInteger(d.i) || !Number.isInteger(d.j) || !Object.hasOwn(M.PECAS, d.t) || !perto(casa.x + (d.i + .5) * M.LADO, casa.z + (d.j + .5) * M.LADO, 16)) return;
-        const p = casa.pc.get(M.chavePeca(d.t, d.i, d.j, d.r, 0, 0, d.n === 1 || d.n === 2 ? d.n : 0)); if (!p) return; let fora = [p]; const volta = {};
-        while (fora.length) { for (const q of fora) { casa.pc.delete(M.chavePeca(...q)); const v = M.custoPeca(q[0], M.nvPeca(q)); for (const k in v) volta[k] = (volta[k] || 0) + v[k]; } fora = M.semApoio(casa.pc); }
-        c.casa = [...casa.pc.values()]; this.da(j, volta); this.casaMudou(j, casa); return;
+        const p = casa.pc.get(M.chavePeca(d.t, d.i, d.j, d.r, 0, 0, d.n === 1 || d.n === 2 ? d.n : 0)); if (!p) return; let fora = [p]; const volta = {}, K = new Map(casa.pc), em = [bp, ...Object.values(c.mv || {}), ...(c.co || []).map(o => [o.x, o.z, 0, o.a])].filter(l => l && l[3]);
+        while (fora.length) { for (const q of fora) { K.delete(M.chavePeca(...q)); const v = M.custoPeca(q[0], M.nvPeca(q)); for (const k in v) volta[k] = (volta[k] || 0) + v[k]; } fora = M.semApoio(K); }
+        if (em.some(l => M.pisoDe(casa.pc, l[0], l[1], l[3]) !== null && M.pisoDe(K, l[0], l[1], l[3]) === null)) return nao('Tem coisa em cima deste piso', 'Tire ou mude de lugar o baú e os móveis lá de cima antes.');
+        c.casa = [...K.values()]; this.da(j, volta); this.casaMudou(j, casa); return;
       }
       case 'bm': {                                                  // levar o baú para outro lugar, ou pôr um novo
         if (!casa || !pe || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return; if (this.arrombado(casa)) return nao('Estão arrombando seu baú!'); if (emAtaque) return nao('Os piratas estão na ilha!', 'Defenda o baú onde ele está.');
-        const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, 'bau', d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co)); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 troncos.');
-        c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2))]; this.mudou(j, true); return;
+        const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, 'bau', d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co), undefined, 1, d.n === 1 || d.n === 2 ? d.n : 0); if (q.e) return nao(q.e); if (!bp && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 troncos.');
+        c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2)), ...(d.n === 1 || d.n === 2 ? [d.n] : [])]; this.mudou(j, true); return;
       }
       case 'mo': {                                                  // mudar de lugar a bancada, a fogueira, o coletor de chuva, o farol ou o cercado
         if (!casa || !pe || !['mesa', 'fogueira', 'chuva', 'carp', 'pedr', 'farol', 'cocho'].includes(d.k) || !c.feitos[d.k] || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return;
-        if (emAtaque) return nao('Os piratas estão na ilha!'); const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, d.k, d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co), bp, M.nvDe(d.k, mascara(c))); if (q.e) return nao(q.e);
-        c.mv = { ...c.mv, [d.k]: [r2(d.x), r2(d.z), r2(d.r % (PI * 2))] }; this.limpaLugar(j, casa); this.mudou(j, true); return;
+        if (emAtaque) return nao('Os piratas estão na ilha!'); const q = M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, d.k, d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co), bp, M.nvDe(d.k, mascara(c)), d.n === 1 || d.n === 2 ? d.n : 0); if (q.e) return nao(q.e);
+        c.mv = { ...c.mv, [d.k]: [r2(d.x), r2(d.z), r2(d.r % (PI * 2)), ...(d.n === 1 || d.n === 2 ? [d.n] : [])] }; this.limpaLugar(j, casa); this.mudou(j, true); return;
       }
       case 'b-': {                                                  // guardar o baú: só vazio
         if (!noBau) return; const mais = (c.co || []).findIndex(o => o.k === 'bau2'); if (this.arrombado(casa) || emAtaque) return nao('Estão atrás do seu baú!');
-        if (mais >= 0) { if (M.somaBau(c.bau) > M.cabeBau(c.co) - M.BAU_CABE) return nao('Tem coisa demais guardada', 'Tire um pouco antes de remover um baú.'); const [o] = c.co.splice(mais, 1); c.bp = [o.x, o.z, o.r]; this.da(j, M.DEVOLVE_BAU); this.mudou(j, true); this.mandaCo(casa); return; }      // outro baú passa a ser o primeiro
+        if (mais >= 0) { if (M.somaBau(c.bau) > M.cabeBau(c.co) - M.BAU_CABE) return nao('Tem coisa demais guardada', 'Tire um pouco antes de remover um baú.'); const [o] = c.co.splice(mais, 1); c.bp = [o.x, o.z, o.r, ...(o.a ? [o.a] : [])]; this.da(j, M.DEVOLVE_BAU); this.mudou(j, true); this.mandaCo(casa); return; }      // outro baú passa a ser o primeiro
         if (c.be && c.be.length || M.ITENS.some(k => c.bau[k] > 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de remover.');
         c.bp = 0; this.da(j, M.DEVOLVE_BAU); this.mudou(j, true); return;
       }
       case 't': { const n = min(5, M.TRONCOS - c.troncos, c.inv.madeira + c.bau.madeira); if (!casa || n <= 0 || !this.naVaga(j, casa) || !this.paga(c, { madeira: n })) return; c.troncos += n; this.mudou(j); return; }      // até 5 troncos por vez
       case 'a': { if (!casa || c.amarrada || c.troncos < M.TRONCOS || !this.naVaga(j, casa) || !this.paga(c, { fibra: M.AMARRA })) return; c.amarrada = true; sincN(c); this.xp(c, 20); this.mudou(j, true); return; }
-      case 'k': { const H = typeof d.k === 'string' && Object.hasOwn(M.COME, d.k) && M.COME[d.k]; if (!H && !['coco', 'fruta', 'assada'].includes(d.k) || !c.inv[d.k]) return; const b = c.corpo; if (H) { if ((H.s > H.f ? b.s : b.f) > 97) return this.mudou(j); c.inv[d.k]--; b.f = min(100, b.f + H.f); b.s = min(100, b.s + H.s); this.mostraCorpo(j); return this.mudou(j); } if (d.k === 'assada') { if (b.f > 97 && b.v >= maxV(c)) return this.mudou(j); c.inv.assada--; b.f = min(100, b.f + M.COMIDA.fome); b.v = min(maxV(c), b.v + M.COMIDA.vida); this.mostraCorpo(j); this.vidaMudou(j); return this.mudou(j); } const coco = d.k === 'coco', cura = d.k === 'fruta' && j.ven > 0; if (cura) j.ven = 0; else if ((coco ? b.s : b.f) > 97) return this.mudou(j);
+      case 'k': { const H = typeof d.k === 'string' && Object.hasOwn(M.COME, d.k) && M.COME[d.k]; if (!H && !['coco', 'fruta', 'assada'].includes(d.k) || !c.inv[d.k]) return; const b = c.corpo; if (H) { if ((H.s > H.f ? b.s : b.f) > 97 && !(H.v && b.v < maxV(c))) return this.mudou(j); if (H.v) { b.v = min(maxV(c), b.v + H.v); this.vidaMudou(j); } c.inv[d.k]--; b.f = min(100, b.f + H.f); b.s = min(100, b.s + H.s); this.mostraCorpo(j); return this.mudou(j); } if (d.k === 'assada') { if (b.f > 97 && b.v >= maxV(c)) return this.mudou(j); c.inv.assada--; b.f = min(100, b.f + M.COMIDA.fome); b.v = min(maxV(c), b.v + M.COMIDA.vida); this.mostraCorpo(j); this.vidaMudou(j); return this.mudou(j); } const coco = d.k === 'coco', cura = d.k === 'fruta' && j.ven > 0; if (cura) j.ven = 0; else if ((coco ? b.s : b.f) > 97) return this.mudou(j);
         c.inv[d.k]--; b.f = min(100, b.f + (coco ? 8 : 26)); b.s = min(100, b.s + (coco ? 32 : 5)); this.mostraCorpo(j); this.mudou(j); return; }
       case 'ag': {                                                  // beber no coletor de chuva de qualquer ilha
         if (!pe) return; for (const il of this.ils) if (il.conta && il.conta.feitos.chuva && perto(il.x + M.lugarDe(il.conta.mv, 'chuva')[0], il.z + M.lugarDe(il.conta.mv, 'chuva')[1], 3.8)) { c.corpo.s = 100; if (c.feitos.cantil) { c.agua = M.GOLES; this.mudou(j); } return this.mostraCorpo(j); } return;
@@ -495,10 +496,17 @@ class Mar {
     if (dono.escudo > ag) return nao('Ilha com escudo', `Protegida por mais ${this.tempo(dono.escudo - ag)}.`);
     const ms = ARROMBA * (dono.feitos.tranca ? 2 : 1); j.arr = { il, ate: ag + ms }; manda(j, { t: 'arr', ms }); for (const o of this.jogo.gente(dono)) if (o.j) manda(o.j, { t: 'av', a: c.n + ' está arrombando seu baú!', b: o.j.mar === this ? 'Corra para defender.' : 'Volte para o seu mar.', al: 1 });
   }
-  noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && [b, ...(il.conta.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z])].some(b => hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 3.8); }
+  noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && [b, ...(il.conta.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z, 0, o.a | 0])].some(b => this.mesmoAndar(j, il, b[0], b[1], b[3]) && hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 3.8); }
   arrombado(il) { for (const q of this.js.values()) if (q.arr && q.arr.il === il) return true; return false; }
+  // a pessoa está no mesmo andar que o ponto (x, z) do andar an? Vale a altura que a tela dela mandou
+  mesmoAndar(j, il, x, z, an = 0) { const h = j.d && j.d[2]; if (!Number.isFinite(h)) return true; const y = an && M.pisoDe(il.pc, x, z, an); return abs(h - (y || max(M.altM(il.m, x, z), M.pisoDe(il.pc, x, z) ?? -99))) < 2.5; }
+  // o piso de cima saiu (derrubado): o que estava nele desce para o andar que ainda tem piso
+  desceCoisas(j, il) {
+    const c = il.conta, f = (x, z, a) => M.andarFica(il.pc, x, z, a); let n = 0, m = 0; for (const l of [c.bp, ...Object.values(c.mv || {})]) if (Array.isArray(l) && l[3]) { const a = f(l[0], l[1], l[3]); if (a !== l[3]) { if (a) l[3] = a; else l.length = 3; m++; } }
+    for (const o of c.co || []) if (o.a) { const a = f(o.x, o.z, o.a); if (a !== o.a) { if (a) o.a = a; else delete o.a; n++; } } if (n) this.mandaCo(il); if (m && j) this.mudou(j, true);
+  }
   casaMudou(j, il) {
-    const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa);
+    const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa); this.desceCoisas(j, il);
     if (M.temLar(il.pc) !== tinha) {
       if (tinha) delete c.feitos.lar; else c.feitos.lar = 1; for (const o of this.jogo.gente(c)) { o.corpo.v = tinha ? min(maxV(o), o.corpo.v) : o.corpo.v + 40; if (o.j && o.j.mar) { this.jogo.conta(o.j); o.j.mar.mostraCorpo(o.j); o.j.mar.vidaMudou(o.j); } }
       manda(j, tinha ? { t: 'av', a: 'A casa ficou aberta', b: 'Feche o telhado, as paredes e a porta para ter 140 de vida de novo.' } : { t: 'av', a: 'Sua casa está pronta', b: 'Sua vida máxima subiu para 140.' });
@@ -522,7 +530,7 @@ class Mar {
     for (const j of this.js.values()) if (j.cc && j.d) this.levaParado(j, ag);
     for (const j of [...this.js.values()]) { this.corpo(j, dt, ag); if (j.mar !== this) continue; if (j.modo === 2 && this.alt(j.x, j.z) < -2.6) j.fundo += dt; else j.fundo = max(0, j.fundo - dt * 2); if (j.arr) { if (j.modo !== 0 || !this.noBauDe(j, j.arr.il)) this.paraArrombar(j); else if (ag >= j.arr.ate) this.conclui(j); } }
     for (const il of this.ils) {
-      if (!il.m) continue; if (il.conta && il.conta.co && ag > (il.tqP || 0)) { il.tqP = ag + 1000; this.passoTanques(il, ag); } if (il.conta && il.conta.fg && ag > (il.fgP || 0)) { il.fgP = ag + 1000; this.passoFogo(il, ag); } if (il.conta && (il.conta.fn || il.conta.cp || il.conta.pd) && ag > (il.fnP || 0)) { il.fnP = ag + 1000; this.passoForno(il, ag); }
+      if (!il.m) continue; if (il.conta && ag > (il.boP || 0)) { il.boP = ag + 4000; this.bota(il, ag); } if (il.conta && il.conta.co && ag > (il.tqP || 0)) { il.tqP = ag + 1000; this.passoTanques(il, ag); } if (il.conta && il.conta.fg && ag > (il.fgP || 0)) { il.fgP = ag + 1000; this.passoFogo(il, ag); } if (il.conta && (il.conta.fn || il.conta.cp || il.conta.pd || il.conta.cz) && ag > (il.fnP || 0)) { il.fnP = ag + 1000; this.passoForno(il, ag); }
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && M.ocupada(il.pc, il.conta.mv, mascara(il.conta), p, il.conta.co)) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; this.marcaCorte(il, n, 0); this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
       if (il.i >= CASAS) { if (il.i >= EVENTOS) this.mareEvento(il, dt); else this.mare(il, dt); if (!il.m) continue; if (il.ini.length) this.bichos(il, dt); } else if (il.atq) this.passoPiratas(il, dt, ag);
     }

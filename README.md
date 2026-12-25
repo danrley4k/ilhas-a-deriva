@@ -201,6 +201,7 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 - Só aparecem quando a média do nível de quem está na ilha passa de 2: `feras(id, n)` diz quantos. Lobos na Mata, cobras no Naufrágio, urso no Gelo. Ficam em `il.ini`, junto com os caranguejos.
 - **Lobo:** quem vê alguém chama o bando (`ui`); de noite percebe de quase duas vezes mais longe (`nt`); depois de morder, dá a volta (`roda`). **Cobra:** enterrada (`esc`, golpe -2 na foto) até alguém chegar perto; envenena (`j.ven`, `VENENO` de vida por segundo) e comer fruta corta. **Urso:** empurra (`emp`).
 - **Polvo:** aparece para quem comanda a jangada no mar aberto, longe das ilhas, do nível 4 em diante, a cada 2 a 5 minutos de mar aberto (de noite, antes). A cabeça e os quatro tentáculos ficam em `this.mol.ini`, uma "ilha" de número `NILHAS` que é o próprio mar. A jangada presa anda a 18% (`presa()`). O tentáculo marca onde a pessoa está quando levanta, e bate ali: quem sai do lugar escapa.
+- **Polvo do tamanho do barco (25/12):** `M.polvoT(casco)` diz quanto ele cresce (1 na jangada, 2,1 no navio 20); vai em `e.tam` e no fim da linha de rede. No navio os tentáculos ficam colados na borda (`K.meia(w)`), para a espada alcançar do convés, e a cabeça fica na frente da proa. Quem está no leme ou no porão não apanha: sem ninguém solto no convés, o tentáculo desce no próprio barco e só ele gasta. Prova: `kraken.js`, `verkra.js`.
 - Para testar o polvo: `POLVO=3` faz ele aparecer depois de 3 segundos no mar aberto.
 
 ### Ilhas de evento (servidor/eventos.js)
@@ -260,6 +261,7 @@ Botão ao lado do de amigos (tecla J). Cada pessoa tem três missões ao mesmo t
 - **Guardado na conta:** `moedas`, `raros` e `mi`. Não ocupam a mochila e não se perdem na morte nem em saque. Vão para a tela junto com o `eu` (`moe`, `ra`, `mi`).
 - **Mensagens:** `mr` recebe o prêmio e `mt` troca a missão. O servidor responde com `mf` (completou), `mr` (prêmio) e `ra` (achou um item raro). Os itens com `grito` são anunciados para todo mundo.
 - **Ainda sem uso:** as moedas e os itens raros. Vão servir para as armas especiais e para o aprimoramento de +1 a +5, com chance de falhar.
+- **Espera entre as missões (`MI`, maior desde 25/12, a pedido do dono):** fácil 30 min, normal 2 h, difícil 6 h; trocar uma missão: 10 min, 30 min e 1 h 30.
 - **Para testar:** `MISSAO=5` encurta a espera entre as missões e `SORTE=50` multiplica a chance dos raros.
 
 ## Navio Mercante
@@ -298,10 +300,26 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - **No zero (`naufraga`):** a pessoa cai no mar, o baú dela fica boiando, os animais presos se perdem, e no píer faltam 10 troncos e a corda para montar de novo. Os níveis continuam.
 - A barra dela entra no lugar da linha do nível, só a bordo ou perto dela quebrada. Prova: `durajan.js`.
 
+## Recurso de cada animal e cozinha (25/12)
+
+- **`GADO[k].res`:** galinha dá `ovo`, porco `trufa`, cabra `leite` (e lã). Um a cada `LEITE` segundos, até 4 por animal. Antes tudo virava fruta.
+- **Ovo e trufa aparecem no chão** (`bota: 1`), perto do animal: `bota` em `servidor/gado.js`, a cada 4 s. Ficam na conta do dono da ilha, `c.chg = [[id, qual, x, z]]`, contados do meio da ilha; vão no `det` e na mensagem `cg`. Pega quem mora, amigo ou grupo (ação `go`, 2,8 m). "Colher tudo", dentro da cerca, junta os do chão e o leite.
+- **Cozinha (`OFICINA.cz`):** usa o mesmo código das oficinas (fila, prontos, roubo), na fogueira. Cabem 30. Receitas em `R`; o que cada comida devolve, em `COME`: `f` fome, `s` sede, `v` vida. De barriga cheia ainda dá para comer o que cura.
+- Na tela: `ovosNoChao` (uma malha por tipo) e o vapor na panela da fogueira (`panela`). Provas: `cozinha.js`, `vercoz.js`.
+
+## Móveis nos andares de cima (25/12)
+
+- **O andar é o quarto número do lugar:** `c.bp` e `c.mv[k]` são `[x, z, giro, andar]`, e as coisas de `c.co` têm `a`. Sem ele, é o chão ou o térreo. Sobem só os de `M.SOBE` (baús, bancadas de carpinteiro e pedra, cama, lampião, tocha). `pisoDe(mc, x, z, andar)` dá a altura; `juntos` nunca junta dois andares.
+- **`aberto`** agora sobe e desce pelas escadas: baú lá em cima precisa de um caminho até a porta.
+- Tirar um piso com coisa em cima é recusado; se os piratas derrubam, `desceCoisas` leva tudo para o andar que ainda tem piso.
+- **Alcance por andar:** na tela, `acoes` corta o que está em outra altura (`fora`); no servidor, `mesmoAndar` vale para o baú, o saque e as mochilas caídas.
+- **Escada:** a colisão segue a forma dela. Do ponto `PASSA_E` em diante cabe uma pessoa em pé embaixo e o vão fica livre dos três lados (`ladoEscada`). Provas: `andares.js`, `verand.js`.
+- **Píer:** o botão de guardar no baú saiu. No lugar, "Chamar" traz o barco: do píer (nível 2) ou de qualquer praia da ilha (nível 3).
+
 ## Bancadas de carpinteiro e de pedra, e árvore de bordo (24/12)
 
 - **Oficinas (`OFICINA`, em `mundo.js`; regras em `servidor/forno.js`):** a forja (`fn`), a bancada de carpinteiro (`cp`) e a de pedra (`pd`) usam o mesmo código: fila, tempo, prontos à espera e roubo. As mensagens levam `o` com a chave; na conta do dono ficam em `c.fn`, `c.cp` e `c.pd`, e na tela em `I.fn`, `I.cp` e `I.pd`.
-- **Carpinteiro (`carp`, bit 32768):** 20 madeiras e 6 fibras, com as mãos. 3 madeiras viram 1 tábua em 10 s; 2 madeiras de bordo viram 1 tábua de bordo (`tbordo`) em 3 min. Cabem 40. A tábua não sai mais da bancada comum (`FEITIO` ficou só com pano).
+- **Carpinteiro (`carp`, bit 32768):** 20 madeiras e 6 fibras, com as mãos. 3 madeiras viram 1 tábua em 10 s; 2 madeiras de bordo viram 1 tábua de bordo (`tbordo`) em 3 min. Cabem 120 (60 na forja). A tábua não sai mais da bancada comum (`FEITIO` ficou só com pano).
 - **Pedra (`pedr`, bit 65536):** 20 madeiras e 30 pedras, na bancada. 3 pedras viram 1 `bloco` em 20 s.
 - As duas são objetos da ilha como o coletor de chuva: mudam de lugar na página Criar (`MOVEL`, `PADRAO`).
 - **Árvore de bordo (`bordo`, em `TIPOS`):** 2 em cada Ilha da Mata e Ilha Gelada, sempre por último na lista de plantas. Pede machado de ferro (`mac: 2`), dá 3 madeiras de bordo e volta em 3 horas.

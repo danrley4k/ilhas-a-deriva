@@ -69,7 +69,7 @@
   // eventos (ms): o primeiro depois que o mar abre, o intervalo entre um e outro [de, até] e o aviso antes. EVENTO=segundos, no servidor, é para testar
   const EV_T = typeof process !== 'undefined' && +process.env.EVENTO * 1e3 || 0, EV_1 = EV_T || 6 * 60e3, EV_ENTRE = EV_T ? [EV_T, EV_T] : [18 * 60e3, 28 * 60e3], EV_AVISO = EV_T ? 14e3 : 60e3;
   const VENENO = 1.25, LENTO = .62;      // veneno: vida por segundo; LENTO: a velocidade do golpe do tentáculo
-  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana', 'milho', 'mandioca', 'melancia', 'abobora', 'sardinha', 'robalo', 'baiacu', 'atum', 'dourado', 'peixea', 'cenoura', 'batata', 'barra', 'barrao', 'aco', 'bordo', 'tbordo', 'bloco', 'enxofre', 'polvora', 'bala', 'la', 'prego'];
+  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana', 'milho', 'mandioca', 'melancia', 'abobora', 'sardinha', 'robalo', 'baiacu', 'atum', 'dourado', 'peixea', 'cenoura', 'batata', 'barra', 'barrao', 'aco', 'bordo', 'tbordo', 'bloco', 'enxofre', 'polvora', 'bala', 'la', 'prego', 'ovo', 'leite', 'trufa', 'queijo', 'ovof', 'omelete', 'sopa', 'jantar', 'torta', 'bolo'];
   // mao: dá para fazer em qualquer lugar da própria ilha, sem a bancada
   const OBRAS = {
     machado: { n: 'Machado', d: 'Corta palmeiras: muito mais troncos, fibra e coco.', c: { madeira: 3, pedra: 2 }, p: 0, mao: 1 },
@@ -100,11 +100,11 @@
     luvas: { n: 'Luvas de couro', d: 'Ferramentas e armas gastam menos. Também protege um pouco.', c: { couro: 2, fibra: 4 }, p: 4 },
     botas: { n: 'Botas de couro', d: 'A fome cai mais devagar. Também protege um pouco.', c: { couro: 3, fibra: 4 }, p: 4 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
-    cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Guarde a mochila inteira no baú sem sair do cais.', c: { madeira: 30, pedra: 20, fibra: 10 }, p: 6, m: 512 },
+    cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Chame daqui a jangada ou o navio, de onde ele estiver.', c: { madeira: 30, pedra: 20, fibra: 10 }, p: 6, m: 512 },
     cercado: { n: 'Cercado', d: 'Nível 1. Os animais ficam presos nele e a ilha passa a ter lugar para 12. Dois do mesmo tipo dão filhote.', c: { madeira: 30, fibra: 12 }, p: 8, m: 4096, fora: 1 },
     casco: { n: 'Casco reforçado', d: 'Nível 3. Mais veloz, aguenta mais batidas e vem com um baú de 20 quadrados para o saque.', c: { tabua: 20, metal: 12, barra: 4 }, p: 15 },
     leme: { n: 'Leme e proa', d: 'Nível 4. Vira mais depressa, anda ainda mais, é a mais resistente, leva 5 animais e o baú passa a ter 30 quadrados.', c: { tabua: 25, pano: 14, barra: 8, aco: 4, perola: 3 }, p: 22 },
-    cais3: { n: 'Porto', d: 'Nível 3. Plataforma larga na ponta, com cobertura e guindaste. Traz a sua jangada de volta de onde ela estiver.', c: { tabua: 40, pedra: 60, pano: 8, barra: 8 }, p: 12, m: 1024 },
+    cais3: { n: 'Porto', d: 'Nível 3. Plataforma larga na ponta, com cobertura e guindaste. Chame o seu barco de qualquer praia da sua ilha.', c: { tabua: 40, pedra: 60, pano: 8, barra: 8 }, p: 12, m: 1024 },
     cercado2: { n: 'Curral', d: 'Nível 2. Bem maior, com abrigo e cocho de pedra. Lugar para 16 animais.', c: { tabua: 25, pedra: 20, fibra: 15, metal: 6 }, p: 12, m: 8192, fora: 1 },
     cocho: { n: 'Cocho', d: 'Ponha dentro da cerca: comida de um lado, água do outro. Com os dois, os animais soltos na ilha entram sozinhos pela porteira e dão filhotes.', c: { tabua: 8, prego: 4 }, p: 6, m: 33554432 },
     farol: { n: 'Farol', d: 'Nível 1. O mapa mostra quem pisa na sua ilha, mesmo com você longe. Você escolhe o lugar.', c: { pedra: 30, metal: 14, perola: 8 }, p: 40, m: 8 },
@@ -140,10 +140,12 @@
     PROT = [[1, .97, .95, .93], [1, .985, .975, .965], [1, .8, .74, .68], [1, .97, .95, .93], [1, .985, .975, .965]], LUVA = [0, .1, .15, .2], BOTA = [1, .93, .88, .82],
     protege = f => (f.armadura2 ? .5 : f.armadura ? .66 : PROT[2][roupa(f, 2)]) * (f.escudo ? .87 : 1) * [0, 1, 3, 4].reduce((s, i) => s * PROT[i][roupa(f, i)], 1);
   /* forja: o que ela faz, de quê e em quantos segundos cada uma. da: o que sai, quando não é o próprio nome. Trabalha uma de cada vez, até FILA_F guardadas entre as que esperam e as prontas (servidor/forno.js) */
-  const FORNO = { barra: { c: { ferro: 2, madeira: 2 }, T: 60 }, sucata: { da: 'barra', c: { metal: 3, madeira: 2 }, T: 60 }, barrao: { c: { ouro: 2, madeira: 3 }, T: 90 }, aco: { c: { barra: 2, madeira: 5 }, T: 180 }, bala: { c: { barra: 1, madeira: 1 }, T: 30, q: 2 }, polvora: { c: { enxofre: 2, madeira: 1 }, T: 30, q: 2 }, prego: { c: { barra: 1 }, T: 20, q: 6 } }, FILA_F = 12;
-  const NOME_F = { barra: ['barra de ferro', 'barras de ferro'], barrao: ['barra de ouro', 'barras de ouro'], aco: ['placa de aço', 'placas de aço'], tabua: ['tábua', 'tábuas'], tbordo: ['tábua de bordo', 'tábuas de bordo'], bloco: ['bloco de pedra', 'blocos de pedra'], bala: ['bala de canhão', 'balas de canhão'], polvora: ['pólvora', 'pólvoras'], prego: ['prego', 'pregos'], la: ['lã', 'lãs'] };
+  const FORNO = { barra: { c: { ferro: 2, madeira: 2 }, T: 60 }, sucata: { da: 'barra', c: { metal: 3, madeira: 2 }, T: 60 }, barrao: { c: { ouro: 2, madeira: 3 }, T: 90 }, aco: { c: { barra: 2, madeira: 5 }, T: 180 }, bala: { c: { barra: 1, madeira: 1 }, T: 30, q: 2 }, polvora: { c: { enxofre: 2, madeira: 1 }, T: 30, q: 2 }, prego: { c: { barra: 1 }, T: 20, q: 6 } }, FILA_F = 60;
+  const NOME_F = { barra: ['barra de ferro', 'barras de ferro'], barrao: ['barra de ouro', 'barras de ouro'], aco: ['placa de aço', 'placas de aço'], tabua: ['tábua', 'tábuas'], tbordo: ['tábua de bordo', 'tábuas de bordo'], bloco: ['bloco de pedra', 'blocos de pedra'], bala: ['bala de canhão', 'balas de canhão'], polvora: ['pólvora', 'pólvoras'], prego: ['prego', 'pregos'], la: ['lã', 'lãs'], queijo: ['queijo', 'queijos'], ovof: ['ovo frito', 'ovos fritos'], omelete: ['omelete', 'omeletes'], sopa: ['sopa', 'sopas'], jantar: ['prato com trufas', 'pratos com trufas'], torta: ['torta de abóbora', 'tortas de abóbora'], bolo: ['bolo', 'bolos'] };
   /* oficinas: o que trabalha sozinho na ilha, com fila e tempo (servidor/forno.js). ob: qual construção é; R: receitas; fila: quantas cabem entre as que esperam e as prontas. Na conta do dono: c[k] */
-  const OFICINA = { fn: { ob: 'forja', n: 'Forja', R: FORNO, fila: FILA_F }, cp: { ob: 'carp', n: 'Bancada de carpinteiro', fila: 40, R: { tabua: { c: { madeira: 1 }, T: 10 }, tbordo: { c: { bordo: 1 }, T: 180 } } }, pd: { ob: 'pedr', n: 'Bancada de pedra', fila: 40, R: { bloco: { c: { pedra: 3 }, T: 20 } } } };
+  const OFICINA = { fn: { ob: 'forja', n: 'Forja', R: FORNO, fila: FILA_F }, cp: { ob: 'carp', n: 'Bancada de carpinteiro', fila: 120, R: { tabua: { c: { madeira: 1 }, T: 10 }, tbordo: { c: { bordo: 1 }, T: 180 } } }, pd: { ob: 'pedr', n: 'Bancada de pedra', fila: 120, R: { bloco: { c: { pedra: 3 }, T: 20 } } },
+    // cozinha: na fogueira. As comidas estão em COME
+    cz: { ob: 'fogueira', n: 'Cozinha', fila: 30, R: { ovof: { c: { ovo: 1, madeira: 1 }, T: 15 }, queijo: { c: { leite: 3 }, T: 60 }, omelete: { c: { ovo: 2, leite: 1, madeira: 1 }, T: 40 }, sopa: { c: { cenoura: 1, batata: 1, mandioca: 1, madeira: 1 }, T: 60 }, jantar: { c: { trufa: 2, assada: 1, batata: 1, madeira: 1 }, T: 60 }, torta: { c: { abobora: 1, ovo: 2, leite: 1, madeira: 2 }, T: 90 }, bolo: { c: { ovo: 3, leite: 2, milho: 2, fruta: 2, madeira: 2 }, T: 120 } } } };
   const FLECHA = { c: { madeira: 2, pedra: 1, fibra: 1 }, n: 5, max: 40 }, ARCO = { alcance: 30, vel: 34, gente: 20, bicho: 34, espera: 850 };      // cada feixe faz 5 flechas; elas não ocupam a mochila
   // jangada: meia largura, meio comprimento e altura do convés; com a vela ela cresce por inteiro
   const JAN = { l: 2.05, c: 2.45, a: .2, vela: 1.22 };
@@ -182,10 +184,11 @@
     if (P) { const t = (w - P.a) / (P.b - P.a), r = K.a + (P.f - K.a) * t; if (abs(u - P.u) < P.l && t > 0 && t < 1 && r <= y + .8) return r; if (y < K.a - .7) return P.f; }      // a grade em volta do buraco é quem não deixa cair de lado (noNavioP, em jogo.js)
     if (E) { const top = K.a + K.cab.h + .08; if (y > top - .85 && abs(u) < K.cab.l + .16 && w > K.cab.w0 - .16 && w < K.cab.w1 + .16) return top; if (u > E.u0 - .05 && u < E.u1 + .05 && w < E.a && w > E.b - .1) { const r = K.a + (top - K.a) * Math.min(1, (E.a - w) / (E.a - E.b)); if (r <= y + .8) return r; } }
     return K.a;
-  }, cascoDe = f => casco(f.nau || (f.vela ? 1 : 0)), noCasco = (k, u, w, q = 0) => abs(w) < k.c + q && abs(u) < k.meia(w) + q, temBarco = c => !!c.feitos.nau || c.troncos >= 20 && !!c.amarrada;
+  }, polvoT = K => K.nau ? Math.round(Math.min(2.1, 1 + K.a * .5 + (K.c - 3.6) * .085) * 100) / 100 : 1, cascoDe = f => casco(f.nau || (f.vela ? 1 : 0)), noCasco = (k, u, w, q = 0) => abs(w) < k.c + q && abs(u) < k.meia(w) + q, temBarco = c => !!c.feitos.nau || c.troncos >= 20 && !!c.amarrada;
   const VIDAJ = f => f.nau ? NAUS[f.nau].v : f.leme ? 340 : f.casco ? 240 : f.vela ? 150 : 100, BATE_V = 3.2, CONSERTAJ = f => f.nau ? { c: { tabua: 5, barra: 2 }, v: 120 } : f.leme ? { c: { tabua: 3, barra: 1 }, v: 80 } : f.casco ? { c: { tabua: 3 }, v: 55 } : { c: { madeira: 6 }, v: 35 };
   // animais mansos: velocidade, corrida, altura do pescoço (onde vai a corda), o que dão em casa e onde aparecem
-  const GADO = [{ n: 'galinha', o: 'a', v: 1, c: 4.4, h: .5, da: 'ovos', hp: 40, ab: { carne: 1 }, fi: 'pintinho' }, { n: 'porco', o: 'o', v: .8, c: 4, h: .55, da: 'trufas', hp: 100, ab: { carne: 3, couro: 1 }, fi: 'leitãozinho' }, { n: 'cabra', o: 'a', v: 1.1, c: 5.2, h: .85, da: 'leite', hp: 80, ab: { carne: 2, couro: 2, la: 2 }, la: 1, fi: 'cabritinho' }];
+  // res: o que cada animal dá, um a cada LEITE segundos. bota: aparece no chão, perto dele (servidor/gado.js, bota); os outros a pessoa pega no próprio animal
+  const GADO = [{ n: 'galinha', o: 'a', v: 1, c: 4.4, h: .5, da: 'ovos', res: 'ovo', bota: 1, hp: 40, ab: { carne: 1 }, fi: 'pintinho' }, { n: 'porco', o: 'o', v: .8, c: 4, h: .55, da: 'trufas', res: 'trufa', bota: 1, hp: 100, ab: { carne: 3, couro: 1 }, fi: 'leitãozinho' }, { n: 'cabra', o: 'a', v: 1.1, c: 5.2, h: .85, da: 'leite', res: 'leite', hp: 80, ab: { carne: 2, couro: 2, la: 2 }, la: 1, fi: 'cabritinho' }];
   const MANSOS = { tropical: [0, 0, 1], praia: [0, 0], mata: [1, 2, 0], gelo: [2] }, LEITE = 360, CASTRO = () => 50, CRIA = 1200, CRESCE = 600, CONVES = f => f.nau || f.leme ? 5 : 3, BAUJ = f => f.nau ? f.nau >= 13 ? 60 : f.nau >= 11 ? 40 : 30 : f.leme ? 30 : 20;      // LEITE: segundos por comida em casa (junta até 4); CASTRO: quantos cabem numa ilha; CRIA: segundos para dois do mesmo tipo darem filhote no cercado; CRESCE: segundos até o filhote virar adulto; CONVES: quantos numa jangada
   // mochila em quadrados: cada um leva até PILHA do mesmo item. Ferramenta não empilha: ocupa um quadrado inteiro
   // jangada: quantos troncos e fibras para ficar pronta, e a ordem das melhorias (cada uma pede a anterior)
@@ -197,7 +200,7 @@
   const cabeMais = (inv, k, total, f) => max(0, total - usados(inv, f)) * PILHA + (PILHA - (inv[k] || 0) % PILHA) % PILHA;      // quantos deste item ainda entram
   /* ── missões e itens raros ── */
   // f fácil, n normal, d difícil. espera: segundos até a próxima depois de receber o prêmio; troca: depois de trocar; po: quantos Pós de Estrela; amuleto: chance de 1 em
-  const MI = { f: { n: 'Fácil', nv: 1, moedas: 15, xp: 15, po: 0, espera: 180, troca: 60 }, n: { n: 'Normal', nv: 3, moedas: 50, xp: 40, po: 1, espera: 720, troca: 240 }, d: { n: 'Difícil', nv: 6, moedas: 150, xp: 120, po: 3, amuleto: 40, espera: 2400, troca: 600 } };
+  const MI = { f: { n: 'Fácil', nv: 1, moedas: 15, xp: 15, po: 0, espera: 1800, troca: 600 }, n: { n: 'Normal', nv: 3, moedas: 50, xp: 40, po: 1, espera: 7200, troca: 1800 }, d: { n: 'Difícil', nv: 6, moedas: 150, xp: 120, po: 3, amuleto: 40, espera: 21600, troca: 5400 } };
   // [tipo (c coletar, m matar, f fabricar), o quê, quanto, a partir de que nível, …o que precisa ter]
   const MISSOES = {
     f: [['c', 'madeira', 20, 1], ['c', 'pedra', 15, 1], ['c', 'fibra', 12, 1], ['c', 'fruta', 5, 1], ['c', 'coco', 4, 1, 'machado'], ['m', 'animal', 2, 1], ['m', 'caranguejo', 4, 1, 'jangada'], ['f', 'tabua', 4, 1, 'carp'], ['f', 'pano', 4, 1, 'mesa'], ['f', 'assada', 3, 1, 'fogueira'], ['f', 'flecha', 10, 1, 'arco', 'mesa'], ['c', 'milho', 6, 1, 'horta'], ['c', 'cenoura', 6, 1, 'horta'], ['c', 'batata', 8, 1, 'horta'], ['c', 'peixe', 3, 1, 'vara']],
@@ -249,7 +252,7 @@
     sem: { t: 'Sementes', n: 'Dona Marola', l: [['cenoura', 3, 6], ['batata', 3, 8], ['milho', 3, 6], ['mandioca', 3, 10], ['melancia', 3, 12], ['algodao', 3, 18], ['abobora', 3, 24]] },
     com: { t: 'Comida', n: 'Tia Brasa', l: [['banquete', 1, 15], ['assada', 3, 14], ['fruta', 5, 8], ['coco', 3, 8]] },
     rar: { t: 'Raridades', n: 'Madame Estrela', l: [['po', 1, 90], ['perola', 1, 18]] },
-    ven: { t: 'Vender', n: 'Seu Anzol', l: [['madeira', 10, 3], ['pedra', 10, 3], ['fibra', 10, 4], ['tabua', 5, 2], ['pano', 5, 6], ['couro', 1, 2], ['la', 1, 2], ['metal', 2, 4], ['ferro', 2, 3], ['barra', 1, 5], ['barrao', 1, 13], ['aco', 1, 15], ['ouro', 1, 6], ['obsidiana', 1, 9], ['perola', 1, 6], ['cenoura', 3, 3], ['batata', 4, 4], ['milho', 3, 3], ['mandioca', 3, 5], ['melancia', 2, 5], ['abobora', 1, 5], ['sardinha', 2, 3], ['robalo', 1, 4], ['baiacu', 1, 6], ['atum', 1, 9], ['dourado', 1, 28]] } }, TETO = 150, LIM = 3;
+    ven: { t: 'Vender', n: 'Seu Anzol', l: [['madeira', 10, 3], ['pedra', 10, 3], ['fibra', 10, 4], ['tabua', 5, 2], ['pano', 5, 6], ['couro', 1, 2], ['la', 1, 2], ['metal', 2, 4], ['ferro', 2, 3], ['barra', 1, 5], ['barrao', 1, 13], ['aco', 1, 15], ['ouro', 1, 6], ['obsidiana', 1, 9], ['perola', 1, 6], ['cenoura', 3, 3], ['batata', 4, 4], ['milho', 3, 3], ['mandioca', 3, 5], ['melancia', 2, 5], ['abobora', 1, 5], ['sardinha', 2, 3], ['robalo', 1, 4], ['baiacu', 1, 6], ['atum', 1, 9], ['dourado', 1, 28], ['ovo', 3, 4], ['leite', 2, 4], ['trufa', 1, 4], ['queijo', 1, 6], ['omelete', 1, 6], ['jantar', 1, 14], ['torta', 1, 16], ['bolo', 1, 22]] } }, TETO = 150, LIM = 3;
   /* ── equipamento ── f: a família (um de cada família em uso); u: quantos usos dura o comum (sem ele, não gasta); nv: qual da família é melhor; v: 1 é de vestir, e no corpo não ocupa a mochila */
   const EQUIP = {
     machado: { f: 'machado', u: 110, nv: 1 }, machado2: { f: 'machado', u: 260, nv: 2 }, picareta: { f: 'picareta', u: 110, nv: 1 }, picareta2: { f: 'picareta', u: 240, nv: 2 }, picareta3: { f: 'picareta', u: 360, nv: 3 }, enxada: { f: 'enxada', u: 70 }, pa: { f: 'pa', u: 70 }, vara: { f: 'vara', u: 60 },
@@ -471,10 +474,12 @@
   // o que vai para o fogo e o que sai
   const CRU = { carne: ['assada', 1] }; for (const k in PEIXE) CRU[k] = ['peixea', PEIXE[k].as];
   // o que cada comida da horta (e o peixe assado) devolve: f fome, s sede
-  const COME = { peixea: { f: 40, s: 0 }, cenoura: { f: 20, s: 6 }, batata: { f: 27, s: 0 }, milho: { f: 22, s: 4 }, mandioca: { f: 36, s: 0 }, melancia: { f: 12, s: 38 }, abobora: { f: 48, s: 6 } };
+  const COME = { peixea: { f: 40, s: 0 }, cenoura: { f: 20, s: 6 }, batata: { f: 27, s: 0 }, milho: { f: 22, s: 4 }, mandioca: { f: 36, s: 0 }, melancia: { f: 12, s: 38 }, abobora: { f: 48, s: 6 },
+    // da cozinha. v: vida que devolve
+    ovof: { f: 30, s: 0, v: 5 }, queijo: { f: 45, s: 0, v: 10 }, leite: { f: 10, s: 30 }, omelete: { f: 60, s: 5, v: 20 }, sopa: { f: 60, s: 45, v: 20 }, jantar: { f: 90, s: 0, v: 45 }, torta: { f: 85, s: 10, v: 40 }, bolo: { f: 100, s: 20, v: 70 } };
   const tamanho = (k, nv = 1) => k == 'farol' ? FAROL[nv] : k == 'cercado' ? CERCA[nv || 1] : MOVEL[k] || COISAS[k], nomeOb = k => (MOVEL[k] || COISAS[k]).n;
   // o que já está construído na ilha: [nome, [x, z, giro], nível]. f: a máscara das obras (OBRAS.m)
-  const presentes = (mv, f = 29, co) => { const l = OBJETOS.filter(k => f & MOVEL[k].bit).map(k => [k, lugarDe(mv, k), nvDe(k, f)]); if (co) for (const o of co) l.push([o.k, [o.x, o.z, o.r], 1]); return l; };      // co: as coisas (COISAS) que a pessoa pôs
+  const presentes = (mv, f = 29, co) => { const l = OBJETOS.filter(k => f & MOVEL[k].bit).map(k => [k, lugarDe(mv, k), nvDe(k, f)]); if (co) for (const o of co) l.push([o.k, [o.x, o.z, o.r, o.a | 0], 1]); return l; };      // co: as coisas (COISAS) que a pessoa pôs. O quarto número do lugar é o andar da casa; sem ele, é o chão ou o térreo
   // onde a base do farol assenta: y, o ponto mais baixo do chão em volta (lo) e quantos degraus a porta precisa (deg)
   function baseFarol(m, A, nv) {
     const T = FAROL[nv], [x, z] = A, h = altM(m, x, z); let hi = h, lo = h; for (let a = 0; a < 16; a++) for (const e of [.5, 1]) { const q = altM(m, x + cos(a * .3927) * T.l * e, z + Math.sin(a * .3927) * T.l * e); hi = max(hi, q); lo = Math.min(lo, q); }
@@ -525,6 +530,7 @@
   }
   // dois objetos se encostam? (retângulos girados)
   function juntos(ka, A, kb, B, na, nb) {
+    if ((A[3] | 0) !== (B[3] | 0)) return false;      // em andares diferentes não se tocam
     const P = cantos(ka, A, 1, na), Q = cantos(kb, B, 1, nb), faixa = (l, u, w) => { const v = l.map(([x, z]) => x * u + z * w); return [Math.min(...v), Math.max(...v)]; };
     for (const r of [A[2] || 0, B[2] || 0]) for (const [u, w] of [[cos(r), -Math.sin(r)], [Math.sin(r), cos(r)]]) { const [a, b] = faixa(P, u, w), [c, d] = faixa(Q, u, w); if (b < c || d < a) return false; }
     return true;
@@ -535,8 +541,10 @@
   const raioDe = p => p.tipo == 'arbusto' ? .45 : p.r;
   const coberta = (mc, p) => { const i = floor(p.x / LADO), j = floor(p.z / LADO); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (mc.has('p' + (i + a) + ',' + (j + b)) && ateCelula(p.x, p.z, i + a, j + b) < raioDe(p) + .1) return true; return false; };
   // a planta p nasceria dentro do piso ou de um objeto que saiu do lugar de fábrica?
-  const ocupada = (mc, mv, f, p, co) => mc.size > 0 && coberta(mc, p) || !!co && co.some(o => noObjeto(o.k, [o.x, o.z, o.r], 1, p.x, p.z, raioDe(p) + .1)) || presentes(mv, f).some(([k, [x, z], nv]) => (nv > 1 || mv && mv[k]) && (k == 'cercado' ? noObjeto(k, lugarDe(mv, k), nv, p.x, p.z, raioDe(p) + .3) : hypot(p.x - x, p.z - z) < raioDe(p) + tamanho(k, nv).q));
-  const pisoDe = (mc, x, z) => { const p = mc.get('p' + floor(x / LADO) + ',' + floor(z / LADO)); return p ? p[4] : null; };
+  const ocupada = (mc, mv, f, p, co) => mc.size > 0 && coberta(mc, p) || !!co && co.some(o => !o.a && noObjeto(o.k, [o.x, o.z, o.r], 1, p.x, p.z, raioDe(p) + .1)) || presentes(mv, f).some(([k, [x, z, , an_], nv]) => !an_ && (nv > 1 || mv && mv[k]) && (k == 'cercado' ? noObjeto(k, lugarDe(mv, k), nv, p.x, p.z, raioDe(p) + .3) : hypot(p.x - x, p.z - z) < raioDe(p) + tamanho(k, nv).q));
+  const pisoDe = (mc, x, z, a = 0) => { const p = mc.get('p' + floor(x / LADO) + ',' + floor(z / LADO) + suf(a)); return p ? p[4] : null; };      // a: o andar
+  // em que andar fica o que estava no andar a, se o piso de lá saiu: o primeiro que ainda tem piso, descendo
+  const andarFica = (mc, x, z, a) => { while (a > 0 && pisoDe(mc, x, z, a) === null) a--; return a; };
   /* a casa ficou meio metro mais alta por andar (24/12), para dar para pular lá dentro: sobe as peças de quem construiu antes, com paredes de 2,7 e andares de 2,72 */
   const subeCasa = l => { for (const p of l) { const a = andarDe(p) + (p[0] == 't' ? 1 : 0); if (a) p[4] = Math.round((p[4] + a * .5) * 100) / 100; } return l; };
   /* altura do telhado em (x, z), igual ao desenho (telhaPassos, em jogo.js): sobe 0,95 m a cada 1,5 m da beirada para dentro. Nulo onde não tem telhado */
@@ -557,9 +565,13 @@
   // tem telhado ou piso de outro andar em cima da célula?
   const temTeto = (mc, i, j, de = 0) => { for (let a = de; a < ANDARES; a++) if (mc.has('t' + i + ',' + j + suf(a)) || a > de && mc.has('p' + i + ',' + j + suf(a))) return true; return false; };
   // saindo da célula onde está o baú, dá para chegar ao lado de fora sem atravessar parede?
-  function aberto(mc, x, z) {
-    const vi = new Set(), l = [[floor(x / LADO), floor(z / LADO)]]; vi.add(l[0].join());
-    while (l.length) { const [i, j] = l.pop(); if (abs(i) > 17 || abs(j) > 17) return true; for (const [a, b, e] of [[i + 1, j, [i + 1, j, 1]], [i - 1, j, [i, j, 1]], [i, j + 1, [i, j + 1, 0]], [i, j - 1, [i, j, 0]]]) { const w = mc.get('w' + e.join()), k = a + ',' + b; if ((w && w[0] != 'd') || vi.has(k)) continue; vi.add(k); l.push([a, b]); } }
+  // dá para ir de fora até o ponto (x, z) do andar an? Por cima da terra e do piso, pelas portas e pelas escadas
+  function aberto(mc, x, z, an = 0) {
+    const vi = new Set(), l = [], vai = (i, j, a) => { const k = i + ',' + j + suf(a); if (vi.has(k) || a && !mc.has('p' + k) && !mc.has('e' + i + ',' + j + suf(a - 1))) return; vi.add(k); l.push([i, j, a]); }; vai(floor(x / LADO), floor(z / LADO), an | 0);
+    while (l.length) {
+      const [i, j, a] = l.pop(), c = i + ',' + j; if (!a && (abs(i) > 17 || abs(j) > 17)) return true; if (a && mc.has('e' + c + suf(a - 1))) vai(i, j, a - 1); if (mc.has('e' + c + suf(a))) vai(i, j, a + 1);
+      for (const [u, v, e] of [[i + 1, j, [i + 1, j, 1]], [i - 1, j, [i, j, 1]], [i, j + 1, [i, j + 1, 0]], [i, j - 1, [i, j, 0]]]) { const w = mc.get('w' + e.join() + suf(a)); if (!w || w[0] == 'd') vai(u, v, a); }
+    }
     return false;
   }
   /* cômodos fechados: telhado em cima de todo o piso, parede em volta e porta. cel: os do celeiro; sem isso, os da casa. Cada um é { l: [[i, j, altura do piso]], p: [portas] } */
@@ -617,7 +629,7 @@
     const velha = mc.get(chavePeca(t, i, j, r, 0, 0, a)); if (velha && velha[0] == t && !(t == 'e' && velha[3] != r)) { const n = nvPeca(velha); return n < nv ? { y: velha[4], troca: velha, sobe: 1 } : { e: n > nv ? 'Já tem uma peça melhor aqui' : 'Já tem uma peça aqui' }; }
     if (t == 'e') {      // escada: o buraco em cima fica aberto
       if (a >= ANDARES - 1) return { e: 'A casa vai até o 3º andar' }; const p = mc.get('p' + cel + S); if (!p) return { e: 'A escada precisa de um piso embaixo' }; if (mc.has('p' + cel + suf(a + 1))) return { e: 'Tire o piso de cima antes' };
-      if (!a) { if (bau && ateCelula(bau[0], bau[1], i, j) < .5) return { e: 'O baú está no caminho' }; for (const [k, A, n] of ob) if (!COISAS[k] && ateCelula(A[0], A[1], i, j) < Math.min(tamanho(k, n).l, 1.2)) return { e: nomeOb(k) + ' no caminho' }; }
+      if (bau && (bau[3] | 0) === a && ateCelula(bau[0], bau[1], i, j) < .5) return { e: 'O baú está no caminho' }; for (const [k, A, n] of ob) if ((A[3] | 0) === a && (a || !COISAS[k]) && ateCelula(A[0], A[1], i, j) < Math.min(tamanho(k, n).l, 1.2)) return { e: nomeOb(k) + ' no caminho' };
       return { y: p[4], troca: velha || mc.get('t' + cel + S) };
     }
     if (a && t == 'p') {      // piso de cima: nas paredes do andar de baixo
@@ -630,7 +642,7 @@
       let hi = -99, lo = 99; for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) { const h = altM(m, (i + a / 4) * LADO, (j + b / 4) * LADO); if (h > hi) hi = h; if (h < lo) lo = h; }
       if (lo < .6) return { e: 'Perto demais da água' }; const cx = (i + .5) * LADO, cz = (j + .5) * LADO, P = m.pier;
       if (abs(cx) < P.w + LADO / 2 && cz < P.z1 + LADO / 2) return { e: 'O caminho do píer fica livre' };
-      for (const [k, A, nv] of ob) { if (k == 'cercado' ? cantos(k, A, 1.04, nv).some(c => ateCelula(...c, i, j) < .1) || [0, .5, 1].some(u => [0, .5, 1].some(v => noObjeto(k, A, nv, (i + u) * LADO, (j + v) * LADO, .1))) : pisoDe(mc, A[0], A[1]) === null && ateCelula(A[0], A[1], i, j) < tamanho(k, nv).p) return { e: nomeOb(k) + ' no caminho' }; if (k == 'farol' && nv > 1 && ateCelula(...doFarol(A, 0, FAROL[nv].B + 1), i, j) < .9) return { e: 'A porta do farol fica livre' }; }
+      for (const [k, A, nv] of ob) { if (A[3]) continue; if (k == 'cercado' ? cantos(k, A, 1.04, nv).some(c => ateCelula(...c, i, j) < .1) || [0, .5, 1].some(u => [0, .5, 1].some(v => noObjeto(k, A, nv, (i + u) * LADO, (j + v) * LADO, .1))) : pisoDe(mc, A[0], A[1]) === null && ateCelula(A[0], A[1], i, j) < tamanho(k, nv).p) return { e: nomeOb(k) + ' no caminho' }; if (k == 'farol' && nv > 1 && ateCelula(...doFarol(A, 0, FAROL[nv].B + 1), i, j) < .9) return { e: 'A porta do farol fica livre' }; }
       for (const p of m.plantas) if (!TIPOS[p.tipo].mao && ateCelula(p.x, p.z, i, j) < raioDe(p) + .1 && viva(p.idx)) return { e: falta(p) };
       const vs = vizinhas(i, j).map(c => mc.get('p' + c.join())).filter(Boolean).map(p => p[4]).sort((a, b) => b - a), novo = hi + .45; if (!vs.length) return hi - lo > ESTACA - .5 ? { e: 'Muito inclinado aqui' } : { y: novo };
       // no mesmo nível de um vizinho, se o chão deixar; morro acima, um degrau que dá para subir andando
@@ -639,11 +651,10 @@
     }
     if (naBorda(t)) {
       if (a >= ANDARES) return { e: 'A casa vai até o 3º andar' }; const ys = ladosDe(i, j, r).map(c => mc.get('p' + c.join() + S)).filter(Boolean).map(p => p[4]), w = a && mc.get('w' + i + ',' + j + ',' + r + suf(a - 1)); if (w) ys.push(w[4] + ANDAR); if (!ys.length) return { e: a ? 'Precisa de uma parede embaixo ou de um piso ao lado' : 'A parede precisa de um piso ao lado' };
-      if (a) return { y: Math.max(...ys), troca: velha };
-      if (bau && bateBau([t, i, j, r], bau[0], bau[1], bau[2])) return { e: 'O baú está no caminho' };
-      for (const [k, p, nv] of ob) if (bateBau([t, i, j, r], ...p, tamanho(k, nv))) return { e: nomeOb(k) + ' no caminho' };
-      for (const p of m.plantas) if (!TIPOS[p.tipo].mao && ateBorda(p.x, p.z, i, j, r) < raioDe(p) + .1 && viva(p.idx)) return { e: 'Tem uma planta ou pedra no caminho' };
-      if (t != 'd' && bau) { const k = new Map(mc); k.set(chavePeca(t, i, j, r), [t, i, j, r, 0]); if (!aberto(k, bau[0], bau[1])) return { e: 'Deixe uma porta: o baú não pode ficar trancado' }; }
+      if (bau && (bau[3] | 0) === a && bateBau([t, i, j, r], bau[0], bau[1], bau[2])) return { e: 'O baú está no caminho' };
+      for (const [k, p, nv] of ob) if ((p[3] | 0) === a && bateBau([t, i, j, r], p[0], p[1], p[2], tamanho(k, nv))) return { e: nomeOb(k) + ' no caminho' };
+      if (!a) for (const p of m.plantas) if (!TIPOS[p.tipo].mao && ateBorda(p.x, p.z, i, j, r) < raioDe(p) + .1 && viva(p.idx)) return { e: 'Tem uma planta ou pedra no caminho' };
+      if (t != 'd' && bau) { const k = new Map(mc); k.set(chavePeca(t, i, j, r, 0, 0, a), [t, i, j, r, 0, 1, a]); if (!aberto(k, bau[0], bau[1], bau[3])) return { e: 'Deixe uma porta: o baú não pode ficar trancado' }; }
       return { y: Math.max(...ys), troca: velha };
     }
     if (a >= ANDARES) return { e: 'A casa vai até o 3º andar' }; if (mc.has('p' + cel + suf(a + 1))) return { e: 'Tem um andar em cima' }; if (mc.has('e' + cel + S)) return { e: 'A escada sobe por aqui' };
@@ -671,7 +682,17 @@
     const n = lin + s * (GROSSO + .02 + fora); return { x: arr(r ? n : ini + u), z: arr(r ? ini + u : n), ry: arr(ry), par: true };
   }
   // dá para pôr o objeto k aqui? devolve {y} ou {e} com o motivo. ob: o que já está construído; bau: onde está o baú; nv: nível do farol
-  function lugarMovel(m, mc, viva, k, x, z, ry, ob = presentes(), bau, nv = 1) {
+  /* o mesmo no 2º e no 3º andar (an: 1 ou 2). Só o que cabe dentro de casa sobe */
+  const SOBE = new Set(['bau', 'bau2', 'carp', 'pedr', 'cama', 'lampiao', 'tocha']);
+  function lugarAlto(mc, k, x, z, ry, ob, bau, an) {
+    if (!SOBE.has(k)) return { e: nomeOb(k) + ': só no chão ou no térreo' }; const A = [x, z, ry, an], q = tamanho(k), C = pontos(k, A, .85), y = pisoDe(mc, x, z, an); if (y === null) return { e: 'Precisa de piso embaixo' };
+    if (C.some(c => pisoDe(mc, ...c, an) !== y)) return { e: 'Não cabe inteiro no piso' }; if (C.some(c => mc.has('e' + floor(c[0] / LADO) + ',' + floor(c[1] / LADO) + suf(an)))) return { e: 'A escada está no caminho' };
+    for (const [o, p, n] of ob) if (o != k && juntos(k, A, o, p, 1, n)) return { e: nomeOb(o) + ' no caminho' }; if (k != 'bau' && bau && juntos(k, A, 'bau', bau, 1)) return { e: 'O baú está no caminho' };
+    for (const p of mc.values()) if (naBorda(p[0]) && andarDe(p) === an) { const b = bateBau(p, x, z, ry, q); if (b) return { e: b == 2 ? 'Deixe a porta livre' : 'A parede está no caminho' }; }
+    if ((k == 'bau' || k == 'bau2') && !aberto(mc, x, z, an)) return { e: 'O baú precisa de escada e porta para chegar nele' }; return { y };
+  }
+  function lugarMovel(m, mc, viva, k, x, z, ry, ob = presentes(), bau, nv = 1, an = 0) {
+    if (an) return lugarAlto(mc, k, x, z, ry, ob, bau, an);
     const P = m.pier, q = tamanho(k, nv), fa = k == 'farol', ce = k == 'cercado', h = altM(m, x, z), y = pisoDe(mc, x, z), A = [x, z, ry], C = pontos(k, A, .85, nv), F = fa && baseFarol(m, A, nv); if (hypot(x, z) > 48 + (m.g || 0) * 5 || (fa ? h < .25 || F.lo < -1.4 : h < .7 || C.some(c => altM(m, ...c) < .5))) return { e: 'Perto demais da água' };
     if (k == 'cocho' && y !== null) return { e: 'O cocho fica na terra, fora da casa' };
     if (abs(x) < P.w + q.q + .2 && z < P.z1 + q.q + .2) return { e: 'O caminho do píer fica livre' };
@@ -720,24 +741,25 @@
   const cruzaCerca = (s, x0, z0, x1, z1, abre) => s.some(g => !(abre && g[4]) && cruza2(x0, z0, x1, z1, g));
   function podeCerca(m, mc, viva, ob, bau, co, k, x, z, r, g) {
     const T = COISAS[k], L = g || T.l * 2, P = m.pier; if ((co || []).filter(o => o.k == k).length >= T.max) return { e: `Cabem ${T.max} na ilha` }; if (!(L > T.vai[0] - .05 && L < T.vai[1] + .05)) return { e: 'As pontas estão longe demais' };
-    const [A, B] = pontas({ k, x, z, r, g: L }), sg = [...A, ...B]; let an = null; for (let i = 0; i <= 8; i++) { const a = A[0] + (B[0] - A[0]) * i / 8, b = A[1] + (B[1] - A[1]) * i / 8, h = altM(m, a, b); if (hypot(a, b) > 50 || h < .6) return { e: 'Perto demais da água' }; if (abs(a) < P.w + .4 && b < P.z1 + .6) return { e: 'O caminho do píer fica livre' }; if (pisoDe(mc, a, b) !== null) return { e: 'Fica na terra, fora da casa' }; if (an !== null && abs(h - an) > L * .16) return { e: 'Muito inclinado aqui' }; an = h; for (const [o, p, n] of ob) if (!(COISAS[o] && COISAS[o].cerca) && noObjeto(o, p, n, a, b, .1)) return { e: nomeOb(o) + ' no caminho' }; if (bau && noObjeto('bau', bau, 1, a, b, .1)) return { e: 'O baú está no caminho' }; }
+    const [A, B] = pontas({ k, x, z, r, g: L }), sg = [...A, ...B]; let an = null; for (let i = 0; i <= 8; i++) { const a = A[0] + (B[0] - A[0]) * i / 8, b = A[1] + (B[1] - A[1]) * i / 8, h = altM(m, a, b); if (hypot(a, b) > 50 || h < .6) return { e: 'Perto demais da água' }; if (abs(a) < P.w + .4 && b < P.z1 + .6) return { e: 'O caminho do píer fica livre' }; if (pisoDe(mc, a, b) !== null) return { e: 'Fica na terra, fora da casa' }; if (an !== null && abs(h - an) > L * .16) return { e: 'Muito inclinado aqui' }; an = h; for (const [o, p, n] of ob) if (!p[3] && !(COISAS[o] && COISAS[o].cerca) && noObjeto(o, p, n, a, b, .1)) return { e: nomeOb(o) + ' no caminho' }; if (bau && !bau[3] && noObjeto('bau', bau, 1, a, b, .1)) return { e: 'O baú está no caminho' }; }
     for (const o of co || []) if (ehCerca(o)) { const [C, D] = pontas(o), d = (p, q) => hypot(p[0] - q[0], p[1] - q[1]) < .35; if (d(A, C) && d(B, D) || d(A, D) && d(B, C)) return { e: 'Já tem uma cerca aqui' }; const s0 = [...C, ...D], pp = ((B[0] - A[0]) * (D[1] - C[1]) - (B[1] - A[1]) * (D[0] - C[0])) / (hypot(B[0] - A[0], B[1] - A[1]) * hypot(D[0] - C[0], D[1] - C[1]) || 1); if (abs(pp) < .45 && (ateSeg((C[0] + D[0]) / 2, (C[1] + D[1]) / 2, sg) < .45 || ateSeg((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, s0) < .45)) return { e: 'Já tem uma cerca aqui' }; }
     for (const p of m.plantas) if (!TIPOS[p.tipo].mao && ateSeg(p.x, p.z, sg) < raioDe(p) * .8 && viva(p.idx)) return { e: falta(p) }; return { y: altM(m, x, z) };
   }
-  function podeCama(mc, ob, bau, co, k, x, z, r) {
-    const T = COISAS[k], A = [x, z, r], y = pisoDe(mc, x, z); if (co.filter(o => o.k === k).length >= T.max) return { e: `Cabem ${T.max} na casa` }; if (y === null) return { e: 'A cama fica em cima do piso da casa' };
-    for (const [a, b] of pontos(k, A, 1)) { const i = floor(a / LADO), j = floor(b / LADO), h = pisoDe(mc, a, b); if (h === null || abs(h - y) > .12) return { e: 'Não cabe inteira no piso' }; if (!temTeto(mc, i, j)) return { e: 'Precisa de telhado em cima' }; if (mc.has('e' + i + ',' + j)) return { e: 'A escada está no caminho' }; if (cruzaParede(mc, x, z, a, b, y + .5)) return { e: 'A parede está no caminho' }; }
+  function podeCama(mc, ob, bau, co, k, x, z, r, an = 0) {
+    const T = COISAS[k], A = [x, z, r, an], y = pisoDe(mc, x, z, an); if (co.filter(o => o.k === k).length >= T.max) return { e: `Cabem ${T.max} na casa` }; if (y === null) return { e: 'A cama fica em cima do piso da casa' };
+    for (const [a, b] of pontos(k, A, 1)) { const i = floor(a / LADO), j = floor(b / LADO), h = pisoDe(mc, a, b, an); if (h === null || abs(h - y) > .12) return { e: 'Não cabe inteira no piso' }; if (!temTeto(mc, i, j, an)) return { e: 'Precisa de telhado em cima' }; if (mc.has('e' + i + ',' + j + suf(an))) return { e: 'A escada está no caminho' }; if (cruzaParede(mc, x, z, a, b, y + .5)) return { e: 'A parede está no caminho' }; }
     for (const [o, p, n] of ob) if (juntos(k, A, o, p, 1, n)) return { e: nomeOb(o) + ' no caminho' }; if (bau && juntos(k, A, 'bau', bau, 1)) return { e: 'O baú está no caminho' }; return { y };
   }
   /* onde a pessoa acorda: em pé ao lado da cama, no piso, sem parede nem escada no meio. Devolve [x, z, altura, para onde olha] */
   function ladoCama(mc, o, m) {
-    const A = [o.x, o.z, o.r], y = pisoDe(mc, o.x, o.z), T = COISAS.cama; for (const [u, w] of [[1, .2], [-1, .2], [1, -.5], [-1, -.5], [0, 1], [1, .7], [-1, .7]]) { const [x, z] = doFarol(A, u * (T.l + .5), w === 1 ? T.f + .55 : w); if (y === null || pisoDe(mc, x, z) === y && !cruzaParede(mc, o.x, o.z, x, z, y + .5) && !mc.has('e' + floor(x / LADO) + ',' + floor(z / LADO))) return [x, z, y === null ? altM(m, x, z) : y, o.r]; }
+    const A = [o.x, o.z, o.r], n = o.a | 0, y = pisoDe(mc, o.x, o.z, n), T = COISAS.cama; for (const [u, w] of [[1, .2], [-1, .2], [1, -.5], [-1, -.5], [0, 1], [1, .7], [-1, .7]]) { const [x, z] = doFarol(A, u * (T.l + .5), w === 1 ? T.f + .55 : w); if (y === null || pisoDe(mc, x, z, n) === y && !cruzaParede(mc, o.x, o.z, x, z, y + .5) && !mc.has('e' + floor(x / LADO) + ',' + floor(z / LADO) + suf(n))) return [x, z, y === null ? altM(m, x, z) : y, o.r]; }
     return [o.x, o.z, y + .5, o.r];
   }
-  function podeCoisa(m, mc, viva, ob, bau, co, k, x, z, ry, g) {
-    if (COISAS[k].bau) { if (!bau) return { e: 'Ponha o primeiro baú antes' }; if (nBaus(co) >= BAUS) return { e: `Cabem ${BAUS} baús na ilha` }; const A = [x, z, ry]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1)) || juntos(k, A, 'bau', bau, 1)) return { e: 'Já tem um baú aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau); }
-    if (COISAS[k].luz) { if ((co || []).filter(o => o.k === k).length >= COISAS[k].max) return { e: `Cabem ${COISAS[k].max} na ilha` }; const A = [x, z, ry]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1))) return { e: 'Já tem uma luz aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau); }
-    if (COISAS[k].cama) return podeCama(mc, ob, bau, co || [], k, x, z, ry);
+  function podeCoisa(m, mc, viva, ob, bau, co, k, x, z, ry, g, an = 0) {
+    if (an && !SOBE.has(k)) return { e: nomeOb(k) + ': só no chão' };
+    if (COISAS[k].bau) { if (!bau) return { e: 'Ponha o primeiro baú antes' }; if (nBaus(co) >= BAUS) return { e: `Cabem ${BAUS} baús na ilha` }; const A = [x, z, ry, an]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1)) || juntos(k, A, 'bau', bau, 1)) return { e: 'Já tem um baú aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau, 1, an); }
+    if (COISAS[k].luz) { if ((co || []).filter(o => o.k === k).length >= COISAS[k].max) return { e: `Cabem ${COISAS[k].max} na ilha` }; const A = [x, z, ry, an]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1))) return { e: 'Já tem uma luz aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau, 1, an); }
+    if (COISAS[k].cama) return podeCama(mc, ob, bau, co || [], k, x, z, ry, an);
     if (COISAS[k].cerca) return podeCerca(m, mc, viva, ob, bau, co, k, x, z, ry, g);
     if (COISAS[k].muda) { if (m.plantas.length - (m.bs || m).plantas.length >= ARVS) return { e: `Cabem ${ARVS} árvores plantadas na ilha` }; const ag = Date.now(); if (m.plantas.filter(p => jovem(p, ag)).length >= NOVAS) return { e: `Já tem ${NOVAS} mudas crescendo: espere uma` }; for (const p of m.plantas) if (!TIPOS[p.tipo].mao && hypot(p.x - x, p.z - z) < (p.tipo == 'arbusto' ? 1.2 : p.r + 1.5)) return { e: TIPOS[p.tipo].item == 'pedra' ? 'Perto demais de uma pedra' : p.tipo == 'arbusto' ? 'Perto demais de um arbusto' : 'Perto demais de outra árvore' }; }
     const T = COISAS[k], P = m.pier, A = [x, z, ry], C = pontos(k, A, 1), hs = C.map(c => altM(m, ...c)), hi = Math.max(...hs), lo = Math.min(...hs); if ((co || []).filter(o => o.k == k).length >= T.max) return { e: `Cabem ${T.max} na ilha` };
@@ -761,5 +783,5 @@
     for (let i = 0; i < 2; i++) { const b = B[i]; if (b && !(b.n >= 1) && !b.q || !b && (!i || cais >= PORTOS.barco2)) return { i, novo: 1 }; }
     let m = -1; B.forEach((b, i) => { if (b.n < JAN_NV && (m < 0 || b.n < B[m].n)) m = i; }); return m < 0 ? null : { i: m, novo: 0 };
   };
-  return { grande, MUDA, ARVS, MUDA_V, tempoM, arvoredo, jovem, MORA: 4, TUTOR, TU_1, TU_NV, TU_FIM, BAU_CABE, BAUS, nBaus, cabeBau, somaBau, DIA, muros, ladoCama, JAN_P, JAN_NV, tomaEm, pontas, ehCerca, currais, cruzaCerca, ateSeg, subeCasa, alturaT, RACAO, COCHO, CELEIRO, ehCel, comodos, VIZINHO, ANDAR, ANDARES, MATERIAL, custoPeca, vidaPeca, andarDe, nvPeca, suf, MEIAE, naEscada, alturaE, pisoAlto, temTeto, PORTOS, NV_CAIS, porto, custoBarco, NAUS, NAU_MAX, CHEFE, PECAS_N, CANHAO, VELN, casco, MEIAP, pisoB, cascoDe, noCasco, temBarco, VIDAJ, BATE_V, CONSERTAJ, FORNO, FILA_F, NOME_F, OFICINA, FOGO, HV, EQUIP, RARO_EQ, ROUPA, roupa, PROT, LUVA, BOTA, NOMES_R, assentaCasa, DUR, chove, chuvaEm, durMax, consertoEq, melhoraEq, SEM_PA, FUNDO, PEIXE, ACHADO, CRU, COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, ESPEC, ESPK, tempoA, alcA, armaDe, danoDe, danoFle, APRI, LAGRI, MEL_B, MELF, chanceM, melDe, nvPic, protege, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { grande, polvoT, andarFica, SOBE, MUDA, ARVS, MUDA_V, tempoM, arvoredo, jovem, MORA: 4, TUTOR, TU_1, TU_NV, TU_FIM, BAU_CABE, BAUS, nBaus, cabeBau, somaBau, DIA, muros, ladoCama, JAN_P, JAN_NV, tomaEm, pontas, ehCerca, currais, cruzaCerca, ateSeg, subeCasa, alturaT, RACAO, COCHO, CELEIRO, ehCel, comodos, VIZINHO, ANDAR, ANDARES, MATERIAL, custoPeca, vidaPeca, andarDe, nvPeca, suf, MEIAE, naEscada, alturaE, pisoAlto, temTeto, PORTOS, NV_CAIS, porto, custoBarco, NAUS, NAU_MAX, CHEFE, PECAS_N, CANHAO, VELN, casco, MEIAP, pisoB, cascoDe, noCasco, temBarco, VIDAJ, BATE_V, CONSERTAJ, FORNO, FILA_F, NOME_F, OFICINA, FOGO, HV, EQUIP, RARO_EQ, ROUPA, roupa, PROT, LUVA, BOTA, NOMES_R, assentaCasa, DUR, chove, chuvaEm, durMax, consertoEq, melhoraEq, SEM_PA, FUNDO, PEIXE, ACHADO, CRU, COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, ESPEC, ESPK, tempoA, alcA, armaDe, danoDe, danoFle, APRI, LAGRI, MEL_B, MELF, chanceM, melDe, nvPic, protege, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });
