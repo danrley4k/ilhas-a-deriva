@@ -408,7 +408,6 @@ Triângulos por pessoa, antes e depois:
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
-- **Árvore de bordo (24/12):** é a árvore da mata com as cores trocadas (laço depois de `modelo`, em `jogo.js`), nas três versões. Se quiser, dê a ela uma copa própria e folhas caindo no chão.
 - **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
 - **Casa em 4 níveis, andares e escada (24/12, modelo simples pronto):** a imagem aprovada está em `docs/navio/casa.jpg`. Em `larPassos`, o nível (`nq`) só troca as cores (`MADN`, `PISN`) e usa `pedras()` na parede de pedra; a escada é `escadaF`; o telhado do nível 2 em diante é o simples (`simples()`, cores `TELN`), igual nas três qualidades. Falta: porta e janela de cada nível, telha de verdade, viga e ferragem do nível 4, em três versões. **Medidas que não podem mudar:** andar a 2,72 (`ANDAR`), escada com 1,7 de largura no meio da célula de 3 m, subindo os 3 m inteiros. Andares de cima: `K.alto` diz o andar, sem estacas e com forro por baixo.
 - **Lã e prego (24/12, modelo simples pronto):** `SOLTOS.la`, `SOLTOS.prego` e os ícones em `ICO`. Falta a cabra com lã e a tosquia, se quiser.
@@ -454,6 +453,12 @@ Triângulos por pessoa, antes e depois:
 - **Porão por dentro (`poraoP(n, q)`):** barris, caixas, sacos, balas, rede de dormir, corda, mapa e lanternas. A luz já vai na cor: escuro nos cantos e dourado perto das lanternas. Quem sobe num barco com porão já deixa o dele montado aos poucos (`mostraPorao`).
 - Ferramentas novas: `eixoN` (peça torneada em qualquer direção), `fitaN` (perfil que segue um caminho) e `tabN` (parede de tábuas).
 - Triângulos no nível 20, casco e velas: Leve 5,7 mil e 1,2 mil; Média 20 mil e 5,4 mil; Alta 49 mil e 13 mil. Cada canhão: 0,8, 2,7 e 5 mil. De longe e na sombra vale sempre o da Leve.
+
+## Árvore de bordo (24/12)
+- Copa própria, em cúpula alta: `COPA_B` (os dez tufos e de que altura do tronco sai cada galho) e `corB` (do vinho, embaixo, ao dourado, no alto). Leve e Média: folhas de cinco pontas montadas por `mk`; Alta: ramos com textura própria (`texBordo`, tipos 9 e 10 do `aUv`). O tamanho e o lugar não mudaram.
+- **Folhas caindo:** `bordoCai` solta uma de vez em quando das árvores a menos de 26 m; `soltaB` também é usada no corte e na queda. É uma chamada de desenho só, e só quando há folha no ar ou no chão.
+- **Montinhos no pé:** enfeite `folhaC` (`caidas`), 22 por árvore, junto com o capim da ilha.
+- Triângulos por árvore: Leve 1,2 mil (era 0,6), Média 3 mil, Alta 2,7 mil. São só duas por ilha.
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
