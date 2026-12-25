@@ -511,6 +511,17 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - **Reflexo** (57 para 30 mil): `temAgua` olha o caminho entre a câmera e o objeto. Se só tem terra, ele não entra no reflexo. As plantas marcadas ficam no começo da lista (`nR`, `fR`), o chão usa o modelo simples e a casa só entra com água no caminho (`casaNoMar`).
 - **Casa, cais e farol** (36 para 20 mil): `fatias(malha)` desenha só os pedaços que a câmera vê, e a casa dos vizinhos perde os miúdos a mais de 60 m. **Malha grande e parada:** use `fatias`.
 
+## Água: ondas, barcos, nado e peixes (25/12)
+
+- **Onda, uma conta só:** `OND` e `VAG` são a tabela das ondas. Dela saem `ondaR(x, z)` nas regras e `marY(p)` na placa (`MARV`, para colar qualquer efeito em cima da água). A hora é a do servidor, então todo mundo vê a mesma onda. Perto da ilha o mar é o de sempre; com fundo de 6,5 m para mais entra a vaga comprida, em grupos, e de tempos em tempos passa uma maior. Tempo fechado aumenta (`uMa.x`). Em volta do Navio Mercante o mar é calmo, porque o cais dele não balança.
+- **Praia:** `orla` sobe a água de verdade na crista que vem do fundo, a mesma de `quebra`, e no fim o nível sobe e desce junto com a lâmina que corre na areia. `ondaR(x, z, 1)` tira essa crista: é o que decide quem nada e quem anda, senão a pessoa trocaria a cada onda.
+- **Barco (`flutua`):** a água empurra como uma mola. A jangada cola na onda, o navio é pesado e balança devagar. Quando a água sobe mais rápido que o casco, a onda bate (`batida`): lençol de água (`lencol`), gotas, som e um tranco leve, no máximo a cada 2 s. A câmera do leme acompanha só parte do sobe e desce, para o barco ser visto subindo.
+- **Espuma do casco (`mCas`):** uma faixa no contorno de cada barco, bicho e pessoa, em uma chamada. Dentro do porão o mar não é desenhado (`uCas`).
+- **Nado (`nada`, `poeNado`, `remada`):** parado boia em pé, devagar é nado de peito, correndo é crawl. Os caminhos da mão estão em `PEITO` e `CRAWL`, e as pernas em `PERNAN`. Cada braçada solta anéis (`ondinha`), que são desenhados dentro da própria água (`anela`).
+- **Peixes (`servidor/peixes.js`):** 3 cardumes por ilha e 26 no mar fundo (atum e dourado). O servidor move o meio do cardume, que foge de quem nada rápido e de barco correndo, e nunca vai para a areia. Cada peixe fica onde `Mundo.peixeNo` diz; a tela desvia ele do corpo das pessoas. Dá para pegar com a mão (`pp`): 52% de chance, 77% para quem tem a lança, menos com o cardume assustado. Entra um peixe novo a cada 75 s.
+- **Sombra:** onde o sol não bate também chega menos luz do céu (`lights_fragment_end`), em todo material com luz, sem custo.
+- **Provas:** `veragua.js` (cenas: praia, mar, nau, bat, por, boia, nada, corre, peixe, pega, vitrine, sombra, custo) e `cardume.js` (regras dos peixes).
+
 ### Sem piscar e sem travar
 
 - **Detalhes de uma ilha com casa de andares** (`medet.js`, processador 4 vezes mais lento): de 610 para 79 ms. Os andares de cima eram feitos de uma vez; agora vão na fila (`larDepois`). A cerca dá um passo por vão.
