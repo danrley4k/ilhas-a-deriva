@@ -60,7 +60,7 @@ const Jogo = {
   // o tamanho da ilha segue quantos moram nela; só diminui se não tiver nada em cima da parte que some
   mudouGente(H, a, b, fora) {
     const l = H.lugar, mar = l && l.mar; H.tam = H.tam | 0; const quer = H.mor.length, era = H.tam; if (quer > H.tam) H.tam = quer; else for (let g = quer; g < H.tam; g++) if (this.cabeEm(H, g)) { H.tam = g; break; }
-    if (mar) { const il = mar.ils[l.i]; if (era !== H.tam) mar.refazIlha(il); il.online = this.gente(H).some(o => o.j); mar.avisaIlha(il); if (era !== H.tam) mar.quemVe(il.i, mar.detalhe(il)); }
+    if (mar) { const il = mar.ils[l.i]; if (era !== H.tam) mar.refazIlha(il); il.online = this.gente(H).some(o => o.j); mar.avisaIlha(il); if (era !== H.tam) mar.quemVe(il.i, mar.detalhe(il)); mar.arrumaPier(il); }
     for (const o of [...this.gente(H), ...(fora ? [fora] : [])]) if (o.j && o.j.mar) { this.conta(o.j); if (a) manda(o.j, { t: 'av', a, b }); o.j.mar.mostraCorpo(o.j); o.j.mar.vidaMudou(o.j); } this.contas.suja(H);
   },
   cabeEm(H, g) {

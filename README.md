@@ -358,7 +358,7 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 ## Barco da pessoa, do nível 1 ao 20 (24/12)
 
 - **Uma linha só.** A jangada (níveis 1 a 4) vai crescendo e vira navio (5 a 20). Pedido do dono: nada de dois barcos separados pulando nível. Tudo na janela da ponta do píer (`abreNau`), aba Nível, com os 20 níveis em sequência. Vela, casco e leme (2 a 4) também continuam na bancada.
-- **2º barco:** com o cais no nível 5 cada morador pode ter dois. O 2º começa do nível 1, igual ao primeiro. A pessoa escolhe qual fica na água; o outro aparece parado ao lado do píer (`b2` em `foto`, `I.jan2` na tela).
+- **2º barco:** com o cais no nível 5 cada morador pode ter dois. O 2º começa do nível 1, igual ao primeiro. A pessoa escolhe qual fica na água; o outro fica parado na vaga dele (veja "Vagas do píer e prancha"). A jangada tomada dos piratas vale como 2º barco mesmo com o cais no nível 1.
 - **Conta:** `c.barcos = [{ n, e, p, q, jv }]` (nível, material já entregue, peças, quebrado, vida de quem está guardado) e `c.bu` (qual está na água; a vida dele é `c.jv`). `sincN`, em `servidor/nau.js`, copia o que está na água para `c.feitos` (`vela`, `casco`, `leme`, `nau`, `nc`, `nl`, `na`, `nh`), e o resto do jogo só olha para `feitos`. Ele também passa as contas antigas (`c.nau`) para o formato novo: quem já tinha navio ficou com os dois barcos.
 - **Medidas em um lugar só:** `casco(n)`, em `mundo.js` (convés, meia largura, leme, baú, mastros, canhões, cabine, vaga no píer), no servidor e na tela (`cascoDe(feitos)`).
 - **Níveis (`NAUS`) e peças (`PECAS_N`):** cada nível custa mais que o anterior (`custoBarco` tira 10% com o cais 11) e o material é entregue aos poucos. Canhões construídos à parte: 1 do nível 5 ao 8, 2 do 9 ao 12, 3 do 13 ao 16 e 4 do 17 ao 20. Lanternas no 12, proa de ferro no 14 e chapas de aço no 17.
@@ -377,6 +377,16 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - **Afundou (nível 5 em diante):** o barco fica quebrado (`q`) e vai para a água o outro; quem só tem um usa uma jangada de reserva (nível 2) até consertar (`nr`). Nível e peças não se perdem. Do 1 ao 4 continua como antes: monta de novo com metade dos troncos.
 - **Mensagens:** `ne` (entregar), `np` (peça), `nr` (consertar) e `ub` (trocar), todas com `b` = 0 ou 1; `ca` (tiro); de volta, `ub`, `nn` e `ct`.
 - Provas: `barcos.js` (só o servidor), `verbarcos.js` (janela, cais e 2º barco), `vernau.js` (leme e canhão), `naudois.js` (carona) e `galnau.js` (fotos).
+
+## Vagas do píer e prancha (25/12)
+
+- **Vagas:** cada barco de cada morador tem um lugar fixo. Com mais de uma pessoa na ilha, ou com o 2º barco liberado (cais 5), sai da ponta do píer uma passarela com um braço por morador e uma vaga de cada lado: até 8. Medidas e contas em `mundo.js`: `ALA`, `bracos`, `ala`, `vagaP`. Servidor e tela usam a mesma conta (`vagaB` e `poeVaga`); `J.vp` é o número do morador. `noDeque` já inclui a passarela.
+- **Barcos parados:** `parados(il)` (`nau.js`) lista os que ninguém está usando: o 2º de cada um e o 1º de quem está fora. Vão na receita da ilha (`d.vb`) e a tela desenha em `I.pb` (`poeParados`), boiando com a onda (`boiaParados`).
+- **Quem entra** com o barco perto do próprio píer encontra ele na vaga (`entraVaga`); quando muda quem mora na ilha, `arrumaPier` leva cada barco para a vaga nova.
+- **Leme do barco parado:** em cima dele, a ação `bp` troca o barco em uso (`lemeParado`), e o outro volta para a vaga. Não troca com gente ou animal no barco que ficaria para trás.
+- **Jangada dos piratas:** é de quem pegar o leme primeiro, seja quem for (`tomaJangada`). A pessoa já sai com ela.
+- **Prancha (`servidor/prancha.js`):** o navio parado por pouco mais de 1 s perto da praia ou do píer baixa a prancha sozinho (`achaPrancha`); andando, ela sobe. Perto dela dá para recolher, e em qualquer lugar do convés baixar de novo. O animal na corda sobe e desce por ela (`passoGado`). Na tela: `pranchas`, `pisoPr`.
+- Provas: `vagas.js` e `prancha.js` (só o servidor, com `-r ./contacrua.js`), `vagatela.js`, `pranchatela.js` e `pisca.js` (navegador).
 
 ## Leme do barco do amigo (25/12, servidor/leme.js)
 

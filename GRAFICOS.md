@@ -460,6 +460,9 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 
 ## Falta fazer
 
+- **Passarela das vagas do píer (25/12):** `alaP(n, q)` em jogo.js (n braços, três qualidades). Está no estilo do deque; falta acabamento nos cais de pedra (nível 4 para cima). As medidas são de `Mundo.ala`.
+- **Prancha do navio (25/12):** `praG()` é um modelo simples só, esticado no comprimento. Faltam as três versões.
+
 ### Pedido do chat das regras (24/12, 23 h): o que vem nas próximas atualizações
 
 O dono do jogo mandou seguir a lista sem parar. As regras saem com um modelo simples, e o desenho pode vir depois ou antes. Se fizer antes, use estes nomes que eu ligo direto. Está na ordem em que as regras vão sair. Tudo nas três versões, a Alta bem realista.

@@ -3,7 +3,7 @@
    j.psc = { x, z (onde está a boia), px, pz (onde a pessoa estava), f (1 esperando, 2 mordeu), em (quando morde), ate (até quando dá para puxar), v (quantas escaparam) }.
    Listas em mundo.js: PEIXE (onde vive, tamanho, tempo para puxar) e ACHADO (o que mais vem na linha). Na conta: c.pz = { sardinha: [quantas, a maior em kg], … }.
    PESCA=segundos até morder, no ambiente, é para testar. Estas funções entram na classe Mar. */
-const M = require('../public/mundo.js');
+const { mascara } = require('./contas.js'), M = require('../public/mundo.js');
 const { hypot, random, round, floor } = Math, r2 = v => round(v * 100) / 100, TESTE = +process.env.PESCA || 0, FOLGA = 450;      // FOLGA: ms a mais, pelo tempo que a mensagem leva para chegar
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const espera = () => TESTE ? TESTE * 1000 : 2600 + random() * 6800;
@@ -19,7 +19,7 @@ module.exports = {
     if (!this.aguaBoa(d.x, d.z)) return manda(j, { t: 'av', a: 'Jogue a linha na água', b: '' }); j.psc = { x: r2(d.x), z: r2(d.z), px: j.x, pz: j.z, f: 1, em: ag + espera(), v: 0 }; manda(j, { t: 'ps', f: 1 }); this.pertoDe(j, { t: 'pz', id: j.id, x: j.psc.x, z: j.psc.z });
   },
   aguaBoa(x, z) { if (!(this.alt(x, z) < -.5) || !this.naAgua2(x, z)) return false; for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < 2.7) return false; return true; },      // nem em cima de uma jangada
-  naAgua2(x, z) { if (this.pisoN(x, z) !== null) return false; for (const il of this.ils) if (il.m && il.m.pier && hypot(x - il.x, z - il.z) < 80 && M.noDeque(il.m, 1, x - il.x, z - il.z, .2)) return false; return true; },
+  naAgua2(x, z) { if (this.pisoN(x, z) !== null) return false; for (const il of this.ils) if (il.m && il.m.pier && hypot(x - il.x, z - il.z) < 99 && M.noDeque(il.m, il.conta ? M.nvCais(mascara(il.conta)) : 1, x - il.x, z - il.z, .2)) return false; return true; },
   largaLinha(j, m) { if (!j.psc) return; j.psc = null; manda(j, { t: 'ps', f: 0, m }); this.pertoDe(j, { t: 'pz', id: j.id }); },
   passoPesca(ag) {
     for (const j of this.js.values()) {

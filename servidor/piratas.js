@@ -33,7 +33,7 @@ module.exports = {
     const j = il.conta && il.conta.j, b = il.conta && bauDe(il.conta), boas = [], nota = r => (j ? min(70, hypot(il.x + r.lx - j.x, il.z + r.lz - j.z)) * .6 : 0) - (b ? hypot(r.lx - b[0], r.lz - b[1]) * .5 : 0) + random() * 12, m = il.m, P = m.pier, l = []; for (let k = 0; k < 40; k++) l.push(k * PI / 20 + random() * .1); l.sort(() => random() - .5);
     for (const longe of [300, 230, 170]) { for (const a of l) {
       const u = cos(a), w = sin(a); let d = m.r * 1.5; while (d > 5 && M.altM(m, u * d, w * d) < -.75) d -= .5; if (d < 12) continue;
-      const cais = q => P && abs(u * q) < 9 && w * q < P.z1 + 4 && w * q > P.z0 - 14; let ok = !cais(d);
+      const ab = M.bracos(m, M.nvCais(mascara(il.conta))), cais = q => P && abs(u * q) < (ab ? 21 : 9) && w * q < P.z1 + 4 && w * q > P.z0 - (ab > 2 ? 40 : ab ? 24 : 14); let ok = !cais(d);
       for (let q = d + 5; q < longe && ok; q += 5) if (this.alt(il.x + u * q, il.z + w * q) > -1.1 || cais(q) || hypot(il.x + u * q, il.z + w * q) > M.NEBLINA - 25) ok = false;
       if (ok) { const r = { u, w, fim: d + 2.4, d: longe, lx: u * (d - 1.5), lz: w * (d - 1.5) }; r.q = nota(r); boas.push(r); if (boas.length > 8) break; }
     } if (boas.length) break; }

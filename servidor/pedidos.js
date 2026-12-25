@@ -16,7 +16,9 @@ const LISTA = [
   // a espada de fogo na mão e as outras sete armas especiais na mochila (25/12). O que não couber na mochila vai para o baú
   { id: 'armas8', faz(c) { E.migra(c); for (const k of M.ESPK) { const e = E.novo(c, k, 2), cabe = M.usados(c.inv, c.feitos) < M.quadrados(c.feitos); (cabe ? c.eq : c.be).push(e); if (k === 'espfogo' && cabe) E.poe(c, e); E.sinc(c); } } },
   // o píer no nível máximo (25/12)
-  { id: 'pier12', faz(c) { for (const k in M.NVC) c.feitos[k] = 1; } }
+  { id: 'pier12', faz(c) { for (const k in M.NVC) c.feitos[k] = 1; } },
+  // 200 balas de canhão e 200 pólvoras (25/12): no baú do barco que está em uso, de onde os canhões tiram; o que não couber vai para o baú de casa
+  { id: 'balas200', faz(c) { c.bj = c.bj || {}; for (const k of ['bala', 'polvora']) { const P = M.PILHA, usa = M.ITENS.reduce((s, i) => s + (i === k ? 0 : Math.ceil((c.bj[i] || 0) / P)), 0), n = Math.max(0, Math.min(200, (M.BAUJ(c.feitos) - usa) * P - (c.bj[k] || 0))); c.bj[k] = (c.bj[k] || 0) + n; c.bau[k] = (c.bau[k] || 0) + 200 - n; } } }
 ];
 function pedidos(contas, dono) {
   const c = dono && contas.m.get(dono); if (!c) return 0; let n = 0; c.ord = Array.isArray(c.ord) ? c.ord : [];
