@@ -1,0 +1,77 @@
+// A Ajuda da tela Criar: para cada coisa e cada material, passos com foto e texto. Só é baixado quando alguém abre a Ajuda (abreAjuda, em jogo.js).
+// chave: [[foto, texto], …]. As fotos estão em ajuda/<nome>.webp, tiradas do jogo por ajudafotos.js. O material que falta entra sozinho embaixo, com o texto de ONDE.
+window.Ajuda = {
+  // ferramentas
+  machado: [['corta', 'Com o machado na mão, chegue perto de uma palmeira e bata até ela cair. Ela solta troncos, fibra e às vezes coco.'], ['bigui', 'O comum quebra de vez quando acaba. Na forja, aba Consertar, ele vira incomum com tábuas e pregos: dura mais e dá para consertar.']],
+  picareta: [['quebra', 'Bata nas pedras grandes até quebrar. Cada uma solta várias pedras.'], ['minerio', 'Pedra com pontos de ferro ou de ouro só quebra com a picareta de ferro.']],
+  enxada: [['ara', 'Com a enxada na mão, o quadrado no chão mostra onde a terra vai ficar arada. Bata para arar.'], ['planta', 'Chegue na terra arada e escolha a semente. Regue com o cantil, e a planta cresce mais rápido.']],
+  pa: [['cava', 'Com a pá na mão, bata no chão. Sai pedra e, com sorte, minério, pérola ou um baú enterrado.'], ['cava2', 'Dá para cavar mais uma vez no mesmo lugar. Depois disso, mude de lugar.'], ['muda', 'Em uma árvore crescida, a pá tira uma muda. Plante no lugar que você cavou e regue com o cantil.']],
+  vara: [['pesca', 'Na beira da água, no cais ou na jangada, com a vara na mão, lance a linha.'], [null, 'Quando a boia afundar, puxe na hora. Se demorar, o peixe escapa.'], ['fogueira', 'Asse o peixe na fogueira: ele mata mais a fome e cura um pouco.']],
+  cantil: [['chuva', 'Encha no coletor de chuva da sua ilha. Água do mar não serve.'], ['planta', 'Beba até 3 vezes, ou use para regar plantas e mudas.']],
+  corda: [['corda', 'Chegue perto de um animal sem dono e amarre. Ele vem atrás de você.'], ['cerca', 'Entre com ele na cerca e solte lá dentro. Agora ele é seu.'], ['jangada', 'Para trazer de outra ilha, a jangada precisa da vela (nível 2). Prenda a corda nela.']],
+  mochila: [['mochila', 'A mochila passa de 20 para 30 lugares. Cada lugar leva até 20 itens iguais.']],
+  machado2: [['bordo', 'É o único que corta o bordo, a árvore de folha vermelha.'], ['corta', 'Nas outras árvores, derruba na metade das batidas.']],
+  picareta2: [['minerio', 'Quebra as pedras com pontos de ferro, que ficam nas ilhas do tesouro.'], ['ouro', 'Também quebra as de ouro, na Ilha Gelada e no Vulcão Negro.']],
+  picareta3: [['obsid', 'É a única que quebra a obsidiana, os cristais roxos do Vulcão Negro.']],
+  // combate
+  lanca: [['luta', 'Com a arma na mão, chegue perto e ataque. Os bichos avisam antes de avançar: saia da frente e bata depois.']],
+  espada: [['luta', 'Com a arma na mão, chegue perto e ataque. Os bichos avisam antes de avançar: saia da frente e bata depois.'], ['bigui', 'Toda arma gasta. Conserte na forja, aba Consertar.']],
+  espada2: [['obsid', 'Leva obsidiana, do Vulcão Negro. Para quebrar, só a picareta de ouro.'], ['luta', 'Bate mais que o dobro da lança.']],
+  arco: [['arco', 'Segure o ataque para mirar em primeira pessoa e solte para atirar. Dá para mirar em qualquer lugar.'], [null, 'Cada tiro gasta uma flecha. Quanto mais longe, mais alto você precisa mirar.']],
+  flecha: [['arco', 'As flechas não ocupam a mochila. Cabem 40 com você.']],
+  escudo: [['mochila', 'Toque no escudo na mochila: ele vai para o braço.'], ['luta', 'Ele segura uma parte de cada golpe sozinho, sem apertar nada.']],
+  // roupas
+  capacete: [['mochila', 'Abra a mochila e toque na peça para vestir. Ela aparece em Equipado.'], ['luta', 'Cada peça segura uma parte do golpe. Vestir todas soma.'], ['bigui', 'A roupa gasta quando você apanha. Conserte na forja, aba Consertar.']],
+  // ilha
+  mesa: [['bancada', 'Escolha um lugar plano na sua ilha. Perto dela, a tela Criar libera quase tudo.'], [null, 'Serve qualquer bancada, a sua ou a de outra ilha.']],
+  carp: [['carp', 'Ponha os troncos nela e escolha quantas tábuas quer. Ela trabalha sozinha, mesmo com você longe.'], ['casa', 'As tábuas servem para a casa, a jangada, o cais e a cama.']],
+  pedr: [['pedr', 'Ponha as pedras nela: cada 3 viram 1 bloco. Ela trabalha sozinha.'], ['casa', 'Os blocos são para a casa de pedra e para os portos maiores.']],
+  bau: [['bau', 'Chegue perto e abra. Toque em uma coisa para passar da mochila para o baú, ou do baú para a mochila.'], [null, 'Cada baú guarda só o que você puser nele. O que está no baú fica quando você cai.']],
+  lar: [['casa', 'Em Construir, ponha o piso, as paredes em volta, a porta e o telhado.'], [null, 'Casa fechada aumenta a sua vida máxima de 100 para 140.'], ['cama', 'Lá dentro cabem cama, baús e luzes. Dá para subir até 3 andares.']],
+  cama: [['cama', 'Vai no piso do térreo, embaixo do telhado. Quando você cair, acorda ao lado dela.'], [null, 'Para um amigo morar na sua ilha, precisa ter uma cama sobrando.']],
+  lampiao: [['luz', 'Vai na terra ou dentro de casa. Acende sozinho quando escurece.']],
+  tocha: [['luz', 'Vai na terra ou dentro de casa e fica sempre acesa.']],
+  cerca: [['cerca', 'Ponha as peças em volta: as pontas grudam uma na outra. Feche com uma porteira.'], ['corda', 'Leve os animais com a corda e solte lá dentro.'], ['cocho', 'Com um cocho cheio, dois animais do mesmo tipo dão filhote.']],
+  cocho: [['cocho', 'Ponha dentro da cerca. De um lado vai comida, do outro água.'], ['animal', 'Com os dois lados cheios, os animais dão ovo, leite e lã, e nascem filhotes.']],
+  fogueira: [['fogueira', 'Chegue perto e ponha carne, peixe ou legumes. Volte quando estiver pronto.'], [null, 'Ficar perto do fogo recupera a sua vida.']],
+  chuva: [['chuva', 'Chegue perto para beber e para encher o cantil. A água dele não acaba.']],
+  farol: [['farol', 'Ele avisa quem chega perto da sua ilha e mostra os inimigos no mapa. Cada nível enxerga mais longe.'], [null, 'Do nível 2 em diante dá para entrar e subir até o alto.']],
+  cais: [['cais', 'O cais fica na frente da sua ilha. Cada barco tem o seu lugar nele.'], [null, 'Com o nível 2 você chama o barco de volta. O nível 5 libera o segundo barco.']],
+  // forja
+  forja: [['forja', 'Escolha um lugar na sua ilha. Chegue perto para usar.'], ['fornoui', 'Ponha minério e troncos. Ela trabalha sozinha, e você volta para pegar.'], ['bigui', 'A aba Consertar arruma e melhora ferramentas, armas e roupas.']],
+  barra: [['minerio', 'Pegue minério de ferro nas ilhas do tesouro, com a picareta de ferro.'], ['fornoui', 'Na forja, 2 minérios e 2 troncos viram 1 barra em 1 minuto.'], ['caixa', 'Sem minério? O metal das caixas também serve: 3 metais fazem 1 barra.']],
+  barrao: [['ouro', 'O minério de ouro está na Ilha Gelada e no Vulcão Negro. Precisa da picareta de ferro.'], ['fornoui', 'Na forja, 2 minérios e 3 troncos viram 1 barra de ouro.']],
+  aco: [['fornoui', 'Na forja, 2 barras de ferro e 5 troncos viram 1 placa de aço em 3 minutos.'], ['cais', 'Vai nos últimos níveis do barco, do cais e do farol.']],
+  prego: [['fornoui', 'Na forja, 1 barra de ferro faz 6 pregos.'], ['bigui', 'Com tábuas e pregos, a ferramenta comum vira incomum.']],
+  bala: [['fornoui', 'Na forja, 1 barra de ferro e 1 tronco fazem 2 balas.'], ['canhao', 'Cada tiro de canhão gasta 1 bala e 1 pólvora, da sua mochila ou do baú do navio.']],
+  polvora: [['negra', 'O enxofre sai das pedras pretas do Vulcão Negro. Bata nelas com a picareta.'], ['fornoui', 'Na forja, 2 enxofres e 1 tronco fazem 2 pólvoras.'], ['canhao', 'Cada tiro de canhão gasta 1 pólvora e 1 bala.']],
+  bigorna: [['bigui', 'Fica na forja, aba Consertar. Ali você conserta e melhora o que gastou.'], [null, 'Para passar de rara e fazer armas especiais, procure o Mestre Bigorna, no Navio Mercante.']],
+  tranca: [['bau', 'Vale para os baús da sua ilha: quem tenta arrombar demora o dobro.']],
+  // tábuas
+  tabua: [['corta', 'Corte palmeiras para juntar troncos.'], ['carp', 'Na bancada de carpinteiro, 1 tronco vira 1 tábua em 10 segundos.']],
+  tbordo: [['bordo', 'Corte o bordo com o machado de ferro.'], ['carp', 'Na bancada de carpinteiro, 1 tronco de bordo vira 1 tábua de bordo em 3 minutos.']],
+  bloco: [['quebra', 'Quebre pedras grandes com a picareta.'], ['pedr', 'Na bancada de pedra, 3 pedras viram 1 bloco.']],
+  pano: [['arbusto', 'Junte fibra nos arbustos: 4 fibras viram 1 pano, perto de uma bancada.'], ['planta', 'Plantar algodão também dá pano.']],
+  // jangada e navio
+  vela: [['cais', 'Vá até a ponta do seu píer e escolha Evoluir. Dá para entregar o material aos poucos.'], ['jangada', 'Com a vela, a jangada corre mais e leva animais.']],
+  casco: [['cais', 'Na ponta do píer, escolha Evoluir e entregue o material.'], ['jangada', 'O casco reforçado aguenta mais batidas e vem com um baú para o saque.']],
+  leme: [['cais', 'Na ponta do píer, escolha Evoluir e entregue o material.'], ['jangada', 'É a jangada mais rápida. Depois dela vem o navio.']],
+  navio: [['cais', 'Na ponta do píer, escolha Evoluir. Do nível 5 em diante a jangada vira navio.'], ['navio', 'Cada nível deixa o navio maior e mais forte, até o 20.'], ['canhao', 'Suba no canhão, aponte e atire. Precisa de bala e pólvora, na mochila ou no baú do navio.']],
+  // materiais
+  madeira: [['corta', 'Corte palmeiras com o machado. Gravetos no chão também valem.']],
+  fibra: [['arbusto', 'Arranque os arbustos com a mão. Eles também dão fruta e, às vezes, semente.'], ['corta', 'A palmeira solta uma fibra quando cai.']],
+  pedra: [['quebra', 'Quebre pedras grandes com a picareta, ou junte as pequenas do chão.']],
+  coco: [['corta', 'Cai quando você derruba uma palmeira.']],
+  fruta: [['arbusto', 'Vem dos arbustos.']],
+  metal: [['caixa', 'Abra as caixas das ilhas do tesouro. Os piratas também deixam cair.']],
+  perola: [['caixa', 'Está nas caixas. As ilhas com mais pontos no mapa têm mais.'], ['cava', 'Com sorte, também sai do chão com a pá.']],
+  ferro: [['minerio', 'Quebre as pedras com pontos cor de ferrugem, nas ilhas do tesouro. Precisa da picareta de ferro.']],
+  ouro: [['ouro', 'Quebre as pedras com pontos dourados, na Ilha Gelada e no Vulcão Negro. Precisa da picareta de ferro.']],
+  obsidiana: [['obsid', 'São os cristais roxos do Vulcão Negro. Só a picareta de ouro quebra.']],
+  enxofre: [['negra', 'Quebre as pedras pretas do Vulcão Negro com a picareta. Nem toda pedra dá enxofre: quebre várias.'], [null, 'Os vulcões do meio do mapa são os menos difíceis: têm 2 pontos amarelos.']],
+  bordo: [['bordo', 'É a árvore de folha vermelha, na Ilha da Mata e na Ilha Gelada. Só o machado de ferro corta.'], ['muda', 'Com a pá, tire uma muda dela e plante na sua ilha.']],
+  couro: [['animal', 'Vem do porco, da cabra, da vaca e do coelho. Procure animais sem dono nas ilhas do tesouro.']],
+  carne: [['animal', 'Vem dos animais. Asse na fogueira antes de comer: cura mais.']],
+  la: [['corda', 'Leve uma ovelha para a sua ilha. Quando a lã crescer, chegue perto e tosquie.']]
+};
+{ const A = window.Ajuda; for (const k of ['colete', 'luvas', 'calca', 'botas', 'armadura', 'armadura2']) A[k] = A.capacete; }

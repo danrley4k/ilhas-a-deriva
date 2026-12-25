@@ -196,6 +196,8 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 ### Dificuldade das ilhas do tesouro
 
+**Ajuda da tela Criar (25/12):** o botão Ajuda de cada item, e cada material, abre os passos com foto (`public/ajuda.js`, com o texto, e `public/ajuda/*.webp`, 39 fotos de 640x360 tiradas do próprio jogo). Os dois só são baixados quando alguém abre a Ajuda. No jogo: `abreAj`, `pintaAj` e `AJP` (por onde a pessoa passou). Item ou material novo pede uma entrada em `ajuda.js`. As fotos saem de `ajudafotos.js` + `ajudalista.js` + `ajudawebp.py` (fora do repositório, no chat do servidor): quando um modelo mudar muito, é só pedir para tirar de novo. Prova: `mesa2.corpo`.
+
 **Cair e esperar ajuda (25/12):** `servidor/tombo.js`. Quem está em grupo, ou mora junto, com alguém dele de pé no mesmo mar, não morre na hora: `morre` chama `tomba`, e a pessoa fica no chão 45 s (`j.tom`). Ação `lv` levanta (4 s, perto), `dt` desiste; sair do jogo caído é desistir. No leme, na água, na lava ou sem ninguém para ajudar, morre direto. Mensagem `tb`. No jogo é o estado `tombo` (nada responde, só a conversa), `TOM` e `P.tom`. Provas: `tombo.js` e `tombotela.js`.
 
 **Lugar fixo (25/12):** cada conta tem o seu lugar no mar (`c.lg`, dado por `poeCasa`), igual em qualquer mar e para sempre. `completa` põe no mar as ilhas de quem está fora (jogou no último mês e tem pelo menos `JOGOU` de experiência), cada uma no seu lugar; `lugarLivre` só dá a alguém o lugar de outro com o mar cheio, e pega o de quem está há mais tempo sem jogar. Virar vizinho de um amigo troca as duas ilhas de lugar. No mapinha, até 400 m é em escala; dali para fora o mar é apertado na beirada (`pr`, em `mapa`), e as ilhas de jogadores viram bolinhas. Provas: `fixos.js`, `mar19.js`.

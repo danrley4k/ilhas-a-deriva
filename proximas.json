@@ -1,12 +1,8 @@
 [
   {
-    "n": "Ajuda no Criar",
-    "d": "Para que serve cada item, com imagens ensinando",
-    "f": 1
-  },
-  {
     "n": "Fogo na chuva",
-    "d": "A fogueira sofre com a chuva, e o telhado protege"
+    "d": "A fogueira sofre com a chuva, e o telhado protege",
+    "f": 1
   },
   {
     "n": "Configurações em abas",

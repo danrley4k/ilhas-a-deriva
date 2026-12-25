@@ -20,19 +20,21 @@ const PARADO = 8 * 60e3;                              // sai do mar quem fica es
 let versao = 'local'; try { versao = execSync('git rev-parse --short HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) {}
 
 /* ── arquivos ── */
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.pac': 'application/octet-stream' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.pac': 'application/octet-stream', '.webp': 'image/webp' };
 const arquivos = new Map();
 for (const f of fs.readdirSync(path.join(__dirname, 'public'))) {
   const ext = path.extname(f); if (TIPOS[ext]) guarda(f, fs.readFileSync(path.join(__dirname, 'public', f)));
 }
+// as fotos da Ajuda (public/ajuda, feitas por ajudafotos.js)
+const FOTOS = path.join(__dirname, 'public', 'ajuda'); if (fs.existsSync(FOTOS)) for (const f of fs.readdirSync(FOTOS)) if (f.endsWith('.webp')) guarda('ajuda/' + f, fs.readFileSync(path.join(FOTOS, f)));
 function guarda(f, b) {
   const ext = path.extname(f);
   // só o motor 3D fica guardado no navegador sem perguntar; o resto é conferido a cada visita
-  arquivos.set('/' + f, { b, gz: ext === '.png' || ext === '.woff2' || ext === '.pac' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: f === 'three.min.js' || ext === '.png' || ext === '.pac' });
+  arquivos.set('/' + f, { b, gz: ext === '.png' || ext === '.woff2' || ext === '.pac' || ext === '.webp' ? null : zlib.gzipSync(b, { level: 9 }), tipo: TIPOS[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"', fixo: f === 'three.min.js' || ext === '.png' || ext === '.pac' });
 }
 arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arquivos.get('/privacidade.html'));
 // PAGINA: muda quando a página muda; quem ficou com a antiga aberta é convidado a recarregar
-const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/som.js', '/mundo.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
+const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/som.js', '/mundo.js', '/ajuda.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
 guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';window.PAGINA=' + JSON.stringify(PAGINA) + ';'));
 /* novidades.json: { id, t: [frases curtas] }. Quem publica troca o id e as frases; cada jogador vê uma vez. É lido do disco também na hora de desligar, quando os arquivos novos já chegaram */
 const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)) }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();
