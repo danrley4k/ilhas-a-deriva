@@ -2,7 +2,7 @@
 // Contas: a ilha, o baú e o progresso de cada jogador, gravados em disco (um arquivo por pessoa).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const M = require('../public/mundo.js');
-const { migra } = require('./eqbase.js');
+const { migra } = require('./eqbase.js'), morar = require('./morar.js');
 const LIMV = [8, 8, 1024, 8, 8, 8];      // o terceiro junta corte (32) e chapéu (32): corte + 32 × chapéu
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const codigo = n => Array.from(crypto.randomBytes(n), b => LETRAS[b & 31]).join('');
@@ -15,6 +15,7 @@ class Contas {
     this.dir = dir; this.m = new Map(); this.porG = new Map(); this.porNome = new Map(); this.sujas = new Set(); this.falhou = false;
     try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); } catch (e) { this.falhou = true; console.error('sem lugar para gravar em', dir, e.code, '- as ilhas só duram enquanto o servidor estiver ligado'); return; }
     for (const f of fs.readdirSync(dir)) if (/^[A-Z2-9]{8}\.json$/.test(f)) try { const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); this.m.set(c.id, this.completa(c)); if (c.g) this.porG.set(c.g, c); } catch (e) { console.error('conta ilegível', f); }
+    morar.religa(this.m);      // quem mora na ilha de outro
     // se dois já usavam o mesmo apelido, fica com quem chegou primeiro; o outro escolhe um novo ao entrar
     for (const c of [...this.m.values()].sort((a, b) => a.criada - b.criada)) { const k = chaveNome(c.n); if (nomeVale(c.n) && !this.porNome.has(k)) this.porNome.set(k, c); }
   }
@@ -33,11 +34,11 @@ class Contas {
     require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
     if (c.alt !== 2) { M.subeCasa(c.casa); M.subeCasa(c.qb); c.alt = 2; }      // paredes mais altas
-    if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.MOLDES[c.molde], c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
+    if (c.casa.length && M.MOLDES[c.molde]) M.assentaCasa(M.grande(c.molde, c.tam | 0), c.casa);      // a ilha cresceu: o chão perto da praia antiga subiu
     if (c.hv !== M.HV) { const antes = { cenoura: 420, batata: 600, milho: 480, mandioca: 900, melancia: 780, algodao: 1200, abobora: 1800 }, ag = Date.now(); for (const o of c.co || []) if (o.p && antes[o.p]) { const T = antes[o.p]; o.g = Math.min(T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k] && M.COISAS[o.k].rap || 1)) / T * M.PLANTA[o.p].T; o.t = ag; } c.hv = M.HV; }
     for (const d in c.mi || {}) { const q = c.mi[d]; if (q && q.t === 'f' && q.a === 'metal') { q.a = 'barra'; q.m = d === 'd' ? 20 : 6; q.n = Math.min(q.m, q.n || 0); } }      // o minério agora vira barra
     { const mc = M.mapaCasa(c.casa); if (M.temLar(mc)) c.feitos.lar = 1; else delete c.feitos.lar; } if (M.currais(c.co).l.length) c.feitos.curral = 1; else delete c.feitos.curral;
-    c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
+    morar.prepara(c); c.lugar = null; c.volta = null; c.j = null; c.gr = null; c.cg = []; c.poder = this.poder(c); return c;
   }
   cria(nome) {
     let id; do id = codigo(8); while (this.m.has(id)); const ch = codigo(16), ag = Date.now();
@@ -70,14 +71,14 @@ class Contas {
   // uma cópia por dia de todas as contas, guardando as 7 últimas
   copia() {
     const d = path.join(this.dir, 'copias'), f = path.join(d, new Date().toISOString().slice(0, 10) + '.json.gz'); fs.mkdirSync(d, { recursive: true }); if (fs.existsSync(f)) return;
-    fs.writeFileSync(f + '.novo', require('zlib').gzipSync(JSON.stringify([...this.m.values()].map(({ lugar, volta, j, poder, gr, cg, ...c }) => c)))); fs.renameSync(f + '.novo', f);
+    fs.writeFileSync(f + '.novo', require('zlib').gzipSync(JSON.stringify([...this.m.values()].map(morar.limpa)))); fs.renameSync(f + '.novo', f);
     const l = fs.readdirSync(d).filter(n => n.endsWith('.json.gz')).sort(); for (const n of l.slice(0, -7)) fs.unlinkSync(path.join(d, n));
   }
   poder(c) { let p = (c.troncos >= M.TRONCOS && c.amarrada ? 5 : 0) ; const B = c.barcos || [], mj = Math.max(0, ...B.map(b => b.n)); for (const b of B) p += Math.max(0, b.n - 4) * 6 + Object.keys(b.p || {}).length * 8; for (const k in M.OBRAS) { const i = M.NIVEIS.indexOf(k); if (i < 0 ? c.feitos[k] : c.feitos[k] || mj >= i + 2) p += M.OBRAS[k].p; } if (c.feitos.lar) p += 15; return p + Math.min(40, (c.saques || 0) * 2); }
-  suja(c) { c.poder = this.poder(c); this.sujas.add(c); }
+  suja(c) { c.poder = this.poder(c); this.sujas.add(c); if (c._h) this.sujas.add(c._h); }      // quem mora na ilha de outro mexe nas duas contas
   grava() {
     for (const c of this.sujas) {
-      const { lugar, volta, j, poder, gr, cg, ...d } = c, f = path.join(this.dir, c.id + '.json');
+      const d = morar.limpa(c), f = path.join(this.dir, c.id + '.json');
       try { fs.writeFileSync(f + '.novo', JSON.stringify(d)); fs.renameSync(f + '.novo', f); } catch (e) { this.falhou = true; console.error('não gravou', c.id, e.code); continue; }
       this.falhou = false;
       this.sujas.delete(c);

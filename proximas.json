@@ -1,12 +1,8 @@
 [
   {
-    "n": "Morar junto",
-    "d": "Com mais camas, até 4 pessoas moram na mesma ilha, com tudo compartilhado",
-    "f": 1
-  },
-  {
     "n": "Iluminação",
-    "d": "Lampiões e tochas para a sua casa"
+    "d": "Lampiões e tochas para a sua casa",
+    "f": 1
   },
   {
     "n": "Mudas de árvores",

@@ -27,7 +27,7 @@ module.exports = {
     const c = j.conta, [x, z] = j.jg, g = {}; for (const k in c.bj) if (c.bj[k] > 0) g[k] = c.bj[k];
     for (const a of [...this.gado]) if (a.mas === c.id) this.gado.splice(this.gado.indexOf(a), 1); c.nav = []; if (Object.keys(g).length) { c.bj = vazio(); const b = { id: this.prox++, x, z, h: .1, itens: vazio(), n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); for (const k in g) b.itens[k] = g[k]; this.todos({ t: 'bo', b: this.desenho(b) }); }
     const nau = !!c.feitos.nau; if (nau) this.quebraN(c); else { c.amarrada = false; c.troncos = M.TRONCOS >> 1; delete c.jv; } const s = JSON.stringify({ t: 'nf', nau: nau ? 1 : undefined, id: j.id, x: round(x * 10) / 10, z: round(z * 10) / 10 }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 200) o.ws.readyState === 1 && o.ws.send(s);
-    j.jg = null; if (nau && temJ(c) && c.lugar && c.lugar.mar === this) { const il = this.ils[c.lugar.i], v = M.cascoDe(c.feitos).vaga; j.jg = [il.x + v[0], il.z + il.m.pier.z0 + v[1]]; } if (j.modo === 1) j.modo = 2; if (j.d) j.d[11] = -99; this.mudou(j, true); this.jogo.conta(j);
+    j.jg = null; if (nau && temJ(c) && c.lugar && c.lugar.mar === this) { const il = this.ils[c.lugar.i], v = this.vagaB(j, il); j.jg = [v[0], v[1]]; } if (j.modo === 1) j.modo = 2; if (j.d) j.d[11] = -99; this.mudou(j, true); this.jogo.conta(j);
   },
   // conserto em cima dela parada, ou ao lado do cais: cada vez gasta M.CONSERTAJ
   consertaJ(j) {
