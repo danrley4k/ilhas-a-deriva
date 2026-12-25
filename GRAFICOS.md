@@ -411,7 +411,6 @@ Triângulos por pessoa, antes e depois:
 - **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
 - **Casa em 4 níveis, andares e escada (24/12, modelo simples pronto):** a imagem aprovada está em `docs/navio/casa.jpg`. Em `larPassos`, o nível (`nq`) só troca as cores (`MADN`, `PISN`) e usa `pedras()` na parede de pedra; a escada é `escadaF`; o telhado do nível 2 em diante é o simples (`simples()`, cores `TELN`), igual nas três qualidades. Falta: porta e janela de cada nível, telha de verdade, viga e ferragem do nível 4, em três versões. **Medidas que não podem mudar:** andar a 2,72 (`ANDAR`), escada com 1,7 de largura no meio da célula de 3 m, subindo os 3 m inteiros. Andares de cima: `K.alto` diz o andar, sem estacas e com forro por baixo.
 - **Lã e prego (24/12, modelo simples pronto):** `SOLTOS.la`, `SOLTOS.prego` e os ícones em `ICO`. Falta a cabra com lã e a tosquia, se quiser.
-- **Cais do 5 ao 12 (24/12, modelo simples pronto):** é o cais 4 (`caisP` e `fazCais` já aceitam até o 12, com a plataforma mais larga do 8 em diante) mais `caisMais(nv)`, igual nas três qualidades. O que cada nível põe: 5 estaleiro à esquerda com o esqueleto de um casco, 6 doca à direita com madeira e bancada, 7 carga empilhada, 8 mastros com bandeiras no portal, 9 telhado do mestre, 10 dois canhões na ponta, 11 pilares com lanterna, 12 dourado e estrela. Falta nas três versões. O que é duro está em `duroCais` e as luzes em `LAMP`; se mudar algo de lugar, mude lá.
 - **2º barco parado (24/12):** `I.jan2`, ao lado esquerdo do píer, usa os mesmos modelos do barco.
 - **Casa por dentro (24/12):** o telhado e os tetos agora aparecem com a pessoa lá dentro (antes sumiam). Falta caprichar no lado de baixo do telhado nas três versões, que hoje é uma cor lisa e escura, e na luz de dentro. As paredes têm 3,2 m (`ALTURA`).
 - **Cocho (24/12, modelo simples pronto):** `cochoR`; a comida e a água são outra malha (`poeCocho`), que sobe e desce. Falta nas três versões, com palha solta e água de verdade.
@@ -462,6 +461,12 @@ Triângulos por pessoa, antes e depois:
 - **Folhas caindo:** `bordoCai` solta uma de vez em quando das árvores a menos de 26 m; `soltaB` também é usada no corte e na queda. É uma chamada de desenho só, e só quando há folha no ar ou no chão.
 - **Montinhos no pé:** enfeite `folhaC` (`caidas`), 22 por árvore, junto com o capim da ilha.
 - Triângulos por árvore: Leve 1,2 mil (era 0,6), Média 3 mil, Alta 2,7 mil. São só duas por ilha.
+
+## Cais do 5 ao 12 (25/12)
+- **`caisMP(nv, q)`** monta em passos o que cada nível soma ao 4 (`caisMais(nv, q)` faz de uma vez): 5 estaleiro com um barco pela metade; 6 doca com madeira, bancada e bigorna; 7 carga; 8 mastros com flâmulas (`flamN`); 9 telhado de telhas (`telhN`) com talha; 10 os dois canhões (`canFP`); 11 pilares com lanterna grande; 12 viga dourada, volutas e estrela (`estrelaN`).
+- Nada mudou de lugar: o que é duro continua em `duroCais` e as luzes em `LAMP`. Quem mover uma peça muda os dois.
+- **Leve:** o cais do 1 ao 12 agora usa o mesmo desenho das outras (`caisP(nv, false, 1)`), com menos tábuas, no lugar do quadrado de antes. `caisG` e `PECA.pier` ficaram só para a sombra.
+- Triângulos no 12, só o que ele soma: Leve 4,2 mil, Média 14,7 mil, Alta 38 mil. É tudo uma chamada de desenho só, junto com a casa, e de longe entra o modelo enxuto de sempre.
 
 ## Farol que dá para entrar (níveis 2 a 5)
 
