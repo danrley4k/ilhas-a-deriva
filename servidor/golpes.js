@@ -12,6 +12,12 @@ const altura = (mar, j) => j.d ? j.d[2] - max(mar.alt(j.x, j.z), -.3) : 0;
 module.exports = {
   // quem o bicho pode pegar: em pé, nadando ou na jangada, desde que ele alcance
   alvoDe(il, e, j) { if (this.seguro(j.x, j.z) || altura(this, j) > 2.6) return false; return j.modo === 0 && this.alt(j.x, j.z) > -.5 || !!e.f.nd && hypot(j.x - il.x, j.z - il.z) < il.m.r + LONGE_M; },
+  // agachado de verdade: em pé no chão e devagar
+  furtivo(j) { return !!j.fur && j.modo === 0 && !(j.d && j.d[5] > M.FURTA.limite); },
+  // quanto da visão de e vale para a pessoa j. Quem já foi visto, ou já bateu nele, não se esconde só de agachar
+  vulto(e, j) { return !this.furtivo(j) || e.brabo > 0 && e.alvo === j.id || e.per > 0 && e.pv === j.id ? 1 : M.veFur(e.yaw, j.x - e.x, j.z - e.z); },
+  // o golpe da espada nas costas de quem não esperava
+  costas(j, e) { return !e.po && !e.esc && this.furtivo(j) && M.nasCostas(e.yaw, j.x - e.x, j.z - e.z) ? e.f.chefe ? M.FURTA.xc : M.FURTA.x : 1; },
   // os da mesma ilha que estão perto vêm junto
   bando(il, e, id, R) { for (const o of il.ini) if (o !== e && !o.pir && !(o.brabo > 1) && hypot(o.x - e.x, o.z - e.z) < R) { o.brabo = 9; o.alvo = id; o.esc = 0; } },
   aviso_(e, il, k, T, X, Z) { this.quemVe(il.i, { t: 'ez', e: e.id, k, T: r2(T), x: r2(X), z: r2(Z) }); },

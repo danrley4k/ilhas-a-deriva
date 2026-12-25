@@ -151,7 +151,8 @@ module.exports = {
     }
     /* quem luta: metade vai atrás de quem estiver perto, a outra metade só pensa no baú, a não ser que apanhe. Com o baú sendo aberto, todos os outros protegem quem abre; na fuga, quem não leva o saco segura quem vem atrás */
     if (e.medo > 0 && (e.medo -= dt) <= 0) e.hp = min(f.hp, e.hp + f.hp * .3);
-    const foge = e.medo > 0, vf = f.v * (A.manda ? 1.1 : 1); let a = null, da = foge ? f.al : e.brabo > 0 ? 16 : A.f === 3 ? A.leva && !e.saco && A.t < 16 ? 8 : 2.4 : abria ? 2.2 : e.at ? 15 : A.mexia ? 11 : e.lug % 2 || e.caca ? 3 : 9; for (const o of js) { const d = hypot(o.x - e.x, o.z - e.z) - (e.brabo > 0 && e.alvo === o.id ? 5 : 0); if (d < da && abs(o.d[2] - e.y) < 2.3 && !this.tapado(G, x, z, o.x - il.x, o.z - il.z)) { da = d; a = o; } }
+    const foge = e.medo > 0, vf = f.v * (A.manda ? 1.1 : 1); let a = null, da = foge ? f.al : e.brabo > 0 ? 16 : A.f === 3 ? A.leva && !e.saco && A.t < 16 ? 8 : 2.4 : abria ? 2.2 : e.at ? 15 : A.mexia ? 11 : e.lug % 2 || e.caca ? 3 : 9; for (const o of js) { const k_ = this.vulto(e, o); if (!k_) continue; const d = hypot(o.x - e.x, o.z - e.z) / k_ - (e.brabo > 0 && e.alvo === o.id ? 5 : 0); if (d < da && abs(o.d[2] - e.y) < 2.3 && !this.tapado(G, x, z, o.x - il.x, o.z - il.z)) { da = d; a = o; } }
+    if (a) { e.per = 5; e.pv = a.id; } else if (e.per > 0) e.per -= dt;
     if (a && !(e.saco && !(e.brabo > 0))) {
       const dx = a.x - e.x, dz = a.z - e.z, d = hypot(dx, dz) || 1, anda = (mx, mz, v) => { const q = hypot(mx, mz) || 1; if (!this.andaP(il, G, e, mx / q * v * dt, mz / q * v * dt, false)) return false; e.vs = v; this.afasta(il, G, e, dt); return true; }, lado = sin(A.t * 1.3 + e.id * 1.9) > 0 ? 1 : -1; gira(atan2(dx, dz), 10);
       if (e.rc > 0) { e.rc -= dt; anda(-dx - dz * lado * .6, -dz + dx * lado * .6, vf * .8); return; }

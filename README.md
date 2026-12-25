@@ -52,7 +52,9 @@ Tudo que aparece na tela tem três versões (Leve, Média e Alta). As regras e o
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
 - amigos: é preciso ir até a ilha da pessoa e tocar em Adicionar, e ela aceitar. Amigos aparecem no minimapa, mas ainda podem se atacar
-- grupo de até 4: tocar na pessoa e "Chamar para o grupo". No grupo não há fogo amigo nem saque
+- grupo de até 4: clicar ou tocar na pessoa e "Chamar para o grupo". No grupo não há fogo amigo nem saque. O líder é o primeiro da lista (`c.gr.m[0]`, quem chamou); se ele sai, passa para o seguinte. Só o líder remove alguém (ação `gx`). O quadro `#grupo` junta os nomes, com a coroa no líder; um toque nele abre "Sair do grupo" e "Remover", e cada um pede um segundo toque (`doisToques`). Prova: `grupo2.js`
+- selecionar: no computador, o primeiro clique em cima da pessoa só seleciona, e o seguinte ataca. Amigo do grupo e quem não se pode machucar nunca levam golpe no clique
+- andar furtivo (tecla V ou botão, ação `fu`): passo de `FURTA.v` m/s; o servidor confere a velocidade (`furtivo(j)`, em `golpes.js`). Bicho e pirata não veem quem vem por trás e veem de mais perto pela frente (`vulto`). O primeiro golpe nas costas vale `FURTA.x` (3), ou `FURTA.xc` (2) em chefe (`costas`). Prova: `furtivo.js` e `verfur.js`
 - tocar em uma pessoa seleciona: aparece nome e vida, e o ataque vai nela
 - jogar com amigo coloca a ilha no mesmo mar, nunca ao lado do amigo: cada um começa em casa e vai de jangada. O link de convite (menu) vale 7 dias
 - quando o jogo é atualizado, cada um volta para o mesmo lugar e o mar continua como estava

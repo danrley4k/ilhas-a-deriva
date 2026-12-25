@@ -179,7 +179,7 @@ class Mar {
       }
       case 'e': {                                                   // bater em bicho
         if (!pe || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700 || !inteiro(d.i, NILHAS + 1)) return; const il = this.ils[d.i] || this.mol, e = il.ini.find(e => e.id === d.e); if (!e || !perto(e.x, e.z, e.f.r + 4.4 + M.alcA(c.feitos, d.w))) return; j.golpe = ag;
-        const D = this.poderEsp(j, il, e, d.w, M.danoDe(c.feitos, d.w)[0]); this.gastaArma(j, d.w); if (il.ini.includes(e)) this.fereBicho(j, il, e, D); return;
+        const X = this.costas(j, e), D = this.poderEsp(j, il, e, d.w, M.danoDe(c.feitos, d.w)[0]) * X; if (X > 1) manda(j, { t: 'fc', x: X, e: e.id }); this.gastaArma(j, d.w); if (il.ini.includes(e)) this.fereBicho(j, il, e, D); return;
       }
       case 'gb': {                                                  // bater em um animal
         if (!pe || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700) return; const a = this.gado.find(a => a.id === d.id); if (!a || a.jp === j.id || !perto(a.x, a.z, 4.4)) return; j.golpe = ag;
@@ -254,6 +254,7 @@ class Mar {
       case 'esp': return this.forjaEsp(j, d.k);      // forjar uma arma especial
       case 'mel': return this.aprimora(j, d);        // de +1 a +5, com o Mestre Bigorna
       case 'az': return this.ara(j, d);                              // enxada e pá
+      case 'fu': { const v = d.v ? 1 : 0; if (v === (j.fur | 0)) return; j.fur = v; this.pertoDe(j, { t: 'fu', id: j.id, v }); return; }      // agachou ou levantou
       case 'cv': return this.cava(j, d); case 'mn': return this.minera(j, d);
       case 'ps': return this.lanca(j, d);                            // pescar: jogar a linha e puxar
       case 'pu': return this.puxa(j);
@@ -365,6 +366,7 @@ class Mar {
       case 'g+': { const v = Number.isInteger(d.o) ? this.js.get(d.o) : null; return this.jogo.chama(j, v ? v.conta : typeof d.c === 'string' && Object.hasOwn(c.am, d.c) ? this.jogo.contas.m.get(d.c) : null); }
       case 'g=': return this.jogo.responde(j, d.id, !!d.s);
       case 'g-': return this.jogo.deixa(c);
+      case 'gx': return this.jogo.expulsa(c, d.c);                  // o líder remove alguém
       case 'mj': return this.jogo.chamaMorar(j, d.id);              // morar junto (servidor/morar.js): convidar, responder e sair (ou pedir para alguém sair)
       case 'mj=': return this.jogo.respondeMorar(j, d.id, !!d.s);
       case 'mj-': return this.jogo.saiDeCasa(j, d.id);
@@ -402,7 +404,7 @@ class Mar {
   }
   xp(c, n) { const a = c.xp; c.xp = min(1e7, c.xp + n); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE) manda(c.j, { t: 'av', a: 'Você não é mais iniciante', b: 'Agora outros jogadores podem visitar e saquear, e você também.' }); if (c.j) c.j.sujo = true; this.jogo.contas.suja(c); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE && c.lugar) c.lugar.mar.avisaIlha(c.lugar.mar.ils[c.lugar.i]); }
   // como os outros veem uma pessoa
-  quem(o) { return { t: 'q', id: o.id, n: o.conta.n, s: o.cor, fe: o.conta.fem || 0, vi: o.conta.vis, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100 }; }
+  quem(o) { return { t: 'q', id: o.id, n: o.conta.n, s: o.cor, fe: o.conta.fem || 0, vi: o.conta.vis, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100, fu: o.fur || undefined }; }
   mudou(j, ilha) { j.sujo = true; this.jogo.contas.suja(j.conta); const H = j.conta.dc; if (H && H.mor.length) for (const o of this.jogo.gente(H)) if (o.j) o.j.sujo = true; const l = j.conta.lugar; if (ilha && l) l.mar.avisaIlha(l.mar.ils[l.i]); }
   pertoDe(j, o) { const s = JSON.stringify(o); for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 90) manda(q, s); }
 
@@ -579,8 +581,8 @@ class Mar {
   bichos(il, dt) {
     const js = []; for (const j of this.js.values()) if (hypot(j.x - il.x, j.z - il.z) < il.m.r + 85) js.push(j); if (!js.length) return; const escuro = M.noite(Date.now());
     for (let k = il.ini.length - 1; k >= 0; k--) {
-      const e = il.ini[k], f = e.f; let a = null, da = 1e9; for (const j of js) { if (!this.alvoDe(il, e, j)) continue; const d = hypot(j.x - e.x, j.z - e.z) - (e.brabo > 0 && e.alvo === j.id ? 6 : 0); if (d < da) { da = d; a = j; } }
-      const d = a ? hypot(a.x - e.x, a.z - e.z) : 1e9, ag_ = f.nt && escuro ? f.ag * f.nt : f.ag, vis = d < ag_ || (e.brabo > 0 && d < ag_ * 2.4), ve = vis || (e.per || 0) > 0 && d < ag_ * 1.8, naA = M.altI(il, e.x, e.z) - il.sink < -.1; if (vis && a) { if (!(e.per > 0) && (il.nv || 1) > 2 && !f.roda && !e.esc) this.bando(il, e, a.id, 8); e.per = 6; } else e.per = max(0, (e.per || 0) - dt); e.ce = (e.ce === undefined ? .3 + random() * 1.2 : e.ce) - dt; if (e.esc ? !this.salta(e, d) : f.esc && !naA && this.enterra(e, ve, dt)) continue; if (f.roda) this.uiva(il, e, ve && a); let v = 0, tx = 0, tz = 0; e.cd -= dt; e.brabo = max(0, e.brabo - dt); const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - exp(-dt * q)); };
+      const e = il.ini[k], f = e.f; let a = null, da = 1e9, va = 1; for (const j of js) { if (!this.alvoDe(il, e, j)) continue; const k_ = this.vulto(e, j); if (!k_) continue; const d = hypot(j.x - e.x, j.z - e.z) / k_ - (e.brabo > 0 && e.alvo === j.id ? 6 : 0); if (d < da) { da = d; a = j; va = k_; } }
+      const d = a ? hypot(a.x - e.x, a.z - e.z) : 1e9, ag_ = (f.nt && escuro ? f.ag * f.nt : f.ag) * va, vis = d < ag_ || (e.brabo > 0 && d < ag_ * 2.4), ve = vis || (e.per || 0) > 0 && d < ag_ * 1.8, naA = M.altI(il, e.x, e.z) - il.sink < -.1; if (vis && a) { if (!(e.per > 0) && (il.nv || 1) > 2 && !f.roda && !e.esc) this.bando(il, e, a.id, 8); e.per = 6; e.pv = a.id; } else e.per = max(0, (e.per || 0) - dt); e.ce = (e.ce === undefined ? .3 + random() * 1.2 : e.ce) - dt; if (e.esc ? !this.salta(e, d) : f.esc && !naA && this.enterra(e, ve, dt)) continue; if (f.roda) this.uiva(il, e, ve && a); let v = 0, tx = 0, tz = 0; e.cd -= dt; e.brabo = max(0, e.brabo - dt); const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - exp(-dt * q)); };
       if (e.rec > 0) { e.rec -= dt; this.anda(il, e, e.kx * dt, e.kz * dt); }
       else if (e.es) { e.vs = this.passoEspecial(il, e, dt); continue; }
       else if (e.tonto > 0) { e.tonto -= dt; e.vs = 0; continue; }
