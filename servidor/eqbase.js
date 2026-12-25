@@ -6,7 +6,8 @@ const BASE = { machado2: ['machado'], picareta2: ['picareta'], picareta3: ['pica
 const inteiro = e => e.u === undefined || e.u > 1;
 function sinc(c) {
   if (!c.eq) return;
-  const f = c.feitos; for (const k in M.EQUIP) delete f[k]; let n = 0; for (const e of c.eq) { if (e.on && inteiro(e)) { f[e.k] = 1; for (const b of BASE[e.k] || []) f[b] = 1; } if (!(M.EQUIP[e.k].v && e.on)) n++; }
+  const f = c.feitos, rp = [0, 0, 0, 0, 0]; for (const k in M.EQUIP) delete f[k]; let n = 0; for (const e of c.eq) { if (e.on && inteiro(e)) { f[e.k] = 1; const s = M.ROUPA.indexOf(e.k); if (s >= 0) rp[s] = e.r + 1; for (const b of BASE[e.k] || []) f[b] = 1; } if (!(M.EQUIP[e.k].v && e.on)) n++; }
+  if (rp.some(x => x)) f.rp = rp.join(''); else delete f.rp;      // o que está vestido e a raridade de cada peça (roupa, em mundo.js)
   if (n) f.eqn = n; else delete f.eqn;      // quantos quadrados da mochila o equipamento ocupa: o que está vestido não ocupa
 }
 // equipa e: um de cada família (machado, picareta, espada, corpo…)

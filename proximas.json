@@ -1,12 +1,8 @@
 [
   {
-    "n": "Equipamentos na mochila",
-    "d": "Capacete, luvas, armadura, calça e botas, do couro comum ao traje raro",
-    "f": 1
-  },
-  {
     "n": "Morar junto",
-    "d": "Com mais camas, até 4 pessoas moram na mesma ilha, com tudo compartilhado"
+    "d": "Com mais camas, até 4 pessoas moram na mesma ilha, com tudo compartilhado",
+    "f": 1
   },
   {
     "n": "Iluminação",
