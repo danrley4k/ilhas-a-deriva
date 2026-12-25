@@ -1,17 +1,17 @@
 'use strict';
 /* Sons do Ilhas à Deriva. Aqui só toca gravação: nenhum som é gerado por código.
    As gravações vêm todas em um arquivo (PACOTE). Enquanto PACOTE estiver vazio, ou para um nome sem gravação, o jogo fica mudo e nada é criado no aparelho.
-   Caminho: cada som -> grupo (efeitos, ambiente ou botões) -> volume geral -> limitador -> alto-falante.
+   Caminho: cada som -> grupo (efeitos, animais, ambiente, música ou botões e avisos), cada um com o seu volume -> volume geral -> limitador -> alto-falante.
    Som.SOM.nome() toca no centro. Som.em('nome', x, z, alcance, ...args) toca vindo de um lugar: mais baixo e abafado de longe, do lado certo.
    Som.ambiente({...}) é chamado algumas vezes por segundo e só diz quanto de cada som contínuo (mar, vento, chuva, fogo...) deve estar tocando; os que ficam em zero são desligados de verdade. */
 const Som = (() => {
   const PACOTE = 'sons.pac?v=ac559745', PACOTEM = 'musica.pac?v=f56a4656';
-  let ac = null, mudo = false, G = {}, saida = null, vivos = 0, ult = -1e9, vol = { fx: 1, amb: 1, mus: 1 }, ouv = [0, 0, 0]; const rnd = Math.random, lim = (v, a, b) => Math.max(a, Math.min(b, v)), va = (k = .06) => 1 + (rnd() * 2 - 1) * k;
+  let ac = null, mudo = false, G = {}, saida = null, vivos = 0, ult = -1e9, vol = { fx: 1, ani: 1, amb: 1, mus: 1, ui: 1 }, ouv = [0, 0, 0]; const rnd = Math.random, lim = (v, a, b) => Math.max(a, Math.min(b, v)), va = (k = .06) => 1 + (rnd() * 2 - 1) * k;
   const agora = () => ac.currentTime + (ac.length ? .4 : 0), pode = () => ac && !mudo && vivos < 60;
   function liga(ctx) {
     if (!PACOTE && !ctx) return; if (ac && !ctx) return acorda(); try { ac = ctx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { ac = null; return; }
     const g = (v, p) => { const n = ac.createGain(); n.gain.value = v; n.connect(p); return n; }, c = ac.createDynamicsCompressor(); c.threshold.value = -13; c.knee.value = 10; c.ratio.value = 7; c.attack.value = .003; c.release.value = .18; c.connect(ac.destination);
-    LA = {}; G = {}; G.tudo = g(mudo ? 0 : 1, c); G.fx = g(vol.fx, G.tudo); G.ui = g(.8 * vol.fx, G.tudo); G.amb = g(vol.amb, G.tudo); G.mus = g(vol.mus, G.tudo); MU = null; saida = G.fx; vivos = 0; acorda(); carrega();
+    LA = {}; G = {}; G.tudo = g(mudo ? 0 : 1, c); G.fx = g(vol.fx, G.tudo); G.ui = g(.8 * vol.ui, G.tudo); G.ani = g(vol.ani, G.tudo); G.amb = g(vol.amb, G.tudo); G.mus = g(vol.mus, G.tudo); MU = null; saida = G.fx; vivos = 0; acorda(); carrega();
   }
   const acorda = () => { if (!ac) return; G.tudo.gain.value = mudo ? 0 : 1; if (!ac.suspend || ac.length) return; const p = mudo || document.hidden ? ac.suspend() : ac.resume(); p && p.catch && p.catch(() => { }); };
 
@@ -30,12 +30,14 @@ const Som = (() => {
     if (abrindo || !fila.length) return; abrindo = true; const [k, i, [a, t]] = fila.shift(), d = DADOS.slice(a, a + t), fim = b => { if (b) { (BUF[k] = BUF[k] || [])[i] = b; const n = agora(); espera = espera.filter(e => { if (e.k !== k) return n - e.n < .7; if (n - e.n < .7) { const s = saida; saida = e.s; toca(k, e.o); saida = s; } return false; }); } abrindo = false; setTimeout(abre, espera.length ? 0 : 60); };
     try { new OfflineAudioContext(1, 1, IDX[k].h || 32000).decodeAudioData(d.slice(0), fim, () => ac.decodeAudioData(d, fim, () => fim())); } catch (e) { ac.decodeAudioData(d, fim, () => fim()); }
   }
+  // vozes e passos de bicho: vão para o volume dos animais, venham de onde vierem
+  const BICHO = new Set('cacareja grunhe bale muge grasna uivo rosna urra silva abocanha patas gaivota passarinho coruja tubarao'.split(' '));
   // toca uma variação, nunca a mesma duas vezes seguidas. v: volume; at: atraso em segundos; t: velocidade (1 normal); d: quanto a velocidade varia
   function toca(k, o = {}) {
     const { v = 1, at = 0, t = 1, d = .05 } = o;
     const r = IDX && IDX[k]; if (!r || !pode() || v < .002) return false; const l = BUF[k]; if (!l) { if (espera.length < 12) espera.push({ k, o, s: saida, n: agora() }); pede(k, true); return true; }     // ainda não foi preparada: toca assim que ficar pronta, se não demorar
     const q = l.map((b, i) => b ? i : -1).filter(i => i >= 0 && (i !== r.u || l.length < 2)); if (!q.length) return false; const i = q[Math.floor(rnd() * q.length)]; r.u = i;
-    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = l[i]; s.playbackRate.value = t * va(d); g.gain.value = v * (r.v ?? 1); s.connect(g).connect(saida); vivos++; s.onended = () => { vivos--; g.disconnect(); }; s.start(agora() + at); ult = agora(); return true;
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = l[i]; s.playbackRate.value = t * va(d); g.gain.value = v * (r.v ?? 1); s.connect(g).connect(BICHO.has(k) && (saida === G.fx || saida === G.amb) ? G.ani : saida); vivos++; s.onended = () => { vivos--; g.disconnect(); }; s.start(agora() + at); ult = agora(); return true;
   }
 
   /* ── quando tocar o quê ── */
@@ -65,8 +67,8 @@ const Som = (() => {
   // quem escuta: posição e para onde a câmera olha
   const ouvido = (x, z, yaw) => { ouv = [x, z, yaw]; };
   function em(nome, x, z, alc = 40, ...ar) {
-    if (!pode() || !IDX) return; const dx = x - ouv[0], dz = z - ouv[1], D = Math.hypot(dx, dz); if (D >= alc) return; const k = Math.pow(1 - D / alc, 1.5), g = ac.createGain(), f = ac.createBiquadFilter(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; g.gain.value = k; f.type = 'lowpass'; f.frequency.value = 700 + 17000 * k; g.connect(f);
-    if (p) { const a = Math.atan2(dx, dz) - ouv[2]; p.pan.value = -Math.sin(a) * lim(D / 5, 0, .75); f.connect(p).connect(G.fx); } else f.connect(G.fx); const s = saida; saida = g; try { SOM[nome](...ar); } finally { saida = s; } if (!ac.length) setTimeout(() => { try { g.disconnect(); f.disconnect(); p && p.disconnect(); } catch (e) { } }, 8000);
+    if (!pode() || !IDX) return; const dx = x - ouv[0], dz = z - ouv[1], D = Math.hypot(dx, dz); if (D >= alc) return; const k = Math.pow(1 - D / alc, 1.5), g = ac.createGain(), f = ac.createBiquadFilter(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; g.gain.value = k; f.type = 'lowpass'; f.frequency.value = 700 + 17000 * k; g.connect(f); const G_ = BICHO.has(nome) ? G.ani : G.fx;
+    if (p) { const a = Math.atan2(dx, dz) - ouv[2]; p.pan.value = -Math.sin(a) * lim(D / 5, 0, .75); f.connect(p).connect(G_); } else f.connect(G_); const s = saida; saida = g; try { SOM[nome](...ar); } finally { saida = s; } if (!ac.length) setTimeout(() => { try { g.disconnect(); f.disconnect(); p && p.disconnect(); } catch (e) { } }, 8000);
   }
 
   /* ── sons contínuos ── */
@@ -110,7 +112,7 @@ const Som = (() => {
     try { new OfflineAudioContext(2, 1, 32000).decodeAudioData(d.slice(0), fim, () => ac.decodeAudioData(d, fim, () => fim())); } catch (e) { ac.decodeAudioData(d, fim, () => fim()); }
   }
   const cala = () => { if (ac && MU) paraM(1.5); if (ac) for (const n in LA) { const l = LA[n]; l.v = 0; l.g.gain.setTargetAtTime(0, agora(), .3); } };
-  const volume = (q, v) => { vol[q] = lim(v, 0, 1.5); if (!ac) return; if (q === 'fx') { G.fx.gain.value = vol.fx; G.ui.gain.value = .8 * vol.fx; } else G[q].gain.value = vol[q]; };
+  const volume = (q, v) => { vol[q] = lim(v, 0, 1.5); if (!ac) return; G[q].gain.value = vol[q] * (q === 'ui' ? .8 : 1); };
   return { SOM, em, liga, acorda, ouvido, ambiente, musica, tocandoM: () => MU && MU.k, pedacosM: () => MU && [MU.f.length, MU.t - agora()], cala, volume, vol, poe, muda: v => { mudo = v; acorda(); }, ligado: () => !!ac && !mudo, quieto: ms => !ac || agora() - ult > ms / 1000, quantos: () => vivos, lacos: () => Object.keys(LA), prontos: () => Object.keys(BUF) };
 })();
 if (typeof window !== 'undefined') window.Som = Som;

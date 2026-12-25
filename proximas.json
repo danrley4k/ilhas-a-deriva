@@ -1,15 +1,11 @@
 [
   {
-    "n": "Gráfico do seu jeito",
-    "d": "Sombras, bordas lisas e reflexo na água: cada um com o seu ajuste, no menu Gráfico",
+    "n": "Mais leve no celular",
+    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual",
     "f": 1
   },
   {
-    "n": "Volume dos animais",
-    "d": "Um volume só para os animais, separado dos efeitos, do ambiente e da música"
-  },
-  {
-    "n": "Mais leve no celular",
-    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual"
+    "n": "Mais leve no computador",
+    "d": "Gráfico Alta mais fluido em computador sem placa de vídeo separada"
   }
 ]

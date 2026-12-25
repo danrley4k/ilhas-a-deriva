@@ -232,7 +232,7 @@ const MOLHA=new Float32Array(2),CEUM=new Float32Array(3);{const L=T.ShaderLib.la
  if(uMol.x>.004){float cm=clamp(dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.75+.45,0.,1.)*uMol.x;diffuseColor.rgb*=1.-.26*cm;if(uMol.y>.004){float bm=1.-min(abs(dot(normal,normalize(vViewPosition)))*1.25,1.);bm*=bm;totalEmissiveRadiance+=uCeM*cm*(.010+.16*bm*bm);}}
 #endif
 #include <lights_lambert_fragment>`)}
-const cv=$('c'), R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+const cv=$('c'), AA=le('ilhas-aa')!='0',R=new T.WebGLRenderer({canvas:cv,antialias:AA,powerPreference:'high-performance'});
 /* ───────── qualidade: leve, média e alta. Na automática, o jogo começa na que combina com a placa de vídeo e desce sozinho se engasgar ───────── */
 const PLACA=(()=>{const g=R.getContext(),d=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER))})();
 /* a qualidade automática é medida, não adivinhada: na primeira vez, durante o carregamento, `avalia` desenha a sua ilha de verdade e fica com a melhor que roda lisa.
@@ -251,8 +251,10 @@ const QUALS=[
  {n:'Alta',d:'Sombras macias em todo quadro, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa.',som:true,ar:MOVEL?38:52,mapa:MOVEL||JUNTA||le('ilhas-sombra')=='2048'?2048:4096,suave:1,perto:MOVEL?70:100,grama:MOVEL?2.2:2.8,gd:MOVEL?70:95,gente:32,agua:2,res:MOVEL?[2,1.75,1.5,1.3]:[2,1.6,1.3,1,.8]}];
 let QESC=le('ilhas-qual')||(le('ilhas-leve')?'0':'a');if(!/^[a012]$/.test(QESC))QESC='a';
 const inicial=()=>{const a=avGuardada();return a?a.q:partida()};
-let QL=QESC=='a'?inicial():+QESC,QA=QUALS[QL],AR=QA.ar;
-R.shadowMap.enabled=true;R.shadowMap.type=QA.suave?T.PCFSoftShadowMap:T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL?2:1,qs=0;const sombraQ=()=>{if(++qs%(QL==2||estado=='jogo'&&(PL.bordo||CAR||PL.vel>.6)?1:SQ)==0)R.shadowMap.needsUpdate=true};   // andando, a sombra é refeita em todo quadro: senão ela fica para trás e volta
+/* ajustes por cima da qualidade escolhida (menu Gráfico): s: a sombra de outra qualidade (0 a 2); re: 0 tira o reflexo do mar. Sem nenhum, vale a qualidade como ela é. As bordas lisas (AA) são pedidas ao abrir a página */
+const AJ=(()=>{try{const a=JSON.parse(le('ilhas-ajq'))||{};return{s:[0,1,2].includes(a.s)?a.s:null,re:a.re===0?0:null}}catch(e){return{s:null,re:null}}})(),comAj=n=>{const b=QUALS[n];if(QESC=='a'||(AJ.s===null||AJ.s===n)&&AJ.re===null)return b;const s=QUALS[AJ.s??n];return{...b,som:s.som,ar:s.ar,mapa:s.mapa,suave:s.suave,re:AJ.re!==0}};
+let QL=QESC=='a'?inicial():+QESC,QA=comAj(QL),AR=QA.ar;
+R.shadowMap.enabled=true;R.shadowMap.type=QA.suave?T.PCFSoftShadowMap:T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL?2:1,qs=0;const sombraQ=()=>{if(++qs%(QA.suave||estado=='jogo'&&(PL.bordo||CAR||PL.vel>.6)?1:SQ)==0)R.shadowMap.needsUpdate=true};   // andando, a sombra é refeita em todo quadro: senão ela fica para trás e volta
 // o three só atualiza os ossos uma vez por número de quadro, e a passada da sombra gasta esse número. Sem ela, o corpo saía com a posição do quadro anterior e tremia (só no celular, que refaz a sombra um quadro sim, outro não)
 {const desenha=R.render;R.render=function(a,b){R.info.render.frame++;desenha.call(R,a,b)}}
 R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1.12;
@@ -2021,7 +2023,7 @@ const RFX={x:1e9,z:0,n:0};function casaNoMar(I){if(I.rfN!==RFX.n){I.rfN=RFX.n;co
 // a horta fica no meio da ilha: só entra no reflexo se tiver água perto dela
 function hortaNoMar(I,o=I.cog){const g=o.geometry,u=o.userData;if(u.marG!==g){u.marG=g;const s=g.boundingSphere||(g.computeBoundingSphere(),g.boundingSphere),x=I.x+s.center.x,z=I.z+s.center.z;let v=false;for(const r of[s.radius+3,s.radius+8])for(let k=0;k<14&&!v;k++)v=altI(I,x+cos(k*PI/7)*r,z+sin(k*PI/7)*r)<.3;u.mar=v}return u.mar}
 function espelho(){
- if(QA.agua!=2)return;const E=ESPL;R.getDrawingBufferSize(E.tam);const w=max(64,round(E.tam.x*.5)),h=max(64,round(E.tam.y*.5));
+ if(QA.agua!=2)return;const E=ESPL;if(QA.re===false){if(E.rt){E.rt.dispose();E.rt=null;U.uR.value=null}return}R.getDrawingBufferSize(E.tam);const w=max(64,round(E.tam.x*.5)),h=max(64,round(E.tam.y*.5));
  if(!E.rt||E.rt.width!=w||E.rt.height!=h){if(E.rt)E.rt.dispose();const r=E.rt=new T.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:false});r.isXRRenderTarget=true;r.texture.colorSpace=T.SRGBColorSpace;r.texture.internalFormat='RGBA8';r.texture.generateMipmaps=false;U.uR.value=r.texture;E.k=0}
  if(E.sem||MOVEL&&E.k++%2)return;E.fez=true;const seco=[];for(const o of[H,...PAR.values()])if(o.g.visible&&!noReflexo(o)){o.g.visible=false;seco.push(o.g)}
  for(const L_ of[GD,BI])for(const o of L_.values())if(o.g.visible){if(!noReflexo(o)){o.g.visible=false;seco.push(o.g)}else if(o.det&&o.b)trocaR(o.b.m,L_===GD?peleG(o.k,o.id%3,!!o.fi,0).g:moldeB(o.km||o.k,0).g)}
@@ -2403,7 +2405,7 @@ const some=m=>{const u=m.userData,t=u.tipo;return !t?150:u.enf?QA.gd:t=='arbusto
 const trocaV=(A,C,a,b)=>{for(let q=0;q<16;q++){const t=A[a*16+q];A[a*16+q]=A[b*16+q];A[b*16+q]=t}for(let q=0;q<3;q++){const t=C[a*3+q];C[a*3+q]=C[b*3+q];C[b*3+q]=t}};
 /* roda antes de desenhar. Só refaz as listas quando a câmera gira ou anda um pouco, com uma folga dos lados para nada aparecer de repente na borda */
 function enquadra(tudo=false){
- const man=true,ref=QA.agua==2; cam.getWorldDirection(eF);const c=cam.position,o=VIS?H.g.position:estado=='inicio'?ISL[0]:PL;tudo=tudo||!!VIS;
+ const man=true,ref=QA.agua==2&&QA.re!==false; cam.getWorldDirection(eF);const c=cam.position,o=VIS?H.g.position:estado=='inicio'?ISL[0]:PL;tudo=tudo||!!VIS;
  const mexeu=tudo||abs(eF.x-ENQ.f.x)+abs(eF.y-ENQ.f.y)+abs(eF.z-ENQ.f.z)>(MOVEL&&QL?.10:.055)||hypot(c.x-ENQ.x,c.z-ENQ.z)>.7||abs(c.y-ENQ.y)>.7||++ENQ.t>40;if(mexeu){ENQ.x=c.x;ENQ.y=c.y;ENQ.z=c.z;ENQ.f.copy(eF);ENQ.t=0}
  // as distâncias da Alta foram acertadas numa imagem de 1080 linhas. Com menos linhas, a troca vem antes, com a planta do mesmo tamanho na tela
  const fQ=QL>1&&!MOVEL?clamp(LH*NIV[niv]/1060,.65,1):1;
@@ -6423,7 +6425,7 @@ function bolsasNoChao(){for(const b of BOL.values()){const D=hypot(PL.x-b.x,PL.z
 /* ───────── som: o motor e a lista de sons estão em som.js. Aqui fica só quando cada um toca ───────── */
 let mudo=le('ilhas-som')=='0';const{SOM}=Som,sonoro=Som.em,pintaSom=()=>$('somB').setAttribute('aria-checked',!mudo),valeSom=()=>Som.muda(mudo),COLH={madeira:'machada',bordo:'machada',pedra:'pedra',ferro:'ferro',ouro:'ouro',obsidiana:'obsidiana',fibra:'fibra'},CHAO=['','areia','neve','cinza','grama','agua'];valeSom();pintaSom();
 document.addEventListener('visibilitychange',()=>Som.acorda());function ligaSom(){Som.liga()}
-for(const[k,q]of[['volE','fx'],['volA','amb'],['volM','mus']]){const e=$(k),v=clamp(+(le('ilhas-'+k)??70),0,100),f=()=>{$(k+'n').textContent=e.value+'%';Som.volume(q,(e.value/70)**1.6)};e.value=v;f();e.oninput=f;e.onchange=()=>{grava('ilhas-'+k,e.value);if(q=='fx')SOM.pega()}}
+for(const[k,q]of[['volE','fx'],['volB','ani'],['volA','amb'],['volM','mus'],['volU','ui']]){const e=$(k),v=clamp(+(le('ilhas-'+k)??(q=='ani'||q=='ui'?le('ilhas-volE'):null)??70),0,100),f=()=>{$(k+'n').textContent=e.value+'%';Som.volume(q,(e.value/70)**1.6)};e.value=v;f();e.oninput=f;e.onchange=()=>{grava('ilhas-'+k,e.value);if(q=='fx')SOM.pega();else if(q=='ani')SOM.bale();else if(q=='ui')SOM.msg()}}
 // botões: um clique curto, se a própria ação não tiver tocado nada
 document.addEventListener('click',e=>{if(Som.ligado()&&e.target.closest('button,.it,[role=tab]')&&Som.quieto(70))SOM.clique()});
 // que tipo de alvo é (para o golpe que pega) e como ele cai
@@ -9735,7 +9737,7 @@ $('cartaC').onclick=ev=>{const c=cc.canvas,r=c.getBoundingClientRect(),q=NEBLINA
 $('ctB').onclick=()=>{if(!OLHA)return;if(DEST===OLHA){DEST=null;pintaCarta();pintaInfo()}else{DEST=OLHA;abre(null)}};
 let tMeta=0;$('meta').addEventListener('click',e=>{if(!e.target.closest('button'))tMeta=performance.now()+7000});
 let tH=0,alvoM=null,ultM='',mX=-99,mY=-99,LW=innerWidth,LH=innerHeight,PH=.16,vez=0;const pj=V();
-let leve=!QL,trava30=false;U.uLeve.value=leve?1:0;if(QL==2)SQ=1;
+let leve=!QL,trava30=false;U.uLeve.value=leve?1:0;if(QA.suave)SQ=1;
 // telas de 100 Hz ou mais: no celular o jogo desenha uma vez sim, outra não (120 vira 60), para esquentar menos
 let limite=le('ilhas-fps')?le('ilhas-fps')=='60':MOVEL,rapidas=0,tQ=0,iQ=0;const QI=new Float32Array(60),telaHz=()=>{const o=[...QI].filter(v=>v>2).sort((a,b)=>a-b);return o.length?round(1000/o[o.length>>2]):0};
 /* na Alta, o píer visto de longe (da casa, por exemplo) usa o modelo da Média: o do nível 12 tem quase 100 mil triângulos. A casa e as bancadas, que estão na mesma malha, continuam no detalhe inteiro.
@@ -9833,16 +9835,21 @@ async function mudaQual(n,porque,tx='Preparando a qualidade '+QUALS[n].n.toLower
 const poeQual=(n,porque)=>tudo(poeQualP(n,porque,true));
 function*corpoG(f,k,a){const c=f+'.'+k+'q'+a;if(!MOP[c])MOP[c]=yield*moldePP(f,k,false,'',a)}
 function*poeQualP(n,porque,junto){
- QL=n;QA=QUALS[n];AR=QA.ar;leve=!n;MV={};fixaR=-1;PH=leve?.3:.16;U.uLeve.value=leve?1:0;trava30=false;testando=null;teto=ruim=bom=muito=meio=alto=0;SQ=MOVEL&&n<2?2:1;sombra=QA.som;
+ QL=n;QA=comAj(n);AR=QA.ar;leve=!n;MV={};fixaR=-1;PH=leve?.3:.16;U.uLeve.value=leve?1:0;trava30=false;testando=null;teto=ruim=bom=muito=meio=alto=0;SQ=MOVEL&&!QA.suave?2:1;sombra=QA.som;
  medeSombra();R.shadowMap.type=QA.suave?T.PCFSoftShadowMap:T.BasicShadowMap;yield .05;
  const v=new Set([mToP,mJa,mJp,mProfJ,mReL,mRe,mRef,mSec,mSecf,...AQM,...PRE.values(),mTf,mT1f,mPeF,mBiF]);S.traverse(o=>{if(o.material)v.add(o.material)});for(const m of v)m.needsUpdate=true;agua();
  ENFP.length=0;for(const I of ISL){for(const m of I.peq.filter(m=>m.userData.enf)){I.g.remove(m);m.traverse(q=>q.isInstancedMesh&&q.dispose())}I.peq=I.peq.filter(m=>!m.userData.enf);I.enf=false}pTo.material=n>1?mTo:mS;yield .1;yield*trocaCasasP();yield .2;yield*trocaModelosP();yield .28;yield*trocaJP();yield .36;nvoVeste();trocaHorta();for(const I of ISL)if(I.co&&I.co.some(ehCerca)){fazCercas(I);yield}for(const I of ISL)if(I.coc)poeCocho(I);vidaQ();yield .4;for(const P of PAR.values())P.det=undefined;
  if(!junto){const l=[VIS?[VIS.f,VIS.v]:[fem,vis||visPad(cor)]];for(const P of PAR.values())if(P.on)l.push([P.fem,P.vis]);for(const[f,v]of l)if(v)yield*corpoG(f,v[2],QL);yield .48}
  H.malha.geometry=VIS?pessoaGeo(cor,VIS.f,VIS.v):pessoaGeo(cor,fem,vis);
  yield*preMovP();yield .55;NIV=resDe();niv=0;mede();const c=cam.position.clone(),q=cam.quaternion.clone();yield*aqueceP(junto,.55);cam.position.copy(c);cam.quaternion.copy(q);visiveis();enquadra(true);R.shadowMap.needsUpdate=true;pintaQual();if(porque)evento(`qualidade ${QA.n.toLowerCase()} (${porque})`)}
-const nomeQ=()=>QA.n.toLowerCase()+(QESC=='a'?', automática':'');
-function pintaQual(){document.body.classList.toggle('fosco',!MOVEL&&QL>0);for(const b of $('qual').children)b.setAttribute('aria-pressed',b.dataset.q==QESC);$('qualT').textContent=(QESC=='a'?`O jogo testou este aparelho e ficou com a ${QA.n.toLowerCase()}. `:'')+QA.d}
-$('qual').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||medindo||b.dataset.q==QESC)return;QESC=b.dataset.q;grava('ilhas-qual',QESC=='a'?null:QESC);grava('ilhas-leve',null);grava('ilhas-pesado',null);sofreu=false;for(const c of $('qual').children)c.setAttribute('aria-pressed',c===b);if(QESC=='a'){$('qualT').textContent='Testando o seu aparelho…';medindo=true;abreCarga(.05,'Testando o seu aparelho',true);setTimeout(async()=>{try{guardaAval(null);const n=partida();if(n!==QL)await trocaAos(n,'avaliação',.05,.6,'Testando o seu aparelho');await avalia()}finally{medindo=false;pintaQual();if(!CARR&&!cgP)fechaCarga()}},80);return}const n=+QESC;if(n===QL){pintaQual();return}$('qualT').textContent='Preparando…';mudaQual(n,'escolha do jogador')});
+const nomeQ=()=>QA.n.toLowerCase()+(QESC=='a'?', automática':'')+(pessoal().length?' ('+pessoal().join(', ')+')':'');
+function pintaQual(){document.body.classList.toggle('fosco',!MOVEL&&QL>0);for(const b of $('qual').children)b.setAttribute('aria-pressed',b.dataset.q==QESC);const p=pessoal();$('qualP').hidden=!p.length;$('qualT').textContent=p.length?`${QA.n}, com as suas mudanças: ${p.join(', ')}. Toque em uma qualidade para voltar ao normal dela.`:(QESC=='a'?`O jogo testou este aparelho e ficou com a ${QA.n.toLowerCase()}. `:'')+QA.d;
+ const s=QESC=='a'?QL:AJ.s??QL,aa=le('ilhas-aa')!='0';for(const b of $('somQ').children)b.setAttribute('aria-pressed',+b.dataset.s==s);$('aaB').setAttribute('aria-checked',aa);$('aaR').hidden=aa==AA;$('reB').setAttribute('aria-checked',QL==2&&QA.re!==false);$('reB').disabled=QL!=2;$('reT').textContent=QL==2?'As ilhas e os barcos aparecem no mar':'Só existe na qualidade Alta'}
+/* o que a pessoa mudou por cima da qualidade, em palavras */
+const pessoal=()=>[...(QESC!='a'&&AJ.s!==null&&AJ.s!==QL?['sombra '+['baixa','média','alta'][AJ.s]]:[]),...(QESC!='a'&&AJ.re===0&&QL==2?['mar sem reflexo']:[]),...(le('ilhas-aa')=='0'?['sem bordas lisas']:[])];
+function mudaAj(o){if(medindo||TQ_)return;if(QESC=='a'){QESC=String(QL);grava('ilhas-qual',QESC);AJ.s=AJ.re=null}Object.assign(AJ,o);if(AJ.s===QL)AJ.s=null;grava('ilhas-ajq',AJ.s===null&&AJ.re===null?null:JSON.stringify(AJ));const n=comAj(QL),igual=['som','ar','mapa','suave'].every(k=>n[k]===QA[k]);sofreu=false;grava('ilhas-pesado',null);if(igual){QA=n;pintaQual();evento('ajuste do gráfico: '+(pessoal().join(', ')||'nenhum'));return}$('qualT').textContent='Preparando…';mudaQual(QL,'ajuste do gráfico: '+(pessoal().join(', ')||'nenhum'),'Preparando as sombras')}
+$('somQ').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.getAttribute('aria-pressed')!='true')mudaAj({s:+b.dataset.s})});$('reB').onclick=()=>mudaAj({re:AJ.re===0?null:0});$('aaB').onclick=()=>{grava('ilhas-aa',le('ilhas-aa')=='0'?null:'0');pintaQual()};$('aaR').onclick=()=>{abre(null);location.reload()};
+$('qual').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||medindo||b.dataset.q==QESC&&!pessoal().length)return;const eraS=QA;AJ.s=AJ.re=null;grava('ilhas-ajq',null);grava('ilhas-aa',null);QESC=b.dataset.q;grava('ilhas-qual',QESC=='a'?null:QESC);grava('ilhas-leve',null);grava('ilhas-pesado',null);sofreu=false;for(const c of $('qual').children)c.setAttribute('aria-pressed',c===b);if(QESC=='a'){$('qualT').textContent='Testando o seu aparelho…';medindo=true;abreCarga(.05,'Testando o seu aparelho',true);setTimeout(async()=>{try{guardaAval(null);const n=partida();if(n!==QL)await trocaAos(n,'avaliação',.05,.6,'Testando o seu aparelho');await avalia()}finally{medindo=false;pintaQual();if(!CARR&&!cgP)fechaCarga()}},80);return}const n=+QESC;if(n===QL&&['som','ar','mapa','suave'].every(k=>eraS[k]===QUALS[n][k])){QA=QUALS[n];pintaQual();return}$('qualT').textContent='Preparando…';mudaQual(n,'escolha do jogador')});
 // engasgou de verdade: na automática desce um degrau; se a pessoa escolheu a mão, respeita e avisa uma vez só, depois de 15 segundos abaixo de 40 fps. O aviso não se repete nas outras partidas, a não ser que ela escolha a qualidade de novo
 let sofreu=le('ilhas-pesado')==QL;
 function desceQual(porque){if(QESC=='a'&&QL){const n=QL-1;guardaAval(n);mudaQual(n,porque,'Deixando o jogo mais leve').then(()=>aviso('Gráfico ajustado para '+QA.n.toLowerCase(),'Para o jogo ficar fluido. Dá para trocar em Menu, Gráfico.',3600));return true}if(QL&&!sofreu&&pesaQ>=15){sofreu=true;grava('ilhas-pesado',String(QL));aviso('O gráfico está pesado para este aparelho','Troque a qualidade em Menu, Gráfico.',4200);evento('pesado na qualidade '+QA.n.toLowerCase()+': '+porque)}return false}
@@ -9851,7 +9858,7 @@ const pintaFps=()=>{const v=le('ilhas-fpsv')=='1';document.body.classList.toggle
 const pintaLim=()=>$('limB').setAttribute('aria-checked',!!limite);
 $('limB').onclick=()=>{limite=!limite;grava('ilhas-fps',limite?'60':'max');pintaLim();evento('limite de 60 '+(limite?'ligado':'desligado'));ruim=bom=muito=meio=0};
 // pesou na alta: antes de borrar a imagem, a sombra passa a usar um mapa menor. Fica guardado para a próxima vez
-function sombraMenor(porque){if(!sombra||QA.mapa<=2048)return false;QA.mapa=2048;grava('ilhas-sombra','2048');medeSombra();segue();R.shadowMap.needsUpdate=true;evento('mapa de sombra em 2048 ('+porque+')');return true}
+function sombraMenor(porque){if(!sombra||QA.mapa<=2048)return false;QA.mapa=QUALS[2].mapa=2048;grava('ilhas-sombra','2048');medeSombra();segue();R.shadowMap.needsUpdate=true;evento('mapa de sombra em 2048 ('+porque+')');return true}
 // pausaR: segundos bons antes de tentar uma resolução maior; dobra a cada tentativa que não aguenta
 /* no celular em que o limite é o processador, baixar a resolução só borra a imagem. MV guarda, para cada resolução, o fps andando ou girando (parado quase todos dão 60); se umas resoluções abaixo não rendeu nem 2,5 fps a mais, volta para a melhor e para de baixar por 10 minutos (fixaR, que também vale para a próxima partida) */
 let MV={},fixaR=le('ilhas-fixa')==QL+':'+DPR+(MOLD?'f':'')+':'+niv?niv:-1,fixaT=0,cyA=0;const mvR=k=>MV[k]&&MV[k][1]>=3?MV[k][0]/MV[k][1]:null;

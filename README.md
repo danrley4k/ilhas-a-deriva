@@ -197,6 +197,8 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 ### Dificuldade das ilhas do tesouro
 
 **Menu em abas (25/12):** `#pausa` tem cinco abas (`#ab_jogo`, `#ab_graf`, `#ab_som`, `#ab_ctrl`, `#ab_conta`). A engrenagem abre na última usada (`abaP`, começa em Gráfico) e Esc abre em Jogo. Ajuste de ligar e desligar é um botão `.lg` com `role=switch` e `aria-checked`. Prova: `abas.js` (mede corte e sobra em cinco tamanhos de tela).
+- **Gráfico do seu jeito (25/12):** embaixo da qualidade ficam Sombras (Baixa, Média, Alta), Bordas lisas e Reflexo na água. Mudar um deles liga a etiqueta "Personalizada"; tocar em uma qualidade volta ao normal dela. `AJ` guarda as mudanças (`ilhas-ajq`) e `comAj(n)` devolve a qualidade com elas: a sombra vem inteira de outra qualidade (`som`, `ar`, `mapa`, `suave`) e `re: false` desliga o espelho do mar. **Use sempre `QA`, nunca `QUALS[QL]`.** Em código de sombra, pergunte por `QA.som` e `QA.suave`, não por `QL`: agora existe Leve com sombra e Alta sem. Bordas lisas (`AA`, `ilhas-aa`) só mudam ao recarregar, porque são pedidas junto com o canvas.
+- **Volumes (25/12):** Efeitos (`fx`), Animais (`ani`), Ambiente (`amb`), Música (`mus`) e Avisos (`ui`). A lista `BICHO`, em `som.js`, diz o que é voz ou passo de bicho. Som novo de animal: ponha o nome nela.
 
 **Lava (25/12):** caranguejo e golem atravessam os rios de lava do vulcão (`anda`, em `mar.js`), soltando fagulhas. Só as feras param na beira. Antes eles ficavam presos do outro lado. Prova: `lavacar.js`.
 
@@ -531,10 +533,7 @@ Com a vara na mão (na barra), o botão de ataque joga a linha na água; quando 
 
 Pedidos do dono para depois. Não entram na aba "Próximas atualizações" enquanto ele não mandar fazer.
 
-- **Configurações em abas (24/12), a próxima da fila:** Jogo, Ajustes, Gráficos, Sons e Conta.
-  - Gráficos: Auto, Leve, Média e Alta em cima. Embaixo, cada coisa separada: sombras (alta, média ou baixa), antialiasing e reflexo na água (ligado ou desligado). Mexer em uma delas vira o modo "Personalizado".
-  - Sons: um volume para cada grupo: animais, ambiente, música, efeitos e outros.
-- **Fogo na chuva (24/12):** a fogueira e as coisas com fogo, tipo tochas, ficam piscando na chuva e têm uma chance de apagar. O servidor já sabe quando chove (`chuvaEm`, em `mundo.js`). Fazer junto com "Iluminação e cama", quando houver tocha.
+- **Tocha na chuva (24/12):** a fogueira já apaga na chuva (`fogo.js`). Falta a tocha: piscar na chuva e ter uma chance de apagar. O servidor já sabe quando chove (`chuvaEm`, em `mundo.js`). Fazer junto com "Iluminação e cama", quando houver tocha.
 
 - **Navio do 5 ao 20 (24/12, aprovado, em andamento):** imagens, níveis e materiais em `docs/navio/`. O navio é separado da jangada (que vai do 1 ao 4), bem mais lento, e a pessoa escolhe no píer qual usar. Canhões construídos à parte: 1 do nível 5 ao 8, 2 do 9 ao 12, 3 do 13 ao 16, 4 do 17 ao 20. Cada nível pede mais que o anterior e o navio cresce um pouco.
 - **Casa com andares (24/12, aprovado):** parede em cima de parede, piso no alto e escada parecida com a do Navio Mercante, do tamanho da casa. Junto vêm os 4 níveis (troncos, tábuas, pedra, bordo), peça por peça.
