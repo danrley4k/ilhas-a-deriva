@@ -5850,7 +5850,7 @@ const CORTE={madeira:['Cortar','machado'],bordo:['Cortar','machado'],pedra:['Min
 function acoes(longe){
  const L=[],d=(x,z)=>hypot(PL.x-x,PL.z-z),poe=(q,max,o)=>{if(q<=(longe||max)){o.q=o.f?q:q+50;L.push(o)}};
  // a jangada dos piratas vencidos. O que acontece com ela é a mesma conta do servidor (tomaEm)
- if(!PL.bordo)for(const N of NAV.values())if(N.f==6&&d(N.x,N.z)<7.4){const v=Mundo.tomaEm(J.bc,caisAgora());poe(d(N.x,N.z)*.12,1,{t:v?v.novo?'Tomar a jangada dos piratas':'Tomar a jangada dos piratas no lugar da sua':'Desmontar a jangada dos piratas ('+Object.entries(Mundo.JAN_P).map(([k,n])=>nomeN(k,n)).join(', ')+')',r:v?'Tomar':'Desmontar',i:v?'vela':'martelo',a:2.4,p:{x:N.x,y:N.g.position.y+1,z:N.z},f:()=>{manda({a:'tj'});SOM.madeira()}})}
+ if(!PL.bordo)for(const N of NAV.values())if(N.f==6&&d(N.x,N.z)<7.4){const v=Mundo.tomaEm(J.bc,caisAgora());poe(d(N.x,N.z)*.12,1,{t:v?v.novo?'Tomar a jangada dos piratas':'Tomar a jangada dos piratas no lugar da sua':'Desmontar a jangada dos piratas ('+Object.entries(Mundo.JAN_P).map(([k,n])=>nomeN(k,n)).join(', ')+')',r:v?'Tomar':'Desmontar',i:v?'vela':'martelo',a:2.4,p:{x:N.x,y:N.g.position.y+1,z:N.z},f:()=>{manda({a:'jt'});SOM.madeira()}})}
  const bolsas=()=>{for(const b of BOL.values()){if(d(b.x,b.z)>(longe||3.6)||abs(altoB(b)-PL.y)>2.6)continue;const l=b.it?KS.filter(k=>b.it[k]>0):0,E=b.eq;poe(d(b.x,b.z),3.6,{t:E?E.length==1&&b.so?'Pegar '+OBRAS[E[0][0]].n.toLowerCase():'Ver o que está no chão':l?'Pegar '+doChao(b.it):'Pegar a mochila de '+b.n,r:'Pegar',i:E?E[E.length-1][0]:l?l.length==1?l[0]:'mao':'mochila',a:1,p:{x:b.x,y:altoB(b)+.4,z:b.z},f:()=>manda({a:'m',id:b.id})})}};
  if(MC&&!longe){const q=k=>J.inv[k]|0;poe(0,9,{t:`Largar o canhão. Na mochila: ${q('bala')} ${q('bala')==1?'bala':'balas'} e ${q('polvora')} de pólvora`,r:'Largar',i:'canhao',f:soltaCan});return L}
  if(PL.tor&&PL.ta>2.2){bolsas();return L}   // dentro do farol, longe do chão: só o que caiu ali
@@ -5867,7 +5867,7 @@ function acoes(longe){
 
  if(!longe&&!J0&&!lev&&MINHA&&MINHA.cv>1&&noDeque(MINHA.m,MINHA.cv,PL.x-MINHA.x,PL.z-MINHA.z,.4)){
   if(MINHA.bau&&(carga()||J.bx&&caisAgora()>=PORTOS.carga&&VAGA&&hypot(B.x-VAGA.x,B.z-VAGA.z)<15))poe(1.1,9,{t:'Guardar tudo no baú',r:'Guardar',i:'bau',f:()=>{SOM.fechaBau();manda({a:'g'});aviso('Guardado no baú','',1500)}});
-  if(MINHA.cv>2&&pronta()&&VAGA&&hypot(B.x-VAGA.x,B.z-VAGA.z)>16)poe(1,9,{t:J.feitos.nau?'Trazer o navio':'Trazer a jangada',r:'Trazer',i:J.feitos.nau?'barco':'vela',f:()=>{manda({a:'tj'});SOM.madeira()}})}
+  if(MINHA.cv>2&&pronta()&&VAGA&&hypot(B.x-VAGA.x,B.z-VAGA.z)>16)poe(1,9,{t:J.feitos.nau?'Trazer o navio':'Trazer a jangada',r:'Trazer',i:J.feitos.nau?'barco':'vela',f:()=>{manda({a:'jt'});SOM.madeira()}})}
  if(!J0&&!longe&&!lev&&(pronta()||J.bc.length>1||(J.bc[0]||{}).q)&&pertoPier())poe(PL.z-MINHA.z-MINHA.m.pier.z0<2.6?1.02:1.15,9,{t:'Evoluir o barco, construir peças e escolher qual usar',r:'Evoluir',i:'martelo',f:()=>{abreNau();SOM.madeira()}});
  if(!J0&&pronta()&&!longe){
   poe(max(0,d(B.x,B.z)-(J.feitos.nau?KJ().l+.6:2.6*jg.g.scale.x)),2.6,{t:J.feitos.nau?'Suba no navio e pegue o leme':'Pule na jangada para remar',f:0})}
