@@ -151,7 +151,7 @@ class Mar {
     const perto = (x, z, r) => hypot(j.x - x, j.z - z) < r, pe = j.modo === 0;
     const me = M.lugarDe(c.mv, 'mesa'), naMesa = !!casa && !!c.feitos.mesa && perto(casa.x + me[0], casa.z + me[1], 3.8), emCasa = !!casa && perto(casa.x, casa.z, casa.m.r * 1.35),
       // qualquer bancada serve, a própria ou a dos outros. Longe da própria ilha só vale o que está na mochila
-      emMesa = naMesa || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), naForja = naMesa && !!c.feitos.forja || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !il.conta.feitos.forja || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), noBau = bp && pe && perto(casa.x + bp[0], casa.z + bp[1], 3.6), nao = (a, b = '') => manda(j, { t: 'av', a, b });
+      emMesa = naMesa || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), naForja = naMesa && !!c.feitos.forja || this.ils.some(il => { if (!il.conta || !il.conta.feitos.mesa || !il.conta.feitos.forja || !perto(il.x, il.z, il.m.r * 1.5)) return false; const l = M.lugarDe(il.conta.mv, 'mesa'); return perto(il.x + l[0], il.z + l[1], 3.8); }), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), noBau = bp && pe && [bp, ...(c.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z])].some(b => perto(casa.x + b[0], casa.z + b[1], 3.6)), livreB = () => max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau)), cheioB = () => nao('Baú cheio', `Cabem ${M.BAU_CABE} itens em cada baú. Ponha outro: até ${M.BAUS} por ilha.`), nao = (a, b = '') => manda(j, { t: 'av', a, b });
     const emAtaque = !!casa && !!casa.atq && (casa.atq.f === 2 || casa.atq.f === 3);
     switch (d.a) {
       case 'cs': { if (casa && pe && perto(casa.x, casa.z, casa.m.r * 1.35)) this.conserta(j, casa); return; }      // consertar a casa
@@ -255,7 +255,7 @@ class Mar {
       case 'mr': return this.recebe(j, d.d);                        // prêmio de uma missão completa
       case 'mt': return this.trocaMissao(j, d.d);
       case 'g': {                                                   // guardar tudo no baú
-        if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; for (const k of M.ITENS) { c.bau[k] += c.inv[k]; c.inv[k] = 0; } this.descarrega(j, casa); if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
+        if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; let L = livreB(); for (const k of M.ITENS) { const n = min(L, c.inv[k]); c.bau[k] += n; c.inv[k] -= n; L -= n; } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
       case 'tj': {                                                  // cais 3: trazer a jangada de volta para a ponta dele
         if (!casa || !pe || !c.feitos.cais3 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2)) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao('Tem gente na sua jangada', 'Espere descerem dela.');
@@ -263,7 +263,7 @@ class Mar {
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
         if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return;
-        const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, c.bau[d.k], cabe(c, d.k)); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; c.bau[d.k] += d.d ? n : -n;
+        const n = d.d ? min(d.n, c.inv[d.k], livreB()) : min(d.n, c.bau[d.k], cabe(c, d.k)); if (d.d && !livreB()) return cheioB(); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; c.bau[d.k] += d.d ? n : -n;
         if (d.d && c.comSaque && !carga(c)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, !!d.d); return;
       }
       case 'r': { if (!noBau) return; for (const k of ['assada', 'coco', 'fruta']) { const n = max(0, min(c.bau[k], 4, cabe(c, k))); c.bau[k] -= n; c.inv[k] += n; } this.mudou(j); return; }
@@ -312,7 +312,9 @@ class Mar {
         c.mv = { ...c.mv, [d.k]: [r2(d.x), r2(d.z), r2(d.r % (PI * 2))] }; this.limpaLugar(j, casa); this.mudou(j, true); return;
       }
       case 'b-': {                                                  // guardar o baú: só vazio
-        if (!noBau) return; if (c.be && c.be.length || M.ITENS.some(k => c.bau[k] > 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de remover.'); if (this.arrombado(casa) || emAtaque) return nao('Estão atrás do seu baú!');
+        if (!noBau) return; const mais = (c.co || []).findIndex(o => o.k === 'bau2'); if (this.arrombado(casa) || emAtaque) return nao('Estão atrás do seu baú!');
+        if (mais >= 0) { if (M.somaBau(c.bau) > M.cabeBau(c.co) - M.BAU_CABE) return nao('Tem coisa demais guardada', 'Tire um pouco antes de remover um baú.'); const [o] = c.co.splice(mais, 1); c.bp = [o.x, o.z, o.r]; this.da(j, M.DEVOLVE_BAU); this.mudou(j, true); this.mandaCo(casa); return; }      // outro baú passa a ser o primeiro
+        if (c.be && c.be.length || M.ITENS.some(k => c.bau[k] > 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de remover.');
         c.bp = 0; this.da(j, M.DEVOLVE_BAU); this.mudou(j, true); return;
       }
       case 't': { const n = min(5, M.TRONCOS - c.troncos, c.inv.madeira + c.bau.madeira); if (!casa || n <= 0 || !this.naVaga(j, casa) || !this.paga(c, { madeira: n })) return; c.troncos += n; this.mudou(j); return; }      // até 5 troncos por vez
@@ -371,7 +373,7 @@ class Mar {
   // na água, em cima de uma jangada ou com o mar a até 4 metros
   naBeira(j) { if (j.modo !== 0 || this.noConves(j.x, j.z)) return true; for (let a = 0; a < 12; a++) if (this.alt(j.x + sin(a * PI / 6) * 4, j.z + cos(a * PI / 6) * 4) < .05) return true; return false; }
   // cais de carga: o que está no baú do barco parado no píer vai para o baú da ilha. ver: só diz se tem o que levar
-  descarrega(j, il, ver) { const c = j.conta; if (!il || !j.jg || M.nvCais(mascara(c)) < M.PORTOS.carga || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > 15) return false; const l = M.ITENS.filter(k => c.bj && c.bj[k] > 0); if (ver || !l.length) return l.length > 0; for (const k of l) { c.bau[k] += c.bj[k]; c.bj[k] = 0; } return true; }
+  descarrega(j, il, ver) { const c = j.conta; if (!il || !j.jg || M.nvCais(mascara(c)) < M.PORTOS.carga || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > 15) return false; const l = M.ITENS.filter(k => c.bj && c.bj[k] > 0); if (ver || !l.length) return l.length > 0; let L = max(0, M.cabeBau(c.co, bauDe(c)) - M.somaBau(c.bau)); for (const k of l) { const n = min(L, c.bj[k]); c.bau[k] += n; c.bj[k] -= n; L -= n; } return true; }
   naVaga(j, il) { return hypot(j.x - il.x - M.VAGAS[0][0], j.z - il.z - il.m.pier.z0 - M.VAGAS[0][1]) < 9.5; }
   // so: gasta só da mochila, sem tocar no baú
   paga(c, custo, so) { for (const k in custo) if (c.inv[k] + (so ? 0 : c.bau[k]) < custo[k]) return false; for (const k in custo) { const a = min(custo[k], c.inv[k]); c.inv[k] -= a; c.bau[k] -= custo[k] - a; } return true; }
@@ -479,7 +481,7 @@ class Mar {
     if (dono.escudo > ag) return nao('Ilha com escudo', `Protegida por mais ${this.tempo(dono.escudo - ag)}.`);
     const ms = ARROMBA * (dono.feitos.tranca ? 2 : 1); j.arr = { il, ate: ag + ms }; manda(j, { t: 'arr', ms }); if (dono.j) manda(dono.j, { t: 'av', a: c.n + ' está arrombando seu baú!', b: dono.j.mar === this ? 'Corra para defender.' : 'Volte para o seu mar.', al: 1 });
   }
-  noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 3.8; }
+  noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && [b, ...(il.conta.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z])].some(b => hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 3.8); }
   arrombado(il) { for (const q of this.js.values()) if (q.arr && q.arr.il === il) return true; return false; }
   casaMudou(j, il) {
     const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa);

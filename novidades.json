@@ -1,11 +1,9 @@
 {
-  "id": "2026-12-24-navio-por-dentro",
+  "id": "2026-12-24-baus",
   "t": [
-    "Navio: dá para entrar na cabine do capitão, com cama, mesa e mapa",
-    "Porão com entrada mais larga e fora do mastro, e o convés aparecendo por cima",
-    "Pular no porão não joga mais ninguém para cima do navio",
-    "Dois canhões desceram para o porão e atiram por janelas no casco",
-    "Escada do navio mais larga, dura dos lados, e dá para pular do alto dele",
-    "Barcos, árvore de bordo e cais do 5 ao 12 com desenho novo"
+    "Baú com limite: cabem 1000 itens em cada um",
+    "Até 20 baús por ilha, no chão ou dentro de casa. Todos abrem o mesmo estoque",
+    "Para pôr mais um: Construir, Móveis, Mais baú (6 troncos)",
+    "Quem já tinha mais de 1000 itens não perde nada"
   ]
 }
