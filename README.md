@@ -785,3 +785,12 @@ As regras estão em `servidor/morar.js` (o começo do arquivo explica). A ilha �
 - A ilha maior é outro molde, com o mesmo meio: `M.grande(molde, g)`. O número das plantas antigas não muda. Ela só diminui quando não tem nada na parte nova (`cabeEm`).
 - No disco cada conta é gravada como se morasse sozinha (`limpa`), com `mora` a mais; `religa` refaz as ligações na partida.
 - Testes: `morar.js` (servidor) e `vermorar.js` (duas telas).
+
+## Chegar perto de uma ilha sem parada (25/12)
+
+- A mensagem `det` (o que há na ilha) era tratada de uma vez: telhado simples, sombra da casa e o capim duas vezes. Com o processador 4 vezes mais lento, eram de 54 a 104 ms por ilha com casa; agora são de 14 a 30.
+- **Telhado e sombra** da casa que chega (`larDepois`) são os primeiros passos da fila, antes das paredes. `poeSomb(I)` faz a sombra.
+- **Capim (`grama`, `noPiso`):** `cobre(I)` guarda as coisas da ilha com um raio e a caixa em volta dos pisos; só o que está perto passa pela conta completa, e só o capim que mudou é mexido.
+- **`computeBoundingSphere`** foi trocado por uma versão que lê a lista direto, com a mesma conta. Era metade do tempo de montar a horta.
+- **Passos menores** no navio, no canhão e no naufrágio: mais `yield` entre as peças. Em gerador novo, cada passo deve ficar abaixo de uns 5 ms no computador.
+- O baú de perto é feito no carregamento (`preMovP`). Na Média, o de perto e o de meia distância são o mesmo modelo.
