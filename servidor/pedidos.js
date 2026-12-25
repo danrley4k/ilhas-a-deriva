@@ -11,6 +11,8 @@ const LISTA = [
   { id: 'barco15', faz: c => barco(c, 15) },
   // o nível 20 completo: os 4 canhões, lanternas, proa de ferro e chapas
   { id: 'barco20', faz(c) { const b = c.barcos[c.bu | 0]; b.p = b.p || {}; for (const k in M.PECAS_N) b.p[k] = 1; barco(c, 20); } },
+  // o traje azul de corsário inteiro (raro), já vestido (25/12). A roupa que estava no corpo vai para o baú
+  { id: 'traje', faz(c) { E.migra(c); for (const k of M.ROUPA) { const f = M.EQUIP[k].f, v = c.eq.filter(e => e.on && M.EQUIP[e.k].f === f); for (const e of v) { e.on = 0; c.eq.splice(c.eq.indexOf(e), 1); c.be.push(e); } const e = E.novo(c, k, 2); c.eq.push(e); E.poe(c, e); } } },
   // a espada de fogo na mão e as outras sete armas especiais na mochila (25/12). O que não couber na mochila vai para o baú
   { id: 'armas8', faz(c) { E.migra(c); for (const k of M.ESPK) { const e = E.novo(c, k, 2), cabe = M.usados(c.inv, c.feitos) < M.quadrados(c.feitos); (cabe ? c.eq : c.be).push(e); if (k === 'espfogo' && cabe) E.poe(c, e); E.sinc(c); } } }
 ];
