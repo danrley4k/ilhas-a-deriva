@@ -46,7 +46,7 @@ const Mar = {
   // até que distância do píer o barco ainda conta como parado nele
   raioP(c) { return this.jogo.gente(c).length > 1 ? 52 : 15; },
   // põe o barco que está em uso no lugar dele, na ponta do píer
-  noLugar(j, il, x) { const c = j.conta, v = this.vagaB(j, il), X = v[0], Z = v[1]; j.jg = M.temBarco(c) ? [X, Z] : null; if (j.d) { j.d = [...j.d]; j.d[8] = r2(X); j.d[9] = r2(Z); j.d[10] = r2(v[2]); j.d[11] = j.jg ? 0 : -99; } manda(j, { t: 'ub', x: r2(X), z: r2(Z), y: v[2], n: c.feitos.nau ? 1 : 0, s: x ? 1 : undefined }); },
+  noLugar(j, il, x) { this.largaLeme(j, 'O barco voltou para o píer do dono', ''); const c = j.conta, v = this.vagaB(j, il), X = v[0], Z = v[1]; j.jg = M.temBarco(c) ? [X, Z] : null; if (j.d) { j.d = [...j.d]; j.d[8] = r2(X); j.d[9] = r2(Z); j.d[10] = r2(v[2]); j.d[11] = j.jg ? 0 : -99; } manda(j, { t: 'ub', x: r2(X), z: r2(Z), y: v[2], n: c.feitos.nau ? 1 : 0, s: x ? 1 : undefined }); },
   // dá para mexer no barco que está na água? Devolve o motivo, ou nada
   presoN(j, il) { const c = j.conta, nm = c.feitos.nau ? 'o navio' : 'a jangada'; if (!M.temBarco(c)) return null; if (!j.jg || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > this.raioP(c)) return [`Traga ${nm} para o píer antes`]; if ([...this.js.values()].some(o => o.car === j.id)) return [`Tem gente ${c.feitos.nau ? 'no navio' : 'na jangada'}`, 'Espere descerem.']; if (this.jangadaDe(j)) return ['Desça para o píer antes']; if (this.gado.some(a => a.mas === c.id || a.jan === j.id)) return ['Leve os animais para a ilha antes']; return null; },
   acaoNau(j, d) {
@@ -93,7 +93,8 @@ const Mar = {
     const [u, w] = K.can[i], s = sin(R.yaw), q = cos(R.yaw), x = R.jg[0] + u * q + w * s, z = R.jg[1] - u * s + w * q; if (hypot(j.x - x, j.z - z) > 3.4) return; const T_ = R.k.canT || (R.k.canT = []); if (ag < (T_[i] || 0)) return;
     if (this.seguro(j.x, j.z) || this.seguro(X, Z)) return nao('Área segura', 'Perto do Navio Mercante ninguém pode atacar ninguém.'); const L = hypot(X - x, Z - z); if (L < M.CANHAO.min - 1 || L > M.CANHAO.max + 3) return;
     if (K.can[i].length > 2) { const e = atan2(X - x, Z - z) - R.yaw - (u < 0 ? -1 : 1) * Math.PI / 2; if (Math.abs(atan2(sin(e), Math.cos(e))) > M.CANHAO.giro + .15) return; }      // o do porão só atira para o lado dele
-    const G = M.CANHAO.gasta, bj = D.bj || {}; for (const k in G) if ((c.inv[k] || 0) + (bj[k] || 0) < G[k]) return nao('Falta ' + M.NOME_F[k][0], k === 'bala' ? 'Faça na forja, com barra de ferro.' : 'Faça na forja, com enxofre do Vulcão Negro.'); for (const k in G) { const v = min(G[k], c.inv[k] || 0); c.inv[k] -= v; if (v < G[k]) bj[k] -= G[k] - v; }
+    const G = M.CANHAO.gasta, bj = (R.k === j || this.jogo.noGrupo(c, D)) && D.bj || {};      // a munição do baú do barco é do dono e do grupo dele
+    for (const k in G) if ((c.inv[k] || 0) + (bj[k] || 0) < G[k]) return nao('Falta ' + M.NOME_F[k][0], k === 'bala' ? 'Faça na forja, com barra de ferro.' : 'Faça na forja, com enxofre do Vulcão Negro.'); for (const k in G) { const v = min(G[k], c.inv[k] || 0); c.inv[k] -= v; if (v < G[k]) bj[k] -= G[k] - v; }
     T_[i] = ag + M.CANHAO.carga(f.nau) * 1000 - 150; const T = max(.75, L / M.CANHAO.v), fo = M.CANHAO.forca(f.nau); this.tiros.push({ x: X, z: Z, t: T, q: { a: M.CANHAO.raio }, d: M.CANHAO.d * fo, jan: M.CANHAO.jan * fo, tipo: 'canhao', de: j, dono: R.k, ex: x, ez: z });
     this.voaTiro('bomba', 0, x, z, X, Z, T, M.CANHAO.raio); const m = JSON.stringify({ t: 'ct', id: R.k.id, k: i, x: r2(X), z: r2(Z), q: j.id }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 170) manda(o, m); this.jogo.contas.suja(c); this.jogo.contas.suja(D); this.mudou(j); if (R.k !== j) this.mudou(R.k);
   },

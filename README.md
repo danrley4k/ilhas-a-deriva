@@ -372,6 +372,15 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - **Mensagens:** `ne` (entregar), `np` (peça), `nr` (consertar) e `ub` (trocar), todas com `b` = 0 ou 1; `ca` (tiro); de volta, `ub`, `nn` e `ct`.
 - Provas: `barcos.js` (só o servidor), `verbarcos.js` (janela, cais e 2º barco), `vernau.js` (leme e canhão), `naudois.js` (carona) e `galnau.js` (fotos).
 
+## Leme do barco do amigo (25/12, servidor/leme.js)
+
+- Quem é do grupo, ou mora na mesma ilha (`noGrupo`), pega o leme do barco de outra pessoa, abre o baú dele e usa os canhões. Quem não é do grupo pode andar no convés, e o botão diz que falta entrar no grupo. Munição do baú do barco só sai para o dono e o grupo.
+- Quem conduz continua de carona (`CAR`), preso no ponto do leme. No navegador dele, `PIL` guarda o barco do amigo e `comBarco` roda a mesma conta do barco próprio (`navega`, `moveB`, batida em praia e em outros barcos) com o barco do amigo no lugar de `B`.
+- O lugar do barco vai junto com a posição (`n: [x, z, rumo, m/s]`) e o servidor confere distância e velocidade pelo barco do dono (`pilota`). O dono recebe `lb` e só acompanha (`PILM`, `segueLb`); os outros recebem o mesmo ponto no fim do `poeTxt`. `emenda` some com a diferença quando muda quem manda.
+- O dono pega o leme de volta quando quiser. O leme também volta para ele quando quem conduz sai do barco, morre, cai a conexão ou sai do grupo.
+- Vento do porto, polvo e batidas contam para o barco do dono, seja quem for no leme. Só o dono atravessa a neblina.
+- Prova: `lemegrupo.js` (duas pessoas no navegador; nível do barco no segundo número).
+
 ## Forja com tempo (24/12)
 
 `servidor/forno.js`, listas em `FORNO`, `FILA_F` e `NOME_F` (`mundo.js`). A forja transforma minério em barra e barra em placa de aço, uma de cada vez: barra de ferro 1 min (2 minérios, ou 3 metais das caixas), barra de ouro 1 min 30 s, placa de aço 3 min (2 barras e 5 madeiras). Continua com a pessoa longe ou fora do jogo. Cabem 12 entre as que esperam e as prontas.

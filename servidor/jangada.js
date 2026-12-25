@@ -12,18 +12,19 @@ module.exports = {
   vidaJ: vida,
   // va e vn: a velocidade no aviso anterior e neste
   bateu(j, va, vn, ag) {
-    const v = abs(va); if (v < M.BATE_V || (va > 0 ? vn : -vn) > v * .35 || ag - (j.batE || 0) < 700 || !j.jg || this.seguro(j.x, j.z)) return; j.batE = ag;
+    const v = abs(va); if (v < M.BATE_V || (va > 0 ? vn : -vn) > v * .35 || ag - (j.batE || 0) < 700 || !j.jg || !j.d || this.seguro(j.jg[0], j.jg[1])) return; j.batE = ag;
     const eu = j.conta, o = [...this.js.values()].find(o => o !== j && o.jg && o.d && o.d[11] > -90 && temJ(o.conta) && hypot(o.jg[0] - j.jg[0], o.jg[1] - j.jg[1]) < 2 + M.cascoDe(o.conta.feitos).rb + M.cascoDe(eu.feitos).rb); let d = (v - M.BATE_V + 1) * 2.3;
     if (o) {      // jangada com jangada: vale a velocidade das duas, uma em relação à outra. Iniciante não perde nada para os outros
-      const a = [sin(j.yaw) * va, cos(j.yaw) * va], b = o.modo === 1 ? [sin(o.d[10]) * o.d[11], cos(o.d[10]) * o.d[11]] : [0, 0]; d = (max(v, hypot(a[0] - b[0], a[1] - b[1])) - M.BATE_V + 1) * 2.3; o.batE = ag; const novato = eu.xp < M.INICIANTE || o.conta.xp < M.INICIANTE, junto = this.amigos_(eu, o.conta);
+      const a = [sin(j.d[10]) * va, cos(j.d[10]) * va], b = o.modo === 1 || o.pil ? [sin(o.d[10]) * o.d[11], cos(o.d[10]) * o.d[11]] : [0, 0]; d = (max(v, hypot(a[0] - b[0], a[1] - b[1])) - M.BATE_V + 1) * 2.3; o.batE = ag; const novato = eu.xp < M.INICIANTE || o.conta.xp < M.INICIANTE, junto = this.amigos_(eu, o.conta);
       if (!novato) this.gastaJ(o, d * (junto ? .4 : eu.feitos.na ? 3 : 1), j.conta.n); if (junto) d *= .4; else if (eu.feitos.na) d *= .35;
     }
     this.gastaJ(j, d, o ? o.conta.n : 0);
   },
   gastaJ(j, d, quem) {
-    const c = j.conta; if (!temJ(c) || !(d >= 1)) return; const era = vida(c); c.jv = max(0, round(era - d)); this.jogo.contas.suja(c); manda(j, { t: 'jv', v: c.jv, d: era - c.jv, q: quem || undefined }); if (c.jv <= 0) this.naufraga(j);
+    const c = j.conta; if (!temJ(c) || !(d >= 1)) return; const era = vida(c); c.jv = max(0, round(era - d)); this.jogo.contas.suja(c); manda(j, { t: 'jv', v: c.jv, d: era - c.jv, q: quem || undefined }); if (j.pil) manda(j.pil, { t: 'vb', v: c.jv, d: era - c.jv }); if (c.jv <= 0) this.naufraga(j);
   },
   naufraga(j) {
+    this.largaLeme(j);
     const c = j.conta, [x, z] = j.jg, g = {}; for (const k in c.bj) if (c.bj[k] > 0) g[k] = c.bj[k];
     for (const a of [...this.gado]) if (a.mas === c.id) this.gado.splice(this.gado.indexOf(a), 1); c.nav = []; if (Object.keys(g).length) { c.bj = vazio(); const b = { id: this.prox++, x, z, h: .1, itens: vazio(), n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); for (const k in g) b.itens[k] = g[k]; this.todos({ t: 'bo', b: this.desenho(b) }); }
     const nau = !!c.feitos.nau; if (nau) this.quebraN(c); else { c.amarrada = false; c.troncos = M.TRONCOS >> 1; delete c.jv; } const s = JSON.stringify({ t: 'nf', nau: nau ? 1 : undefined, id: j.id, x: round(x * 10) / 10, z: round(z * 10) / 10 }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 200) o.ws.readyState === 1 && o.ws.send(s);

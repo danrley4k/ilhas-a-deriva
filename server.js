@@ -11,7 +11,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 49;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 50;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -78,14 +78,16 @@ function posicao(j, d) {
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
   const p = []; for (let i = 0; i < 12; i++) { const v = d.p[i]; if (typeof v !== 'number' || !Number.isFinite(v)) return; p.push(Math.min(LIM[i][1], Math.max(LIM[i][0], v))); }
   const ag = Date.now(), c = j.conta, tem = M.temBarco(c);
+  if (j.pl) j.mar.pilota(j, d.n, p[0], ag, ritmo); if (j.pil && p[6] === 1) j.mar.largaLeme(j, c.n + ' pegou o leme', '');      // conduzindo o barco de alguém do grupo (servidor/leme.js)
   const car = Array.isArray(d.c) && Math.round(p[6]) !== 1 ? j.mar.carona(j, d.c) : null; if (car) { p[1] = car.x; p[3] = car.z; p[6] = 0; }      // de carona, quem diz onde a pessoa está é a jangada
+  if (j.pl && (!car || car.id !== j.pl)) j.mar.soltaLeme(j); const junto = j.pil ? j.mar.donoNoBarco(j, p, car ? null : d.b) : false;      // junto: o dono em pé no próprio barco, que outra pessoa conduz
   const dist = Math.hypot(p[1] - j.x, p[3] - j.z), passa = (j.car || 0) !== (car ? car.id : 0);
   p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
   if (p[6] === 0 && !car && j.mar.naAgua(p[1], p[3]) && !j.mar.noConves(p[1], p[3])) p[6] = 2;      // ninguém anda em cima da água, só em cima de uma jangada
   const v = Math.max(ritmo(j, j.modo, j.x, j.z), ritmo(j, p[6], p[1], p[3])); j.folga = Math.min(Math.max(40, v * 6), j.folga + (ag - j.anda) / 1000 * v); j.anda = ag;
   const troca = ((j.modo === 1) !== (p[6] === 1) || passa) && ag - (j.troca || 0) > 1500, salto = troca ? 15 : 0; if (troca) j.troca = ag;       // subir na jangada e descer dela são um pulo só
-  if (!(car && !passa) && dist > j.folga + salto) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
-  if (!car || passa) j.folga = Math.max(0, j.folga - dist);
+  if (!(car && !passa) && !junto && dist > j.folga + salto) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
+  if ((!car || passa) && !junto) j.folga = Math.max(0, j.folga - dist);
   if (tem && p[11] > -90 && (p[6] === 1 || !j.jg || Math.hypot(p[8] - j.jg[0], p[9] - j.jg[1]) < 6)) j.jg = [p[8], p[9]];      // onde está a jangada da pessoa
   if (passa) { j.car = car ? car.id : 0; if (car && ag - (j.avCar || 0) > 30000) { j.avCar = ag; manda(car.k, { t: 'av', a: c.n + ' subiu na sua jangada', b: '' }); } }
   if (tem && j.modo === 1 && p[6] === 1 && j.d && p[0] - j.d[0] < 600) j.mar.bateu(j, j.d[11], p[11], ag);
