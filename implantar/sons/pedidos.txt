@@ -120,3 +120,5 @@ brilho|Precious gem
 corda|Rope being pulled
 m_calma|Relaxed tropical island acoustic
 m_tensa|Tense tribal battle music
+muge|cow mooing
+grasna|duck quacking

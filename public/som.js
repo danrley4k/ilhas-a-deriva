@@ -5,7 +5,7 @@
    Som.SOM.nome() toca no centro. Som.em('nome', x, z, alcance, ...args) toca vindo de um lugar: mais baixo e abafado de longe, do lado certo.
    Som.ambiente({...}) é chamado algumas vezes por segundo e só diz quanto de cada som contínuo (mar, vento, chuva, fogo...) deve estar tocando; os que ficam em zero são desligados de verdade. */
 const Som = (() => {
-  const PACOTE = 'sons.pac?v=144f58fb', PACOTEM = 'musica.pac?v=f56a4656';
+  const PACOTE = 'sons.pac?v=ac559745', PACOTEM = 'musica.pac?v=f56a4656';
   let ac = null, mudo = false, G = {}, saida = null, vivos = 0, ult = -1e9, vol = { fx: 1, amb: 1, mus: 1 }, ouv = [0, 0, 0]; const rnd = Math.random, lim = (v, a, b) => Math.max(a, Math.min(b, v)), va = (k = .06) => 1 + (rnd() * 2 - 1) * k;
   const agora = () => ac.currentTime + (ac.length ? .4 : 0), pode = () => ac && !mudo && vivos < 60;
   function liga(ctx) {
@@ -55,7 +55,7 @@ const Som = (() => {
     dano(m) { toca(m ? 'dano_m' : 'dano_h'); }, morte(m) { toca(m ? 'morte_m' : 'morte_h'); },
     caixa() { SOM.abre(); }, estala() { SOM.madeira(.6); }, fechaJ() { if (!ac) return; const s = saida; saida = G.ui; toca('abreJ', { t: .84, v: .8, d: 0 }); saida = s; },
     // cada animal da criação tem a sua voz: i muda o tom
-    cacareja(k = 1, i = 0) { toca('cacareja', { v: k, t: .94 + (i % 5) * .03 }); }, grunhe(k = 1, i = 0) { toca('grunhe', { v: k, t: .92 + (i % 4) * .05 }); }, bale(k = 1, i = 0) { toca('bale', { v: k, t: .92 + (i % 4) * .05 }); },
+    cacareja(k = 1, i = 0) { toca('cacareja', { v: k, t: .94 + (i % 5) * .03 }); }, grunhe(k = 1, i = 0) { toca('grunhe', { v: k, t: .92 + (i % 4) * .05 }); }, bale(k = 1, i = 0) { toca('bale', { v: k, t: .92 + (i % 4) * .05 }); }, muge(k = 1, i = 0) { toca('muge', { v: k, t: .92 + (i % 4) * .05 }); }, grasna(k = 1, i = 0) { toca('grasna', { v: k, t: .95 + (i % 5) * .03 }); },
     // a onda bate no casco. f: força; nau: 1 no navio (mais grave, e a madeira range)
     casco(f = 1, nau = 0) { toca('agua', { v: .22 + .5 * f, t: nau ? .6 : .82 }); if (nau) toca('madeira', { v: .3 * f, t: .62, at: .05 }); },
     trovao(k = 1, at = 0) { toca(k > .65 ? 'trovao' : 'trovao_longe', { v: k, at }); }
