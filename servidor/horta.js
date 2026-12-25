@@ -20,7 +20,7 @@ function acertaTanques(c, ag) {
 }
 
 module.exports = {
-  fotoCo(c, ag = Date.now()) { acertaTanques(c, ag); return (c.co || []).map(o => M.ehCerca(o) ? [o.id, o.k, o.x, o.z, o.r, 0, o.g, 0] : o.k === 'tanque' ? [o.id, o.k, o.x, o.z, o.r, 0, r2(o.g), ag < (o.ra || 0) ? 1 : 0] : [o.id, o.k, o.x, o.z, o.r, o.p || 0, o.p ? round(cresceu(o, ag)) : 0, o.w ? 1 : 0]); },
+  fotoCo(c, ag = Date.now()) { acertaTanques(c, ag); return (c.co || []).map(o => M.ehCerca(o) ? [o.id, o.k, o.x, o.z, o.r, 0, o.g, 0] : o.k === 'tanque' ? [o.id, o.k, o.x, o.z, o.r, 0, r2(o.g), ag < (o.ra || 0) ? 1 : 0] : [o.id, o.k, o.x, o.z, o.r, o.p || 0, o.p ? round(cresceu(o, ag)) : 0, o.w ? 1 : 0, ...(o.a ? [o.a] : [])]); },
   // uma vez por segundo: só avisa quando regou, quando as bicas abrem ou fecham e a cada 3% de água
   passoTanques(il, ag) { const c = il.conta; if (!c.co || !c.co.some(o => o.k === 'tanque')) return; const r = acertaTanques(c, ag), s = c.co.filter(o => o.k === 'tanque').map(o => round(o.g * 33) + (ag < (o.ra || 0) ? 'w' : '')).join(); if (r || s !== il.tqS) { il.tqS = s; this.jogo.contas.suja(c); this.mandaCo(il); } },
   mandaCo(il) { this.quemVe(il.i, { t: 'hr', i: il.i, l: this.fotoCo(il.conta) }); },
@@ -30,9 +30,9 @@ module.exports = {
   // o canteiro que a pessoa pode mexer: na ilha dela ou na de alguém do grupo
   canteiro(j, id, r = 3.6) { for (const il of this.ils) { const c = il.conta; if (!c || !c.co || !c.co.length || hypot(j.x - il.x, j.z - il.z) > 70 || c !== j.conta && !this.jogo.noGrupo(j.conta, c)) continue; const o = c.co.find(o => o.id === id); if (o && M.COISAS[o.k].horta && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < r) return { il, c, o }; } return null; },
   // põe uma coisa na própria ilha. Devolve true se coube
-  poeCoisa(j, casa, k, x, z, r, g) {
-    const c = j.conta; c.co = c.co || []; const e = M.podeCoisa(casa.m, casa.pc, n => casa.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, k, x, z, r, g).e; if (e) { manda(j, { t: 'av', a: e, b: '' }); return false; }
-    c.coN = (c.coN || 0) + 1; c.co.push({ id: c.coN, k, x: r2(x), z: r2(z), r: M.COISAS[k].cerca ? round(r % (Math.PI * 2) * 1e4) / 1e4 : r2(r % (Math.PI * 2)), ...(M.COISAS[k].cerca ? { g: r2(g || M.COISAS[k].l * 2) } : {}) }); if (M.COISAS[k].cerca) this.fechou(j, casa); this.limpaLugar(j, casa); if (M.COISAS[k].horta && !c.sem) { this.daSemente(j, 'milho', 4); manda(j, { t: 'av', a: 'Você ganhou 4 sementes de milho', b: 'Chegue perto da terra para plantar.' }); } if (k === 'cama') { const n = c.co.filter(o => o.k === 'cama').length; c.cama = c.coN; manda(j, { t: 'av', a: n > 1 ? 'Outra cama pronta' : 'Cama pronta', b: n > 1 && !c.mora && n <= M.MORA ? 'Agora cabe mais um morador: chame um amigo, na tela Amigos.' : 'Quando você cair, acorda do lado dela.' }); } if (k === 'bau2') manda(j, { t: 'av', a: `Baú ${M.nBaus(c.co)} de ${M.BAUS}`, b: `Agora cabem ${M.cabeBau(c.co)} itens. Todos os baús abrem o mesmo estoque.` }); this.mudou(j); this.mandaCo(casa); return true;
+  poeCoisa(j, casa, k, x, z, r, g, an = 0) {
+    const c = j.conta; c.co = c.co || []; const e = M.podeCoisa(casa.m, casa.pc, n => casa.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, k, x, z, r, g, an).e; if (e) { manda(j, { t: 'av', a: e, b: '' }); return false; }
+    c.coN = (c.coN || 0) + 1; c.co.push({ id: c.coN, k, x: r2(x), z: r2(z), r: M.COISAS[k].cerca ? round(r % (Math.PI * 2) * 1e4) / 1e4 : r2(r % (Math.PI * 2)), ...(M.COISAS[k].cerca ? { g: r2(g || M.COISAS[k].l * 2) } : {}), ...(an ? { a: an } : {}) }); if (M.COISAS[k].cerca) this.fechou(j, casa); this.limpaLugar(j, casa); if (M.COISAS[k].horta && !c.sem) { this.daSemente(j, 'milho', 4); manda(j, { t: 'av', a: 'Você ganhou 4 sementes de milho', b: 'Chegue perto da terra para plantar.' }); } if (k === 'cama') { const n = c.co.filter(o => o.k === 'cama').length; c.cama = c.coN; manda(j, { t: 'av', a: n > 1 ? 'Outra cama pronta' : 'Cama pronta', b: n > 1 && !c.mora && n <= M.MORA ? 'Agora cabe mais um morador: chame um amigo, na tela Amigos.' : 'Quando você cair, acorda do lado dela.' }); } if (k === 'bau2') manda(j, { t: 'av', a: `Baú ${M.nBaus(c.co)} de ${M.BAUS}`, b: `Agora cabem ${M.cabeBau(c.co)} itens. Todos os baús abrem o mesmo estoque.` }); this.mudou(j); this.mandaCo(casa); return true;
   },
   // a cerca mudou: fechou ou abriu algum pedaço?
   fechou(j, il) {
@@ -43,7 +43,7 @@ module.exports = {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (j.modo !== 0) return;
     if (d.a === 'pc') {                                             // pôr uma coisa na própria ilha
       const T = Object.hasOwn(M.COISAS, d.k) && M.COISAS[d.k]; if (!casa || !T || ![d.x, d.z, d.r].every(Number.isFinite) || hypot(j.x - casa.x - d.x, j.z - casa.z - d.z) > 16) return; c.co = c.co || [];
-      if (d.k === 'arado') return; if (T.muda) return this.plantaMuda(j, casa, d, T); for (const k in T.c) if (c.inv[k] + c.bau[k] < T.c[k]) return nao('Falta material'); if (this.poeCoisa(j, casa, d.k, d.x, d.z, d.r, Number.isFinite(d.g) ? d.g : undefined)) { this.paga(c, T.c); this.mudou(j); } return;      // terra arada só com a enxada
+      if (d.k === 'arado') return; if (T.muda) return this.plantaMuda(j, casa, d, T); for (const k in T.c) if (c.inv[k] + c.bau[k] < T.c[k]) return nao('Falta material'); if (this.poeCoisa(j, casa, d.k, d.x, d.z, d.r, Number.isFinite(d.g) ? d.g : undefined, d.n === 1 || d.n === 2 ? d.n : 0)) { this.paga(c, T.c); this.mudou(j); } return;      // terra arada só com a enxada
     }
     if (d.a === 'cn') { const o = casa && (c.co || []).find(o => o.k === 'cama' && o.id === d.id); if (!o || hypot(j.x - casa.x - o.x, j.z - casa.z - o.z) > 5) return; c.cama = o.id; nao('Esta é a sua cama', 'Quando você cair, acorda aqui.'); return this.mudou(j); }
     if (d.a === 'tc') {                                             // tirar: o material volta, e a semente de quem estava crescendo também

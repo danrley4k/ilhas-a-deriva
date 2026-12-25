@@ -61,7 +61,7 @@ module.exports = {
   /* ── o mapa da ilha para eles: quadrados de 1 m, com a altura, o que não dá para atravessar e as paredes nas divisas ── */
   chaoP(il) {
     const m = il.m, c = il.conta, R = 54 + (m.g || 0) * 6, N = R * 2, f = mascara(c), G = { ce: new Map(), R, N, h: new Float32Array(N * N), cu: new Float32Array(N * N), vx: new Map(), vz: new Map() }, P = m.pier;
-    const cq = M.furos(c.cq), ob = M.presentes(c.mv, f).map(([k, A, nv]) => [k, A, nv, k === 'farol' ? (nv > 1 ? M.FAROL[nv].B : 1.9) + .35 : k === 'chuva' ? 1.6 : 1]); for (const o of c.co || []) if (M.COISAS[o.k].col) ob.push([o.k, [o.x, o.z, o.r], 1, M.COISAS[o.k].col + .5]);
+    const cq = M.furos(c.cq), ob = M.presentes(c.mv, f).filter(([, A]) => !A[3]).map(([k, A, nv]) => [k, A, nv, k === 'farol' ? (nv > 1 ? M.FAROL[nv].B : 1.9) + .35 : k === 'chuva' ? 1.6 : 1]); for (const o of c.co || []) if (M.COISAS[o.k].col) ob.push([o.k, [o.x, o.z, o.r], 1, M.COISAS[o.k].col + .5]);
     for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) {
       const x = a - R + .5, z = b - R + .5, q = b * N + a, p = M.pisoDe(il.pc, x, z), h = p === null ? M.altM(m, x, z) : p; G.h[q] = h; let k = h < -1.7 ? Infinity : h < -.3 ? 3 : 0;
       if (P && abs(x) < P.w + .5 && z < P.z1 && h < .9) k = Infinity;

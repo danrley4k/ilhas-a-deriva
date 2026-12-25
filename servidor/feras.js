@@ -43,29 +43,30 @@ module.exports = {
   },
   marAberto(x, z) { if (this.alt(x, z) > -10 || this.seguro(x, z)) return false; for (const il of this.ils) if (il.m && hypot(x - il.x, z - il.z) < il.m.r + 45) return false; return true; },
   nascePolvo(j) {
-    const p = { id: this.prox++, j, n: M.nivel(j.conta.xp), x: j.jg[0], z: j.jg[1], yaw: j.d[10], t: 0, f: 0, cd: 1.4, longe: 0, br: [], q: new Set() }, novo = tipo => { const e = this.bicho(this.mol, tipo, p.x, p.z); e.f = M.forca(tipo, p.n); e.hp = e.f.hp; e.po = p; return e; };
-    p.cab = novo('polvo'); for (let k = 0; k < 4; k++) p.br.push(novo('tentaculo')); this.polvos.push(p); this.poePolvo(p); for (const o of this.naJangadaDe(j, 5)) manda(o, { t: 'av', a: 'Algo enorme está subindo!', b: 'Solte o leme e corte os tentáculos.', al: 1 });
+    const p = { id: this.prox++, j, n: M.nivel(j.conta.xp), x: j.jg[0], z: j.jg[1], yaw: j.d[10], t: 0, f: 0, cd: 1.4, longe: 0, br: [], q: new Set() }, S = M.polvoT(M.cascoDe(j.conta.feitos)), novo = tipo => { const e = this.bicho(this.mol, tipo, p.x, p.z), f = M.forca(tipo, p.n); e.f = S > 1 ? { ...f, r: f.r * S, ht: f.ht * S } : f; e.hp = e.f.hp; e.po = p; e.tam = S; return e; };      // S: ele cresce junto com o barco
+    p.cab = novo('polvo'); for (let k = 0; k < 4; k++) p.br.push(novo('tentaculo')); this.polvos.push(p); this.poePolvo(p); for (const o of this.naJangadaDe(j)) manda(o, { t: 'av', a: 'Algo enorme está subindo!', b: M.cascoDe(j.conta.feitos).nau ? 'Os tentáculos agarram os lados e a cabeça fica na frente.' : 'Solte o leme e corte os tentáculos.', al: 1 });
   },
   // gente em cima da jangada (ou no leme dela)
-  naJangadaDe(j, r = 4.4) { return j.jg ? [...this.js.values()].filter(o => o.modo !== 2 && hypot(o.x - j.jg[0], o.z - j.jg[1]) < r) : []; },
-  // cada um no seu lugar em volta da jangada: dois tentáculos de cada lado, a cabeça atrás
+  naJangadaDe(j, r = 0) { const K = M.cascoDe(j.conta.feitos); r = max(r, K.nau ? K.raio + .8 : 4.4); return j.jg ? [...this.js.values()].filter(o => o.modo !== 2 && hypot(o.x - j.jg[0], o.z - j.jg[1]) < r) : []; },
+  // cada um no seu lugar em volta do barco: dois tentáculos de cada lado; a cabeça fica atrás da jangada, ou na frente do navio, onde dá para chegar perto dela pela proa
   poePolvo(p) {
-    const K = M.cascoDe(p.j.conta.feitos), s = sin(p.yaw), c = cos(p.yaw), em = (o, u, w) => { o.x = p.x + u * c + w * s; o.z = p.z - u * s + w * c; }; em(p.cab, 0, -(K.c + 2.1)); p.cab.yaw = p.yaw;
-    p.br.forEach((b, k) => { em(b, (k & 1 ? -1 : 1) * (K.l + .75), (k < 2 ? 1 : -1) * (K.nau ? K.c * .45 : 1.55 * K.e)); if (b.golpe < 0) { b.yaw = atan2(p.x - b.x, p.z - b.z); b.vs = 0; } else if (b.lu) { em(b.lu, b.lu.u, b.lu.w); b.yaw = atan2(b.lu.x - b.x, b.lu.z - b.z); b.vs = hypot(b.lu.x - b.x, b.lu.z - b.z); } });
+    const K = M.cascoDe(p.j.conta.feitos), S = p.cab.tam || 1, s = sin(p.yaw), c = cos(p.yaw), em = (o, u, w) => { o.x = p.x + u * c + w * s; o.z = p.z - u * s + w * c; }; em(p.cab, 0, K.nau ? K.c + .35 + 1.05 * S : -(K.c + 2.1)); p.cab.yaw = K.nau ? p.yaw + Math.PI : p.yaw;
+    p.br.forEach((b, k) => { { const w = (k < 2 ? 1 : -1) * (K.nau ? K.c * (k < 2 ? .40 : .34) : 1.55 * K.e); em(b, (k & 1 ? -1 : 1) * (K.nau ? K.meia(w) + .2 + .5 * S : K.l + .75), w); } if (b.golpe < 0) { b.yaw = atan2(p.x - b.x, p.z - b.z); b.vs = 0; } else if (b.lu) { em(b.lu, b.lu.u, b.lu.w); b.yaw = atan2(b.lu.x - b.x, b.lu.z - b.z); b.vs = hypot(b.lu.x - b.x, b.lu.z - b.z); } });
   },
   passoPolvos(dt) {
     for (const p of [...this.polvos]) {
       const j = p.j; p.t += dt; if (j.mar !== this || !j.jg || !j.d || p.t > 90) { this.somePolvo(p, p.t > 90 ? ['O polvo cansou', 'Ele voltou para o fundo.'] : null); continue; }
       const dx = j.jg[0] - p.x, dz = j.jg[1] - p.z, D = hypot(dx, dz), v = min(D, 6 * dt); if (D > .01) { p.x += dx / D * v; p.z += dz / D * v; } p.yaw += M.dif(p.yaw, j.d[10]) * min(1, dt * 4); p.longe = D > 11 ? p.longe + dt : 0; if (p.longe > 3 || !this.marAberto(p.x, p.z) && p.t > 3) { this.somePolvo(p, ['Vocês escaparam do polvo', '']); continue; }
       if (p.f === 0) { if (p.t > 2.2) p.f = 1; this.poePolvo(p); continue; }
-      const gente = this.naJangadaDe(j).filter(o => o.modo === 0 || o === j), ri = p.cab.f.ritmo || 1; p.cd -= dt;
-      if (p.cd <= 0 && gente.length) {      // o tentáculo mais perto de alguém levanta e bate onde a pessoa está agora: quem sair dali escapa
-        const o = gente[Math.floor(random() * gente.length)]; let b = null, m = 6.5; for (const q of p.br) if (q.hp > 0 && q.golpe < 0) { const d = hypot(q.x - o.x, q.z - o.z) + random() * 1.5; if (d < m) { m = d; b = q; } }
-        if (b) { const s = sin(p.yaw), c = cos(p.yaw), X = o.x - p.x, Z = o.z - p.z; b.lu = { u: X * c - Z * s, w: X * s + Z * c, x: o.x, z: o.z }; b.golpe = 0; b.bt = false; } p.cd = (gente.length > 1 ? 1.9 : 2.7) / ri + random() * .8;
+      // quem está no leme ou no porão está protegido: aí o tentáculo desce no próprio barco, e só ele gasta
+      const K = M.cascoDe(j.conta.feitos), S = p.cab.tam || 1, solto = o => o.modo === 0 && !(K.por && o.d && o.d[2] < K.a - .8), gente = this.naJangadaDe(j).filter(solto), ri = p.cab.f.ritmo || 1; p.cd -= dt;
+      if (p.cd <= 0) {      // o tentáculo mais perto de alguém levanta e bate onde a pessoa está agora: quem sair dali escapa
+        const o = gente.length ? gente[Math.floor(random() * gente.length)] : null, s = sin(p.yaw), c = cos(p.yaw); let b = null, m = o ? 6.5 * S : 99; for (const q of p.br) if (q.hp > 0 && q.golpe < 0) { const d = o ? hypot(q.x - o.x, q.z - o.z) + random() * 1.5 : random(); if (d < m) { m = d; b = q; } }
+        if (b) { let u, w; if (o) { const X = o.x - p.x, Z = o.z - p.z; u = X * c - Z * s; w = X * s + Z * c; } else { const X = b.x - p.x, Z = b.z - p.z; u = (X * c - Z * s) * .3; w = (X * s + Z * c) * (.7 + random() * .5); } b.lu = { u, w, x: p.x + u * c + w * s, z: p.z - u * s + w * c }; b.golpe = 0; b.bt = false; } p.cd = (gente.length > 1 ? 1.9 : 2.7) / ri + random() * .8;
       }
       this.poePolvo(p);
       for (const b of p.br) if (b.golpe >= 0) {
-        b.golpe += dt * M.LENTO; if (!b.bt && b.golpe > .5) { b.bt = true; for (const o of [...this.js.values()]) if (o.modo !== 2 && b.lu && hypot(o.x - b.lu.x, o.z - b.lu.z) < 1.2) this.fere(o, b.f.d, 'polvo'); this.gastaJ(j, 5 + p.n * .4); if (j.mar !== this || !j.jg) break; } if (b.golpe > .85) { b.golpe = -1; b.lu = null; }
+        b.golpe += dt * M.LENTO; if (!b.bt && b.golpe > .5) { b.bt = true; for (const o of [...this.js.values()]) if (b.lu && solto(o) && hypot(o.x - b.lu.x, o.z - b.lu.z) < 1.2 * min(1.35, S)) this.fere(o, b.f.d, 'polvo'); this.gastaJ(j, 5 + p.n * .4); if (j.mar !== this || !j.jg) break; } if (b.golpe > .85) { b.golpe = -1; b.lu = null; }
       }
     }
   },
@@ -79,6 +80,6 @@ module.exports = {
     const l = this.mol.ini, js = new Set([...p.q, ...this.naJangadaDe(p.j, 12)]); for (const e of [p.cab, ...p.br]) { const k = l.indexOf(e); if (k >= 0) { l.splice(k, 1); this.quemVe(NILHAS, { t: 'em', i: NILHAS, e: e.id }); } } this.polvos.splice(this.polvos.indexOf(p), 1); if (av) for (const o of js) if (o.mar === this) manda(o, { t: 'av', a: av[0], b: av[1] });
   },
   fotoPolvos(j, l) {
-    const e = this.mol.ini.filter(e => hypot(e.x - j.x, e.z - j.z) < 170); if (e.length) l.push(JSON.stringify([NILHAS, e.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), max(0, ceil(e.hp / e.f.hp * 100)), e.golpe >= 0 ? r2(e.golpe) : -1, round(e.vs * 10) / 10])]));
+    const e = this.mol.ini.filter(e => hypot(e.x - j.x, e.z - j.z) < 170); if (e.length) l.push(JSON.stringify([NILHAS, e.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), max(0, ceil(e.hp / e.f.hp * 100)), e.golpe >= 0 ? r2(e.golpe) : -1, round(e.vs * 10) / 10, ...(e.tam > 1 ? [e.tam] : [])])]));
   }
 };
