@@ -300,11 +300,21 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - **No zero (`naufraga`):** a pessoa cai no mar, o baú dela fica boiando, os animais presos se perdem, e no píer faltam 10 troncos e a corda para montar de novo. Os níveis continuam.
 - A barra dela entra no lugar da linha do nível, só a bordo ou perto dela quebrada. Prova: `durajan.js`.
 
+## Cavar e minerar o solo (25/12)
+
+- **Regras em `servidor/cavar.js`, números em `CAVA`, `VEIOS` e `SOLO` (`mundo.js`).** A pá não dá mais nada ao bater no chão: ela abre um buraco. São 3 batidas por camada e 3 camadas. No fim de cada uma aparece um veio (pedra, ferro, enxofre, ouro, obsidiana), uma pérola, um baú enterrado ou só terra.
+- **O veio sai com a picareta** (ferro e ouro pedem a de ferro; obsidiana, a de ouro). Pérola e baú enterrado, com a mão. Tirou tudo, dá para cavar mais fundo. O que tem depende da ilha e da profundidade.
+- **Dica:** depois da primeira batida de cada camada, o botão diz o que a terra mostra (`d` em `VEIOS`).
+- **Sem sorteio repetido:** o lugar de cada veio é fixo por pedaço de terra de 2,5 m (`veio`, com um número secreto do servidor). Veio esgotado volta em 2 horas. Buraco parado fecha em 10 minutos; cada pessoa tem até 3 abertos. Nada disso vai para o disco.
+- Na ilha de alguém só cavam os donos, amigos e grupo. Construir em cima fecha o buraco (`tapaBur`).
+- Pedidos `cv` (pá) e `mn` (picareta ou mão); mensagem `bu`. Provas: `cavar.js`, `vercav.js`.
+- **Na tela (`buracos`):** o chão não é cortado. Cada buraco é um disco no nível da terra, e o material `mBur` segue o olhar para dentro e pinta a tigela que estaria ali. A terra em volta é `rimG(q)`. Duas chamadas de desenho para todos.
+
 ## Recurso de cada animal e cozinha (25/12)
 
 - **`GADO[k].res`:** galinha dá `ovo`, porco `trufa`, cabra `leite` (e lã). Um a cada `LEITE` segundos, até 4 por animal. Antes tudo virava fruta.
 - **Ovo e trufa aparecem no chão** (`bota: 1`), perto do animal: `bota` em `servidor/gado.js`, a cada 4 s. Ficam na conta do dono da ilha, `c.chg = [[id, qual, x, z]]`, contados do meio da ilha; vão no `det` e na mensagem `cg`. Pega quem mora, amigo ou grupo (ação `go`, 2,8 m). "Colher tudo", dentro da cerca, junta os do chão e o leite.
-- **Cozinha (`OFICINA.cz`):** usa o mesmo código das oficinas (fila, prontos, roubo), na fogueira. Cabem 30. Receitas em `R`; o que cada comida devolve, em `COME`: `f` fome, `s` sede, `v` vida. De barriga cheia ainda dá para comer o que cura.
+- **Cozinha (`OFICINA.cz`):** usa o mesmo código das oficinas (fila, prontos, roubo), na fogueira. Cabem 30. Receitas em `R`; o que cada comida devolve, em `COME`: `f` fome, `s` sede, `v` vida. Toda comida cura: crua de 3 a 6, assada e cozida de 14 a 80. As de `CURA` (10) para cima valem até de barriga cheia.
 - Na tela: `ovosNoChao` (uma malha por tipo) e o vapor na panela da fogueira (`panela`). Provas: `cozinha.js`, `vercoz.js`.
 
 ## Móveis nos andares de cima (25/12)

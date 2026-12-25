@@ -1,12 +1,8 @@
 [
   {
-    "n": "Cavar e minerar o solo",
-    "d": "A pá abre buracos de verdade, e o que sai depende do chão e da profundidade",
-    "f": 1
-  },
-  {
     "n": "Andar furtivo",
-    "d": "Agachado, os monstros não veem você por trás, e o golpe nas costas vale 3 vezes"
+    "d": "Agachado, os monstros não veem você por trás, e o golpe nas costas vale 3 vezes",
+    "f": 1
   },
   {
     "n": "Luz do farol",
