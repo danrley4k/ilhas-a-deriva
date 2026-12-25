@@ -458,6 +458,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Árvore queimada:** `secaB`, `seca` e `secaA` seguem o mesmo desenho (`SECA`), com `L` e `X` de longe e `secaS` na sombra. Na Alta usa `mSec`: é o `mRe` sem a passada que marca a profundidade, porque ela não tem folha.
 - **Cogumelos:** `cogumeloB`, `cogumelo` e `cogumeloA`; na Alta, os de longe usam o simples (`cogumeloL`).
 
+## Árvore derrubada e toco (25/12)
+- **Tempos (`caindo`):** 0,3 s estalando, 0,9 s tombando cada vez mais rápido, a batida em `TQC` (1,22 s), um balanço curto e a árvore fica deitada até `TQF` (3,4 s), quando vira lenha em lascas, poeira e folhas. O som `arvore` começa em 0,42 s, porque a pancada dele vem 0,8 s depois; no começo toca `estala`. As regras não mudaram: a madeira entra na mochila na hora do último golpe, como antes.
+- **O tronco que cai** é uma cópia cortada na altura do toco (`corteG(tipo)`, guardada por qualidade; é feita no primeiro golpe pelo `prepara`), em uma malha própria de `QTRON`. São até quatro ao mesmo tempo; se passar disso, a planta cai inteira, no lugar dela. A inclinação final (`n.fa`) segue o terreno.
+- **Toco (`TOC`, `mToc`, `tocoG(q)`):** uma chamada para todos, até 20. Fica 150 s, ou até a árvore crescer de novo, ou até alguém construir em cima. Não tem colisão.
+
 ## Falta fazer
 
 - **PRIMEIRO DA FILA: prancha do navio (25/12).** O dono do jogo achou a atual "artificial demais". Hoje `praG()` é um modelo simples (três tábuas e travessas) esticado no comprimento, só para funcionar. Fazer as três versões: madeira com desgaste e grossura de verdade, travessas pregadas, corrimão de corda com balaústres, ferragem que prende na borda do navio, ponta que assenta na areia ou no deque, e a descida com peso (cede e balança um pouco ao encostar). Não esticar a textura: repetir tábuas conforme o comprimento (3 a 10 m). Medidas e pontos: `pranchas(dt)`; quem pisa usa `pisoPr`.
