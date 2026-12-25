@@ -1,7 +1,6 @@
 {
-  "id": "2026-12-24-andar-navio",
+  "id": "2026-12-24-pulo-menu",
   "t": [
-    "Navio: recarregar no porão ou no leme não joga mais ninguém para o convés",
-    "Menos travadas na primeira vez que algo novo aparece na tela"
+    "Pular e abrir o menu: o personagem pousa direito, em vez de ficar na pose do pulo"
   ]
 }
