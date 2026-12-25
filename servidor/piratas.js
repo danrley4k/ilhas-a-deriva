@@ -99,6 +99,7 @@ module.exports = {
   tapado(G, x0, z0, x1, z1) { const n = ceil(hypot(x1 - x0, z1 - z0) / .3) || 1; let u = this.cel(G, x0, z0); for (let i = 1; i <= n; i++) { const v = this.cel(G, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); if (v === u) continue; const d = v - u; if (abs(d) !== 1 && abs(d) !== G.N) { const o = u + (d > 0 ? d > G.N - 2 ? G.N : 1 : d < 2 - G.N ? -G.N : -1); if (this.divisa(G, u, o)) return true; const e = v - o; if ((abs(e) === 1 || abs(e) === G.N) && this.divisa(G, o, v)) return true; } else if (this.divisa(G, u, v)) return true; u = v; } return false; },
   // anda um pedacinho. sobe: pode escalar um degrau alto (só quem segue o caminho). Devolve falso se ficou preso
   andaP(il, G, e, mx, mz, sobe) {
+    if (e.frio > Date.now()) { mx *= .45; mz *= .45; }      // adaga de gelo
     const x0 = e.x - il.x, z0 = e.z - il.z, u = this.cel(G, x0, z0), vai = (x, z) => {
       const v = this.cel(G, x, z); if (v !== u) {
         if (G.cu[v] === Infinity && G.cu[u] !== Infinity || G.ce.has(v) && !G.ce.has(u) || this.tapado(G, x0, z0, x, z)) return false; const s = G.h[v] - e.y;

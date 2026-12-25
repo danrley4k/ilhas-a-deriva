@@ -403,6 +403,15 @@ Testes: `equipo.js` (regras) e `verequipo.js` (navegador).
 - Quem sorteia é o servidor. Na tela a resposta espera três marteladas. Uma arma +5 é anunciada para todos.
 - Teste: `aprimora.js` (com `sorte.js`) e `verapri.js`.
 
+## Armas especiais (25/12, servidor/especiais.js)
+
+- **Onde:** com o Mestre Bigorna, no Navio Mercante, aba Especiais (`{a:'esp', k}`). Todas aparecem na lista, com o que falta. O material vem na mochila.
+- **Quais (`M.ESPEC`: dano, ritmo, alcance, moedas e itens raros; material em `OBRAS`, com `esp: 1`):** Espada de Fogo (3 fragmentos de meteoro e 5 pós), Martelo de Fogo (Coração do Colosso), Sabre do Almirante (Bússola), Arpão das Profundezas (Olho do Polvo), Adaga de Gelo (Presa do Lobo Branco), Machado do Trovão (Garra do Urso), Lança Envenenada (Veneno Puro) e Lâmina Negra (Pérola Negra).
+- **Poder (`poderEsp`), só em bicho e pirata; em gente é só o dano:** fogo 12% do dano por segundo durante 3 s; veneno 13% durante 5 s; martelo pega todos a 2,6 m com 60%; raio pula para mais um a 5 m com 40%; gelo deixa lento por 2,5 s; sabre, 1 golpe em 5 com 1,7 vez; arpão, 1,4 vez em bicho do mar; lâmina devolve 5% do dano em vida, até 6 por golpe.
+- **Família própria:** `especial`. Vai na barra junto com a espada e a lança, uma em uso de cada vez. `feitos.especial` diz qual. Nasce rara, então tem conserto e pode ser aprimorada.
+- **O que os outros recebem:** o número dela nos bits 16 em diante do estado, só quando está na mão (`w: 4`).
+- Testes: `especiais.js` (com `sorte.js`), `veresp.js` (fotos na mão) e `esp2.js` (dois jogadores).
+
 ## Pesca
 
 Com a vara na mão (na barra), o botão de ataque joga a linha na água; quando a boia afunda, o mesmo botão puxa.
