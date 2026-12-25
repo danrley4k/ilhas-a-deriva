@@ -425,7 +425,10 @@
     // cama: dentro de casa, no térreo e embaixo de telhado. A cabeceira fica em -z. Quem cai acorda do lado dela (ladoCama)
     cama: { n: 'Cama', g: 'casa', l: .6, f: 1.1, t: 1.1, q: 1.2, p: .9, c: { tabua: 10, pano: 4, prego: 6 }, max: 4, cama: 1 },
     // mais baús além do primeiro (c.bp). Todos abrem o mesmo estoque; cada um aumenta quanto cabe (cabeBau)
-    bau2: { n: 'Baú', g: 'casa', l: .66, f: .53, t: .47, q: .7, p: .6, c: { madeira: 6 }, max: 19, bau: 1 } };      // arado: feito com a enxada. rap: no canteiro a planta cresce um pouco mais rápido
+    bau2: { n: 'Baú', g: 'casa', l: .66, f: .53, t: .47, q: .7, p: .6, c: { madeira: 6 }, max: 19, bau: 1 },
+    // luz: ficam na terra ou no piso de casa. O lampião só acende de noite; a tocha fica sempre acesa
+    lampiao: { n: 'Lampião', g: 'casa', l: .35, f: .35, t: .35, q: .5, p: .45, c: { tabua: 3, barra: 1, pano: 1 }, max: 16, luz: 1 },
+    tocha: { n: 'Tocha', g: 'casa', l: .2, f: .2, t: .2, q: .35, p: .3, c: { madeira: 3, fibra: 3 }, max: 24, luz: 1 } };      // arado: feito com a enxada. rap: no canteiro a planta cresce um pouco mais rápido
   // o baú da ilha tem limite: BAU_CABE itens em cada baú, até BAUS por ilha. co: as coisas da ilha; um: se o primeiro está posto
   const BAU_CABE = 1000, BAUS = 20, nBaus = (co, um = 1) => (um ? 1 : 0) + (co || []).filter(o => o.k === 'bau2').length, cabeBau = (co, um) => BAU_CABE * nBaus(co, um), somaBau = b => ITENS.reduce((s, k) => s + (b[k] || 0), 0);
   // quanto chove agora, de 0 a 1 (t em segundos). Sai do relógio, então chove ao mesmo tempo para todos e o servidor sabe quanto choveu com a pessoa fora. DUR: segundos de cada pedaço do tempo, seco ou de chuva
@@ -710,6 +713,7 @@
   }
   function podeCoisa(m, mc, viva, ob, bau, co, k, x, z, ry, g) {
     if (COISAS[k].bau) { if (!bau) return { e: 'Ponha o primeiro baú antes' }; if (nBaus(co) >= BAUS) return { e: `Cabem ${BAUS} baús na ilha` }; const A = [x, z, ry]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1)) || juntos(k, A, 'bau', bau, 1)) return { e: 'Já tem um baú aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau); }
+    if (COISAS[k].luz) { if ((co || []).filter(o => o.k === k).length >= COISAS[k].max) return { e: `Cabem ${COISAS[k].max} na ilha` }; const A = [x, z, ry]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1))) return { e: 'Já tem uma luz aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau); }
     if (COISAS[k].cama) return podeCama(mc, ob, bau, co || [], k, x, z, ry);
     if (COISAS[k].cerca) return podeCerca(m, mc, viva, ob, bau, co, k, x, z, ry, g);
     const T = COISAS[k], P = m.pier, A = [x, z, ry], C = pontos(k, A, 1), hs = C.map(c => altM(m, ...c)), hi = Math.max(...hs), lo = Math.min(...hs); if ((co || []).filter(o => o.k == k).length >= T.max) return { e: `Cabem ${T.max} na ilha` };
