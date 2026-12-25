@@ -232,7 +232,7 @@ const MOLHA=new Float32Array(2),CEUM=new Float32Array(3);{const L=T.ShaderLib.la
  if(uMol.x>.004){float cm=clamp(dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.75+.45,0.,1.)*uMol.x;diffuseColor.rgb*=1.-.26*cm;if(uMol.y>.004){float bm=1.-min(abs(dot(normal,normalize(vViewPosition)))*1.25,1.);bm*=bm;totalEmissiveRadiance+=uCeM*cm*(.010+.16*bm*bm);}}
 #endif
 #include <lights_lambert_fragment>`)}
-const cv=$('c'), AA=le('ilhas-aa')!='0',R=new T.WebGLRenderer({canvas:cv,antialias:AA,powerPreference:'high-performance'});
+const cv=$('c'), AA=le('ilhas-aa')!='0',R=new T.WebGLRenderer({canvas:cv,antialias:AA,stencil:false,powerPreference:'high-performance'});
 /* ───────── qualidade: leve, média e alta. Na automática, o jogo começa na que combina com a placa de vídeo e desce sozinho se engasgar ───────── */
 const PLACA=(()=>{const g=R.getContext(),d=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER))})();
 /* a qualidade automática é medida, não adivinhada: na primeira vez, durante o carregamento, `avalia` desenha a sua ilha de verdade e fica com a melhor que roda lisa.
@@ -242,7 +242,7 @@ function partida(){const p=PLACA,ad=+(/Adreno\D*(\d{3})/.exec(p)||[])[1],ma=+(/M
 // o resultado fica guardado neste aparelho por 14 dias; trocar de placa, de tela ou de AVV mede de novo
 const AVV=1,avGuardada=()=>{try{const a=JSON.parse(le('ilhas-aval'));return a&&a.v===AVV&&!a.m===!MOLD&&a.g===PLACA&&a.d===(devicePixelRatio||1)&&Date.now()-a.em<12096e5&&[0,1,2].includes(a.q)?a:null}catch(e){return null}},guardaAval=q=>grava('ilhas-aval',q===null?null:JSON.stringify({v:AVV,m:MOLD?1:0,g:PLACA,d:devicePixelRatio||1,q,em:Date.now()}));
 // placa de vídeo junto do processador (Intel UHD e Iris, Radeon de notebook). Nela, refazer um mapa de sombra de 4096 custa 9 ms por quadro; um de 2048 custa 2,5
-const JUNTA=!MOVEL&&(/Intel/.test(PLACA)&&!/Arc/.test(PLACA)||/Radeon(\(TM\))? (Vega \d+ )?Graphics|Vega \d+|Radeon \d{3}M/.test(PLACA));
+const JUNTA=le('ilhas-junta')=='1'||!MOVEL&&(/Intel/.test(PLACA)&&!/Arc/.test(PLACA)||/Radeon(\(TM\))? (Vega \d+ )?Graphics|Vega \d+|Radeon \d{3}M/.test(PLACA));
 // sombra: ar é a metade do lado da área com sombra, em metros. perto: até onde a árvore é a detalhada. gente: até onde a pessoa é a detalhada
 // res: as resoluções que o ajuste automático pode usar. A última é o mínimo: a Alta abaixo de 1,3x ficava mais feia que a Média (24/12), e aí não faz sentido ser Alta
 const QUALS=[
@@ -254,7 +254,7 @@ const inicial=()=>{const a=avGuardada();return a?a.q:partida()};
 /* ajustes por cima da qualidade escolhida (menu Gráfico): s: a sombra de outra qualidade (0 a 2); re: 0 tira o reflexo do mar. Sem nenhum, vale a qualidade como ela é. As bordas lisas (AA) são pedidas ao abrir a página */
 const AJ=(()=>{try{const a=JSON.parse(le('ilhas-ajq'))||{};return{s:[0,1,2].includes(a.s)?a.s:null,re:a.re===0?0:null}}catch(e){return{s:null,re:null}}})(),comAj=n=>{const b=QUALS[n];if(QESC=='a'||(AJ.s===null||AJ.s===n)&&AJ.re===null)return b;const s=QUALS[AJ.s??n];return{...b,som:s.som,ar:s.ar,mapa:s.mapa,suave:s.suave,re:AJ.re!==0}};
 let QL=QESC=='a'?inicial():+QESC,QA=comAj(QL),AR=QA.ar;
-R.shadowMap.enabled=true;R.shadowMap.type=QA.suave?T.PCFSoftShadowMap:T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL?2:1,qs=0;const sombraQ=()=>{if(++qs%(QA.suave||estado=='jogo'&&(PL.bordo||CAR||PL.vel>.6)?1:SQ)==0)R.shadowMap.needsUpdate=true};   // andando, a sombra é refeita em todo quadro: senão ela fica para trás e volta
+R.shadowMap.enabled=true;R.shadowMap.type=QA.suave?T.PCFSoftShadowMap:T.BasicShadowMap;R.shadowMap.autoUpdate=false;let SQ=MOVEL||JUNTA?2:1,qs=0;const sombraQ=()=>{if(++qs%(QA.suave&&!JUNTA||estado=='jogo'&&(PL.bordo||CAR||PL.vel>.6)?1:SQ)==0)R.shadowMap.needsUpdate=true};   // andando, a sombra é refeita em todo quadro: senão ela fica para trás e volta
 // o three só atualiza os ossos uma vez por número de quadro, e a passada da sombra gasta esse número. Sem ela, o corpo saía com a posição do quadro anterior e tremia (só no celular, que refaz a sombra um quadro sim, outro não)
 {const desenha=R.render;R.render=function(a,b){R.info.render.frame++;desenha.call(R,a,b)}}
 R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1.12;
@@ -1858,6 +1858,7 @@ void main(){if(uCaT.x>0.){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*
  c=mix(c,uHor,nv);a=max(a*bd,nv);gl_FragColor=vec4(c,a);
  #include <colorspace_fragment>
 }`}));mar.frustumCulled=false;mar.renderOrder=5;cortaFila(mar);S.add(mar)}
+vigiaMar(mar);
 /* céu: o degradê vem de cada ponto da esfera; o resto é por ponto da tela. uAst: onde está o sol (de dia) ou a lua; uPo: nascente e poente.
    Estrelas redondas em duas camadas, via láctea e estrela cadente da Média para cima */
 const ceu=new T.Mesh(new T.SphereGeometry(1500,28,26),new T.ShaderMaterial({uniforms:{...U,uNeb:{value:0},uLua:{value:0},uDi:{value:1},uArc:{value:0},uAx:{value:V(0,0,1)}},defines:{QV:QL},side:T.BackSide,depthWrite:false,transparent:true,blending:T.NoBlending,vertexShader:`uniform vec3 uAst,uSolC,uHor,uTop;varying vec3 vD,vC;
@@ -2022,10 +2023,15 @@ let iCam=null;function temAgua(I,x,z,H){const c=cam.position,h=max(.6,c.y),u=x-c
 const RFX={x:1e9,z:0,n:0};function casaNoMar(I){if(I.rfN!==RFX.n){I.rfN=RFX.n;const s=I.lar.geometry.boundingSphere,x=I.x+s.center.x,z=I.z+s.center.z,q=s.radius*.7,H=s.center.y+s.radius*.8;I.rfV=[[0,0],[q,q],[q,-q],[-q,q],[-q,-q]].some(([a,b])=>temAgua(I,x+a,z+b,H))}return I.rfV}
 // a horta fica no meio da ilha: só entra no reflexo se tiver água perto dela
 function hortaNoMar(I,o=I.cog){const g=o.geometry,u=o.userData;if(u.marG!==g){u.marG=g;const s=g.boundingSphere||(g.computeBoundingSphere(),g.boundingSphere),x=I.x+s.center.x,z=I.z+s.center.z;let v=false;for(const r of[s.radius+3,s.radius+8])for(let k=0;k<14&&!v;k++)v=altI(I,x+cos(k*PI/7)*r,z+sin(k*PI/7)*r)<.3;u.mar=v}return u.mar}
+/* o mar está na tela? Uma pergunta por vez para a placa, respondida alguns quadros depois sem parar nada. ESPL.vis: 0 quando nenhum ponto dele passou */
+function vigiaMar(m){const g=R.getContext(),A=g.ANY_SAMPLES_PASSED_CONSERVATIVE,antes=m.onBeforeRender;let q=null,on=false,esp=false;if(!g.createQuery)return;
+ m.onBeforeRender=function(r,s,c){antes.apply(this,arguments);if(c!==cam||QA.agua!=2||QA.re===false||TQ_||AQUECE)return;if(esp){if(!g.getQueryParameter(q,g.QUERY_RESULT_AVAILABLE))return;ESPL.vis=g.getQueryParameter(q,g.QUERY_RESULT)?1:0;esp=false}q=q||g.createQuery();g.beginQuery(A,q);on=true};
+ m.onAfterRender=()=>{if(on){g.endQuery(A);on=false;esp=true}};cv.addEventListener('webglcontextlost',()=>{q=null;on=esp=false;ESPL.vis=1})}
 function espelho(){
  if(QA.agua!=2)return;const E=ESPL;if(QA.re===false){if(E.rt){E.rt.dispose();E.rt=null;U.uR.value=null}return}R.getDrawingBufferSize(E.tam);const w=max(64,round(E.tam.x*.5)),h=max(64,round(E.tam.y*.5));
  if(!E.rt||E.rt.width!=w||E.rt.height!=h){if(E.rt)E.rt.dispose();const r=E.rt=new T.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:false});r.isXRRenderTarget=true;r.texture.colorSpace=T.SRGBColorSpace;r.texture.internalFormat='RGBA8';r.texture.generateMipmaps=false;U.uR.value=r.texture;E.k=0}
- if(E.sem||MOVEL&&E.k++%2)return;E.fez=true;const seco=[];for(const o of[H,...PAR.values()])if(o.g.visible&&!noReflexo(o)){o.g.visible=false;seco.push(o.g)}
+ if(E.vis===0){U.uR.value=null;E.k=0;return}
+ if(E.sem||(MOVEL||JUNTA)&&E.k++&&qs%2==0)return;U.uR.value=E.rt.texture;E.fez=true;const seco=[];for(const o of[H,...PAR.values()])if(o.g.visible&&!noReflexo(o)){o.g.visible=false;seco.push(o.g)}
  for(const L_ of[GD,BI])for(const o of L_.values())if(o.g.visible){if(!noReflexo(o)){o.g.visible=false;seco.push(o.g)}else if(o.det&&o.b)trocaR(o.b.m,L_===GD?peleG(o.k,o.id%3,!!o.fi,0).g:moldeB(o.km||o.k,0).g)}
  for(const I of ISL)if(I.g.visible){if(I.cog&&I.cog.visible&&!hortaNoMar(I)){I.cog.visible=false;seco.push(I.cog)}if(I.hts)for(const{o}of I.hts.values())if(o.visible&&!hortaNoMar(I,o)){o.visible=false;seco.push(o)}if(!I.longe)for(const l of[I.alta,I.med])for(const m of l){const V_=m.userData.V,f=V_&&V_.longe;if(!f||!m.visible||!m.count)continue;trocaR(m,f.geometry,f.material);if(V_.pre){V_.pre.visible=false;seco.push(V_.pre)}}
   for(const l of[I.alta,I.med])for(const m of l){const V_=m.userData.V,f=V_&&V_.longe;if(!V_||V_.nR===undefined||!m.visible)continue;CONTR.push(m,m.count);m.count=V_.nR;if(f){CONTR.push(f,f.count);f.count=V_.fR}}
@@ -3991,8 +3997,9 @@ function escadaF(C,i,j,r,y,nv){const cx=(i+.5)*3,cz=(j+.5)*3,em=(u,h,d)=>{const 
 // K: as peças já feitas desta casa. Só a que mudou é refeita, então pôr uma parede ou quebrar uma tábua não refaz a casa toda
 const novoK=()=>Object.assign(new Map(),{pv:true});
 const larGeo=(l,m,dn,K)=>tudo(larPassos(l,m,dn,K));
-function miudoFim(p){const P_=p.pos,n=P_.length/9,g=[],s=[],b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<n;i++){const j=i*9,x=P_[j+3]-P_[j],y=P_[j+4]-P_[j+1],z=P_[j+5]-P_[j+2],u=P_[j+6]-P_[j],w=P_[j+7]-P_[j+1],q=P_[j+8]-P_[j+2];(hypot(y*q-z*w,z*u-x*q,x*w-y*u)>=.024?g:s).push(i);for(let k=0;k<9;k++){const v=P_[j+k],e=k%3;if(v<b[e])b[e]=v;if(v>b[e+3])b[e+3]=v}}
- p.g=g.length*3;p.b=n?[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2,hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])/2]:[0,0,0,0];if(!s.length||!g.length)return;const o=g.concat(s);for(const k of['pos','nor','col','bri','sup']){const a=p[k],t=a.length/n;if(!t)continue;const r=new Float32Array(a.length);for(let i=0;i<n;i++){const c=o[i]*t,d=i*t;for(let e=0;e<t;e++)r[d+e]=a[c+e]}p[k]=r}}
+// a ordem dos triângulos de cada peça: os grandes (p.f, os únicos que se notam além de 110 m), os médios (até p.g) e os miúdos (só até 60 m)
+function miudoFim(p){const P_=p.pos,n=P_.length/9,f=[],g=[],s=[],b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<n;i++){const j=i*9,x=P_[j+3]-P_[j],y=P_[j+4]-P_[j+1],z=P_[j+5]-P_[j+2],u=P_[j+6]-P_[j],w=P_[j+7]-P_[j+1],q=P_[j+8]-P_[j+2];const A2=hypot(y*q-z*w,z*u-x*q,x*w-y*u);(A2<.024?s:A2>=.04&&A2/max(hypot(x,y,z),hypot(u,w,q),hypot(u-x,w-y,q-z))>=.07?f:g).push(i);for(let k=0;k<9;k++){const v=P_[j+k],e=k%3;if(v<b[e])b[e]=v;if(v>b[e+3])b[e+3]=v}}
+ p.f=f.length*3;p.g=p.f+g.length*3;p.b=n?[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2,hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])/2]:[0,0,0,0];if(!!f.length+!!g.length+!!s.length<2)return;const o=f.concat(g,s);for(const k of['pos','nor','col','bri','sup']){const a=p[k],t=a.length/n;if(!t)continue;const r=new Float32Array(a.length);for(let i=0;i<n;i++){const c=o[i]*t,d=i*t;for(let e=0;e<t;e++)r[d+e]=a[c+e]}p[k]=r}}
 function*larPassos(l,m,dn,K=new Map()){
  if(K.q!==QL||K.m!==m){K.clear();K.q=QL;K.m=m}const FAT=[],usa=new Set(),TA=['pos','nor','col','bri','sup'],fecha=ch=>{let p=K.get(ch);if(!p){p={L:L.splice(0)};for(const k of TA){p[k]=Float32Array.from(C[k]);C[k].length=0}miudoFim(p);K.set(ch,p)}FAT.push(p);usa.add(ch)};
  const C=canteiro(),{tri,face,bloco,tronco,nor:nor_}=C,ja=new Map(),EST=[],PAR_=[],L=[],tem=new Map(),COB=new Set(l.cob||[]);let VIG='#70492b';for(const p of l)if(p[0]=='t')COB.add(p[1]+','+p[2]);else if(p[0]=='p')tem.set(p[1]+','+p[2],p[4]);const ha=(i,j)=>tem.has(i+','+j);
@@ -4128,8 +4135,8 @@ function*larPassos(l,m,dn,K=new Map()){
  for(const c of K.keys())if(!usa.has(c))K.delete(c);yield;
  // luz das lanternas das portas: também fica guardada em cada peça
  const LA=FAT.flatMap(p=>p.L),cl=LA.join();for(const P_ of FAT)if(P_.cl!==cl){yield;P_.cl=cl;const{pos:p,nor:n}=P_,q=P_.luz=P_.bri.slice();for(let i=0,k=0;LA.length&&i<q.length;i++,k+=3){if(q[i]>1)continue;let e=0;for(const[x,y,z,Q]of LA){const a=x-p[k],b=y-p[k+1],c=z-p[k+2];if(a>Q||a<-Q||c>Q||c<-Q)continue;const d=hypot(a,b,c);if(d<Q){const f=1-d/Q,u=(a*n[k]+b*n[k+1]+c*n[k+2])/(d||1);if(u>-.05)e+=f*f*(.3+.7*max(0,u))*1.4}}q[i]=min(1,e)}}
- const A={};for(const k of['pos','nor','col','luz',...(QL>1?['sup']:[])]){A[k]=new Float32Array(FAT.reduce((s,p)=>s+p[k].length,0));let o=0;for(const v of[0,1])for(const p of FAT){const c=p.g*(k=='luz'?1:3),a=v?p[k].subarray(c):p[k].subarray(0,c);A[k].set(a,o);o+=a.length}yield}if(!A.pos.length)return null;
- const g=new T.BufferGeometry();for(const[a,k,n]of[['position','pos',3],['normal','nor',3],['color','col',3],['aG','luz',1],...(QL>1?[['aS','sup',3]]:[])])g.setAttribute(a,new T.BufferAttribute(A[k],n));{const F=g.userData.ft=[];let o=0;for(const v of[0,1]){for(const p of FAT){const n=v?p.pos.length/3-p.g:p.g;if(n)F.push([o,n,...p.b,v?60:1e9]);o+=n}if(!v)g.userData.gr=o}}g.computeBoundingSphere();return g}
+ const A={};for(const k of['pos','nor','col','luz',...(QL>1?['sup']:[])]){A[k]=new Float32Array(FAT.reduce((s,p)=>s+p[k].length,0));let o=0;for(const v of[0,1,2])for(const p of FAT){const c=k=='luz'?1:3,a=p[k].subarray([0,p.f,p.g][v]*c,v>1?undefined:[p.f,p.g][v]*c);A[k].set(a,o);o+=a.length}yield}if(!A.pos.length)return null;
+ const g=new T.BufferGeometry();for(const[a,k,n]of[['position','pos',3],['normal','nor',3],['color','col',3],['aG','luz',1],...(QL>1?[['aS','sup',3]]:[])])g.setAttribute(a,new T.BufferAttribute(A[k],n));{const F=g.userData.ft=[];let o=0;for(const v of[0,1,2]){for(const p of FAT){const n=[p.f,p.g-p.f,p.pos.length/3-p.g][v];if(n)F.push([o,n,...p.b,[1e9,110,60][v]]);o+=n}if(v==1)g.userData.gr=o}}g.computeBoundingSphere();return g}
 /* o telhado se ajusta sozinho: a altura de cada ponto é a distância até a beirada, então ele sobe no meio e faz as quinas em qualquer formato de casa.
    Leve: duas camadas de palha por degrau. Média e Alta: feixes de palha em fiadas, com a ponta desfiada por cima da fiada de baixo, cumeeira e espigões amarrados, varas cruzadas, pico e caibros embaixo do beiral.
    K guarda cada quadro de 3 m já pronto: só refaz o que mudou em volta da peça nova. raso: durante o jogo, o quadro novo aparece simples na hora, e telhaDepois põe a palha detalhada em passos. No fim da malha vai a versão simples (lg), que é a que aparece de longe */
@@ -5058,7 +5065,7 @@ function chegaChg(d){const I=LUG[d.i];if(!I||!I.m)return;const v=new Set((I.chg|
 // o ovo da Alta tem 5 mil triângulos: só quem está perto usa ele. No meio vai o da Média, e longe o da Leve
 function ovosNoChao(dt){if((CHG.t-=dt)>0)return;CHG.t=.4;const P=[];let s=''+QL;for(const I of ISL)if(I.chg&&I.det&&hypot(I.x-PL.x,I.z-PL.z)<I.m.r+45){P.push(I);s+='|'+I.i+'.'+I.chN+'.'+I.sink.toFixed(2)}if(P.length)s+='|'+round(PL.x)+','+round(PL.z);if(s==CHG.s)return;
  if(P.length)for(const k of QCHG)for(let q=QL;q>=0;q--)if(!GP[k+q]){prepara('s'+k+q,'objeto no chão',()=>GP[k+q],()=>itemP(k,q));return}
- CHG.s=s;const d1_=detD()*.55,d2=QL>1?d1_*2.2:d1_;for(const k of QCHG){const n=[0,0,0];for(const I of P)for(const[id,q,x,z]of I.chg){if(q!=k)continue;const d=hypot(I.x+x-PL.x,I.z+z-PL.z),v=d<d1_?QL:d<d2?1:0;let m=CHG.m[k+v];if(!m){m=CHG.m[k+v]=soAqui(new T.InstancedMesh(itemG(k,v),v>1?mToP:mSO,240));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;for(let i=0;i<240;i++)m.setColorAt(i,cJ.set('#ffffff'));/* com cor, usa o efeito que já ficou pronto na carga (AQI) */S.add(m)}if(n[v]<240)m.setMatrixAt(n[v]++,M4.compose(vA.set(I.x+x,altM(I.m,x,z)-I.sink-.012,I.z+z),qA.setFromEuler(EU.set(0,id*2.4,0)),vB.setScalar(.92+.16*((id*.37)%1))))}
+ CHG.s=s;const d1_=detD()*(QL>1?.28:.55),d2=QL>1?d1_*2.6:d1_;for(const k of QCHG){const n=[0,0,0];for(const I of P)for(const[id,q,x,z]of I.chg){if(q!=k)continue;const d=hypot(I.x+x-PL.x,I.z+z-PL.z),v=d<d1_?QL:d<d2?1:0;let m=CHG.m[k+v];if(!m){m=CHG.m[k+v]=soAqui(new T.InstancedMesh(itemG(k,v),v>1?mToP:mSO,240));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;for(let i=0;i<240;i++)m.setColorAt(i,cJ.set('#ffffff'));/* com cor, usa o efeito que já ficou pronto na carga (AQI) */S.add(m)}if(n[v]<240)m.setMatrixAt(n[v]++,M4.compose(vA.set(I.x+x,altM(I.m,x,z)-I.sink-.012,I.z+z),qA.setFromEuler(EU.set(0,id*2.4,0)),vB.setScalar(.92+.16*((id*.37)%1))))}
   for(let v=0;v<3;v++){const m=CHG.m[k+v];if(m){m.count=n[v];m.visible=n[v]>0;m.instanceMatrix.needsUpdate=true}}}}
 // a panela da fogueira solta vapor enquanto a cozinha trabalha
 let tPan=0;function panela(dt){if((tPan-=dt)>0)return;tPan=.28;for(const I of ISL)if(I.cz&&I.cz.l.length&&I.lg&&I.f&1){const l=I.lg.fogueira,x=I.x+l[0],z=I.z+l[1];if(hypot(x-PL.x,z-PL.z)<30)solta(x,l[3]-I.sink+1.45,z,'#efe6da',1,{e:.22,f:.15,vy:1.0,g:.5,s:.055,v:1.2,c:1.5})}}
@@ -8852,7 +8859,7 @@ const mMar_=L=>{const m=new T.MeshLambertMaterial({vertexColors:true}),uL={value
 const fazGolf=(n,L)=>{const m=soMar_(new T.InstancedMesh(VAZIA,mMar_(L),n));m.userData={J:new T.InstancedBufferAttribute(new Float32Array(n*4),4),K:new T.InstancedBufferAttribute(new Float32Array(n*4),4),g:null};m.count=0;m.visible=false;m.frustumCulled=false;S.add(m);return m},soMar_=m=>{m.castShadow=m.receiveShadow=false;return m};
 const mGol=fazGolf(5,2.22),mBal=fazGolf(1,12),GOL={k:null,en:0,t:0,x:0,z:0,yaw:0,v:0,c:0,fo:[],s:[],id:0,al:null},BAL={t:0,ev:null,fo:0,ro:-1,ba:0,af:0};
 // veste a malha com o modelo da qualidade de agora; devolve se já dá para desenhar
-function vesteGo(m,k){const g=GP[k+QL];if(!g){prepara('golf'+k+QL,'bicho do mar',()=>GP[k+QL],()=>itemP(k,QL),0);return false}if(m.userData.g!==g){m.userData.g=g;const q=new T.BufferGeometry();for(const a of['position','normal','color'])q.setAttribute(a,g.attributes[a]);q.setAttribute('aJ',m.userData.J);q.setAttribute('aK',m.userData.K);if(g.index)q.setIndex(g.index);m.geometry=q}return true}
+function vesteGo(m,k,n=QL){const g=GP[k+n];if(!g){prepara('golf'+k+n,'bicho do mar',()=>GP[k+n],()=>itemP(k,n),0);return!!m.userData.g}if(m.userData.g!==g){m.userData.g=g;const q=new T.BufferGeometry();for(const a of['position','normal','color'])q.setAttribute(a,g.attributes[a]);q.setAttribute('aJ',m.userData.J);q.setAttribute('aK',m.userData.K);if(g.index)q.setIndex(g.index);m.geometry=q}return true}
 const fundoMar=(x,z)=>-alt(x,z);
 /* o que passa em cada pedaço do mar. Volta de VC_ segundos; devolve o mais perto da câmera: { b: baleia, x, z, yaw, s (segundos desde o começo) } */
 const VC_=104,CEL_=260;
@@ -8871,7 +8878,7 @@ function golfinhos(dt){
  else if(E&&GOL.en<=0||E&&GOL.id===E.id){const s=E.s+(E.t0===undefined?(E.t0=t,0):t-E.t0);if(s<36){on=true;gx=E.x+sin(E.yaw)*E.v*s;gz=E.z+cos(E.yaw)*E.v*s;gy=E.yaw;gv=E.v;gc=.9}else GOL.ce=null}
  const id=A?A.id+1e4:E?E.id:0;if(on&&GOL.id!==id&&GOL.en<=.02){GOL.id=id;GOL.x=gx;GOL.z=gz;GOL.yaw=gy;GOL.v=gv;GOL.c=gc+4}if(GOL.id!==id)on=false;
  GOL.en=clamp(GOL.en+(on?dt*.35:-dt*.5),0,1);
- if(GOL.en>.02&&vesteGo(mGol,'golfinho')){const n=[3,4,5][QL],J=mGol.userData.J,K=mGol.userData.K;if(on){const f=firme(2.6,dt);GOL.yaw+=dif(GOL.yaw,gy)*f;GOL.v=lerp(GOL.v,max(4.5,gv),f);GOL.x=gx;GOL.z=gz;GOL.c=lerp(GOL.c,gc,firme(.7,dt))}else{GOL.x+=sin(GOL.yaw)*GOL.v*dt;GOL.z+=cos(GOL.yaw)*GOL.v*dt;GOL.c+=dt*1.5}
+ if(GOL.en>.02&&vesteGo(mGol,'golfinho',QL>1&&hypot(GOL.x-cam.position.x,GOL.z-cam.position.z)>(GOL.lo?34:40)?(GOL.lo=1):(GOL.lo=0,QL))){const n=[3,4,5][QL],J=mGol.userData.J,K=mGol.userData.K;if(on){const f=firme(2.6,dt);GOL.yaw+=dif(GOL.yaw,gy)*f;GOL.v=lerp(GOL.v,max(4.5,gv),f);GOL.x=gx;GOL.z=gz;GOL.c=lerp(GOL.c,gc,firme(.7,dt))}else{GOL.x+=sin(GOL.yaw)*GOL.v*dt;GOL.z+=cos(GOL.yaw)*GOL.v*dt;GOL.c+=dt*1.5}
   const s_=sin(GOL.yaw),c_=cos(GOL.yaw);let q=0;for(let i=0;i<n;i++){const h1=hash(i+3.1,GOL.id*.013+1),h2=hash(i*2.7,GOL.id*.017+5),ld=i%2?1:-1,T_=2.7+1.4*h1,to=t*1+h2*T_*3,ci=to%T_,w=clamp(GOL.v*.56,3.1,5.6),ve=max(5.5,GOL.v),s0=ve*(ci-T_*.5)+1.1,pu=(.62+.75*hash(floor(to/T_)+i*7,3))*ss(.35,.8,GOL.en),la=ld*(GOL.c+(A?0:1.6)+2.4*h1+(i>>1)*1.5),fr=(h2-.45)*(A?8:7)+1.3*sin(t*.43+i*2)+(A?3:0),x=GOL.x+c_*la+s_*fr,z=GOL.z-s_*la+c_*fr,agua=ondaR(x,z)*.8;
    J.setXYZW(i,s0,w,pu,lerp(2.6,.85,ss(0,.5,GOL.en)));K.setXYZW(i,0,t*(9+3*h1)+i,abs(s0-1.1)<w*.7?.10:.17,.10*ld*sin(ci*2+i));mGol.setMatrixAt(i,mat4(x,agua,z,GOL.yaw+.05*sin(t*.5+i),1.12+.2*h2));q++;
    // entra e sai da água: gotas, lençol e um anel
@@ -8879,8 +8886,8 @@ function golfinhos(dt){
   mGol.count=q;mGol.visible=true;mGol.instanceMatrix.needsUpdate=J.needsUpdate=K.needsUpdate=true}else{mGol.visible=false;GOL.s.length=0}
  // a baleia: sobe três vezes, solta o ar e mergulha com o rabo para fora
  if((BAL.t-=dt)<=0){BAL.t=1;if(!BAL.ev||t-BAL.ev.t0+BAL.ev.s>44){BAL.ev=passaMar(true,300);if(BAL.ev)BAL.ev.t0=t;BAL.ro=-1}}
- const V_=BAL.ev,tb=V_?V_.s+t-V_.t0:99;if(tb<43&&vesteGo(mBal,'baleia')){const vr=3.2,ro=tb<10.6?0:tb<21.2?1:2,ul=ro==2,ci=tb-ro*10.6,w=ul?8.2:9,s0=vr*ci-w+1,x=V_.x+sin(V_.yaw)*vr*tb,z=V_.z+cos(V_.yaw)*vr*tb,bx=x-sin(V_.yaw)*6,bz=z-cos(V_.yaw)*6,ag=ondaR(x,z)*.5-(BAL.af=clamp(BAL.af+((PL.bordo||naMinha())&&hypot(bx-B.x,bz-B.z)<17||CAR&&hypot(bx-PL.x,bz-PL.z)<17?dt*1.8:-dt*.6),0,6)),d=hypot(x-cam.position.x,z-cam.position.z),fu=ul?ss(4,10.5,s0)*(1-ss(16.5,21,s0)):0,sx=sin(V_.yaw),cx=cos(V_.yaw);
-  mBal.userData.J.setXYZW(0,s0,w,ul?.7:.55,ul?4.2:3.2);mBal.userData.K.setXYZW(0,4.3*fu,tb*1.3,.28*(1-fu),.05*sin(tb*.4));mBal.setMatrixAt(0,mat4(x,ag,z,V_.yaw,1));mBal.count=1;mBal.visible=ci<11||!ul;mBal.instanceMatrix.needsUpdate=mBal.userData.J.needsUpdate=mBal.userData.K.needsUpdate=true;
+ const V_=BAL.ev,tb=V_?V_.s+t-V_.t0:99;if(tb<43&&vesteGo(mBal,'baleia',QL>1&&(BAL.d??200)>(mBal.userData.q>1?80:72)?1:QL)){const vr=3.2,ro=tb<10.6?0:tb<21.2?1:2,ul=ro==2,ci=tb-ro*10.6,w=ul?8.2:9,s0=vr*ci-w+1,x=V_.x+sin(V_.yaw)*vr*tb,z=V_.z+cos(V_.yaw)*vr*tb,bx=x-sin(V_.yaw)*6,bz=z-cos(V_.yaw)*6,ag=ondaR(x,z)*.5-(BAL.af=clamp(BAL.af+((PL.bordo||naMinha())&&hypot(bx-B.x,bz-B.z)<17||CAR&&hypot(bx-PL.x,bz-PL.z)<17?dt*1.8:-dt*.6),0,6)),d=hypot(x-cam.position.x,z-cam.position.z),fu=ul?ss(4,10.5,s0)*(1-ss(16.5,21,s0)):0,sx=sin(V_.yaw),cx=cos(V_.yaw);
+  mBal.userData.J.setXYZW(0,s0,w,ul?.7:.55,ul?4.2:3.2);mBal.userData.K.setXYZW(0,4.3*fu,tb*1.3,.28*(1-fu),.05*sin(tb*.4));mBal.setMatrixAt(0,mat4(x,ag,z,V_.yaw,1));mBal.count=1;mBal.userData.q=QL>1&&(BAL.d??200)>(mBal.userData.q>1?80:72)?1:QL;BAL.d=d;mBal.visible=(ci<11||!ul)&&(d<30||(cam.position.x-x)*sin(cy)+(cam.position.z-z)*cos(cy)<d*.2);mBal.instanceMatrix.needsUpdate=mBal.userData.J.needsUpdate=mBal.userData.K.needsUpdate=true;
   // o jato, logo que a narina passa da água
   const nx=x-sx*2.1,nz=z-cx*2.1,j=s0-(-w*.34);if(j>0&&j<2.6&&BAL.af<.8){BAL.fo+=dt*[14,30,60][QL];while(BAL.fo>1){BAL.fo--;const f=1-j/2.6;solta(nx,ag+.95,nz,'#f4fbff',1,{k:0,e:.16,f:.55,vy:4.6+5.6*f,g:-3.6,s:.16+.10*random(),c:3.2,v:1.5,a:.55});if(QL&&random()<.4)solta(nx,ag+1,nz,'#eafaff',1,{e:.2,f:.9,vy:4.5+4*f,g:-9,s:.05,v:1.1})}}
   // água que escorre e espuma em volta do dorso e do rabo
@@ -9411,7 +9418,7 @@ const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=61;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 /* até quantos metros um corpo usa o modelo de perto. Na Alta a conta é pelo tamanho na tela: 32 m foram acertados numa imagem de 1080 linhas; numa menor, o mesmo bicho some em poucos pontos bem antes, e os 10 mil triângulos dele não aparecem */
-const detD=()=>QL>1?QA.gente*clamp(LH*NIV[niv]/1060,.5,1):QA.gente;
+const detD=()=>QL>1?QA.gente*clamp(LH*NIV[niv]/1060,.5,1)*(JUNTA?.75:1):QA.gente;
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
 function poeNome(t,p,longe){const d=max(1,cam.position.distanceTo(p)),pt=(MOVEL?16:19)*ESC-(longe?4*ss(20,90,d):0),h=clamp(pt*porPonto(d),.1,4);t.scale.set(h*256/56,h,1);t.position.set(p.x,p.y+2.32+h*.5,p.z)}
 function placa(t,c){const k=document.createElement('canvas');k.width=256;k.height=56;const x=k.getContext('2d');x.font='800 32px Nunito,system-ui,sans-serif';const w=min(240,x.measureText(t).width+34);x.fillStyle='#2a180cd9';x.beginPath();x.roundRect?x.roundRect(128-w/2,4,w,48,16):x.rect(128-w/2,4,w,48);x.fill();x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,30,226);const m=new T.CanvasTexture(k);m.colorSpace=T.SRGBColorSpace;return m}
@@ -9737,7 +9744,7 @@ $('cartaC').onclick=ev=>{const c=cc.canvas,r=c.getBoundingClientRect(),q=NEBLINA
 $('ctB').onclick=()=>{if(!OLHA)return;if(DEST===OLHA){DEST=null;pintaCarta();pintaInfo()}else{DEST=OLHA;abre(null)}};
 let tMeta=0;$('meta').addEventListener('click',e=>{if(!e.target.closest('button'))tMeta=performance.now()+7000});
 let tH=0,alvoM=null,ultM='',mX=-99,mY=-99,LW=innerWidth,LH=innerHeight,PH=.16,vez=0;const pj=V();
-let leve=!QL,trava30=false;U.uLeve.value=leve?1:0;if(QA.suave)SQ=1;
+let leve=!QL,trava30=false;U.uLeve.value=leve?1:0;if(QA.suave&&!JUNTA)SQ=1;
 // telas de 100 Hz ou mais: no celular o jogo desenha uma vez sim, outra não (120 vira 60), para esquentar menos
 let limite=le('ilhas-fps')?le('ilhas-fps')=='60':MOVEL,rapidas=0,tQ=0,iQ=0;const QI=new Float32Array(60),telaHz=()=>{const o=[...QI].filter(v=>v>2).sort((a,b)=>a-b);return o.length?round(1000/o[o.length>>2]):0};
 /* na Alta, o píer visto de longe (da casa, por exemplo) usa o modelo da Média: o do nível 12 tem quase 100 mil triângulos. A casa e as bancadas, que estão na mesma malha, continuam no detalhe inteiro.
@@ -9835,7 +9842,7 @@ async function mudaQual(n,porque,tx='Preparando a qualidade '+QUALS[n].n.toLower
 const poeQual=(n,porque)=>tudo(poeQualP(n,porque,true));
 function*corpoG(f,k,a){const c=f+'.'+k+'q'+a;if(!MOP[c])MOP[c]=yield*moldePP(f,k,false,'',a)}
 function*poeQualP(n,porque,junto){
- QL=n;QA=comAj(n);AR=QA.ar;leve=!n;MV={};fixaR=-1;PH=leve?.3:.16;U.uLeve.value=leve?1:0;trava30=false;testando=null;teto=ruim=bom=muito=meio=alto=0;SQ=MOVEL&&!QA.suave?2:1;sombra=QA.som;
+ QL=n;QA=comAj(n);AR=QA.ar;leve=!n;MV={};fixaR=-1;PH=leve?.3:.16;U.uLeve.value=leve?1:0;trava30=false;testando=null;teto=ruim=bom=muito=meio=alto=0;SQ=MOVEL&&!QA.suave||JUNTA?2:1;sombra=QA.som;
  medeSombra();R.shadowMap.type=QA.suave?T.PCFSoftShadowMap:T.BasicShadowMap;yield .05;
  const v=new Set([mToP,mJa,mJp,mProfJ,mReL,mRe,mRef,mSec,mSecf,...AQM,...PRE.values(),mTf,mT1f,mPeF,mBiF]);S.traverse(o=>{if(o.material)v.add(o.material)});for(const m of v)m.needsUpdate=true;agua();
  ENFP.length=0;for(const I of ISL){for(const m of I.peq.filter(m=>m.userData.enf)){I.g.remove(m);m.traverse(q=>q.isInstancedMesh&&q.dispose())}I.peq=I.peq.filter(m=>!m.userData.enf);I.enf=false}pTo.material=n>1?mTo:mS;yield .1;yield*trocaCasasP();yield .2;yield*trocaModelosP();yield .28;yield*trocaJP();yield .36;nvoVeste();trocaHorta();for(const I of ISL)if(I.co&&I.co.some(ehCerca)){fazCercas(I);yield}for(const I of ISL)if(I.coc)poeCocho(I);vidaQ();yield .4;for(const P of PAR.values())P.det=undefined;

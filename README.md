@@ -793,3 +793,14 @@ As regras estão em `servidor/morar.js` (o começo do arquivo explica). A ilha �
 - **`computeBoundingSphere`** foi trocado por uma versão que lê a lista direto, com a mesma conta. Era metade do tempo de montar a horta.
 - **Passos menores** no navio, no canhão e no naufrágio: mais `yield` entre as peças. Em gerador novo, cada passo deve ficar abaixo de uns 5 ms no computador.
 - O baú de perto é feito no carregamento (`preMovP`). Na Média, o de perto e o de meia distância são o mesmo modelo.
+
+## Alta mais leve no computador, segunda parte (25/12)
+
+Os logs do Intel UHD mostravam que baixar a resolução quase não ajudava: o peso era a quantidade de triângulos e desenhar a cena mais de uma vez. Em uma ilha cheia, a média por quadro caiu de cerca de 500 mil para 290 mil triângulos.
+
+- **Quadros alternados (`JUNTA`):** em placa de vídeo junto do processador, a sombra do que se mexe (com a pessoa parada) e o reflexo do mar são feitos um quadro sim, outro não, nunca os dois no mesmo. Já era assim no celular. Andando, a sombra continua em todo quadro.
+- **Mar fora da tela (`vigiaMar`, `ESPL.vis`):** uma pergunta à placa (`ANY_SAMPLES_PASSED_CONSERVATIVE`) diz se algum ponto do mar apareceu. Sem nenhum, o reflexo não é desenhado. Vale para todos os aparelhos na Alta.
+- **Casa de longe (`miudoFim`, `userData.ft`):** os triângulos de cada peça ficam em três grupos: grandes (sempre), médios (até 110 m) e miúdos (até 60 m).
+- **Baleia e golfinhos** usam o modelo da Média de longe (72 m e 40 m), e a baleia atrás da câmera não é desenhada. **Ovos, trufas e afins** usam o modelo da Alta só até uns 8 m.
+- `detD()` começa 25% mais perto quando `JUNTA`. Para testar esse caminho em outra placa: `localStorage['ilhas-junta']='1'`.
+- O canvas não pede mais `stencil`, que o jogo não usa.
