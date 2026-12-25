@@ -255,8 +255,23 @@ R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1.12;
 let NASOMBRA=false,AQUECE=false;
 Object.defineProperty(T.InstancedMesh.prototype,'layers',{configurable:true,set(v){const o=this;let pronto=null;v.test=l=>{if(!(v.mask&l.mask))return false;if(AQUECE)return true;if(o.soSombra&&NASOMBRA)return o.soSombra()>0;if(o.count>0)return true;if(pronto===o.geometry)return false;pronto=o.geometry;return true};Object.defineProperty(o,'layers',{value:v,writable:true,enumerable:true,configurable:true})}});
 const S=new T.Scene();
-/* a conta da posição de tudo, em todo quadro, sem entrar no que está escondido (eram 530 de 725 objetos). O escondido fica marcado e é refeito inteiro quando aparece */
-{const anda=(o,t)=>{if(!o.visible){if(t)o.matrixWorldNeedsUpdate=true;return}if(o.matrixAutoUpdate)o.updateMatrix();if(o.matrixWorldNeedsUpdate||t){if(o.parent)o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);o.matrixWorldNeedsUpdate=false;t=true}const f=o.children;for(let i=0;i<f.length;i++)if(t||f[i].matrixWorldAutoUpdate)anda(f[i],t);if(o.isSkinnedMesh&&o.bindMode===T.AttachedBindMode)o.bindMatrixInverse.copy(o.matrixWorld).invert()};S.updateMatrixWorld=t=>anda(S,!!t)}
+/* a conta da posição de tudo, em todo quadro, sem entrar no que está escondido. O escondido fica marcado e é refeito inteiro quando aparece.
+   Quem não se mexeu desde a última conta também fica de fora: `cM` guarda a posição, o giro e o tamanho usados. Matriz escrita à mão (matrixAutoUpdate=false) é refeita sempre, porque não dá para saber se mudou.
+   `mv` conta quantas vezes cada osso foi refeito: o esqueleto só refaz e manda para a placa os ossos que mudaram. Osso que não segura nada fica com visible=false, para o three não passar por ele ao procurar o que desenhar; aqui e no esqueleto ele vale igual. Provas: matrizes.js e igual.js */
+{const O=T.Object3D.prototype,B=T.Bone.prototype,mO=new T.Matrix4(),add=O.add,uM=O.updateMatrixWorld;
+const mexeu=o=>{const c=o.cM,p=o.position,q=o.quaternion,s=o.scale;return!c||c[0]!==p.x||c[1]!==p.y||c[2]!==p.z||c[3]!==q._x||c[4]!==q._y||c[5]!==q._z||c[6]!==q._w||c[7]!==s.x||c[8]!==s.y||c[9]!==s.z};
+O.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,c=this.cM||(this.cM=new Float64Array(10));c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z;this.matrix.compose(p,q,s);this.matrixWorldNeedsUpdate=true};
+O.add=function(...l){for(const o of l)if(o){o.matrixWorldNeedsUpdate=true;if(!o.isBone||o.visible)for(let b=this;b&&b.isBone&&!b.visible;b=b.parent)b.visible=true}return add.apply(this,l)};
+// a do three marcava a cena inteira como mexida a cada chamada (uma por coleira, por quadro)
+O.updateWorldMatrix=function(a,b){const P=this.parent;if(a&&P&&P.matrixWorldAutoUpdate)P.updateWorldMatrix(true,false);if(this.matrixAutoUpdate&&mexeu(this))this.updateMatrix();if(P)this.matrixWorld.multiplyMatrices(P.matrixWorld,this.matrix);else this.matrixWorld.copy(this.matrix);if(this.isBone)this.mv=(this.mv|0)+1;if(b)for(const f of this.children)if(f.matrixWorldAutoUpdate)f.updateWorldMatrix(false,true)};
+B.updateMatrixWorld=function(f){this.mv=(this.mv|0)+1;uM.call(this,f)};
+T.Skeleton.prototype.update=function(){const l=this.bones,e=this.boneInverses,n=this.boneMatrices,v=this.mvs||(this.mvs=new Int32Array(l.length).fill(-1));let m=false;for(let i=0;i<l.length;i++){const b=l[i],k=b.mv|0;if(v[i]===k)continue;v[i]=k;m=true;mO.multiplyMatrices(b.matrixWorld,e[i]).toArray(n,16*i)}if(m&&this.boneTexture)this.boneTexture.needsUpdate=true};
+const anda=(o,t)=>{if(!o.visible&&!o.isBone){if(t)o.matrixWorldNeedsUpdate=true;return}
+ if(o.matrixAutoUpdate){if(mexeu(o))o.updateMatrix()}else t=true;
+ if(o.matrixWorldNeedsUpdate||t){if(o.parent)o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);o.matrixWorldNeedsUpdate=false;t=true;if(o.isBone)o.mv=(o.mv|0)+1;else if(o.isSkinnedMesh&&o.bindMode===T.AttachedBindMode)o.bindMatrixInverse.copy(o.matrixWorld).invert()}
+ const f=o.children;for(let i=0;i<f.length;i++)anda(f[i],t)};S.updateMatrixWorld=t=>anda(S,!!t)}
+// chama depois de montar o esqueleto: esconde do three os ossos que não seguram nada
+const soOssos=l=>{const tem=b=>b.children.some(c=>!c.isBone||tem(c));for(const b of l)b.visible=tem(b);return l};
 S.fog=new T.Fog('#bfe9f2',90,560);
 const cam=new T.PerspectiveCamera(58,1,.2,1800);cam.layers.enable(1);
 const sol=new T.DirectionalLight('#fff',3), hemi=new T.HemisphereLight('#bfe6ff','#c9b48a',1.2), brasa=new T.PointLight('#ff7d33',0,24,1.5);
@@ -395,6 +410,7 @@ const mTo=new T.MeshLambertMaterial({vertexColors:true});mTo.customProgramCacheK
 const mToP=mTo.clone();mToP.customProgramCacheKey=mTo.customProgramCacheKey;mToP.onBeforeCompile=superf;
 const mLar=new T.MeshLambertMaterial({vertexColors:true});acende(mLar);{const f=mLar.onBeforeCompile;mLar.customProgramCacheKey=()=>'lar'+(QA.agua>1);mLar.onBeforeCompile=s=>{QA.agua>1?superf(s):f(s);s.uniforms.uCD=uCD;s.uniforms.uDe=uDe;s.vertexShader='varying vec4 vL;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vL=vec4(mvPosition.xyz,normal.y);');
  s.fragmentShader='uniform float uCD,uDe;varying vec4 vL;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n {float v=1.-max(smoothstep(1.2,2.3,length(vL.xy)),smoothstep(uCD-1.1,uCD-.2,-vL.z));v*=uDe>1.5?1.-step(.35,abs(vL.w)):uDe;if(v>.01){vec2 q=mod(floor(gl_FragCoord.xy),4.);float t=mod(q.x*2.+q.y*3.+mod(q.x,2.)*mod(q.y,2.)*5.+floor(q.y*.5)*6.,16.)/16.;if(t<v*.92)discard;}}')}}
+const mLarP=mLar.clone();mLarP.customProgramCacheKey=mLar.customProgramCacheKey;mLarP.onBeforeCompile=mLar.onBeforeCompile;      // o mesmo, só para as folhas de porta (InstancedMesh): dividir um material entre os dois tipos faz o three procurar o programa em todo quadro
 
 const uVt={value:new T.Vector2(1,0)},mF=vegetal(false),mT=vegetal(true),mT1=vegetal(true,T.FrontSide),mTf=vegetal(true,T.DoubleSide,true),mT1f=vegetal(true,T.FrontSide,true),FURA=new Map([[mT,mTf],[mT1,mT1f]]),SEMFURO=new Map([[mTf,mT],[mT1f,mT1]]);mT1f.shadowSide=T.DoubleSide;
 mT1.shadowSide=T.DoubleSide;// pessoas: corpo único com articulações, luz de preenchimento à noite e um contorno suave da cor do céu
@@ -1523,7 +1539,7 @@ function soFer(g,p){const b=g.userData.base||g,m=b.userData.m;if(!m)return g;con
 const mesmoCorpo=(o,x)=>(o.malha.geometry.userData.base||o.malha.geometry)===x||(o.somb.geometry.userData.base||o.somb.geometry)===x;
 function boneco(geo){
  const g=new T.Group(),m=new T.SkinnedMesh(geo,mPe),r={g,malha:m},L=NO.map(k=>{const[x,y,z,p]=OSSO[k],b=new T.Bone(),q=p<0?[0,0,0]:OSSO[NO[p]];b.position.set(x-q[0],y-q[1],z-q[2]);r[k]=b;return b});
- NO.forEach((k,i)=>{const p=OSSO[k][3];(p<0?m:L[p]).add(L[i])});m.castShadow=m.receiveShadow=true;m.customDepthMaterial=mProfP;m.boundingSphere=new T.Sphere(V(0,1,0),2);g.add(m);m.updateMatrixWorld(true);m.bind(new T.Skeleton(L));
+ NO.forEach((k,i)=>{const p=OSSO[k][3];(p<0?m:L[p]).add(L[i])});m.castShadow=m.receiveShadow=true;m.customDepthMaterial=mProfP;m.boundingSphere=new T.Sphere(V(0,1,0),2);g.add(m);m.updateMatrixWorld(true);m.bind(new T.Skeleton(soOssos(L)));
  // a sombra sai do corpo simples, com os mesmos ossos: no chão não dá para ver a diferença, e o detalhado tem até 21 mil triângulos
  const s=r.somb=new T.SkinnedMesh(geo,mPe);s.castShadow=true;s.customDepthMaterial=mProfP;s.boundingSphere=m.boundingSphere;m.add(s);s.bind(m.skeleton,m.bindMatrix);const tm=m.layers.test,simples=()=>{const g=m.geometry,f=(g.userData.base||g).userData.lv,q=f&&f();if(!q)return false;s.geometry=soFer(q,r);return true};
  m.layers.test=function(l){return tm.call(this,l)&&!(NASOMBRA&&simples())};s.layers.test=()=>NASOMBRA&&m.castShadow&&simples();
@@ -4217,7 +4233,7 @@ function poePecas(I,l,dn=I.dn,qb=I.qb){if(!I.m||!I.m.casa)return;I.dn=dn||{};I.q
 /* portas da casa. Ficam fechadas e abrem para o dono e para quem está no grupo dele; animal e inimigo não abrem. Quem está dentro de um cômodo fechado sempre consegue sair. I.prt: { q (a peça), x, z, y, r, ab (0 fechada, 1 aberta), la (para que lado gira) }; I.fol: as folhas todas da ilha em uma chamada */
 const FOLG={},folhaG=(q,nv=1)=>FOLG[q+'.'+nv]||(FOLG[q+'.'+nv]=larGeo([['d',0,0,0,0,nv,0]],null,{},Object.assign(new Map(),{so:true}))),inteiraP=(I,q)=>!estrago(I.dn[chavePeca(...q)]??100);
 function listaP(I){const l=I.pl.filter(p=>p[0]=='d'),v=new Map((I.prt||[]).map(p=>[p.q.join(),p]));I.prt=l.map(q=>v.get(q.join())||{q,x:q[1]*3+(q[3]?0:1.5),z:q[2]*3+(q[3]?1.5:0),y:q[4],r:q[3],ab:0,la:1});I.prtS=I.ps;const c=Mundo.comodos(I.pc);I.cmd=new Set(c.flatMap(k=>k.l.map(e=>e[0]+','+e[1])));I.folS='';
- const F_=I.fols||(I.fols={}),qt={};for(const p of I.prt){p.nv=p.q[5]||1;p.fi=qt[p.nv]=(qt[p.nv]??-1)+1}for(const v in F_)if(!(v in qt)||F_[v].instanceMatrix.count<qt[v]*2+2){I.g.remove(F_[v]);F_[v].dispose();delete F_[v]}for(const v in qt){const n=qt[v]*2+2;if(!F_[v]){const o=F_[v]=new T.InstancedMesh(folhaG(QL,+v),mLar,n+4);o.renderOrder=-1;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.q=QL;I.g.add(o);o.updateWorldMatrix(true,false)}F_[v].count=n}}
+ const F_=I.fols||(I.fols={}),qt={};for(const p of I.prt){p.nv=p.q[5]||1;p.fi=qt[p.nv]=(qt[p.nv]??-1)+1}for(const v in F_)if(!(v in qt)||F_[v].instanceMatrix.count<qt[v]*2+2){I.g.remove(F_[v]);F_[v].dispose();delete F_[v]}for(const v in qt){const n=qt[v]*2+2;if(!F_[v]){const o=F_[v]=new T.InstancedMesh(folhaG(QL,+v),mLarP,n+4);o.renderOrder=-1;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.q=QL;I.g.add(o);o.updateWorldMatrix(true,false)}F_[v].count=n}}
 const verF=(I,v)=>{for(const k in I.fols)I.fols[k].visible=v};
 const noComodo=(I,x,z)=>!!I.cmd&&I.cmd.has(floor((x-I.x)/3)+','+floor((z-I.z)/3)),donoP=I=>I===MINHA||!I.d||!I.d.n||!!grNome(I.d.n),abrePorta=I=>donoP(I)||noComodo(I,PL.x,PL.z);
 // dá para passar por esta porta agora? (ox, oz): de onde a pessoa vem
@@ -4263,7 +4279,7 @@ function refazParedes(I){I.es=estagios(I.dn);if(!I.lar)return;FEZ.push('parede q
 function poeBau(I){const u=I.d?I.d.u:undefined,b=u===0?null:u||BAU;if(!b){if(I.bauG)I.bauG.visible=false;I.bau=I.tampa=null;return}
  if(!I.bauG){const g=I.bauG=new T.Group(),c=new T.Mesh(gB,mS),t=new T.Mesh(gT,mS);vesteBau(c,t,0);c.castShadow=c.receiveShadow=t.receiveShadow=true;t.position.set(0,.66,-.4);g.scale.setScalar(1.12);g.add(c,t);I.g.add(g)}
  const y=max(altM(I.m,b[0],b[1]),pisoDe(I.pc,b[0],b[1],b[3])??pisoDe(I.pc,b[0],b[1])??-99);I.bauG.position.set(b[0],y,b[1]);I.bauG.rotation.y=b[2];I.bauG.visible=true;I.tampa=I.bauG.children[1];I.bau={x:I.x+b[0],z:I.z+b[1],y,a:b[3]|0};I.bauG.updateMatrixWorld(true)}
-{const q=new T.Mesh(gB,mLar);q.scale.setScalar(1e-4);q.castShadow=q.receiveShadow=true;q.visible=false;S.add(q)}   // só para preparar o material antes do jogo
+for(const q of[new T.Mesh(gB,mLar),new T.InstancedMesh(gB,mLarP,1)]){q.scale.setScalar(1e-4);q.castShadow=q.receiveShadow=true;q.visible=false;if(q.count)q.count=0;S.add(q)}   // só para preparar o material antes do jogo
 /* quem está no chão não atravessa a escada pelo lado nem por trás. O corrimão segura dos dois lados: quem sobe não cai para fora e quem está fora não entra pelo lado. Pulando mais alto que ele, passa */
 // PASSA_E: a partir de quantos metros de escada dá para ficar em pé embaixo dela (1,72 de corpo e .22 de madeira). Dali em diante o vão é livre, dos três lados
 const CORRI=.84,PASSA_E=1.94*3/ANDAR;
@@ -4460,7 +4476,7 @@ function corpoB(O,faz){
    for(let i=0;i<m-1;i++)for(let j=0;j<n;j++){const h=cor(i,j);if(!h)continue;const[co,g]=Array.isArray(h)?h:[h,0],q=1+(rr()-.5)*.09;c.set(co);const k=[min(1,c.r*q),min(1,c.g*q),min(1,c.b*q)],J=(j+1)%n;let v=[[i,j],[i,J],[i+1,J],[i+1,j]].map(([x,y])=>[R[x][y],nm(x,y),tinta?c.set(tinta(...R[x][y],min(x,m-2),y)).toArray():0]);if(vao){const o=[0,1,2].map(x=>(v[0][0][x]+v[1][0][x]+v[2][0][x]+v[3][0][x])/4);v=v.map(([p,z])=>[p.map((x,y)=>lerp(x,o[y],vao)),z])}tri([v[0],v[1],v[2]],k,g);tri([v[0],v[2],v[3]],k,g)}
    for(const[b,i]of[[1,0],[2,m-1]])if(fecha&b){const h=cor(i?m-2:0,0),[co,g]=Array.isArray(h)?h:[h,0];c.set(co);const k=[c.r,c.g,c.b],s=V(C[i][0]-ce[0],C[i][1]-ce[1],C[i][2]-ce[2]).normalize().toArray();for(let j=0;j<n;j++)tri([[C[i],s],[R[i][j],nm(i,j)],[R[i][(j+1)%n],nm(i,(j+1)%n)]],k,g)}}});
  const g=new T.BufferGeometry();['position','normal','color'].forEach((k,i)=>g.setAttribute(k,new T.Float32BufferAttribute(D[i],3)));g.setAttribute('aG',new T.Float32BufferAttribute(D[3],1));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(D[4],4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(D[5],4));g.setIndex(ix);g.boundingSphere=new T.Sphere(V(0,.5,0),2.6);return{O,N,g}}
-function vive({O,N,g}){const G=new T.Group(),m=new T.SkinnedMesh(g,mBi),r={g:G,m};for(const k of N){const[x,y,z,p]=O[k],q=p?O[p]:[0,0,0],b=r[k]=new T.Bone();b.position.set(x-q[0],y-q[1],z-q[2]);(p?r[p]:m).add(b)}m.castShadow=m.receiveShadow=true;m.customDepthMaterial=mProfP;m.boundingSphere=new T.Sphere(V(0,.5,0),2.6);G.add(m);m.updateMatrixWorld(true);m.bind(new T.Skeleton(N.map(k=>r[k])));G.rotation.order='YXZ';r.O=O;return r}
+function vive({O,N,g}){const G=new T.Group(),m=new T.SkinnedMesh(g,mBi),r={g:G,m};for(const k of N){const[x,y,z,p]=O[k],q=p?O[p]:[0,0,0],b=r[k]=new T.Bone();b.position.set(x-q[0],y-q[1],z-q[2]);(p?r[p]:m).add(b)}m.castShadow=m.receiveShadow=true;m.customDepthMaterial=mProfP;m.boundingSphere=new T.Sphere(V(0,.5,0),2.6);G.add(m);m.updateMatrixWorld(true);m.bind(new T.Skeleton(soOssos(N.map(k=>r[k]))));G.rotation.order='YXZ';r.O=O;return r}
 
 /* ───────── bichos: o servidor decide onde estão e o que fazem ───────── */
 const sBar=m=>{const s=soAqui(new T.Sprite(m));s.renderOrder=9;s.visible=false;return s};
@@ -5213,12 +5229,12 @@ function gados(dt){if(GD.size>MUITOS&&++vGd%20==0)[...GD.values()].sort((a,b)=>h
  for(const a of GD.values()){const K=a.jan?a.jan===meuId?jg.g:PAR.get(a.jan)?.r:null,ox=a.x,oz=a.z;let vai=a.ty;a.K=null;
   if(K&&K.visible){a.K=K;const p=K.position,q=K.rotation,f=firme(7,dt);a.gu=lerp(a.gu,a.u,f);a.gw=lerp(a.gw,a.w,f);const[x,z]=doJan(p,q.y,a.gu,a.gw),y=p.y+(a.jan===meuId?KJ():KP(PAR.get(a.jan))).a-a.gw*sin(q.x)+a.gu*sin(q.z);a.sub=min(1,(a.sub||0)+dt*2.5);a.x=lerp(a.x,x,a.sub);a.z=lerp(a.z,z,a.sub);a.y=lerp(a.y,y,a.sub);a.na=false;if(a.mas)vai=q.y+(a.gu>0?.5:-.5);a.vs=lerp(a.vs,a.mas?0:a.tv,firme(9,dt))}
   else{const f=firme(8,dt);if(hypot(a.tx-a.x,a.tz-a.z)>14){a.x=a.tx;a.z=a.tz}andaG(a,f,dt);const h=pisa(a.x,a.z,a.y),o=ondaR(a.x,a.z,1)-[.3,.3,.5,.5,.8,.24,.18][a.k]*(a.fi?.6:1);a.na=h<o;a.y=lerp(a.y,max(h,o),firme(14,dt));a.vs=lerp(a.vs,a.vt?a.vv:a.tv,firme(9,dt));if(a.vt)vai=a.vv>.2?atan2(a.tx-a.x,a.tz-a.z):a.yaw}
-  a.yaw+=dif(a.yaw,vai)*firme(8,dt);const D=hypot(a.x-cam.position.x,a.z-cam.position.z),v=D<(GD.size>MUITOS&&a.rk>=MUITOS?22:leve?60:110);a.g.visible=v;if(!v){if(a.b0)a.b0.visible=a.b1.visible=false;continue}a.g.position.set(a.x,a.y,a.z);vidaG(a,dt,D);
+  a.yaw+=dif(a.yaw,vai)*firme(8,dt);const D=hypot(a.x-cam.position.x,a.z-cam.position.z),v=D<(GD.size>MUITOS&&a.rk>=MUITOS?22:leve?60:110);a.g.visible=v;if(!v){if(a.b0)a.b0.visible=a.b1.visible=false;continue}const ve=QL>1||a.K||a.jp||naVista(a.x,a.y+.6,a.z,2.4,D),fica=!ve&&(vP+a.id)%4>0;if(!fica){const p=a.g.position;if(abs(p.x-a.x)+abs(p.y-a.y)+abs(p.z-a.z)>3e-4)p.set(a.x,a.y,a.z)}vidaG(a,dt,D);      // atrás da câmera, o corpo vai para o lugar um quadro em cada quatro. Parado, a conta nunca chega no lugar exato: menos de um milímetro não conta como movimento, e os ossos ficam como estão
   // no convés ele inclina junto com a jangada
-  if(a.K){a.g.quaternion.setFromAxisAngle(kEY,a.yaw-K.rotation.y).premultiply(K.quaternion)}else a.g.rotation.set(0,a.yaw,0);
+  if(a.K){a.g.quaternion.setFromAxisAngle(kEY,a.yaw-K.rotation.y).premultiply(K.quaternion)}else if(!fica&&abs(a.g.rotation.y-a.yaw)>2e-4||a.gK)a.g.rotation.set(0,a.yaw,0);a.gK=!!a.K;
   {const d=QL>0&&D<detD()+(a.det?1:0)&&temG(a.k,a.id%3,!!a.fi,QL)?QL:0;if(d!==(a.det||0)){a.det=d;a.b.m.geometry=peleG(a.k,a.id%3,!!a.fi,d).g}}
   {const dq=D<45?vivaQ(a,dt,a.x,a.y+.6,a.z,D):0;if(dq)poseG(a,dq)}falaG(a,D,dt);
-  if((a.jp||a.mas||a.dn)&&!a.fi&&D<46){const c=COLEIRA[a.k],ca=a.b.cab;ca.updateWorldMatrix(true,false);volta3(ca.matrixWorld,c.c,c.u,c.v,FAMG[a.k]?9:7,c.e,1);
+  if((a.jp||a.mas||a.dn&&ve)&&!a.fi&&D<46){const c=COLEIRA[a.k],ca=a.b.cab;ca.updateWorldMatrix(true,false);volta3(ca.matrixWorld,c.c,c.u,c.v,FAMG[a.k]?9:7,c.e,1);
    if(a.jp||a.mas){let Q=null,ch=-99;
     if(a.jp){const eu=a.jp===meuId,P=eu?null:PAR.get(a.jp),p=eu?H:P&&P.g.visible?P.p:null;if(p)Q=segura(p,eu?H.g:P.g,eu?PL.yaw:P.g.rotation.y,a,eu&&PL.golpe>=0?.35:1);if(!a.K)ch=chaoEm(a.x,a.z)}
     else if(K&&K.visible){K.updateMatrixWorld();const M=K.matrixWorld;kcP.set(a.x,a.y,a.z);const e=doJan(K.position,K.rotation.y,0,.5*K.scale.x),q=atan2(a.x-e[0],a.z-e[1])-K.rotation.y;kcR.set(sin(q)*.135,.87,.5+cos(q)*.135).applyMatrix4(M);Q=[kcR.x,kcR.y,kcR.z];
@@ -5463,7 +5479,7 @@ const meioB=e=>e.p?1.1:e.f.ht?e.f.ht*.55:.5;
 /* quem está fora da câmera ou longe mexe o corpo em menos quadros; a posição continua em todos. Devolve o tempo juntado desde a última vez, ou 0 para pular. Fora da câmera (a mais de 10 m): 1 de cada 4 quadros; a mais de 30 m: 1 de cada 2. minimo: para quem já tem um limite próprio */
 const VSF=new T.Frustum(),VSM=new T.Matrix4(),VSS=new T.Sphere();let vsQ=-1,vsN=0;
 function naVista(x,y,z,r,D){if(vsQ!==R.info.render.frame){vsQ=R.info.render.frame;VSF.setFromProjectionMatrix(VSM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))}VSS.center.set(x,y,z);VSS.radius=r+D*.08;return VSF.intersectsSphere(VSS)}
-function vivaQ(o,dt,x,y,z,D,r=2.4,minimo=1){const n=D>10&&!naVista(x,y,z,r,D)?4:D>30?2:minimo;o.dq=(o.dq||0)+dt;if(n>1&&(vP+(o.nq??(o.nq=vsN++)))%n)return 0;const d=min(.12,o.dq);o.dq=0;return d}
+function vivaQ(o,dt,x,y,z,D,r=2.4,minimo=1){const n=(D>10||!QL)&&!naVista(x,y,z,r,D)?4:D>30?2:minimo;o.dq=(o.dq||0)+dt;if(n>1&&(vP+(o.nq??(o.nq=vsN++)))%n)return 0;const d=min(.12,o.dq);o.dq=0;return d}
 function bichos(dt){
  navios(dt);boiaParados(dt);tirosB(dt);const q=1-Math.exp(-dt*9);uBra.value=.6+.22*sin(uT.value*2.6);
  for(const e of BI.values()){
@@ -7240,14 +7256,19 @@ function*hortaP(k,q){const ch=k+'q'+q;if(HG[ch])return HG[ch];if(k[1]=='.'&&k[0]
  return HG[ch]={n,p,o:A.normal.array,c:A.color.array,w,s,x:G.index.array}}
 /* junta as peças de uma ilha em uma malha, uma cópia para cada detalhe: Alta, Média e Leve (na Média, as duas últimas). A Leve do fim (sb) faz a sombra e o reflexo.
    it: cada canteiro com a planta dele: onde fica e os pedaços da lista de triângulos em cada detalhe. hortaM escolhe o de cada um e pula os que a câmera não vê */
-function*juntaCo(L,q){const Q=[];for(const v of q>1?[2,1,0]:q?[1,0]:[0])for(const[k,x,y,z,r,id]of L){Q.push([yield*hortaP(k,v),x,y,z,r,v,id]);yield}let n=0,m=0,m1=0;for(const e of Q){n+=e[0].n;m+=e[0].x.length;if(e[5]==q)m1+=e[0].x.length}
- const al=QL>1,p=new Float32Array(n*3),o=new Float32Array(n*3),c=new Float32Array(n*3),w=new Float32Array(n),s=al?new Float32Array(n*3):null,X=new(n>65535?Uint32Array:Uint16Array)(m),ag=[];let i=0,j=0;
- for(const[g,x,y,z,r,,id]of Q){yield;if(g.ag&&g.ag.length)ag.push({id,i,y,l:g.ag});const C=cos(r),S_=sin(r);for(let e=0;e<g.n;e++){const a=e*3,b=(i+e)*3,u=g.p[a],v=g.p[a+2],h=g.o[a],l=g.o[a+2];p[b]=x+u*C+v*S_;p[b+1]=y+g.p[a+1];p[b+2]=z+v*C-u*S_;o[b]=h*C+l*S_;o[b+1]=g.o[a+1];o[b+2]=l*C-h*S_}c.set(g.c,i*3);w.set(g.w,i);if(al)s.set(g.s,i*3);for(let e=0;e<g.x.length;e++)X[j+e]=g.x[e]+i;i+=g.n;j+=g.x.length}
- yield;const g=new T.BufferGeometry();for(const[k,a,t]of[['position',p,3],['normal',o,3],['color',c,3],['aG',w,1],...(al?[['aS',s,3]]:[])])g.setAttribute(k,new T.BufferAttribute(a,t));g.setIndex(new T.BufferAttribute(X,1));{const it=[],mp=new Map();let a=0,v0=-1,v=-1,sb=0;for(const[h,x,y,z,,e]of Q){if(e!==v0){v0=e;v++;if(!e)sb=a}const k=x+','+z;let o=mp.get(k);if(!o){mp.set(k,o={x,y,z,n:9,i:[]});it.push(o)}const u=o.i[v];if(u)u[1]+=h.x.length;else o.i[v]=[a,h.x.length];a+=h.x.length}g.userData.sb=[sb,m-sb];g.userData.it=it}if(ag.length)g.userData.ag=ag;g.computeBoundingSphere();return g}
+const HLO=170;      // a mais de 170 m, a horta inteira sai só com os triângulos maiores (30%; 15% a mais de 280 m), em um desenho só
+// os triângulos de uma peça, do maior para o menor (só a parte que se vê de longe)
+const maioresH=g=>{if(g.f)return g.f;const n=g.x.length/3,p=g.p,A=new Float32Array(n),l=[];for(let i=0;i<n;i++){const[a,b,c]=[g.x[i*3]*3,g.x[i*3+1]*3,g.x[i*3+2]*3],u=p[b]-p[a],v=p[b+1]-p[a+1],w=p[b+2]-p[a+2],r=p[c]-p[a],s=p[c+1]-p[a+1],t=p[c+2]-p[a+2];A[i]=(v*t-w*s)**2+(w*r-u*t)**2+(u*s-v*r)**2;l.push(i)}return g.f=l.sort((a,b)=>A[b]-A[a]).slice(0,ceil(n*.3)).flatMap(i=>[i*3,i*3+1,i*3+2])};
+function*juntaCo(L,q){const Q=[];for(const v of q>1?[2,1,0]:q?[1,0]:[0])for(const[k,x,y,z,r,id]of L){Q.push([yield*hortaP(k,v),x,y,z,r,v,id]);yield}let n=0,m=0,m0=0;for(const e of Q){n+=e[0].n;m+=e[0].x.length;if(!e[5])m0+=maioresH(e[0]).length}
+ const al=QL>1,p=new Float32Array(n*3),o=new Float32Array(n*3),c=new Float32Array(n*3),w=new Float32Array(n),s=al?new Float32Array(n*3):null,X=new(n>65535?Uint32Array:Uint16Array)(m+m0),ag=[];let i=0,j=0;const LO=[];      // m0: lugar da lista de longe
+ for(const[g,x,y,z,r,v,id]of Q){yield;if(!v)LO.push(j,g.f);if(g.ag&&g.ag.length)ag.push({id,i,y,l:g.ag});const C=cos(r),S_=sin(r);for(let e=0;e<g.n;e++){const a=e*3,b=(i+e)*3,u=g.p[a],v=g.p[a+2],h=g.o[a],l=g.o[a+2];p[b]=x+u*C+v*S_;p[b+1]=y+g.p[a+1];p[b+2]=z+v*C-u*S_;o[b]=h*C+l*S_;o[b+1]=g.o[a+1];o[b+2]=l*C-h*S_}c.set(g.c,i*3);w.set(g.w,i);if(al)s.set(g.s,i*3);for(let e=0;e<g.x.length;e++)X[j+e]=g.x[e]+i;i+=g.n;j+=g.x.length}
+ const lo=[m,0,0];for(const f of[0,1]){for(let a=0;a<LO.length;a+=2){const l=LO[a+1],h=ceil(l.length/6)*3;for(let k=f?h:0;k<(f?l.length:h);k++)X[j++]=X[LO[a]+l[k]]}lo[f+1]=j-m}
+ yield;const g=new T.BufferGeometry();for(const[k,a,t]of[['position',p,3],['normal',o,3],['color',c,3],['aG',w,1],...(al?[['aS',s,3]]:[])])g.setAttribute(k,new T.BufferAttribute(a,t));g.setIndex(new T.BufferAttribute(X,1));{const it=[],mp=new Map();let a=0,v0=-1,v=-1,sb=0;for(const[h,x,y,z,,e]of Q){if(e!==v0){v0=e;v++;if(!e)sb=a}const k=x+','+z;let o=mp.get(k);if(!o){mp.set(k,o={x,y,z,n:9,i:[]});it.push(o)}const u=o.i[v];if(u)u[1]+=h.x.length;else o.i[v]=[a,h.x.length];a+=h.x.length}g.userData.sb=[sb,m-sb];g.userData.it=it;g.userData.lo=lo}if(ag.length)g.userData.ag=ag;g.computeBoundingSphere();return g}
 const HFR=new T.Frustum(),HFM=new T.Matrix4(),HFS=new T.Sphere(V(),2.3),HRES=[],HD=[];
 /* os pedaços seguidos viram um só. O primeiro sai pelo three; os outros, logo depois, com tudo ainda ligado na placa (onAfterRender) */
 const hortaM=(g,I)=>{const o=new T.Mesh(g,mHor);o.onBeforeShadow=()=>{const q=o.geometry.userData.sb;if(q)o.geometry.setDrawRange(q[0],q[1])};
- o.onBeforeRender=(r,s,c)=>{const G=o.geometry,q=G.userData.sb;HRES.length=0;if(!q)return;if(ESPL.on){G.setDrawRange(q[0],q[1]);return}const L=G.userData.it,e=c.matrixWorld.elements,al=L[0].i.length>2,p=al?[17,36]:L[0].i.length>1?[36]:[];HFR.setFromProjectionMatrix(HFM.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));let u=null;HD.length=0;
+ o.onBeforeRender=(r,s,c)=>{const G=o.geometry,q=G.userData.sb;HRES.length=0;if(!q)return;if(ESPL.on){G.setDrawRange(q[0],q[1]);return}const L=G.userData.it,e=c.matrixWorld.elements,B=G.boundingSphere,dl=hypot(I.x+B.center.x-e[12],I.z+B.center.z-e[14])-B.radius;if(dl>HLO){const l=G.userData.lo;G.setDrawRange(l[0],dl>280?l[1]:l[2]);return}
+  const al=L[0].i.length>2,p=al?[17,36]:L[0].i.length>1?[36]:[];HFR.setFromProjectionMatrix(HFM.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));let u=null;HD.length=0;
   for(const t of L){HFS.center.set(I.x+t.x,t.y+.9+I.g.position.y,I.z+t.z);t.d=HFR.intersectsSphere(HFS)?hypot(HFS.center.x-e[12],HFS.center.y-e[13],HFS.center.z-e[14]):-1;if(al&&t.d>=0&&t.d<18)HD.push(t.d)}if(HD.length>5){HD.sort((a,b)=>a-b);p[0]=max(9,min(p[0],(HD[4]+HD[5])/2))}      // na Alta, só os 5 mais perto no detalhe inteiro
   for(const t of L){const d=t.d;if(d<0)continue;let n=0;while(n<p.length&&d>p[n]+(t.n<=n?.8:0))n++;t.n=n;const[a,b]=t.i[n];if(u&&u[0]+u[1]==a)u[1]+=b;else HRES.push(u=[a,b])}
   const f=HRES.shift();G.setDrawRange(f?f[0]:0,f?f[1]:0)};
@@ -9053,6 +9074,8 @@ function peixesVivos(dt){
  for(const[id,s]of CARD){s.en=clamp(s.en+(s.tem?dt:-dt)*1.6,0,1);if(!s.tem&&s.en<=0){CARD.delete(id);continue}
   // o meio do cardume segue o servidor, sem pular
   s.tx+=sin(s.ty)*s.tv*dt;s.tz+=cos(s.ty)*s.tv*dt;const q=firme(5,dt);s.x=lerp(s.x,s.tx,q);s.z=lerp(s.z,s.tz,q);s.y+=dif(s.y,s.ty)*q;s.p=lerp(s.p,s.tp,firme(4,dt));if(hypot(s.x-PL.x,s.z-PL.z)>58)continue;
+  // cardume que a câmera não vê não é calculado; na volta, os peixes recomeçam virados para onde ele vai
+  if(QL<2&&!naVista(s.x,0,s.z,8,hypot(s.x-cam.position.x,s.z-cam.position.z))){s.fora=true;continue}if(s.fora){s.fora=false;for(const f of s.f)if(f){f.X=f.Y=f.Z=undefined;f.yw=s.y;f.r=0}}
   const M=MPX[s.k],g=pxG(s.k);if(!g)continue;if(M.geometry!==g)M.geometry=g;const n=Mundo.PXN[s.k],C=PXC[s.k].C*TAM_P[s.k],ra=s.id<4000,a_=M.userData.a.array;
   for(let i=0;i<n&&M.count<NPX;i++){const f=s.f[i]||(s.f[i]={ox:0,oz:0,oy:0,ph:random()*6,yw:s.y,r:0,vv:1});f.vv=clamp(f.vv+(s.viv&1<<i?dt*.7:-dt*5),0,1);if(f.vv<=0)continue;
    const[dx,dz,h]=Mundo.peixeNo(s,i,t),x0=s.x+dx,z0=s.z+dz;let ax=0,az=0,ay=0;for(let j=0;j<G.length;j+=4){const u=x0+f.ox-G[j],v=z0+f.oz-G[j+1],d=hypot(u,v)||.01,R_=G[j+3];if(d<R_){const w=(R_-d)/d*1.15;ax+=u*w;az+=v*w;ay-=.4*(R_-d)/R_}}

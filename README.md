@@ -584,6 +584,15 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - **Sombra:** onde o sol não bate também chega menos luz do céu (`lights_fragment_end`), em todo material com luz, sem custo.
 - **Provas:** `veragua.js` (cenas: praia, mar, nau, bat, por, boia, nada, corre, peixe, pega, vitrine, sombra, custo) e `cardume.js` (regras dos peixes).
 
+### Só refaz o que se mexeu (25/12)
+
+- **Posições** (`anda` e `mexeu`, perto de `new T.Scene`): o three refazia a posição de tudo em todo quadro. Agora cada objeto guarda a última posição, giro e tamanho (`cM`) e só é refeito se um deles mudou ou se o pai mudou. Quem escreve em `matrix` à mão precisa de `matrixAutoUpdate=false`; esses são refeitos sempre.
+- **Esqueleto:** só refaz e manda para a placa os ossos que mudaram (`mv`). Osso que não segura nada fica com `visible=false` (`soOssos`), para o three não passar por ele. Esqueleto novo deve usar `new T.Skeleton(soOssos(lista))`.
+- **Animal atrás da câmera** (Leve e Média): corpo e pose um quadro em cada quatro, sem coleira. Parado, menos de 0,3 mm não conta como movimento.
+- **Cardume fora da vista** não é calculado (Leve e Média).
+- **Horta a mais de 170 m** (`HLO`, `maioresH`): só os triângulos maiores, em um desenho. De 25 para 8 mil triângulos por ilha com 24 canteiros.
+- Provas: `mat2.corpo` (posições e ossos iguais aos do three, em todo quadro), `igual.js` (imagem ponto a ponto), `longe.corpo` (horta de longe), `cpucasa.js` e `custo.corpo` (tempo). O tempo de processador caiu perto de 10% em uma ilha com 12 animais.
+
 ### Sem piscar e sem travar
 
 - **Detalhes de uma ilha com casa de andares** (`medet.js`, processador 4 vezes mais lento): de 610 para 79 ms. Os andares de cima eram feitos de uma vez; agora vão na fila (`larDepois`). A cerca dá um passo por vão.
