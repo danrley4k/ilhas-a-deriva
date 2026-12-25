@@ -526,6 +526,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - Só desenho: a madeira entra na conta no corte, como sempre.
 - **Conserto junto:** o corpo dos outros fica dentro do grupo deles, em 0,0,0. O que lia `p.g.position` ou `p.g.rotation` achava todos no meio do mapa: rosto parado, nada na mão, efeito longe. Em função que serve para qualquer pessoa, use `gDe(p)`.
 
+## Conversa com gestos (25/12)
+- **`comecaConversa(p, texto)`**, chamada em `chegaFala` (canais local e do grupo): escolhe o gesto pelo texto (`GCON`: riso, oi, não, sim, dúvida, vem, aponta; o resto fala com as mãos) e guarda em `p.con`. A boca mexe em `rosto`.
+- Quem está a até 8 m ganha `p.ouv` e vira a cabeça para quem fala (`viraPara`), concordando de vez em quando. Correr, bater ou agir desfaz.
+- Só a mão livre trabalha. Palavra nova: ponha na expressão do gesto em `GCON`.
+
 ## Falta fazer
 - **Atenção com posições (25/12):** objeto parado não é mais recalculado. Se mexer direto em `matrix` ou `matrixWorld`, use `matrixAutoUpdate=false`. Esqueleto novo: `new T.Skeleton(soOssos(lista))`. Um material não pode servir a uma malha e a um `InstancedMesh` (a porta agora usa `mLarP`).
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
