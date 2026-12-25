@@ -28,6 +28,7 @@ class Contas {
     if (c.feitos.cercado) { for (const k of ['cercado', 'cercado2']) if (c.feitos[k]) { delete c.feitos[k]; const q = M.OBRAS[k].c; for (const i in q) c.bau[i] += q[i]; } delete c.cq; if (c.mv) delete c.mv.cercado; c.recados.push({ cer: 1, em: Date.now() }); }
     // o celeiro de peças saiu do jogo (24/12): tudo o que foi gasto nele volta para o baú
     { const l = c.casa.filter(M.ehCel), q = c.qb.filter(M.ehCel), v = {}; if (l.length || q.length) { for (const p of [...l, ...q]) { const o = M.custoPeca(p[0], M.CELEIRO); for (const i in o) { c.bau[i] += o[i]; v[i] = (v[i] || 0) + o[i]; } } c.casa = c.casa.filter(p => !M.ehCel(p)); c.qb = c.qb.filter(p => !M.ehCel(p)); c.dn = {}; c.recados.push({ cel: v, em: Date.now() }); } delete c.feitos.celeiro; }
+    require('./tutor.js').comeca(c);
     migra(c);      // equipamento: c.eq e c.be
     require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};

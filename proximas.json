@@ -1,8 +1,12 @@
 [
   {
-    "n": "Morar junto",
-    "d": "Com mais camas, até 4 pessoas moram na mesma ilha, com tudo compartilhado",
+    "n": "Equipamentos na mochila",
+    "d": "Capacete, luvas, armadura, calça e botas, do couro comum ao traje raro",
     "f": 1
+  },
+  {
+    "n": "Morar junto",
+    "d": "Com mais camas, até 4 pessoas moram na mesma ilha, com tudo compartilhado"
   },
   {
     "n": "Iluminação",
@@ -18,6 +22,10 @@
   },
   {
     "n": "Armas especiais",
-    "d": "Feitas com os itens raros: martelo de fogo, sabre pirata, arpão e mais"
+    "d": "Cada uma com um efeito que se mexe, como a Espada de Fogo com a lâmina em chamas"
+  },
+  {
+    "n": "Animais e comidas novas",
+    "d": "Ovo, lã e leite de cada animal, animais novos e receitas com esses recursos"
   }
 ]
