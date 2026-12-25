@@ -57,6 +57,14 @@ const Jogo = {
     const L = G.lugar; if (L) { L.mar.salvaGado(G); L.mar.tiraCasa(L.i); } this.contas.suja(G); liga(G, H); const l = (H.co || []).filter(o => o.k === 'cama'), uso = new Set(this.gente(H).filter(o => o !== G).map(o => l.some(q => q.id === o.cama) ? o.cama : l[0] && l[0].id)), livre = l.find(o => !uso.has(o.id)); if (livre) G.cama = livre.id;
     this.contas.suja(G); this.mudouGente(H, G.n + ' agora mora aqui', 'O baú, a casa e os animais são de todos.'); manda(j, { t: 'mc', i: H.lugar.i }); this.avisaAmigos(G);
   },
+  /* alguém saiu: os limites voltam ao de quem ficou, e o que passou deles sai da ilha, do mais novo para o mais velho. O material, as sementes e as mudas voltam para o baú; os animais a mais vão embora. A casa e as camas não são desmontadas. Devolve o que saiu, em palavras */
+  cortaExtra(H) {
+    const gt = this.gente(H).length, l = H.lugar, mar = l && l.mar, il = mar && mar.ils[l.i], saiu = {}, sem = H.sem = H.sem || {}, mais = (k, n = 1) => { saiu[k] = (saiu[k] || 0) + n; }, volta = c => { for (const k in c) if (H.bau[k] !== undefined) H.bau[k] += c[k]; };
+    if (H.co) for (const k in M.COISAS) { const T = M.COISAS[k]; if (T.cama || T.muda) continue; let n = H.co.filter(o => o.k === k).length - (T.bau ? M.limBaus(gt) - 1 : M.maxDe(k, gt)); for (let i = H.co.length - 1; i >= 0 && n > 0; i--) if (H.co[i].k === k) { const [o] = H.co.splice(i, 1); n--; volta(T.c); if (o.p) sem[o.p] = Math.min(99, (sem[o.p] || 0) + 1); mais(T.n.toLowerCase()); } }
+    const t = M.limDe(M.ARVS, gt); if (H.pm && H.pm.length > t) { for (const o of H.pm.splice(t)) { sem[o.k] = Math.min(99, (sem[o.k] || 0) + 1); mais('árvore'); } if (il && il.m) mar.arvores(il); }
+    const q = M.CASTRO(gt); if (il && il.m) { const g = mar.gado.filter(a => a.dono === H.id && a.i === il.i && !a.jp && !a.mas); for (const a of g.slice(q)) { mar.gado.splice(mar.gado.indexOf(a), 1); mais('animal'); } if (g.length > q) mar.salvaGado(H); } else if (H.gado && H.gado.length > q) mais('animal', H.gado.splice(q).length);
+    const P = { animal: 'animais', árvore: 'árvores', baú: 'baús', cerca: 'cercas', porteira: 'porteiras', tocha: 'tochas', 'terra arada': 'terras aradas', lampião: 'lampiões', 'tanque de chuva': 'tanques de chuva' }; return Object.entries(saiu).map(([k, n]) => `${n} ${n > 1 ? P[k] || k : k}`).join(', ');
+  },
   // o tamanho da ilha segue quantos moram nela; só diminui se não tiver nada em cima da parte que some
   mudouGente(H, a, b, fora) {
     const l = H.lugar, mar = l && l.mar; H.tam = H.tam | 0; const quer = H.mor.length, era = H.tam; if (quer > H.tam) H.tam = quer; else for (let g = quer; g < H.tam; g++) if (this.cabeEm(H, g)) { H.tam = g; break; }
@@ -70,10 +78,10 @@ const Jogo = {
   },
   // sair (quem), por vontade própria ou porque o dono pediu. A ilha da pessoa aparece no mesmo mar; se ela está fora do jogo, aparece quando ela entrar
   saiDeCasa(j, id) {
-    const c = j.conta, av = (a, b = '') => manda(j, { t: 'av', a, b }), tira = id && id !== c.id, G = tira ? c.mor.includes(id) && this.contas.m.get(id) : c; if (!G || !G._h) return; const H = G._h, g = G.j, mar = g && g.mar ? H.lugar && H.lugar.mar : null; if (g && g.mar && !mar) return;
+    const c = j.conta, av = (a, b = '') => manda(j, { t: 'av', a, b }), tira = id && id !== c.id, G = tira ? c.mor.includes(id) && this.contas.m.get(id) : c; if (!G || !G._h) return; const H = G._h; for (const o of this.gente(H)) if (o.emp && (o === G || o.emp.d === G.id)) { if (o.j && o.j.mar) o.j.mar.fimEmp(o, 'O barco emprestado voltou para o dono', ''); else { require('./nau.js').devolve(o, this.contas.m.get(o.emp.d)); this.contas.suja(o); } } const g = G.j, mar = g && g.mar ? H.lugar && H.lugar.mar : null; if (g && g.mar && !mar) return;
     if (mar && mar.ils[H.lugar.i].atq) return av('A ilha está sendo atacada', 'Espere os piratas irem embora.'); const l = mar && this.lugarLivre(mar, G); if (mar && !l) return av('O mar está cheio', 'Não tem lugar para a outra ilha agora. Tente mais tarde.');
     solta(G); G.volta = null; if (l) { if (l.conta) mar.tiraCasa(l.i); mar.poeCasa(l.i, G, true); manda(g, { t: 'mc', i: g.mar === mar ? l.i : null }); }
-    this.contas.suja(G); this.mudouGente(H, G.n + ' foi embora', H.tam > H.mor.length ? 'A ilha só diminui quando a parte nova estiver vazia.' : 'A ilha diminuiu.');
+    const ex = this.cortaExtra(H); if (ex && H.lugar && H.lugar.mar) H.lugar.mar.mandaCo(H.lugar.mar.ils[H.lugar.i]); this.contas.suja(G); this.mudouGente(H, G.n + ' foi embora', ex ? `O limite da ilha voltou, e saiu: ${ex}. O material foi para o baú.` : H.tam > H.mor.length ? 'A ilha só diminui quando a parte nova estiver vazia.' : 'A ilha diminuiu.');
     if (g) { this.conta(g); g.mar.mostraCorpo(g); g.mar.vidaMudou(g); manda(g, { t: 'av', a: tira ? H.n + ' pediu para você sair' : 'Você saiu da ilha', b: 'A sua ilha voltou ao mar, com tudo o que tinha. Siga o mapa e vá de barco.' }); this.avisaAmigos(G); } else { G.recados.push({ mor: H.n, em: Date.now() }); this.contas.suja(G); }
   },
   // esperando alguém voltar para esta ilha, ou alguém saiu dela há pouco

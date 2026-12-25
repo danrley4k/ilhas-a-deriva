@@ -1,16 +1,8 @@
 [
   {
-    "n": "Mais espaço com mais moradores",
-    "d": "30 plantações por ilha, e o limite dobra a cada novo morador. Vale para animais e outras coisas",
-    "f": 1
-  },
-  {
-    "n": "Barco de quem mora junto",
-    "d": "Usar a jangada e o navio dos moradores mesmo com o dono fora do jogo"
-  },
-  {
     "n": "Ilhas fáceis e difíceis",
-    "d": "Dificuldade fixa por ilha, e mais monstros quando vai o grupo"
+    "d": "Dificuldade fixa por ilha, e mais monstros quando vai o grupo",
+    "f": 1
   },
   {
     "n": "Ilhas dos jogadores fixas no mar",
