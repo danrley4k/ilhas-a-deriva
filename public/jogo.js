@@ -314,6 +314,7 @@ const PCFH=(()=>{const g=R.getContext();let certo=false;try{
   for(const l of[sol,sol2]){if(!ls.includes(l)||l===sol&&!SPA.nova&&sol.shadow.map)continue;const parado=l===sol,era=[],m=l.shadow.map||alvo(l);for(const o of cena.children)if(o.visible&&!!o.userData.parado!==parado){era.push(o);o.visible=false}
    l.updateMatrixWorld();l.target.updateMatrixWorld();l.shadow.map=m.alvo;M.needsUpdate=true;NASOMBRA=true;R.info.render.frame--;desenha.call(M,[l],cena,camera);R.info.render.frame++;NASOMBRA=false;l.shadow.map=m;for(const o of era)o.visible=true;if(parado)SPA.nova=false}M.needsUpdate=false}}
 medeSombra();
+const uRj={value:new T.Vector4(1,0,-1e4,0)},RAJG='uniform vec4 uRj;float rajF(vec2 p){float q=dot(p,uRj.xy)-uRj.z;return uRj.w*smoothstep(7.,0.,q)*smoothstep(-48.,-5.,q);}\n';
 const uT={value:0},uCD={value:5},uDe={value:1};      // uDe: o que da casa fica transparente entre a câmera e a pessoa. 1 tudo; 0 nada (câmera dentro do cômodo); 2 só as paredes, nunca o telhado e o teto
 const mS=new T.MeshLambertMaterial({vertexColors:true}), mD=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}), mSI=(m=>{m.customProgramCacheKey=()=>'pedra'+(QA.agua>1);m.onBeforeCompile=s=>{grao(s,.75,.2,0,1);if(QA.agua<2)return;s.vertexShader='attribute float aG;varying float vBr;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBr=aG;');s.fragmentShader='varying float vBr;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS>0
@@ -326,11 +327,13 @@ const uPis={value:Array.from({length:8},()=>new T.Vector4())};// quem está pisa
 const FACHO=`uniform vec4 uFa[2];uniform float uFaI;float facho(vec2 p){if(uFaI<.01)return 0.;float s=0.;for(int i=0;i<2;i++){vec4 f=uFa[i];vec2 q=p-f.xy;float r=length(q);if(f.w<1.||r>f.w*1.9)continue;float da=abs(fract((atan(q.x,q.y)-f.z)/3.14159265+.5)-.5)*3.14159265/(.085+1.1/max(r,6.));s+=exp(-da*da*1.5)*smoothstep(4.,f.w*.60,r)*(1.-smoothstep(f.w*1.05,f.w*1.9,r));}return min(s,1.)*uFaI;}
 `,noFacho=s=>{s.uniforms.uFa=U.uFa;s.uniforms.uFaI=U.uFaI;s.vertexShader='varying vec2 vFw;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec4 wf=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wf=instanceMatrix*wf;\n#endif\n vFw=(modelMatrix*wf).xz;}');s.fragmentShader=FACHO+'varying vec2 vFw;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n {float fh=facho(vFw);if(fh>.004)reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.93,.74)*fh*1.15;}')};
 const vegetal=(alta,lados=T.DoubleSide,fura=false)=>{const m=new T.MeshLambertMaterial({vertexColors:true,side:lados});m.customProgramCacheKey=()=>(fura?'fura':alta?'alta':'baixa')+QA.agua;
- m.onBeforeCompile=s=>{grao(s,.55,.16,1);s.uniforms.uT=uT;s.uniforms.uPis=uPis;const NP_=alta||!QA.agua?0:QA.agua>1?8:4;if(fura)s.uniforms.uCD=uCD;if(!alta)s.uniforms.uVt=uVt;s.vertexShader=(alta?'':'attribute float aG;uniform vec2 uVt;\n')+(NP_?`uniform vec4 uPis[${NP_}];\n`:'')+(fura?'uniform float uCD;varying float vF;\n':'')+'uniform float uT;\n'+(alta?s.vertexShader:s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n if(aG>.5)vColor.rgb=color.rgb;\n#endif')).replace('#include <begin_vertex>',`#include <begin_vertex>
+ m.onBeforeCompile=s=>{grao(s,.55,.16,1);s.uniforms.uT=uT;s.uniforms.uRj=uRj;s.uniforms.uPis=uPis;const NP_=alta||!QA.agua?0:QA.agua>1?8:4;if(fura)s.uniforms.uCD=uCD;if(!alta)s.uniforms.uVt=uVt;s.vertexShader=(alta?'':'attribute float aG;uniform vec2 uVt;\n')+(NP_?`uniform vec4 uPis[${NP_}];\n`:'')+(fura?'uniform float uCD;varying float vF;\n':'')+'uniform float uT;\n'+RAJG+(alta?s.vertexShader:s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n if(aG>.5)vColor.rgb=color.rgb;\n#endif')).replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef USE_INSTANCING
  float fz=instanceMatrix[3].x*.21+instanceMatrix[3].z*.17; float am=max(position.y-.4,0.); am=am*am*.0045+am*.008;
  transformed.x+=sin(uT*1.4+fz)*am; transformed.z+=cos(uT*1.1+fz*1.3)*am*.7;
- ${alta?'':`{vec2 lg=modelMatrix[3].xz+instanceMatrix[3].xz;float al=clamp(position.y,0.,1.1),fa=dot(lg,uVt)*.24-uT*1.45,ra=max(.42+.42*sin(fa)+.30*sin(fa*2.3+1.7+lg.x*.13),0.),de=al*al*(.035+.24*ra*ra)+sin(uT*5.3+fz*11.+position.x*17.)*.016*al;vec3 v=vec3(uVt.x,0.,uVt.y)*de;transformed.xz+=vec2(dot(instanceMatrix[0].xyz,v),dot(instanceMatrix[2].xyz,v))/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz);transformed.y-=de*de*.8;vColor.rgb*=1.+.16*ra*al;}`}
+ float rj=uRj.w>.01?rajF(modelMatrix[3].xz+instanceMatrix[3].xz):0.;
+ if(rj>.01&&am>0.){vec3 v=vec3(uRj.x,0.,uRj.y)*rj*am*(7.6+1.5*sin(uT*5.3+fz*3.)+.8*sin(uT*8.7+position.y*1.3+position.x*2.1));transformed.xz+=vec2(dot(instanceMatrix[0].xyz,v),dot(instanceMatrix[2].xyz,v))/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz);transformed.y-=rj*rj*am*1.1;}
+ ${alta?'':`{vec2 lg=modelMatrix[3].xz+instanceMatrix[3].xz;float al=clamp(position.y,0.,1.1),fa=dot(lg,uVt)*.24-uT*1.45,ra=max(.42+.42*sin(fa)+.30*sin(fa*2.3+1.7+lg.x*.13),0.)+rj*(1.05+.35*sin(uT*7.3+fz*9.)),de=al*al*(.035+.24*ra*ra)+sin(uT*5.3+fz*11.+position.x*17.)*.016*al;vec3 v=vec3(uVt.x,0.,uVt.y)*de;transformed.xz+=vec2(dot(instanceMatrix[0].xyz,v),dot(instanceMatrix[2].xyz,v))/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz);transformed.y-=de*de*.8;vColor.rgb*=1.+min(.30,.16*ra*al);}`}
  ${NP_?`{vec2 lj=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xz-cameraPosition.xz;if(dot(lj,lj)<784.){vec3 wb=(modelMatrix*instanceMatrix*vec4(${alta?'position':'aG>.2?vec3(0.,position.y,0.):position'},1.)).xyz;vec2 em=vec2(0.);float ab=0.;for(int i=0;i<${NP_};i++){vec2 d=wb.xz-uPis[i].xy;float q=max(0.,1.-dot(d,d)*.95)*uPis[i].z*step(abs(wb.y-uPis[i].w-.4),1.5);em+=d*q;ab=max(ab,q);}
  if(ab>.002){float al=clamp(position.y,0.,1.3);${alta?'':'if(aG>.2){em+=vec2(.09,.05)*ab;al*=1.12;}'}vec2 e2=em/(length(em)+.04)*ab*al*.85;vec3 v=vec3(e2.x,0.,e2.y);transformed.xz+=vec2(dot(instanceMatrix[0].xyz,v),dot(instanceMatrix[2].xyz,v))/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz);transformed.y-=al*ab*.55;}}}`:''}
  ${fura?`vec3 cc=(modelViewMatrix*vec4(instanceMatrix[3].xyz+vec3(0.,3.5*length(instanceMatrix[1].xyz),0.),1.)).xyz;
@@ -1742,7 +1745,7 @@ const CM=MOVEL?3.6:2.6,NM=MOVEL?64:104,MH=CM*NM/2;
    uMa: força do mar aberto (o tempo fechado aumenta), e o lugar do Navio Mercante, em volta dele o mar é calmo.
    orla: perto da praia, a crista que vem do fundo é a mesma que quebra na areia (quebra): sobe a água de verdade, e no fim o nível da água sobe e desce junto com a lâmina que corre na areia */
 const OND=[[.30,.100,.046,1.04],[.19,-.052,.129,1.17],[.11,.205,.163,1.60],[.06,.36,-.33,2.19]],VAG=[.50,.049,.049,.825];
-U.uMa={value:new T.Vector4(.8,0,0,0)};U.uCas={value:new T.Vector4()};U.uCaT={value:new T.Vector2()};U.uRip={value:Array.from({length:8},()=>new T.Vector4(0,0,-99,0))};U.uRiC={value:new T.Vector3()};
+U.uMa={value:new T.Vector4(.8,0,0,0)};U.uCas={value:new T.Vector4()};U.uCaT={value:new T.Vector2()};U.uRip={value:Array.from({length:8},()=>new T.Vector4(0,0,-99,0))};U.uRiC={value:new T.Vector3()};U.uRj=uRj;
 const MARG=(()=>{const f=v=>{const s=String(v);return/[.e]/.test(s)?s:s+'.'},v=k=>`vec4(${OND.map(o=>f(o[k])).join()})`;return`uniform vec4 uMa;
 float marAb(vec2 p,float d){return smoothstep(6.5,11.5,d)*uMa.x*mix(1.,smoothstep(45.,110.,distance(p,uMa.yz)),uMa.w);}
 float marK(vec2 p,float d){return clamp(d/4.,.12,1.)*mix(.35,1.,smoothstep(-.2,1.6,d))*(1.-smoothstep(${f(MH*.62)},${f(MH*.95)},distance(p,uC)));}
@@ -1781,7 +1784,7 @@ void main(){vec4 w=modelMatrix*vec4(position,1.);vec2 p=w.xz,g;float d=-alt(p),a
  vR=uRM*vec4(w.x,0.,w.z,1.);
 #endif
 }`,
- fragmentShader:GL+FACHO+`uniform vec2 uCv;uniform vec4 uCas;uniform vec2 uCaT;uniform vec4 uRip[8];uniform vec3 uRiC;varying vec3 vQb;
+ fragmentShader:GL+FACHO+RAJG+`uniform vec2 uCv;uniform vec4 uCas;uniform vec2 uCaT;uniform vec4 uRip[8];uniform vec3 uRiC;varying vec3 vQb;
 // anéis: para onde a água inclina (xy) e quanto de brilho na crista (z)
 vec3 anela(vec2 p){vec3 o=vec3(0.);for(int i=0;i<8;i++){float a=uT-uRip[i].z;if(a<0.||a>3.)continue;vec2 v=p-uRip[i].xy;float r=length(v)+.001,x=r-(.06+1.05*a),la=mix(9.,3.2,min(a*.6,1.)),e=exp(-x*x*la)*uRip[i].w*exp(-a*1.15)*smoothstep(3.,2.,a),q=x*mix(15.,9.5,min(a*.5,1.));o+=vec3(v/r*cos(q)*e,max(0.,sin(q+1.2))*e);}return o;}
 #if QAG>0
@@ -1799,22 +1802,24 @@ void main(){if(uCaT.x>0.){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*
   n.xz+=vQb.yz*x*qh*(x<0.?5.2:1.5)*(.35+.65*pt)*(QAG==2?.55:1.);qf=max(A*br*max(smoothstep(-.13,-.02,x)*smoothstep(mix(.22,.55,br),.04,x)*1.25,smoothstep(0.,.15,x)*smoothstep(1.7,.2,x)*.62),(1.-vi)*(1.-qb.w)*(1.-.55*qb.w)*smoothstep(1.35,.1,d)*.95);qn=1.-.55*smoothstep(.25,1.,qb.w)-.35*vi*(1.-br);}
 #if QAG==0
  // leve: uma leitura de textura só
- vec4 h=texture2D(uN,(p*5.5+vec2(-uT*.8,uT*.6))/64.);n.xz+=(h.rg-.5)*.26*pt;n=normalize(n);
- vec3 c=mix(vec3(.17,.80,.69),vec3(.012,.42,.52),smoothstep(.1,3.4,d+q*.7));c=mix(c,vec3(.004,.135,.32),smoothstep(3.,11.,d+q*2.5));c*=(.86+.28*q)*(.5+.66*max(dot(n,uSol),0.))*mix(.2,1.,uLuz);
+ vec4 h=texture2D(uN,(p*5.5+vec2(-uT*.8,uT*.6))/64.);float rj=uRj.w>.01?rajF(p):0.;n.xz+=(h.rg-.5)*(.26+.30*rj)*pt;n=normalize(n);
+ vec3 c=mix(vec3(.17,.80,.69),vec3(.012,.42,.52),smoothstep(.1,3.4,d+q*.7));c=mix(c,vec3(.004,.135,.32),smoothstep(3.,11.,d+q*2.5));c*=(1.-.13*rj)*(.86+.28*q)*(.5+.66*max(dot(n,uSol),0.))*mix(.2,1.,uLuz);
  float fr=1.-max(dot(n,v),0.);fr*=fr;fr*=fr;c=mix(c,mix(uHor,uTop,.55),min(fr*.62,.6));
  float s=max(dot(reflect(-uAst,n),v),0.);s*=s;s*=s;s*=s;c+=uSolC*(s*.12*uLuz+(1.-uLuz+.35*uPo)*s*s*(.14+.9*smoothstep(.5,.92,h.r)));
  float f=clamp(smoothstep(.55,.05,d+(h.g-.5)*.5+sin(uT*.9+q*6.)*.16)*qn+h.b*smoothstep(1.6,.3,d)*.45+qf*(.14+1.15*h.b),0.,1.);c+=vec3(.0,.13,.11)*qh*uLuz;c=mix(c,mix(vec3(.21,.28,.40),vec3(.96,1.,.99),uLuz),f);
  float a=max(mix(.42,.98,smoothstep(0.,3.8,dp)),f*.95);a=mix(a,1.,fr*.5);
 #else
  vec4 h=texture2D(uN,(p*8.5+vec2(-uT*.9,uT*.7))/64.),e=texture2D(uN,(p*2.4+vec2(sin(uT*.5),cos(uT*.4))*1.5-uT*.22)/64.);
+ // rajada: a água arrepia e escurece onde ela passa
+ float rj=uRj.w>.01?rajF(p+(e.rg-.5)*9.):0.;vec2 ar=vec2(0.);if(rj>.01)ar=(texture2D(uN,(p*19.-uRj.xy*uT*11.)/64.).rg-.5)*rj*pt;
  // espuma rendada: a trama só aparece onde a água está rasa, na crista alta e na onda que corre para a praia
  float o=sin(uT*.9+q*6.),lz=h.b*.62+e.b*.5+(h.r-.5)*.3,cor=fract(d*.42+uT*.13+q*.45),on=smoothstep(0.,.07,cor)*smoothstep(.62,.07,cor)*smoothstep(3.4,.7,d);
  float m=max(max(smoothstep(.50,.0,d+(e.g-.5)*.4+o*.12)*1.12*qn,qf),max(on*.50,smoothstep(1.9,.2,d+o*.2)*.36)),cr=smoothstep(.34,.72,vy+(e.r-.5)*.3)*smoothstep(4.,8.,d)*smoothstep(.45,.8,e.g);
  float f=clamp(smoothstep(1.02-m,1.42-m,lz+.12)+smoothstep(.95,1.2,m)*.85+cr*(.10+.5*h.r*h.g+.35*h.b*h.r),0.,1.)*(1.-.25*pt*(1.-h.g));
  float sss=pow(max(-dot(normalize(v.xz+.0001),normalize(uSol.xz+.0001)),0.),2.)*smoothstep(-.15,.75,vy+(e.r-.5)*.35)*(1.-.6*uSol.y);
 #if QAG==1
- n.xz+=(e.rg-.5)*.2+(h.rg+h.br*.3-.65)*.26*pt;float ch=0.;if(uCv.x>.02&&dist<24.){vec3 a=anelC(p*1.7,uT*1.5)*uCv.x*(1.-smoothstep(12.,24.,dist));n.xz+=a.xy*.5;ch=a.z*.16;}n=normalize(n);
- vec3 c=mix(vec3(.13,.78,.68),vec3(.008,.40,.52),smoothstep(.1,3.2,d+q*.7));c=mix(c,vec3(.003,.115,.30),smoothstep(3.,11.,d+q*2.5));c*=.84+.32*q;c+=vec3(.01,.17,.14)*sss*uLuz+vec3(.005,.07,.07)*smoothstep(-.05,.6,vy)+vec3(.0,.13,.11)*qh*uLuz;
+ n.xz+=(e.rg-.5)*.2+(h.rg+h.br*.3-.65)*.26*pt+ar*.42;float ch=0.;if(uCv.x>.02&&dist<24.){vec3 a=anelC(p*1.7,uT*1.5)*uCv.x*(1.-smoothstep(12.,24.,dist));n.xz+=a.xy*.5;ch=a.z*.16;}n=normalize(n);
+ vec3 c=mix(vec3(.13,.78,.68),vec3(.008,.40,.52),smoothstep(.1,3.2,d+q*.7));c=mix(c,vec3(.003,.115,.30),smoothstep(3.,11.,d+q*2.5));c*=(.84+.32*q)*(1.-.15*rj);c+=vec3(.01,.17,.14)*sss*uLuz+vec3(.005,.07,.07)*smoothstep(-.05,.6,vy)+vec3(.0,.13,.11)*qh*uLuz;
  c+=vec3(.42,.55,.4)*e.b*h.b*smoothstep(4.2,.3,d)*1.1;c*=(.5+.66*max(dot(n,uSol),0.))*mix(.2,1.,uLuz);
  float fr=1.-max(dot(n,v),0.);fr*=fr;fr*=fr;vec3 rf=reflect(-v,n);c=mix(c,mix(uHor,uTop,smoothstep(0.,.5,abs(rf.y))*.8),min(fr*.8,.68));
  float s=max(dot(reflect(-uAst,n),v),0.);s*=s;s*=s;s*=s;c+=uSolC*(s*.10*uLuz+(1.-uLuz+.35*uPo)*s*s*(.16+1.15*smoothstep(.50,.92,h.r*.6+h.g*.5))+pow(s,18.)*1.3+smoothstep(.80,.97,h.r*.55+h.g*.55)*pt*s*.7);
@@ -1822,13 +1827,13 @@ void main(){if(uCaT.x>0.){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*
 #else
  // alta: ondas miúdas de uma textura feita de ondas de verdade, em três tamanhos e direções
  float lj=1.-smoothstep(60.,420.,dist),pe=1.-smoothstep(6.,46.,dist);vec4 o1=texture2D(uO,p/27.+uT*vec2(.021,.013)),o2=texture2D(uO,vec2(p.y,-p.x)/11.3+uT*vec2(-.031,.024)),o3=texture2D(uO,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)/3.9+uT*vec2(.05,-.071));
- vec2 g=(o1.rg-.5)*.5*mix(.5,1.,lj)+(vec2(-o2.g,o2.r)-vec2(-.5,.5))*.40*lj+(o3.rg-.5)*.34*pe;g+=(h.rg-.5)*uChu*.22*pt;if(uChu>.02&&dist<30.){vec3 a=(anelC(p*1.7,uT*1.5)+anelC(p*2.5+5.3,uT*1.8))*uChu*(1.-smoothstep(14.,30.,dist));g-=a.xy*.42;}g*=.35+.65*smoothstep(.0,2.2,d);
+ vec2 g=(o1.rg-.5)*.5*mix(.5,1.,lj)+(vec2(-o2.g,o2.r)-vec2(-.5,.5))*.40*lj+(o3.rg-.5)*.34*pe;g+=(h.rg-.5)*uChu*.22*pt;if(uChu>.02&&dist<30.){vec3 a=(anelC(p*1.7,uT*1.5)+anelC(p*2.5+5.3,uT*1.8))*uChu*(1.-smoothstep(14.,30.,dist));g-=a.xy*.42;}g+=ar*.55;g*=.35+.65*smoothstep(.0,2.2,d);
  n=normalize(vec3(n.x-g.x,1.,n.z-g.y));float nd=max(dot(n,v),0.),fr=.02+.98*pow(1.-nd,5.);fr=min(fr/(1.+.5*smoothstep(20.,300.,dist)),.86);
  // reflexo: o céu pela conta e as ilhas, a jangada e as pessoas pela imagem espelhada
  vec3 rf=reflect(-v,n);rf.y=abs(rf.y)+.01;vec3 re=ceuEm(normalize(rf));vec2 uv=vR.xy/vR.w,k=vec2(dot(n.xz,vec2(v.z,-v.x)),dot(n.xz,v.xz))*vec2(.10,.26)*mix(1.,.3,smoothstep(12.,100.,dist));k.y+=abs(k.y)*.25;
  vec4 r=texture2D(uR,uv+k)*.5+texture2D(uR,uv+k*1.7)*.3+texture2D(uR,uv+k*.4)*.2;if(r.a>.004)re=mix(re,pow(r.rgb/r.a,vec3(2.2)),min(r.a,1.));
  // corpo da água: some aos poucos na beira, turquesa no raso e azul profundo longe
- float ab=1.-exp(-max(dp,0.)*.62);vec3 c=mix(vec3(.10,.70,.62),vec3(.006,.36,.47),smoothstep(.2,3.6,d+q*.6));c=mix(c,vec3(.002,.085,.235),smoothstep(2.6,10.,d+q*2.2));c*=.88+.24*q;
+ float ab=1.-exp(-max(dp,0.)*.62);vec3 c=mix(vec3(.10,.70,.62),vec3(.006,.36,.47),smoothstep(.2,3.6,d+q*.6));c=mix(c,vec3(.002,.085,.235),smoothstep(2.6,10.,d+q*2.2));c*=(.88+.24*q)*(1.-.17*rj);
  c*=(.46+.62*max(dot(n,uSol),0.))*mix(.16,1.,uLuz);c+=vec3(.015,.34,.27)*sss*uLuz*(.5+1.1*o1.b)*mix(1.,.45,smoothstep(3.,9.,d))+vec3(.0,.17,.14)*qh*uLuz;
  vec3 hf=normalize(uAst+v);float nh=max(dot(n,hf),0.),ru=mix(.10,.26,smoothstep(8.,260.,dist)),r2=ru*ru,dn=nh*nh*(r2-1.)+1.,sp=r2/(3.14*dn*dn)*(.05+.95*pow(1.-max(dot(v,hf),0.),5.));sp=min(sp*1.1,5.)*(1.-.45*uChu);
  vec3 lu=uSolC*sp*mix(2.5,1.,uLuz)*(1.+.5*uPo);float a=mix(ab,1.,fr);
@@ -7931,7 +7936,7 @@ function jangada(dt){
  const K_=KJ(),fl_=flutua(B,B.x,B.z,B.yaw,K_,B.v,dt,true);
  B.y=fl_.y;jg.g.position.set(B.x,B.y,B.z);jg.g.rotation.set(fl_.p-max(0,B.v)*.004,B.yaw,fl_.r+(B.inc||0)*(K_.nau?.45:1));if(!PL.bordo)B.inc=0;
  canhoes(dt);mostraPorao();pranchas(dt);
- jg.vela.rotation.y=clamp(dif(B.yaw,vento),-1,1)*.45;jg.pano.scale.z=.7+.45*max(0,cos(vento-B.yaw))+.05*sin(uT.value*3);jg.remo.rotation.y=PL.bordo&&PL.vel>.1?-.11*sin(uT.value*4):0;uVp.value=.3+.7*max(0,cos(vento-B.yaw));uVt.value.set(sin(vento),cos(vento));if(VAGA)fant.position.set(VAGA.x,.24+ondaR(VAGA.x,VAGA.z),VAGA.z)}
+ jg.vela.rotation.y=clamp(dif(B.yaw,vento),-1,1)*.45;jg.pano.scale.z=.7+.45*max(0,cos(vento-B.yaw))+.05*sin(uT.value*3);jg.remo.rotation.y=PL.bordo&&PL.vel>.1?-.11*sin(uT.value*4):0;{const rj=rajada(B.x,B.z);RAJ.vz=lerp(RAJ.vz,rj,firme(rj>RAJ.vz?5:1.6,dt));uVp.value=.3+.7*max(0,cos(vento-B.yaw))+.55*RAJ.vz;jg.pano.scale.z+=.16*RAJ.vz;jg.vela.rotation.y+=.05*RAJ.vz*sin(uT.value*4.1)}uVt.value.set(sin(vento),cos(vento));if(VAGA)fant.position.set(VAGA.x,.24+ondaR(VAGA.x,VAGA.z),VAGA.z)}
 /* prancha de desembarque dos navios (servidor/prancha.js): baixa sozinha quando ele para perto da terra. PRS: de quem é -> { p [u, w, X, Z, h], t (0 em pé, 1 no chão), m malha, S e G as duas pontas no mundo }. MPR: a minha; MPRn: 1 se está recolhida.
    Desce tombando com o próprio peso, bate, balança e cede no meio quando alguém passa (ce: quanto; cv: a velocidade disso) */
 const PRS=new Map();let MPR=null,MPRn=0;
@@ -8294,8 +8299,23 @@ function corda(p,e){
  else if(t>=.5&&p.pux){const s=(t-.5)*.8;y+=p.pux*Math.exp(-s*42)*cos(s*140);f=t<.53}
  p.fN.position.set(x,y,z);p.fC.rotation.x=(CORDA-y)*.8;p.fB.rotation.x=(y-CORDA)*.8;
  f=f&&p===H;p.fF.scale.setScalar(f?1:1e-4);if(f)p.fF.quaternion.setFromUnitVectors(PARAB,cPu.set(.032-x,-y,-z).normalize())}
+/* ───────── rajada de vento: a cada meio minuto, mais ou menos, uma onda passa pela ilha e pelo mar no rumo do vento, e tudo mexe na mesma hora: capim, copas, folhas, poeira, cabelo, lenço e vela ─────────
+   uRj: rumo (x, z), até onde a frente já chegou e a força. A hora e a força saem do relógio do servidor, então quem está junto vê a mesma rajada. rajada(x,z) diz a força naquele lugar, para quem é mexido pelo processador; RAJG é a mesma conta no material */
+const RAJ={k:-1,o:0,vz:0,tn:0,ch:new WeakMap()};
+function rajada(x,z){const r=uRj.value;if(r.w<.01)return 0;const q=x*r.x+z*r.y-r.z;return r.w*ss(7,0,q)*ss(-48,-5,q)}
+function ventania(dt){const r=uRj.value,t=(Date.now()+horaDif)/1000%1e7,V_=34,k=floor(t/V_),s=t-k*V_-hash(k,3.1)*13;if(estado=='inicio'||medindo||s<0||s>17||hash(k,8.7)<.14&&CLI.c<.2){r.w=0;return}
+ if(RAJ.k!==k){RAJ.k=k;r.x=sin(vento);r.y=cos(vento);RAJ.o=cam.position.x*r.x+cam.position.z*r.y-95}r.z=RAJ.o+13.5*s;r.w=min(1.15,(.55+.45*hash(k,1.7))*(1+.35*CLI.c));
+ // o que voa: folha da copa, capim solto, poeira na areia e na neve
+ RAJ.tn+=dt*[3,9,18][QL];if(RAJ.tn<1)return;const n=min(4,floor(RAJ.tn));RAJ.tn%=1;
+ for(let i=0;i<n;i++){const a=random()*6.28,d=3+random()*17,x=PL.x+cos(a)*d-r.x*4,z=PL.z+sin(a)*d-r.y*4,f=rajada(x,z);if(f<.22||temTeto(x,z))continue;const I=ilhaEm(x,z,1.05);if(!I)continue;const y=chaoEm(x,z),c=chaoTipo(x,z,y);if(!c||c==5)continue;
+  if(c==4){if(random()<.45)soltaFolha(x,y+.15,z,1,.25,.75+.5*f,r.x*3.4*f,r.y*3.4*f)}else solta(x,y+.05,z,POEIRA[c],1,{e:.5,f:.12,vx:r.x*5.2*f,vy:.35,vz:r.y*5.2*f,g:-.25,s:.045,c:QL?3.2:2.2,v:.95,a:c==2?.5:.34})}
+ // das copas mais perto
+ if(random()<.55){let N=null,m=20;for(const I of ISL){if(!I.m||hypot(PL.x-I.x,PL.z-I.z)>I.m.r+20)continue;for(const o of I.nos)if(o&&o.vivo&&!o.jov&&o.k>.8&&(o.tipo=='palma'||o.tipo=='arvore'||o.tipo=='bordo')){const d=hypot(o.x-PL.x,o.z-PL.z)*(.5+random());if(d<m){m=d;N=o;RAJ.I=I}}}
+  if(N){const f=rajada(N.x,N.z);if(f>.2){const y=N.y-RAJ.I.sink+(N.tipo=='palma'?4.2:3)*N.s;if(N.tipo=='bordo')soltaB(N.x+r.x,y,N.z+r.y,2,1.5*N.s,1.6*f);else if(N.tipo!='palma'||random()<.35)soltaFolha(N.x+r.x*.8,y,N.z+r.y*.8,N.tipo=='palma'?1:QL+1,1.1*N.s,1.0,r.x*3.2*f,r.y*3.2*f)}}}}
+// quem está de chapéu segura a aba quando a rajada chega
+function comChapeu(p){if(p.rou&&p.rou[0]>0)return false;let v=RAJ.ch.get(p);if(p===H)v=vis;else if(!v)for(const P of PAR.values())if(P.p===p){v=P.vis;break}return!!v&&v[2]>>5!=1}
 /* o que a pessoa faz quando fica parada: 1 ajeita a alça, 2 procura ao longe, 3 enxuga a testa, 4 alonga. Só a mão esquerda, que costuma estar livre. t de 0 a 1 */
-const OCIO=[0,1.9,3.4,2.2,3.2,3.8,3.2,3.4,2.8,1.5],qOc=[new T.Quaternion(),new T.Quaternion()];
+const OCIO=[0,1.9,3.4,2.2,3.2,3.8,3.2,3.4,2.8,1.5,2.7],qOc=[new T.Quaternion(),new T.Quaternion()];
 function ocio(p,g,t){if(g>4){ocioC(p,g,t);return}const w=ss(0,.2,t)*(1-ss(.8,1,t)),s=sin(t*2*PI),c=p.corpo.rotation,h=p.cab.rotation;
  if(g<4){qOc[0].copy(p.bE.quaternion);qOc[1].copy(p.aE.quaternion);
   if(g==1){const u=ss(.30,.45,t)*(1-ss(.52,.66,t));alcanca(p,'E',.135,.27+.055*u,.185,.8,-.6,.1);c.x+=(.05-.10*u)*w;c.z+=.05*u*w;h.x+=(.12-.05*u)*w;h.y+=.22*w}
@@ -8314,7 +8334,7 @@ function sente(p,e,dt){
  if(dt>0){
   if((q.ts-=dt)<=0){const g=gDe(p).position,x=e.x??g.x,y=e.y??g.y,z=e.z??g.z;q.d=hypot(x-cam.position.x,z-cam.position.z);q.ts=q.d>40?1.5:.35+random()*.2;
    if(estado=='inicio'||medindo||q.d>60)q.tf=q.tc=q.q=q.ag=0;
-   else{const I=ilhaEm(x,z,1.1),T_=I&&!e.modo?chaoTipo(x,z,y):0,te=p===H?noSeco():temTeto(x,z),fo=fogoEm(x,z);q.fo=fo?ss(4.6,2.2,fo[0]):0;q.fI=fo;q.ag=T_==5?ondaR(x,z)-y:0;q.tc=te||nd?0:CLI.c;q.q=I&&I.m.b=='vulcao'?1:0;
+   else{const I=ilhaEm(x,z,1.1),T_=I&&!e.modo?chaoTipo(x,z,y):0,te=p===H?noSeco():temTeto(x,z),fo=fogoEm(x,z);q.fo=fo?ss(4.6,2.2,fo[0]):0;q.fI=fo;q.ag=T_==5?ondaR(x,z)-y:0;q.rj=te?0:rajada(x,z);if(q.rj>.5&&!q.r0&&p.oT>0&&!p.oG)p.oN=0;q.r0=q.rj>.3;q.tc=te||nd?0:CLI.c;q.q=I&&I.m.b=='vulcao'?1:0;
     q.tf=max(I&&I.m.b=='gelo'?1:0,CLI.neve*.75,q.m>.35?(U.uLuz.value<.35?.7:.32)*ss(.35,.8,q.m):0,CLI.c>.3&&!te&&U.uLuz.value<.35?.45:0)*(te?.55:1)*(1-q.fo)*(1-q.q)}}
   q.f+=clamp(q.tf-q.f,-dt*.45,dt*.16);q.c+=clamp(q.tc-q.c,-dt*.9,dt*.9);
   if(nd){q.m=1;q.h=2;q.sa=1}else if(q.ag>.06){const h=q.ag+.05;q.h=q.m<.25?h:max(q.h,h);q.m=min(1,q.m+dt*2.5)}else{q.m=max(0,q.m-dt*(.020+.045*q.fo+.02*q.q));q.h=max(.25,q.h-dt*.011)}
@@ -8326,28 +8346,34 @@ function sente(p,e,dt){
  // quem acabou de sair do mar se sacode; no frio, na chuva e no calor os gestos de quem está parado mudam
  if(q.sa&&!nd&&q.m<.55)q.sa=0;if(q.sa&&!nd&&(p.oT||0)>.7)p.oN=0;else if(!p.oG&&(q.f>.5||q.c>.35||q.q)&&p.oN>5.5)p.oN=2.5+random()*3;
  if(e.modo||e.ar||p.cai||p.aco||p.aju||p.leme||p.fg&&p.fg.w>0||e.golpe>=0||e.mart>=0||e.pega>=0||p.fu>.2)return;
+ // na rajada, o corpo faz força contra o vento
+ if(q.rj>.05||q.rl>.01){const r=uRj.value,Y=gDe(p).rotation.y;q.rl=lerp(q.rl||0,q.rj,firme(3,dt||.016));p.corpo.rotation.x-=(r.x*sin(Y)+r.y*cos(Y))*.10*q.rl;p.corpo.rotation.z+=(r.x*cos(Y)-r.y*sin(Y))*.09*q.rl}
  const f=ss(.25,.85,q.f),pa=1-ss(.4,3,vel),k=max(f*.75,q.c),c=p.corpo.rotation,h=p.cab.rotation,li=p.ocup||p.oG?0:pa;
  if(k>.01){c.x+=.10*k*(.5+.5*pa);h.x+=(.13*q.c-.03*f)*(.6+.4*pa);if(li){p.bE.rotation.z-=.07*k;p.bD.rotation.z+=.07*k;p.aE.rotation.x-=.30*f;if(!p.fer)p.aD.rotation.x-=.30*f}}
  if(f>.05){const t=uT.value+q.s,r=f*(.3+.7*pa)*ss(-.35,.4,sin(t*.9)+.4*sin(t*2.3)),a=sin(t*58),b=sin(t*51+1);c.z+=a*.022*r;h.z+=b*.030*r;h.x+=a*.016*r;if(!p.ocup){p.bE.rotation.x+=b*.055*r;p.bD.rotation.x+=a*.050*r}}}
 /* os gestos do clima, somados aos de ocio: 5 abraça e esfrega os braços, 6 sopra as mãos, 7 mão na testa contra a chuva, 8 abana o rosto, 9 sacode a água. Com ferramenta na mão, só a esquerda trabalha */
 function ocioC(p,g,t){const w=ss(0,.15,t)*(1-ss(.85,1,t)),so=p.fer||p.esc?'E':null,c=p.corpo.rotation,h=p.cab.rotation,T_=t*OCIO[g];
+ // 10: segura a aba do chapéu na rajada
+ if(g==10){c.x+=.13*w;h.x+=.12*w;c.z+=sin(T_*3.1)*.025*w;bracosG(p,w,()=>alcanca(p,'E',.165,.905+.006*sin(T_*23),.085,.95,-.10,.15),'E');return}
  if(g==5){const r=sin(T_*8.5)*.06;c.x+=.15*w;h.x+=.12*w;c.z+=sin(T_*4.2)*.03*w;c.y+=(so?-.16:0)*w;bracosG(p,w,()=>{alcanca(p,'E',-.20,.19+r,.175,.75,-.55,.45);if(!so)alcanca(p,'D',.22,.14-r,.205,-.75,-.55,.45)},so)}
  else if(g==6){const s=sin(PI*clamp((t-.24)/.20,0,1))+sin(PI*clamp((t-.56)/.20,0,1)),r=sin(T_*15)*.022*(1-min(1,s));c.x+=.10*w;h.x+=(.15+.05*s)*w;bracosG(p,w,()=>{alcanca(p,'E',.035,.535+r,.262,.85,-.6,.25);if(!so)alcanca(p,'D',-.035,.525-r,.268,-.85,-.6,.25)},so);const q=p.cl,n=t>.30&&t<.40||t>.62&&t<.72?1:0;if(q&&n&&!q.bs&&q.d<26)bafo(p,1);if(q)q.bs=n}
  else if(g==7){h.x-=.10*w;h.y+=sin(ss(.2,.85,t)*2*PI)*.42*w;c.y+=sin(ss(.2,.85,t)*2*PI)*.14*w;bracosG(p,w,()=>alcanca(p,'E',.045,.800,.225,.92,-.05,.25),'E')}
  else if(g==8){h.x-=.12*w;c.x-=.05*w;h.z+=.06*w;bracosG(p,w,()=>alcanca(p,'E',.13+sin(T_*15)*.055,.60,.315,.85,-.6,.15),'E')}
  else{const v=sin(T_*24),a=sin(PI*clamp(t*1.15,0,1));c.x+=.24*w;c.y+=v*.10*a;h.y-=v*.36*a;h.x+=.10*w;bracosG(p,w,()=>{alcanca(p,'E',.34+.05*v,-.02+.05*sin(T_*31),.24,.8,.1,-.6);if(!so)alcanca(p,'D',-.34+.05*v,-.02-.05*sin(T_*31),.24,-.8,.1,-.6)},so)}}
-function qualOcio(p){const q=p.cl,r=random(),um=p.fer=='fA'||p.esc;if(q&&!um){if(q.sa&&q.m>.55){q.sa=0;return 9}if(q.f>.5)return r<.55?5:6;if(q.c>.35&&r<.75)return r<.5?7:3;if(q.q&&r<.7)return r<.4?8:3}return um?4:1+floor(random()*4)}
+function qualOcio(p){const q=p.cl,r=random(),um=p.fer=='fA'||p.esc;if(q&&q.rj>.5&&!um&&r<.93)return comChapeu(p)?10:7;if(q&&!um){if(q.sa&&q.m>.55){q.sa=0;return 9}if(q.f>.5)return r<.55?5:6;if(q.c>.35&&r<.75)return r<.5?7:3;if(q.q&&r<.7)return r<.4?8:3}return um?4:1+floor(random()*4)}
 /* junta tudo e passa de uma pose para a outra sem tranco. Vale para mim e para os outros jogadores */
 /* o que balança sozinho: mochila, cabelo comprido e ponta do lenço. Cada um é uma mola empurrada pelo passo, pela curva e pelo vento de quem corre */
 function balancaP(p,e,dt){
  if(!p.mo||!p.cL)return;const d=clamp(dt,.001,.05),q=p.bal||(p.bal={y:p.quadril.position.y,v:0,a:p.g.rotation.y,w:0,vel:e.vel||0,m:[0,0,0,0],c:[0,0,0,0],l:[0,0,0,0]}),y=p.quadril.position.y+(e.y||0),v=clamp((y-q.y)/d,-9,9),ay=clamp((v-q.v)/d,-60,60),wy=clamp(dif(q.a,p.g.rotation.y)/d,-9,9),av=clamp(((e.vel||0)-q.vel)/d,-25,25),vel=min(9,e.vel||0),re=p.re||0;q.y=y;q.v=v;q.a=p.g.rotation.y;q.vel=e.vel||0;
+ // rajada: de que lado o vento bate no corpo (vz: de frente é negativo; vx: para a esquerda da pessoa)
+ const gp=gDe(p),rj=e.modo==2?0:rajada(gp.position.x,gp.position.z),fl=rj?rj*(.75+.25*sin(uT.value*13+re)+.18*sin(uT.value*21)):0,rw=uRj.value,sa=sin(gp.rotation.y),ca=cos(gp.rotation.y),vz=fl?(rw.x*sa+rw.y*ca)*fl:0,vx=fl?(rw.x*ca-rw.y*sa)*fl:0;
  const mol=(s,ax,az,k,c,l0,l1,l2)=>{const n=dt>.02?2:1,h=d/n;for(let i=0;i<n;i++){s[1]+=((ax-s[0])*k-s[1]*c)*h;s[0]=clamp(s[0]+s[1]*h,l0,l1);s[3]+=((az-s[2])*k-s[3]*c)*h;s[2]=clamp(s[2]+s[3]*h,-l2,l2)}},ro=p.corpo.rotation,cx=p.cab.rotation,inc=ro.x+cx.x;
  mol(q.m,clamp(-ay*.0022,-.09,.09)-av*.003,-wy*.018-ro.z*.3,210,13,-.05,.12,.10);p.mo.rotation.set(q.m[0],0,q.m[2]);p.mo.position.y=.37-clamp(q.m[1]*.004,-.018,.018);
  // cabelo de trás: o vento de quem corre levanta, o passo faz saltar e a curva joga para o lado. Nunca passa para dentro das costas
- mol(q.c,clamp(-(ro.x+p.quadril.rotation.x)*.6+vel*.062+clamp(-v*.085,-.10,.7)+av*.006+sin(re*3.1)*.012*vel,-.015,1),wy*.085-ro.y*.35-ro.z*.8+sin(re*4.4+1)*.010*vel,56,5.6,-.02,1.05,.55);p.cR.rotation.set(q.c[0]-cx.x,-cx.y*.75,q.c[2]-cx.z);
+ mol(q.c,clamp(-(ro.x+p.quadril.rotation.x)*.6+max(0,-vz)*.62+abs(vx)*.20+vel*.062+clamp(-v*.085,-.10,.7)+av*.006+sin(re*3.1)*.012*vel,-.015,1),wy*.085-ro.y*.35-ro.z*.8+vx*.50+sin(re*4.4+1)*.010*vel,56,5.6,-.02,1.05,.55);p.cR.rotation.set(q.c[0]-cx.x,-cx.y*.75,q.c[2]-cx.z);
  // cabelo da frente e dos lados
- {const f=q.f||(q.f=[0,0,0,0]);mol(f,-inc*.75+vel*.052+clamp(-v*.075,-.16,.4)+av*.011+sin(re*5.3)*.010*vel,wy*.065-(ro.z+cx.z)*.8-ro.y*.10+sin(re*4.1+2)*.010*vel,80,6,-.30,.75,.38);p.cL.rotation.set(f[0],0,f[2])}
- mol(q.l,-inc*.5-av*.020+clamp(v*.05,-.6,.05)-abs(sin(re*4.3+1))*.018*vel,wy*.10-ro.z*.7+sin(re*5.7)*.016*vel,90,6,-.85,.04,.6);p.lE.rotation.set(q.l[0],0,q.l[2])}
+ {const f=q.f||(q.f=[0,0,0,0]);mol(f,-inc*.75-vz*.42+vel*.052+clamp(-v*.075,-.16,.4)+av*.011+sin(re*5.3)*.010*vel,wy*.065-(ro.z+cx.z)*.8-ro.y*.10+vx*.36+sin(re*4.1+2)*.010*vel,80,6,-.30,.75,.38);p.cL.rotation.set(f[0],0,f[2])}
+ mol(q.l,-inc*.5-max(0,vz)*.75-abs(vx)*.25-av*.020+clamp(v*.05,-.6,.05)-abs(sin(re*4.3+1))*.018*vel,wy*.10-ro.z*.7+vx*.60+sin(re*5.7)*.016*vel,90,6,-.85,.04,.6);p.lE.rotation.set(q.l[0],0,q.l[2])}
 /* ───────── rosto: piscar, olhar, sobrancelhas e boca. Só para quem está perto da câmera.
    Cinco ossos presos na cabeça: ol (íris, gira em volta do meio da cabeça; o recuo em z diz ao material quanto a pálpebra fecha), sE e sD (sobrancelhas), bC (cantos da boca) e bL (lábio de baixo)
    Cada cara: [pálpebra, sobrancelha sobe, inclina (mais: brava, menos: triste), canto da boca, abre a boca, largura] ───────── */
@@ -9220,7 +9246,7 @@ let tApg=0;function fogoChuva(dt){if((tApg-=dt)>0)return;tApg=.4;const c=estado!
  if(v!==!!I.apg){I.apg=v;if(D<30&&estado!='inicio'){SOM.chia();solta(x,l[3]+.45-I.sink,z,v?'#e6e6e3':'#ffb04a',v?QL?9:5:QL?12:6,v?{e:.5,f:.5,vy:1.5,g:.5,s:.07,c:2,v:1.5,a:.45}:{e:.35,f:.9,vy:2.4,g:-1,s:.03,v:1})}if(v&&I===MINHA&&D<60&&(I.fg&&I.fg.n||I.cz&&I.cz.l.length))aviso('A chuva apagou a fogueira','Ela continua sozinha quando a chuva passar. Um telhado por cima protege.',4200)}
 }}
 function efeitos(dt){
- fogoChuva(dt);fogoVivo(dt);tFum-=dt;if(tFum<=0){tFum=.16;if(!PL.nada&&!PL.bordo)faiscaA(H);for(const P of PAR.values())if(P.on&&!P.modo&&hypot(P.x-PL.x,P.z-PL.z)<18)faiscaA(P.p);fogoP=null;let md=70;const c=estado=='inicio'?ISL[0]:PL;for(const I of ISL){const d=hypot(c.x-I.x,c.z-I.z);if(I.m.b=='vulcao'&&d<130&&!leve&&random()<.34){const a=random()*6.28,r=random()*3.4,y=I.m.topo-3.3-I.sink;solta(I.x+cos(a)*r,y,I.z+sin(a)*r,cLv.set(random()<.5?'#ff9a2a':'#ff5a10').multiplyScalar(lerp(46,3.2,ss(.1,.75,U.uLuz.value))),QL==2?6:3,{e:.3,f:1.5,vy:6.2,g:-9.5,s:.075,v:1.5,q:y-.4})}if(I.fogo&&I.f&1&&(!I.apg||I.fk>.03||I.fb>.05)&&d<md){md=d;fogoP=I}}
+ ventania(dt);fogoChuva(dt);fogoVivo(dt);tFum-=dt;if(tFum<=0){tFum=.16;if(!PL.nada&&!PL.bordo)faiscaA(H);for(const P of PAR.values())if(P.on&&!P.modo&&hypot(P.x-PL.x,P.z-PL.z)<18)faiscaA(P.p);fogoP=null;let md=70;const c=estado=='inicio'?ISL[0]:PL;for(const I of ISL){const d=hypot(c.x-I.x,c.z-I.z);if(I.m.b=='vulcao'&&d<130&&!leve&&random()<.34){const a=random()*6.28,r=random()*3.4,y=I.m.topo-3.3-I.sink;solta(I.x+cos(a)*r,y,I.z+sin(a)*r,cLv.set(random()<.5?'#ff9a2a':'#ff5a10').multiplyScalar(lerp(46,3.2,ss(.1,.75,U.uLuz.value))),QL==2?6:3,{e:.3,f:1.5,vy:6.2,g:-9.5,s:.075,v:1.5,q:y-.4})}if(I.fogo&&I.f&1&&(!I.apg||I.fk>.03||I.fb>.05)&&d<md){md=d;fogoP=I}}
   if(fogoP&&(fogoP.fk??1)>.3){const f=fogoP.fogo.position;solta(fogoP.x+f.x,f.y+1-fogoP.sink,fogoP.z+f.z,'#ff9a3c',1,{e:.45,f:.35,vy:1.9,g:.5,s:.032,v:1.3});if(QL&&random()<.5)solta(fogoP.x+f.x,f.y+1.5-fogoP.sink,fogoP.z+f.z,'#b3aca6',1,{e:.20,f:.10,vy:1.9,g:1.9,s:.10,c:3.8,v:2.8,vx:.30})}}
  if(fogoP&&fogoP.m&&fogoP.fogo){const f=fogoP.fogo;const cl=1.25-U.uLuz.value,tr=sin(uT.value*11)*.09+sin(uT.value*23)*.07+sin(uT.value*4.3+sin(uT.value*1.7)*2)*.10;const fk=fogoP.fk??1,fb=fogoP.fb??1,ch=pow(fk,.7);brasa.intensity=(36*fk+3.5*fb*(1-fk))*(1+tr*(1+.8*(1-fk)))*cl;brasa.position.set(fogoP.x+f.position.x,f.position.y+1.3-fogoP.sink,fogoP.z+f.position.z);f.scale.set((1+sin(uT.value*13)*.08)*lerp(.34,1,fk),max(.02,(1+sin(uT.value*9)*.14+(1-fk)*.22*sin(uT.value*27))*ch),1);f.updateMatrixWorld()}else brasa.intensity=0;luzForja(dt);faroisVivos();brasaViva();clarTi(dt);oficinas(dt);fumo();rastros(dt);chaoVivo(dt);aros(dt);gaivotas(dt);riscos(dt);efeArmas(dt);precipita(dt);vidas(dt);
  if(jg.leme.visible){const v=lerp(jg.vl||0,clamp((B.inc||0)*4.6,-.62,.62),firme(6,dt));jg.vl=v;for(const m of jg.folhas)m.rotation.y=v}

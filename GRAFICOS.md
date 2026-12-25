@@ -508,6 +508,12 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Sentada (volta de 24 s, `VG_` e `G_J`):** esquenta as mãos, abraça os joelhos e joga um graveto (`SOLTOS.lenha`, na mão e no ar por `maoFogo`), que solta faísca.
 - É só desenho: `PL` e o que vai para o servidor não mudam, e a mesma conta vale para os outros jogadores. Pés e quadril acham o chão com `chaoEm` uma vez, ao sentar.
 
+## Rajada de vento (25/12)
+- **`ventania(dt)`** (em `efeitos`): a cada 34 s, mais ou menos, uma frente passa no rumo de `vento`. A hora e a força saem do relógio do servidor, então quem está junto vê a mesma. Na chuva é mais forte.
+- **`uRj`** (rumo x e z, até onde a frente chegou, força) vale nos materiais, com `RAJG` e `rajF(p)`; **`rajada(x,z)`** é a mesma conta no processador, de 0 a 1,15. Sem rajada, a força é 0 e o material pula a conta.
+- **O que mexe:** capim e copas (`vegetal`), água que arrepia e escurece (mar), vela (`uVp`), cabelo e lenço (`balancaP`), corpo inclinado e a mão que segura o chapéu (gesto 10 em `ocioC`), folhas, capim solto e poeira. Nenhuma chamada de desenho a mais.
+- **Para o som (outro chat):** `rajada(PL.x,PL.z)` pode somar no `vento` de `Som.ambiente`, para o assobio subir junto.
+
 ## Falta fazer
 - **Atenção com posições (25/12):** objeto parado não é mais recalculado. Se mexer direto em `matrix` ou `matrixWorld`, use `matrixAutoUpdate=false`. Esqueleto novo: `new T.Skeleton(soOssos(lista))`. Um material não pode servir a uma malha e a um `InstancedMesh` (a porta agora usa `mLarP`).
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
