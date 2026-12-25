@@ -378,6 +378,13 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - **Mensagens:** `ne` (entregar), `np` (peça), `nr` (consertar) e `ub` (trocar), todas com `b` = 0 ou 1; `ca` (tiro); de volta, `ub`, `nn` e `ct`.
 - Provas: `barcos.js` (só o servidor), `verbarcos.js` (janela, cais e 2º barco), `vernau.js` (leme e canhão), `naudois.js` (carona) e `galnau.js` (fotos).
 
+## Limites da ilha (25/12)
+
+- Os números de `COISAS[..].max`, `CASTRO`, `ARVS`, `BAUS` e `MAX_PECAS` valem para um morador e dobram a cada novo (`limDe`, `maxDe`, `limBaus`, `pecasMax`, em mundo.js): plantação, animais e árvores 30, 60, 120, 240. A casa para em 960 peças; camas são uma por morador.
+- Quem saiu: `cortaExtra` (morar.js) tira o que passou do limite, do mais novo para o mais velho. Material vai para o baú, sementes e mudas voltam, animais a mais vão embora. Casa e camas ficam.
+- Quem já tinha mais do que o limite antes desta versão não perde nada; só não põe mais.
+- Prova: `limites.js`.
+
 ## Arco em 1ª pessoa (25/12)
 
 - Segurar o ataque com o arco leva a câmera ao olho (`primeira`, em jogo.js): a cabeça some, o corpo gira junto da vista e o arco fica sempre na frente. No computador o cursor fica preso (`prendeRato`), então o mouse mira sem parar na borda; no celular é o dedo.

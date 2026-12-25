@@ -23,7 +23,7 @@ module.exports = {
   // planta a muda k em (x, z) da ilha, contado do meio dela. Devolve true se deu
   poeMuda(j, il, k, x, z) {
     const c = j.conta, nao = (a, b = '') => { manda(j, { t: 'av', a, b }); return false; }; if (!(c.sem && c.sem[k] > 0)) return nao('Você não tem esta muda', 'Use a pá em uma árvore.'); const T = Object.keys(M.COISAS).find(n => M.COISAS[n].muda === k), ag = Date.now();
-    const e = M.podeCoisa(il.m, il.pc, n => il.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, T, x, z, 0).e; if (e) return nao(e);
+    const e = M.podeCoisa(il.m, il.pc, n => il.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, T, x, z, 0, undefined, 0, this.jogo.gente(c).length).e; if (e) return nao(e);
     const [a, b] = M.MUDA[k].e; c.sem[k]--; c.pm = c.pm || []; c.pm.push({ k, x: r2(x), z: r2(z), r: r2(random() * 6.28), s: r2(a + random() * (b - a)), ate: ag + M.MUDA[k].T * 1000 / RAPIDO }); this.mudouArv(il); this.xp(c, 2); this.mudou(j); manda(j, { t: 'cv', k: 'plantou', x: r2(il.x + x), z: r2(il.z + z) }); return true;
   },
   // rega as mudas que ainda crescem perto da pessoa: o que falta passa na metade do tempo. Uma vez por muda. Devolve quantas
