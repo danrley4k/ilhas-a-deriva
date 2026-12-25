@@ -520,6 +520,12 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Desenho:** `SOLTOS.golfinho` e `SOLTOS.baleia`, focinho em z=0. O material `mMar_` dobra o corpo pelo caminho do salto (`aJ`, `aK`), sem ossos. Uma chamada para todos os golfinhos e uma para a baleia, só quando aparecem.
 - **Peso** (Leve, Média e Alta): 3, 4 e 5 golfinhos. Na Alta, 3,1 mil triângulos cada um, e a baleia 4,1 mil.
 
+## Tora no ombro (25/12)
+- **`comecaTora(p, tipo)`**, chamada em `natureN` quando a árvore cai, para quem deu o golpe (`d.q`). `p.ton` guarda o tempo; `poseTora` faz a pessoa e `maoTora` desenha a tora (`SOLTOS.ombro`, e `ombrob` para o bordo) na malha das coisas de mão, sem material novo.
+- Depois que a árvore encosta no chão (1,95 s), pega, põe no ombro esquerdo e guarda depois de 9 m andando ou 13 s. Bater, comer, nadar ou qualquer ação guarda na hora.
+- Só desenho: a madeira entra na conta no corte, como sempre.
+- **Conserto junto:** o corpo dos outros fica dentro do grupo deles, em 0,0,0. O que lia `p.g.position` ou `p.g.rotation` achava todos no meio do mapa: rosto parado, nada na mão, efeito longe. Em função que serve para qualquer pessoa, use `gDe(p)`.
+
 ## Falta fazer
 - **Atenção com posições (25/12):** objeto parado não é mais recalculado. Se mexer direto em `matrix` ou `matrixWorld`, use `matrixAutoUpdate=false`. Esqueleto novo: `new T.Skeleton(soOssos(lista))`. Um material não pode servir a uma malha e a um `InstancedMesh` (a porta agora usa `mLarP`).
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
