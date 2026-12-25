@@ -42,7 +42,7 @@ module.exports = {
   // pega do chão. id: o número que ele tem lá
   apanhaEq(j, id) {
     const v = this.dentro(j), c = j.conta; if (!v || !v.o || !v.o.eq) return this.janela(j); const i = v.o.eq.findIndex(e => e.id === id); if (i < 0) return this.janela(j); if (cheia(c)) { manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); return false; }
-    const [e] = v.o.eq.splice(i, 1); this.ganhaEq(j, novo(c, e.k, e.r, e.u)); manda(j, { t: 'eqg', k: e.k, r: e.r }); this.vazioOuMostra(v); return true;
+    const [e] = v.o.eq.splice(i, 1); this.ganhaEq(j, Object.assign(novo(c, e.k, e.r, e.u), e.m || e.s ? { m: e.m, s: e.s } : {})); manda(j, { t: 'eqg', k: e.k, r: e.r, m: e.m || undefined }); this.vazioOuMostra(v); return true;
   },
   vazioOuMostra(v) { const o = v.o, vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length); if (v.caixa) return; if (vazia) this.tiraBolsa(o); else { if (o.s) this.todos({ t: 'bo', b: this.desenho(o) }); this.mostra(o); } },
   // d: 1 guarda no baú de casa, 0 pega
@@ -58,6 +58,15 @@ module.exports = {
     if (sobe) { if (e.r >= 2) return; if (!inteiro(e)) return nao('Está quebrado', 'Conserte antes de melhorar.'); const q = M.melhoraEq(e.k, e.r); if ((c.moedas | 0) < q.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); if (!this.paga(c, q.c, !em)) return nao('Falta material'); c.moedas -= q.m; e.r++; e.u = M.durMax(e.k, e.r); this.xp(c, 10 * (e.r + 1)); }
     else { if (e.u >= mx) return; const q = M.consertoEq(e.k, e.r, e.u); if (nv) { if ((c.moedas | 0) < q.m) return nao('Faltam moedas', 'Faça missões ou venda alguma coisa.'); c.moedas -= q.m; } else if (!this.paga(c, q.c, !em)) return nao('Falta material'); e.u = mx; }
     if (!c.eq.some(o => o.on && M.EQUIP[o.k].f === M.EQUIP[e.k].f)) poe(c, e); else sinc(c); manda(j, { t: 'bg', k: e.k, r: e.r, s: sobe ? 1 : 0 }); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j);
+  },
+  /* aprimorar, só com o Mestre Bigorna. d: { id, l: usar a Lágrima de Fantasma, t: usar o Amuleto }. Deu errado: o que foi pago se perde; no +4 e no +5 a arma também perde um nível, a não ser com o amuleto (que só é gasto nessa hora) */
+  aprimora(j, d) {
+    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), e = c.eq.find(e => e.id === d.id); if (!e || !this.aBordo(j) || !M.MELF.includes(M.EQUIP[e.k].f)) return; const n = (e.m | 0) + 1, A = M.APRI[n]; if (!A) return;
+    if (!e.r) return nao('A arma comum quebra de vez', 'Melhore para incomum antes de aprimorar.'); if (!inteiro(e)) return nao('Está quebrada', 'Conserte antes de aprimorar.'); if ((c.moedas | 0) < A.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); for (const k in A.r) if (this.temRaro(c, k) < A.r[k]) return nao('Falta ' + M.RAROS[k].n, M.RAROS[k].o + '.');
+    const l = !!d.l && M.chanceM(e, false) < 1 && this.temRaro(c, 'lagrima') > 0, p = M.chanceM(e, l); c.moedas -= A.m; for (const k in A.r) this.tiraRaro(c, k, A.r[k]); if (l) this.tiraRaro(c, 'lagrima', 1); const deu = random() < p; let am;
+    if (deu) { e.m = n; delete e.s; this.xp(c, 15 * n); } else { e.s = (e.s | 0) + 1; if (A.cai) { if (d.t && this.temRaro(c, 'amuleto') > 0) { this.tiraRaro(c, 'amuleto', 1); am = 1; } else e.m = n - 2; } }
+    sinc(c); manda(j, { t: 'mel', id: e.id, k: e.k, r: e.r, n: e.m | 0, ok: deu ? 1 : 0, am }); this.mudou(j, true); this.jogo.contas.suja(c); this.veste(j); console.log('aprimorou:', c.n, e.k, '+' + n, deu ? 'deu certo' : 'deu errado');
+    if (deu && n === 5) { const s = JSON.stringify({ t: 'av', a: `${c.n} fez uma arma +5!`, b: M.OBRAS[e.k].n + ', no Mestre Bigorna.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s); }
   },
   /* ── enxada e pá ── */
   ara(j, d) {

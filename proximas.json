@@ -1,12 +1,8 @@
 [
   {
-    "n": "Aprimorar armas",
-    "d": "De +1 a +5 com o Mestre Bigorna, usando moedas e Pó de Estrela. Às vezes dá errado",
-    "f": 1
-  },
-  {
     "n": "Armas especiais",
-    "d": "Cada uma com um efeito que se mexe, como a Espada de Fogo com a lâmina em chamas"
+    "d": "Cada uma com um efeito que se mexe, como a Espada de Fogo com a lâmina em chamas",
+    "f": 1
   },
   {
     "n": "Animais e comidas novas",
