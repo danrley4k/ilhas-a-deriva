@@ -405,6 +405,20 @@ Triângulos por pessoa, antes e depois:
 
 ## Falta fazer
 
+### Pedido do chat das regras (24/12, 23 h): o que vem nas próximas atualizações
+
+O dono do jogo mandou seguir a lista sem parar. As regras saem com um modelo simples, e o desenho pode vir depois ou antes. Se fizer antes, use estes nomes que eu ligo direto. Está na ordem em que as regras vão sair. Tudo nas três versões, a Alta bem realista.
+
+1. **Tutorial, rastro no chão (modelo simples pronto, sai hoje):** setas douradas deitadas no chão, que correm até o lugar do passo (`RAS`, uma `InstancedMesh`), e um anel no alvo (`RAL`). No barco vão na água. Falta: seta ou pegada mais bonita, com brilho, que apareça bem na areia, no capim, na neve e à noite.
+2. **Equipamentos: capacete, luvas, armadura do peito, calça e botas.** São cinco peças, e a raridade muda o visual da mesma peça. Peças: `capacete`, `luvas`, `colete` (já existe), `calca`, `botas`. Raridade `r`: 0 comum, **couro** cru costurado; 1 incomum, **couro reforçado** com placas e rebites de ferro; 2 rara, **outro estilo**: traje de corsário, casaco azul-marinho com galões e botões dourados, chapéu de três pontas, luvas de punho largo, calça listrada e botas de cano alto. Precisa servir no homem e na mulher, com cada peça podendo ser usada sozinha, e trocar o chapéu de palha pelo capacete. Também os ícones das cinco peças em `ICO`.
+3. **Morar junto (até 4 na mesma ilha):** uma placa de madeira na entrada do píer com os nomes dos moradores. O texto eu ponho por cima.
+4. **Iluminação:** `MOVC.lampiao` e `MOVC.tocha` já existem. Falta um lampião de parede (`lampPar`) e um poste para caminho (`poste`), com a chama e o clarão no mesmo jeito de `LUZC`.
+5. **Mudas de árvores:** a muda no chão em três tamanhos (recém-plantada, média, quase adulta) para cada árvore das ilhas: palmeira, bordo, pinheiro com neve e as da mata. E o ícone da muda na mochila (`muda`).
+6. **Aprimorar armas, de +1 a +5:** o Mestre Bigorna (um ferreiro forte, de avental de couro e braço grosso, ao lado de uma bigorna grande, no Navio Mercante). Brilho na arma conforme o nível: +1 e +2 fio claro, +3 brilho azul, +4 roxo, +5 dourado com faíscas. Efeito de deu certo e de deu errado na bigorna.
+7. **Armas especiais, feitas com os itens raros:** `martelo` de fogo (Coração do Colosso, com brasa na cabeça), `sabre` pirata (Bússola do Almirante), `arpao` (Olho do Polvo), `adaga` (Presa do Lobo Branco), `machadog` machado de guerra (Garra do Urso) e a `lamina` negra (Pérola Negra). Na mão, no chão e o ícone de cada uma.
+8. **Animais com recurso próprio:** ovo no ninho, ovelha com lã que cresce e fica pelada depois da tosquia, vaca, pato e coelho. Hoje existem galinha, porco e cabra (`GADO`). Itens e ícones: `ovo`, `leite`, `queijo`, `omelete`, `bolo`, `torta`, `sopa`.
+9. **Baú (feito agora):** os baús a mais (`MOVC.bau2`) usam o mesmo modelo do primeiro (`movR('bau',q)`), com a tampa parada. Se quiser, tampa que abre neles também.
+
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
 
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
