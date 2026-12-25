@@ -8754,6 +8754,76 @@ function noFogo(p,e,dt){
 // o graveto na mão e no ar
 function maoFogo(p,y){const j=p.fg;if(!j||j.k<1)return;const T_=j.t+j.s,cy=T_%VG_,G=G_J;if(cy<G[0]-3||cy>G[3]+.46)return;if(!itemMao('lenha')||cy<G[1]-.12||j.n===floor(T_/VG_))return;const u=clamp((cy-G[3])/.45,0,1);vG2.set(0,-.315,.018).applyMatrix4(p.aD.matrixWorld);
  if(u>0){if(!j.l0)j.l0=vG2.toArray();vG2.set(lerp(j.l0[0],j.X,u),lerp(j.l0[1],j.Y+.36,u)+sin(PI*u)*.34,lerp(j.l0[2],j.Z,u))}else j.l0=null;qG.setFromEuler(eG.set(-.25+u*5.5,y+1.35,.1,'YXZ'));mG1.compose(vG2,qG,vB.setScalar(ss(G[1]-.12,G[1]+.05,cy)));poeMao('lenha',mG1)}
+/* ───────── golfinhos e baleia: só enfeite, não atacam nem são pescados ─────────
+   O corpo é um só (golfinhoG, baleiaG), com o focinho em z=0 e o rabo para trás; quem dobra é o material, que faz a espinha seguir o caminho do salto (aJ: quanto andou, meio comprimento do salto, altura e fundura; aK: rabo erguido, batida e giro).
+   Lugar e hora saem do relógio do servidor: num barco andando em mar fundo, às vezes um grupo de golfinhos acompanha; e em cada pedaço do mar de 260 m passa, de tempos em tempos, uma baleia ou um grupo */
+const corpoM=(F,N,cor,o={})=>{const{sup,Z}=F,h=hermG(N.map(([z,c,b,w])=>[(c+b)/2,z,w,(c-b)/2])),f=(u,a,k=1)=>{const r=h(u),t=(a-.25)*2*PI;return[cos(t)*max(.0004,r[2])*k,r[0]+sin(t)*r[3]*k,r[1]]};
+ sup((u,a)=>{const p=f(u,a);return o.des?o.des(p,u,a):p},o.nu||Z(12,24,56),o.na||Z(8,14,32),{eixo:u=>{const r=h(u);return[0,r[0],r[1]]},tipo:13,cor:(x,y,z,u,a)=>cor(u,-cos(a*2*PI),a,z)});return{f,h,no:(u,S,k=1)=>f(u,.25+Math.asin(S)/(2*PI),k)}};
+// nadadeira cheia: da raiz (p) para a ponta no rumo d, c: larguras da raiz à ponta, e: grossura, cu: quanto a ponta cai para trás
+const nadaM=(F,p,d,L,c,e,cu,cor)=>{const{sup,Z}=F,n=unG(crG(d,[0,0,1])),k=(v)=>{const w=v*(c.length-1),i=min(c.length-2,floor(w));return lerp(c[i],c[i+1],w-i)},me=v=>[p[0]+d[0]*L*v,p[1]+d[1]*L*v,p[2]+d[2]*L*v-cu*pow(v,1.7)];
+ sup((v,a)=>{const m=me(v),t=a*2*PI,q=k(v),g=e*(1-.75*v)*(1-.35*cos(t)),X=cos(t)*q*.5,Y=sin(t)*g*min(1,q*8);return[m[0]+n[0]*Y,m[1]+n[1]*Y,m[2]+X]},Z(4,8,18),Z(5,8,14),{eixo:me,tipo:13,cor:(x,y,z,v,a)=>typeof cor=='function'?cor(v,sin(a*2*PI),cos(a*2*PI)):cor})};
+SOLTOS.golfinho=F=>{const{esf,fio,Z}=F,em=ruido,C_=(u,S,a,z)=>{const l=.18-.35*ss(.25,.55,u)*(1-ss(.62,.9,u))+.05*sin(u*9),k=miG(miG('#f7f9f6','#8fa9bd',ss(-.66,-.30,S+l*.4)),'#3f566c',ss(.02,.42,S+l));return u<.13?miG(k,'#5b6f80',.35*ss(-.2,.5,S)):k},B=corpoM(F,[[0,.012,-.030,.022],[-.045,.040,-.052,.043],[-.15,.052,-.068,.055],[-.205,.074,-.085,.074],[-.255,.142,-.110,.110],[-.37,.200,-.155,.155],[-.60,.236,-.205,.196],[-.90,.256,-.235,.216],[-1.18,.240,-.222,.198],[-1.48,.185,-.165,.142],[-1.78,.122,-.105,.082],[-2.02,.078,-.070,.042],[-2.16,.040,-.040,.026],[-2.22,.010,-.010,.010]],C_);
+ nadaM(F,[0,.215,-1.02],[0,1,-.10],.27,[.36,.26,.15,.03],.026,.17,(v)=>miG('#465a6d','#3a4c5d',v));for(const s of[1,-1]){nadaM(F,[s*.155,-.115,-.60],unG([s*.72,-.62,-.12]),.40,[.17,.16,.11,.03],.022,.20,(v)=>miG('#54687a','#3d4f60',v));nadaM(F,[s*.012,0,-2.10],unG([s,0,-.18]),.33,[.20,.17,.11,.03],.020,.13,(v)=>miG('#4a5d6e','#38495a',v));
+  const p=B.no(.232,-.02,.97);esf([s*p[0],p[1],p[2]],[.016,.019,.019],[s,0,.1],Z(2,4,8),Z(5,8,12),PI,{tipo:5,cor:'#15181c'});if(Z(0,1,1))fio([[s*.012,-.018,.004,.0028],[s*.050,-.030,-.10,.0034],[s*.082,-.028,-.20,.0032],[s*.108,-.006,-.275,.0016]],Z(2,5,10),4,{cor:'#33424f',ref:[0,1,0]})}};
+SOLTOS.baleia=F=>{const{esf,Z}=F,alta=Z(0,0,1),cr=(u,S,a,z)=>{const p=ss(.05,-.45,S)*ss(.50,.40,u),su=Z(0,1,1)?ss(.35,.85,abs(sin(a*2*PI*11)))*p:0,m=ruido(u*31+7,a*23),k=miG('#33485c','#506880',.5*m+.35*ss(.2,.9,S)),b=miG(k,'#c9d2d5',p*(.55+.45*ss(.35,.6,m)));return miG(miG(b,'#54636f',su*.7),'#aab6ba',ss(.80,.88,ruido(u*67+3,a*59))*.5)};
+ const B=corpoM(F,[[0,.10,-.42,.30],[-.35,.34,-.78,.72],[-1.1,.62,-1.18,1.08],[-2.1,.88,-1.52,1.42],[-3.4,1.10,-1.68,1.60],[-5.0,1.20,-1.56,1.60],[-6.8,1.08,-1.24,1.28],[-8.4,.80,-.86,.86],[-9.8,.54,-.52,.48],[-11.0,.34,-.32,.27],[-11.7,.20,-.20,.17],[-12.0,.05,-.05,.05]],cr,{na:Z(9,18,44),nu:Z(12,22,54),des:alta?(p,u,a)=>{const S=-cos(a*2*PI),k=1-.030*ss(.05,-.45,S)*ss(.50,.40,u)*ss(.3,.9,abs(sin(a*2*PI*11)));return[p[0]*k,p[1]*k,p[2]]}:null});
+ nadaM(F,[0,.86,-7.7],[0,1,-.35],.42,[1.10,.70,.34,.05],.10,.42,()=>'#384c5f');
+ for(const s of[1,-1]){nadaM(F,[s*1.25,-.80,-3.3],unG([s*.80,-.50,-.42]),3.5,[.95,1.05,.80,.55,.10],.11,.75,(v,S)=>S>0?miG('#3a4f61','#8a9aa4',v):'#d8dfe0');nadaM(F,[s*.05,0,-11.45],unG([s,.03,-.22]),1.95,[1.25,1.20,.82,.42,.06],.085,.62,(v,S)=>S<0?miG('#e6ebea','#7f8c94',ss(.25,.9,v+.25*ruido(v*9,s*3))):miG('#384c5f','#2b3a48',v))}
+ // calombos da cabeça e as duas narinas
+ const n=Z(0,8,26);for(let i=0;i<n;i++){const u=.05+.15*((i*.618)%1),a=.5+(((i*.7548)%1)-.5)*.42,p=B.f(u,a,1),r=.045+.035*((i*.37)%1);esf(p,[r,r*.7,r],[p[0],p[1]-B.h(u)[0],0],Z(2,3,4),Z(4,5,8),PI,{tipo:13,cor:'#3d4f5e'})}
+ for(const s of[1,-1])esf([s*.09,.90,-2.15],[.05,.05,.17],[0,1,0],Z(2,3,5),Z(5,7,10),PI,{tipo:13,cor:'#0f161c'});for(const s of[1,-1]){const p=B.no(.155,-.18,.985);esf([s*p[0],p[1],p[2]],[.06,.07,.08],[s,0,0],Z(2,3,6),Z(5,7,10),PI,{tipo:5,cor:'#0d1013'})}};
+const mMar_=L=>{const m=new T.MeshLambertMaterial({vertexColors:true}),uL={value:L};m.customProgramCacheKey=()=>'golf'+(QA.agua>1);m.onBeforeCompile=s=>{s.uniforms.uLb=uL;s.vertexShader=`attribute vec4 aJ,aK;uniform float uLb;
+`+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 T_=vec3(0.,0.,1.),N_=vec3(0.,1.,0.);float yE=0.,sE=0.;
+ {float z=-position.z,A=aJ.z+aJ.w,tm=clamp((aJ.x-uLb*.45)/aJ.y,-1.,1.),sm=-4.*A*tm*(1.-tm*tm)/aJ.y,cc=1./sqrt(1.+sm*sm),s=aJ.x-z*cc,t=clamp(s/aJ.y,-1.,1.),k=1.-t*t,q=max(0.,z/uLb-.55)/.45,b=z/uLb,w=aK.z*b*b;
+ yE=-aJ.w+A*k*k+aK.x*q*q+w*sin(aK.y-b*3.6);sE=-z*cc;float sl=-4.*A*t*k/aJ.y-aK.x*2.*q/(.45*uLb)-w*3.6/uLb*-cos(aK.y-b*3.6);float n=1./sqrt(1.+sl*sl);T_=vec3(0.,sl*n,n);N_=vec3(0.,n,-sl*n);}
+ float cr=cos(aK.w),sr=sin(aK.w);
+#include <beginnormal_vertex>
+ objectNormal=vec3(objectNormal.x*cr-objectNormal.y*sr,objectNormal.x*sr+objectNormal.y*cr,objectNormal.z);objectNormal=vec3(objectNormal.x,0.,0.)+N_*objectNormal.y+T_*objectNormal.z;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+ {vec2 q=vec2(position.x*cr-position.y*sr,position.x*sr+position.y*cr);transformed=vec3(q.x,yE,sE)+N_*q.y;}`);
+ // corpo molhado: brilho do sol e do céu
+ if(QA.agua)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+#if NUM_DIR_LIGHTS>0
+ {vec3 v=normalize(vViewPosition),l=directionalLights[0].direction;float s=max(dot(normal,normalize(l+v)),0.),f=1.-max(dot(normal,v),0.);totalEmissiveRadiance+=directionalLights[0].color*(pow(s,70.)*.50+pow(s,10.)*.022)+uCeM*f*f*f*.24;}
+#endif`)};return m};
+const fazGolf=(n,L)=>{const m=soMar_(new T.InstancedMesh(VAZIA,mMar_(L),n));m.userData={J:new T.InstancedBufferAttribute(new Float32Array(n*4),4),K:new T.InstancedBufferAttribute(new Float32Array(n*4),4),g:null};m.count=0;m.visible=false;m.frustumCulled=false;S.add(m);return m},soMar_=m=>{m.castShadow=m.receiveShadow=false;return m};
+const mGol=fazGolf(5,2.22),mBal=fazGolf(1,12),GOL={k:null,en:0,t:0,x:0,z:0,yaw:0,v:0,c:0,fo:[],s:[],id:0,al:null},BAL={t:0,ev:null,fo:0,ro:-1,ba:0,af:0};
+// veste a malha com o modelo da qualidade de agora; devolve se já dá para desenhar
+function vesteGo(m,k){const g=GP[k+QL];if(!g){prepara('golf'+k+QL,'bicho do mar',()=>GP[k+QL],()=>itemP(k,QL),0);return false}if(m.userData.g!==g){m.userData.g=g;const q=new T.BufferGeometry();for(const a of['position','normal','color'])q.setAttribute(a,g.attributes[a]);q.setAttribute('aJ',m.userData.J);q.setAttribute('aK',m.userData.K);if(g.index)q.setIndex(g.index);m.geometry=q}return true}
+const fundoMar=(x,z)=>-alt(x,z);
+/* o que passa em cada pedaço do mar. Volta de VC_ segundos; devolve o mais perto da câmera: { b: baleia, x, z, yaw, s (segundos desde o começo) } */
+const VC_=104,CEL_=260;
+function passaMar(b,alc){const t=(Date.now()+horaDif)/1000%1e7,cx=floor(cam.position.x/CEL_),cz=floor(cam.position.z/CEL_);let M=null,md=alc;
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=cx+i,Z=cz+j,T_=t+hash(X*3.1,Z*7.7)*VC_*9,k=floor(T_/VC_),s=T_-k*VC_,h=hash(X*1.3+k*.71,Z*2.9-k*.37);if((h<.34)!==b||h>.66||s>(b?44:36))continue;
+  for(let n=0;n<5;n++){const x=(X+hash(k+n*3.3,X*5.1+Z))*CEL_,z=(Z+hash(k-n*2.7,Z*4.3-X))*CEL_,yaw=hash(k*1.9+n,X-Z)*2*PI,L=b?130:200;let ok=true;for(let q=0;q<=4&&ok;q++)ok=fundoMar(x+sin(yaw)*L*q/4,z+cos(yaw)*L*q/4)>(b?9:5.5);if(!ok)continue;const v=b?3.2:6.2,px=x+sin(yaw)*v*s,pz=z+cos(yaw)*v*s,d=hypot(px-cam.position.x,pz-cam.position.z);if(d<md){md=d;M={b,x,z,yaw,s,id:X*31+Z*17+k,v}}break}}
+ return M}
+function golfinhos(dt){
+ const t=(Date.now()+horaDif)/1000%1e7;if(estado=='inicio'||medindo){mGol.visible=mBal.visible=false;return}
+ // quem eles acompanham: o barco mais perto que esteja andando em mar fundo, e só em parte do tempo
+ if((GOL.t-=dt)<=0){GOL.t=.4;const k=floor(t/76),s=t-k*76;let A=null,md=75;const ve=(id,x,z,y,v,c)=>{const d=hypot(x-cam.position.x,z-cam.position.z);if(d<md&&v>5&&s>5&&s<52&&hash(k*1.7,id*2.3)<.5&&fundoMar(x,z)>6.5&&fundoMar(x+sin(y)*22,z+cos(y)*22)>6){md=d;A={id,f:null}}};
+  if(PL.bordo||naMinha())ve(meuId|0,B.x,B.z,B.yaw,abs(B.v),0);for(const P of PAR.values())if(P.on&&P.r.visible&&P.vj>5)ve(P.id,P.r.position.x,P.r.position.z,P.r.rotation.y,P.vj,0);
+  GOL.al=A;if(!A&&GOL.en<=0)GOL.ce=passaMar(false,190)}
+ const A=GOL.al,E=GOL.ce;let on=false,gx,gz,gy,gv,gc;
+ if(A){const P=A.id===(meuId|0)?null:PAR.get(A.id);if(P||A.id===(meuId|0)){on=true;gx=P?P.r.position.x:B.x;gz=P?P.r.position.z:B.z;gy=P?P.r.rotation.y:B.yaw;gv=P?P.vj:B.v;gc=(P?KP(P):KJ()).c+2.3}}
+ else if(E&&GOL.en<=0||E&&GOL.id===E.id){const s=E.s+(E.t0===undefined?(E.t0=t,0):t-E.t0);if(s<36){on=true;gx=E.x+sin(E.yaw)*E.v*s;gz=E.z+cos(E.yaw)*E.v*s;gy=E.yaw;gv=E.v;gc=.9}else GOL.ce=null}
+ const id=A?A.id+1e4:E?E.id:0;if(on&&GOL.id!==id&&GOL.en<=.02){GOL.id=id;GOL.x=gx;GOL.z=gz;GOL.yaw=gy;GOL.v=gv;GOL.c=gc+4}if(GOL.id!==id)on=false;
+ GOL.en=clamp(GOL.en+(on?dt*.35:-dt*.5),0,1);
+ if(GOL.en>.02&&vesteGo(mGol,'golfinho')){const n=[3,4,5][QL],J=mGol.userData.J,K=mGol.userData.K;if(on){const f=firme(2.6,dt);GOL.yaw+=dif(GOL.yaw,gy)*f;GOL.v=lerp(GOL.v,max(4.5,gv),f);GOL.x=gx;GOL.z=gz;GOL.c=lerp(GOL.c,gc,firme(.7,dt))}else{GOL.x+=sin(GOL.yaw)*GOL.v*dt;GOL.z+=cos(GOL.yaw)*GOL.v*dt;GOL.c+=dt*1.5}
+  const s_=sin(GOL.yaw),c_=cos(GOL.yaw);let q=0;for(let i=0;i<n;i++){const h1=hash(i+3.1,GOL.id*.013+1),h2=hash(i*2.7,GOL.id*.017+5),ld=i%2?1:-1,T_=2.7+1.4*h1,to=t*1+h2*T_*3,ci=to%T_,w=clamp(GOL.v*.56,3.1,5.6),ve=max(5.5,GOL.v),s0=ve*(ci-T_*.5)+1.1,pu=(.62+.75*hash(floor(to/T_)+i*7,3))*ss(.35,.8,GOL.en),la=ld*(GOL.c+(A?0:1.6)+2.4*h1+(i>>1)*1.5),fr=(h2-.45)*(A?8:7)+1.3*sin(t*.43+i*2)+(A?3:0),x=GOL.x+c_*la+s_*fr,z=GOL.z-s_*la+c_*fr,agua=ondaR(x,z)*.8;
+   J.setXYZW(i,s0,w,pu,lerp(2.6,.85,ss(0,.5,GOL.en)));K.setXYZW(i,0,t*(9+3*h1)+i,abs(s0-1.1)<w*.7?.10:.17,.10*ld*sin(ci*2+i));mGol.setMatrixAt(i,mat4(x,agua,z,GOL.yaw+.05*sin(t*.5+i),1.12+.2*h2));q++;
+   // entra e sai da água: gotas, lençol e um anel
+   const o=GOL.s[i]===undefined?s0:GOL.s[i];GOL.s[i]=s0;const d=hypot(x-cam.position.x,z-cam.position.z);if(d<60&&pu>.3)for(const[b,f]of[[-w*.52,.55],[w*.60,1],[w*.60+2.0,.45]])if(o<b&&s0>=b){const fx=x-s_*(b>w?1.6:0),fz=z-c_*(b>w?1.6:0);solta(fx,agua+.10,fz,'#effcff',[5,10,20][QL]*f|0,{e:.45,f:1.2+f,vx:s_*GOL.v*.35,vz:c_*GOL.v*.35,vy:2.4+1.3*f,g:-10,s:.036,v:.7});if(QL&&d<45)lencol(fx,fz,GOL.yaw,.42+.25*f,.55*f,0,0,1);if(d<26)ondinha(fx,fz,.6*f)}}
+  mGol.count=q;mGol.visible=true;mGol.instanceMatrix.needsUpdate=J.needsUpdate=K.needsUpdate=true}else{mGol.visible=false;GOL.s.length=0}
+ // a baleia: sobe três vezes, solta o ar e mergulha com o rabo para fora
+ if((BAL.t-=dt)<=0){BAL.t=1;if(!BAL.ev||t-BAL.ev.t0+BAL.ev.s>44){BAL.ev=passaMar(true,300);if(BAL.ev)BAL.ev.t0=t;BAL.ro=-1}}
+ const V_=BAL.ev,tb=V_?V_.s+t-V_.t0:99;if(tb<43&&vesteGo(mBal,'baleia')){const vr=3.2,ro=tb<10.6?0:tb<21.2?1:2,ul=ro==2,ci=tb-ro*10.6,w=ul?8.2:9,s0=vr*ci-w+1,x=V_.x+sin(V_.yaw)*vr*tb,z=V_.z+cos(V_.yaw)*vr*tb,bx=x-sin(V_.yaw)*6,bz=z-cos(V_.yaw)*6,ag=ondaR(x,z)*.5-(BAL.af=clamp(BAL.af+((PL.bordo||naMinha())&&hypot(bx-B.x,bz-B.z)<17||CAR&&hypot(bx-PL.x,bz-PL.z)<17?dt*1.8:-dt*.6),0,6)),d=hypot(x-cam.position.x,z-cam.position.z),fu=ul?ss(4,10.5,s0)*(1-ss(16.5,21,s0)):0,sx=sin(V_.yaw),cx=cos(V_.yaw);
+  mBal.userData.J.setXYZW(0,s0,w,ul?.7:.55,ul?4.2:3.2);mBal.userData.K.setXYZW(0,4.3*fu,tb*1.3,.28*(1-fu),.05*sin(tb*.4));mBal.setMatrixAt(0,mat4(x,ag,z,V_.yaw,1));mBal.count=1;mBal.visible=ci<11||!ul;mBal.instanceMatrix.needsUpdate=mBal.userData.J.needsUpdate=mBal.userData.K.needsUpdate=true;
+  // o jato, logo que a narina passa da água
+  const nx=x-sx*2.1,nz=z-cx*2.1,j=s0-(-w*.34);if(j>0&&j<2.6&&BAL.af<.8){BAL.fo+=dt*[14,30,60][QL];while(BAL.fo>1){BAL.fo--;const f=1-j/2.6;solta(nx,ag+.95,nz,'#f4fbff',1,{k:0,e:.16,f:.55,vy:4.6+5.6*f,g:-3.6,s:.16+.10*random(),c:3.2,v:1.5,a:.55});if(QL&&random()<.4)solta(nx,ag+1,nz,'#eafaff',1,{e:.2,f:.9,vy:4.5+4*f,g:-9,s:.05,v:1.1})}}
+  // água que escorre e espuma em volta do dorso e do rabo
+  if((BAL.ba-=dt)<=0&&d<170){BAL.ba=.22;const m=s0-6;if(abs(m)<w*.62){const a=(random()-.5)*5;lencol(x-sx*(6+a),z-cx*(6+a),V_.yaw,1.5+random(),.35,0,0,1);solta(x-sx*(5+a)+cx*1.5,ag+.05,z-cx*(5+a)-sx*1.5,'#f3fffc',QL+1,{k:0,e:1.6,f:.7,vy:.5,g:-1.5,s:.16,c:1.6,v:.9,a:.6})}
+   if(ul&&fu>.25)for(let i=0;i<QL+1;i++)solta(x-sx*11.4+cx*(random()-.5)*3.4,ag+1.2+2.6*fu,z-cx*11.4-sx*(random()-.5)*3.4,'#dff4fb',2,{e:.3,f:.2,vy:-.2,g:-9,s:.055,v:.9})}
+  if(ul&&BAL.ro!==9&&s0>w+9.6){BAL.ro=9;const f=x-sx*11.2,g=z-cx*11.2;if(d<170){solta(f,ag+.2,g,'#f2fdff',[16,34,60][QL],{e:2.4,f:2.6,vy:3.8,g:-9,s:.085,v:1.1});lencol(f,g,V_.yaw,2.6,1,0,0,1)}}
+ }else mBal.visible=false}
 // o que está nas mãos de cada um, uma malha por tipo de coisa. Chamada no fim de pares, com os ossos prontos
 const MAOM={};let tMao=3;
 // deixa pronto, sem pressa, o que a pessoa pode levar à mão: o cantil, a comida da mochila e as coisas do canhão
@@ -9790,7 +9860,7 @@ function passo(dt){
  uT.value+=dt;if(estado!='inicio')hora();
  if(estado=='inicio'){J.dia=.1;mares(dt);efeitos(dt);particulas(dt);sons(dt);return}
  if(passando>0&&(passando-=dt)<=0)$('nebla').classList.remove('on');
- if(estado=='jogo')anda(dt);else corpoSo(dt);mares(dt);navio(dt);hortaViva(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);natureza(dt);bolsasNoChao();if(estado=='jogo')corpo(dt);flechas(dt);baloes(dt);efeitos(dt);particulas(dt);rastro(dt);folhasNoAr(dt);sons(dt)}
+ if(estado=='jogo')anda(dt);else corpoSo(dt);mares(dt);navio(dt);hortaViva(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);golfinhos(dt);natureza(dt);bolsasNoChao();if(estado=='jogo')corpo(dt);flechas(dt);baloes(dt);efeitos(dt);particulas(dt);rastro(dt);folhasNoAr(dt);sons(dt)}
 // limite de 60: em tela de 60 Hz desenha sempre, em 120 uma vez sim, outra não, e em 90 duas a cada três
 let ult=0,proxQd=0;
 function quadro(t){requestAnimationFrame(quadro);{const d=t-tQ;tQ=t;if(d>2&&d<200){QI[iQ++%60]=d;if(d<10.2)rapidas++;if(iQ%10==0)HZ=telaHz()||60}}if(trava30&&t-ult<25&&!tamSujo)return;if(limite&&!medindo&&HZ>70){if(t<proxQd-2.5&&!tamSujo)return;proxQd=t-proxQd>30?t+16.667:proxQd+16.667}else proxQd=t+16.667;if(medindo||cgP||TQ_){ult=t;iniQ=0;return}const real=clamp((t-ult)/1000||.016,.001,.25);if(VOLTA)pilota(real);const contaQ=!!TELAS[estado]&&!document.hidden&&!cgM&&cgE.hidden&&(t-ult<900||!saiu&&t-ult<5000);saiu=false;comecaQ(t,t-ult,contaQ);const mapaA=TM.mapa,hudA=tH;ult=t;if(medeQ){medeQ=false;mede();FEZ.push('resolução nova')}if(cgM)cgM.push(real*1000);const t0=performance.now(),n=real>.04?2:1;if(!PAUS)for(let i=0;i<n;i++)passo(min(.05,real/n));climaQ();pares(min(.05,real));pescaViva(min(.05,real));transmite(real);const t1=performance.now();

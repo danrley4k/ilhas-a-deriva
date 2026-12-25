@@ -514,6 +514,12 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **O que mexe:** capim e copas (`vegetal`), água que arrepia e escurece (mar), vela (`uVp`), cabelo e lenço (`balancaP`), corpo inclinado e a mão que segura o chapéu (gesto 10 em `ocioC`), folhas, capim solto e poeira. Nenhuma chamada de desenho a mais.
 - **Para o som (outro chat):** `rajada(PL.x,PL.z)` pode somar no `vento` de `Som.ambiente`, para o assobio subir junto.
 
+## Golfinhos e baleia (25/12)
+- **Só enfeite:** não estão no servidor, não atacam, não batem no barco e não são pescados. Lugar e hora saem do relógio do servidor, então quem está perto vê os mesmos.
+- **`golfinhos(dt)`:** num barco andando em mar fundo, na metade das vezes um grupo acompanha por uns 45 s (`GOL`). Em cada pedaço do mar de 260 m (`passaMar`), de tempos em tempos passa um grupo ou uma baleia (`BAL`): ela sobe três vezes, solta o jato e mergulha com o rabo para fora. Se um barco chega perto, afunda.
+- **Desenho:** `SOLTOS.golfinho` e `SOLTOS.baleia`, focinho em z=0. O material `mMar_` dobra o corpo pelo caminho do salto (`aJ`, `aK`), sem ossos. Uma chamada para todos os golfinhos e uma para a baleia, só quando aparecem.
+- **Peso** (Leve, Média e Alta): 3, 4 e 5 golfinhos. Na Alta, 3,1 mil triângulos cada um, e a baleia 4,1 mil.
+
 ## Falta fazer
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 
