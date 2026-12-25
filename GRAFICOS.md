@@ -409,12 +409,9 @@ Triângulos por pessoa, antes e depois:
 
 - **Para a log:** as peças novas são `mGai`, `mPas`, `mVoa`, `mLum`, `mPei`, `mSoV` (vida pequena) e `mGot`, `mCort`, `mPin` (chuva). Se quiser, o chat do desempenho pode pôr em `PARTES`.
 - **Itens novos (24/12):** `bordo` e `tbordo` usam a madeira e a tábua avermelhadas (`BASE_B`); `bloco` está em `SOLTOS`.
-- **Casa em 4 níveis, andares e escada (24/12, modelo simples pronto):** a imagem aprovada está em `docs/navio/casa.jpg`. Em `larPassos`, o nível (`nq`) só troca as cores (`MADN`, `PISN`) e usa `pedras()` na parede de pedra; a escada é `escadaF`; o telhado do nível 2 em diante é o simples (`simples()`, cores `TELN`), igual nas três qualidades. Falta: porta e janela de cada nível, telha de verdade, viga e ferragem do nível 4, em três versões. **Medidas que não podem mudar:** andar a 2,72 (`ANDAR`), escada com 1,7 de largura no meio da célula de 3 m, subindo os 3 m inteiros. Andares de cima: `K.alto` diz o andar, sem estacas e com forro por baixo.
 - **Lã e prego (24/12, modelo simples pronto):** `SOLTOS.la`, `SOLTOS.prego` e os ícones em `ICO`. Falta a cabra com lã e a tosquia, se quiser.
 - **2º barco parado (24/12):** `I.jan2`, ao lado esquerdo do píer, usa os mesmos modelos do barco.
-- **Casa por dentro (24/12):** o telhado e os tetos agora aparecem com a pessoa lá dentro (antes sumiam). Falta caprichar no lado de baixo do telhado nas três versões, que hoje é uma cor lisa e escura, e na luz de dentro. As paredes têm 3,2 m (`ALTURA`).
 - **Cocho (24/12, modelo simples pronto):** `cochoR`; a comida e a água são outra malha (`poeCocho`), que sobe e desce. Falta nas três versões, com palha solta e água de verdade.
-- **Porta da casa (24/12):** a folha agora abre e fecha (`folhaG`, feita com o mesmo desenho de `folhaP`, pintada dos dois lados). Já sai nas três versões pelo `QL`; dá para caprichar na espessura, na maçaneta e na dobradiça.
 - **Pistola do pirata (24/12, modelo simples pronto):** `pistolaG`, presa na mão direita de quem tem `fl&16` (`e.pt`, em `pirata`), com fumaça e clarão na saída da bala (`chegaPj`). Falta nas três versões, uma pose de mira própria (hoje usa o golpe da lança) e um chapéu ou lenço que mostre de longe quem atira.
 - **Cerca e porteira soltas (24/12, modelo simples pronto):** o celeiro de peças saiu do jogo; agora são peças no chão, em qualquer ângulo, com comprimento que muda (0,8 a 4,3 m). `cercaG(o)` faz uma cerca, `fazCercas(I)` junta todas numa malha (`I.cerM`) e põe as folhas das porteiras (`I.pts`), que abrem sozinhas. Falta nas três versões. O tamanho e o lugar das pontas são da regra (`pontas` em `mundo.js`): não mude.
 - **Mar maior (24/12):** `NEBLINA` 1180 e `MAR` 1250 (eram 880 e 950). As ilhas dos jogadores ficaram a uns 360 m uma da outra, então aparecem mais longe e mais dentro da neblina (`S.fog.far` 560). O fundo do mar assado foi de 1520 para 2000 pontos de lado.
@@ -461,6 +458,14 @@ Triângulos por pessoa, antes e depois:
 - **Folhas caindo:** `bordoCai` solta uma de vez em quando das árvores a menos de 26 m; `soltaB` também é usada no corte e na queda. É uma chamada de desenho só, e só quando há folha no ar ou no chão.
 - **Montinhos no pé:** enfeite `folhaC` (`caidas`), 22 por árvore, junto com o capim da ilha.
 - Triângulos por árvore: Leve 1,2 mil (era 0,6), Média 3 mil, Alta 2,7 mil. São só duas por ilha.
+
+## Casa em 4 níveis (25/12)
+- Segue `docs/navio/casa.jpg`. As medidas não mudaram: `ANDAR`, `ALTURA` (3,2 m), escada, vão da porta e da janela. As cores de cada nível estão em `MADN` (parede), `PISN` (piso), `TELN` (telhado), `VIGN` (viga), `ESCN` (batente), `FOLN` (porta e veneziana), `TRAN` (travessa) e `FORN` (forro).
+- **Paredes (`larPassos`):** 1 troncos redondos amarrados com corda (`tab` com `ro`); 2 tábuas deitadas (`deitadas`, `ripa`); 3 blocos de pedra arredondados (`pedras`, `almof`); 4 base de pedra só no térreo, tábuas vermelhas e braçadeiras de ferro. Os três estágios de estrago funcionam em todos.
+- **Piso 3:** lajes de pedra. **Portas:** `folhaG(q, nivel)`; a ilha tem uma malha de folhas por nível de porta que a casa usar (`I.fols`), quase sempre uma só.
+- **Telhado 2, 3 e 4 (`duro`):** telhas de madeira, tábuas escuras e ardósia, recortadas numa grade presa ao mundo, com vigas nas quinas, testeira e caibros. A versão de q 0 é a da Leve e a de longe.
+- **Por dentro:** forro de tábuas com barrotes (`forroC`) no telhado e no piso de cima, e um lampião pendurado por cômodo (bloco `L` de `larPassos`), que ilumina de noite. `COB` diz quais quadros têm teto; `doAndar` separa as peças de cada andar.
+- Triângulos de uma casa de 4 por 3 no nível 4, paredes e telhado: Leve 3,2 mil e 1,1 mil (eram 2,5 e 0,5), Média 6,5 e 5,9 mil, Alta 22 e 8,7 mil. As chamadas de desenho são as mesmas.
 
 ## Cais do 5 ao 12 (25/12)
 - **`caisMP(nv, q)`** monta em passos o que cada nível soma ao 4 (`caisMais(nv, q)` faz de uma vez): 5 estaleiro com um barco pela metade; 6 doca com madeira, bancada e bigorna; 7 carga; 8 mastros com flâmulas (`flamN`); 9 telhado de telhas (`telhN`) com talha; 10 os dois canhões (`canFP`); 11 pilares com lanterna grande; 12 viga dourada, volutas e estrela (`estrelaN`).
