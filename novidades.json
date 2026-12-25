@@ -1,9 +1,8 @@
 {
-  "id": "2026-12-25-dificuldade",
+  "id": "2026-12-25-baus",
   "t": [
-    "Ilhas do tesouro agora têm dificuldade fixa: fácil, média, difícil e muito difícil",
-    "No mapa, de 1 a 4 pontos coloridos mostram a dificuldade de cada ilha",
-    "Com mais gente na ilha aparecem mais monstros, e as caixas rendem mais",
-    "Folhas só caem do bordo crescido, e as pegadas somem onde você cava"
+    "Cada baú guarda as suas próprias coisas; para fabricar vale o que há em todos",
+    "Ferramentas, sementes e mudas também vão para o baú: toque nelas com ele aberto",
+    "Não ficam mais pegadas por cima da terra cavada"
   ]
 }

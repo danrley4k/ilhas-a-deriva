@@ -1,7 +1,7 @@
 'use strict';
 // Quem entra em qual mar. Prioridade: o mar dos amigos e do grupo; depois o que tem mais gente, com poder parecido. O que sobra é completado com ilhas de quem está offline.
 const M = require('../public/mundo.js');
-const { Mar, manda, VISTA } = require('./mar.js'), { foto } = require('./missoes.js'), { fotoEq, fotoBe } = require('./equipo.js'), { devolve, sincN } = require('./nau.js'), { carga, nomeLimpo } = require('./contas.js');
+const { Mar, manda, VISTA } = require('./mar.js'), { foto } = require('./missoes.js'), { fotoEq, fotoBe } = require('./equipo.js'), { devolve, sincN } = require('./nau.js'), { fotoBs } = require('./baus.js'), { carga, nomeLimpo } = require('./contas.js');
 const { hypot, random, abs, floor, PI, sin, cos, atan2 } = Math;
 const ONLINE = 20, OFFLINE = 4, MARES = 12, POR_MAR = 26, VOLTA = 90e3, DESCANSO = 600e3, RETOMA = 180e3, GRUPO = 4, DIAS = 30 * 864e5;
 const r2 = v => Math.round(v * 100) / 100;
@@ -168,7 +168,7 @@ class Jogo {
     for (const [q, r] of vao) { if (para.js.size >= POR_MAR) { manda(q, { t: 'av', a: 'O outro mar está cheio', b: 'A jangada foi sem você.' }); continue; } de.sai(q); para.entra(q, { x: pos.x, z: pos.z, yaw: pos.yaw, b: 0, ca: [j.id, r ? r.u : .9, r ? r.w : .7] }); this.avisaAmigos(q.conta); this.avisaGrupo(q.conta.gr); manda(q, { t: 'av', a: para === q.conta.lugar.mar ? 'De volta ao seu mar' : 'Outro mar', b: 'Você veio na jangada de ' + c.n + '.' }); }
     manda(j, { t: 'av', a: para === casa ? 'De volta ao seu mar' : 'Outro mar', b: para === casa ? 'Guarde o saque no baú.' : 'Para voltar, atravesse a neblina de novo.' });
   }
-  conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', tu: c.tu, cm: c.cama, bc: c.barcos, bu: c.bu | 0, vp: this.gente(c).indexOf(c) || undefined, ve: c.emp ? [this.gente(c).findIndex(o => o.id === c.emp.d), c.emp.i] : undefined, bx: Object.values(c.bj || {}).some(n => n > 0) ? 1 : 0, ag: c.agua ?? -1, fl: c.fl, n: c.n, inv: c.inv, bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, jv: c.jv, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()), mi: foto(c), moe: c.moedas | 0, ra: c.raros, se: c.sem, pz: c.pz, eq: fotoEq(c), be: fotoBe(c), rc: c.rac ? [floor(c.rac.c), floor(c.rac.a)] : undefined, mr: this.fotoMora(c), lj: j.mar ? j.mar.fotoLoja(c) : undefined }); }
+  conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', tu: c.tu, cm: c.cama, bc: c.barcos, bu: c.bu | 0, vp: this.gente(c).indexOf(c) || undefined, ve: c.emp ? [this.gente(c).findIndex(o => o.id === c.emp.d), c.emp.i] : undefined, bx: Object.values(c.bj || {}).some(n => n > 0) ? 1 : 0, ag: c.agua ?? -1, fl: c.fl, n: c.n, inv: c.inv, bs: fotoBs(c), bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, jv: c.jv, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()), mi: foto(c), moe: c.moedas | 0, ra: c.raros, se: c.sem, pz: c.pz, eq: fotoEq(c), be: fotoBe(c), beb: (c.be || []).some(e => e.b) ? c.be.map(e => e.b | 0) : undefined, rc: c.rac ? [floor(c.rac.c), floor(c.rac.a)] : undefined, mr: this.fotoMora(c), lj: j.mar ? j.mar.fotoLoja(c) : undefined }); }
   /* ── atualização do jogo: guarda onde cada um está e continua dali ── */
   foto() {
     const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, ju: m.lugarJ(j), livre: true });

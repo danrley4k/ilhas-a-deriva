@@ -450,7 +450,7 @@
     porteira: { n: 'Porteira', g: 'cerca', l: 1, f: .1, t: .1, q: .4, p: .4, c: { madeira: 5, fibra: 2 }, max: 8, cerca: 2, vai: [1.6, 2.6] },
     // cama: dentro de casa, no térreo e embaixo de telhado. A cabeceira fica em -z. Quem cai acorda do lado dela (ladoCama)
     cama: { n: 'Cama', g: 'casa', l: .6, f: 1.1, t: 1.1, q: 1.2, p: .9, c: { tabua: 10, pano: 4, prego: 6 }, max: 4, cama: 1 },
-    // mais baús além do primeiro (c.bp). Todos abrem o mesmo estoque; cada um aumenta quanto cabe (cabeBau)
+    // mais baús além do primeiro (c.bp). Cada um guarda as suas coisas (servidor/baus.js), e para fabricar vale o que há em todos
     bau2: { n: 'Baú', g: 'casa', l: .66, f: .53, t: .47, q: .7, p: .6, c: { madeira: 6 }, max: 19, bau: 1 },
     // luz: ficam na terra ou no piso de casa. O lampião só acende de noite; a tocha fica sempre acesa
     lampiao: { n: 'Lampião', g: 'casa', l: .35, f: .35, t: .35, q: .5, p: .45, c: { tabua: 3, barra: 1, pano: 1 }, max: 16, luz: 1 },
