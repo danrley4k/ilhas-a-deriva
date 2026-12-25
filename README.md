@@ -302,6 +302,11 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 - **No zero (`naufraga`):** a pessoa cai no mar, o baú dela fica boiando, os animais presos se perdem, e no píer faltam 10 troncos e a corda para montar de novo. Os níveis continuam.
 - A barra dela entra no lugar da linha do nível, só a bordo ou perto dela quebrada. Prova: `durajan.js`.
 
+## Luz do farol (25/12)
+
+- O facho desce até encostar na água a `FACHO_L` metros (70 a 130, por nível). `facho(p)`, em `FACHO`, diz quanto cada ponto está iluminado; água, chão e plantas usam a mesma conta (`noFacho`), com até dois faróis por perto (`U.uFa`, `U.uFaI`, postos por `faroisVivos`).
+- Pessoa, barco e casa: quando o facho passa por quem joga, a luz da fogueira (`brasa`) acende por cima dele em branco quente. Não há luz nova na cena. Prova: `verfarol.js`.
+
 ## Escavação (25/12)
 
 - **O chão afunda de verdade e fica assim para sempre.** Cada ilha tem um `Solo` (`mundo.js`): uma grade de 0,5 m, contada do meio da ilha, com a profundidade de cada ponto em unidades de 5 cm. A pazada abaixa os pontos em volta (`perfil`), então o buraco é redondo. Números em `CAVA`.
@@ -318,6 +323,7 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 ## Recurso de cada animal e cozinha (25/12)
 
 - **`GADO[k].res`:** galinha dá `ovo`, porco `trufa`, cabra `leite` (e lã). Um a cada `LEITE` segundos, até 4 por animal. Antes tudo virava fruta.
+- **Ovelha, vaca, pato e coelho (25/12):** números em `GADO`. `x`: rende x vezes mais (a vaca junta 8 leites, a cabra 4). `min`: só sai quando juntou isso; a lã da ovelha precisa de 3 dos 4 (uns 18 min) e volta a crescer do zero depois da tosquia. O servidor manda quanto cresceu (`laDe`, 16º número de cada animal em `gd`) e a página mostra em `a.la`. Ovelha sem dono está sempre cheia e chega em casa assim. O pato bota no chão, como a galinha. O coelho não dá nada vivo, mas tem filhote na metade do tempo (`cria`). A cabra passou a dar só leite: a lã é da ovelha. Onde nascem: `MANSOS`. Prova: `animais.js`, `veranim.js`.
 - **Ovo e trufa aparecem no chão** (`bota: 1`), perto do animal: `bota` em `servidor/gado.js`, a cada 4 s. Ficam na conta do dono da ilha, `c.chg = [[id, qual, x, z]]`, contados do meio da ilha; vão no `det` e na mensagem `cg`. Pega quem mora, amigo ou grupo (ação `go`, 2,8 m). "Colher tudo", dentro da cerca, junta os do chão e o leite.
 - **Cozinha (`OFICINA.cz`):** usa o mesmo código das oficinas (fila, prontos, roubo), na fogueira. Cabem 30. Receitas em `R`; o que cada comida devolve, em `COME`: `f` fome, `s` sede, `v` vida. Toda comida cura: crua de 3 a 6, assada e cozida de 14 a 80. As de `CURA` (10) para cima valem até de barriga cheia.
 - Na tela: `ovosNoChao` (uma malha por tipo) e o vapor na panela da fogueira (`panela`). Provas: `cozinha.js`, `vercoz.js`.
