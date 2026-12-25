@@ -505,8 +505,15 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - **Ovo e trufa no chão:** o da Alta tem 5 mil triângulos. Três desenhos conforme a distância (`ovosNoChao`).
 - **Bichinhos** (`poeV`, `mandaV`): só vai para a placa quem a câmera vê.
 
+**Terceira parte** (25/12, só na Alta, visual igual: `compara2.js` desenha o mesmo quadro com e sem a troca e mede a diferença). Correndo na ilha de teste (`pesopc.js`): de 298 para 188 mil triângulos por quadro.
+
+- **Capim, flores e arbustos** (97 para 43 mil): terceiro modelo, para bem longe (`V_.fim`, modelos com `ZA`), e a flor ganhou o de longe (`florLA`). No computador as distâncias seguem o tamanho na tela (`fQ`).
+- **Reflexo** (57 para 30 mil): `temAgua` olha o caminho entre a câmera e o objeto. Se só tem terra, ele não entra no reflexo. As plantas marcadas ficam no começo da lista (`nR`, `fR`), o chão usa o modelo simples e a casa só entra com água no caminho (`casaNoMar`).
+- **Casa, cais e farol** (36 para 20 mil): `fatias(malha)` desenha só os pedaços que a câmera vê, e a casa dos vizinhos perde os miúdos a mais de 60 m. **Malha grande e parada:** use `fatias`.
+
 ### Sem piscar e sem travar
 
+- **Detalhes de uma ilha com casa de andares** (`medet.js`, processador 4 vezes mais lento): de 610 para 79 ms. Os andares de cima eram feitos de uma vez; agora vão na fila (`larDepois`). A cerca dá um passo por vão.
 - **O número de luzes da cena não muda nunca.** A luz do fogo (`brasa`) saía da cena de dia, e o three trocava o programa de todos os materiais no mesmo quadro: 979 ms parado às 3h30, na hora em que amanheceu. Agora ela fica sempre na cena; apagada vale zero (`brasaViva`) e a conta dela é pulada na placa. A carga também monta um terço de efeitos a menos (130 para 90). Prova: `amanhece.js`.
 - **O primeiro buraco cavado** montava um efeito na hora. `mCava` entrou em `AQM`.
 - **Resolução nova entra no quadro seguinte** (`medeQ`), que é desenhado uma vez só. Antes o quadro era desenhado duas vezes e custava de 40 a 80 ms. Depois de baixar, ela espera 70 segundos bons para subir, e o tempo dobra se cair de novo em menos de 60.
