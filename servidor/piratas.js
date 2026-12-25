@@ -127,7 +127,7 @@ module.exports = {
     if (A.f === 4) { A.d += VMAR * 1.7 * dt; this.poeNavio(il); if (A.d > 190) this.fugiram(il, j); return; }
     if (A.suja || !A.G) this.prepara(il);
     // com um menu aberto ninguém é atacado; quem acabou de acordar em casa tem uns segundos de sossego
-    const js = []; for (const o of this.js.values()) { if (o.h) continue; if (o.caiu) { o.caiu = 0; o.calma = ag + 4000; } if (ag < (o.calma || 0)) continue; if (o.modo === 0 && o.d && ag > (o.imune || 0) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 40) js.push(o); }
+    const js = []; for (const o of this.js.values()) { if (o.h) continue; if (o.caiu) { o.caiu = 0; o.calma = ag + 4000; } if (ag < (o.calma || 0)) continue; if (o.modo === 0 && o.d && !o.tom && ag > (o.imune || 0) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 40) js.push(o); }
     if (A.f === 2 && A.t > 200) { A.f = 3; A.t = 0; }                              // demorou demais: desistem
     A.mexia = A.mexe; A.mexe = false; A.manda = il.ini.some(e => e.tipo === 'capitao'); for (const e of [...il.ini]) this.pirata(il, A, e, js, dt); if (il.atq !== A || !il.ini.length) return;
     if (A.f === 2 && A.ab >= ABRE) this.roubam(il, j); else if (!A.mexe) A.ab = max(0, A.ab - dt * .5);

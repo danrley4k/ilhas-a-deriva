@@ -142,6 +142,7 @@ class Jogo {
   // acorda ao lado da cama escolhida (c.cama), da primeira que houver, ou no meio da ilha
   emCasa(c) { const il = c.lugar.mar.ils[c.lugar.i], l = (c.co || []).filter(o => o.k === 'cama'), o = l.find(o => o.id === c.cama) || l[0]; if (o && il.pc && il.m) { const [x, z, h, y] = M.ladoCama(il.pc, o, il.m); return { x: il.x + x, z: il.z + z, yaw: y, b: 0, h: r2(h) }; } return { x: il.x, z: il.z + 2.5, yaw: PI, b: 0 }; }
   sai(j) {
+    if (j.mar && j.tom) j.mar.desiste(j);      // saiu do jogo caído: não espera ajuda
     const c = j.conta, mar = j.mar, ju = mar ? mar.lugarJ(j) : {}; if (mar) mar.sai(j); if (!c || c.j !== j) return; c.j = null; c.visto = Date.now(); const l = c.lugar; if (l) { const il = l.mar.ils[l.i]; il.online = this.gente(c).some(o => o.j); l.mar.avisaIlha(il);
       // fora de casa, a pessoa tem 90 segundos para reconectar; depois a mochila fica no mar. Quem saiu por ficar parado tem 10 minutos, e a mochila vai com ele para casa
       // em casa também volta para onde estava (recarregou a página), só que sem mochila em risco

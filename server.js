@@ -11,7 +11,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 58;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 59;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -82,6 +82,7 @@ function posicao(j, d) {
   const car = Array.isArray(d.c) && Math.round(p[6]) !== 1 ? j.mar.carona(j, d.c) : null; if (car) { p[1] = car.x; p[3] = car.z; p[6] = 0; }      // de carona, quem diz onde a pessoa está é a jangada
   if (j.pl && (!car || car.id !== j.pl)) j.mar.soltaLeme(j); const junto = j.pil ? j.mar.donoNoBarco(j, p, car ? null : d.b) : false;      // junto: o dono em pé no próprio barco, que outra pessoa conduz
   const dist = Math.hypot(p[1] - j.x, p[3] - j.z), passa = (j.car || 0) !== (car ? car.id : 0);
+  if (j.tom && !car && dist > 2) return;      // caído no chão, só o barco leva a pessoa
   p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
   if (p[6] === 0 && !car && j.mar.naAgua(p[1], p[3]) && !j.mar.noConves(p[1], p[3])) p[6] = 2;      // ninguém anda em cima da água, só em cima de uma jangada
   const v = Math.max(ritmo(j, j.modo, j.x, j.z), ritmo(j, p[6], p[1], p[3])); j.folga = Math.min(Math.max(40, v * 6), j.folga + (ag - j.anda) / 1000 * v); j.anda = ag;
