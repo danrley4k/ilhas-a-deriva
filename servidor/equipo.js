@@ -68,15 +68,10 @@ module.exports = {
     sinc(c); manda(j, { t: 'mel', id: e.id, k: e.k, r: e.r, n: e.m | 0, ok: deu ? 1 : 0, am }); this.mudou(j, true); this.jogo.contas.suja(c); this.veste(j); console.log('aprimorou:', c.n, e.k, '+' + n, deu ? 'deu certo' : 'deu errado');
     if (deu && n === 5) { const s = JSON.stringify({ t: 'av', a: `${c.n} fez uma arma +5!`, b: M.OBRAS[e.k].n + ', no Mestre Bigorna.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s); }
   },
-  /* ── enxada e pá ── */
+  /* ── enxada (a pá está em cavar.js) ── */
   ara(j, d) {
     const c = j.conta, l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, ag = Date.now(); if (!casa || j.modo !== 0 || !c.feitos.enxada || ag - j.golpe < 500 || ![d.x, d.z, d.r].every(Number.isFinite) || hypot(j.x - casa.x - d.x, j.z - casa.z - d.z) > 5) return; j.golpe = ag;
     if (this.poeCoisa(j, casa, 'arado', d.x, d.z, d.r)) this.gasta(j, 'enxada');
-  },
-  cava(j, d) {
-    const c = j.conta, ag = Date.now(); if (j.modo !== 0 || !c.feitos.pa || ag - j.golpe < 900 || !Number.isFinite(d.x) || !Number.isFinite(d.z) || hypot(j.x - d.x, j.z - d.z) > 3.2) return; const h = this.alt(d.x, d.z); if (h < .15 || this.pisoN(d.x, d.z) !== null) return manda(j, { t: 'av', a: 'Só dá para cavar na terra', b: '' }); j.golpe = ag;
-    this.gasta(j, 'pa'); const s = random(); let k = null, n = 1; if (s < .42) k = 'pedra'; else if (s < .52) k = 'fibra'; else if (s < .535) k = 'perola'; else if (s < .60) { n = 1 + floor(random() * 4); c.moedas = (c.moedas | 0) + n; k = 'moeda'; this.mudou(j); } else if (s < .68) { this.achaSemente(j, M.SEM_PA, 1); k = 'semente'; }
-    if (k && M.ITENS.includes(k)) { this.da(j, { [k]: 1 }); this.colheu(j, { [k]: 1 }); } manda(j, { t: 'cv', k, n, x: d.x, z: d.z });
   }
 };
 module.exports.fotoEq = c => (c.eq || []).map(linha); module.exports.fotoBe = c => (c.be || []).map(linha);
