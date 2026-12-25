@@ -299,7 +299,7 @@ class Mar {
         if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; if (noBau) this.guardaTudo(c, bq); else { let L = livreB(); for (const k of M.ITENS) { const n = min(L, c.inv[k]); c.bau[k] += n; c.inv[k] -= n; L -= n; } } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
       case 'tj': {                                                  // chamar o barco de volta para a ponta do píer: do píer (nível 2) ou de qualquer praia da ilha (nível 3)
-        if (!casa || !pe || !c.feitos.cais2 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2) && !(c.feitos.cais3 && perto(casa.x, casa.z, casa.m.r * 1.5))) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao('Tem gente na sua jangada', 'Espere descerem dela.');
+        if (!casa || !pe || !c.feitos.cais2 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2) && !(c.feitos.cais3 && perto(casa.x, casa.z, casa.m.r * 1.5))) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao(c.feitos.nau ? 'Tem gente no seu navio' : 'Tem gente na sua jangada', 'Espere descerem.');
         const [x, z] = this.vagaB(j, casa); j.jg = [x, z]; manda(j, { t: 'tj', x: r2(x), z: r2(z) }); return;
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
