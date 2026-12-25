@@ -409,8 +409,16 @@ Triângulos por pessoa, antes e depois:
 
 O dono do jogo mandou seguir a lista sem parar. As regras saem com um modelo simples, e o desenho pode vir depois ou antes. Se fizer antes, use estes nomes que eu ligo direto. Está na ordem em que as regras vão sair. Tudo nas três versões, a Alta bem realista.
 
+<<<<<<< HEAD
 1. **Tutorial, rastro no chão (feito em 24/12):** `SETAS` e `ANELR` usam um shader só (`mSet`), que desenha seta, círculo e facho de luz pela conta, sem malha: `aU` diz o lugar no desenho e o tipo, `uQs` a qualidade (a Média soma a segunda divisa e o brilho em volta; a Alta, estrelinhas). O contorno escuro é para a areia e a neve; o brilho, para o capim e a noite. `rastro` só põe no lugar.
 2. **Equipamentos: capacete, luvas, armadura do peito, calça e botas.** São cinco peças, e a raridade muda o visual da mesma peça. Peças: `capacete`, `luvas`, `colete` (já existe), `calca`, `botas`. Raridade `r`: 0 comum, **couro** cru costurado; 1 incomum, **couro reforçado** com placas e rebites de ferro; 2 rara, **outro estilo**: traje de corsário, casaco azul-marinho com galões e botões dourados, chapéu de três pontas, luvas de punho largo, calça listrada e botas de cano alto. Precisa servir no homem e na mulher, com cada peça podendo ser usada sozinha, e trocar o chapéu de palha pelo capacete. Também os ícones das cinco peças em `ICO`.
+=======
+1. **Tutorial, rastro no chão (modelo simples pronto, sai hoje):** setas douradas deitadas no chão, que correm até o lugar do passo (`SETAS`, uma `InstancedMesh`), e um anel no alvo (`ANELR`), com o material `mSet`. No barco vão na água. Falta: seta ou pegada mais bonita, com brilho, que apareça bem na areia, no capim, na neve e à noite.
+2. **Equipamentos (no ar, modelo simples pronto):** capacete, luvas, colete, calça e botas, cada um em couro (r 0), couro reforçado com ferro (1) e traje de corsário (2). Quem costura é `soFer`, pelo `p.rou` ("cabeça, mãos, peito, pernas, pés", 0 a 3).
+   - Peças a mais em `moldePP`, só no molde do equipamento (`eq==1`): grupos 50 e 51 (capacete de couro e reforçado), 53 a 55 (punho da luva), 57 (joelheira), 59 a 61 (cano da bota) e 63 (placas do colete reforçado).
+   - Calça, mãos, botas e o couro do colete reforçado são o próprio corpo com outra cor (`corRoupa`, cores em `COU_R`, `CAL_R`, `PEI_R`).
+   - O traje de corsário usa o casaco e o chapéu do capitão do Navio Mercante (`moldeCo`). Falta, se quiser: costura e textura de couro na Alta nas calças, calça listrada e luva de punho largo mais bonita. Ícones em `ICO.capacete`, `_1` e `_2`.
+>>>>>>> origin/main
 3. **Morar junto (até 4 na mesma ilha):** uma placa de madeira na entrada do píer com os nomes dos moradores. O texto eu ponho por cima.
 4. **Iluminação:** `MOVC.lampiao` e `MOVC.tocha` já existem. Falta um lampião de parede (`lampPar`) e um poste para caminho (`poste`), com a chama e o clarão no mesmo jeito de `LUZC`.
 5. **Mudas de árvores:** a muda no chão em três tamanhos (recém-plantada, média, quase adulta) para cada árvore das ilhas: palmeira, bordo, pinheiro com neve e as da mata. E o ícone da muda na mochila (`muda`).
