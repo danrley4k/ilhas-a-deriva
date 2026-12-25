@@ -56,6 +56,8 @@ const Som = (() => {
     caixa() { SOM.abre(); }, estala() { SOM.madeira(.6); }, fechaJ() { if (!ac) return; const s = saida; saida = G.ui; toca('abreJ', { t: .84, v: .8, d: 0 }); saida = s; },
     // cada animal da criação tem a sua voz: i muda o tom
     cacareja(k = 1, i = 0) { toca('cacareja', { v: k, t: .94 + (i % 5) * .03 }); }, grunhe(k = 1, i = 0) { toca('grunhe', { v: k, t: .92 + (i % 4) * .05 }); }, bale(k = 1, i = 0) { toca('bale', { v: k, t: .92 + (i % 4) * .05 }); },
+    // a onda bate no casco. f: força; nau: 1 no navio (mais grave, e a madeira range)
+    casco(f = 1, nau = 0) { toca('agua', { v: .22 + .5 * f, t: nau ? .6 : .82 }); if (nau) toca('madeira', { v: .3 * f, t: .62, at: .05 }); },
     trovao(k = 1, at = 0) { toca(k > .65 ? 'trovao' : 'trovao_longe', { v: k, at }); }
   });
 
