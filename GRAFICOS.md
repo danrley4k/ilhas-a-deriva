@@ -243,6 +243,8 @@ O desenho está pronto em `MOVC`, em jogo.js, e entra na mesma malha da horta (`
 - **Tipo 15** no material das pessoas é brasa: a cor acende sozinha e pulsa.
 - **Conserto na Alta:** o brilho do metal, da pele, do cabelo e o dos animais não chegava à placa (um `replace` apagava o `#include` do outro). Quem trocar o `emissivemap_fragment` precisa pôr o `#include` de volta.
 
+- **Movimento dos efeitos (25/12, pedido do dono: "parece uma imagem deslizando em cima da lança"):** em `mEfe`, nada mais desliza inteiro. `cor_` é a corrente (duas camadas com velocidades diferentes, torcidas), `mor` transforma no lugar (o tempo anda no outro eixo da textura) e `gota` solta pingo, faísca ou floco por coluna da lâmina, cada um no seu ritmo. Bolhas e brilhos ficam presos na lâmina e trocam de lugar quando renascem. A luz da arma aprimorada virou onda macia. Quem mexer ali: não some `uT` direto na coordenada de uma textura só. Para ver sem abrir o jogo: `filme.js` (tira de quadros).
+
 ## Piratas e tripulação de roupa nova (três versões)
 
 - **Piratas** (`moldePP` com `pi`): camisa com listras certas na altura da manga, colete com debrum, faixa torcida com nó, correia que abraça o corpo, lenço com pregas e bolinhas espalhadas, tapa-olho costurado, bigode curvo e barba em mechas que nasce rente à pele (`barbaP`). Continua uma chamada de desenho por pirata.
@@ -434,7 +436,7 @@ O dono do jogo mandou seguir a lista sem parar. As regras saem com um modelo sim
    - **Peso** (Leve, Média e Alta, em mil triângulos, uma chamada de desenho cada, igual aos outros): ovelha 1,5, 4,3 e 10,6; vaca 1,6, 4,3 e 10,6; pato 1,0, 2,7 e 6,5; coelho 1,0, 2,2 e 5,3.
 10. **Polvo no navio (no ar):** ele cresce por escala (`e.tam`, até 2,1). Se quiserem, um modelo próprio para o tamanho grande, com mais ventosas na Alta.
 11. **Cavar e minerar o solo (no ar, 25/12), com desenho meu:** o buraco é um disco com o material `mBur`, que pinta a tigela pelo rumo do olhar (camadas de terra, veio de cada minério e baú enterrado); a terra em volta é `rimG(q)`, nas três versões, tingida pela cor do chão (`TERRA_B`). Se quiserem melhorar: torrões e montinho mais realistas em `rimG`, raízes e pedras na parede do buraco e brilho dos minérios em `mBur` na Alta. Mantenham `aB` (fundura, tipo de chão, veio, quanto resta).
-12. **Andar furtivo (depois):** pose agachada, com passo curto e a cabeça baixa. Nome do estado: `p.fur` (0 a 1).
+12. **Andar furtivo (no ar):** a pose está simples, feita em `poseia` com `p.fu` (0 a 1, sobe e desce suave a partir de `p.quer`). Pode refinar: agachada, passo curto e cabeça baixa.
 9. **Baú (feito agora):** os baús a mais (`MOVC.bau2`) usam o mesmo modelo do primeiro (`movR('bau',q)`), com a tampa parada. Se quiser, tampa que abre neles também.
 
 - **Alta e Média (24/12, feito):** o dono achou a Média mais bonita que a Alta no Realme (Mali-G57). Era a resolução (0,85x, agora no mínimo 1,3x) e a grama apagada da Alta, que agora tem a mesma cor viva da Média (`gc*=.80+.34*tC.r` em `matChao`).
