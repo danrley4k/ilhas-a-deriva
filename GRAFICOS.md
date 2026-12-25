@@ -463,7 +463,13 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **O tronco que cai** é uma cópia cortada na altura do toco (`corteG(tipo)`, guardada por qualidade; é feita no primeiro golpe pelo `prepara`), em uma malha própria de `QTRON`. São até quatro ao mesmo tempo; se passar disso, a planta cai inteira, no lugar dela. A inclinação final (`n.fa`) segue o terreno.
 - **Toco (`TOC`, `mToc`, `tocoG(q)`):** uma chamada para todos, até 20. Fica 150 s, ou até a árvore crescer de novo, ou até alguém construir em cima. Não tem colisão.
 
+## Peixe na linha e na mão (25/12)
+- **Ao fisgar (`ps` com f 3):** `comecaFisga(p, c, d)` fica com a linha da pesca por 3,35 s (`p.fis`). A vara sobe, o peixe sai da água se debatendo, a mão esquerda pega, a pessoa levanta para ver e guarda. Andar apressa; lançar de novo, atacar, nadar ou subir no barco corta (`largaFis`). A captura entra na mochila na hora, como antes.
+- **Modelos:** `SOLTOS.px_*`, em três versões: os cinco peixes, a alga, a bota, a garrafa e a concha, pendurados pela boca. O tamanho segue o peso. São pedidos ao `prepara` quando a linha é lançada.
+- **Contas:** `poseFis` cuida do corpo; `poeFisga`, chamada em `maosCheias`, cuida da vara, da linha e do peixe. Uma chamada de desenho enquanto dura.
+
 ## Falta fazer
+- **Para os outros verem o peixe:** o aviso `pz` do fim da pesca precisa levar `k` e `kg` quando a pessoa pegou alguma coisa (`this.pertoDe(j, { t: 'pz', id: j.id, k, kg })` em `puxa`, de servidor/pesca.js). A tela já sabe usar.
 
 - **PRIMEIRO DA FILA: prancha do navio (25/12).** O dono do jogo achou a atual "artificial demais". Hoje `praG()` é um modelo simples (três tábuas e travessas) esticado no comprimento, só para funcionar. Fazer as três versões: madeira com desgaste e grossura de verdade, travessas pregadas, corrimão de corda com balaústres, ferragem que prende na borda do navio, ponta que assenta na areia ou no deque, e a descida com peso (cede e balança um pouco ao encostar). Não esticar a textura: repetir tábuas conforme o comprimento (3 a 10 m). Medidas e pontos: `pranchas(dt)`; quem pisa usa `pisoPr`.
 - **Passarela das vagas do píer (25/12):** `alaP(n, q)` em jogo.js (n braços, três qualidades). Está no estilo do deque; falta acabamento nos cais de pedra (nível 4 para cima). As medidas são de `Mundo.ala`.

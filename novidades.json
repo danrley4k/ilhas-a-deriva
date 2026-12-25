@@ -1,9 +1,8 @@
 {
-  "id": "2026-12-25-dificuldade",
+  "id": "2026-12-25-fisga",
   "t": [
-    "Ilhas do tesouro agora têm dificuldade fixa: fácil, média, difícil e muito difícil",
-    "No mapa, de 1 a 4 pontos coloridos mostram a dificuldade de cada ilha",
-    "Com mais gente na ilha aparecem mais monstros, e as caixas rendem mais",
-    "Folhas só caem do bordo crescido, e as pegadas somem onde você cava"
+    "Pescar: o peixe sai da água pendurado na linha, se debatendo",
+    "Você segura o peixe na mão, olha para ele e guarda na mochila",
+    "Cada peixe com o tamanho do peso dele; bota, alga e garrafa também aparecem"
   ]
 }
