@@ -159,6 +159,10 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 ## Reflexo na água e troca de qualidade
 
 - `ESPL.on` fica ligado enquanto o reflexo é desenhado. Quem tem cópia simples (`userData.sb` ou `lg`) usa ela ali: não se nota e poupa de 25 a 60 mil triângulos na Alta.
+- No reflexo, bichos, árvores e pedras usam o modelo de longe (`trocaR`), e o que é pequeno fica fora dele. **Objeto novo pequeno no chão** (menos de 0,5 m): `soAqui(malha)`.
+- **Peso de objeto que se repete:** o ovo da Alta tem 5 mil triângulos, e com 24 no chão eram 360 mil por quadro. O que aparece muitas vezes precisa de modelo de meio e de longe (`ovosNoChao` mostra como).
+- **Luz nova na cena, não:** mudar o número de luzes troca o programa de todos os materiais e trava o jogo. Use `brasa`, ou some no material como o farol faz.
+- **Material novo** que não está na cena desde a carga entra em `AQM`, `AQG` ou `AQI`, senão trava na primeira vez que aparece. `InstancedMesh` precisa de cor (`setColorAt`) para usar o efeito que já está pronto.
 - `T.Material.prototype.onBuild` junta os valores das duas versões de um material. Sem isso, depois de ir e voltar de qualidade, faltava textura e o objeto sumia.
 
 ## Natureza: pedra, basalto, gelo, seixo, graveto e pinheiro (três versões)
