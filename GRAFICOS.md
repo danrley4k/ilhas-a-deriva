@@ -484,8 +484,13 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 ## Passarela das vagas do píer (25/12)
 - `alaP(n, q, pd)`: n braços, três versões. Com `pd` (cais do nível 4 para cima) ganha beirada de blocos de pedra, pilares de pedra, frades de ferro e poste de ferro com lanterna. As medidas são as de `Mundo.ala`.
 
+## Fogueira na chuva (25/12)
+- **`fogoChuva`** continua dizendo só se está apagada (`I.apg`). O desenho é de `fogoVivo(dt)`: `I.fk` é o tamanho da chama (encolhe em 1,8 s e volta em 2,6 s), `I.fb` a brasa que resta (uns 15 s) e `I.fm` quanto está molhada (seca em 9 s).
+- **Lenha molhada:** uma segunda passada do mesmo modelo (`MOLF`, `mMolha`), só na fogueira molhada mais perto, até 44 m. Uma chamada a mais, só na chuva.
+- **Luz:** a luz de verdade e o clarão do chão seguem `I.fk`. No `clarao`, os pontos da fogueira levam .25 a mais no tipo e são os únicos que leem `uFk`; quem mexer na linha `LAMP.fogueira` não precisa fazer nada.
+- **Vapor:** gota no fogo ainda aceso, fumaça branca ao apagar e respingo nas pedras (Média e Alta).
+
 ## Falta fazer
-- **Fogueira apagada pela chuva (25/12):** `fogoChuva`, em jogo.js. Hoje a chama some (`I.fogo.visible`, `I.apg`) e sobe um pouco de fumaça. Falta o desenho: lenha molhada e escura, brasa que vai apagando, vapor da gota no fogo, e a chama encolhendo em vez de sumir.
 - **Caído no chão e ser levantado (25/12):** quem espera ajuda usa a queda de sempre (`poseCai`), e `p.cai.sobe` faz o caminho de volta. Falta: caído que respira e se mexe um pouco, quem ajuda ajoelhado com a mão estendida (hoje é a pose `muda`), e os dois se levantando juntos.
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 
