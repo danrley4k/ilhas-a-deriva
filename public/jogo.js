@@ -492,10 +492,10 @@ mPe.customProgramCacheKey=()=>'pessoa';mPe.onBeforeCompile=s=>{s.uniforms.uPe=uP
  const f=mPe.onBeforeCompile;mPe.onBeforeCompile=s=>{f(s);s.vertexShader=ossos(s.vertexShader,true)};mProfP.customProgramCacheKey=()=>'pessoa';mProfP.onBeforeCompile=s=>{s.vertexShader=ossos(s.vertexShader,false)}}
 // (na roupa, 16 calça de couro costurada e 17 calça listrada, em qualquer qualidade)
 // tipo de cada ponto (aT): 1 pele, 2 cabelo, 3 camisa, 4 calça, 5 lenço, 6 palha, 8 pálpebra que pisca, 9 metal, 10 madeira, 11 couro e corda, 12 couro do colete, 13 vista da camisa, 14 vidro negro. Na Alta, cada um ganha a sua textura
-// brasa que pulsa, e o brilho das armas aprimoradas: +1 branco, +2 azul, +3 verde-água, +4 roxo, +5 dourado, com uma faixa de luz que corre pela lâmina
+// brasa que pulsa, e o brilho das armas aprimoradas: +1 branco, +2 azul, +3 verde-água, +4 roxo, +5 dourado, com uma onda de luz macia que respira pela lâmina
 const BRILHO=`#include <emissivemap_fragment>
  if(vBr.x<-.5)totalEmissiveRadiance+=diffuseColor.rgb*(1.05+.40*sin(uT*3.1+vBr.y*19.));
- else if(vBr.x>.4){float n=vBr.x,b=1.-max(dot(normal,normalize(vViewPosition)),0.),s=fract(vBr.y*.8-uT*.42);s=smoothstep(0.,.10,s)*smoothstep(.30,.10,s);
+ else if(vBr.x>.4){float n=vBr.x,b=1.-max(dot(normal,normalize(vViewPosition)),0.),s=.5+.5*sin(vBr.y*4.2-uT*1.5+1.1*sin(uT*.63+vBr.y*1.7));s=s*s*s*(.55+.45*sin(uT*.9+vBr.y*2.3));
   vec3 k=n<1.5?vec3(.62,.74,.82):n<2.5?vec3(.12,.42,1.):n<3.5?vec3(.08,.85,.62):n<4.5?vec3(.58,.16,1.):vec3(1.,.50,.07);diffuseColor.rgb*=mix(vec3(1.),k*1.25+.08,.14+.10*n);totalEmissiveRadiance+=k*((.05+.075*n)*(.40+1.9*b*b)+s*(.14+.15*n));}
  else if(vBr.x>.1){float a=asin(clamp(vBr.y,-1.,1.)),w=fwidth(a)+.002,y=vBr.z;
   if(vBr.x>.25){float q=a*8.6+.9,l=smoothstep(-w*9.,w*9.,sin(q)-.30);diffuseColor.rgb*=mix(vec3(1.),vec3(.075,.12,.34),mix(l,.36,smoothstep(.10,.30,w)));}
@@ -5121,6 +5121,12 @@ const uQs={value:1},EFA={fFo:[0,[0,0,.17],[0,0,.94],.27,1],fMt:[0,[0,-.20,.548],
  fragmentShader:`uniform float uT,uQs,uAce;uniform sampler2D uN;varying vec3 vP;varying vec4 vF;varying vec2 vE;
  float hs(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
  vec3 tom(float k){return k<.5?vec3(1.,.36,.05):k<1.5?vec3(.10,.55,1.):k<2.5?vec3(.45,.85,1.):k<3.5?vec3(.42,.55,1.):k<4.5?vec3(.10,1.,.50):k<5.5?vec3(.48,.14,1.):k<6.5?vec3(.45,1.,.08):k<7.05?vec3(1.,.74,.38):k<7.15?vec3(.16,.50,1.):k<7.25?vec3(.55,.18,1.):vec3(1.,.55,.06);}
+ // ruído que se transforma no lugar: o tempo anda no outro eixo da textura, então nada desliza inteiro
+ float mor(float x,float v){return texture2D(uN,vec2(x,uT*v)).a;}
+ // corrente viva: duas camadas com velocidades diferentes, torcidas por um redemoinho lento, e esticadas para onde a chama vai (r: atravessado, u: ao longo)
+ float cor_(float r,float u,float ve,float s){vec2 w=vec2(texture2D(uN,vec2(r*.62+s,u*.40-uT*ve*.42)).a,texture2D(uN,vec2(r*.55+s+.37,u*.45-uT*ve*.58)).a)-.5;vec2 q=vec2(r,u*.62)+w*vec2(.24,.16);float n=texture2D(uN,q+vec2(s+uT*.021,-uT*ve*.62)).a;if(uQs>.5)n=n*.60+texture2D(uN,q*1.9+vec2(.3-uT*.047,.7-uT*ve*1.05)).a*.40;return n;}
+ // pingo, faísca ou floco: cada coluna da lâmina solta o seu, com ritmo, tamanho e desvio próprios. x: ao longo da lâmina, d: longe dela; ac: 1 constante, 2 acelera
+ float gota(float x,float d,float W,float de,float ri,float ac,float ta,float se,out float vi){float X=x*de,i=floor(X),e=hs(vec2(i,se)),b=uT*ri*(.7+.6*e)+e*9.,t=fract(b),e2=hs(vec2(i+floor(b)*3.7,se+5.));vi=t;float Y=pow(t,ac)*W*.92,dx=(fract(X)-.5-(e2-.5)*.45-sin(t*5.+e2*9.)*.10)/de,dy=d-Y,r=ta*(.6+.7*e2);return step(.42,e2)*step(0.,x)*step(x,vP.z)*smoothstep(r,r*.35,length(vec2(dx,dy*(ac>1.5?.62:.85))))*smoothstep(0.,.10,t)*smoothstep(1.,.72,t);}
  void main(){float k=vE.x;vec3 c;float a,o=0.;
   if(k>9.5){float r=1.-length(vP.xy);if(r<=0.)discard;float t=.90+.07*sin(uT*9.+vE.y)+.05*sin(uT*17.+vE.y*3.);bool ch=k>19.5;c=tom(ch?k-20.:k-10.)*(ch?r*r*.26:r*r*r*.26)*t*uAce;gl_FragColor=vec4(c,0.);
    #include <colorspace_fragment>
@@ -5132,26 +5138,31 @@ const uQs={value:1},EFA={fFo:[0,[0,0,.17],[0,0,.94],.27,1],fMt:[0,[0,-.20,.548],
    a=ap*(exp(-x*x*6.)*.20+exp(-x*x*70.)*.50)*(.45+1.1*n*n*1.6)*pow(1.-y,1.5)*smoothstep(-.02,.02,p.x)*smoothstep(1.,.7,x*lg);c=mix(tom(k),vec3(1.,.95,.82),clamp(exp(-x*x*90.)*.75,0.,1.));o=.75;
    if(uQs>.5){vec2 g=vec2(p.y*13.,p.x*6.-uT*7.),i=floor(g);float e=hs(i);if(e>.74){vec2 w=(fract(g)-.5)*vec2(1.,.42);float z=smoothstep(.13,.02,length(w))*smoothstep(1.,.5,x)*ap;c=mix(c,vec3(1.,.95,.8),z);a=max(a,z);}}}
   else if(k<.5||k>1.5&&k<2.5||k>3.5){
-   float ve=k<.5?1.25:k<3.?-.16:k<4.5?.55:k<5.5?.34:-.20,es=k<.5?1.7:k<3.?1.2:1.35;float sc=min(1.,.36/W);vec2 q=p*es*sc-up*uT*ve+sd;float n=texture2D(uN,q).a;if(uQs>.5)n=n*.64+texture2D(uN,q*2.3+vec2(.3,.7)-up*uT*ve*.8).a*.36;
-   if(k>1.5&&k<2.5||k>5.5)h=-h;float pe=smoothstep(-.02,.16,p.x)*mix(1.,.72,smoothstep(vP.z*.7,vP.z,p.x)),th=W*mix(.13,.86,smoothstep(-.35,1.,h))*(.22+1.25*n*n*1.5)*mix(.45,1.,pe),f=1.-d/max(th,.001);
-   if(k<.5){a=smoothstep(0.,.34,f);c=mix(vec3(.62,.022,.002),vec3(1.,.20,.008),smoothstep(.02,.34,f));c=mix(c,vec3(1.,.38,.030),smoothstep(.30,.66,f));c=mix(c,vec3(1.,.76,.26),smoothstep(.70,.98,f));c*=1.12;a*=mix(.62,1.,smoothstep(.004,.022,d));o=.62;
-    if(uQs>1.5){a*=.80+.35*texture2D(uN,q*4.1).a;c*=.88+.30*texture2D(uN,q*3.1+.5).a;}
-    vec2 g=p*13.*sc-up*uT*4.4+sd*7.,i=floor(g);float e=hs(i);if(uQs>.5&&e>.86&&h>.1){vec2 w=fract(g)-.5-.3*vec2(sin(uT*5.+e*20.),cos(uT*4.+e*31.));float z=smoothstep(.16,.03,length(w))*smoothstep(W,W*.3,d);c=mix(c,vec3(1.6,.9,.3),z);a=max(a,z);}}
-   else if(k<3.){a=smoothstep(0.,.9,f)*.62*mix(.25,1.,smoothstep(.0,.055,d));c=vec3(.50,.80,1.);o=1.;vec2 g=p*15.*sc+up*uT*1.1+sd*3.,i=floor(g);float e=hs(i);vec2 w=fract(g)-.5;float t=.5+.5*sin(uT*(3.+e*4.)+e*40.),z=e>.70?max(0.,1.-(abs(w.x)+abs(w.y))*4.5)*t+max(0.,1.-min(abs(w.x),abs(w.y))*18.)*max(0.,1.-length(w)*2.8)*t:0.;z*=smoothstep(W*.75,W*.2,d);c=mix(c,vec3(1.),z);a=max(a,z);}
-   else if(k>5.5){a=smoothstep(0.,.8,f)*.58*mix(.35,1.,smoothstep(.0,.05,d));c=mix(vec3(.02,.20,.004),vec3(.26,.80,.03),smoothstep(.1,.9,f));o=.92;
-    // bolhas: aro claro, miolo verde e um brilho; cada uma cresce, sobe e estoura
-    vec2 g=p*11.*sc-up*uT*.55+sd*5.,i=floor(g);float e=hs(i),ti=fract(uT*(.45+e*.4)+e*9.),r=.10+.26*ti,l=length(fract(g)-.5-.12*vec2(sin(uT*2.+e*30.),0.)),z=e>.62?smoothstep(W,W*.35,d)*smoothstep(1.,.90,ti)*smoothstep(0.,.1,ti):0.;
-    float ar=smoothstep(.055,.0,abs(l-r)),mi=smoothstep(r,r-.05,l),br=smoothstep(.06,.02,length(fract(g)-.5-r*vec2(-.35,.40)));c=mix(c,vec3(.34,.95,.05),max(ar,mi*.6)*z);c=mix(c,vec3(.90,1.,.55),max(br*mi,ar*.35)*z);a=max(a,max(max(ar*.95,mi*.42),br*mi)*z);
-    // gotas
-    vec2 pr=vec2(-up.y,up.x),q2=vec2(dot(p,pr)*15.*sc+sd*3.,dot(p,up)*5.*sc+uT*2.6);q2.y+=hs(vec2(floor(q2.x),3.))*7.;vec2 j=floor(q2),w2=fract(q2)-.5;float e2=hs(j),y2=w2.y*1.25,go=e2>.62?smoothstep(.30,.16,length(vec2(w2.x*(1.+max(0.,y2)*3.2),y2*.9))):0.;go*=smoothstep(-.05,.25,h)*smoothstep(W,W*.55,d);c=mix(c,vec3(.45,1.,.08),go);a=max(a,go*.95);}
-   else if(k<4.5){a=smoothstep(0.,.75,f)*.62;c=mix(vec3(.01,.42,.20),vec3(.35,1.,.62),smoothstep(.1,.9,f));o=.25;}
-   else{a=smoothstep(0.,.8,f)*.80;c=mix(vec3(.30,.07,.62),vec3(.030,.010,.055),smoothstep(.02,.50,f));o=1.;}}
-  else if(k<1.5){// água: dois fios que dão a volta na haste e gotas que escapam
-   float e=smoothstep(-.06,.10,p.x)*smoothstep(vP.z+.10,vP.z-.10,p.x),A=W*(.30+.12*sin(p.x*9.-uT*3.))*e;a=0.;c=vec3(.35,.80,1.);for(int i=0;i<2;i++){float f=p.x*21.-uT*8.+float(i)*3.1416,y=p.y-A*sin(f),z=cos(f),w=.012+.007*z;float l=smoothstep(w,w*.25,abs(y))*(.55+.45*z)*e;c=mix(c,mix(vec3(.10,.50,.95),vec3(.85,.98,1.),smoothstep(w*.7,0.,abs(y+.003))),l);a=max(a,l*.92);}
-   a=max(a,.05*e*smoothstep(W*.6,0.,abs(p.y)));vec2 g=p*11.+up*uT*2.+vec2(0.,uT*.4)+sd,i=floor(g);float n=hs(i);if(uQs>.5&&n>.80){float z=smoothstep(.17,.09,length(fract(g)-.5))*smoothstep(W,W*.4,d);c=mix(c,vec3(.75,.95,1.),z);a=max(a,z*.9);}o=.45;}
-  else{// raio: dois riscos quebrados que mudam várias vezes por segundo
-   a=0.;c=vec3(.55,.70,1.);for(int i=0;i<(uQs<.5?1:2);i++){float t=floor(uT*(13.+float(i)*4.))+float(i)*17.+sd,x=p.x*11.*min(1.,sqrt(.36/W)),j=floor(x),f=x-j,y0=hs(vec2(j,t))-.5,y1=hs(vec2(j+1.,t))-.5,e=smoothstep(-.10,.02,p.x)*smoothstep(vP.z+.10,vP.z-.02,p.x),y=mix(y0,y1,f)*W*1.15*min(1.,sqrt(.36/W))*e,l=abs(p.y-y),on=step(.28,hs(vec2(t,3.)));a=max(a,max(smoothstep(.011,.003,l),exp(-l*46.)*.55)*e*on);}
-   c=mix(vec3(.30,.42,1.),vec3(1.),smoothstep(.45,1.,a));float hz=max(0.,1.-d/W);a=max(a,.10*hz*hz*hz*hz);o=.30;}
+   float ve=k<.5?1.15:k<3.?-.13:k<4.5?.46:k<5.5?.30:-.17,es=(k<.5?1.55:k<3.?1.2:1.3)*min(1.,.36/W),vi;vec2 pr=vec2(-up.y,up.x);float n=cor_(dot(p,pr)*es,dot(p,up)*es,ve,sd),li=mor(p.x*.75/max(W*3.,.4)+sd,k<.5?.16:.06);
+   if(k>1.5&&k<2.5||k>5.5)h=-h;
+   // o corpo: cada trecho da lâmina cresce e encolhe por conta própria (li), e a ponta das línguas sai da corrente (n)
+   float pe=smoothstep(-.03,.17,p.x)*mix(1.,.70,smoothstep(vP.z*.65,vP.z+.02,p.x)),lad=smoothstep(-.45,1.,h),th=W*mix(.12,.84,lad)*(.16+1.05*n*n*1.55+.55*li*li)*mix(.45,1.,pe),f=1.-d/max(th,.001),lim=smoothstep(.004,.050,d);
+   if(k<.5){a=smoothstep(0.,.42,f);c=mix(vec3(.62,.022,.002),vec3(1.,.20,.008),smoothstep(.02,.34,f));c=mix(c,vec3(1.,.38,.030),smoothstep(.30,.66,f));c=mix(c,vec3(1.,.76,.26),smoothstep(.70,.98,f));c*=1.12;a*=mix(.50,1.,lim);o=.60;
+    if(uQs>1.5){a*=.78+.44*n;c*=.86+.32*li;}
+    if(uQs>.5&&h>0.){float z=gota(p.x,d,W,15.,.95,1.,.0085,1.+floor(sd),vi);if(uQs>1.5)z=max(z,gota(p.x+.031,d,W,11.,.75,1.,.0070,7.,vi));c=mix(c,vec3(1.6,.9,.3),z);a=max(a,z);}}
+   else if(k<3.){a=smoothstep(0.,.95,f)*.60*mix(.18,1.,lim);c=vec3(.50,.80,1.);o=1.;
+    // brilhos presos na lâmina, que acendem e apagam no lugar, e flocos que caem devagar
+    vec2 g=p*15.*min(1.,.36/W)+sd*3.,i=floor(g);float e=hs(i),b=uT*(.35+.5*e)+e*7.,tw=fract(b),e2=hs(i+floor(b));vec2 w=fract(g)-.5-.26*vec2(e2-.5,hs(i-floor(b))-.5);float q=sin(3.1416*min(1.,tw*1.6)),z=e2>.60?(max(0.,1.-(abs(w.x)+abs(w.y))*4.5)+max(0.,1.-min(abs(w.x),abs(w.y))*18.)*max(0.,1.-length(w)*2.8))*q*q:0.;z*=smoothstep(W*.75,W*.2,d);if(uQs>.5&&h>0.)z=max(z,gota(p.x,d,W,12.,.42,1.,.0085,3.,vi)*.9);c=mix(c,vec3(1.),z);a=max(a,z);}
+   else if(k>5.5){a=smoothstep(0.,.85,f)*.54*mix(.22,1.,lim);c=mix(vec3(.02,.20,.004),vec3(.26,.80,.03),smoothstep(.1,.9,f));o=.92;
+    // bolhas: nascem na lâmina, crescem, sobem um pouco e estouram. A grade fica parada e cada bolha troca de lugar quando renasce
+    vec2 g=p*mat2(.8,.6,-.6,.8)*12.*min(1.,.36/W)+sd*5.,i=floor(g);float e=hs(i),b=uT*(.32+.40*e)+e*9.,ti=fract(b),e2=hs(i+floor(b)*1.3);vec2 w=fract(g)-.5-vec2(e2-.5,hs(i+7.3+floor(b))-.5)*.56-up*(ti-.5)*.16;float r=.05+.15*sqrt(ti)*(.6+.6*e),l=length(w),z=e2>.60?smoothstep(W,W*.35,d)*smoothstep(1.,.93,ti)*smoothstep(0.,.12,ti):0.;
+    float ar=smoothstep(.050,.0,abs(l-r)),mi=smoothstep(r,r-.05,l),br=smoothstep(.055,.015,length(w-r*vec2(-.35,.40)));c=mix(c,vec3(.34,.95,.05),max(ar,mi*.6)*z);c=mix(c,vec3(.90,1.,.55),max(br*mi,ar*.35)*z);a=max(a,max(max(ar*.95,mi*.42),br*mi)*z);
+    if(h>0.){float go=gota(p.x,d,W,13.,.62,2.,.0150,2.,vi);if(uQs>.5)go=max(go,gota(p.x+.037,d,W,9.,.50,2.,.0120,9.,vi));c=mix(c,mix(vec3(.75,1.,.30),vec3(.30,.90,.05),vi),go);a=max(a,go*.95);}}
+   else if(k<4.5){a=smoothstep(0.,.85,f)*.62*mix(.40,1.,lim);c=mix(vec3(.01,.42,.20),vec3(.35,1.,.62),smoothstep(.1,.9,f)*(.6+.8*li));o=.25;}
+   else{a=smoothstep(0.,.9,f)*.80*mix(.55,1.,lim);c=mix(vec3(.30,.07,.62),vec3(.030,.010,.055),smoothstep(.02,.55,f));o=1.;}}
+  else if(k<1.5){// água: três fios que correm em volta da haste. O caminho muda devagar e a água corre por ele: engrossa na frente, afina atrás e acaba em gotas
+   float e=smoothstep(-.08,.12,p.x)*smoothstep(vP.z+.12,vP.z-.12,p.x),vi;a=0.;c=vec3(.35,.80,1.);int N=uQs<.5?2:3;
+   for(int i=0;i<3;i++){if(i>=N)break;float I=float(i),b=uT*.62+I*(uQs<.5?.5:.3333)+sd,x=p.x/max(vP.z,.01),cab=fract(b)*2.05-.05,at=cab-x,co=smoothstep(-.02,.06,at)*smoothstep(1.02,.25,at),fa=I*2.09+floor(b)*1.7,m1=mor(p.x*.9+I*.31+sd,.11)-.5,f=p.x*13.+fa+m1*3.4+uT*.5,A=W*(.40+.16*sin(p.x*5.+fa)+m1*.5)*e,y=p.y-A*sin(f),z=cos(f),w=(.007+.022*co*(.55+.9*mor(p.x*2.1+I*.2-uT*.3,.21)))*(.80+.35*z);
+    float l=smoothstep(w,w*.30,abs(y))*co*e*(.62+.38*z),br=smoothstep(w*.55,0.,abs(y+w*.28));c=mix(c,mix(vec3(.08,.42,.88),vec3(.86,.98,1.),br*.9+.1),l);a=max(a,l*.93);}
+   a=max(a,.06*e*smoothstep(W*.7,0.,abs(p.y))*(.5+mor(p.x*.8+sd,.12)));if(h*sign(W)<.2){float z=gota(p.x,d,W*1.05,10.,.70,2.,.0130,4.,vi);if(uQs>.5)z=max(z,gota(p.x+.05,d,W*1.05,7.,.55,2.,.0110,8.,vi));c=mix(c,vec3(.72,.94,1.),z);a=max(a,z*.9);}o=.45;}
+  else{// raio: dois riscos quebrados. Cada descarga estala forte e se apaga, em vez de trocar de repente
+   a=0.;c=vec3(.55,.70,1.);for(int i=0;i<(uQs<.5?1:2);i++){float b=uT*(7.+float(i)*2.6),t=floor(b)+float(i)*17.+sd,ap=fract(b),x=p.x*11.*min(1.,sqrt(.36/W)),j=floor(x),f=x-j,y0=hs(vec2(j,t))-.5,y1=hs(vec2(j+1.,t))-.5,e=smoothstep(-.10,.02,p.x)*smoothstep(vP.z+.10,vP.z-.02,p.x),y=(mix(y0,y1,f)+(mor(p.x*3.+t*.13,.9)-.5)*.55*ap)*W*1.15*min(1.,sqrt(.36/W))*e,l=abs(p.y-y),on=step(.25,hs(vec2(t,3.)))*exp(-ap*2.1)*(1.-.35*step(.12,ap)*step(ap,.20));a=max(a,max(smoothstep(.012,.003,l),exp(-l*42.)*.58)*e*on);}
+   c=mix(vec3(.30,.42,1.),vec3(1.),smoothstep(.40,.95,a));float hz=max(0.,1.-d/W);a=max(a,.10*hz*hz*hz*hz*(.7+.6*mor(sd,.8)));o=.30;}
   a*=smoothstep(W,W*.72,max(abs(p.y),max(-p.x,p.x-vP.z)));if(a<.0015)discard;gl_FragColor=vec4(c*(o>.9?pow(a,2.2):a),a*o);
   #include <colorspace_fragment>
  }`}));m.frustumCulled=false;m.renderOrder=8.4;m.visible=false;S.add(soAqui(m));return m})(),vE1=V(),vE2=V();

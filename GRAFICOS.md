@@ -243,6 +243,8 @@ O desenho está pronto em `MOVC`, em jogo.js, e entra na mesma malha da horta (`
 - **Tipo 15** no material das pessoas é brasa: a cor acende sozinha e pulsa.
 - **Conserto na Alta:** o brilho do metal, da pele, do cabelo e o dos animais não chegava à placa (um `replace` apagava o `#include` do outro). Quem trocar o `emissivemap_fragment` precisa pôr o `#include` de volta.
 
+- **Movimento dos efeitos (25/12, pedido do dono: "parece uma imagem deslizando em cima da lança"):** em `mEfe`, nada mais desliza inteiro. `cor_` é a corrente (duas camadas com velocidades diferentes, torcidas), `mor` transforma no lugar (o tempo anda no outro eixo da textura) e `gota` solta pingo, faísca ou floco por coluna da lâmina, cada um no seu ritmo. Bolhas e brilhos ficam presos na lâmina e trocam de lugar quando renascem. A luz da arma aprimorada virou onda macia. Quem mexer ali: não some `uT` direto na coordenada de uma textura só. Para ver sem abrir o jogo: `filme.js` (tira de quadros).
+
 ## Piratas e tripulação de roupa nova (três versões)
 
 - **Piratas** (`moldePP` com `pi`): camisa com listras certas na altura da manga, colete com debrum, faixa torcida com nó, correia que abraça o corpo, lenço com pregas e bolinhas espalhadas, tapa-olho costurado, bigode curvo e barba em mechas que nasce rente à pele (`barbaP`). Continua uma chamada de desenho por pirata.
