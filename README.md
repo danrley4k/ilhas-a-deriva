@@ -460,6 +460,8 @@ Na barra de construir, a página "Horta" põe canteiros na própria ilha (até 1
 - **Guardado na conta:** `co` (as coisas, com quanto cada planta já cresceu) e `sem` (sementes, fora da mochila). A planta cresce com a pessoa fora do jogo; sem água, na metade da velocidade.
 - **Quem mexe:** o dono e o grupo dele. Visitante e pirata não colhem.
 - `COISAS` serve também para o que vier depois (lampião, cama, mudas).
+- **Lampião de parede (`lampPar`, 25/12):** `par: 1` em `COISAS`. Prende só em parede lisa (peça `w`), por dentro ou por fora, em qualquer andar. `M.miraPar` acha o lugar na hora de colocar e `M.paredeDe(mc, o)` diz em que parede ele está e a que altura (nulo sem parede). Não conta em `presentes`: não atrapalha móvel nem reforma. Se a parede sai, vira porta ou é quebrada, `desceCoisas` tira o lampião e devolve o material (com piratas na ilha, vai para o baú).
+- **Poste de luz (`poste`):** `chao: 1`, só na terra. **Placa dos moradores (`moradores`):** `um: 1`, uma por ilha mesmo com mais gente. Os nomes vêm de `I.d.n` e `I.d.mo` e ficam em uma folha à parte (`nomesDe`, `I.mom`), que só existe a menos de 60 m.
 - **Para testar:** `HORTA=60` faz tudo crescer 60 vezes mais rápido.
 
 - **Terra arada (`COISAS.arado`, até 16):** feita só com a enxada (ação `az`), sem material. No canteiro a planta cresce 20% mais rápido (`rap`).

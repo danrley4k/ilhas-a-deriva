@@ -339,7 +339,7 @@ class Mar {
       }
       case 'cr': {                                                  // tirar uma peça: o material volta inteiro, e o que ficou sem apoio sai junto
         if (!casa || !pe || !Number.isInteger(d.i) || !Number.isInteger(d.j) || !Object.hasOwn(M.PECAS, d.t) || !perto(casa.x + (d.i + .5) * M.LADO, casa.z + (d.j + .5) * M.LADO, 16)) return;
-        const p = casa.pc.get(M.chavePeca(d.t, d.i, d.j, d.r, 0, 0, d.n === 1 || d.n === 2 ? d.n : 0)); if (!p) return; let fora = [p]; const volta = {}, K = new Map(casa.pc), em = [bp, ...Object.values(c.mv || {}), ...(c.co || []).map(o => [o.x, o.z, 0, o.a])].filter(l => l && l[3]);
+        const p = casa.pc.get(M.chavePeca(d.t, d.i, d.j, d.r, 0, 0, d.n === 1 || d.n === 2 ? d.n : 0)); if (!p) return; let fora = [p]; const volta = {}, K = new Map(casa.pc), em = [bp, ...Object.values(c.mv || {}), ...(c.co || []).filter(o => !M.COISAS[o.k].par).map(o => [o.x, o.z, 0, o.a])].filter(l => l && l[3]);
         while (fora.length) { for (const q of fora) { K.delete(M.chavePeca(...q)); const v = M.custoPeca(q[0], M.nvPeca(q)); for (const k in v) volta[k] = (volta[k] || 0) + v[k]; } fora = M.semApoio(K); }
         if (em.some(l => M.pisoDe(casa.pc, l[0], l[1], l[3]) !== null && M.pisoDe(K, l[0], l[1], l[3]) === null)) return nao('Tem coisa em cima deste piso', 'Tire ou mude de lugar o baú e os móveis lá de cima antes.');
         c.casa = [...K.values()]; this.da(j, volta); this.casaMudou(j, casa); return;
@@ -536,7 +536,9 @@ class Mar {
   // o piso de cima saiu (derrubado): o que estava nele desce para o andar que ainda tem piso
   desceCoisas(j, il) {
     const c = il.conta, f = (x, z, a) => M.andarFica(il.pc, x, z, a); let n = 0, m = 0; for (const l of [c.bp, ...Object.values(c.mv || {})]) if (Array.isArray(l) && l[3]) { const a = f(l[0], l[1], l[3]); if (a !== l[3]) { if (a) l[3] = a; else l.length = 3; m++; } }
-    for (const o of c.co || []) if (o.a) { const a = f(o.x, o.z, o.a); if (a !== o.a) { if (a) o.a = a; else delete o.a; n++; } } if (n) this.mandaCo(il); if (m && j) this.mudou(j, true);
+    // lampião de parede: sem a parede, ele sai junto e o material volta
+    const caiu = (c.co || []).filter(o => M.COISAS[o.k].par && !M.paredeDe(il.pc, o)); if (caiu.length) { c.co = c.co.filter(o => !caiu.includes(o)); for (const o of caiu) if (j && !il.atq) this.da(j, M.COISAS[o.k].c); else for (const k in M.COISAS[o.k].c) c.bau[k] += M.COISAS[o.k].c[k]; n++; }
+    for (const o of c.co || []) if (o.a && !M.COISAS[o.k].par) { const a = f(o.x, o.z, o.a); if (a !== o.a) { if (a) o.a = a; else delete o.a; n++; } } if (n) this.mandaCo(il); if (m && j) this.mudou(j, true);
   }
   casaMudou(j, il) {
     const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa); il.pc.solo = il.solo; this.desceCoisas(j, il);

@@ -63,7 +63,7 @@ const Jogo = {
     if (H.co) for (const k in M.COISAS) { const T = M.COISAS[k]; if (T.cama || T.muda) continue; let n = H.co.filter(o => o.k === k).length - (T.bau ? M.limBaus(gt) - 1 : M.maxDe(k, gt)); for (let i = H.co.length - 1; i >= 0 && n > 0; i--) if (H.co[i].k === k) { const [o] = H.co.splice(i, 1); n--; volta(T.c); if (o.p) sem[o.p] = Math.min(99, (sem[o.p] || 0) + 1); mais(T.n.toLowerCase()); } }
     const t = M.limDe(M.ARVS, gt); if (H.pm && H.pm.length > t) { for (const o of H.pm.splice(t)) { sem[o.k] = Math.min(99, (sem[o.k] || 0) + 1); mais('árvore'); } if (il && il.m) mar.arvores(il); }
     const q = M.CASTRO(gt); if (il && il.m) { const g = mar.gado.filter(a => a.dono === H.id && a.i === il.i && !a.jp && !a.mas); for (const a of g.slice(q)) { mar.gado.splice(mar.gado.indexOf(a), 1); mais('animal'); } if (g.length > q) mar.salvaGado(H); } else if (H.gado && H.gado.length > q) mais('animal', H.gado.splice(q).length);
-    const P = { animal: 'animais', árvore: 'árvores', baú: 'baús', cerca: 'cercas', porteira: 'porteiras', tocha: 'tochas', 'terra arada': 'terras aradas', lampião: 'lampiões', 'tanque de chuva': 'tanques de chuva' }; return Object.entries(saiu).map(([k, n]) => `${n} ${n > 1 ? P[k] || k : k}`).join(', ');
+    const P = { animal: 'animais', árvore: 'árvores', baú: 'baús', cerca: 'cercas', porteira: 'porteiras', tocha: 'tochas', 'terra arada': 'terras aradas', lampião: 'lampiões', 'lampião de parede': 'lampiões de parede', 'poste de luz': 'postes de luz', 'tanque de chuva': 'tanques de chuva' }; return Object.entries(saiu).map(([k, n]) => `${n} ${n > 1 ? P[k] || k : k}`).join(', ');
   },
   // o tamanho da ilha segue quantos moram nela; só diminui se não tiver nada em cima da parte que some
   mudouGente(H, a, b, fora) {

@@ -1,7 +1,19 @@
 [
   {
-    "n": "Mais leve no celular",
-    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual",
+    "n": "Chegar nas ilhas sem travar",
+    "d": "A ilha aparece aos poucos, sem aquela parada ao entrar ou chegar perto",
     "f": 1
+  },
+  {
+    "n": "Gráfico do seu jeito",
+    "d": "Sombras, bordas lisas e reflexo na água: cada um com o seu ajuste, no menu Gráfico"
+  },
+  {
+    "n": "Volume dos animais",
+    "d": "Um volume só para os animais, separado dos efeitos, do ambiente e da música"
+  },
+  {
+    "n": "Mais leve no celular",
+    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual"
   }
 ]
