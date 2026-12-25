@@ -39,11 +39,13 @@ module.exports = {
     const c = il.conta, antes = il.cur || M.currais(null), Q = this.curral(il), tinha = !!c.feitos.curral, tem = Q.l.length > 0, av = (a, b) => manda(j, { t: 'av', a, b }); if (tem) c.feitos.curral = 1; else delete c.feitos.curral; if (tem !== tinha) this.jogo.conta(j);
     if (Q.l.length > antes.l.length || tem && !tinha) { const k = Q.l.length - 1, a = round(Q.l[k].length / 4), po = Q.p.some(p => p.length); av(`A cerca fechou: ${a} m²`, po ? 'Leve os animais com a corda, ou ponha comida e água no cocho lá dentro.' : 'Falta uma porteira para entrar e sair.'); } else if (Q.l.length < antes.l.length) av('A cerca abriu', 'Os animais de dentro podem sair.');
   },
+  // molha o que está plantado na terra arada perto da pessoa. Devolve quantas
+  regaTerra(j, il) { const ag = Date.now(); let n = 0; for (const v of il.conta.co || []) if (v.p && !v.w && !pronta(v, ag) && hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 4.5) { v.g = cresceu(v, ag); v.t = ag; v.w = 1; n++; } return n; },
   acaoHorta(j, d) {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (j.modo !== 0) return;
     if (d.a === 'pc') {                                             // pôr uma coisa na própria ilha
       const T = Object.hasOwn(M.COISAS, d.k) && M.COISAS[d.k]; if (!casa || !T || ![d.x, d.z, d.r].every(Number.isFinite) || hypot(j.x - casa.x - d.x, j.z - casa.z - d.z) > 16) return; c.co = c.co || [];
-      if (d.k === 'arado') return; if (T.muda) return nao('Cave um buraco raso com a pá', 'A muda é plantada dentro dele.'); for (const k in T.c) if (c.inv[k] + c.bau[k] < T.c[k]) return nao('Falta material'); if (this.poeCoisa(j, casa, d.k, d.x, d.z, d.r, Number.isFinite(d.g) ? d.g : undefined, d.n === 1 || d.n === 2 ? d.n : 0)) { this.paga(c, T.c); this.mudou(j); } return;      // terra arada só com a enxada
+      if (d.k === 'arado') return; if (T.muda) { if (!c.feitos.pa) return nao('Falta a pá', 'Faça na tela Criar, em Ferramentas.'); this.poeMuda(j, casa, T.muda, d.x, d.z); return; } for (const k in T.c) if (c.inv[k] + c.bau[k] < T.c[k]) return nao('Falta material'); if (this.poeCoisa(j, casa, d.k, d.x, d.z, d.r, Number.isFinite(d.g) ? d.g : undefined, d.n === 1 || d.n === 2 ? d.n : 0)) { this.paga(c, T.c); this.mudou(j); } return;      // terra arada só com a enxada
     }
     if (d.a === 'cn') { const o = casa && (c.co || []).find(o => o.k === 'cama' && o.id === d.id); if (!o || hypot(j.x - casa.x - o.x, j.z - casa.z - o.z) > 5) return; c.cama = o.id; nao('Esta é a sua cama', 'Quando você cair, acorda aqui.'); return this.mudou(j); }
     if (d.a === 'tc') {                                             // tirar: o material volta, e a semente de quem estava crescendo também
@@ -54,12 +56,16 @@ module.exports = {
         if (c.corpo.s > 97) return; acertaTanques(il.conta, ag); if (o.g < M.COISAS.tanque.gole) return nao('Tanque vazio', 'Ele enche quando chove.');
         o.g -= M.COISAS.tanque.gole; c.corpo.s = 100; this.mostraCorpo(j); this.mudou(j); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
     }
+    if (d.a === 'rg' && Number.isInteger(d.n)) {                      // regar mudas de árvore: um gole molha as que crescem em volta, e a terra arada também
+      const il = Number.isInteger(d.i) && this.ils[d.i], c2 = il && il.conta; if (!c2 || !il.m || c2 !== c.dc && !this.jogo.noGrupo(c, c2)) return; if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha no coletor de chuva da sua ilha.');
+      const m = this.regaMudas(j, il), n = this.regaTerra(j, il); if (!m && !n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n: m + n }); if (n) this.mandaCo(il); return;
+    }
     const q = this.canteiro(j, d.id, 7); if (!q) return; const { il, c: dono, o } = q, muda = () => { this.jogo.contas.suja(dono); this.mandaCo(il); };
     if (d.a === 'pl') {                                             // plantar
       if (o.p || !Object.hasOwn(M.PLANTA, d.s) || !(c.sem && c.sem[d.s] > 0)) return; c.sem[d.s]--; o.p = d.s; o.g = 0; o.t = ag; o.w = 0; this.mudou(j); return muda();
     }
     if (d.a === 'rg') {                                             // regar: um gole do cantil molha todos os canteiros em volta
-      if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha no coletor de chuva da sua ilha.'); let n = 0; for (const v of dono.co) if (v.p && !v.w && !pronta(v, ag) && hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 4.5) { v.g = cresceu(v, ag); v.t = ag; v.w = 1; n++; } if (!n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n }); return muda();
+      if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha no coletor de chuva da sua ilha.'); const n = this.regaTerra(j, il) + this.regaMudas(j, il); if (!n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n }); return muda();
     }
     if (d.a === 'hc') {                                             // colher tudo que está pronto por perto
       let n = 0; const da = {}; for (const v of dono.co) if (pronta(v, ag) && (v === o || hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 3.4)) { const P = M.PLANTA[v.p]; for (const k in P.da) da[k] = (da[k] || 0) + P.da[k]; const s = v.p; this.daSemente(j, s, 1 + (random() < .35 ? 1 : 0)); v.p = v.g = v.t = v.w = undefined; n++; } if (!n) return;

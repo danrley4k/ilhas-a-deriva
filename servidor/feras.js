@@ -20,7 +20,7 @@ module.exports = {
     }
   },
   // cobra: fica enterrada até alguém chegar perto, e o primeiro bote é rápido. Sem ninguém por uns segundos, se enterra de novo
-  salta(e, d) { if (d > e.f.ag) { e.vs = 0; return false; } e.esc = 0; e.cal = 0; e.golpe = .16; e.bt = false; return true; },
+  salta(e, d) { if (d > e.f.ag) { e.vs = 0; return false; } e.esc = 0; e.cal = 0; e.cd = min(e.cd, .1); e.vs = 0; return true; },      // sai da terra e avisa antes de morder (avisa, em golpes.js)
   enterra(e, ve, dt) { e.cal = ve || e.golpe >= 0 ? 0 : (e.cal || 0) + dt; if (e.cal < 5) return false; e.esc = 1; e.vs = 0; return true; },
   // lobo: quem vê alguém chama o bando
   uiva(il, e, a) {

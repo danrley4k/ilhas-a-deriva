@@ -8,7 +8,7 @@ const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (
 const tutor = require('./tutor.js');
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
-const NTUB = 24, TOCA = 60, FARO = 42, LONGE_T = 120;
+const NTUB = 24, TOCA = 60, FARO = 42, LONGE_T = 120, AVISO_T = 3;      // AVISO_T: segundos que o tubarão ronda de perto antes de atacar
 const VALOR = ['aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
@@ -75,7 +75,7 @@ class Mar {
       else { if (i >= EVENTOS && !this.ev) return; il.m = M.MOLDES[s.m]; this.poeSolo(il); }
       if (s.hp.length !== il.m.plantas.length) { if (i >= CASAS) this.povoa(il); return; }      // a ilha mudou de forma na versão nova
       il.hp = s.hp; il.volta = new Map(s.v); if (i < CASAS) return;
-      il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k]; if (s.cv) { il.solo = new M.Solo(s.cv[0]); il.cds = s.cv[1]; il.cvs = s.cv[2]; }
+      il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k]; if (s.cv) { il.solo = new M.Solo(s.cv[0]); il.solo.raso(); }
     });
     this.bolsas = f.bolsas.map(b => ({ ...b, itens: { ...vazio(), ...b.itens } })); this.prox = f.prox; this.restauraGado(f.gado || []);
   }
@@ -225,11 +225,13 @@ class Mar {
       case 'jt': return this.tomaJangada(j);
       case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': case 'go': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
-        if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !Array.isArray(d.c) || d.c.length !== 3 || !d.c.every(Number.isFinite)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
-        const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (D < .5 || D > M.ARCO.alcance + 3) return;
+        // d.v: tiro livre para uma direção, até para o céu (lancaF). ARCO.livre: até onde a mira alcança alguém ou o chão
+        const tres = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite); if (!pe || !c.feitos.arco || ag - (j.tiro || 0) < M.ARCO.espera || !tres(d.v) && !tres(d.c)) return; if (!(c.fl > 0)) return nao('Sem flechas', 'Faça mais em Criar.');
+        const y0 = (j.d ? j.d[2] : this.alt(j.x, j.z)) + 1.35, dl = tres(d.v) ? hypot(...d.v) : 0; if (tres(d.v) && !(dl > .5 && dl < 2)) return; const lv = dl ? M.lancaF([j.x, y0, j.z], d.v.map(v => v / dl), (x, z) => max(0, this.alt(x, z))) : null; if (lv) d.c = lv.b;
+        const D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (!lv && (D < .5 || D > M.ARCO.livre + 3)) return; const h = lv ? lv.h : D > M.ARCO.alcance ? D * D * .00117 : undefined;
         const a = [j.x, y0, j.z].map(r2), b = [d.c[0], max(-6, min(y0 + 30, d.c[1])), d.c[2]].map(r2), casas = this.ils.filter(il => il.pc.size && hypot(j.x - il.x, j.z - il.z) < 80);
-        const kf = M.paraVoo(a, b, (x, z) => this.alt(x, z), (u, q) => casas.some(il => M.cruzaParede(il.pc, u[0] - il.x, u[2] - il.z, q[0] - il.x, q[2] - il.z, (u[1] + q[1]) / 2))), T = max(60, D / M.ARCO.vel * 1000), n = this.nFle = (this.nFle || 0) % 1e6 + 1;
-        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), n }, 160); return;
+        const kf = M.paraVoo(a, b, (x, z) => this.alt(x, z), (u, q) => casas.some(il => M.cruzaParede(il.pc, u[0] - il.x, u[2] - il.z, q[0] - il.x, q[2] - il.z, (u[1] + q[1]) / 2)), h), T = lv ? lv.T * 1000 : max(60, D / M.ARCO.vel * 1000), n = this.nFle = (this.nFle || 0) % 1e6 + 1;
+        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, h, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), h: h && r2(h), n }, 160); return;
       }
       case 'fz': {                                                  // fazer um feixe de flechas
         if (!pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!paga(M.FLECHA.c)) return;
@@ -268,7 +270,7 @@ class Mar {
       case 'mel': return this.aprimora(j, d);        // de +1 a +5, com o Mestre Bigorna
       case 'az': return this.ara(j, d);                              // enxada e pá
       case 'fu': { const v = d.v ? 1 : 0; if (v === (j.fur | 0)) return; j.fur = v; this.pertoDe(j, { t: 'fu', id: j.id, v }); return; }      // agachou ou levantou
-      case 'cv': return this.cava(j, d); case 'tb': return this.tapa(j, d); case 'pm': return this.plantaMuda(j, d); case 'cc': return this.poeCorda(j, d);
+      case 'cv': return this.cava(j, d); case 'tb': return this.tapa(j, d); case 'pm': return this.plantaMuda(j, d);
       case 'ps': return this.lanca(j, d);                            // pescar: jogar a linha e puxar
       case 'pu': return this.puxa(j);
       case 'pp': return this.pegaPeixe(j, d);
@@ -437,7 +439,7 @@ class Mar {
   }
   // flecha da mira livre: a cada passo, vê quem está no pedaço que ela acabou de voar. Devolve true quando acabou
   flechaLivre(f, ag) {
-    const { j } = f; if (j.mar !== this) return true; const k = min(f.kf, (ag - f.t0) / f.T), A = M.voo(f.a, f.b, f.u), B = M.voo(f.a, f.b, k), dx = B[0] - A[0], dz = B[2] - A[2], L = dx * dx + dz * dz || 1; f.u = k; let m = null, ms = 2;
+    const { j } = f; if (j.mar !== this) return true; const k = min(f.kf, (ag - f.t0) / f.T), A = M.voo(f.a, f.b, f.u, f.h), B = M.voo(f.a, f.b, k, f.h), dx = B[0] - A[0], dz = B[2] - A[2], L = dx * dx + dz * dz || 1; f.u = k; let m = null, ms = 2;
     const passa = (x, y, z, r, alto, o) => { const s = max(0, min(1, ((x - A[0]) * dx + (z - A[2]) * dz) / L)), h = A[1] + (B[1] - A[1]) * s; if (s < ms && hypot(A[0] + dx * s - x, A[2] + dz * s - z) < r && h > y - .3 && h < y + alto) { ms = s; m = o; } };
     for (const v of this.js.values()) if (v !== j && v.d && ag > (v.imune || 0)) passa(v.x, v.modo === 1 ? .3 : v.modo === 2 ? -.7 : v.d[2], v.z, .7 + min(.6, abs(v.modo === 1 ? v.d[11] : v.d[5]) * .07) + (v.car ? .4 : 0), 2, { v });
     for (const il of [...this.ils, this.mol]) if (il.mol || il.m && il.ini && (il.atq || hypot(il.x - A[0], il.z - A[2]) < il.m.r + 40)) for (const e of il.ini) passa(e.x, this.altB(e), e.z, e.f.r + .4 + min(.4, e.f.mol ? 0 : e.vs * .06), (e.f.ht || (e.pir ? 1.85 : 1.2) * e.f.e) + .3, { e, il });
@@ -594,7 +596,7 @@ class Mar {
     const js = []; for (const j of this.js.values()) if (hypot(j.x - il.x, j.z - il.z) < il.m.r + 85) js.push(j); if (!js.length) return; const escuro = M.noite(Date.now());
     for (let k = il.ini.length - 1; k >= 0; k--) {
       const e = il.ini[k], f = e.f; let a = null, da = 1e9, va = 1; for (const j of js) { if (!this.alvoDe(il, e, j)) continue; const k_ = this.vulto(e, j); if (!k_) continue; const d = hypot(j.x - e.x, j.z - e.z) / k_ - (e.brabo > 0 && e.alvo === j.id ? 6 : 0); if (d < da) { da = d; a = j; va = k_; } }
-      const d = a ? hypot(a.x - e.x, a.z - e.z) : 1e9, ag_ = (f.nt && escuro ? f.ag * f.nt : f.ag) * va, vis = d < ag_ || (e.brabo > 0 && d < ag_ * 2.4), ve = vis || (e.per || 0) > 0 && d < ag_ * 1.8, naA = M.altI(il, e.x, e.z) - il.sink < -.1; if (vis && a) { if (!(e.per > 0) && (il.nv || 1) > 2 && !f.roda && !e.esc) this.bando(il, e, a.id, 8); e.per = 6; e.pv = a.id; } else e.per = max(0, (e.per || 0) - dt); e.ce = (e.ce === undefined ? .3 + random() * 1.2 : e.ce) - dt; if (e.esc ? !this.salta(e, d) : f.esc && !naA && this.enterra(e, ve, dt)) continue; if (f.roda) this.uiva(il, e, ve && a); let v = 0, tx = 0, tz = 0; e.cd -= dt; e.brabo = max(0, e.brabo - dt); const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - exp(-dt * q)); };
+      const d = a ? hypot(a.x - e.x, a.z - e.z) : 1e9, ag_ = (f.nt && escuro ? f.ag * f.nt : f.ag) * va, vis_ = d < ag_ || (e.brabo > 0 && d < ag_ * 2.4), avi = this.avisa(il, e, a, d, ag_, vis_, dt); if (avi === 1) { e.vs = 0; e.cd -= dt; continue; } const vis = vis_ && avi !== 2, ve = vis || (e.per || 0) > 0 && d < ag_ * 1.8, naA = M.altI(il, e.x, e.z) - il.sink < -.1; if (vis && a && !e.esc) { if (!(e.per > 0) && (il.nv || 1) > 2 && !f.roda && !e.esc) this.bando(il, e, a.id, 8); e.per = 6; e.pv = a.id; } else e.per = max(0, (e.per || 0) - dt); e.ce = (e.ce === undefined ? .3 + random() * 1.2 : e.ce) - dt; if (e.esc ? !this.salta(e, d) : f.esc && !naA && this.enterra(e, ve, dt)) continue; if (f.roda) this.uiva(il, e, ve && a); let v = 0, tx = 0, tz = 0; e.cd -= dt; e.brabo = max(0, e.brabo - dt); const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - exp(-dt * q)); };
       if (e.rec > 0) { e.rec -= dt; this.anda(il, e, e.kx * dt, e.kz * dt); }
       else if (e.es) { e.vs = this.passoEspecial(il, e, dt); continue; }
       else if (e.tonto > 0) { e.tonto -= dt; e.vs = 0; continue; }
@@ -611,7 +613,7 @@ class Mar {
       e.vs = v; if (M.altI(il, e.x, e.z) - il.sink < -.9 && (!f.nd || il.est === 1 && M.altI(il, e.hx, e.hz) - il.sink < -.9)) { il.ini.splice(k, 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id, a: 1 }); }
     }
   }
-  anda(il, e, mx, mz) { if (e.frio > Date.now()) { mx *= .45; mz *= .45; } const x = e.x + mx, z = e.z + mz, h = M.altI(il, x, z) - il.sink; if (h < .05 && (!e.f.nd || hypot(x - il.x, z - il.z) > il.m.r + 50 && hypot(x - il.x, z - il.z) > hypot(e.x - il.x, e.z - il.z) || this.pisoN(x, z) !== null) || h - (M.altI(il, e.x, e.z) - il.sink) > .7 || this.noBuraco(il, x, z) && !this.noBuraco(il, e.x, e.z) || M.lavaEm(il, x, z) || il.m.obst.some(c => hypot(c.x + il.x - x, c.z + il.z - z) < c.r + .3)) return false; e.x = x; e.z = z; return true; }
+  anda(il, e, mx, mz) { if (e.frio > Date.now()) { mx *= .45; mz *= .45; } const x = e.x + mx, z = e.z + mz, h = M.altI(il, x, z) - il.sink; if (h < .05 && (!e.f.nd || hypot(x - il.x, z - il.z) > il.m.r + 50 && hypot(x - il.x, z - il.z) > hypot(e.x - il.x, e.z - il.z) || this.pisoN(x, z) !== null) || h - (M.altI(il, e.x, e.z) - il.sink) > .7 || M.lavaEm(il, x, z) || il.m.obst.some(c => hypot(c.x + il.x - x, c.z + il.z - z) < c.r + .3)) return false; e.x = x; e.z = z; return true; }
   /* tubarões: 14 por mar, cada um no seu pedaço de mar fundo, longe das ilhas. O lugar sai do número do mar: é sempre o mesmo, para todo mundo, e onde não tem tubarão dá para nadar.
      hx, hz: a casa dele; ele ronda até TOCA metros dela. Só caça quem nada a menos de FARO metros, e desiste a LONGE_T da casa */
   povoaTubaroes() {
@@ -624,10 +626,12 @@ class Mar {
       if (!js.some(j => hypot(j.x - s.x, j.z - s.z) < 320)) continue; s.fuga = max(0, s.fuga - dt);
       let a = null, d = FARO; if (!s.fuga) for (const j of nad) { const e = hypot(j.x - s.x, j.z - s.z); if (e < d && hypot(j.x - s.hx, j.z - s.hz) < LONGE_T) { d = e; a = j; } }
       if (!a && hypot(s.tx - s.x, s.tz - s.z) < 6) { const q = random() * 6.28, r = Math.sqrt(random()) * TOCA; const x = s.hx + cos(q) * r, z = s.hz + sin(q) * r; if (!costa(x, z)) { s.tx = x; s.tz = z; } }
-      const X = a ? a.x : s.tx, Z = a ? a.z : s.tz, v = a ? 8.6 : s.fuga ? 7 : 3.6; s.yaw += M.dif(s.yaw, atan2(X - s.x, Z - s.z)) * (1 - exp(-dt * (a ? 4 : 1.1)));
+      // antes de atacar ele ronda a pessoa por uns segundos: dá tempo de sair da água
+      if (a && s.pr !== a.id) { s.pr = a.id; s.av = AVISO_T; if (Date.now() - (a.avTu || 0) > 15000) { a.avTu = Date.now(); manda(a, { t: 'av', a: 'Tubarão rondando!', b: 'Saia da água antes que ele ataque.', al: 1 }); } } else if (!a) s.pr = 0; const ronda = a && s.av > 0; if (ronda && d < 15) s.av -= dt; const ro = ronda ? atan2(s.x - a.x, s.z - a.z) + .55 : 0;
+      const X = ronda ? a.x + sin(ro) * 11 : a ? a.x : s.tx, Z = ronda ? a.z + cos(ro) * 11 : a ? a.z : s.tz, v = ronda ? 6.4 : a ? 8.6 : s.fuga ? 7 : 3.6; s.yaw += M.dif(s.yaw, atan2(X - s.x, Z - s.z)) * (1 - exp(-dt * (a ? 4 : 1.1)));
       const nx = s.x + sin(s.yaw) * v * dt, nz = s.z + cos(s.yaw) * v * dt;
       if (this.alt(nx + sin(s.yaw) * 3, nz + cos(s.yaw) * 3) > -2 || this.nv.f && hypot(nx - M.NAVIO.x, nz - M.NAVIO.z) < 42 && hypot(nx - M.NAVIO.x, nz - M.NAVIO.z) < hypot(s.x - M.NAVIO.x, s.z - M.NAVIO.z)) { s.yaw += dt * 3; if (!a) { s.tx = s.hx; s.tz = s.hz; } } else { s.x = nx; s.z = nz; }
-      if (a && d < 2.2) { s.fuga = 5; const q = atan2(s.x - a.x, s.z - a.z) + (random() - .5); s.tx = s.x + sin(q) * 40; s.tz = s.z + cos(q) * 40; this.fere(a, 26, 'tubarao'); }
+      if (a && !ronda && d < 2.2) { s.fuga = 5; const q = atan2(s.x - a.x, s.z - a.z) + (random() - .5); s.tx = s.x + sin(q) * 40; s.tz = s.z + cos(q) * 40; this.fere(a, 26, 'tubarao'); }
     }
   }
   posicoes() {
