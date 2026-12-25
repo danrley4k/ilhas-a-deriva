@@ -427,7 +427,23 @@ Triângulos por pessoa, antes e depois:
 - **Os outros:** quem está perto vê a tosquia, porque o `la` da ovelha cai para todo mundo (`viuLida`). A ordenha dos outros não aparece: o `lt` só vai para o dono. **Para o chat do servidor, se quiser:** mandar um aviso para quem está perto quando alguém ordenha (id da pessoa e do animal); no cliente basta chamar `comecaLida(P.p, a, P.x, P.y, P.z)`.
 - **Som:** não pus nenhum. Os momentos bons são os do `f.so` em `lidas` (a tesoura e cada jato de leite).
 
-**Luva de corsário.** Punho comprido de couro com forro vermelho, galão e bordado: grupo 55 sem o casaco, 56 por cima da manga dele e 58 para os frisos da mão. Com a luva e o casaco juntos, o punho e a renda do casaco (grupos 42 e 41 de `moldeCo`) somem. Uma pessoa vestida ganhou de 0,2 a 0,4 mil triângulos, sem chamada a mais. O pulso, que ficava cor de pele em qualquer luva, agora é pintado.
+**Luva de corsário.** Punho comprido de couro com forro vermelho, galão e bordado: grupo 55 sem o casaco, 56 por cima da manga dele e 58 para os frisos da mão. Com a luva e o casaco juntos, o punho e a renda do casaco (grupos 42 e 41 de `moldeCo`) somem. Uma pessoa vestida ganhou de 0,3 a 0,4 mil triângulos na Média e na Alta e perdeu 0,2 mil na Leve, sem chamada a mais. O pulso, que ficava cor de pele em qualquer luva, agora é pintado.
+
+## Gestos do dia a dia: comer, beber, regar, leme, canhão e queda (25/12)
+
+Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dentro de `poseia`, por cima da pose parada ou do passo. O gesto fica na pessoa (`p.boca`, `p.leme`, `p.art`, `p.cai`), então serve para mim e para os outros. `maosCheias` desenha o que está nas mãos: uma malha por tipo de coisa, só enquanto alguém usa. Regras, colisão e posição não mudam.
+
+- **Comer e beber:** `comecaBoca(p, k)`, chamado em `come` e `bebeCantil`. Mexe só no braço direito e na cabeça, então vale andando e no leme. `jaMao` deixa pronto, sem pressa, o cantil e a comida que está na mochila.
+- **Regar:** `PL.tp='rega'`, 1,6 s. A água são partículas de sempre.
+- **Leme:** do nível 12 em diante, as duas mãos na roda; do 5 ao 10, uma mão na cana do remo da popa; o 11 não tem roda e ficou como era. A roda (ou o remo) agora é o fim da malha do barco (`roda_` em `nauP`, `userData.nb` e `sn`). `lemes` separa o pedaço com `canRec`, com a mesma memória, só no barco que está virando a menos de 34 m: uma chamada a mais, e outra na sombra. Parado e reto, volta a ser uma malha só. Para os outros, o giro sai da mudança do rumo do barco deles.
+- **Quem atira:** `ARTI` é a lista de quadros. Mirar deixa a pessoa com o bota-fogo na mão; atirar encosta no pavio; o `ct` do servidor dispara o resto (braço no rosto, empurra o canhão, bala nova), 3,5 s, menos que a menor recarga. Vale para quem mandou (`d.q`), então os outros veem.
+- **Queda:** de joelhos e depois no chão, só em pé na ilha (no mar, na corda e no barco nada muda).
+- **Triângulos (Leve, Média, Alta):** cantil 138, 388 e 952; bota-fogo 70, 168 e 378; bala, 168 na Média e 374 na Alta.
+
+**Para o chat das regras e do HUD:**
+- **Mudei o momento de acordar.** Quando a vida acaba em terra, o `tp` com `casa` espera na tela até 1,95 s (`H.cai.d`), para o corpo chegar ao chão. A janela `#fim` aparece aos poucos e o botão só aceita toque depois disso. Se a janela fechar antes, ou se a pessoa for para outro mar, o `tp` vale na hora. O servidor não sabe de nada disso: ele já guardou a pessoa em casa, com os 4 s de proteção de sempre.
+- Os outros veem a queda sem mensagem nova: quando chega uma mochila (`bo`) com o nome de alguém que estava ali, `viuQueda` desenha o corpo por 3,6 s e a mochila aparece quando ele some. Quem cai **sem nada na mochila** não gera `bo`, então some como antes. Um aviso `{t:'cai', id}` para quem está perto resolveria (no cliente: a mesma conta de `viuQueda`).
+- **Comer, beber e regar só aparecem para quem faz.** Se quiser que os outros vejam, basta avisar quem está perto; no cliente, `comecaBoca(P.p, k)` já funciona para os outros. Regar ainda usa o `PL`.
 
 ## Falta fazer
 
