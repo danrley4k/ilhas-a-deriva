@@ -1,24 +1,8 @@
 [
   {
-    "n": "Arco em 1ª pessoa",
-    "d": "Segurando o ataque, a mira fica livre e segue o mouse ou o dedo, até o céu",
-    "f": 1
-  },
-  {
-    "n": "Predadores avisam antes de avançar",
-    "d": "Um tempo para recuar e escapar antes do ataque"
-  },
-  {
-    "n": "Cavar até 2 vezes",
-    "d": "Sai o buraco fundo: cada ponto dá para cavar duas vezes"
-  },
-  {
-    "n": "Regar as mudas",
-    "d": "As árvores plantadas também crescem mais rápido com água"
-  },
-  {
     "n": "Mais espaço com mais moradores",
-    "d": "30 plantações por ilha, e o limite dobra a cada novo morador. Vale para animais e outras coisas"
+    "d": "30 plantações por ilha, e o limite dobra a cada novo morador. Vale para animais e outras coisas",
+    "f": 1
   },
   {
     "n": "Barco de quem mora junto",

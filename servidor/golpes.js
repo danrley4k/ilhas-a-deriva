@@ -18,6 +18,15 @@ module.exports = {
   vulto(e, j) { return !this.furtivo(j) || e.brabo > 0 && e.alvo === j.id || e.per > 0 && e.pv === j.id ? 1 : M.veFur(e.yaw, j.x - e.x, j.z - e.z); },
   // o golpe da espada nas costas de quem não esperava
   costas(j, e) { return !e.po && !e.esc && this.furtivo(j) && M.nasCostas(e.yaw, j.x - e.x, j.z - e.z) ? e.f.chefe ? M.FURTA.xc : M.FURTA.x : 1; },
+  /* o aviso antes de avançar: quem vê alguém para, encara e rosna por T segundos ({ t: 'ez', k: 'avisa', T, j }). Quem recua nesse tempo escapa, e ele fica em paz por um instante; quem fica, ou chega mais perto, leva o ataque.
+     Não avisa quem já apanhou, quem foi chamado pelo bando nem quem já está caçando. e.avi = { t, T, d0 }; e.paz: segundos em que só se importa com quem chega bem perto.
+     Devolve 1 enquanto avisa, 2 se deixou para lá, 0 para seguir normal */
+  avisa(il, e, a, d, R, vis, dt) {
+    if (e.paz > 0) e.paz -= dt; if (e.esc || e.brabo > 0 || e.per > 0 || e.es || e.golpe >= 0 || e.tonto > 0) { e.avi = null; return 0; } let s = e.avi;
+    if (!s) { if (!vis || !a) return 0; if (e.paz > 0 && d > R * .55) return 2; s = e.avi = { t: 0, T: (e.f.av || M.AVISO) * max(.65, 1 - .02 * (il.nv || 1)), d0: d }; this.quemVe(il.i, { t: 'ez', e: e.id, k: 'avisa', T: r2(s.T), j: a.id, x: r2(e.x), z: r2(e.z) }); }
+    s.t += dt; if (!a || d > R * 1.12 || d > s.d0 + 3) { e.avi = null; e.paz = 4; this.quemVe(il.i, { t: 'ez', e: e.id, k: 'calma', T: 0, x: r2(e.x), z: r2(e.z) }); return 2; }
+    if (s.t >= s.T || s.t > .7 && d < e.f.al + 1.4) { e.avi = null; return 0; } e.yaw += M.dif(e.yaw, atan2(a.x - e.x, a.z - e.z)) * (1 - exp(-dt * 8)); return 1;
+  },
   // os da mesma ilha que estão perto vêm junto
   bando(il, e, id, R) { for (const o of il.ini) if (o !== e && !o.pir && !(o.brabo > 1) && hypot(o.x - e.x, o.z - e.z) < R) { o.brabo = 9; o.alvo = id; o.esc = 0; } },
   aviso_(e, il, k, T, X, Z) { this.quemVe(il.i, { t: 'ez', e: e.id, k, T: r2(T), x: r2(X), z: r2(Z) }); },

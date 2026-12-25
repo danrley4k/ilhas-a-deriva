@@ -315,16 +315,16 @@ Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, qu
 
 ## Escavação (25/12)
 
-- **O chão afunda de verdade e fica assim para sempre.** Cada ilha tem um `Solo` (`mundo.js`): uma grade de 0,5 m, contada do meio da ilha, com a profundidade de cada ponto em unidades de 5 cm. A pazada abaixa os pontos em volta (`perfil`), então o buraco é redondo. Números em `CAVA`.
-- **De cima para baixo:** terra (`terraAte`, de 0,7 a 2,8 m; sai com a pá e não dá nada), pedra (picareta; dá pedra) e a rocha que ninguém quebra, a 8 m (`CAVA.lim`). No caminho: pedra solta, ferro, enxofre, ouro e obsidiana (`SOLO`, em pedaços de uns 1,5 m), pérola e baú enterrado (`achadoEm`). O sorteio (`c.cvs`) só o servidor conhece; a página recebe o que está à mostra.
-- **Onde fica guardado:** `c.cav` (a lista do `Solo`), `c.cds` (cordas) e `c.cvs`, da ilha (`ILHA`, em `morar.js`). A cada segundo o que mudou passa para a conta (`guardaCav`). Ilha sem dono vai na foto do mar e some quando a maré leva a ilha.
-- **Onde não cava:** beira da água, caminho do píer, embaixo da casa, raiz de árvore viva, coisa construída (`naoCava`). Na ilha de alguém só cavam os donos, amigos e grupo. Até 3.600 pontos por ilha, uns 250 buracos.
-- **Subir:** rampa (até uns 60 graus), pulo (1 m) ou corda (`cc`, 8 fibras, até 12 por ilha). Sem pá e sem fibra dá para escalar, bem devagar.
-- **Muda de árvore só se planta em buraco raso**, de 20 cm a 1,2 m (`pm`, `plantaMuda`): a terra volta em volta dela.
-- **Tapar:** Construir, Remover, apontar para o buraco (`tb`, meio metro por vez). Terra que voltou não tem minério de novo (bits 12 a 19 do `Solo`).
-- Bicho, animal e pirata desviam (`noBuraco`). Móvel e cerca não vão em cima de buraco (`furado`). Graveto e pedrinha do lugar vão para a mochila e não nascem de novo ali.
-- Pedidos `cv`, `tb`, `pm` e `cc`; mensagem `bu { i, d: [ponto, valor, ...], c }`, e `cv` no `det`. Provas: `cavar.js`, `mudas.js` (regras), `vercav.js`, `rampa.js`, `tapar.js` (tela).
-- **Na tela:** `chaoFuro` tira da malha da ilha os quadrados com buraco (zera os triângulos na fila, sem refazer) e `pedacoC` faz a malha nova, em pedaços de 12 m, com pontos a cada 25 cm e as curvas alisadas. Refazer um pedaço custa uns 2 ms. O material é o do chão (`mCava`), então a beirada emenda sem aparecer. `altF` é a altura já com o buraco; `alt` continua a do chão de antes (água, construção e plantas usam ela).
+De manhã dava para descer 8 m, com pedra, minério e corda. O dono pediu para tirar no mesmo dia: agora é **até 2 pazadas em cada lugar**, meio metro no total.
+
+- **O chão afunda um pouco e fica assim.** Cada ilha tem um `Solo` (`mundo.js`): uma grade de 0,5 m, contada do meio da ilha, com a profundidade em unidades de 5 cm. Números em `CAVA` (`pa` por pazada, `lim` o máximo).
+- **O que sai:** `SOLO`, por tipo de ilha, na 1ª e na 2ª pazada: pedra, e com sorte ferro, enxofre, ouro, pérola ou baú enterrado. O mesmo lugar não dá duas vezes, nem depois de tapado (bits 12 a 19 do `Solo`). Só precisa da pá.
+- **Os buracos fundos que já existiam** sobem até meio metro quando a conta carrega (`Solo.raso`), e cada corda volta como 8 fibras no baú.
+- **Onde não cava:** beira da água, caminho do píer, embaixo da casa, raiz de árvore viva, coisa construída (`naoCava`). Na ilha de alguém só cavam os donos, amigos e grupo. Até 3.600 pontos por ilha.
+- **Muda de árvore** se planta onde a pá passou (`pm`, `plantaMuda`): a terra volta em volta dela. **Tapar:** Construir, Remover, apontar para o lugar (`tb`).
+- Móvel e cerca não vão em cima do lugar cavado (`furado`). Graveto e pedrinha dali vão para a mochila.
+- Pedidos `cv`, `tb` e `pm`; mensagem `bu { i, d: [ponto, valor, ...] }`, e `cv` no `det`. Prova: `cavar2.js`.
+- **Na tela:** `chaoFuro` tira da malha da ilha os quadrados cavados e `pedacoC` faz a malha nova, em pedaços de 12 m. `altF` é a altura já com o que foi cavado; `alt` continua a do chão de antes (água, construção e plantas usam ela).
 
 ## Recurso de cada animal e cozinha (25/12)
 
@@ -377,6 +377,23 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - **Afundou (nível 5 em diante):** o barco fica quebrado (`q`) e vai para a água o outro; quem só tem um usa uma jangada de reserva (nível 2) até consertar (`nr`). Nível e peças não se perdem. Do 1 ao 4 continua como antes: monta de novo com metade dos troncos.
 - **Mensagens:** `ne` (entregar), `np` (peça), `nr` (consertar) e `ub` (trocar), todas com `b` = 0 ou 1; `ca` (tiro); de volta, `ub`, `nn` e `ct`.
 - Provas: `barcos.js` (só o servidor), `verbarcos.js` (janela, cais e 2º barco), `vernau.js` (leme e canhão), `naudois.js` (carona) e `galnau.js` (fotos).
+
+## Arco em 1ª pessoa (25/12)
+
+- Segurar o ataque com o arco leva a câmera ao olho (`primeira`, em jogo.js): a cabeça some, o corpo gira junto da vista e o arco fica sempre na frente. No computador o cursor fica preso (`prendeRato`), então o mouse mira sem parar na borda; no celular é o dedo.
+- Apontando para alguém ou para o chão a até `ARCO.livre` (60 m), a flecha vai até lá (`at` com `c`). Para o céu ou mais longe, vai a direção (`at` com `v`) e o servidor calcula a subida e a queda (`lancaF`, em mundo.js). O toque rápido continua com `ARCO.alcance` (30 m).
+- Prova: `arco1.js` (navegador).
+
+## Predadores avisam (25/12, servidor/golpes.js)
+
+- Antes de avançar, lobo, urso, cobra e tubarão avisam (`avisa`, `M.AVISO`): mensagem `ez` com `avisa`, sinal em cima do bicho e um tempo para recuar. Quem recua escapa (`calma`). Quem apanhou não avisa. Prova: `avisa.js`.
+
+## Mudas (25/12)
+
+- Aparecem na mochila (não ocupam lugar). Tocar em uma abre a escolha do lugar (`plantaDaMochila`); em Construir, Plantio, Mudas também. Não precisa cavar antes, só ter a pá (`poeMuda`, em arvores.js). No lugar cavado, com mais de um tipo, abre a janela para escolher.
+- Regar (`rg` com `i` e `n`) corta pela metade o tempo que falta, uma vez por muda. Um gole vale para a terra arada e as mudas em volta.
+- A pá em uma árvore plantada já crescida dá a muda e ela continua em pé, como nas outras. Crescendo ou cortada, ela sai do lugar.
+- Provas: `mudas2.js` (servidor) e `mudatela.js` (navegador).
 
 ## Vagas do píer e prancha (25/12)
 
