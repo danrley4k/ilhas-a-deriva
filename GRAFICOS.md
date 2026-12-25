@@ -532,6 +532,7 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - Só a mão livre trabalha. Palavra nova: ponha na expressão do gesto em `GCON`.
 
 ## Falta fazer
+- **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
 - **Atenção com posições (25/12):** objeto parado não é mais recalculado. Se mexer direto em `matrix` ou `matrixWorld`, use `matrixAutoUpdate=false`. Esqueleto novo: `new T.Skeleton(soOssos(lista))`. Um material não pode servir a uma malha e a um `InstancedMesh` (a porta agora usa `mLarP`).
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 

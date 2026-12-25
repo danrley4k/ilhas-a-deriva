@@ -198,6 +198,8 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 **Menu em abas (25/12):** `#pausa` tem cinco abas (`#ab_jogo`, `#ab_graf`, `#ab_som`, `#ab_ctrl`, `#ab_conta`). A engrenagem abre na última usada (`abaP`, começa em Gráfico) e Esc abre em Jogo. Ajuste de ligar e desligar é um botão `.lg` com `role=switch` e `aria-checked`. Prova: `abas.js` (mede corte e sobra em cinco tamanhos de tela).
 
+**Lava (25/12):** caranguejo e golem atravessam os rios de lava do vulcão (`anda`, em `mar.js`), soltando fagulhas. Só as feras param na beira. Antes eles ficavam presos do outro lado. Prova: `lavacar.js`.
+
 **Fogo na chuva (25/12):** a chuva apaga a fogueira a céu aberto: para de assar e de cozinhar (`cz`), não cura e não ilumina, e continua de onde estava quando a chuva passa. Telhado em cima da célula dela protege (`sobTeto`). A conta sai do relógio (`fogoMolha`, `fogoAte`, em `mundo.js`), então vale com todo mundo fora. No servidor, `fogo.js` (`fimFogo`, `apagada`); no jogo, `fogoChuva` e `I.apg`. A forja tem toldo e não para. Prova: `fogochuva.js`.
 
 **Ajuda da tela Criar (25/12):** o botão Ajuda de cada item, e cada material, abre os passos com foto (`public/ajuda.js`, com o texto, e `public/ajuda/*.webp`, 39 fotos de 640x360 tiradas do próprio jogo). Os dois só são baixados quando alguém abre a Ajuda. No jogo: `abreAj`, `pintaAj` e `AJP` (por onde a pessoa passou). Item ou material novo pede uma entrada em `ajuda.js`. As fotos saem de `ajudafotos.js` + `ajudalista.js` + `ajudawebp.py` (fora do repositório, no chat do servidor): quando um modelo mudar muito, é só pedir para tirar de novo. Prova: `mesa2.corpo`.
@@ -590,6 +592,17 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - O começo de `index.html` percebe isso, para de ler a página e abre o jogo em uma moldura (`iframe`) com o tamanho de verdade, ampliada para encher a tela. Lá dentro tudo é igual ao modo normal. `MOLD`, em `jogo.js`, é a página de fora: só a tela cheia precisa dela. As medidas guardadas de qualidade e resolução são separadas (`f`).
 - O log diz `na moldura (Site para computador ligado)`. Prova: `modopc.js`.
 - **Corpo de jogador:** a última parte (juntar pontos iguais) saía de uma vez e parava o jogo por 196 ms quando alguém entrava. Agora vai em passos.
+
+### Alta no computador, quarta parte (25/12, dois logs do dono: Intel UHD, 45 a 57 fps, de 560 a 780 mil triângulos)
+
+`casarica.js` imita a ilha dele (casa de bordo, píer 12, navio 20, 12 animais, 24 canteiros). Triângulos por quadro, média de 8 direções: de 537 para 387 mil; na pior direção, de 743 para 523. `verts3.corpo` separa por passada e por peça.
+
+- **Sombra de animal, bicho e ovo** sai do modelo simples (`sombraLeve`, `trocaS`), só durante o desenho da sombra: de 82 para 19 mil.
+- **Detalhe do animal pelo tamanho dele**: galinha, porco, pato e coelho trocam de modelo mais perto que vaca (`GADO[k].h`).
+- **Píer de longe** (`vestePier`, `np` em `casaPassos`): da casa, o píer usa o modelo que já existia para ilha distante. Só na Alta, a mais de `detD()*2.3`. Mais perto que isso dá para ver diferença.
+- **Horta**: as distâncias dos detalhes seguem o tamanho na tela, e só 3 canteiros no detalhe inteiro em tela baixa.
+- **Horta em pedaços** (`I.hts`, `medeH`): na ilha da pessoa, cada pedaço de 5 metros é uma malha. Planta que muda de fase refaz só o pedaço dela. Antes a horta inteira ia de novo para a placa: 60 ms parado a cada mudança (33 vezes no log).
+- **Cardume** fora da vista não é calculado, agora também na Alta.
 
 ### Só refaz o que se mexeu (25/12)
 

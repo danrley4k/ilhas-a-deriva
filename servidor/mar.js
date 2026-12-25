@@ -627,7 +627,8 @@ class Mar {
       e.vs = v; if (M.altI(il, e.x, e.z) - il.sink < -.9 && (!f.nd || il.est === 1 && M.altI(il, e.hx, e.hz) - il.sink < -.9)) { il.ini.splice(k, 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id, a: 1 }); }
     }
   }
-  anda(il, e, mx, mz) { if (e.frio > Date.now()) { mx *= .45; mz *= .45; } const x = e.x + mx, z = e.z + mz, h = M.altI(il, x, z) - il.sink; if (h < .05 && (!e.f.nd || hypot(x - il.x, z - il.z) > il.m.r + 50 && hypot(x - il.x, z - il.z) > hypot(e.x - il.x, e.z - il.z) || this.pisoN(x, z) !== null) || h - (M.altI(il, e.x, e.z) - il.sink) > .7 || M.lavaEm(il, x, z) || il.m.obst.some(c => hypot(c.x + il.x - x, c.z + il.z - z) < c.r + .3)) return false; e.x = x; e.z = z; return true; }
+  // caranguejo e golem moram no vulcão: atravessam a lava. Só as feras (de carne) param na beira
+  anda(il, e, mx, mz) { if (e.frio > Date.now()) { mx *= .45; mz *= .45; } const x = e.x + mx, z = e.z + mz, h = M.altI(il, x, z) - il.sink; if (h < .05 && (!e.f.nd || hypot(x - il.x, z - il.z) > il.m.r + 50 && hypot(x - il.x, z - il.z) > hypot(e.x - il.x, e.z - il.z) || this.pisoN(x, z) !== null) || h - (M.altI(il, e.x, e.z) - il.sink) > .7 || e.f.fera && M.lavaEm(il, x, z) || il.m.obst.some(c => hypot(c.x + il.x - x, c.z + il.z - z) < c.r + .3)) return false; e.x = x; e.z = z; return true; }
   /* tubarões: 14 por mar, cada um no seu pedaço de mar fundo, longe das ilhas. O lugar sai do número do mar: é sempre o mesmo, para todo mundo, e onde não tem tubarão dá para nadar.
      hx, hz: a casa dele; ele ronda até TOCA metros dela. Só caça quem nada a menos de FARO metros, e desiste a LONGE_T da casa */
   povoaTubaroes() {
