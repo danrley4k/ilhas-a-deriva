@@ -277,12 +277,15 @@
   /* a ilha dos jogadores cresceu (24/12) sem mexer no que já estava nela: até uns 11 m da praia antiga o chão é igual ao de antes, ponto por ponto (r0: o raio daquela época); dali para fora ganhou uma faixa de uns 8 m (MAIS), e a praia foi junto.
      Quem mudar isto de novo precisa manter o meio igual, ou as casas ficam enterradas ou no ar (assentaCasa conserta só um pouco) */
   const costa0 = (m, a) => (m.r0 || m.r) * (.86 + .34 * ruido(cos(a) * 1.7 + m.s * 7.3 + 10, sin(a) * 1.7 + m.s * 3.1 + 10));
-  const MAIS = (m, a) => m.r0 ? 7 + 2.6 * ruido(cos(a) * 2.1 + m.s * 5.7 + 40, sin(a) * 2.1 + m.s * 2.9 + 40) : 0, costa = (m, a) => costa0(m, a) + MAIS(m, a);
+  const MAIS0 = (m, a) => m.r0 ? 7 + 2.6 * ruido(cos(a) * 2.1 + m.s * 5.7 + 40, sin(a) * 2.1 + m.s * 2.9 + 40) : 0;
+  /* ilha onde mora mais gente (m.g: quantas pessoas além do dono, até 3): ganha mais praia dos lados e atrás, nunca do lado do píer. O chão de antes não muda, só a beirada da praia sobe um pouco. Veja grande() */
+  const CRESCE_G = (m, a) => m.g ? m.g * 6 * ss(.75, 1.45, abs(dif(a, -PI / 2))) * (.8 + .4 * ruido(cos(a) * 1.9 + m.s * 3.3 + 70, sin(a) * 1.9 + m.s * 4.1 + 70)) : 0, MAIS = (m, a) => MAIS0(m, a) + CRESCE_G(m, a), costa = (m, a) => costa0(m, a) + MAIS(m, a);
   function bruta(m, x, z, antiga) {
     const d = hypot(x, z); if (d > m.r * 1.75) return -12;
     const a = atan2(z, x), co = costa0(m, a), k = 1 - d / co, b = k * co;
     if (m.r0 && !antiga && b < 11) {                                   // a faixa nova: b, metros até a praia antiga; c, até a de agora
-      const c = b + MAIS(m, a); if (c < 0) return max(-12, c * .3); const n = fbm(x * .06 + m.s * 11, z * .06 + 50) - .5, h = 1.35 * (1 - Math.exp(-c * .17)) + ss(4.5, 10, c) * (.42 + .9 * n) + 4.2 * Math.exp(-((x + 15) ** 2 + (z - 11) ** 2) / 60);
+      const c0 = b + MAIS0(m, a), E = CRESCE_G(m, a), n = fbm(x * .06 + m.s * 11, z * .06 + 50) - .5, faixa = c => c < 0 ? max(-12, c * .3) : 1.35 * (1 - Math.exp(-c * .17)) + ss(4.5, 10, c) * (.42 + .9 * n) + 4.2 * Math.exp(-((x + 15) ** 2 + (z - 11) ** 2) / 60);
+      let h = faixa(c0); if (E > 0 && c0 < 3.2) { const c = c0 + E; h = max(h, lerp(h, c < 0 ? max(-12, c * .3) : 1.3 * (1 - Math.exp(-c * .3)) + ss(3, 8, c) * .5 * (n + .2), ss(3.2, 1.1, c0))); if (c < 0) return h; }
       return b > 4 ? lerp(bruta(m, x, z, 1), h, ss(11, 4, b)) : h;
     }
     if (k < 0) return max(-12, b * .3);
@@ -305,7 +308,7 @@
   const afunda = (m, t) => { const f = m.ev ? clamp((t / m.T - .72) / .28, 0, 1) : clamp(t / m.T, 0, 1);      // a de evento só começa a afundar no fim
     return f < .78 ? 3 * pow(f / .78, 1.7) : lerp(3, m.topo + 4, pow((f - .78) / .22, 1.4)); };
 
-  MOLDES.forEach((m, i) => {
+  function monta(m, i) {
     m.i = i; const h = ceil(m.r * 1.75 / CEL); m.N = 2 * h + 1; m.x0 = -h * CEL; m.H = new Float32Array(m.N * m.N); m.topo = 0;
     for (let j = 0; j < m.N; j++) for (let k = 0; k < m.N; k++) { const v = bruta(m, m.x0 + k * CEL, m.x0 + j * CEL); m.H[j * m.N + k] = v; if (v > m.topo) m.topo = v; }
     m.obst = []; m.ocupa = []; let ch = m, R = m.r;      // ch: o chão em que as plantas são sorteadas
@@ -324,8 +327,20 @@
         m.plantas.push({ idx: m.plantas.length, tipo, x, z, y: y - .05, ry, s: e, r: raio * e }); feitas++;
       }
     }
-    if (m.r0) for (const p of m.plantas) { const a = atan2(p.z, p.x), d = hypot(p.x, p.z), n = d + MAIS(m, a); if ((p.tipo === 'palma' || p.tipo === 'rocha') && costa0(m, a) - d < 8.5) { p.x = cos(a) * n; p.z = sin(a) * n; } p.y = altM(m, p.x, p.z) - .05; }
-  });
+    if (m.r0) for (const p of m.plantas) { const a = atan2(p.z, p.x), d = hypot(p.x, p.z), n = d + MAIS0(m, a); if ((p.tipo === 'palma' || p.tipo === 'rocha') && costa0(m, a) - d < 8.5) { p.x = cos(a) * n; p.z = sin(a) * n; } p.y = altM(m, p.x, p.z) - .05; }
+    if (m.g) maisPlantas(m);
+  }
+  // o que nasce na parte nova da ilha compartilhada. Vai no fim da lista: o número das outras plantas não muda
+  function maisPlantas(m) {
+    const rnd = sorteio(m.s * 7919 + 101 * m.g), g = m.g; if (g > 1) for (const p of grande(m.base, g - 1).plantas.slice(m.plantas.length)) m.plantas.push({ ...p, y: p.z < -300 ? -30 : altM(m, p.x, p.z) - .05 });
+    for (const [tipo, n, e0, e1, raio] of [['palma', 5, .85, 1.2, .42], ['rocha', 3, .6, 1.1, 1.05], ['arbusto', 3, .9, 1.2, .6], ['graveto', 4, .9, 1.2, .3], ['pedrinha', 4, .85, 1.25, .3]]) {
+      let q = 0; for (let k = 0; k < n * 60 && q < n; k++) { const a = rnd() * 6.283, u = rnd(), ry = rnd() * 6.283, e = e0 + rnd() * (e1 - e0), E1 = CRESCE_G({ ...m, g }, a), E0 = CRESCE_G({ ...m, g: g - 1 }, a), d = costa0(m, a) + MAIS0(m, a) + lerp(E0, E1, u) - 2.2, x = cos(a) * d, z = sin(a) * d, y = altM(m, x, z); if (E1 - E0 < 2.5 || y < .5 || m.plantas.some(p => hypot(p.x - x, p.z - z) < p.r + raio * e + 1.3)) continue; m.plantas.push({ idx: m.plantas.length, tipo, x, z, y: y - .05, ry, s: e, r: raio * e, g }); q++; }
+      for (; q < n; q++) m.plantas.push({ idx: m.plantas.length, tipo, x: 0, z: -400, y: -30, ry: 0, s: .001, r: .01, g });      // sem lugar: fica fora do mapa, para a conta de cada tamanho bater
+    }
+  }
+  MOLDES.forEach(monta);
+  /* a mesma ilha de casa, maior. i: qual dos moldes; g: quantas pessoas a mais moram nela. Feita só quando alguém precisa */
+  const GRANDE = new Map(); function grande(i, g) { const b = MOLDES[i]; if (!g || !b || !b.casa) return b; g = min(3, g); const k = i * 4 + g; let m = GRANDE.get(k); if (!m) { m = { id: b.id, casa: true, r: 44 + g * 4, r0: b.r0, s: b.s, b: b.b, pl: b.pl, g, base: i }; monta(m, 100 + k); GRANDE.set(k, m); } return m; }
   const caixaOk = (m, x, z) => { const h = altM(m, x, z); return h > 1.3 && h < 6.5 && abs(altM(m, x + 1, z) - h) < .6 && abs(altM(m, x, z + 1) - h) < .6 && !lavaM(m, x, z) && !lavaM(m, x + 2, z) && !lavaM(m, x, z + 2) && !lavaM(m, x - 2, z) && !lavaM(m, x, z - 2); };
   function lugarCaixa(m, outras, rnd) { for (let q = 0; q < 900; q++) { const a = rnd() * 6.283, d = sqrt(rnd()) * m.r * .85, x = cos(a) * d, z = sin(a) * d; if (caixaOk(m, x, z) && !m.ocupa.some(o => hypot(o.x - x, o.z - z) < o.r + .7) && !outras.some(c => hypot(c.x - x, c.z - z) < 9)) return [x, z]; } return [m.r * .5, 0]; }
 
@@ -410,7 +425,10 @@
     // cama: dentro de casa, no térreo e embaixo de telhado. A cabeceira fica em -z. Quem cai acorda do lado dela (ladoCama)
     cama: { n: 'Cama', g: 'casa', l: .6, f: 1.1, t: 1.1, q: 1.2, p: .9, c: { tabua: 10, pano: 4, prego: 6 }, max: 4, cama: 1 },
     // mais baús além do primeiro (c.bp). Todos abrem o mesmo estoque; cada um aumenta quanto cabe (cabeBau)
-    bau2: { n: 'Baú', g: 'casa', l: .66, f: .53, t: .47, q: .7, p: .6, c: { madeira: 6 }, max: 19, bau: 1 } };      // arado: feito com a enxada. rap: no canteiro a planta cresce um pouco mais rápido
+    bau2: { n: 'Baú', g: 'casa', l: .66, f: .53, t: .47, q: .7, p: .6, c: { madeira: 6 }, max: 19, bau: 1 },
+    // luz: ficam na terra ou no piso de casa. O lampião só acende de noite; a tocha fica sempre acesa
+    lampiao: { n: 'Lampião', g: 'casa', l: .35, f: .35, t: .35, q: .5, p: .45, c: { tabua: 3, barra: 1, pano: 1 }, max: 16, luz: 1 },
+    tocha: { n: 'Tocha', g: 'casa', l: .2, f: .2, t: .2, q: .35, p: .3, c: { madeira: 3, fibra: 3 }, max: 24, luz: 1 } };      // arado: feito com a enxada. rap: no canteiro a planta cresce um pouco mais rápido
   // o baú da ilha tem limite: BAU_CABE itens em cada baú, até BAUS por ilha. co: as coisas da ilha; um: se o primeiro está posto
   const BAU_CABE = 1000, BAUS = 20, nBaus = (co, um = 1) => (um ? 1 : 0) + (co || []).filter(o => o.k === 'bau2').length, cabeBau = (co, um) => BAU_CABE * nBaus(co, um), somaBau = b => ITENS.reduce((s, k) => s + (b[k] || 0), 0);
   // quanto chove agora, de 0 a 1 (t em segundos). Sai do relógio, então chove ao mesmo tempo para todos e o servidor sabe quanto choveu com a pessoa fora. DUR: segundos de cada pedaço do tempo, seco ou de chuva
@@ -631,7 +649,7 @@
   }
   // dá para pôr o objeto k aqui? devolve {y} ou {e} com o motivo. ob: o que já está construído; bau: onde está o baú; nv: nível do farol
   function lugarMovel(m, mc, viva, k, x, z, ry, ob = presentes(), bau, nv = 1) {
-    const P = m.pier, q = tamanho(k, nv), fa = k == 'farol', ce = k == 'cercado', h = altM(m, x, z), y = pisoDe(mc, x, z), A = [x, z, ry], C = pontos(k, A, .85, nv), F = fa && baseFarol(m, A, nv); if (hypot(x, z) > 48 || (fa ? h < .25 || F.lo < -1.4 : h < .7 || C.some(c => altM(m, ...c) < .5))) return { e: 'Perto demais da água' };
+    const P = m.pier, q = tamanho(k, nv), fa = k == 'farol', ce = k == 'cercado', h = altM(m, x, z), y = pisoDe(mc, x, z), A = [x, z, ry], C = pontos(k, A, .85, nv), F = fa && baseFarol(m, A, nv); if (hypot(x, z) > 48 + (m.g || 0) * 5 || (fa ? h < .25 || F.lo < -1.4 : h < .7 || C.some(c => altM(m, ...c) < .5))) return { e: 'Perto demais da água' };
     if (k == 'cocho' && y !== null) return { e: 'O cocho fica na terra, fora da casa' };
     if (abs(x) < P.w + q.q + .2 && z < P.z1 + q.q + .2) return { e: 'O caminho do píer fica livre' };
     if ((k == 'fogueira' || fa || ce) && (y !== null || pontos(k, A, 1, nv).some(c => pisoDe(mc, ...c) !== null))) return { e: fa || ce ? `O ${MOVEL[k].n.toLowerCase()} fica no chão, longe do piso` : 'A fogueira fica no chão, longe do piso' };
@@ -695,10 +713,11 @@
   }
   function podeCoisa(m, mc, viva, ob, bau, co, k, x, z, ry, g) {
     if (COISAS[k].bau) { if (!bau) return { e: 'Ponha o primeiro baú antes' }; if (nBaus(co) >= BAUS) return { e: `Cabem ${BAUS} baús na ilha` }; const A = [x, z, ry]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1)) || juntos(k, A, 'bau', bau, 1)) return { e: 'Já tem um baú aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau); }
+    if (COISAS[k].luz) { if ((co || []).filter(o => o.k === k).length >= COISAS[k].max) return { e: `Cabem ${COISAS[k].max} na ilha` }; const A = [x, z, ry]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1))) return { e: 'Já tem uma luz aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau); }
     if (COISAS[k].cama) return podeCama(mc, ob, bau, co || [], k, x, z, ry);
     if (COISAS[k].cerca) return podeCerca(m, mc, viva, ob, bau, co, k, x, z, ry, g);
     const T = COISAS[k], P = m.pier, A = [x, z, ry], C = pontos(k, A, 1), hs = C.map(c => altM(m, ...c)), hi = Math.max(...hs), lo = Math.min(...hs); if ((co || []).filter(o => o.k == k).length >= T.max) return { e: `Cabem ${T.max} na ilha` };
-    if (hypot(x, z) > 48 || lo < .8) return { e: 'Perto demais da água' }; if (abs(x) < P.w + T.q + .2 && z < P.z1 + T.q + .2) return { e: 'O caminho do píer fica livre' };
+    if (hypot(x, z) > 48 + (m.g || 0) * 5 || lo < .8) return { e: 'Perto demais da água' }; if (abs(x) < P.w + T.q + .2 && z < P.z1 + T.q + .2) return { e: 'O caminho do píer fica livre' };
     if (C.some(c => pisoDe(mc, ...c) !== null)) return { e: 'Fica na terra, fora da casa' }; if (T.ceu && [[x, z], ...C].some(c => temTeto(mc, floor(c[0] / LADO), floor(c[1] / LADO)))) return { e: 'Precisa de céu aberto' }; if (hi - lo > .75) return { e: 'Muito inclinado aqui' };
     for (const [o, p, n] of ob) if (juntos(k, A, o, p, 1, n)) return { e: nomeOb(o) + ' no caminho' }; if (bau && juntos(k, A, 'bau', bau, 1)) return { e: 'O baú está no caminho' };
     for (const p of m.plantas) if (!TIPOS[p.tipo].mao && viva(p.idx) && noObjeto(k, A, 1, p.x, p.z, raioDe(p) + .1)) return { e: falta(p) }; return { y: hi };
@@ -718,5 +737,5 @@
     for (let i = 0; i < 2; i++) { const b = B[i]; if (b && !(b.n >= 1) && !b.q || !b && (!i || cais >= PORTOS.barco2)) return { i, novo: 1 }; }
     let m = -1; B.forEach((b, i) => { if (b.n < JAN_NV && (m < 0 || b.n < B[m].n)) m = i; }); return m < 0 ? null : { i: m, novo: 0 };
   };
-  return { TUTOR, TU_1, TU_NV, TU_FIM, BAU_CABE, BAUS, nBaus, cabeBau, somaBau, DIA, muros, ladoCama, JAN_P, JAN_NV, tomaEm, pontas, ehCerca, currais, cruzaCerca, ateSeg, subeCasa, alturaT, RACAO, COCHO, CELEIRO, ehCel, comodos, VIZINHO, ANDAR, ANDARES, MATERIAL, custoPeca, vidaPeca, andarDe, nvPeca, suf, MEIAE, naEscada, alturaE, pisoAlto, temTeto, PORTOS, NV_CAIS, porto, custoBarco, NAUS, NAU_MAX, CHEFE, PECAS_N, CANHAO, VELN, casco, MEIAP, pisoB, cascoDe, noCasco, temBarco, VIDAJ, BATE_V, CONSERTAJ, FORNO, FILA_F, NOME_F, OFICINA, FOGO, HV, EQUIP, RARO_EQ, ROUPA, roupa, PROT, LUVA, BOTA, NOMES_R, assentaCasa, DUR, chove, chuvaEm, durMax, consertoEq, melhoraEq, SEM_PA, FUNDO, PEIXE, ACHADO, CRU, COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
+  return { grande, MORA: 4, TUTOR, TU_1, TU_NV, TU_FIM, BAU_CABE, BAUS, nBaus, cabeBau, somaBau, DIA, muros, ladoCama, JAN_P, JAN_NV, tomaEm, pontas, ehCerca, currais, cruzaCerca, ateSeg, subeCasa, alturaT, RACAO, COCHO, CELEIRO, ehCel, comodos, VIZINHO, ANDAR, ANDARES, MATERIAL, custoPeca, vidaPeca, andarDe, nvPeca, suf, MEIAE, naEscada, alturaE, pisoAlto, temTeto, PORTOS, NV_CAIS, porto, custoBarco, NAUS, NAU_MAX, CHEFE, PECAS_N, CANHAO, VELN, casco, MEIAP, pisoB, cascoDe, noCasco, temBarco, VIDAJ, BATE_V, CONSERTAJ, FORNO, FILA_F, NOME_F, OFICINA, FOGO, HV, EQUIP, RARO_EQ, ROUPA, roupa, PROT, LUVA, BOTA, NOMES_R, assentaCasa, DUR, chove, chuvaEm, durMax, consertoEq, melhoraEq, SEM_PA, FUNDO, PEIXE, ACHADO, CRU, COISAS, PLANTA, COME, SEM_ARB, SEM_CX, podeCoisa, NAVIO, meiaN, pisoNavio, noNavio, doNavio, LOJA, TETO, LIM, MI, MISSOES, VALE, RAROS, EV_1, EV_ENTRE, EV_AVISO, EVENTO, EVENTOS, VENENO, LENTO, FERA_DE, feras, SOLTA, noite, ASSA, COMIDA, COLETE, VCERCA, furos, estCerca, consertoCerca, ANDA, LIDA, DANO, armaDe, danoDe, nvPic, protege, VIDA, estrago, conserto, encosta, bateBau, temLar, DENTRO, GOLES, TRONCOS, AMARRA, NIVEIS, podeNivel, FEITIO, PILHA, FERRA, quadrados, usados, cabeMais, JAN, GADO, MANSOS, LEITE, CASTRO, CRIA, CRESCE, CERCA, PORTEIRA, nvCerca, NIV, nvDe, noObjeto, paredeCerca, CONVES, BAUJ, voo, paraVoo, CORPO, FLECHA, ARCO, cruzaParede, LADO, ALTURA, MAX_PECAS, DEVOLVE_BAU, PECAS, naBorda, chavePeca, mapaCasa, bordasDe, ladosDe, vizinhas, coberta, pisoDe, semApoio, podePor, lugarMovel, MOVEL, PADRAO, lugarDe, CAIS, NVC, nvCais, noDeque, presentes, vagaPara, ocupada, tamanho, FAROL, NV, ANTES, nvFarol, ESPELHO, PISADA, INI, PLAT, VAO, EIXO, ABRE, praFarol, doFarol, baseFarol, pisoFarol, tetoFarol, paredeFarol, juntos, ateBorda, MAR, NEBLINA, CEL, MOLDES, N_CASAS, TESOUROS, FIX, BAU, MESA, TIPOS, BICHOS, forca, extras, fartura, ITENS, OBRAS, INICIANTE, PARTE, CASAS, LUGARES, tesouros, VAGAS, nivel, hash, ruido, fbm, costa, lavaM, lavaEm, altM, altI, afunda, lugarCaixa, dif, clamp, lerp, sorteio };
 });

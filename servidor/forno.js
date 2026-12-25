@@ -22,7 +22,7 @@ module.exports = {
   fornoPerto(j, o = 'fn') { return this.ils.find(il => { if (!il.conta || !il.m || !il.conta.feitos[OF[o].ob] || o === 'fn' && !il.conta.feitos.mesa || hypot(j.x - il.x, j.z - il.z) > il.m.r * 1.5) return false; const l = M.lugarDe(il.conta.mv, o === 'fn' ? 'mesa' : OF[o].ob); return hypot(j.x - il.x - l[0], j.z - il.z - l[1]) < 4.6; }); },
   acaoForno(j, d) {
     const o = typeof d.o === 'string' && Object.hasOwn(OF, d.o) ? d.o : 'fn', T = OF[o], z = DIZ[o], c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = this.fornoPerto(j, o); if (!il) return nao(o === 'fn' ? 'Chegue perto de uma forja' : 'Chegue perto da bancada', o === 'fn' ? 'Ela fica ao lado da bancada.' : T.n + '.');
-    const D = il.conta, meu = D === c, junto = meu || this.amigos_(D, c), f = D[o] || (D[o] = { l: [], t: ag, p: {} }); acerta(D, o, ag);
+    const D = il.conta, meu = D === c.dc, junto = meu || this.amigos_(D, c), f = D[o] || (D[o] = { l: [], t: ag, p: {} }); acerta(D, o, ag);
     if (d.a === 'fn') {
       const R = typeof d.k === 'string' && Object.hasOwn(T.R, d.k) && T.R[d.k]; if (!R) return; if (!junto) return nao(z[1][0].toUpperCase() + z[1].slice(1) + ' de ' + D.n, 'Só o dono, os amigos e o grupo dele usam.');
       const livre = T.fila - naFila(f) - soma(f.p); if (livre <= 0) return nao(z[2], 'Pegue o que já está pronto ou espere terminar.');

@@ -1,16 +1,8 @@
 [
   {
-    "n": "Morar junto",
-    "d": "Com mais camas, até 4 pessoas moram na mesma ilha, com tudo compartilhado",
-    "f": 1
-  },
-  {
-    "n": "Iluminação",
-    "d": "Lampiões e tochas para a sua casa"
-  },
-  {
     "n": "Mudas de árvores",
-    "d": "Cave com a pá e plante vários tipos de árvore na sua ilha"
+    "d": "Cave com a pá e plante vários tipos de árvore na sua ilha",
+    "f": 1
   },
   {
     "n": "Aprimorar armas",

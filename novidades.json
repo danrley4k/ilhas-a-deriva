@@ -1,11 +1,10 @@
 {
-  "id": "2026-12-25-calcas",
+  "id": "2026-12-25-luz-roupas",
   "t": [
+    "Iluminação: lampião e tocha para a ilha e para dentro de casa",
+    "O lampião acende sozinho quando escurece. A tocha fica sempre acesa",
+    "Ficam em Criar, Ilha, ou em Construir, Móveis",
     "Traje de corsário com calça listrada, e calça de couro com costura dos lados",
-    "Equipamento novo na mochila: capacete, armadura, luvas, calça e botas",
-    "Faça de couro em Criar, Roupas. Na bigorna vira reforçado e depois traje de corsário",
-    "Luvas fazem as ferramentas gastarem menos, e botas fazem a fome cair mais devagar",
-    "O rastro do tutorial ficou maior e brilha: aparece na areia, no capim, no mar e à noite",
-    "Um facho de luz mostra de longe o lugar do próximo passo"
+    "O rastro do tutorial ficou maior e brilha: aparece na areia, no capim, no mar e à noite"
   ]
 }

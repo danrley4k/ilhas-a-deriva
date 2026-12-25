@@ -584,3 +584,12 @@ As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celul
 Cada navegador guarda uma chave da própria ilha e entra sozinho. Para abrir a mesma ilha em outro aparelho, é preciso ligar ao Google (menu, aba Conta, ou na tela inicial). Não há mais tela para digitar ou copiar código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.
 
 Cada envio para a branch `main` vai para o servidor em cerca de um minuto.
+
+## Morar junto
+
+As regras estão em `servidor/morar.js` (o começo do arquivo explica). A ilha é sempre de uma conta, a do dono. Quem mora lá tem `mora` (id do dono), e o dono tem `mor` (a lista). `c.dc` é a conta dona da ilha em que a pessoa mora: **compare `il.conta` e `a.dono` sempre com `c.dc`, nunca com `c`**. Um campo novo que seja da ilha entra em `ILHA`, e uma obra nova da ilha em `FEITOS_I`; o que é da pessoa fica de fora. Não use `delete` em um campo de `ILHA`: ponha `undefined`.
+
+- Pedidos: `mj` (o dono chama), `mj=` (responde), `mj-` (sai, ou o dono pede para sair), `dt` (a tela pede os detalhes da ilha depois de montar o tamanho novo). Avisos: `mjc` (convite) e `mc` (qual ilha é a casa agora). `eu.mr`: quem mora junto.
+- A ilha maior é outro molde, com o mesmo meio: `M.grande(molde, g)`. O número das plantas antigas não muda. Ela só diminui quando não tem nada na parte nova (`cabeEm`).
+- No disco cada conta é gravada como se morasse sozinha (`limpa`), com `mora` a mais; `religa` refaz as ligações na partida.
+- Testes: `morar.js` (servidor) e `vermorar.js` (duas telas).

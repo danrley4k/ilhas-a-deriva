@@ -60,7 +60,7 @@ module.exports = {
 
   /* ── o mapa da ilha para eles: quadrados de 1 m, com a altura, o que não dá para atravessar e as paredes nas divisas ── */
   chaoP(il) {
-    const m = il.m, c = il.conta, R = 54, N = R * 2, f = mascara(c), G = { ce: new Map(), R, N, h: new Float32Array(N * N), cu: new Float32Array(N * N), vx: new Map(), vz: new Map() }, P = m.pier;
+    const m = il.m, c = il.conta, R = 54 + (m.g || 0) * 6, N = R * 2, f = mascara(c), G = { ce: new Map(), R, N, h: new Float32Array(N * N), cu: new Float32Array(N * N), vx: new Map(), vz: new Map() }, P = m.pier;
     const cq = M.furos(c.cq), ob = M.presentes(c.mv, f).map(([k, A, nv]) => [k, A, nv, k === 'farol' ? (nv > 1 ? M.FAROL[nv].B : 1.9) + .35 : k === 'chuva' ? 1.6 : 1]); for (const o of c.co || []) if (M.COISAS[o.k].col) ob.push([o.k, [o.x, o.z, o.r], 1, M.COISAS[o.k].col + .5]);
     for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) {
       const x = a - R + .5, z = b - R + .5, q = b * N + a, p = M.pisoDe(il.pc, x, z), h = p === null ? M.altM(m, x, z) : p; G.h[q] = h; let k = h < -1.7 ? Infinity : h < -.3 ? 3 : 0;
@@ -227,7 +227,7 @@ module.exports = {
   // conserta tudo o que der para pagar: primeiro o que está de pé e machucado, depois levanta o que caiu
   conserta(j, il) {
     const c = il.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (il.atq && (il.atq.f === 2 || il.atq.f === 3)) return nao('Os piratas estão na ilha', 'Conserte depois que eles forem embora.'); let n = 0, falta = false;
-    if (c.cq) { const nv = M.nvCerca(mascara(c)); let q = 0; for (let s = 0; s < 4; s++) if (c.cq[s] < 100) { if (this.paga(c, M.consertoCerca(nv, c.cq[s]))) { c.cq[s] = 100; q++; } else falta = true; } if (!nv || c.cq.every(h => h >= 100)) delete c.cq; if (q || !nv) { n += q; this.mandaCerca(il); this.mudou(j); } }
+    if (c.cq) { const nv = M.nvCerca(mascara(c)); let q = 0; for (let s = 0; s < 4; s++) if (c.cq[s] < 100) { if (this.paga(c, M.consertoCerca(nv, c.cq[s]))) { c.cq[s] = 100; q++; } else falta = true; } if (!nv || c.cq.every(h => h >= 100)) c.cq = undefined; if (q || !nv) { n += q; this.mandaCerca(il); this.mudou(j); } }
     for (const k in c.dn) { const p = il.pc.get(k); if (!p) { delete c.dn[k]; continue; } if (this.paga(c, M.conserto({ [k]: c.dn[k] }, [], null, 0, il.pc))) { delete c.dn[k]; n++; } else falta = true; }
     const ordem = { p: 0, w: 1, d: 1, j: 1, e: 2, t: 3 }, fica = []; for (const q of [...c.qb].sort((a, b) => M.andarDe(a) - M.andarDe(b) || ordem[a[0]] - ordem[b[0]])) {
       if (il.pc.has(M.chavePeca(...q)) || c.casa.length >= M.MAX_PECAS) continue; const r = M.podePor(il.m, il.pc, x => il.hp[x] > 0, bauDe(c), q[0], q[1], q[2], q[3], M.presentes(c.mv, mascara(c)), M.andarDe(q), M.nvPeca(q)); if (r.e) continue; if (!this.paga(c, M.custoPeca(q[0], M.nvPeca(q)))) { falta = true; fica.push(q); continue; }
@@ -264,7 +264,7 @@ module.exports = {
   fotoPiratas(j, l, n, cache) {
     for (let i = 0; i < CASAS; i++) {
       const il = this.ils[i], A = il.atq; if (!A) continue; const dn = hypot(j.x - A.x, j.z - A.z), di = hypot(j.x - il.x, j.z - il.z); if (min(dn, di - il.m.r) > 560) continue;
-      n.push([i, r2(A.x), r2(A.z), r2(A.yaw), A.f, il.ini.length, A.n0, A.leva ? 1 : 0, r2(A.ab / ABRE), A.av && il.conta === j.conta ? max(0, Math.round((A.d - A.fim) / VMAR)) : -1]);
+      n.push([i, r2(A.x), r2(A.z), r2(A.yaw), A.f, il.ini.length, A.n0, A.leva ? 1 : 0, r2(A.ab / ABRE), A.av && il.conta === j.conta.dc ? max(0, Math.round((A.d - A.fim) / VMAR)) : -1]);
       if (dn > 170 && di > il.m.r + 105) continue;
       if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), ceil(e.hp / e.f.hp * 100), e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, r2(e.y), (e.bordo ? 1 : 0) + (e.saco ? 2 : 0) + (e.abre ? 4 : 0) + (e.golpe >= 0 && e.peca ? 8 : 0) + (e.at ? 16 : 0)])])); l.push(cache.get(i));
     }
