@@ -196,6 +196,8 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 ### Dificuldade das ilhas do tesouro
 
+**Lugar fixo (25/12):** cada conta tem o seu lugar no mar (`c.lg`, dado por `poeCasa`), igual em qualquer mar e para sempre. `completa` põe no mar as ilhas de quem está fora (jogou no último mês e tem pelo menos `JOGOU` de experiência), cada uma no seu lugar; `lugarLivre` só dá a alguém o lugar de outro com o mar cheio, e pega o de quem está há mais tempo sem jogar. Virar vizinho de um amigo troca as duas ilhas de lugar. No mapinha, até 400 m é em escala; dali para fora o mar é apertado na beirada (`pr`, em `mapa`), e as ilhas de jogadores viram bolinhas. Provas: `fixos.js`, `mar19.js`.
+
 A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mundo.js`) dizem o tesouro e a dificuldade de cada lugar, iguais em todo mar e para sempre. `DIFS`: fácil (nível 1), média (4), difícil (9) e muito difícil (15); evento é sempre `EV_NV` (8). `povoa` chama `fortalece(il, nvIlha)`, que aplica `forca`, `extras`, `feras` e `fartura`. Para acertar os números, `DIFS` e `forca` são os lugares. **Grupo:** `il.gente` é quantas pessoas já estiveram ali ao mesmo tempo desde que a maré começou (`genteNa`); cada uma a mais, até 4, põe um terço de bichos a mais (`maisGente`), 25% nas caixas em que ninguém mexeu e 60% na vida do chefe (`reune`, `reforca`). Vai na mensagem `m` (5º valor) e na receita (`e[3]`); no jogo é `I.gt`. No mapa, 1 a 4 pontos coloridos (`pontosD`). Prova: `ilhanv.js`.
 
 ### Minérios, forja e equipamento
