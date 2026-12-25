@@ -490,8 +490,14 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Luz:** a luz de verdade e o clarão do chão seguem `I.fk`. No `clarao`, os pontos da fogueira levam .25 a mais no tipo e são os únicos que leem `uFk`; quem mexer na linha `LAMP.fogueira` não precisa fazer nada.
 - **Vapor:** gota no fogo ainda aceso, fumaça branca ao apagar e respingo nas pedras (Média e Alta).
 
+## Caído e socorro (25/12)
+- **`socorros(dt)`** (chamada em `quedas`) lê `TOM` e `P.tom` e guarda em `p.cai`: `fe` (esperando ajuda), `u` (0 no chão, 1 em pé, andando com os 4 s do servidor) e `s` (de que lado está quem ajuda). Nada disso vai para o servidor: cada tela faz a mesma conta e as duas pessoas veem a mesma cena.
+- **Quem caiu (`poseFerido`):** respira, de vez em quando ergue a cabeça e estica a mão, mexe a perna. Com ajuda, dá a mão, fica de joelhos, põe um pé na frente e levanta. Usa a `poseCai` por baixo.
+- **Quem ajuda (`poseAju`, `p.aju`):** chega ao lado, ajoelha, segura a mão (`maoU`) e apoia as costas. Só o desenho sai do lugar (até 1,5 m); `PL.x` e `PL.z` ficam como estão. Substitui a pose `muda` que `tomboVivo` usava.
+- **Com ajuda, `p.cai.t` não anda para trás:** quem tem `fe` termina quando `u` chega a 1. Queda sem espera (morte na hora) segue como era.
+- Se a pessoa se afastar, `u` volta devagar e ela deita de novo.
+
 ## Falta fazer
-- **Caído no chão e ser levantado (25/12):** quem espera ajuda usa a queda de sempre (`poseCai`), e `p.cai.sobe` faz o caminho de volta. Falta: caído que respira e se mexe um pouco, quem ajuda ajoelhado com a mão estendida (hoje é a pose `muda`), e os dois se levantando juntos.
 - **Fotos da Ajuda (`public/ajuda/*.webp`):** são fotos do jogo. Se um modelo que aparece nelas mudar muito, é só avisar aqui: o chat das regras tira de novo.
 
 
