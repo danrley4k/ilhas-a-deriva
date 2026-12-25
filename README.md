@@ -196,6 +196,8 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 ### Dificuldade das ilhas do tesouro
 
+**Menu em abas (25/12):** `#pausa` tem cinco abas (`#ab_jogo`, `#ab_graf`, `#ab_som`, `#ab_ctrl`, `#ab_conta`). A engrenagem abre na última usada (`abaP`, começa em Gráfico) e Esc abre em Jogo. Ajuste de ligar e desligar é um botão `.lg` com `role=switch` e `aria-checked`. Prova: `abas.js` (mede corte e sobra em cinco tamanhos de tela).
+
 **Fogo na chuva (25/12):** a chuva apaga a fogueira a céu aberto: para de assar e de cozinhar (`cz`), não cura e não ilumina, e continua de onde estava quando a chuva passa. Telhado em cima da célula dela protege (`sobTeto`). A conta sai do relógio (`fogoMolha`, `fogoAte`, em `mundo.js`), então vale com todo mundo fora. No servidor, `fogo.js` (`fimFogo`, `apagada`); no jogo, `fogoChuva` e `I.apg`. A forja tem toldo e não para. Prova: `fogochuva.js`.
 
 **Ajuda da tela Criar (25/12):** o botão Ajuda de cada item, e cada material, abre os passos com foto (`public/ajuda.js`, com o texto, e `public/ajuda/*.webp`, 39 fotos de 640x360 tiradas do próprio jogo). Os dois só são baixados quando alguém abre a Ajuda. No jogo: `abreAj`, `pintaAj` e `AJP` (por onde a pessoa passou). Item ou material novo pede uma entrada em `ajuda.js`. As fotos saem de `ajudafotos.js` + `ajudalista.js` + `ajudawebp.py` (fora do repositório, no chat do servidor): quando um modelo mudar muito, é só pedir para tirar de novo. Prova: `mesa2.corpo`.
