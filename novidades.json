@@ -1,8 +1,8 @@
 {
-  "id": "2026-12-25-emprestimo",
+  "id": "2026-12-25-dificuldade",
   "t": [
-    "Quem mora junto usa os barcos um do outro, mesmo com o dono fora do jogo",
-    "Suba no barco parado na vaga e pegue o leme: o seu espera no píer",
-    "Se o dono voltar, ele fica com o outro barco dele, ou recebe este na hora"
+    "Ilhas do tesouro agora têm dificuldade fixa: fácil, média, difícil e muito difícil",
+    "No mapa, de 1 a 4 pontos coloridos mostram a dificuldade de cada ilha",
+    "Com mais gente na ilha aparecem mais monstros, e as caixas rendem mais"
   ]
 }

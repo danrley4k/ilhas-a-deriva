@@ -196,7 +196,7 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 ### Dificuldade das ilhas do tesouro
 
-Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá: `nivelNa` tira a média dos níveis e `fortalece` aplica (`forca`, `extras` e `fartura`, em `mundo.js`). Até o nível 2 é igual a antes. Daí em diante há mais bichos, com mais vida e dano, mais rápidos, que recuam menos com o golpe, e as caixas em que ninguém mexeu rendem mais. Chegou gente mais forte: a ilha cresce. Ela não encolhe até a maré levar tudo. O nível vai na mensagem `m` (5º valor) e na receita (`e[3]`); no jogo é `I.pn`. Para acertar os números, `forca` é o único lugar.
+A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mundo.js`) dizem o tesouro e a dificuldade de cada lugar, iguais em todo mar e para sempre. `DIFS`: fácil (nível 1), média (4), difícil (9) e muito difícil (15); evento é sempre `EV_NV` (8). `povoa` chama `fortalece(il, nvIlha)`, que aplica `forca`, `extras`, `feras` e `fartura`. Para acertar os números, `DIFS` e `forca` são os lugares. **Grupo:** `il.gente` é quantas pessoas já estiveram ali ao mesmo tempo desde que a maré começou (`genteNa`); cada uma a mais, até 4, põe um terço de bichos a mais (`maisGente`), 25% nas caixas em que ninguém mexeu e 60% na vida do chefe (`reune`, `reforca`). Vai na mensagem `m` (5º valor) e na receita (`e[3]`); no jogo é `I.gt`. No mapa, 1 a 4 pontos coloridos (`pontosD`). Prova: `ilhanv.js`.
 
 ### Minérios, forja e equipamento
 
@@ -206,7 +206,7 @@ Quando alguém pisa numa ilha do tesouro, ela fica do tamanho de quem está lá:
 
 ### Predadores (servidor/feras.js)
 
-- Só aparecem quando a média do nível de quem está na ilha passa de 2: `feras(id, n)` diz quantos. Lobos na Mata, cobras no Naufrágio, urso no Gelo. Ficam em `il.ini`, junto com os caranguejos.
+- Só aparecem nas ilhas de nível maior que 2 (as fáceis não têm): `feras(id, n)` diz quantos. Lobos na Mata, cobras no Naufrágio, urso no Gelo. Ficam em `il.ini`, junto com os caranguejos.
 - **Lobo:** quem vê alguém chama o bando (`ui`); de noite percebe de quase duas vezes mais longe (`nt`); depois de morder, dá a volta (`roda`). **Cobra:** enterrada (`esc`, golpe -2 na foto) até alguém chegar perto; envenena (`j.ven`, `VENENO` de vida por segundo) e comer fruta corta. **Urso:** empurra (`emp`).
 - **Polvo:** aparece para quem comanda a jangada no mar aberto, longe das ilhas, do nível 4 em diante, a cada 2 a 5 minutos de mar aberto (de noite, antes). A cabeça e os quatro tentáculos ficam em `this.mol.ini`, uma "ilha" de número `NILHAS` que é o próprio mar. A jangada presa anda a 18% (`presa()`). O tentáculo marca onde a pessoa está quando levanta, e bate ali: quem sai do lugar escapa.
 - **Polvo do tamanho do barco (25/12):** `M.polvoT(casco)` diz quanto ele cresce (1 na jangada, 2,1 no navio 20); vai em `e.tam` e no fim da linha de rede. No navio os tentáculos ficam colados na borda (`K.meia(w)`), para a espada alcançar do convés, e a cabeça fica na frente da proa. Quem está no leme ou no porão não apanha: sem ninguém solto no convés, o tentáculo desce no próprio barco e só ele gasta. Prova: `kraken.js`, `verkra.js`.

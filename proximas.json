@@ -1,12 +1,8 @@
 [
   {
-    "n": "Ilhas fáceis e difíceis",
-    "d": "Dificuldade fixa por ilha, e mais monstros quando vai o grupo",
-    "f": 1
-  },
-  {
     "n": "Ilhas dos jogadores fixas no mar",
-    "d": "Todas as ilhas no mesmo lugar, e o minimapa mostrando os 20 jogadores"
+    "d": "Todas as ilhas no mesmo lugar, e o minimapa mostrando os 20 jogadores",
+    "f": 1
   },
   {
     "n": "Cair e esperar ajuda",
