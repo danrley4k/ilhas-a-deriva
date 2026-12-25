@@ -392,6 +392,17 @@ Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As li
 
 Testes: `equipo.js` (regras) e `verequipo.js` (navegador).
 
+## Aprimorar armas, de +1 a +5 (25/12)
+
+- **Onde:** com o Mestre Bigorna, a bordo do Navio Mercante, aba Aprimorar (`{a:'mel', id, l, t}`, `aprimora` em `servidor/equipo.js`). A forja mostra a aba, mas não faz.
+- **O que vale:** espada, lança, machado e arco (`M.MELF`), de incomum para cima: a comum quebra de vez. Quebrada, conserta antes.
+- **Tabela (`M.APRI`):** +1 100 moedas e 1 pó, 100%; +2 200 e 2, 90%; +3 400 e 3, 70%; +4 700, 3 pós e 1 fragmento, 50%; +5 1200, 5 pós e 2 fragmentos, 35%. No +4 e no +5, dar errado tira um nível. Cada erro seguido soma 5% na próxima (até 25%).
+- **Lágrima de Fantasma:** mais 25% nessa tentativa. **Amuleto do Náufrago:** se der errado, não perde nível; só é gasto nessa hora.
+- **Dano a mais (`MEL_B` em bicho, `MEL_G` em gente):** 6, 12, 20, 30 e 42%; contra gente, 3, 6, 10, 15 e 20%.
+- **Como fica guardado:** `e.m` (nível) e `e.s` (erros seguidos) no equipamento; vão junto para o baú, o chão e quem pegar. `feitos.ml` tem o nível da arma em uso de cada família e vai para os outros em `poeTxt`.
+- Quem sorteia é o servidor. Na tela a resposta espera três marteladas. Uma arma +5 é anunciada para todos.
+- Teste: `aprimora.js` (com `sorte.js`) e `verapri.js`.
+
 ## Pesca
 
 Com a vara na mão (na barra), o botão de ataque joga a linha na água; quando a boia afunda, o mesmo botão puxa.

@@ -86,7 +86,7 @@ class Mar {
     const K = M.cascoDe(k.conta.feitos), w = max(-K.c - .1, min(K.c + .1, c[2])), lm = K.meia(w) + .12, u = max(-lm, min(lm, c[1])), s = Math.sin(k.d[10]), q = Math.cos(k.d[10]); return { id: k.id, k, x: k.jg[0] + u * q + w * s, z: k.jg[1] - u * s + w * q, u: r2(u), w: r2(w), l: r2(max(-7, min(7, c[3]))) };
   }
   // o que os outros recebem de cada um
-  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | (c.feitos.armadura ? 2048 : 0) | (c.feitos.armadura2 ? 4096 : 0) | (j.lav === 2 && c.feitos.enxada ? 8192 : 0) | (j.lav === 3 && c.feitos.pa ? 16384 : 0) | (c.feitos.pj ? 32768 : 0), j.cc || 0, codigoN(c.feitos), j.bh || undefined, c.feitos.rp || undefined]); }
+  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | (c.feitos.armadura ? 2048 : 0) | (c.feitos.armadura2 ? 4096 : 0) | (j.lav === 2 && c.feitos.enxada ? 8192 : 0) | (j.lav === 3 && c.feitos.pa ? 16384 : 0) | (c.feitos.pj ? 32768 : 0), j.cc || 0, codigoN(c.feitos), j.bh || undefined, c.feitos.rp || undefined, c.feitos.ml || undefined]); }
   /* de carona com o jogo parado (aba escondida, celular bloqueado): a jangada continua levando a pessoa, e é o servidor que diz onde ela está */
   levaParado(j, ag) {
     if (ag - j.anda < 600 || ag - (j.tLev || 0) < 400) return; const r = this.carona(j, j.cc); if (!r) return; const d = [...j.d]; d[0] += ag - max(j.anda, j.tLev || 0); d[1] = r2(r.x); d[3] = r2(r.z); j.tLev = ag; j.d = d; j.x = r.x; j.z = r.z; j.mudou = true; this.poeTxt(j);
@@ -251,6 +251,7 @@ class Mar {
       case 'ep': return void this.apanhaEq(j, d.id);
       case 'em': return noBau ? this.bauEq(j, d.id, !!d.d) : undefined;
       case 'bz': return this.bigorna(j, d.id, naForja, !!d.s);
+      case 'mel': return this.aprimora(j, d);        // de +1 a +5, com o Mestre Bigorna
       case 'az': return this.ara(j, d);                              // enxada e pá
       case 'cv': return this.cava(j, d);
       case 'ps': return this.lanca(j, d);                            // pescar: jogar a linha e puxar
@@ -423,7 +424,7 @@ class Mar {
     for (const il of [...this.ils, this.mol]) if (il.mol || il.m && il.ini && (il.atq || hypot(il.x - A[0], il.z - A[2]) < il.m.r + 40)) for (const e of il.ini) passa(e.x, this.altB(e), e.z, e.f.r + .4 + min(.4, e.f.mol ? 0 : e.vs * .06), (e.f.ht || (e.pir ? 1.85 : 1.2) * e.f.e) + .3, { e, il });
     for (const a of this.gado) if (a.jp !== j.id && !(a.mas && a.jan === j.id)) passa(a.x, this.altG(a), a.z, .75 + min(.4, a.vs * .06), .95, { g: a });
     if (!m) return k >= f.kf; const H = [A[0] + dx * ms, A[1] + (B[1] - A[1]) * ms, A[2] + dz * ms]; this.pertoDe(j, { t: 'fh', n: f.n, c: H.map(r2) }, 160);
-    if (m.g) { if (this.podeCacar(j, m.g)) this.fereGado(j, m.g, M.ARCO.bicho, j.x, j.z); } else if (m.e) this.fereBicho(j, m.il, m.e, M.ARCO.bicho); else if (this.podeFerir(j, m.v)) { const v = m.v; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.ARCO.gente, 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
+    if (m.g) { if (this.podeCacar(j, m.g)) this.fereGado(j, m.g, M.danoFle(j.conta.feitos)[0], j.x, j.z); } else if (m.e) this.fereBicho(j, m.il, m.e, M.danoFle(j.conta.feitos)[0]); else if (this.podeFerir(j, m.v)) { const v = m.v; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.danoFle(j.conta.feitos)[1], 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
     return true;
   }
   altG(a) { const h = this.alt(a.x, a.z); return a.jan || h < -.3 ? .3 : h; }
@@ -431,9 +432,9 @@ class Mar {
   flechas(ag) {
     for (let k = this.voando.length - 1; k >= 0; k--) {
       const f = this.voando[k]; if (f.livre) { if (this.flechaLivre(f, ag)) this.voando.splice(k, 1); continue; } if (f.ate > ag) continue; this.voando.splice(k, 1); const { j, v, e, il } = f; if (j.mar !== this) continue;
-      if (v) { if (v.mar !== this || hypot(v.x - f.x, v.z - f.z) > (v.modo === 1 ? 3.4 : 1.9) || this.jogo.noGrupo(j.conta, v.conta)) continue; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.ARCO.gente, 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
-      else if (f.g) { if (this.gado.includes(f.g) && hypot(f.g.x - f.x, f.g.z - f.z) < 1.9) this.fereGado(j, f.g, M.ARCO.bicho, j.x, j.z); }
-      else if (il.ini.includes(e) && hypot(e.x - f.x, e.z - f.z) < e.f.r + 1.5) this.fereBicho(j, il, e, M.ARCO.bicho);
+      if (v) { if (v.mar !== this || hypot(v.x - f.x, v.z - f.z) > (v.modo === 1 ? 3.4 : 1.9) || this.jogo.noGrupo(j.conta, v.conta)) continue; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.danoFle(j.conta.feitos)[1], 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
+      else if (f.g) { if (this.gado.includes(f.g) && hypot(f.g.x - f.x, f.g.z - f.z) < 1.9) this.fereGado(j, f.g, M.danoFle(j.conta.feitos)[0], j.x, j.z); }
+      else if (il.ini.includes(e) && hypot(e.x - f.x, e.z - f.z) < e.f.r + 1.5) this.fereBicho(j, il, e, M.danoFle(j.conta.feitos)[0]);
     }
   }
 
@@ -444,7 +445,7 @@ class Mar {
     const v = j.ver, perto = (x, z) => hypot(j.x - x, j.z - z) < 4.2; if (!v) return null; if (v.jan) { const R = this.jangadaDe(j); return R && R.k.conta === v.jan && j.modo === 0 ? { o: null, it: v.jan.bj, n: 'Baú da jangada', jan: v.jan } : null; } if (v.k) return !v.k.ab && v.il.cxs[v.c] === v.k && perto(v.il.x + v.k.x, v.il.z + v.k.z) ? { o: v.k, it: v.k.loot, n: 'Caixa', caixa: v } : null;
     if (v.b && (!this.bolsas.includes(v.b) || !perto(v.b.x, v.b.z))) { if (!v.chao) return null; v.b = null; } if (v.b) return { o: v.b, it: v.b.itens, n: v.b.s ? 'Chão' : 'Mochila de ' + v.b.n }; return v.chao ? { o: null, it: {}, n: 'Chão' } : null;
   }
-  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => [e.id, e.k, e.r, e.u ?? -1, 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined }); }
+  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined }); }
   mostra(o) { for (const j of this.js.values()) if (j.ver && (j.ver.k === o || j.ver.b === o)) this.janela(j); }
   // põe (guarda) ou tira do baú da jangada, até onde couber
   noBauJ(j, dona, itens, guarda) {
