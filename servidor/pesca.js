@@ -29,11 +29,11 @@ module.exports = {
     }
   },
   puxa(j) {
-    const p = j.psc, c = j.conta; if (!p) return; if (p.f !== 2 || Date.now() > p.ate) return this.largaLinha(j, 'cedo'); const k = p.k, P = M.PEIXE[k]; j.psc = null; this.gasta(j, 'vara'); this.pertoDe(j, { t: 'pz', id: j.id });
+    const p = j.psc, c = j.conta; if (!p) return; if (p.f !== 2 || Date.now() > p.ate) return this.largaLinha(j, 'cedo'); const k = p.k, P = M.PEIXE[k]; j.psc = null; this.gasta(j, 'vara'); const kg = P ? Math.max(.05, r2(P.kg[0] + (P.kg[1] - P.kg[0]) * random() ** 2.4)) : undefined; this.pertoDe(j, { t: 'pz', id: j.id, k, kg });      // os outros veem o que saiu da água
     if (!P) {      // não era peixe
       const n = k === 'garrafa' ? 5 + floor(random() * 11) : k === 'alga' ? 2 : 1; manda(j, { t: 'ps', f: 3, k, n }); if (k === 'garrafa') { c.moedas = (c.moedas | 0) + n; this.mudou(j); } else this.da(j, { [{ alga: 'fibra', bota: 'couro', concha: 'perola' }[k]]: n }); return;
     }
-    const kg = Math.max(.05, r2(P.kg[0] + (P.kg[1] - P.kg[0]) * random() ** 2.4)); c.pz = c.pz || {}; const q = c.pz[k] || [0, 0], rec = kg > q[1] && q[0] > 0; c.pz[k] = [q[0] + 1, Math.max(q[1], kg)];
+    c.pz = c.pz || {}; const q = c.pz[k] || [0, 0], rec = kg > q[1] && q[0] > 0; c.pz[k] = [q[0] + 1, Math.max(q[1], kg)];
     manda(j, { t: 'ps', f: 3, k, kg, rec: rec ? 1 : undefined, novo: q[0] ? undefined : 1 }); this.da(j, { [k]: 1 }); this.mis(j, 'c', [k, 'peixe']); this.xp(c, P.xp); this.mudou(j);
   }
 };

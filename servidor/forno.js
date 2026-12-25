@@ -5,15 +5,17 @@
    FORJA=vezes mais rápido, no ambiente, é para testar */
 const M = require('../public/mundo.js');
 const { hypot, min, max, ceil } = Math, RAPIDO = +process.env.FORJA || 1, OF = M.OFICINA, TODAS = Object.keys(OF);
-const { cabe } = require('./contas.js');
+const { cabe } = require('./contas.js'), { fimFogo } = require('./fogo.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const soma = o => Object.values(o).reduce((s, n) => s + n, 0), naFila = f => f.l.reduce((s, e) => s + e[1], 0), tempo = (o, k) => OF[o].R[k].T * 1000 / RAPIDO;
-function acerta(c, o, ag) { const f = c[o]; let mudou = false; if (!f) return false; while (f.l.length && ag - f.t >= tempo(o, f.l[0][0])) { const e = f.l[0], sai = OF[o].R[e[0]].da || e[0]; f.t += tempo(o, e[0]); f.p[sai] = (f.p[sai] || 0) + (OF[o].R[e[0]].q || 1); if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
+// quando fica pronto o que está sendo feito. A cozinha é a fogueira: para com a chuva
+const fimDe = (c, o) => { const f = c[o], T = tempo(o, f.l[0][0]); return o === 'cz' ? fimFogo(c, f.t, T) : f.t + T; };
+function acerta(c, o, ag) { const f = c[o]; let mudou = false; if (!f) return false; for (let fim; f.l.length && ag >= (fim = fimDe(c, o));) { const e = f.l[0], sai = OF[o].R[e[0]].da || e[0]; f.t = fim; f.p[sai] = (f.p[sai] || 0) + (OF[o].R[e[0]].q || 1); if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
 const DIZ = { fn: ['A forja terminou', 'esta forja é', 'Forja cheia', 'a sua forja'], cp: ['O carpinteiro terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de carpinteiro'], pd: ['A bancada de pedra terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de pedra'], cz: ['A comida está pronta', 'esta cozinha é', 'Panela cheia', 'a sua cozinha'] };
 
 module.exports = {
   // [fila, prontos, segundos até a próxima, segundos até acabar tudo]
-  fotoForno(c, o = 'fn', ag = Date.now()) { if (!c[o]) return undefined; acerta(c, o, ag); const f = c[o]; if (!f.l.length && !soma(f.p)) return undefined; const q = f.l.length ? tempo(o, f.l[0][0]) - (ag - f.t) : 0; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(o, e[0]), 0) - tempo(o, f.l[0][0])) / 1000) : 0]; },
+  fotoForno(c, o = 'fn', ag = Date.now()) { if (!c[o]) return undefined; acerta(c, o, ag); const f = c[o]; if (!f.l.length && !soma(f.p)) return undefined; const q = f.l.length ? fimDe(c, o) - ag : 0; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(o, e[0]), 0) - tempo(o, f.l[0][0])) / 1000) : 0]; },
   mandaForno(il, o = 'fn') { this.quemVe(il.i, { t: 'fn', i: il.i, o, f: this.fotoForno(il.conta, o) || 0 }); },
   passoForno(il, ag) {
     const c = il.conta; if (!c) return; for (const o of TODAS) { if (!c[o] || !c[o].l.length || !acerta(c, o, ag)) continue; this.jogo.contas.suja(c); this.mandaForno(il, o); if (!c[o].l.length && c.j) manda(c.j, { t: 'av', a: DIZ[o][0], b: 'Busque o que ficou pronto antes que alguém leve.' }); }
