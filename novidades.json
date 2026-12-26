@@ -1,8 +1,7 @@
 {
-  "id": "2026-12-26-cinco",
+  "id": "2026-12-26-duas",
   "t": [
-    "Dá para ter até 5 bancadas e 5 forjas na ilha, e 5 de carpinteiro e de pedra",
-    "Cada uma tem a sua fila: todas trabalham ao mesmo tempo",
-    "Para pôr mais uma: Criar, escolha a bancada ou a forja, e Fazer mais uma"
+    "Correção: são até 2 de cada bancada e forja por ilha, e não 5",
+    "Se você já fez mais de 2, o material das que saíram voltou para o baú da ilha"
   ]
 }

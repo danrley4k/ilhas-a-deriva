@@ -36,6 +36,8 @@ class Contas {
     migra(c);      // equipamento: c.eq e c.be
     require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};
+    // bancadas e forjas acima do limite (por uns minutos, em 26/12, ele foi 5): saem, e o material, o que estava na fila e o que ficou pronto voltam para o baú
+    if (Array.isArray(c.co) && c.bau) { const n = {}, da = (o, q = 1) => { for (const k in o) c.bau[k] = (c.bau[k] || 0) + o[k] * q; }; c.co = c.co.filter(o => { const T = M.COISAS[o.k]; if (!T || !T.de || (n[o.k] = (n[o.k] || 0) + 1) < M.OFMAX) return true; da(T.c); const f = c.of && c.of[o.id]; if (f) { da(f.p); for (const [k, q] of f.l) da(M.OFICINA[T.of].R[k].c, q); delete c.of[o.id]; } return false; }); }
     // a forja ganhou lugar próprio (25/12): a que já existe continua onde estava, encostada na bancada
     if (c.feitos.forja && !c.mv.forja) { const [x, z, r] = M.lugarDe(c.mv, 'mesa'); c.mv.forja = [Math.round((x + 1.62 * Math.cos(r)) * 100) / 100, Math.round((z - 1.62 * Math.sin(r)) * 100) / 100, r]; }
     if (c.alt !== 2) { M.subeCasa(c.casa); M.subeCasa(c.qb); c.alt = 2; }      // paredes mais altas
