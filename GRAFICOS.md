@@ -536,7 +536,7 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **`BRR`** diz a cor do brilho de cada um. `brilhaRaro` solta uma faísca de vez em quando em quem está no chão, até 20 m. Item raro novo: faça o `SOLTOS.r_nome` e ponha a cor em `BRR`. Na Alta, o que tem `g` acende à noite.
 
 ## Polvo: abraço e morte (26/12)
-- **Abraço (`abracaP`):** entre um golpe e outro, o tentáculo sobe pelo costado, passa por cima da borda, deita no convés e aperta de vez em quando. Acha a borda sozinho com `noConves` (4 vezes por segundo), então vale para a jangada e para qualquer navio. É só desenho: `golpe`, dano e lugar continuam vindo do servidor, e no começo do golpe ele solta o barco.
+- **Abraço (`abracaP`):** entre um golpe e outro, o tentáculo sobe pelo costado, passa por cima da borda, deita no convés e aperta de vez em quando. Acha a borda sozinho com `noConves` (4 vezes por segundo, só enquanto abraça ou vai abraçar, e só procura de novo se a borda de antes não vale mais), então vale para a jangada e para qualquer navio. É só desenho: `golpe`, dano e lugar continuam vindo do servidor, e no começo do golpe ele solta o barco.
 - `caminhoP(L, n, passo)`: dá o ângulo de cada junta para o tentáculo seguir os pontos de `L`. Serve para outros bichos de juntas em fila.
 - **Morte:** `morreT` (tentáculo estremece, amolece, cai para fora e afunda) e `morreO` (a cabeça solta tinta, tomba, murcha e afunda). Seguem a onda (`ondaR`) e somem em 5,2 s; os outros bichos continuam em 2,6 s (`bichos`).
 - **Tinta (`TIN`):** usa a mesma malha do vulto (`mVul`, uniforme `uTi`), sem chamada de desenho a mais.
@@ -555,6 +555,8 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **`U.uNb`** (0 a 1) diz quanto há dela: `manhaB(hora)`, de .920 a .105 do dia (uns 5 minutos em cada 30), menos com chuva. Quem calcula é `clima`. No resto do dia é zero e nada disto roda.
 - **Três partes:** a neblina de longe chega mais perto (`S.fog`, sem custo); a que fica deitada na água sai do próprio material do mar (uma leitura de textura a mais na Leve, duas nas outras); os farrapos na mata e na praia são cartões (`mBrm`, uma chamada de desenho, até 11, 22 e 38).
 - Os cartões ficam em lugares sorteados numa grade presa ao mundo (`bruma`, 3 vezes por segundo), fora das casas, e somem a menos de 4 m da câmera e quando se olha de cima.
+- **Economia sem mudar o desenho:** o cartão vem recortado (`recorteB`), o que está apagado nem vai para a tela, a cor sai pronta do vértice e a lista só é refeita quando a câmera anda meio metro (`BRL`). Conferido ponto a ponto com a versão de antes, na Leve e na Média: no máximo 0,004% da tela muda mais de 3 tons em 255. Na Alta o mar já muda sozinho de um quadro para o outro, e fora isso ficou igual.
+- **Quanto pesa (só no computador, sem placa de vídeo):** a neblina toda soma de 7 a 15% ao quadro na Leve, perto de metade na água e metade nos cartões. Para baixar mais que isso só tirando cartão, e aí dá para ver.
 
 ## Falta fazer
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
