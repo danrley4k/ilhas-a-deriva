@@ -1,8 +1,12 @@
 [
   {
-    "n": "Desmontar ou abandonar a jangada",
-    "d": "Para quem quer se livrar de uma e começar outra",
+    "n": "Polvo mais perigoso",
+    "d": "Ele tira vida do barco quando gruda e enquanto ataca, sem exagero",
     "f": 1
+  },
+  {
+    "n": "Item raro na mochila",
+    "d": "Dá para largar e guardar no baú, e se perde ao ser derrotado"
   },
   {
     "n": "Mais leve no celular",

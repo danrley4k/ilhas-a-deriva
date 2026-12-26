@@ -23,10 +23,11 @@ module.exports = {
   gastaJ(j, d, quem) {
     const c = j.conta; if (!temJ(c) || !(d >= 1)) return; const era = vida(c); c.jv = max(0, round(era - d)); this.jogo.contas.suja(c); manda(j, { t: 'jv', v: c.jv, d: era - c.jv, q: quem || undefined }); if (j.pil) manda(j.pil, { t: 'vb', v: c.jv, d: era - c.jv }); if (c.jv <= 0) this.naufraga(j);
   },
+  // o que estava no baú do barco fica boiando no lugar
+  boiaBj(c, x, z) { const g = {}; for (const k in c.bj) if (c.bj[k] > 0) g[k] = c.bj[k]; if (!Object.keys(g).length) return; c.bj = vazio(); const b = { id: this.prox++, x, z, h: .1, itens: vazio(), n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); for (const k in g) b.itens[k] = g[k]; this.todos({ t: 'bo', b: this.desenho(b) }); },
   naufraga(j) {
     this.largaLeme(j);
-    const c = j.conta, [x, z] = j.jg, g = {}; for (const k in c.bj) if (c.bj[k] > 0) g[k] = c.bj[k];
-    for (const a of [...this.gado]) if (a.mas === c.id) this.gado.splice(this.gado.indexOf(a), 1); c.nav = []; if (Object.keys(g).length) { c.bj = vazio(); const b = { id: this.prox++, x, z, h: .1, itens: vazio(), n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); for (const k in g) b.itens[k] = g[k]; this.todos({ t: 'bo', b: this.desenho(b) }); }
+    const c = j.conta, [x, z] = j.jg; for (const a of [...this.gado]) if (a.mas === c.id) this.gado.splice(this.gado.indexOf(a), 1); c.nav = []; this.boiaBj(c, x, z);
     const nau = !!c.feitos.nau || !!c.emp; if (nau) this.quebraN(c); else { c.amarrada = false; c.troncos = M.TRONCOS >> 1; delete c.jv; } const s = JSON.stringify({ t: 'nf', nau: nau ? 1 : undefined, id: j.id, x: round(x * 10) / 10, z: round(z * 10) / 10 }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 200) o.ws.readyState === 1 && o.ws.send(s);
     j.jg = null; if (nau && temJ(c) && c.lugar && c.lugar.mar === this) { const il = this.ils[c.lugar.i], v = this.vagaB(j, il); j.jg = [v[0], v[1]]; } if (j.modo === 1) j.modo = 2; if (j.d) j.d[11] = -99; this.mudou(j, true); this.jogo.conta(j);
   },

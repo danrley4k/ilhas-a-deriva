@@ -83,6 +83,21 @@ const Mar = {
     if (d.a === 'nr') {      // consertar o que afundou. Se era o único, a jangada de reserva sai e ele volta para a água
       if (!N.q) return; const p = uso && this.presoN(j, il); if (p) return nao(...p); if (!this.paga(c, CONSERTO_N(N.n, cais >= M.PORTOS.doca))) return nao('Falta material'); delete N.q; delete N.jv; if (uso) { delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; } muda(); if (uso) this.noLugar(j, il, 1); manda(j, { t: 'nn', q: 1, b: i }); return;
     }
+    if (d.a === 'nd') {      // desmontar: metade do material volta para o baú. Se é o que está na água e ficou longe do píer, é abandonado, e não volta nada
+      if (!(N.n >= 1) || !B[i]) return; const g_ = this.jogo.gente(c), u = this.emUsoPor(c, i); if (u) return nao(u.n + ' está usando este barco', 'Espere ele voltar para o píer.'); let longe = false;
+      if (uso) {
+        const p = this.ocupadoB(j) || this.jangadaDe(j) && ['Desça para o píer antes']; if (p) return nao(...p); longe = M.temBarco(c) && (!j.jg || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > this.raioP(c)); if (longe && !d.l) return nao('Ele está longe do píer', 'Traga para cá, ou abandone na janela do barco.');
+        if (!longe && Object.values(c.bj || {}).some(v => v > 0)) return nao('Esvazie o baú dele antes', 'O que está lá dentro não vai junto.');
+      }
+      const inteiro = !uso || M.temBarco(c), g = longe ? {} : M.sobraB(N); if (!inteiro && !N.q && !N.pi) { g.madeira = max(0, (g.madeira || 0) - (M.TRONCOS >> 1)) + num(c.troncos); } for (const k in g) c.bau[k] = num(c.bau[k]) + g[k]; for (const k in N.e) if (k.startsWith('r_')) { const r = c.raros || (c.raros = {}); r[k.slice(2)] = num(r[k.slice(2)]) + N.e[k]; }
+      if (uso) { this.largaLeme(j, 'O barco foi desmontado', ''); if (longe && j.jg) this.boiaBj(c, j.jg[0], j.jg[1]); }
+      for (const o of g_) if (o.emp && o.emp.d === c.id) { if (o.emp.i === i) { devolve(o, null); this.jogo.contas.suja(o); } else if (o.emp.i > i) o.emp.i--; }
+      B.splice(i, 1); if (!B.length) B.push({ n: 0, e: {}, p: {} }); if (!uso) { if ((c.bu | 0) > i) c.bu--; }
+      else {
+        c.bu = 0; delete c.jv; const V = B[0]; for (const k of M.NIVEIS) delete c.feitos[k]; if (V.n >= 1) { if (!V.q) poeJv(c, V.jv); delete V.jv; c.troncos = M.TRONCOS; c.amarrada = true; } else { c.troncos = 0; c.amarrada = false; j.jg = null; if (j.d) { j.d = [...j.d]; j.d[11] = -99; } }
+      }
+      muda(); this.jogo.conta(j); if (uso && B[0].n >= 1) this.noLugar(j, il, 1); manda(j, { t: 'nd', g, l: longe ? 1 : undefined }); return;
+    }
     if (d.a === 'ub') {      // escolher qual usar
       if (uso) return; const p = N.n >= 1 && !N.q && this.presoN(j, il) || this.trocaB(c, i); if (p) return p[0] && nao(...p); this.noLugar(j, il); muda(); return;
     }

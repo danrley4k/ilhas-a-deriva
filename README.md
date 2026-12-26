@@ -303,7 +303,7 @@ Um navio grande que chega, ancora no meio do mar por 15 minutos, vai embora e vo
 
 ## Tubarões e nado
 
-São `NTUB` (24) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`). Cada um tem a sua casa, sorteada pelo número do mar: é sempre a mesma, para todo mundo, a mais de 105 m de qualquer ilha e 190 m do navio. Ele ronda até `TOCA` metros da casa, só caça quem nada a menos de `FARO` metros e desiste a `LONGE_T` da casa. Ninguém é caçado a menos de `COSTA_T` metros do meio de uma ilha. O tubarão nunca muda de lugar de repente: onde não tem, dá para nadar. A página recebe os 3 mais próximos, até 190 m.
+São `NTUB` (70 desde 26/12; com 24 quase ninguém via um no mar maior) por mar, no servidor (`povoaTubaroes` e `tubaroes`, em `mar.js`). Cada um tem a sua casa, sorteada pelo número do mar: é sempre a mesma, para todo mundo, a mais de 105 m de qualquer ilha e 190 m do navio. Ele ronda até `TOCA` metros da casa, só caça quem nada a menos de `FARO` metros e desiste a `LONGE_T` da casa. Ninguém é caçado a menos de `COSTA_T` metros do meio de uma ilha. O tubarão nunca muda de lugar de repente: onde não tem, dá para nadar. A página recebe os 3 mais próximos, até 190 m.
 
 Nado: `ANDA.nado` normal e `ANDA.nadaR` com Shift ou o analógico até o fim, que gasta fome como a corrida.
 
@@ -396,6 +396,7 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - **Afundou (nível 5 em diante):** o barco fica quebrado (`q`) e vai para a água o outro; quem só tem um usa uma jangada de reserva (nível 2) até consertar (`nr`). Nível e peças não se perdem. Do 1 ao 4 continua como antes: monta de novo com metade dos troncos.
 - **Mensagens:** `ne` (entregar), `np` (peça), `nr` (consertar) e `ub` (trocar), todas com `b` = 0 ou 1; `ca` (tiro); de volta, `ub`, `nn` e `ct`.
 - Provas: `barcos.js` (só o servidor), `verbarcos.js` (janela, cais e 2º barco), `vernau.js` (leme e canhão), `naudois.js` (carona) e `galnau.js` (fotos).
+- **Desmontar (26/12, `nd` em `acaoNau`, conta em `M.sobraB`):** na ponta do píer, aba Usar, em dois toques. Metade do material volta para o baú de casa (um quarto se estava quebrado, `JAN_P` se é a dos piratas), e o que foi entregue na obra volta inteiro. O barco em uso longe do píer só pode ser abandonado: não volta nada, e o baú dele fica boiando (`boiaBj`). Sem barco nenhum, a pessoa monta outra jangada. Prova: `desmonta.js`.
 
 ## Limites da ilha (25/12)
 

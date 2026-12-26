@@ -213,7 +213,7 @@ class Mar {
       case 'bp': return this.lemeParado(j, d.i === 1 ? 1 : 0, Number.isInteger(d.p) ? d.p : undefined);
       case 'lp': return this.pegaLeme(j, d.id);
       case 'ls': return this.soltaLeme(j);
-      case 'ub': case 'ne': case 'np': case 'nr': if (pe) this.acaoNau(j, d); return;      // o navio, no píer (servidor/nau.js)
+      case 'ub': case 'ne': case 'np': case 'nr': case 'nd': if (pe) this.acaoNau(j, d); return;      // o navio, no píer (servidor/nau.js)
       case 'ca': this.tiroCanhao(j, d); return;
       case 'ra': case 'rw': return this.racao(j, d.a);                // pôr comida ou água no cocho dos animais
       case 'fn': case 'fp': if (pe) this.acaoForno(j, d); return;      // pôr na forja e pegar o que ficou pronto
