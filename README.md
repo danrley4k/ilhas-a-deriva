@@ -382,7 +382,7 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 ## Barco da pessoa, do nível 1 ao 20 (24/12)
 
 - **Uma linha só.** A jangada (níveis 1 a 4) vai crescendo e vira navio (5 a 20). Pedido do dono: nada de dois barcos separados pulando nível. Tudo na janela da ponta do píer (`abreNau`), aba Nível, com os 20 níveis em sequência. Vela, casco e leme (2 a 4) também continuam na bancada.
-- **2º barco:** com o cais no nível 5 cada morador pode ter dois. O 2º começa do nível 1, igual ao primeiro. A pessoa escolhe qual fica na água; o outro fica parado na vaga dele (veja "Vagas do píer e prancha"). A jangada tomada dos piratas vale como 2º barco mesmo com o cais no nível 1.
+- **2º barco:** com o cais no nível 5 cada morador pode ter dois. O 2º começa do nível 1, igual ao primeiro. A pessoa escolhe qual fica na água; o outro fica parado na vaga dele (veja "Vagas do píer e escada do navio"). A jangada tomada dos piratas vale como 2º barco mesmo com o cais no nível 1.
 - **Conta:** `c.barcos = [{ n, e, p, q, jv }]` (nível, material já entregue, peças, quebrado, vida de quem está guardado) e `c.bu` (qual está na água; a vida dele é `c.jv`). `sincN`, em `servidor/nau.js`, copia o que está na água para `c.feitos` (`vela`, `casco`, `leme`, `nau`, `nc`, `nl`, `na`, `nh`), e o resto do jogo só olha para `feitos`. Ele também passa as contas antigas (`c.nau`) para o formato novo: quem já tinha navio ficou com os dois barcos.
 - **Medidas em um lugar só:** `casco(n)`, em `mundo.js` (convés, meia largura, leme, baú, mastros, canhões, cabine, vaga no píer), no servidor e na tela (`cascoDe(feitos)`).
 - **Níveis (`NAUS`) e peças (`PECAS_N`):** cada nível custa mais que o anterior (`custoBarco` tira 10% com o cais 11) e o material é entregue aos poucos. Canhões construídos à parte: 1 do nível 5 ao 8, 2 do 9 ao 12, 3 do 13 ao 16 e 4 do 17 ao 20. Lanternas no 12, proa de ferro no 14 e chapas de aço no 17.
@@ -427,7 +427,7 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - A pá em uma árvore plantada já crescida dá a muda e ela continua em pé, como nas outras. Crescendo ou cortada, ela sai do lugar.
 - Provas: `mudas2.js` (servidor) e `mudatela.js` (navegador).
 
-## Vagas do píer e prancha (25/12)
+## Vagas do píer e escada do navio (25 e 26/12)
 
 - **Vagas:** cada barco de cada morador tem um lugar fixo. Com mais de uma pessoa na ilha, ou com o 2º barco liberado (cais 5), sai da ponta do píer uma passarela com um braço por morador e uma vaga de cada lado: até 8. Medidas e contas em `mundo.js`: `ALA`, `bracos`, `ala`, `vagaP`. Servidor e tela usam a mesma conta (`vagaB` e `poeVaga`); `J.vp` é o número do morador. `noDeque` já inclui a passarela.
 - **Barcos parados:** `parados(il)` (`nau.js`) lista os que ninguém está usando: o 2º de cada um e o 1º de quem está fora. Vão na receita da ilha (`d.vb`) e a tela desenha em `I.pb` (`poeParados`), boiando com a onda (`boiaParados`).
@@ -435,8 +435,9 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - **Leme do barco parado:** em cima dele, a ação `bp` troca o barco em uso (`lemeParado`), e o outro volta para a vaga. Não troca com gente ou animal no barco que ficaria para trás.
 - **Barco emprestado:** a mesma ação `bp`, com `p` (qual morador), pega o barco parado de quem mora junto, mesmo com o dono fora do jogo. `c.emp` = { d, i } e `c._eb` (o barco, só na memória); `empresta` e `devolve` em `nau.js`. A vida volta para o dono, e se afundar é o barco dele que espera conserto. O baú é sempre o de quem está usando. Acaba quando a pessoa pega outro barco, sai da ilha, ou some do jogo e não volta a tempo (`fimEmp`, `lento`). Se o dono volta (`pegoEmp`), ele fica com o 2º barco; sem outro, recebe o dele na hora e a pessoa segue no próprio, no mesmo lugar. Provas: `emprestimo.js` (servidor) e `emprestatela.js` (navegador).
 - **Jangada dos piratas:** é de quem pegar o leme primeiro, seja quem for (`tomaJangada`). A pessoa já sai com ela.
-- **Prancha (`servidor/prancha.js`):** o navio parado por pouco mais de 1 s perto da praia ou do píer baixa a prancha sozinho (`achaPrancha`); andando, ela sobe. Perto dela dá para recolher, e em qualquer lugar do convés baixar de novo. O animal na corda sobe e desce por ela (`passoGado`). Na tela: `pranchas`, `pisoPr`.
-- Provas: `vagas.js` e `prancha.js` (só o servidor, com `-r ./contacrua.js`), `vagatela.js`, `pranchatela.js` e `pisca.js` (navegador).
+- **Sem prancha (26/12):** a prancha que baixava sozinha saiu, porque ficava esticada e feia. Do nível 8 em diante o navio tem **escada própria no casco**, dos dois lados (`ESCADA(K)`, em `mundo.js`, diz onde; o modelo é `escL`). Sobe andando de encontro a ela (`naEscN`) ou pelo botão Subir, também com animal na corda; no convés, perto dela, aparece Descer (`desceN`, `comecaDs`), que é a subida de trás para a frente. Jangada e barcos do 5 ao 7 são baixos e não têm escada.
+- **Animais e barcos:** quem está na corda sobe e desce andando, sem prancha (`passoGado`): perto do casco ele desliza até dentro da borda.
+- Provas: `vagas.js` e `gadonavio.js` (só o servidor, com `-r ./contacrua.js`), `vagatela.js`, `escnavio.js` e `pisca.js` (navegador).
 
 ## Leme do barco do amigo (25/12, servidor/leme.js)
 

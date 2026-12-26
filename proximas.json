@@ -1,8 +1,12 @@
 [
   {
-    "n": "Bancada e forja novas",
-    "d": "Ponha os itens na mesa, veja o que dá para fazer e consulte as receitas",
+    "n": "Até 5 bancadas e forjas",
+    "d": "Fazer mais de uma de cada na mesma ilha, cada uma com a sua fila",
     "f": 1
+  },
+  {
+    "n": "Bancada e forja novas",
+    "d": "Ponha os itens na mesa, veja o que dá para fazer e consulte as receitas"
   },
   {
     "n": "Mais leve no celular",

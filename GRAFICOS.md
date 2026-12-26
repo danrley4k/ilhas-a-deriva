@@ -477,9 +477,8 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Janela "Você não voltou":** enquanto ela está aberta, o boneco continua dormindo, de olhos fechados. Só quem acordou vê.
 - **Contas:** `poseAcorda` cuida do corpo e `acordando`, chamada junto com `quedas`, do lugar. O colchão fica a 53 cm do piso; quem mudar a altura da cama (`MOVC.cama`) muda `a.h`.
 
-## Prancha do navio (25/12)
-- **`pranchaP(q, L)`** monta a prancha no comprimento certo, de 25 em 25 cm, em três versões (cerca de 340, 1,2 mil e 4,7 mil triângulos em 5 m): duas longarinas, tábuas gastas com emendas desencontradas, travessas pregadas, balaústres com corda de mão, ganchos de ferro na borda do navio e chapa de ferro na ponta. Fica guardada em `PRG`; `vestePr` troca quando muda a qualidade ou o comprimento, e a escala só acerta os centímetros que faltam.
-- **Peso:** desce tombando cada vez mais rápido, bate com poeira ou respingo, balança e cede no meio. Quem passa por cima faz ceder mais (`pesoPr`, `cedePr`); `pisoPr` acompanha essa curva. Recolhida, ela escorrega para dentro do casco em vez de encolher.
+## Escada no casco do navio (26/12)
+- A prancha de desembarque saiu a pedido do CR7 (ficava esticada). No lugar, `escL(F, q, K, H, bo)` prega uma escada no costado, dos dois lados, do nível 8 em diante: duas réguas que seguem a curva do casco, degraus a cada 26,5 cm, dois postes com bola na borda e a corda de mão. O lugar vem de `ESCADA(K)`, em `mundo.js` (a subida usa o mesmo): mudando um, mude o outro.
 
 ## Passarela das vagas do píer (25/12)
 - `alaP(n, q, pd)`: n braços, três versões. Com `pd` (cais do nível 4 para cima) ganha beirada de blocos de pedra, pilares de pedra, frades de ferro e poste de ferro com lanterna. As medidas são as de `Mundo.ala`.
@@ -689,3 +688,5 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
 - **Itens raros no chão (26/12):** agora caem e podem ser largados. Os 11 (`r_coracao`, `r_bussola`, `r_olho`, `r_presa`, `r_garra`, `r_veneno`, `r_negra`, `r_po`, `r_meteoro`, `r_lagrima`, `r_amuleto`) usam uma pedra colorida simples, em `SOLF`, logo antes de `itemP`. Faltam os modelos de verdade, iguais aos ícones, nas três versões (Leve, Média e Alta).
+- **Escada do casco do navio (`escL`):** funciona e tem as três versões, mas é simples. Pode ganhar um vão na borda (portaló), degraus gastos e corda com nós.
+- **Item em cima do baú (`topoBaus`):** usa os modelos de item no chão. As sementes usam o saquinho; falta um para cada semente.

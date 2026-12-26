@@ -95,14 +95,12 @@ module.exports = {
         if (R) {
           const l = R.K.l - .35, c = R.K.c * (R.K.nau ? .7 : 1) - .35;
           if (a.jan !== R.k.id) {
-            // no navio o animal sobe pela prancha; sem ela, só de bem perto do casco (do píer ou da água)
-            const nau = R.K.nau, [eu, ew] = nau ? dentro(R.jg, R.yaw, a.x, a.z) : [0, 0], pr = nau && R.k.pr; if (pr && !M.noCasco(R.K, eu, ew, .25)) { const [t, D] = this.naPrancha(R.k, a.x, a.z), S = fora(R.jg, R.yaw, pr[0] * .8, pr[1]), [X, Z] = D < .7 ? S : [pr[2], pr[3]], ax = X - a.x, az = Z - a.z, d = hypot(ax, az); if (d > 26) { this.escapa(a); continue; } const v = D < .7 ? 2.6 : 5, s = min(d, v * dt); if (d > .01) { a.x += ax / d * s; a.z += az / d * s; a.vs = v; a.yaw = atan2(ax, az); } continue; }
-            if (nau ? M.noCasco(R.K, eu, ew, pr ? .25 : 2.2) : hypot(a.x - R.jg[0], a.z - R.jg[1]) < 7.5) { [a.u, a.w] = dentro(R.jg, R.yaw, a.x, a.z); a.u = max(-l, min(l, a.u)); a.w = max(-c, min(c, a.w)); a.jan = R.k.id; } }
-          if (a.jan === R.k.id) { const [ju, jw] = dentro(R.jg, R.yaw, j.x, j.z), du = ju - a.u, dw = jw - a.w, d = hypot(du, dw); if (d > 1.3) { const v = min(d - 1.2, dt * 2.6); a.u = max(-l, min(l, a.u + du / d * v)); a.w = max(-c, min(c, a.w + dw / d * v)); a.vs = v / dt; a.yaw = atan2(du, dw); } [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; }
-        } else if (a.jan) { const k = this.js.get(a.jan), p = k && k.jg && k.d && k.pr; if (k && k.jg && hypot(j.x - k.jg[0], j.z - k.jg[1]) > (p ? 24 : 16)) { this.escapa(a); continue; }
-          // descendo do navio: vai até a prancha, por dentro do convés, e desce por ela
-          if (p) { const du = p[0] - a.u, dw = p[1] - a.w, d = hypot(du, dw); if (d > .3) { const s = min(d, dt * 3); a.u += du / d * s; a.w += dw / d * s; a.vs = 3; a.yaw = atan2(du, dw); [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue; } a.desce = k.id; } a.yaw = atan2(j.x - a.x, j.z - a.z); a.jan = 0; }
-        if (a.desce) { const k = this.js.get(a.desce), p = k && k.jg && k.pr, ax = p ? p[2] - a.x : 0, az = p ? p[3] - a.z : 0, d = hypot(ax, az); if (d > .3) { const s = min(d, dt * 3); a.x += ax / d * s; a.z += az / d * s; a.vs = 3; a.yaw = atan2(ax, az); continue; } a.desce = 0; }
+            // chegou perto do barco com a pessoa em cima: sobe. O casco do navio é maior, então vale de um pouco mais longe da borda
+            const nau = R.K.nau, [eu, ew] = nau ? dentro(R.jg, R.yaw, a.x, a.z) : [0, 0];
+            if (nau ? M.noCasco(R.K, eu, ew, 4) : hypot(a.x - R.jg[0], a.z - R.jg[1]) < 7.5) { [a.u, a.w] = dentro(R.jg, R.yaw, a.x, a.z); a.jan = R.k.id; } }
+          // entrando: vai da terra até dentro da borda andando, sem pular de um lugar para outro
+          if (a.jan === R.k.id) { const gu = max(-l, min(l, a.u)) - a.u, gw = max(-c, min(c, a.w)) - a.w, g = hypot(gu, gw); if (g > .05) { const s = min(1, dt * 7 / g); a.u += gu * s; a.w += gw * s; a.vs = 5; [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const [ju, jw] = dentro(R.jg, R.yaw, j.x, j.z), du = ju - a.u, dw = jw - a.w, d = hypot(du, dw); if (d > 1.3) { const v = min(d - 1.2, dt * 2.6); a.u = max(-l, min(l, a.u + du / d * v)); a.w = max(-c, min(c, a.w + dw / d * v)); a.vs = v / dt; a.yaw = atan2(du, dw); } [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; }
+        } else if (a.jan) { const k = this.js.get(a.jan); if (k && k.jg && hypot(j.x - k.jg[0], j.z - k.jg[1]) > 18) { this.escapa(a); continue; } a.yaw = atan2(j.x - a.x, j.z - a.z); a.jan = 0; }
         const dx = j.x - a.x, dz = j.z - a.z, d = hypot(dx, dz); if (d > 20) { this.escapa(a); continue; }
         if (d > 1.9) { const v = min(9, (d - 1.7) * 3.2), s = min(d - 1.7, v * dt); a.x += dx / d * s; a.z += dz / d * s; a.vs = v; a.yaw = atan2(dx, dz); } continue;
       }

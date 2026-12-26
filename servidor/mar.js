@@ -100,7 +100,7 @@ class Mar {
     const K = M.cascoDe(k.conta.feitos), w = max(-K.c - .1, min(K.c + .1, c[2])), lm = K.meia(w) + .12, u = max(-lm, min(lm, c[1])), s = Math.sin(k.d[10]), q = Math.cos(k.d[10]); return { id: k.id, k, x: k.jg[0] + u * q + w * s, z: k.jg[1] - u * s + w * q, u: r2(u), w: r2(w), l: r2(max(-7, min(7, c[3]))) };
   }
   // o que os outros recebem de cada um
-  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | (c.feitos.armadura ? 2048 : 0) | (c.feitos.armadura2 ? 4096 : 0) | (j.lav === 2 && c.feitos.enxada ? 8192 : 0) | (j.lav === 3 && c.feitos.pa ? 16384 : 0) | (c.feitos.pj ? 32768 : 0) | (j.lav === 4 && c.feitos.especial ? M.ESPK.indexOf(c.feitos.especial) + 1 << 16 : 0), j.cc || 0, codigoN(c.feitos), j.bh || undefined, c.feitos.rp || undefined, c.feitos.ml || undefined, j.pil && j.pb ? [...j.pb, j.pil.id] : undefined, j.pr || (j.prN ? 1 : undefined)]); }
+  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | (c.feitos.armadura ? 2048 : 0) | (c.feitos.armadura2 ? 4096 : 0) | (j.lav === 2 && c.feitos.enxada ? 8192 : 0) | (j.lav === 3 && c.feitos.pa ? 16384 : 0) | (c.feitos.pj ? 32768 : 0) | (j.lav === 4 && c.feitos.especial ? M.ESPK.indexOf(c.feitos.especial) + 1 << 16 : 0), j.cc || 0, codigoN(c.feitos), j.bh || undefined, c.feitos.rp || undefined, c.feitos.ml || undefined, j.pil && j.pb ? [...j.pb, j.pil.id] : undefined]); }
   /* de carona com o jogo parado (aba escondida, celular bloqueado): a jangada continua levando a pessoa, e é o servidor que diz onde ela está */
   levaParado(j, ag) {
     if (ag - j.anda < 600 || ag - (j.tLev || 0) < 400) return; const r = this.carona(j, j.cc); if (!r) return; const d = [...j.d]; d[0] += ag - max(j.anda, j.tLev || 0); d[1] = r2(r.x); d[3] = r2(r.z); j.tLev = ag; j.d = d; j.x = r.x; j.z = r.z; j.mudou = true; this.poeTxt(j);
@@ -124,7 +124,6 @@ class Mar {
   chamaCarona(k) { for (const j of this.js.values()) { const e = j.espC; if (!e || e.dono !== k.conta.id) continue; if (e.ate < Date.now()) { j.espC = null; continue; } if (!k.jg || j.modo === 1 || j.cc || hypot(j.x - k.jg[0], j.z - k.jg[1]) > 60) continue; j.espC = null; manda(j, { t: 'ca', c: [k.id, e.u, e.w], hb: e.hb }); } }
   // em cima de alguma jangada: a da pessoa, a de outra ou a que ficou parada no píer
   noConves(x, z) {
-    for (const j of this.js.values()) if (j.pr && j.jg && j.d && this.naPrancha(j, x, z)[1] < .95) return true;
     for (const il of this.ils) if (il.atq && il.atq.f !== 5 && hypot(x - il.atq.x, z - il.atq.z) < M.casco(1).raio) return true;
     for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < M.cascoDe(j.conta.feitos).raio) return true;
     for (const il of this.ils) if (il.conta && il.m && il.m.pier && this.pertoP([x, z], il)) for (const b of this.parados(il)) if (hypot(x - b.x, z - b.z) < b.K.raio + .3) return true; return false;
@@ -209,7 +208,6 @@ class Mar {
         if (this.podeCacar(j, a)) { const D = M.danoDe(c.feitos, d.w)[0]; this.gastaArma(j, d.w); this.fereGado(j, a, D, j.x, j.z); } return;
       }
       case 'jc': return this.consertaJ(j);
-      case 'pch': return this.mexePrancha(j, d.v);
       case 'bp': return this.lemeParado(j, d.i === 1 ? 1 : 0, Number.isInteger(d.p) ? d.p : undefined);
       case 'lp': return this.pegaLeme(j, d.id);
       case 'ls': return this.soltaLeme(j);
@@ -570,7 +568,7 @@ class Mar {
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && M.ocupada(il.pc, il.conta.mv, mascara(il.conta), p, il.conta.co) || il.solo && il.solo.perto(p.x, p.z, .6)) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; this.marcaCorte(il, n, 0); this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
       if (il.i >= CASAS) { if (il.i >= EVENTOS) this.mareEvento(il, dt); else this.mare(il, dt); if (!il.m) continue; if (il.ini.length) this.bichos(il, dt); } else if (il.atq) this.passoPiratas(il, dt, ag);
     }
-    if (ag > (this.praA || 0)) { this.praA = ag + 450; this.passoPranchas(ag); } this.passoPesca(ag); this.passoPeixes(dt, ag); if (ag > (this.burA || 0)) { this.burA = ag + 1000; this.passoBur(); this.passoTopos(); } if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.tubaroes(dt); if (this.tiros.length) this.passoTiros(dt); if (this.polvos.length) this.passoPolvos(dt, ag);
+    this.passoPesca(ag); this.passoPeixes(dt, ag); if (ag > (this.burA || 0)) { this.burA = ag + 1000; this.passoBur(); this.passoTopos(); } if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.tubaroes(dt); if (this.tiros.length) this.passoTiros(dt); if (this.polvos.length) this.passoPolvos(dt, ag);
   }
   lento() {      // uma vez por segundo
     for (const j of this.js.values()) { const c = j.conta; c.tp = (c.tp || 0) + 1; if (c.tp % 30 === 0) this.jogo.contas.suja(c); this.novaMissao(j, Date.now()); tutor.passo(this, j); }
@@ -671,5 +669,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./golpes.js'), require('./jangada.js'), require('./leme.js'), require('./prancha.js'), require('./baus.js').Mar, require('./tombo.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./golpes.js'), require('./jangada.js'), require('./leme.js'), require('./baus.js').Mar, require('./tombo.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };

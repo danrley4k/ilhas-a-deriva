@@ -77,7 +77,9 @@ class Jogo {
     return true;
   }
   /* ── grupo de até 4: dentro dele ninguém se machuca nem se saqueia. O líder é o primeiro da lista (quem chamou); se ele sai, passa para o seguinte. Só o líder remove alguém ── */
-  noGrupo(a, b) { return !!a.gr && a.gr === b.gr || a.dc === b.dc; }      // quem mora na mesma ilha vale como grupo
+  // do mesmo grupo, ou moram na mesma ilha. Quem mora com alguém do grupo também vale: a casa é a mesma
+  noGrupo(a, b) { return !!a.gr && a.gr === b.gr || a.dc === b.dc || !!a.gr && this.moraCom(b, a.gr) || !!b.gr && this.moraCom(a, b.gr); }
+  moraCom(c, g) { const H = c.dc; return !!(H && H.mor && H.mor.length) && this.gente(H).some(o => o.gr === g); }
   grupo(j) { const c = j.conta; manda(j, { t: 'gr', li: c.gr && c.gr.m[0] === c ? 1 : 0, l: c.gr ? c.gr.m.filter(a => a !== c).map(a => ({ id: a.id, n: a.n, li: c.gr.m[0] === a ? 1 : 0, m: a.j && a.j.mar ? a.j.mar.id : 0, h: a.j ? a.j.hp ?? 100 : 0 })) : [] }); }
   avisaGrupo(g, a, b) { if (g) for (const c of g.m) if (c.j && c.j.mar) { this.grupo(c.j); if (a) manda(c.j, { t: 'av', a, b: b || '' }); } }
   chama(j, o) {
