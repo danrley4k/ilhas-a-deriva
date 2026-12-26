@@ -1,7 +1,8 @@
 {
-  "id": "2026-12-26-duas",
+  "id": "2026-12-26-mesa",
   "t": [
-    "Correção: são até 2 de cada bancada e forja por ilha, e não 5",
-    "Se você já fez mais de 2, o material das que saíram voltou para o baú da ilha"
+    "Bancada e forja novas: toque ou arraste os itens para a mesa e veja o que dá para fazer",
+    "Botão Receitas: toque em uma e os ingredientes vão para a mesa. O que falta fica em vermelho",
+    "Tocar no resultado faz na hora. Na forja, a lenha vai junto"
   ]
 }
