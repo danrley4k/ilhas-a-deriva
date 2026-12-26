@@ -551,6 +551,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Planta nova em `PLANTA`:** ponha a cor da faixa e as duas do grão em `SEMI`, o formato do grão em `T_` (dentro de `sacoS`) e a miniatura em `frutaS`. Sem isso ela usa o `saquinho` comum, sem erro.
 - **Peso** (Leve, Média e Alta): saco com tudo 0,5, 1,7 e 4,5 mil triângulos; muda 0,4 a 0,7, 1 a 2,1 e 2,5 a 3,9 mil.
 
+## Neblina de manhã (26/12)
+- **`U.uNb`** (0 a 1) diz quanto há dela: `manhaB(hora)`, de .920 a .105 do dia (uns 5 minutos em cada 30), menos com chuva. Quem calcula é `clima`. No resto do dia é zero e nada disto roda.
+- **Três partes:** a neblina de longe chega mais perto (`S.fog`, sem custo); a que fica deitada na água sai do próprio material do mar (uma leitura de textura a mais na Leve, duas nas outras); os farrapos na mata e na praia são cartões (`mBrm`, uma chamada de desenho, até 11, 22 e 38).
+- Os cartões ficam em lugares sorteados numa grade presa ao mundo (`bruma`, 3 vezes por segundo), fora das casas, e somem a menos de 4 m da câmera e quando se olha de cima.
+
 ## Falta fazer
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
 - **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
