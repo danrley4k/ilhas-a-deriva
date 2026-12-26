@@ -42,7 +42,7 @@ const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join
 // proximas.json: o que vem por aí, na ordem. [{ n: nome, d: o que é, f: 1 se já está sendo feito }]. Quem publica tira da lista o que acabou de chegar
 const PROX = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(__dirname, 'proximas.json'), 'utf8')); return JSON.stringify(l.slice(0, 20).map(p => ({ n: String(p.n).slice(0, 60), d: String(p.d || '').slice(0, 160), f: p.f ? 1 : 0 }))); } catch (e) { return '[]'; } })();
 const HIST = historico(DADOS, NOV, versao); NOV.t = soNovas(NOV.t);
-const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), porta = new Porta(DADOS, contas), porIp = new Map(), novas = new Map();
+const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), porta = new Porta(DADOS, contas), porIp = new Map(), novas = new Map(); jogo.dono = porta.dono;
 require('./servidor/pedidos.js').pedidos(contas, porta.dono); const aparelhos = new Aparelhos(DADOS, versao);
 let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
 
