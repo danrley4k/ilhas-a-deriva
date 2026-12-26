@@ -57,7 +57,10 @@ module.exports = {
     for (const p of [...this.polvos]) {
       const j = p.j; p.t += dt; if (j.mar !== this || !j.jg || !j.d || p.t > 90) { this.somePolvo(p, p.t > 90 ? ['O polvo cansou', 'Ele voltou para o fundo.'] : null); continue; }
       const dx = j.jg[0] - p.x, dz = j.jg[1] - p.z, D = hypot(dx, dz), v = min(D, 6 * dt); if (D > .01) { p.x += dx / D * v; p.z += dz / D * v; } p.yaw += M.dif(p.yaw, j.d[10]) * min(1, dt * 4); p.longe = D > 11 ? p.longe + dt : 0; if (p.longe > 3 || !this.marAberto(p.x, p.z) && p.t > 3) { this.somePolvo(p, ['Vocês escaparam do polvo', '']); continue; }
-      if (p.f === 0) { if (p.t > 2.2) p.f = 1; this.poePolvo(p); continue; }
+      if (p.f === 0) {
+        this.poePolvo(p); if (p.t <= 2.2) continue; p.f = 1;      // agarrou: arranca uma parte da vida do barco (M.POLVO.pega), mas nunca afunda só com isso
+        const mx = M.VIDAJ(j.conta.feitos), vi = min(mx, j.conta.jv === undefined ? mx : j.conta.jv), q = min(vi - 1, round(mx * M.POLVO.pega)); if (q >= 1) { this.gastaJ(j, q); for (const o of this.naJangadaDe(j)) manda(o, { t: 'av', a: 'O polvo agarrou o barco!', b: `Tirou ${q} de vida. Corte os tentáculos antes que ele quebre tudo.`, al: 1 }); } continue;
+      }
       // quem está no leme ou no porão está protegido: aí o tentáculo desce no próprio barco, e só ele gasta
       const K = M.cascoDe(j.conta.feitos), S = p.cab.tam || 1, solto = o => o.modo === 0 && !(K.por && o.d && o.d[2] < K.a - .8), gente = this.naJangadaDe(j).filter(solto), ri = p.cab.f.ritmo || 1; p.cd -= dt;
       if (p.cd <= 0) {      // o tentáculo mais perto de alguém levanta e bate onde a pessoa está agora: quem sair dali escapa
@@ -66,15 +69,15 @@ module.exports = {
       }
       this.poePolvo(p);
       for (const b of p.br) if (b.golpe >= 0) {
-        b.golpe += dt * M.LENTO; if (!b.bt && b.golpe > .5) { b.bt = true; for (const o of [...this.js.values()]) if (b.lu && solto(o) && hypot(o.x - b.lu.x, o.z - b.lu.z) < 1.2 * min(1.35, S)) this.fere(o, b.f.d, 'polvo'); this.gastaJ(j, 5 + p.n * .4); if (j.mar !== this || !j.jg) break; } if (b.golpe > .85) { b.golpe = -1; b.lu = null; }
+        b.golpe += dt * M.LENTO; if (!b.bt && b.golpe > .5) { b.bt = true; for (const o of [...this.js.values()]) if (b.lu && solto(o) && hypot(o.x - b.lu.x, o.z - b.lu.z) < 1.2 * min(1.35, S)) this.fere(o, b.f.d, 'polvo'); this.gastaJ(j, max(5 + p.n * .4, M.VIDAJ(j.conta.feitos) * M.POLVO.bate)); if (j.mar !== this || !j.jg) break; } if (b.golpe > .85) { b.golpe = -1; b.lu = null; }
       }
     }
   },
-  // levou um golpe. Sem tentáculos ou sem a cabeça, ele foge e quem bateu nele divide o prêmio
+  // levou um golpe. Sem tentáculos ou sem a cabeça, ele morre, e cada um que bateu nele ganha o prêmio inteiro
   feriuPolvo(j, e) {
     const p = e.po; p.q.add(j); p.br = p.br.filter(b => b.hp > 0); if (p.br.length && p.cab.hp > 0) return; const n = p.n;
     for (const o of p.q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; const g = { perola: 2, carne: 2, ...(n > 6 ? { ouro: 1 } : {}), ...(n > 11 ? { obsidiana: 1 } : {}) }; this.da(o, g); this.colheu(o, g); this.derrubou(o, 'polvo'); this.xp(o.conta, 25); }
-    this.somePolvo(p, ['O polvo fugiu!', 'Ele deixou pérolas para trás.']);
+    this.somePolvo(p, ['Polvo derrotado!', 'O prêmio foi para a mochila de quem bateu nele.']);
   },
   somePolvo(p, av) {
     const l = this.mol.ini, js = new Set([...p.q, ...this.naJangadaDe(p.j, 12)]); for (const e of [p.cab, ...p.br]) { const k = l.indexOf(e); if (k >= 0) { l.splice(k, 1); this.quemVe(NILHAS, { t: 'em', i: NILHAS, e: e.id }); } } this.polvos.splice(this.polvos.indexOf(p), 1); if (av) for (const o of js) if (o.mar === this) manda(o, { t: 'av', a: av[0], b: av[1] });

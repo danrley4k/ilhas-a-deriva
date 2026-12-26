@@ -32,9 +32,9 @@ module.exports = {
       const c = j.conta; if (!c || !c.mi || !(n > 0)) return; for (const d in M.MI) { const q = c.mi[d]; if (!q || q.t !== t || q.n >= q.m || !as.includes(q.a)) continue; q.n = min(q.m, q.n + n); j.sujo = true; this.jogo.contas.suja(c); if (q.n >= q.m) manda(j, { t: 'mf', d }); }
     },
     colheu(j, itens) { for (const k in itens) this.mis(j, 'c', [k], itens[k]); },
-    derrubou(j, tipo) { this.mis(j, 'm', M.VALE[tipo] || ['bicho']); for (const k in M.RAROS) if (M.RAROS[k].de === tipo) this.raro(j, k); },
-    // uma tentativa: dá pela sorte ou, no máximo, na vez de número g. c.az guarda quantas já não deram
-    raro(j, k) { const c = j.conta, R = M.RAROS[k], z = c.az || (c.az = {}), n = (z[k] | 0) + 1; if (random() * R.em < SORTE || n >= R.g) { delete z[k]; this.acha(j, k); } else { z[k] = n; this.jogo.contas.suja(c); j.sujo = true; } },
+    derrubou(j, tipo, w = 1) { this.mis(j, 'm', M.VALE[tipo] || ['bicho']); for (const k in M.RAROS) if (M.RAROS[k].de === tipo) this.raro(j, k, w); },
+    // uma tentativa (w: quanto ela vale; em ilha difícil vale mais, M.fartura): dá pela sorte ou, no máximo, na vez de número g. c.az guarda quantas já não deram
+    raro(j, k, w = 1) { const c = j.conta, R = M.RAROS[k], z = c.az || (c.az = {}), n = Math.round(((z[k] || 0) + w) * 100) / 100; if (random() * R.em < SORTE * w || n >= R.g) { delete z[k]; this.acha(j, k); } else { z[k] = n; this.jogo.contas.suja(c); j.sujo = true; } },
     acha(j, k, n = 1) {
       const c = j.conta; c.raros = c.raros || {}; c.raros[k] = (c.raros[k] || 0) + n; this.jogo.contas.suja(c); j.sujo = true; manda(j, { t: 'ra', k, n }); if (!M.RAROS[k].grito) return;
       console.log('item raro:', c.n, k); const s = JSON.stringify({ t: 'av', a: `${c.n} achou um item raro!`, b: M.RAROS[k].n + '.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s);

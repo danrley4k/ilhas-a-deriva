@@ -225,6 +225,7 @@ A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mun
 - **Lobo:** quem vê alguém chama o bando (`ui`); de noite percebe de quase duas vezes mais longe (`nt`); depois de morder, dá a volta (`roda`). **Cobra:** enterrada (`esc`, golpe -2 na foto) até alguém chegar perto; envenena (`j.ven`, `VENENO` de vida por segundo) e comer fruta corta. **Urso:** empurra (`emp`).
 - **Polvo:** aparece para quem comanda a jangada no mar aberto, longe das ilhas, do nível 4 em diante, a cada 2 a 5 minutos de mar aberto (de noite, antes). A cabeça e os quatro tentáculos ficam em `this.mol.ini`, uma "ilha" de número `NILHAS` que é o próprio mar. A jangada presa anda a 18% (`presa()`). O tentáculo marca onde a pessoa está quando levanta, e bate ali: quem sai do lugar escapa.
 - **Polvo do tamanho do barco (25/12):** `M.polvoT(casco)` diz quanto ele cresce (1 na jangada, 2,1 no navio 20); vai em `e.tam` e no fim da linha de rede. No navio os tentáculos ficam colados na borda (`K.meia(w)`), para a espada alcançar do convés, e a cabeça fica na frente da proa. Quem está no leme ou no porão não apanha: sem ninguém solto no convés, o tentáculo desce no próprio barco e só ele gasta. Prova: `kraken.js`, `verkra.js`.
+- **Dano no barco (26/12, `M.POLVO`):** ao agarrar ele arranca 6% da vida do barco (nunca afunda só com isso) e cada golpe tira pelo menos 2%. Sem tentáculos ou sem cabeça ele morre (antes o aviso dizia que fugiu). Prova: `polvodano.js`.
 - Para testar o polvo: `POLVO=3` faz ele aparecer depois de 3 segundos no mar aberto.
 
 ### Ilhas de evento (servidor/eventos.js)
@@ -282,6 +283,7 @@ Botão ao lado do de amigos (tecla J). Cada pessoa tem três missões ao mesmo t
 - **As listas ficam em `public/mundo.js`:** `MI` (prêmio e espera de cada dificuldade), `MISSOES` (o que pode sair, a partir de que nível e o que a pessoa precisa ter), `VALE` (por quais alvos conta cada bicho) e `RAROS` (nome, onde achar e a chance, 1 em `em`).
 - **As regras ficam em `servidor/missoes.js`.** Quem conta é o servidor, na hora de colher (`colheu`), derrubar (`derrubou`), fabricar ou abrir caixa (`mis`). Tirar do baú, pegar do chão e pôr de volta na caixa não contam.
 - **Guardado na conta:** `moedas`, `raros` e `mi`. Não ocupam a mochila e não se perdem na morte nem em saque. Vão para a tela junto com o `eu` (`moe`, `ra`, `mi`).
+- **Ilha difícil vale mais (26/12):** `raro(j, k, w)`: bicho e caixa de ilha do tesouro contam `M.fartura(nível)` tentativas de uma vez (1 na fácil, 2,6 na muito difícil), e o equipamento em caixa segue a mesma conta.
 - **Chance dos raros (26/12):** cada `RAROS` tem `em` (1 em tantos) e `g` (na tentativa `g` sai de qualquer jeito). `c.az` conta as que não deram, e a aba Itens raros mostra. Antes era 1 em 100 por chefe de evento, que aparece a cada hora: quase ninguém via. Prova: `raros.js`.
 - **Mensagens:** `mr` recebe o prêmio e `mt` troca a missão. O servidor responde com `mf` (completou), `mr` (prêmio) e `ra` (achou um item raro). Os itens com `grito` são anunciados para todo mundo.
 - **Ainda sem uso:** as moedas e os itens raros. Vão servir para as armas especiais e para o aprimoramento de +1 a +5, com chance de falhar.
@@ -701,6 +703,8 @@ O botão Criar aparece em qualquer lugar, até na jangada (nadando, não).
 Teste: `regram.js` (regras) e `criar.js` (navegador).
 
 ## Botões, barra rápida e janelas
+
+- **Aviso com janela aberta (26/12):** a faixa do meio fica atrás da janela, então `aviso` usa o balão `#avM`, por cima dela. Antes a resposta do servidor ("Falta material") ninguém via, e parecia que o botão não funcionava. Botão que não dá para usar leva `data-nao` com o motivo, em vez de `disabled` (`naoB`, `faltaT`).
 
 - **Mouse:** o clique esquerdo só ataca, virado para quem estiver embaixo dele (`alvoEm`); não abre baú nem usa nada. O direito seleciona a pessoa. No toque, tocar em algo continua usando.
 - **Atacar** (botão, clique ou F) só ataca: `golpe()`. Cortar, minerar e colher é só pelo botão de ação (`#bInt`, ou E), que chama `golpe(planta)`. Ele aparece perto de algo e some longe; fica apagado (`falta`) quando falta a ferramenta, e tocar nele diz qual. Segurar continua batendo na mesma planta (`rep`, `segurando`). Não há mais texto solto no meio da tela.

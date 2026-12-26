@@ -1,7 +1,9 @@
 {
-  "id": "2026-12-26-desmontar",
+  "id": "2026-12-26-polvo",
   "t": [
-    "Dá para desmontar um barco na ponta do píer: metade do material volta para o baú",
-    "Se o barco ficou longe, dá para abandonar e começar outro"
+    "O polvo arranca vida do barco quando agarra e a cada golpe. Vencido, ele morre",
+    "Forja, bigorna e loja dizem o que falta quando o botão não vai",
+    "Ilha mais difícil agora dá mais chance de item raro e de equipamento",
+    "A forja de quem é do seu grupo também funciona para você"
   ]
 }
