@@ -849,3 +849,14 @@ Medido em uma ilha cheia (30 árvores, 24 canteiros, casa, bancadas, 12 animais)
 - **Ilha bem longe (`LONGE2`, `I.l2`):** o chão usa a versão `ll` (uma em cada cinco linhas da grade) e a árvore, a `Y`, que `ralaG` tira da `X` sozinha, com a mesma cor média. Árvore nova não precisa de modelo a mais.
 - Os miúdos da casa somem mais perto quando a tela tem menos pontos (`fk`), sempre do mesmo tamanho na tela. Golfinhos de longe usam a Leve também na Média.
 - A sombra do que está parado (`sol`) só é refeita a cada 0,4 s ou quando algo muda. Ao contar triângulos, ela não entra no quadro comum.
+
+## Alta no celular, com configuração própria (26/12)
+
+Pedido do dono: no computador a Alta continua com folga; no celular ela é outra, bem mais leve, com o mesmo visual. O jogo reconhece o celular sozinho (`MOVEL`), e `CELA()` diz "celular na Alta". Em ilha cheia, um quadro caiu de cerca de 430 mil para 260 a 320 mil triângulos, conforme os animais por perto. A regra é sempre a mesma: usar o modelo da Média onde o da Alta tem mais triângulos que pontos na tela.
+
+- **Pessoas:** a mais de uns 6 m da câmera, corpo da Média com as mesmas cores, roupa e ferramenta (`meia`, em `boneco`; `userData.me`, em `pessoaGeo`). Sai pela mesma malha que faz a sombra. Se o corpo ou o equipamento da Média ainda não está pronto, continua o da Alta.
+- **Animais:** três degraus: Alta até uns 5 m, Média até `detD()`, Leve depois.
+- **Plantação:** detalhe inteiro só até 6 m. **Ovos e trufas:** Média até 5 m, Leve depois. **Passarinhos, gaivotas, borboletas e barras da forja:** Média.
+- **Construções:** `userData.mg` também na Alta (só no celular), sem os triângulos de menos de 15 cm², nos pedaços a mais de uns 20 m.
+- **Reflexo:** árvores da própria ilha com o modelo de longe (`X`).
+- **Todos os aparelhos:** cardume a mais de 40 m vezes `PXD` usa o peixe da Leve, e a árvore `Y` guarda o tronco inteiro.
