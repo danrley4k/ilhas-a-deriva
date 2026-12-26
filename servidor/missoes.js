@@ -1,6 +1,6 @@
 'use strict';
 /* missões, moedas e itens raros. As listas (o que pode cair em cada dificuldade, prêmios, esperas e chances) estão em mundo.js: MI, MISSOES e RAROS.
-   Na conta: c.moedas; c.raros = { coracao: 1, … }, que não ocupam a mochila e não se perdem na morte nem em saque;
+   Na conta: c.moedas, que não ocupam a mochila e não se perdem. Os raros são itens da mochila e do baú ('r_' + chave);
    c.mi = { f, n, d }: cada uma é a missão em andamento { t, a, m (quanto precisa), n (quanto já foi) } ou a espera pela próxima { e (hora em ms), u (a última, para não repetir) }.
    Tipos: c coletar, m matar, f fabricar. Só conta o que a pessoa colheu, caçou, fez ou achou em caixa: tirar do baú ou pegar do chão não conta.
    Para testar: MISSAO=segundos de espera entre as missões, SORTE=quantas vezes mais fácil é achar item raro.
@@ -17,8 +17,8 @@ function sorteia(c, d, u) {
 }
 // completa o que falta: chamada antes de mostrar as missões para a pessoa
 function garante(c) {
-  const ag = Date.now(); c.moedas = c.moedas | 0; c.raros = c.raros || {}; c.mi = c.mi || {};
-  if (!c.az) { c.az = {}; for (const k of ['coracao', 'bussola']) if (!c.raros[k] && c.ch > 1) c.az[k] = min(M.RAROS[k].g - 1, floor(c.ch / 2)); }      // chefes derrubados antes da contagem também valem
+  const ag = Date.now(); c.moedas = c.moedas | 0; c.mi = c.mi || {};
+  if (!c.az) { c.az = {}; for (const k of ['coracao', 'bussola']) if (c.ch > 1) c.az[k] = min(M.RAROS[k].g - 1, floor(c.ch / 2)); }      // chefes derrubados antes da contagem também valem
   for (const d in M.MI) { const q = c.mi[d]; if (q && (q.t || q.e > ag) || M.nivel(c.xp) < M.MI[d].nv) continue; const n = sorteia(c, d, q && q.u); if (n) c.mi[d] = n; }
 }
 // o que vai para a tela, na ordem de MI: [tipo, alvo, precisa, já fez], ou os ms que faltam para a próxima, ou -1 se o nível ainda não chegou
@@ -36,7 +36,8 @@ module.exports = {
     // uma tentativa (w: quanto ela vale; em ilha difícil vale mais, M.fartura): dá pela sorte ou, no máximo, na vez de número g. c.az guarda quantas já não deram
     raro(j, k, w = 1) { const c = j.conta, R = M.RAROS[k], z = c.az || (c.az = {}), n = Math.round(((z[k] || 0) + w) * 100) / 100; if (random() * R.em < SORTE * w || n >= R.g) { delete z[k]; this.acha(j, k); } else { z[k] = n; this.jogo.contas.suja(c); j.sujo = true; } },
     acha(j, k, n = 1) {
-      const c = j.conta; c.raros = c.raros || {}; c.raros[k] = (c.raros[k] || 0) + n; this.jogo.contas.suja(c); j.sujo = true; manda(j, { t: 'ra', k, n }); if (!M.RAROS[k].grito) return;
+      const c = j.conta; c.inv['r_' + k] = (c.inv['r_' + k] || 0) + n;      // entra mesmo com a mochila cheia: não se perde
+      this.jogo.contas.suja(c); j.sujo = true; manda(j, { t: 'ra', k, n }); if (!M.RAROS[k].grito) return;
       console.log('item raro:', c.n, k); const s = JSON.stringify({ t: 'av', a: `${c.n} achou um item raro!`, b: M.RAROS[k].n + '.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s);
     },
     recebe(j, d) {

@@ -43,8 +43,11 @@ const Mar = {
   noPierN(j) { const l = j.conta.lugar, il = l && l.mar === this ? this.ils[l.i] : null; return il && il.m && il.m.pier && j.modo === 0 && (hypot(j.x - il.x, j.z - il.z - il.m.pier.z0) < 11 || M.noDeque(il.m, nvC(il.conta), j.x - il.x, j.z - il.z, 1)) ? il : null; },
   // tira da mochila e do baú de casa, até n. Devolve quanto tirou
   tiraN(c, k, n) { let q = 0; for (const de of [c.inv, c.bau]) { const v = min(n - q, de[k] || 0); if (v > 0) { de[k] -= v; q += v; } } return q; },
-  temRaro(c, k) { const r = c.raros || {}; return k === 'chefe' ? M.CHEFE.reduce((s, q) => s + num(r[q]), 0) : num(r[k]); },
-  tiraRaro(c, k, n) { const r = c.raros || (c.raros = {}); let q = 0; for (const x of k === 'chefe' ? M.CHEFE : [k]) { const v = min(n - q, num(r[x])); if (v > 0) { r[x] -= v; if (!r[x]) delete r[x]; q += v; } } return q; },
+  // raros: na mochila e no baú de casa. so: só na mochila (no Navio Mercante)
+  temRaro(c, k, so) { return (k === 'chefe' ? M.CHEFE : [k]).reduce((s, q) => s + num(c.inv['r_' + q]) + (so ? 0 : num(c.bau['r_' + q])), 0); },
+  tiraRaro(c, k, n, so) { let q = 0; for (const x of k === 'chefe' ? M.CHEFE : [k]) for (const de of so ? [c.inv] : [c.inv, c.bau]) { const v = min(n - q, num(de['r_' + x])); if (v > 0) { de['r_' + x] -= v; q += v; } } return q; },
+  // o que já foi entregue na obra de um barco volta para o baú
+  voltaObra(c, e) { for (const k in e || {}) { const i = k === 'r_chefe' ? 'r_' + M.CHEFE[0] : k; if (c.bau[i] !== undefined) c.bau[i] += e[k]; } },
   // onde o barco da pessoa para no píer da ilha dela: [x, z, rumo]. Cada barco de cada morador tem a sua vaga (vagaP, em mundo.js). i: qual barco; sem ele, o que está em uso
   vagaB(j, il, i) { const c = j.conta; if (i === undefined && c.emp) { const v = M.vagaP(il.m, il.conta ? nvC(il.conta) : 1, this.jogo.gente(c).findIndex(o => o.id === c.emp.d), c.emp.i, M.cascoDe(c.feitos)); return [il.x + v[0], il.z + v[1], v[2]]; } const u = c.bu | 0, k = i === undefined ? u : i, v = M.vagaP(il.m, il.conta ? nvC(il.conta) : 1, this.jogo.gente(c).indexOf(c), k, k === u && !c.emp ? M.cascoDe(c.feitos) : M.cascoCod(codigoB(c.barcos[k]))); return [il.x + v[0], il.z + v[1], v[2]]; },
   /* os barcos parados no píer, que ninguém está usando: o 2º de cada morador, e o 1º de quem está fora do jogo. { c (de quem), p, i, cod (codigoB), cor, K, x, z, yaw } */
@@ -89,7 +92,7 @@ const Mar = {
         const p = this.ocupadoB(j) || this.jangadaDe(j) && ['Desça para o píer antes']; if (p) return nao(...p); longe = M.temBarco(c) && (!j.jg || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > this.raioP(c)); if (longe && !d.l) return nao('Ele está longe do píer', 'Traga para cá, ou abandone na janela do barco.');
         if (!longe && Object.values(c.bj || {}).some(v => v > 0)) return nao('Esvazie o baú dele antes', 'O que está lá dentro não vai junto.');
       }
-      const inteiro = !uso || M.temBarco(c), g = longe ? {} : M.sobraB(N); if (!inteiro && !N.q && !N.pi) { g.madeira = max(0, (g.madeira || 0) - (M.TRONCOS >> 1)) + num(c.troncos); } for (const k in g) c.bau[k] = num(c.bau[k]) + g[k]; for (const k in N.e) if (k.startsWith('r_')) { const r = c.raros || (c.raros = {}); r[k.slice(2)] = num(r[k.slice(2)]) + N.e[k]; }
+      const inteiro = !uso || M.temBarco(c), g = longe ? {} : M.sobraB(N); if (!inteiro && !N.q && !N.pi) { g.madeira = max(0, (g.madeira || 0) - (M.TRONCOS >> 1)) + num(c.troncos); } for (const k in g) c.bau[k] = num(c.bau[k]) + g[k]; for (const k of Object.keys(N.e)) if (!k.startsWith('r_')) delete N.e[k]; this.voltaObra(c, N.e);
       if (uso) { this.largaLeme(j, 'O barco foi desmontado', ''); if (longe && j.jg) this.boiaBj(c, j.jg[0], j.jg[1]); }
       for (const o of g_) if (o.emp && o.emp.d === c.id) { if (o.emp.i === i) { devolve(o, null); this.jogo.contas.suja(o); } else if (o.emp.i > i) o.emp.i--; }
       B.splice(i, 1); if (!B.length) B.push({ n: 0, e: {}, p: {} }); if (!uso) { if ((c.bu | 0) > i) c.bu--; }
@@ -130,7 +133,7 @@ const Mar = {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.modo !== 0) return; const il = this.ils.find(il => il.atq && il.atq.f === 6 && il.conta && hypot(j.x - il.atq.x, j.z - il.atq.z) < 8); if (!il) return; const A = il.atq;
     const v = M.tomaEm(c.barcos, nvC(c)); il.atq = null; this.xp(c, 40);
     if (!v) { this.da(j, M.JAN_P); this.mudou(j); return nao('Jangada desmontada', 'Os seus dois lugares no píer já estão ocupados por barcos melhores.'); }
-    const V = c.barcos[v.i], uso = v.i === (c.bu | 0) && !c.emp, casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; for (const k in V && V.e || {}) { if (k.startsWith('r_')) { const r = c.raros || (c.raros = {}); r[k.slice(2)] = (r[k.slice(2)] || 0) + V.e[k]; } else if (c.bau[k] !== undefined) c.bau[k] += V.e[k]; }
+    const V = c.barcos[v.i], uso = v.i === (c.bu | 0) && !c.emp, casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; this.voltaObra(c, V && V.e);
     c.barcos[v.i] = { n: M.JAN_NV, e: {}, p: {}, pi: 1 }; const oc = this.ocupadoB(j); let ja = uso && !oc; if (uso) { if (v.novo) c.bau.madeira += c.troncos | 0; delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; } else if (!oc && !this.trocaB(c, v.i)) ja = true; sincN(c);
     this.jogo.contas.suja(c); this.mudou(j, true); this.jogo.conta(j);
     if (ja) {      // sai do raso, com a proa para o mar, e a pessoa já está no leme

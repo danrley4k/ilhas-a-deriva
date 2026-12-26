@@ -688,3 +688,4 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
+- **Itens raros no chão (26/12):** agora caem e podem ser largados. Os 11 (`r_coracao`, `r_bussola`, `r_olho`, `r_presa`, `r_garra`, `r_veneno`, `r_negra`, `r_po`, `r_meteoro`, `r_lagrima`, `r_amuleto`) usam uma pedra colorida simples, em `SOLF`, logo antes de `itemP`. Faltam os modelos de verdade, iguais aos ícones, nas três versões (Leve, Média e Alta).

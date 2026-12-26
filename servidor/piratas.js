@@ -240,7 +240,7 @@ module.exports = {
 
   /* ── o fim ── */
   roubam(il, j) {
-    const A = il.atq, c = il.conta, g = {}; let n = 0; for (const k of M.ITENS) { const q = c.bau[k] >= 3 ? max(1, floor(c.bau[k] * LEVA)) : 0; if (q) { g[k] = q; c.bau[k] -= q; n += q; } }
+    const A = il.atq, c = il.conta, g = {}; let n = 0; for (const k of M.ITENS) { const q = c.bau[k] >= 3 && !M.ehRaro(k) ? max(1, floor(c.bau[k] * LEVA)) : 0; if (q) { g[k] = q; c.bau[k] -= q; n += q; } }
     A.f = 3; A.t = 0; A.ab = 0; const e = il.ini.filter(e => e.abre)[0] || il.ini[0]; if (n) { A.leva = g; c.lp = g; e.saco = true; } this.mudou(j); manda(j, { t: 'pl', g });
   },
   devolve(il) { const A = il.atq, c = il.conta; if (A && A.leva && c) for (const k in A.leva) c.bau[k] += A.leva[k]; if (A) A.leva = null; if (c) { delete c.lp; this.jogo.contas.suja(c); if (c.j) c.j.sujo = true; } },

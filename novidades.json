@@ -1,9 +1,8 @@
 {
-  "id": "2026-12-26-polvo",
+  "id": "2026-12-26-raroitem",
   "t": [
-    "O polvo arranca vida do barco quando agarra e a cada golpe. Vencido, ele morre",
-    "Forja, bigorna e loja dizem o que falta quando o botão não vai",
-    "Ilha mais difícil agora dá mais chance de item raro e de equipamento",
-    "A forja de quem é do seu grupo também funciona para você"
+    "Item raro agora vai para a mochila: dá para largar, dar a um amigo e guardar no baú",
+    "Cuidado: ele cai no chão se você for derrotado. No baú da ilha ninguém rouba",
+    "Os que você já tinha foram para o baú, ou para a mochila se você divide a ilha"
   ]
 }

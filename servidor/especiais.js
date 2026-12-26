@@ -11,9 +11,9 @@ module.exports = {
   // forjar: { k }
   forjaEsp(j, k) {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (typeof k !== 'string' || !Object.hasOwn(M.ESPEC, k) || !this.aBordo(j)) return; const E = M.ESPEC[k], O = M.OBRAS[k];
-    for (const r in E.r) if (this.temRaro(c, r) < E.r[r]) return nao('Falta ' + M.RAROS[r].n, M.RAROS[r].o + '.'); if ((c.moedas | 0) < E.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); for (const i in O.c) if (c.inv[i] < O.c[i]) return nao('Falta material', 'Traga tudo na mochila.');
+    for (const r in E.r) if (this.temRaro(c, r, true) < E.r[r]) return nao('Falta ' + M.RAROS[r].n, M.RAROS[r].o + '.'); if ((c.moedas | 0) < E.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); for (const i in O.c) if (c.inv[i] < O.c[i]) return nao('Falta material', 'Traga tudo na mochila.');
     const inv = { ...c.inv }; for (const i in O.c) inv[i] -= O.c[i]; if (M.usados(inv, c.feitos) >= M.quadrados(c.feitos)) return nao('Mochila cheia', 'Libere um lugar para a arma nova.');
-    this.paga(c, O.c, true); c.moedas -= E.m; for (const r in E.r) this.tiraRaro(c, r, E.r[r]); this.xp(c, 150); this.ganhaEq(j, novo(c, k, 2)); this.veste(j); manda(j, { t: 'esp', k }); this.mudou(j, true); this.jogo.contas.suja(c); console.log('arma especial:', c.n, k);
+    this.paga(c, O.c, true); c.moedas -= E.m; for (const r in E.r) this.tiraRaro(c, r, E.r[r], true); this.xp(c, 150); this.ganhaEq(j, novo(c, k, 2)); this.veste(j); manda(j, { t: 'esp', k }); this.mudou(j, true); this.jogo.contas.suja(c); console.log('arma especial:', c.n, k);
     const s = JSON.stringify({ t: 'av', a: `${c.n} forjou uma arma especial!`, b: O.n + ', com o Mestre Bigorna.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s);
   },
   /* o golpe acertou um bicho: devolve o dano, já com o poder da arma, e deixa marcado o que continua depois (fogo, veneno, gelo) */

@@ -25,6 +25,8 @@ class Contas {
     // o jogo agora começa do zero: sem ferramentas, sem bancada e sem baú. Quem já tinha jogado antes disso continua com tudo o que vinha de fábrica
     if (!c.zero) { c.zero = 1; if (c.xp > 0 || c.troncos > 0 || M.ITENS.some(k => c.inv[k] + c.bau[k] > 0) || Object.keys(c.feitos).length) c.feitos.machado = c.feitos.picareta = c.feitos.mesa = 1; else c.bp = 0; }
     // a cabana pronta saiu do jogo: o material volta para o baú, e a vida extra agora vem da casa construída por peças
+    // 26/12: os raros saíram de c.raros e viraram itens. Vão para o baú de quem mora sozinho; de quem divide a ilha, para a mochila, porque o baú é de todos
+    if (c.raros) { const l = Object.keys(c.raros).filter(k => M.RAROS[k] && c.raros[k] > 0), so = !c.mora && !(c.mor && c.mor.length), de = so ? c.bau : c.inv; for (const k of l) de['r_' + k] = (de['r_' + k] || 0) + c.raros[k]; if (l.length) c.recados.push({ rar: so ? 1 : 2, em: Date.now() }); delete c.raros; }
     if (c.feitos.cabana) { delete c.feitos.cabana; c.bau.madeira += 14; c.bau.fibra += 8; c.recados.push({ cab: 1, em: Date.now() }); }
     // o cercado saiu do jogo (24/12): o material volta para o baú e os animais ficam soltos na ilha
     if (c.feitos.cercado) { for (const k of ['cercado', 'cercado2']) if (c.feitos[k]) { delete c.feitos[k]; const q = M.OBRAS[k].c; for (const i in q) c.bau[i] += q[i]; } delete c.cq; if (c.mv) delete c.mv.cercado; c.recados.push({ cer: 1, em: Date.now() }); }

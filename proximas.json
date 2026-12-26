@@ -1,12 +1,8 @@
 [
   {
-    "n": "Item raro na mochila",
-    "d": "Dá para largar e guardar no baú, e se perde ao ser derrotado",
-    "f": 1
-  },
-  {
     "n": "Tela de Criar",
-    "d": "Achar o defeito que aparece em alguns celulares"
+    "d": "Achar o defeito que aparece em alguns celulares",
+    "f": 1
   },
   {
     "n": "Mais leve no celular",

@@ -552,7 +552,7 @@ class Mar {
   tempo(ms) { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.ceil(m / 60) + ' h' : m + ' min'; }
   conclui(j) {
     const il = j.arr.il, d = il.conta, c = j.conta; j.arr = null; manda(j, { t: 'arr', ms: 0 }); if (!d || d.escudo > Date.now()) return;
-    const parte = {}; let tem = false; for (const k of M.ITENS) { parte[k] = floor(d.bau[k] * M.PARTE); if (parte[k]) tem = true; }
+    const parte = {}; let tem = false; for (const k of M.ITENS) { parte[k] = M.ehRaro(k) ? 0 : floor(d.bau[k] * M.PARTE); if (parte[k]) tem = true; }
     const g = tem ? this.da(j, parte, true) : null; if (!g) { manda(j, { t: 'av', a: 'Baú quase vazio', b: 'Não havia o que levar daqui.' }); return; }
     for (const k in g) d.bau[k] -= g[k]; c.comSaque = true; c.escudo = 0; d.escudo = Date.now() + (il.online ? 1 : 8) * HORA; this.xp(c, 40);
     for (const o of this.jogo.gente(d)) if (o.j) { manda(o.j, { t: 'av', a: c.n + ' saqueou seu baú', b: 'Você perdeu uma parte. Sua ilha ganhou escudo por 1 hora.', al: 1 }); o.j.sujo = true; } else { o.recados.push({ q: c.n, g, em: Date.now() }); if (o.recados.length > 10) o.recados.shift(); this.jogo.contas.suja(o); }
