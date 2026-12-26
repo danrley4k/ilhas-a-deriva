@@ -1,0 +1,26 @@
+'use strict';
+/* como o jogo roda nos aparelhos. O gráfico vem em gr, e não em q: mensagem com q número é a medida da internet, em server.js. A página manda, de tempos em tempos, só três coisas: o modelo da placa de vídeo, o gráfico em uso (0 Leve, 1 Média, 2 Alta) e a média de quadros por segundo.
+   Aqui elas são somadas por modelo e gráfico, em placas.json: { "modelo|gráfico": [quantas medidas, soma, pior, dia da última] }. Não entra apelido, conta, endereço nem hora: não dá para saber de quem é.
+   Quedas: quando os quadros de alguém caem, vem também o que pesava naquela hora (tempo de cada parte, chamadas, triângulos, resolução, se era no mar ou em uma ilha, quantas pessoas perto), também sem dizer de quem é. Ficam as últimas MAXQ, em quedas.json, com o dia e a versão do jogo.
+   Só o dono vê a lista (Menu, Conta). MAXL: quantas linhas guarda; ESPERA: de quanto em quanto tempo aceita uma medida da mesma conexão */
+const fs = require('fs'), path = require('path');
+const MAXL = 300, ESPERA = 60e3, MAXQ = 150, ESPERAQ = 240e3;
+const limpa = (s, n) => typeof s === 'string' ? s.replace(/[^\p{L}\p{N} ().,:;+/-]/gu, '').trim().slice(0, n) : '', le = (a, d) => { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') console.error(path.basename(a), e.message); return d; } };
+class Aparelhos {
+  constructor(dir, versao = '') { this.arq = path.join(dir, 'placas.json'); this.arqQ = path.join(dir, 'quedas.json'); this.versao = versao; this.sujo = false; const d = le(this.arq, {}), q = le(this.arqQ, []); this.q = Array.isArray(q) ? q.slice(-MAXQ) : []; this.l = new Map(Object.entries(d && typeof d === 'object' ? d : {}).filter(([, v]) => Array.isArray(v) && v.length === 4)); }
+  recebe(j, d, ag = Date.now()) {
+    if (ag - (j.apEm || 0) < ESPERA || typeof d.g !== 'string' || ![0, 1, 2].includes(d.gr) || !(d.f >= 1 && d.f <= 240)) return false; const g = d.g.replace(/[^\w ().+-]/g, '').trim().slice(0, 48); if (!g) return false; j.apEm = ag;
+    const k = g + '|' + d.gr, f = Math.round(d.f), v = this.l.get(k) || [0, 0, 999, '']; if (!v[0] && this.l.size >= MAXL) return false;
+    if (v[0] >= 5000) { v[1] = Math.round(v[1] / v[0] * 2500); v[0] = 2500; }      // as medidas novas continuam pesando
+    v[0]++; v[1] += f; v[2] = Math.min(v[2], f); v[3] = new Date(ag).toISOString().slice(0, 10); this.l.set(k, v); this.sujo = true; return true;
+  }
+  // uma queda. n: os números, na ordem de quedaAp (jogo.js)
+  queda(j, d, ag = Date.now()) {
+    const g = limpa(d.g, 48); if (ag - (j.apQ || 0) < ESPERAQ || !g || ![0, 1, 2].includes(d.gr) || !Array.isArray(d.n) || d.n.length > 20 || !d.n.every(v => Number.isFinite(v) && Math.abs(v) < 1e5)) return false; j.apQ = ag;
+    this.q.push([new Date(ag).toISOString().slice(0, 10), this.versao, g, d.gr, d.n.map(v => Math.round(v * 10) / 10), limpa(d.l, 24), limpa(d.c, 160), limpa(d.e, 260)]); if (this.q.length > MAXQ) this.q.shift(); this.sujo = true; return true;
+  }
+  // [[modelo, gráfico, medidas, média, pior, dia], …], do mais lento para o mais rápido
+  lista() { return [...this.l].map(([k, v]) => { const i = k.lastIndexOf('|'); return [k.slice(0, i), +k.slice(i + 1), v[0], Math.round(v[1] / v[0]), v[2], v[3]]; }).sort((a, b) => a[3] - b[3]); }
+  grava() { if (!this.sujo) return; this.sujo = false; try { fs.writeFileSync(this.arq + '.novo', JSON.stringify(Object.fromEntries(this.l)), { mode: 0o600 }); fs.renameSync(this.arq + '.novo', this.arq); fs.writeFileSync(this.arqQ + '.novo', JSON.stringify(this.q), { mode: 0o600 }); fs.renameSync(this.arqQ + '.novo', this.arqQ); } catch (e) { console.error('não gravou placas.json', e.message); } }
+}
+module.exports = { Aparelhos };
