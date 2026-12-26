@@ -35,6 +35,8 @@ class Mar {
     const il = this.ils[i], ag = Date.now(); il.m = null; il.mz = undefined; il.conta = conta; il.online = online; conta.lugar = { mar: this, i }; if (conta.lg !== i) { conta.lg = i; this.jogo.contas.suja(conta); } this.arvores(il);
     for (const k in conta.cortes) { const f = (conta.cortes[k] - ag) / 1000; if (f > 0) { il.hp[k] = 0; il.volta.set(+k, f); } else delete conta.cortes[k]; }
     il.ini = []; il.atq = null; il.pc = M.mapaCasa(conta.casa); this.poeSolo(il); for (const p of il.m.plantas) if (il.hp[p.idx] > 0 && M.ocupada(il.pc, conta.mv, mascara(conta), p, conta.co)) { il.hp[p.idx] = 0; il.volta.set(p.idx, 20); }      // nada nasce embaixo do piso
+    // a fogueira que ficou em cima de madeira (valeu por uns minutos em 26/12) vai para o lugar livre mais perto
+    { const f = M.lugarDe(conta.mv, 'fogueira'); if (conta.feitos.fogueira && M.emMadeira(il.pc, f[0], f[1])) { const l = M.vagaPara(il.m, il.pc, n => il.hp[n] > 0, 'fogueira', M.presentes(conta.mv, mascara(conta), conta.co), bauDe(conta), 1, f); if (l) { conta.mv = { ...conta.mv, fogueira: l }; this.jogo.contas.suja(conta); } } }
     this.gadoDeCasa(il); this.avisaIlha(il); return il;
   }
   // a ilha mudou de tamanho: o que já estava cortado continua igual, e a parte nova nasce inteira. Animal que ficou na água volta para o meio
