@@ -678,11 +678,11 @@
     }
     return false;
   }
-  // tem parede entre a pessoa e o baú? Aqui a janela conta como parede, e a porta também, enquanto estiver inteira. dn: as peças machucadas
-  function tapado(mc, dn, x0, z0, x1, z1, y) {
+  // tem parede entre a pessoa e o baú (ou outra coisa que ela quer usar)? Aqui a janela conta como parede, e a porta também, enquanto estiver inteira. dn: as peças machucadas; porta: a pessoa pode abrir as portas desta casa, então o vão delas fica livre
+  function tapado(mc, dn, x0, z0, x1, z1, y, porta) {
     for (const p_ of mc.values()) {
       const [t, i, j, r, h, , a_] = p_; if (!naBorda(t) || (y === undefined ? a_ : y < h - .3 || y > h + ALTURA)) continue; const a = i * LADO, b = j * LADO, p = r ? x0 - a : z0 - b, q = r ? x1 - a : z1 - b; if (p * q > 0 || p === q) continue;
-      const k = p / (p - q), u = r ? z0 + (z1 - z0) * k - b : x0 + (x1 - x0) * k - a; if (u >= 0 && u <= LADO && !(t == 'd' && u > .87 && u < 2.13 && estrago((dn || {})[chavePeca(...p_)] ?? 100))) return true;
+      const k = p / (p - q), u = r ? z0 + (z1 - z0) * k - b : x0 + (x1 - x0) * k - a; if (u >= 0 && u <= LADO && !(t == 'd' && u > .87 && u < 2.13 && (porta || estrago((dn || {})[chavePeca(...p_)] ?? 100)))) return true;
     }
     return false;
   }

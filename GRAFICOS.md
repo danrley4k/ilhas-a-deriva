@@ -559,6 +559,7 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Quanto pesa (só no computador, sem placa de vídeo):** a neblina toda soma de 7 a 15% ao quadro na Leve, perto de metade na água e metade nos cartões. Para baixar mais que isso só tirando cartão, e aí dá para ver.
 
 ## Falta fazer
+- **Brilho do que a pessoa vai usar (26/12):** `mBri` e `BRI`, em `public/jogo.js`: hoje é o mesmo anel com luz fraca nas três versões. Pedido do dono: brilho fraco, só para diferenciar a coisa que está perto. Um desenho só; o tamanho de cada tipo está em `RBRI`.
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
 - **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
 - **Atenção com posições (25/12):** objeto parado não é mais recalculado. Se mexer direto em `matrix` ou `matrixWorld`, use `matrixAutoUpdate=false`. Esqueleto novo: `new T.Skeleton(soOssos(lista))`. Um material não pode servir a uma malha e a um `InstancedMesh` (a porta agora usa `mLarP`).
