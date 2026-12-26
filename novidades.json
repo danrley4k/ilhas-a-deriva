@@ -1,7 +1,9 @@
 {
-  "id": "2026-12-26-quedas",
+  "id": "2026-12-26-polvo",
   "t": [
-    "Quando os quadros caem, o jogo avisa o servidor o que pesava, para ficar mais leve",
-    "Vai só o modelo da placa de vídeo e os tempos do jogo: nada de nome nem conta"
+    "O polvo agora abraça o barco: os tentáculos sobem no convés e apertam",
+    "Tentáculo cortado amolece, cai na água e afunda",
+    "Vencido, o polvo solta tinta, murcha e vai para o fundo",
+    "A força e o dano dele continuam iguais"
   ]
 }
