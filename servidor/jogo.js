@@ -117,7 +117,7 @@ class Jogo {
   guardaFala(l, c, x, ag) { l.push({ n: c.n, x, em: ag }); this.falou = true; if (l.length > GUARDA) l.shift(); }
   historico(j) { this.poda(); const f = l => (l || []).slice(-80).map(m => [m.n, m.x, m.em]); manda(j, { t: 'chh', g: f(this.geral), l: f(j.mar && this.locais.get(j.mar.id)) }); }
   fala(j, d) {
-    const c = j.conta, ag = Date.now(), av = (a, b) => manda(j, { t: 'av', a, b: b || '' }), x = String(d.x ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); if (!x) return;
+    const c = j.conta, ag = Date.now(), av = (a, b) => manda(j, { t: 'av', a, b: b || '' }), x = String(d.x ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); if (!x || /^\/admin\b/i.test(x)) return;      // o comando do dono nunca vira mensagem
     j.falas = (j.falas || []).filter(t => ag - t < 10e3); if (j.falas.length >= 5) return av('Calma', 'Espere alguns segundos para falar de novo.'); j.falas.push(ag);
     if (d.c === 'a') {
       const o = typeof d.o === 'string' && Object.hasOwn(c.am, d.o) && this.contas.m.get(d.o); if (!o || !this.contas.saoAmigos(c, o)) return; if (!o.j || !o.j.mar) return av(o.n + ' está fora do jogo', 'A mensagem não foi enviada.');
