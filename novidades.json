@@ -1,9 +1,9 @@
 {
-  "id": "2026-12-26-polvo",
+  "id": "2026-12-26-escada",
   "t": [
-    "O polvo agora abraça o barco: os tentáculos sobem no convés e apertam",
-    "Tentáculo cortado amolece, cai na água e afunda",
-    "Vencido, o polvo solta tinta, murcha e vai para o fundo",
-    "A força e o dano dele continuam iguais"
+    "A borda do navio tem uma abertura no lugar de subir e descer",
+    "A escada ganhou degraus gastos, soleira e limo perto da água",
+    "Cordas com nós dos dois lados para subir",
+    "Vale para os navios do nível 8 ao 20"
   ]
 }

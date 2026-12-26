@@ -541,6 +541,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Morte:** `morreT` (tentáculo estremece, amolece, cai para fora e afunda) e `morreO` (a cabeça solta tinta, tomba, murcha e afunda). Seguem a onda (`ondaR`) e somem em 5,2 s; os outros bichos continuam em 2,6 s (`bichos`).
 - **Tinta (`TIN`):** usa a mesma malha do vulto (`mVul`, uniforme `uTi`), sem chamada de desenho a mais.
 
+## Escada do navio e portaló (26/12)
+- **Vão na borda (`VESC`, 0,36 m para cada lado de `ESCADA(K)`):** a borda, o corrimão e o lado de dentro param ali (`cortaV` e `vaoN`, em `nauP`), do nível 8 ao 20, igual nas três versões. É só desenho: por onde se sobe e desce continua na regra. Peça nova na borda não pode passar por esse vão (a guirlanda do 20 já para na beira).
+- **`escL`:** dois batentes com balaústre, soleira e degraus gastos no meio (`gasta`), os de baixo com limo, e as cordas de subir com nós. Com chapa de aço (`nh`) tudo fica 3 cm mais para fora.
+- **Peso a mais no casco inteiro:** Leve até 0,5 mil triângulos, Média 3,3 mil, Alta 6,8 mil. Nenhuma chamada de desenho a mais.
+
 ## Falta fazer
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
 - **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
@@ -698,5 +703,4 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
-- **Escada do casco do navio (`escL`):** funciona e tem as três versões, mas é simples. Pode ganhar um vão na borda (portaló), degraus gastos e corda com nós.
 - **Item em cima do baú (`topoBaus`):** usa os modelos de item no chão. As sementes usam o saquinho; falta um para cada semente.
