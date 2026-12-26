@@ -38,6 +38,6 @@ module.exports = {
     this.jogo.contas.suja(D); this.mudou(j); this.mandaFogo(il);
   },
   // amigo ou do mesmo grupo
-  amigos_(a, b) { return this.jogo.contas.saoAmigos(a, b) || !!(a.gr && a.gr === b.gr); }
+  amigos_(a, b) { return this.jogo.contas.saoAmigos(a, b) || this.jogo.noGrupo(a, b); }
 };
 module.exports.fimFogo = fimFogo;
