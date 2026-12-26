@@ -1871,7 +1871,7 @@ void main(){if(uCaT.x>0.){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*
 #if QAG>0
   w=w*.62+texture2D(uN,p*.031-uT*vec2(.0021,.0008)).a*.38;
 #endif
-  float m=(1.-exp(-uNb*(.030+.200*smoothstep(.34,.70,w))/max(v.y,.03)*smoothstep(2.,24.,dist)))*.88;c=mix(c,mix(uHor,vec3(1.),.20*uLuz)+uSolC*.16*pow(max(-dot(v,uAst),0.),5.),m);a=max(a,m);}
+  float m=(1.-exp(-uNb*(.030+.200*smoothstep(.34,.70,w))/max(v.y,.03)*smoothstep(2.,24.,dist)))*.88;float ks=max(-dot(v,uAst),0.);c=mix(c,mix(uHor,vec3(1.),.20*uLuz)+uSolC*.16*ks*ks*ks*ks*ks,m);a=max(a,m);}
  c=mix(c,uHor,nv);a=max(a*bd,nv);gl_FragColor=vec4(c,a);
  #include <colorspace_fragment>
 }`}));mar.frustumCulled=false;mar.renderOrder=5;cortaFila(mar);S.add(mar)}
@@ -2028,15 +2028,18 @@ const manhaB=d=>ss(.920,.962,d)+(d<.5?1-ss(.028,.105,d):0);      // quanto há d
 /* ───────── neblina de manhã: nasce antes do sol, fica baixa na água e na mata e some quando ele sobe ─────────
    U.uNb: quanto há dela (0 a 1; clima, pela hora e pela chuva). São três partes: a de longe é a neblina de sempre, só mais perto (S.fog); a de cima da água sai do próprio material do mar; e os farrapos entre as árvores e na beira da praia são cartões virados para a câmera (mBrm), uma chamada só, que nem aparece no resto do dia.
    Eles ficam em lugares sorteados numa grade presa ao mundo, sempre os mesmos, e somem perto da câmera: ninguém fica com um na cara */
-const NBM=[11,22,38],RBM=[36,50,66],CBM=15,mBrm=(()=>{const n=NBM[2],g=new T.PlaneGeometry(2,1,2,1).translate(0,.5,0);g.setAttribute('aB',new T.InstancedBufferAttribute(new Float32Array(n*4),4));g.setAttribute('aK',new T.InstancedBufferAttribute(new Float32Array(n*2),2));
- const m=new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:{...U,uRb:{value:RBM[0]}},transparent:true,depthWrite:false,vertexShader:`attribute vec4 aB;attribute vec2 aK;uniform float uT,uNb,uRb,uLuz;uniform vec3 uAst,uSolC,uHor;varying vec3 vL,vC;varying float vA;void main(){vec3 c=aB.xyz;c.xz+=vec2(sin(uT*.045+aK.x*6.3),cos(uT*.037+aK.x*9.1))*2.6;vec2 d=cameraPosition.xz-c.xz;float l=length(d)+.001,e=atan(max(cameraPosition.y-c.y,0.),l);vec2 f=d/l;
- vec3 w=c+vec3(f.y,0.,-f.x)*position.x*aB.w+vec3(-f.x*sin(e),cos(e),-f.y*sin(e))*(position.y-.24)*aB.w*aK.y;vL=vec3(position.xy,aK.x);vec3 v=normalize(w-cameraPosition);vA=uNb*smoothstep(4.,13.,l)*(1.-smoothstep(uRb*.66,uRb,l))*(1.-.65*smoothstep(.30,.85,e));vC=mix(uHor,vec3(1.),.30*uLuz)*(.35+.65*uLuz)+uSolC*(.05+.30*pow(max(dot(v,uAst),0.),5.));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+// o cartão já vem recortado: fora destes cantos (x, de baixo, de cima) a neblina dele daria menos de meio tom em 255. Quem mudar a conta de `a` no shader refaz os cantos.
+// A cor já sai do vértice no tom da tela (LSRGB_), sem colorspace_fragment: ele só pode ser desenhado direto na tela, nunca num alvo à parte
+const recorteB=()=>{const L=[[.978,.145,.73],[.9,.05,.93],[.6,.028,.982],[0,.028,.982]],P_=[],X=[];for(const[x,a,b]of L)P_.push([-x,a,b]);for(const[x,a,b]of L.slice(0,3).reverse())P_.push([x,a,b]);const p=[];P_.forEach(([x,a,b],i)=>{p.push(x,a,0,x,b,0);if(i){const k=i*2;X.push(k-2,k,k-1,k,k+1,k-1)}});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(X);return g};
+const NBM=[11,22,38],RBM=[36,50,66],CBM=15,mBrm=(()=>{const n=NBM[2],g=recorteB();g.setAttribute('aB',new T.InstancedBufferAttribute(new Float32Array(n*4),4));g.setAttribute('aK',new T.InstancedBufferAttribute(new Float32Array(n*2),2));
+ const m=new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:{...U,uRb:{value:RBM[0]}},transparent:true,depthWrite:false,vertexShader:`attribute vec4 aB;attribute vec2 aK;uniform float uT,uNb,uRb,uLuz;uniform vec3 uAst,uSolC,uHor;varying vec3 vL,vC;varying float vA;vec3 LSRGB_(vec3 c){return mix(pow(c,vec3(.41666))*1.055-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}
+ vec3 corB(vec3 w){float k=max(dot(normalize(w-cameraPosition),uAst),0.),q=k*k;return LSRGB_(mix(uHor,vec3(1.),.30*uLuz)*(.35+.65*uLuz)+uSolC*(.05+.30*q*q*k));}
+ void main(){vec3 c=aB.xyz;c.xz+=vec2(sin(uT*.045+aK.x*6.3),cos(uT*.037+aK.x*9.1))*2.6;vec2 d=cameraPosition.xz-c.xz;float l=length(d)+.001,e=atan(max(cameraPosition.y-c.y,0.),l);vec2 f=d/l;
+ vec3 D=vec3(f.y,0.,-f.x)*aB.w,o=c+vec3(-f.x*sin(e),cos(e),-f.y*sin(e))*(position.y-.24)*aB.w*aK.y,w=o+D*position.x;vL=vec3(position.xy,aK.x);vA=uNb*smoothstep(4.,13.,l)*(1.-smoothstep(uRb*.66,uRb,l))*(1.-.65*smoothstep(.30,.85,e));vC=mix(corB(o),corB(o+D*sign(position.x)),abs(position.x));gl_Position=vA<.002?vec4(0.,0.,-9.,1.):projectionMatrix*viewMatrix*vec4(w,1.);}`,
  fragmentShader:`uniform sampler2D uN;uniform float uT;varying vec3 vL,vC;varying float vA;void main(){float x=vL.x,y=vL.y,b=1.-x*x;float n=texture2D(uN,vec2(x*.085+vL.z*3.7+uT*.0022,y*.030+vL.z*1.9)).a*.62+texture2D(uN,vec2(x*.21+vL.z*5.1-uT*.0031,y*.085+vL.z+uT*.0012)).a*.38;
- float a=b*b*smoothstep(.02,.34,y)*smoothstep(1.,.30,y)*smoothstep(.27,.66,n+.16*b-.10*y);gl_FragColor=vec4(vC,a*vA*.92);
- #include <colorspace_fragment>
-}`}),n);m.frustumCulled=false;m.renderOrder=5.6;m.visible=false;S.add(soAqui(m));return m})();
-let tBr=0;const BRC=new Map();
-function bruma(dt){const v=U.uNb.value>.02&&estado!='inicio';if(mBrm.visible!==v)mBrm.visible=v;if(!v){if(BRC.size)BRC.clear();return}if((tBr-=dt)>0)return;tBr=.35;const R_=RBM[QL],X=cam.position.x,Z=cam.position.z,l=[],k=ceil((R_+4)/CBM),i0=floor(X/CBM),j0=floor(Z/CBM);if(BRC.size>400)BRC.clear();
+ float a=b*b*smoothstep(.02,.34,y)*smoothstep(1.,.30,y)*smoothstep(.27,.66,n+.16*b-.10*y);gl_FragColor=vec4(vC,a*vA*.92);}`}),n);m.frustumCulled=false;m.renderOrder=5.6;m.visible=false;S.add(soAqui(m));return m})();
+let tBr=0;const BRC=new Map(),BRL={x:0,z:0,q:-1};      // BRL: de onde saiu a última lista; parado no lugar, ela serve de novo
+function bruma(dt){const v=U.uNb.value>.02&&estado!='inicio';if(mBrm.visible!==v)mBrm.visible=v;if(!v){if(BRC.size)BRC.clear();BRL.q=-1;return}if((tBr-=dt)>0)return;tBr=.35;const R_=RBM[QL],X=cam.position.x,Z=cam.position.z;if(BRL.q===QL&&hypot(X-BRL.x,Z-BRL.z)<.5)return;BRL.x=X;BRL.z=Z;BRL.q=QL;const l=[],k=ceil((R_+4)/CBM),i0=floor(X/CBM),j0=floor(Z/CBM);if(BRC.size>400)BRC.clear();
  for(let i=i0-k;i<=i0+k;i++)for(let j=j0-k;j<=j0+k;j++){const c=i+','+j;let e=BRC.get(c);if(e===undefined){const h=hash(i*1.31+4.7,j*1.77+2.3),x=(i+.12+.76*hash(i*2.3,j*1.9+8))*CBM,z=(j+.12+.76*hash(i*1.7+5,j*2.9))*CBM,a=alt(x,z),mar_=a<.12;e=h<(mar_?.52:a<8?.66:.22)&&(mar_||pisoEm(x,z)<-50)?[x,mar_?.05:a,z,(mar_?11:8)+7*hash(i*3.1,j*4.3+1),h*7.7%1,mar_?.24:.40]:null;BRC.set(c,e)}
   if(e){const D=hypot(e[0]-X,e[2]-Z);if(D<R_+4)l.push([D,e])}}
  l.sort((a,b)=>a[0]-b[0]);const n=mBrm.count=min(l.length,NBM[QL]),B_=mBrm.geometry.attributes.aB,K_=mBrm.geometry.attributes.aK;for(let i=0;i<n;i++){const e=l[i][1];B_.setXYZW(i,e[0],e[1],e[2],e[3]);K_.setXY(i,e[4],e[5])}B_.needsUpdate=K_.needsUpdate=true;mBrm.material.uniforms.uRb.value=R_}
@@ -5561,15 +5564,16 @@ function poseF(e,dt,d){
 /* ───────── o polvo abraça o barco, e o fim dele ─────────
    Entre um golpe e outro, o tentáculo sobe pelo costado, passa por cima da borda, deita no convés e aperta (e.abr: w quanto está abraçado, r e hd: onde está a borda e a altura do convés, ap: o aperto).
    As juntas seguem um caminho de pontos no plano do tentáculo. Só desenho: quem bate, quando e onde continua vindo do servidor */
-const CAMP=[],angP=new Float64Array(7);
+const CAMP=Array.from({length:10},()=>[0,0]),poeC=(i,x,y)=>{const p=CAMP[i];p[0]=x;p[1]=y},angP=new Float64Array(7);
 function caminhoP(L,n,passo){let i=0,f=0,x=L[0][0],y=L[0][1],a0=0;for(let k=0;k<n;k++){let falta=passo,X=x,Y=y;while(falta>1e-6&&i<L.length-1){const A=L[i],B=L[i+1],l=hypot(B[0]-A[0],B[1]-A[1])||1e-6,r=l*(1-f);if(r>falta){f+=falta/l;falta=0}else{falta-=r;i++;f=0}const C=L[min(i,L.length-1)],D=L[min(i+1,L.length-1)];X=lerp(C[0],D[0],f);Y=lerp(C[1],D[1],f)}
   let a=falta>passo*.5?a0+.55:atan2(X-x,Y-y);while(a-a0>PI)a-=2*PI;while(a-a0<-PI)a+=2*PI;angP[k]=a-a0;a0=a;x=X;y=Y}return angP}
 function abracaP(e,dt,t,Q_,b,g){const q=e.abr||(e.abr={w:0,r:-1,hd:-99,ts:0,s:(e.id*1.7)%6.28,ap:0,ta:2+random()*3}),s=sin(e.yaw),c=cos(e.yaw);
- if((q.ts-=dt)<=0){q.ts=.25;q.r=-1;for(let r=.15;r<3.2*Q_&&q.r<0;r+=.15)if(noConves(e.x+s*r,e.z+c*r)>-50){q.r=r;q.hd=noConves(e.x+s*(r+.45),e.z+c*(r+.45));if(q.hd<-50)q.hd=noConves(e.x+s*r,e.z+c*r)}}
- const quer=q.r>0&&e.nas>.97&&g<0&&sin(t*.40+q.s)>-.60;q.w=clamp(q.w+(quer?dt*1.25:-dt*(g>=0?7:1.5)),0,1);if(q.w<=.002)return;
+ // a borda só é procurada quando ele abraça ou vai abraçar; e, se a de antes ainda vale (convés aqui, água um passo antes), não procura de novo
+ const vai=e.nas>.97&&g<0&&sin(t*.40+q.s)>-.60;if((q.ts-=dt)<=0&&(vai||q.w>.002)){q.ts=.25;const em=r=>noConves(e.x+s*r,e.z+c*r);if(!(q.r>0&&em(q.r)>-50&&(q.r<.16||em(q.r-.15)<-50))){q.r=-1;for(let r=.15;r<3.2*Q_&&q.r<0;r+=.15)if(em(r)>-50)q.r=r}if(q.r>0){q.hd=em(q.r+.45);if(q.hd<-50)q.hd=em(q.r)}}
+ const quer=q.r>0&&vai;q.w=clamp(q.w+(quer?dt*1.25:-dt*(g>=0?7:1.5)),0,1);if(q.w<=.002)return;
  const alto=q.hd>.95,bo=alto?.86:.14,W=ss(0,1,q.w);if(q.w>.95&&(q.ta-=dt)<0){q.ta=2.6+random()*2.6;q.ap=1;if(hypot(PL.x-e.x,PL.z-e.z)<45){const x=e.x+s*(q.r+.1),z=e.z+c*(q.r+.1);solta(x,q.hd+bo+.1,z,'#c79458',[3,6,10][QL],{e:.5*Q_,vy:2.0,f:1.4});solta(e.x+s*q.r*.7,.2,e.z+c*q.r*.7,'#eafffb',[3,6,10][QL],{e:.5*Q_,vy:1.6,f:1})}}
  q.ap=max(0,q.ap-dt*1.25);const a=sin(PI*q.ap),R=q.r,H=q.hd+bo-e.y,D=q.hd-e.y,on=.05*Q_*sin(t*2.1+q.s),L=CAMP;
- L[0]=[0,0];L[1]=[R-(.44-.06*a)*Q_,H*.60];L[2]=[R-.10*Q_,H+(.26-.10*a)*Q_];L[3]=[R+.42*Q_,H+(.10-.14*a)*Q_];L[4]=[R+(.86-.10*a)*Q_,D+(alto?.42:.20)*Q_];L[5]=[R+(1.42-.22*a)*Q_,D+.17*Q_+on];L[6]=[R+(1.92-.34*a)*Q_,D+.36*Q_-on];L[7]=[R+(1.86-.40*a)*Q_,D+.80*Q_];L[8]=[R+(1.50-.34*a)*Q_,D+.86*Q_];L[9]=[R+(1.46-.3*a)*Q_,D+.60*Q_];
+ poeC(0,0,0);poeC(1,R-(.44-.06*a)*Q_,H*.60);poeC(2,R-.10*Q_,H+(.26-.10*a)*Q_);poeC(3,R+.42*Q_,H+(.10-.14*a)*Q_);poeC(4,R+(.86-.10*a)*Q_,D+(alto?.42:.20)*Q_);poeC(5,R+(1.42-.22*a)*Q_,D+.17*Q_+on);poeC(6,R+(1.92-.34*a)*Q_,D+.36*Q_-on);poeC(7,R+(1.86-.40*a)*Q_,D+.80*Q_);poeC(8,R+(1.50-.34*a)*Q_,D+.86*Q_);poeC(9,R+(1.46-.3*a)*Q_,D+.60*Q_);
  const A=caminhoP(L,7,.62*Q_);for(let i=0;i<7;i++){const r=b['s'+i].rotation;r.x=lerp(r.x,A[i],W);r.z=lerp(r.z,.07*sin(t*1.15-i*.75+q.s)*(i>0?1:.4)+(i>3?.10*sin(t*.6+q.s):0),W)}}
 // tentáculo cortado: estremece, amolece, cai para fora do barco e afunda
 function morreT(e,dt){const t0=e.cai,t=e.cai+=dt,b=e.b,Q_=e.tam||1,m=e.mo||(e.mo={y:e.y-ondaR(e.x,e.z),x:Array.from({length:7},(_,i)=>b['s'+i].rotation.x),z:Array.from({length:7},(_,i)=>b['s'+i].rotation.z)}),k=pow(ss(.30,1.45,t),1.5),pas=v=>t0<v&&t>=v,s=sin(e.yaw),c=cos(e.yaw),perto=hypot(PL.x-e.x,PL.z-e.z)<60;b.m.material=t<.10?mBiF:mBi;
