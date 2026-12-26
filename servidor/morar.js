@@ -65,23 +65,27 @@ const Jogo = {
     const q = M.CASTRO(gt); if (il && il.m) { const g = mar.gado.filter(a => a.dono === H.id && a.i === il.i && !a.jp && !a.mas); for (const a of g.slice(q)) { mar.gado.splice(mar.gado.indexOf(a), 1); mais('animal'); } if (g.length > q) mar.salvaGado(H); } else if (H.gado && H.gado.length > q) mais('animal', H.gado.splice(q).length);
     const P = { animal: 'animais', árvore: 'árvores', baú: 'baús', cerca: 'cercas', porteira: 'porteiras', tocha: 'tochas', 'terra arada': 'terras aradas', lampião: 'lampiões', 'lampião de parede': 'lampiões de parede', 'poste de luz': 'postes de luz', 'tanque de chuva': 'tanques de chuva' }; return Object.entries(saiu).map(([k, n]) => `${n} ${n > 1 ? P[k] || k : k}`).join(', ');
   },
-  // o tamanho da ilha segue quantos moram nela; só diminui se não tiver nada em cima da parte que some
+  // o tamanho da ilha segue quantos moram nela; só diminui se não tiver nada nem ninguém em cima da parte que some. Se tiver, tenta de novo mais tarde (Jogo.lento)
   mudouGente(H, a, b, fora) {
     const l = H.lugar, mar = l && l.mar; H.tam = H.tam | 0; const quer = H.mor.length, era = H.tam; if (quer > H.tam) H.tam = quer; else for (let g = quer; g < H.tam; g++) if (this.cabeEm(H, g)) { H.tam = g; break; }
     if (mar) { const il = mar.ils[l.i]; if (era !== H.tam) mar.refazIlha(il); il.online = this.gente(H).some(o => o.j); mar.avisaIlha(il); if (era !== H.tam) mar.quemVe(il.i, mar.detalhe(il)); mar.arrumaPier(il); }
-    for (const o of [...this.gente(H), ...(fora ? [fora] : [])]) if (o.j && o.j.mar) { this.conta(o.j); if (a) manda(o.j, { t: 'av', a, b }); o.j.mar.mostraCorpo(o.j); o.j.mar.vidaMudou(o.j); } this.contas.suja(H);
+    for (const o of [...this.gente(H), ...(fora ? [fora] : [])]) if (o.j && o.j.mar) { this.conta(o.j); if (a) manda(o.j, { t: 'av', a, b: typeof b === 'function' ? b() : b }); o.j.mar.mostraCorpo(o.j); o.j.mar.vidaMudou(o.j); } this.contas.suja(H);
   },
+  // sobrou ilha de quando morava mais gente: diminui assim que a parte nova ficar vazia
+  encolhe(H) { if (H.mora || !((H.tam | 0) > H.mor.length)) return; for (let g = H.mor.length; g < H.tam; g++) if (this.cabeEm(H, g)) return this.mudouGente(H, 'A ilha diminuiu', 'Agora mora menos gente nela.'); },
   cabeEm(H, g) {
     const de = M.grande(H.molde, H.tam), m = M.grande(H.molde, g), igual = (x, z) => abs(M.altM(m, x, z) - M.altM(de, x, z)) < .12, L = M.LADO;
+    // o píer muda de lugar com a praia: ninguém pode estar nele, nem em barco encostado
+    const l = H.lugar, mar = l && l.mar, il = mar && mar.ils[l.i]; if (il && il.m) for (const j of mar.js.values()) { const x = j.x - il.x, z = j.z - il.z; if (hypot(x, z) < il.m.r * 1.5 + 20 && (!igual(x, z) || il.m.pier && mar.pertoP([j.x, j.z], il))) return false; }
     for (const p of [...H.casa, ...H.qb]) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5]]) if (!igual((p[1] + a) * L, (p[2] + b) * L)) return false;
     for (const o of [...(H.co || []), ...(H.pm || [])]) if (!igual(o.x, o.z)) return false; for (const k in H.mv || {}) if (Array.isArray(H.mv[k]) && !igual(H.mv[k][0], H.mv[k][1])) return false; return !(H.bp && H.bp !== 0 && !igual(H.bp[0], H.bp[1]));
   },
   // sair (quem), por vontade própria ou porque o dono pediu. A ilha da pessoa aparece no mesmo mar; se ela está fora do jogo, aparece quando ela entrar
   saiDeCasa(j, id) {
     const c = j.conta, av = (a, b = '') => manda(j, { t: 'av', a, b }), tira = id && id !== c.id, G = tira ? c.mor.includes(id) && this.contas.m.get(id) : c; if (!G || !G._h) return; const H = G._h; for (const o of this.gente(H)) if (o.emp && (o === G || o.emp.d === G.id)) { if (o.j && o.j.mar) o.j.mar.fimEmp(o, 'O barco emprestado voltou para o dono', ''); else { require('./nau.js').devolve(o, this.contas.m.get(o.emp.d)); this.contas.suja(o); } } const g = G.j, mar = g && g.mar ? H.lugar && H.lugar.mar : null; if (g && g.mar && !mar) return;
-    if (mar && mar.ils[H.lugar.i].atq) return av('A ilha está sendo atacada', 'Espere os piratas irem embora.'); const l = mar && this.lugarLivre(mar, G); if (mar && !l) return av('O mar está cheio', 'Não tem lugar para a outra ilha agora. Tente mais tarde.');
+    if (mar && mar.ils[H.lugar.i].atq) return av('A ilha está sendo atacada', 'Espere os piratas irem embora.'); const l = mar && this.lugarLivre(mar, G, G.lg); if (mar && !l) return av('O mar está cheio', 'Não tem lugar para a outra ilha agora. Tente mais tarde.');
     solta(G); G.volta = null; if (l) { if (l.conta) mar.tiraCasa(l.i); mar.poeCasa(l.i, G, true); manda(g, { t: 'mc', i: g.mar === mar ? l.i : null }); }
-    const ex = this.cortaExtra(H); if (ex && H.lugar && H.lugar.mar) H.lugar.mar.mandaCo(H.lugar.mar.ils[H.lugar.i]); this.contas.suja(G); this.mudouGente(H, G.n + ' foi embora', ex ? `O limite da ilha voltou, e saiu: ${ex}. O material foi para o baú.` : H.tam > H.mor.length ? 'A ilha só diminui quando a parte nova estiver vazia.' : 'A ilha diminuiu.');
+    const ex = this.cortaExtra(H); if (ex && H.lugar && H.lugar.mar) H.lugar.mar.mandaCo(H.lugar.mar.ils[H.lugar.i]); this.contas.suja(G); this.mudouGente(H, G.n + ' foi embora', () => ex ? `O limite da ilha voltou, e saiu: ${ex}. O material foi para o baú.` : H.tam > H.mor.length ? 'A ilha só diminui quando a parte nova estiver vazia.' : 'A ilha diminuiu.');
     if (g) { this.conta(g); g.mar.mostraCorpo(g); g.mar.vidaMudou(g); manda(g, { t: 'av', a: tira ? H.n + ' pediu para você sair' : 'Você saiu da ilha', b: 'A sua ilha voltou ao mar, com tudo o que tinha. Siga o mapa e vá de barco.' }); this.avisaAmigos(G); } else { G.recados.push({ mor: H.n, em: Date.now() }); this.contas.suja(G); }
   },
   // esperando alguém voltar para esta ilha, ou alguém saiu dela há pouco

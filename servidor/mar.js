@@ -114,7 +114,7 @@ class Mar {
   // na volta de uma atualização: a jangada que ficou no raso de uma ilha de jogador (a ilha pode ter crescido) vai para a água ao lado do píer. Na própria ilha, entra() ainda a leva para a vaga dela
   soltaRaso(v) {
     if (!v.j || this.alt(v.j[0], v.j[1]) < -1.4) return; const il = this.ils.find(o => o.m && o.m.pier && hypot(o.x - v.j[0], o.z - v.j[1]) < 80); if (!il) return;
-    const s = v.j[0] < il.x ? -1 : 1; v.j = [r2(il.x + s * 24), r2(il.z + il.m.pier.z0 - 6), v.j[2]]; if (v.b || v.em) { v.x = v.j[0]; v.z = v.j[1]; if (v.em) { v.em = [0, 0]; delete v.hb; } }
+    const s = v.j[0] < il.x ? -1 : 1; v.j = [r2(il.x + s * 23), r2(il.z + il.m.pier.z0 - 6), v.j[2]]; if (v.b || v.em) { v.x = v.j[0]; v.z = v.j[1]; if (v.em) { v.em = [0, 0]; delete v.hb; } }
   }
   // de volta: se o dono da jangada está no mar, a pessoa já volta em cima dela; senão, sobe assim que ele chegar (chamaCarona)
   posDe(j, v) {

@@ -92,7 +92,8 @@ function posicao(j, d) {
   const troca = ((j.modo === 1) !== (p[6] === 1) || passa) && ag - (j.troca || 0) > 1500, salto = troca ? 15 : 0; if (troca) j.troca = ag;       // subir na jangada e descer dela são um pulo só
   if (!(car && !passa) && !junto && dist > j.folga + salto) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
   if ((!car || passa) && !junto) j.folga = Math.max(0, j.folga - dist);
-  if (tem && p[11] > -90 && (p[6] === 1 || !j.jg || Math.hypot(p[8] - j.jg[0], p[9] - j.jg[1]) < 6)) j.jg = [p[8], p[9]];      // onde está a jangada da pessoa
+  if (tem && p[11] > -90 && (p[6] === 1 || !j.jg || Math.hypot(p[8] - j.jg[0], p[9] - j.jg[1]) < 6 || Math.hypot(p[8] - p[1], p[9] - p[3]) < 15)) { j.jg = [p[8], p[9]]; j.jgE = 0; }      // onde está a jangada da pessoa. A que está ao lado dela vale sempre, senão sumia na hora de pegar o leme
+  else if (tem && p[11] > -90 && !j.pil) { if (!j.jgE) j.jgE = ag; else if (ag - j.jgE > 2500) { j.jgE = ag; manda(j, { t: 'ub', x: Math.round(j.jg[0] * 100) / 100, z: Math.round(j.jg[1] * 100) / 100, y: p[10], s: 1 }); } }      // a tela mostra o barco em um lugar e aqui ele está em outro: a tela passa a mostrar o certo
   if (passa) { j.car = car ? car.id : 0; if (car && ag - (j.avCar || 0) > 30000) { j.avCar = ag; manda(car.k, { t: 'av', a: c.n + ' subiu na sua jangada', b: '' }); } }
   if (tem && j.modo === 1 && p[6] === 1 && j.d && p[0] - j.d[0] < 600) j.mar.bateu(j, j.d[11], p[11], ag);
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];

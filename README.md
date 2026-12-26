@@ -860,3 +860,13 @@ Pedido do dono: no computador a Alta continua com folga; no celular ela é outra
 - **Construções:** `userData.mg` também na Alta (só no celular), sem os triângulos de menos de 15 cm², nos pedaços a mais de uns 20 m.
 - **Reflexo:** árvores da própria ilha com o modelo de longe (`X`).
 - **Todos os aparelhos:** cardume a mais de 40 m vezes `PXD` usa o peixe da Leve, e a árvore `Y` guarda o tronco inteiro.
+
+## A ilha e o barco não mudam de lugar sozinhos (26/12)
+
+Um jogador estava sentado na ilha, foi parar na água, e a ilha dele apareceu em outro ponto do mapa. Teste: `ilhamuda.js` (sorteio de gente entrando, saindo, morando junto e o servidor reiniciando).
+
+- **Ilha que diminui (`cabeEm`, `encolhe`, em `morar.js`):** quando alguém deixa de morar, a parte nova só some se não tiver ninguém nela nem no píer. Se tiver, `Jogo.lento` tenta de novo mais tarde.
+- **Lugar no mapa (`c.lg`):** quem mora com outra pessoa continua dono do lugar dela, e a ilha volta para ele quando a pessoa sai. Antes voltava em qualquer lugar livre. O pedido para ficar perto de um amigo não pega mais o lugar de quem jogou nos últimos 7 dias.
+- **Volta ao jogo (`naCasa`, `segueCasa`):** a posição da pessoa e do barco também é guardada em relação à ilha dela. Se a ilha estiver em outro lugar, os dois vão junto.
+- **Mar vazio:** só é desfeito quando ninguém mais pode voltar para onde estava (90 s, ou 10 minutos para quem saiu por ficar parado). Antes era em 1 minuto, e o barco voltava para o píer.
+- **Barco (`j.jg`):** ao acordar em casa, o servidor também põe o barco na vaga. O barco ao lado da pessoa vale como ela vê; se estiver longe e diferente do que o servidor sabe por mais de 2,5 s, a tela é corrigida com `ub`.
