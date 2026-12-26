@@ -531,7 +531,7 @@ class Mar {
     if (dono.escudo > ag) return nao('Ilha com escudo', `Protegida por mais ${this.tempo(dono.escudo - ag)}.`);
     const ms = ARROMBA * (dono.feitos.tranca ? 2 : 1); j.arr = { il, ate: ag + ms }; manda(j, { t: 'arr', ms }); for (const o of this.jogo.gente(dono)) if (o.j) manda(o.j, { t: 'av', a: c.n + ' está arrombando seu baú!', b: o.j.mar === this ? 'Corra para defender.' : 'Volte para o seu mar.', al: 1 });
   }
-  noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && [b, ...(il.conta.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z, 0, o.a | 0])].some(b => this.mesmoAndar(j, il, b[0], b[1], b[3]) && hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 3.8); }
+  noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && [b, ...(il.conta.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z, 0, o.a | 0])].some(b => this.mesmoAndar(j, il, b[0], b[1], b[3]) && hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 3.8 && !M.tapado(il.pc, il.conta.dn, j.x - il.x, j.z - il.z, b[0], b[1], j.d && Number.isFinite(j.d[2]) ? j.d[2] + 1 : undefined)); }      // ninguém saqueia através da parede
   arrombado(il) { for (const q of this.js.values()) if (q.arr && q.arr.il === il) return true; return false; }
   // a pessoa está no mesmo andar que o ponto (x, z) do andar an? Vale a altura que a tela dela mandou
   mesmoAndar(j, il, x, z, an = 0) { const h = j.d && j.d[2]; if (!Number.isFinite(h)) return true; const y = an && M.pisoDe(il.pc, x, z, an); return abs(h - (y || max(M.altM(il.m, x, z), M.pisoDe(il.pc, x, z) ?? -99))) < 2.5; }
