@@ -1,8 +1,7 @@
 {
-  "id": "2026-12-26-sozinho",
+  "id": "2026-12-26-quedas",
   "t": [
-    "O barco navega sozinho: abra o mapa, toque em uma ilha e em Ir sozinho",
-    "Ele desvia das ilhas e para na praia. Mexer no controle devolve o leme na hora",
-    "Dá para usar a mochila e o chat durante a viagem"
+    "Quando os quadros caem, o jogo avisa o servidor o que pesava, para ficar mais leve",
+    "Vai só o modelo da placa de vídeo e os tempos do jogo: nada de nome nem conta"
   ]
 }

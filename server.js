@@ -5,7 +5,7 @@ const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const M = require('./public/mundo.js');
 const { ranking } = require('./servidor/ranking.js'), { historico, soNovas } = require('./servidor/atualizacoes.js');
-const { Contas, nomeLimpo, nomeVale, corDe, mascara } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js');
+const { Contas, nomeLimpo, nomeVale, corDe, mascara } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js'), { Aparelhos } = require('./servidor/aparelhos.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
@@ -43,7 +43,7 @@ const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join
 const PROX = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(__dirname, 'proximas.json'), 'utf8')); return JSON.stringify(l.slice(0, 20).map(p => ({ n: String(p.n).slice(0, 60), d: String(p.d || '').slice(0, 160), f: p.f ? 1 : 0 }))); } catch (e) { return '[]'; } })();
 const HIST = historico(DADOS, NOV, versao); NOV.t = soNovas(NOV.t);
 const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), porta = new Porta(DADOS, contas), porIp = new Map(), novas = new Map();
-require('./servidor/pedidos.js').pedidos(contas, porta.dono);
+require('./servidor/pedidos.js').pedidos(contas, porta.dono); const aparelhos = new Aparelhos(DADOS, versao);
 let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
 
 const servidor = http.createServer((req, res) => {
@@ -120,7 +120,7 @@ function chega(ws, ip) {
     const ag = Date.now(); j.ficha = Math.min(50, j.ficha + (ag - j.visto) * .035); j.visto = ag;     // até 35 mensagens por segundo
     if (--j.ficha < 0) { if (j.ficha < -300) ws.close(1008); return; }
     if (bin) return; let d; try { d = JSON.parse(b); } catch (e) { return; } if (!d || typeof d !== 'object') return;
-    try { if (d.p) { if (j.mar) posicao(j, d); } else if (Number.isFinite(d.q)) manda(j, { t: 'pg', q: d.q }); else if (d.a === 'oi') { if (!j.conta && !j.indo) { j.indo = true; oi(j, d).catch(e => console.error('erro na entrada', e)).finally(() => { j.indo = false; }); } } else if (d.a === 'google') { if (j.conta && !j.indo) { j.indo = true; ligaGoogle(j, d).catch(e => console.error('erro ao ligar', e)).finally(() => { j.indo = false; }); } } else if (d.a === 'porta') { if (j.conta) abreOuFecha(j, !!d.v); } else if (j.mar && typeof d.a === 'string') j.mar.acao(j, d); } catch (e) { console.error('erro em mensagem', d.a || 'posição', e); }
+    try { if (d.p) { if (j.mar) posicao(j, d); } else if (Number.isFinite(d.q)) manda(j, { t: 'pg', q: d.q }); else if (d.a === 'oi') { if (!j.conta && !j.indo) { j.indo = true; oi(j, d).catch(e => console.error('erro na entrada', e)).finally(() => { j.indo = false; }); } } else if (d.a === 'google') { if (j.conta && !j.indo) { j.indo = true; ligaGoogle(j, d).catch(e => console.error('erro ao ligar', e)).finally(() => { j.indo = false; }); } } else if (d.a === 'porta') { if (j.conta) abreOuFecha(j, !!d.v); } else if (d.a === 'ds') { if (j.conta) aparelhos.recebe(j, d); } else if (d.a === 'dq') { if (j.conta) aparelhos.queda(j, d); } else if (d.a === 'dsv') { if (porta.eDono(j.conta)) manda(j, { t: 'ds', l: aparelhos.lista(), q: aparelhos.q }); } else if (j.mar && typeof d.a === 'string') j.mar.acao(j, d); } catch (e) { console.error('erro em mensagem', d.a || 'posição', e); }
   });
   ws.on('error', () => {});
   ws.on('close', () => { clearTimeout(espera); total--; const k = porIp.get(ip) - 1; if (k > 0) porIp.set(ip, k); else porIp.delete(ip); if (j.conta) jogo.sai(j); });
@@ -186,7 +186,7 @@ setInterval(() => mede(() => { const ag = Date.now(), dt = Math.min(.25, (ag - a
 setInterval(() => mede(() => jogo.posicoes()), 80);
 setInterval(() => mede(() => jogo.bichos()), 100);
 setInterval(() => mede(() => jogo.lento()), 1000);
-setInterval(() => mede(() => { contas.grava(); guardaConversas(); }), 4000);
+setInterval(() => mede(() => { contas.grava(); guardaConversas(); aparelhos.grava(); }), 4000);
 setInterval(() => { try { contas.copia(); } catch (e) { console.error('cópia', e.code); } }, 3600e3);
 setInterval(() => { const ag = Date.now(); for (const ws of wss.clients) { const j = ws.j; if (!j) continue; if (!j.vivo) { ws.terminate(); continue; } if (j.mar && ag - j.mexeu > PARADO) { j.parado = true; ws.close(4001); continue; } j.vivo = false; try { ws.ping(); } catch (e) {} } if (ag - desde > 300e3) { desde = ag; gastoMs = 0; } }, 15000);
 
@@ -194,7 +194,7 @@ servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em htt
 /* atualização: quem está jogando recebe um aviso com contagem curta e só depois o servidor desliga. A página pausa, espera o servidor novo (1 a 2 s) e continua do mesmo lugar. O systemd espera (até 90 s) */
 const AVISO = process.env.AVISO !== undefined ? +process.env.AVISO : process.env.NODE_ENV === 'production' ? 5 : 0; let fecha_ = 0, novas_ = null;
 const avisoFim = () => ({ t: 'atu', s: Math.max(1, Math.round((fecha_ - Date.now()) / 1000)), l: novas_ && novas_.id !== NOV.id ? novas_.t : undefined });
-const desliga = () => { guardaMares(); guardaConversas(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
+const desliga = () => { guardaMares(); guardaConversas(); aparelhos.grava(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => {
   if (fecha_) return; const l = [...wss.clients].map(w => w.j).filter(j => j && j.mar); fecha_ = Date.now() + AVISO * 1e3; if (!AVISO || !l.length) return desliga();
   novas_ = leNovidades(); novas_.t = soNovas(novas_.t); for (const j of l) manda(j, avisoFim()); setTimeout(desliga, AVISO * 1e3);

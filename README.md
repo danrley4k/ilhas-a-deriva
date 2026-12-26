@@ -563,6 +563,13 @@ Pedidos do dono para depois. Não entram na aba "Próximas atualizações" enqua
 
 A aba "Próximas atualizações", na janela do botão de atualizações, vem de `proximas.json` (nome, descrição e `f: 1` no que está sendo feito). Ao publicar uma parte, tire-a da lista e marque a seguinte.
 
+## Como o jogo roda nos aparelhos dos outros (26/12, aprovado pelo dono)
+
+- A página manda sozinha (`medeAp`, `quedaAp`, em `jogo.js`) e o servidor soma (`servidor/aparelhos.js`): **medida** (`ds`): modelo da placa, gráfico em uso e média de quadros por segundo, depois de 90 segundos jogando e a cada 10 minutos; **queda** (`dq`): 10 segundos abaixo de 30 quadros, ou de 70% do que vinha fazendo, com o tempo de cada parte, o que atrasou, resolução, triângulos e o tipo de lugar. No máximo uma a cada 5 minutos.
+- **Nunca entra apelido, conta, endereço nem hora do dia real.** Não acrescente nada que diga de quem é sem o dono pedir e sem mudar `privacidade.html`. Ficam em `placas.json` e `quedas.json`, na pasta de dados.
+- Só o dono vê (`dsv`): Menu, Conta, **Como roda nos aparelhos**, Ver e Copiar. Para investigar, ele cola o texto na conversa. `QDN` dá o nome de cada número. Mensagem com `q` número é a medida da internet: por isso o gráfico vai em `gr`.
+- Prova: `queda.corpo` (navegador).
+
 ## Qualidade automática
 
 Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdade, atrás da tela de carregamento, quanto custa um quadro em duas resoluções e três direções. `partida` diz por qual qualidade começar (placa por software: Leve; placa antiga: Média; o resto: Alta) e a medida desce até caber em `LIMITE` (27 ms no celular, 15,5 no computador). O resultado fica guardado 14 dias no aparelho (`ilhas-aval`) e tocar em Auto mede de novo. Enquanto ela mede, `medindo` para o ajuste automático (`ajusta`): os dois juntos se atrapalham. Durante o jogo, a Alta escolhida pelo Auto só cai para Média depois de a resolução já ter baixado.
