@@ -296,7 +296,7 @@ class Mar {
       case 'mt': return this.trocaMissao(j, d.d);
       case 'tu': return tutor.pula(this, j, d.v === 2);              // tutorial: pular o passo (1) ou tudo (2)
       case 'g': {                                                   // guardar tudo no baú
-        if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; if (noBau) this.guardaTudo(c, bq); else { let L = livreB(); for (const k of M.ITENS) { const n = min(L, c.inv[k]); c.bau[k] += n; c.inv[k] -= n; L -= n; } } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
+        if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; if (c.comSaque) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else { let L = livreB(); for (const k of M.ITENS) { const n = min(L, c.inv[k]); c.bau[k] += n; c.inv[k] -= n; L -= n; } } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
       case 'tj': {                                                  // chamar o barco de volta para a ponta do píer: do píer (nível 2) ou de qualquer praia da ilha (nível 3)
         if (!casa || !pe || !c.feitos.cais2 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2) && !(c.feitos.cais3 && perto(casa.x, casa.z, casa.m.r * 1.5))) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao(c.feitos.nau ? 'Tem gente no seu navio' : 'Tem gente na sua jangada', 'Espere descerem.');
@@ -304,7 +304,7 @@ class Mar {
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
         if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return;
-        baus.acerta(c); const L = baus.livre(c, bq), n = d.d ? min(d.n, c.inv[d.k], L) : min(d.n, c.bs[bq].i[d.k] || 0, cabe(c, d.k)); if (d.d && !L) return cheioB(); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; this.noBauN(c, bq, d.k, d.d ? n : -n);
+        baus.acerta(c); const L = baus.livre(c, bq), n = d.d ? min(d.n, c.inv[d.k], L) : min(d.n, c.bs[bq].i[d.k] || 0, cabe(c, d.k)); if (d.d && !L) return cheioB(); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; this.noBauN(c, bq, d.k, d.d ? n : -n); if (d.d && c.comSaque) c.sg = 1;      // tutorial: já guardou parte do saque
         if (d.d && c.comSaque && !carga(c)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, !!d.d); return;
       }
       case 'ms': return noBau ? this.bauSem(j, bq, d.k, !!d.d, d.n) : undefined;      // sementes e mudas

@@ -1,7 +1,9 @@
 {
-  "id": "2026-12-25-altaleve2",
+  "id": "2026-12-26-boneco",
   "t": [
-    "Gráfico Alta mais leve, principalmente em computador sem placa de vídeo separada",
-    "Casas, baleias e golfinhos de longe pesam menos em todos os aparelhos"
+    "Consertado: o boneco ia para o lado da tela e perdia a roupa quando o gráfico mudava",
+    "As setas do tutorial agora dizem por que levam ao píer e não mandam mais ir e voltar à toa",
+    "O desenho do botão Atacar voltou para quem usa arma especial",
+    "Se o gráfico do aparelho parar, o jogo volta sozinho para o mesmo lugar"
   ]
 }
