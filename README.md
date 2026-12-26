@@ -282,6 +282,7 @@ Botão ao lado do de amigos (tecla J). Cada pessoa tem três missões ao mesmo t
 - **As listas ficam em `public/mundo.js`:** `MI` (prêmio e espera de cada dificuldade), `MISSOES` (o que pode sair, a partir de que nível e o que a pessoa precisa ter), `VALE` (por quais alvos conta cada bicho) e `RAROS` (nome, onde achar e a chance, 1 em `em`).
 - **As regras ficam em `servidor/missoes.js`.** Quem conta é o servidor, na hora de colher (`colheu`), derrubar (`derrubou`), fabricar ou abrir caixa (`mis`). Tirar do baú, pegar do chão e pôr de volta na caixa não contam.
 - **Guardado na conta:** `moedas`, `raros` e `mi`. Não ocupam a mochila e não se perdem na morte nem em saque. Vão para a tela junto com o `eu` (`moe`, `ra`, `mi`).
+- **Chance dos raros (26/12):** cada `RAROS` tem `em` (1 em tantos) e `g` (na tentativa `g` sai de qualquer jeito). `c.az` conta as que não deram, e a aba Itens raros mostra. Antes era 1 em 100 por chefe de evento, que aparece a cada hora: quase ninguém via. Prova: `raros.js`.
 - **Mensagens:** `mr` recebe o prêmio e `mt` troca a missão. O servidor responde com `mf` (completou), `mr` (prêmio) e `ra` (achou um item raro). Os itens com `grito` são anunciados para todo mundo.
 - **Ainda sem uso:** as moedas e os itens raros. Vão servir para as armas especiais e para o aprimoramento de +1 a +5, com chance de falhar.
 - **Espera entre as missões (`MI`, maior desde 25/12, a pedido do dono):** fácil 30 min, normal 2 h, difícil 6 h; trocar uma missão: 10 min, 30 min e 1 h 30.
@@ -337,6 +338,7 @@ De manhã dava para descer 8 m, com pedra, minério e corda. O dono pediu para t
 - **O chão afunda um pouco e fica assim.** Cada ilha tem um `Solo` (`mundo.js`): uma grade de 0,5 m, contada do meio da ilha, com a profundidade em unidades de 5 cm. Números em `CAVA` (`pa` por pazada, `lim` o máximo).
 - **O que sai:** `SOLO`, por tipo de ilha, na 1ª e na 2ª pazada: pedra, e com sorte ferro, enxofre, ouro, pérola ou baú enterrado. O mesmo lugar não dá duas vezes, nem depois de tapado (bits 12 a 19 do `Solo`). Só precisa da pá.
 - **Os buracos fundos que já existiam** sobem até meio metro quando a conta carrega (`Solo.raso`), e cada corda volta como 8 fibras no baú.
+- **A chuva fecha (26/12):** a cada `CAVA.chuva` (40 s) de chuva todo buraco sobe um ponto (`chuvaBur`, `Solo.enche`); uma chuva inteira fecha duas pazadas. Vai uma mensagem curta, `bu { i, s: 1 }`, e a tela faz a mesma conta (`encheBu`). A chuva que caiu com a ilha fora do mar conta na volta (`c.cavT`, `M.molhou`). Onde fechou a terra é nova: dá para cavar e achar coisa outra vez. Prova: `chuvabur.js`.
 - **Onde não cava:** beira da água, caminho do píer, embaixo da casa, raiz de árvore viva, coisa construída (`naoCava`). Na ilha de alguém só cavam os donos, amigos e grupo. Até 3.600 pontos por ilha.
 - **Muda de árvore** se planta onde a pá passou (`pm`, `plantaMuda`): a terra volta em volta dela. **Tapar:** Construir, Remover, apontar para o lugar (`tb`).
 - Móvel e cerca não vão em cima do lugar cavado (`furado`). Graveto e pedrinha dali vão para a mochila.

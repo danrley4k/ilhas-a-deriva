@@ -1,5 +1,5 @@
 'use strict';
-/* cavar (25/12): cada lugar aceita até 2 pazadas (M.CAVA.lim). O chão afunda um pouco em volta do ponto e fica assim; quem quiser tapa em Construir, Remover, ou planta uma muda em cima. O que sai está em M.SOLO, e o mesmo lugar não dá duas vezes, nem depois de tapado.
+/* cavar (25/12): cada lugar aceita até 2 pazadas (M.CAVA.lim). O chão afunda um pouco em volta do ponto e fica assim; quem quiser tapa em Construir, Remover, ou planta uma muda em cima. A chuva vai enchendo de terra (chuvaBur): uma chuva inteira fecha. O que sai está em M.SOLO, e o mesmo lugar não dá duas vezes, nem depois de tapado; só depois que a chuva fecha, porque a terra é nova.
    Até a manhã de 25/12 dava para descer 8 m, com pedra, minério e corda. Os buracos daquela época ficam com meio metro ao carregar (Solo.raso, chamado em poeSolo) e as cordas voltam como fibra.
    il.solo: o Solo da ilha, ou nada enquanto ninguém cavou. Na ilha de alguém fica na conta (c.cav); nas sem dono, na foto do mar, e some quando a maré leva a ilha.
    As funções entram na classe Mar. Ações: cv cavar, tb tapar, pm plantar muda. Mensagem: bu { i, d: [ponto, valor, ...] }, e cv no det com tudo. */
@@ -10,9 +10,9 @@ const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(type
 const sorte = (a, b, c, d) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2147483647) ^ Math.imul(d | 0, 1274126177); h = Math.imul(h ^ h >>> 15, 2246822519); h = Math.imul(h ^ h >>> 13, 3266489917); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
 module.exports = {
-  // a ilha ganhou dono, ou nasceu de novo
+  // a ilha ganhou dono, ou nasceu de novo. A chuva que caiu com ela fora do mar também conta (c.cavT: até quando já foi contada)
   poeSolo(il) {
-    const c = il.conta; il.solo = null; if (c) { if (c.cav && c.cav.length) { il.solo = new M.Solo(c.cav); if (il.solo.raso()) il.cavS = true; } if (c.cds && c.cds.length) { c.bau.fibra += 8 * c.cds.length; this.jogo.contas.suja(c); } c.cds = []; delete c.cvs; }
+    const c = il.conta; il.solo = null; if (c) { if (c.cav && c.cav.length) { il.solo = new M.Solo(c.cav); if (il.solo.raso()) il.cavS = true; const ag = Date.now(), u = floor(M.molhou((c.cavT || ag) / 1000, ag / 1000) / C.chuva); if (u) { il.solo.enche(u); il.cavS = true; } c.cavT = ag; } if (c.cds && c.cds.length) { c.bau.fibra += 8 * c.cds.length; this.jogo.contas.suja(c); } c.cds = []; delete c.cvs; }
     if (il.pc) il.pc.solo = il.solo;
   },
   fotoCav(il) { return il.solo && il.solo.n ? [il.solo.lista(true)] : undefined; },
@@ -20,8 +20,13 @@ module.exports = {
   fotoSolo(il) { return il.solo && il.solo.n ? [il.solo.lista()] : undefined; },
   mandaCav(il, l) { const d = []; for (const k of l) d.push(k, il.solo.v[k] & 4095); this.quemVe(il.i, { t: 'bu', i: il.i, d }); if (il.conta) il.cavS = true; },
   // passa para a conta o que mudou. Uma vez por segundo, e na hora de gravar
-  guardaCav(il) { if (!il.cavS || !il.conta) return; il.cavS = false; il.conta.cav = il.solo ? il.solo.lista() : []; this.jogo.contas.suja(il.conta); },
-  passoBur() { for (const il of this.ils) if (il.cavS) this.guardaCav(il); },
+  guardaCav(il) { if (!il.cavS || !il.conta) return; il.cavS = false; il.conta.cav = il.solo ? il.solo.lista() : []; il.conta.cavT = Date.now(); this.jogo.contas.suja(il.conta); },
+  passoBur() { this.chuvaBur(Date.now()); for (const il of this.ils) if (il.cavS) this.guardaCav(il); },
+  // enquanto chove, a cada C.chuva segundos todo buraco sobe um ponto. A tela faz a mesma conta com { s: 1 }
+  chuvaBur(ag) {
+    if (ag < (this.chB || 0) || !M.fogoMolha(ag / 1000)) return; this.chB = ag + C.chuva * 1000;
+    for (const il of this.ils) if (il.solo && il.solo.n && il.solo.enche(1).length) { this.quemVe(il.i, { t: 'bu', i: il.i, s: 1 }); if (il.conta) il.cavS = true; }
+  },
   // quem pode cavar nesta ilha: na de alguém, só quem mora, os amigos e o grupo
   podeNaIlha(j, il) { const c = j.conta, o = il.conta; return !o || o === c.dc || this.jogo.contas.saoAmigos(c, o) || this.jogo.noGrupo(c, o); },
   // dá para baixar o chão aqui? devolve o motivo, ou nada. f: folga em volta das coisas

@@ -18,6 +18,7 @@ function sorteia(c, d, u) {
 // completa o que falta: chamada antes de mostrar as missões para a pessoa
 function garante(c) {
   const ag = Date.now(); c.moedas = c.moedas | 0; c.raros = c.raros || {}; c.mi = c.mi || {};
+  if (!c.az) { c.az = {}; for (const k of ['coracao', 'bussola']) if (!c.raros[k] && c.ch > 1) c.az[k] = min(M.RAROS[k].g - 1, floor(c.ch / 2)); }      // chefes derrubados antes da contagem também valem
   for (const d in M.MI) { const q = c.mi[d]; if (q && (q.t || q.e > ag) || M.nivel(c.xp) < M.MI[d].nv) continue; const n = sorteia(c, d, q && q.u); if (n) c.mi[d] = n; }
 }
 // o que vai para a tela, na ordem de MI: [tipo, alvo, precisa, já fez], ou os ms que faltam para a próxima, ou -1 se o nível ainda não chegou
@@ -32,14 +33,15 @@ module.exports = {
     },
     colheu(j, itens) { for (const k in itens) this.mis(j, 'c', [k], itens[k]); },
     derrubou(j, tipo) { this.mis(j, 'm', M.VALE[tipo] || ['bicho']); for (const k in M.RAROS) if (M.RAROS[k].de === tipo) this.raro(j, k); },
-    raro(j, k) { if (random() * M.RAROS[k].em < SORTE) this.acha(j, k); },
+    // uma tentativa: dá pela sorte ou, no máximo, na vez de número g. c.az guarda quantas já não deram
+    raro(j, k) { const c = j.conta, R = M.RAROS[k], z = c.az || (c.az = {}), n = (z[k] | 0) + 1; if (random() * R.em < SORTE || n >= R.g) { delete z[k]; this.acha(j, k); } else { z[k] = n; this.jogo.contas.suja(c); j.sujo = true; } },
     acha(j, k, n = 1) {
       const c = j.conta; c.raros = c.raros || {}; c.raros[k] = (c.raros[k] || 0) + n; this.jogo.contas.suja(c); j.sujo = true; manda(j, { t: 'ra', k, n }); if (!M.RAROS[k].grito) return;
       console.log('item raro:', c.n, k); const s = JSON.stringify({ t: 'av', a: `${c.n} achou um item raro!`, b: M.RAROS[k].n + '.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s);
     },
     recebe(j, d) {
       const c = j.conta, q = Object.hasOwn(M.MI, d) && c.mi && c.mi[d]; if (!q || !q.t || q.n < q.m) return; const P = M.MI[d]; c.mi[d] = { e: Date.now() + (ESPERA || P.espera) * 1000, u: q.t + q.a };
-      c.moedas = (c.moedas | 0) + P.moedas; manda(j, { t: 'mr', d, mo: P.moedas, po: P.po }); if (P.po) this.acha(j, 'po', P.po); if (P.amuleto && random() * P.amuleto < SORTE) this.acha(j, 'amuleto'); this.xp(c, P.xp); this.mudou(j);
+      c.moedas = (c.moedas | 0) + P.moedas; manda(j, { t: 'mr', d, mo: P.moedas, po: P.po }); if (P.po) this.acha(j, 'po', P.po); if (P.amuleto) this.raro(j, 'amuleto'); this.xp(c, P.xp); this.mudou(j);
     },
     trocaMissao(j, d) { const c = j.conta, q = Object.hasOwn(M.MI, d) && c.mi && c.mi[d]; if (!q || !q.t || q.n >= q.m) return; c.mi[d] = { e: Date.now() + (ESPERA || M.MI[d].troca) * 1000, u: q.t + q.a }; this.mudou(j); },
     // a espera de alguma acabou: a próxima vai junto com o estado da pessoa

@@ -8,7 +8,7 @@ const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (
 const tutor = require('./tutor.js');
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
-const NTUB = 24, TOCA = 60, FARO = 42, LONGE_T = 120, AVISO_T = 3;      // AVISO_T: segundos que o tubarão ronda de perto antes de atacar
+const NTUB = 70, TOCA = 60, FARO = 42, LONGE_T = 120, AVISO_T = 3;      // AVISO_T: segundos que o tubarão ronda de perto antes de atacar
 const VALOR = ['aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
@@ -631,11 +631,11 @@ class Mar {
   }
   // caranguejo e golem moram no vulcão: atravessam a lava. Só as feras (de carne) param na beira
   anda(il, e, mx, mz) { if (e.frio > Date.now()) { mx *= .45; mz *= .45; } const x = e.x + mx, z = e.z + mz, h = M.altI(il, x, z) - il.sink; if (h < .05 && (!e.f.nd || hypot(x - il.x, z - il.z) > il.m.r + 50 && hypot(x - il.x, z - il.z) > hypot(e.x - il.x, e.z - il.z) || this.pisoN(x, z) !== null) || h - (M.altI(il, e.x, e.z) - il.sink) > .7 || e.f.fera && M.lavaEm(il, x, z) || il.m.obst.some(c => hypot(c.x + il.x - x, c.z + il.z - z) < c.r + .3)) return false; e.x = x; e.z = z; return true; }
-  /* tubarões: 14 por mar, cada um no seu pedaço de mar fundo, longe das ilhas. O lugar sai do número do mar: é sempre o mesmo, para todo mundo, e onde não tem tubarão dá para nadar.
+  /* tubarões: NTUB por mar (eram 24, e com o mar maior quase ninguém via um), cada um no seu pedaço de mar fundo, longe das ilhas. O lugar sai do número do mar: é sempre o mesmo, para todo mundo, e onde não tem tubarão dá para nadar.
      hx, hz: a casa dele; ele ronda até TOCA metros dela. Só caça quem nada a menos de FARO metros, e desiste a LONGE_T da casa */
   povoaTubaroes() {
     let s = this.id * 7919 + 13; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    for (let t = 0; t < 4000 && this.tub.length < NTUB; t++) { const x = (rnd() * 2 - 1) * (M.NEBLINA - 60), z = (rnd() * 2 - 1) * (M.NEBLINA - 60); if (hypot(x, z) > M.NEBLINA - 20 || hypot(x - M.NAVIO.x, z - M.NAVIO.z) < 190 || M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < 105) || this.tub.some(o => hypot(o.hx - x, o.hz - z) < 230)) continue; this.tub.push({ x, z, hx: x, hz: z, yaw: rnd() * 6.28, fuga: 0, tx: x, tz: z }); }
+    for (let t = 0; t < 9000 && this.tub.length < NTUB; t++) { const x = (rnd() * 2 - 1) * (M.NEBLINA - 60), z = (rnd() * 2 - 1) * (M.NEBLINA - 60); if (hypot(x, z) > M.NEBLINA - 20 || hypot(x - M.NAVIO.x, z - M.NAVIO.z) < 190 || M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < 105) || this.tub.some(o => hypot(o.hx - x, o.hz - z) < 140)) continue; this.tub.push({ x, z, hx: x, hz: z, yaw: rnd() * 6.28, fuga: 0, tx: x, tz: z }); }
   }
   tubaroes(dt) {
     const js = [...this.js.values()], nad = js.filter(j => j.modo === 2 && j.fundo > 1.5 && !this.seguro(j.x, j.z) && !costa(j.x, j.z));
