@@ -530,6 +530,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - Quem está a até 8 m ganha `p.ouv` e vira a cabeça para quem fala (`viraPara`), concordando de vez em quando. Correr, bater ou agir desfaz.
 - Só a mão livre trabalha. Palavra nova: ponha na expressão do gesto em `GCON`.
 
+## Itens raros (26/12)
+- Os 11 (`SOLTOS.r_coracao` a `r_amuleto`) são iguais aos ícones, em três versões: de 160 a 660 triângulos na Leve e até 4,4 mil na Alta. Valem para o chão, para em cima do baú e para a mão, porque saem do mesmo `itemP`.
+- `giroG(F, em, perfil, o)`: peça redonda feita de um perfil [raio, altura], para usar dentro de `SOLTOS`.
+- **`BRR`** diz a cor do brilho de cada um. `brilhaRaro` solta uma faísca de vez em quando em quem está no chão, até 20 m. Item raro novo: faça o `SOLTOS.r_nome` e ponha a cor em `BRR`. Na Alta, o que tem `g` acende à noite.
+
 ## Falta fazer
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
 - **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
@@ -687,6 +692,5 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
-- **Itens raros no chão (26/12):** agora caem e podem ser largados. Os 11 (`r_coracao`, `r_bussola`, `r_olho`, `r_presa`, `r_garra`, `r_veneno`, `r_negra`, `r_po`, `r_meteoro`, `r_lagrima`, `r_amuleto`) usam uma pedra colorida simples, em `SOLF`, logo antes de `itemP`. Faltam os modelos de verdade, iguais aos ícones, nas três versões (Leve, Média e Alta).
 - **Escada do casco do navio (`escL`):** funciona e tem as três versões, mas é simples. Pode ganhar um vão na borda (portaló), degraus gastos e corda com nós.
 - **Item em cima do baú (`topoBaus`):** usa os modelos de item no chão. As sementes usam o saquinho; falta um para cada semente.
