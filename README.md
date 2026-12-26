@@ -293,6 +293,8 @@ Um navio grande que chega, ancora no meio do mar por 15 minutos, vai embora e vo
 
 - **Regras em `servidor/navio.js`:** as fases (`nv.f`: 0 longe, 1 chegando, 2 ancorado, 3 indo embora), a área segura (`seguro`, até as boias, a 70 m), quem está a bordo (`aBordo`) e a loja. As fases continuam de onde estavam depois de uma atualização do jogo.
 - **Na área segura** jogador não ataca jogador, tubarão não morde e o polvo não aparece. A bordo a vida volta 3 por segundo.
+- **Preços (26/12):** coisa feita custa e vale um pouco mais que as partes. `precos.js` confere isso e se não dá para lucrar comprando e revendendo.
+- **Venda e ajuda têm o mesmo código `lv`:** com `k` é venda, com `id` é levantar quem caiu. Um engoliu o outro por um dia; `repetidos.js` agora acusa.
 - **Forma e preços em `public/mundo.js`:** `NAVIO` (lugar, tempos, medidas, obstáculos), `pisoNavio` (altura de cada ponto: convés, castelos, escadas, prancha, cais) e `LOJA`. Quem anda, no jogo e no servidor, usa `pisoNavio`.
 - **Loja:** `lc` compra e `lv` vende; o servidor responde `lj`. Vender rende até `TETO` moedas por pessoa em cada visita, e o Pó de Estrela é limitado a `LIM` por visita (`c.loj`). Comprar custa sempre mais do que vender rende.
 - **Desenho e tripulação em `public/navio.js`.** A tripulação só existe na tela de cada um; o servidor não sabe dela.
@@ -570,6 +572,8 @@ Na primeira abertura de cada aparelho (Ajustes em Auto), `avalia` mede de verdad
 - **Modelo da Alta pelo tamanho na tela** (`detD`): 32 m foram acertados em 1080 linhas. Com 591 linhas, o mesmo tamanho na tela acontece a 18 m.
 - **Ovo e trufa no chão:** o da Alta tem 5 mil triângulos. Três desenhos conforme a distância (`ovosNoChao`).
 - **Bichinhos** (`poeV`, `mandaV`): só vai para a placa quem a câmera vê.
+
+**Distâncias pela resolução em uso** (26/12): `PXD` (em `mede`) diz quantos pontos da tela um metro ocupa, comparado com um monitor de 1080 linhas. Na Média, árvore, pessoa, animal e horta trocam de modelo em `38`, `15` e `36` metros vezes `PXD` (nunca mais longe que a tabela de `QUALS`); na Alta do celular, `fm` e `fq` fazem o mesmo. Ilha com 24 pés de milho, na resolução 1x: de 178 para 134 mil triângulos. Prova: `pxd.corpo` (compara as imagens).
 
 **Terceira parte** (25/12, só na Alta, visual igual: `compara2.js` desenha o mesmo quadro com e sem a troca e mede a diferença). Correndo na ilha de teste (`pesopc.js`): de 298 para 188 mil triângulos por quadro.
 

@@ -175,7 +175,7 @@ class Mar {
 
   /* ── ações dos jogadores ── */
   acao(j, d) {
-    if (j.tom) { if (d.a === 'dt') this.desiste(j); else if (d.a === 'fala') this.jogo.fala(j, d); return; } if (d.a === 'lv') return this.ajuda(j, d.id);
+    if (j.tom) { if (d.a === 'dt') this.desiste(j); else if (d.a === 'fala') this.jogo.fala(j, d); return; } if (d.a === 'lv' && d.k === undefined) return this.ajuda(j, d.id);      // 'lv' com k é a venda no Navio Mercante, lá embaixo
     const c = j.conta, ag = Date.now(), casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null;
     const perto = (x, z, r) => hypot(j.x - x, j.z - z) < r, pe = j.modo === 0;
     const me = M.lugarDe(c.mv, 'mesa'), naMesa = !!casa && !!c.feitos.mesa && perto(casa.x + me[0], casa.z + me[1], 3.8), emCasa = !!casa && perto(casa.x, casa.z, casa.m.r * 1.35),
