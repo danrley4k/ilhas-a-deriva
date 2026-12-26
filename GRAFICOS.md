@@ -546,6 +546,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **`escL`:** dois batentes com balaústre, soleira e degraus gastos no meio (`gasta`), os de baixo com limo, e as cordas de subir com nós. Com chapa de aço (`nh`) tudo fica 3 cm mais para fora.
 - **Peso a mais no casco inteiro:** Leve até 0,5 mil triângulos, Média 3,3 mil, Alta 6,8 mil. Nenhuma chamada de desenho a mais.
 
+## Saquinho de cada semente e torrão de cada muda (26/12)
+- **`SOLTOS['s:' + planta]`** é o que aparece em cima do baú: saco de estopa aberto, com a faixa da cor da planta, os grãos de verdade (a mandioca é a rama cortada, a batata está brotando) e a colheita em miniatura do lado. **`SOLTOS['s:' + muda]`** é o pé novo com a terra embrulhada em estopa. **`SOLTOS['m:' + planta]`** é só o saco, para a mão de quem semeia (`sacoDe(k)`); o punhado que voa tem a cor do grão.
+- **Planta nova em `PLANTA`:** ponha a cor da faixa e as duas do grão em `SEMI`, o formato do grão em `T_` (dentro de `sacoS`) e a miniatura em `frutaS`. Sem isso ela usa o `saquinho` comum, sem erro.
+- **Peso** (Leve, Média e Alta): saco com tudo 0,5, 1,7 e 4,5 mil triângulos; muda 0,4 a 0,7, 1 a 2,1 e 2,5 a 3,9 mil.
+
 ## Falta fazer
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
 - **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
@@ -703,4 +708,3 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
-- **Item em cima do baú (`topoBaus`):** usa os modelos de item no chão. As sementes usam o saquinho; falta um para cada semente.
