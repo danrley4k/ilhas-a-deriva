@@ -1,8 +1,8 @@
 {
-  "id": "2026-12-26-mesa",
+  "id": "2026-12-26-sozinho",
   "t": [
-    "Bancada e forja novas: toque ou arraste os itens para a mesa e veja o que dá para fazer",
-    "Botão Receitas: toque em uma e os ingredientes vão para a mesa. O que falta fica em vermelho",
-    "Tocar no resultado faz na hora. Na forja, a lenha vai junto"
+    "O barco navega sozinho: abra o mapa, toque em uma ilha e em Ir sozinho",
+    "Ele desvia das ilhas e para na praia. Mexer no controle devolve o leme na hora",
+    "Dá para usar a mochila e o chat durante a viagem"
   ]
 }

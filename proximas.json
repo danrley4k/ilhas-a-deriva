@@ -1,16 +1,12 @@
 [
   {
-    "n": "Navegação automática",
-    "d": "Escolher uma ilha no mapa e o barco ir sozinho até lá",
+    "n": "Mais leve no celular",
+    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual",
     "f": 1
   },
   {
     "n": "Segunda fogueira",
     "d": "Ter 2 na ilha, para cozinhar e assar mais"
-  },
-  {
-    "n": "Mais leve no celular",
-    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual"
   },
   {
     "n": "Mais leve no computador",

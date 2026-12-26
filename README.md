@@ -429,6 +429,11 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - A pá em uma árvore plantada já crescida dá a muda e ela continua em pé, como nas outras. Crescendo ou cortada, ela sai do lugar.
 - Provas: `mudas2.js` (servidor) e `mudatela.js` (navegador).
 
+## Navegação automática (26/12, ideia do MAGO)
+
+- No mapa, escolher uma ilha mostra **Ir sozinho**. Já no leme, o barco sai na hora; senão, espera a pessoa pegar o leme (`AUE`). Vale para o próprio barco e para o de alguém do grupo. Mexer no controle devolve o leme; com uma janela aberta, ele continua.
+- `auCaminho` (`jogo.js`) procura o caminho numa grade de 14 m, longe da terra, dos píeres e do Navio Mercante, com folga pelo tamanho do barco, e endireita os trechos. `auLeme` faz o papel do controle: aponta, diminui nas curvas e na chegada, freia e, se travar, dá ré e traça de novo (até 4 vezes). Quem anda continua sendo `navega`, então velocidade, vento, batidas e a conferência do servidor não mudam.
+
 ## Vagas do píer e escada do navio (25 e 26/12)
 
 - **Vagas:** cada barco de cada morador tem um lugar fixo. Com mais de uma pessoa na ilha, ou com o 2º barco liberado (cais 5), sai da ponta do píer uma passarela com um braço por morador e uma vaga de cada lado: até 8. Medidas e contas em `mundo.js`: `ALA`, `bracos`, `ala`, `vagaP`. Servidor e tela usam a mesma conta (`vagaB` e `poeVaga`); `J.vp` é o número do morador. `noDeque` já inclui a passarela.
