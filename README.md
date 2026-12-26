@@ -734,6 +734,8 @@ Teste: `regram.js` (regras) e `criar.js` (navegador).
 
 `servidor/porta.js`. O dono (conta achada uma vez pelo apelido CR7 e guardada pelo número em `dono.json`, na pasta de dados) vê, em Menu, Conta, o botão **Fechar o jogo**. Todo mundo é avisado e sai em 30 segundos; só o dono entra até ele abrir de novo. Continua fechado mesmo se o servidor reiniciar. `/saude` mostra `aberto` e `dono`.
 
+**Construção livre do dono** (26/12): na ilha em que mora, o dono põe piso, parede, móvel, luz, cerca, bancada, cais e farol sem gastar material e em qualquer lugar: em cima da água rasa, no morro, na frente do píer, com árvore ou móvel no caminho. Quem decide é o servidor (`eDono` e `regraO`, em `servidor/mar.js`), pelo número da conta em `dono.json`; a página só mostra (`gratisK`, `miraObra`). As regras deixadas de lado ficam em `Mundo.livre(f)`. Continuam valendo: parede em piso, telhado em parede, nada repetido no mesmo lugar, os limites de quantidade e não ficar embaixo d'água. O que ele remove não devolve material. Ferramenta, equipamento e barco seguem pedindo material. Teste: `donocons.js`.
+
 ## Piratas
 
 - **A jangada deles é dura (25/12):** dá para ficar em pé nela, o mastro e o baú seguram quem anda, os barcos encostam no casco, e em movimento ela empurra o barco que está na frente. No navegador é o `NAV` dentro de `noConves`, `duros` e `barcosB`; no servidor, `noConves` em `mar.js`. Prova: `ondetela.js`.
