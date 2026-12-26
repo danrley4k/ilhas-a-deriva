@@ -838,3 +838,14 @@ Os logs do Intel UHD mostravam que baixar a resolução quase não ajudava: o pe
 - **Baleia e golfinhos** usam o modelo da Média de longe (72 m e 40 m), e a baleia atrás da câmera não é desenhada. **Ovos, trufas e afins** usam o modelo da Alta só até uns 8 m.
 - `detD()` começa 25% mais perto quando `JUNTA`. Para testar esse caminho em outra placa: `localStorage['ilhas-junta']='1'`.
 - O canvas não pede mais `stencil`, que o jogo não usa.
+
+## Menos triângulos na tela, sem mudar o visual (26/12)
+
+Medido em uma ilha cheia (30 árvores, 24 canteiros, casa, bancadas, 12 animais), em tela de celular deitado. Em um quadro comum, a Média caiu de cerca de 240 mil para 200 mil triângulos, e a Leve de 130 mil para 105 mil. Só sai o que não chega a um ponto da tela ou do mapa de sombra.
+
+- **`maioresT(p, x, f)`:** os triângulos maiores de um modelo, os que somam a parte `f` da área. `leveS(g, f)` é o mesmo modelo só com eles, com os mesmos pontos na placa e outra lista. Faz a sombra de animal, bicho e pessoa.
+- **Plantação:** no fim da lista de cada pedaço vão mais duas partes. `so` é a Leve sem os miúdos: faz a sombra e aparece de meia distância (49 m vezes `PXD`). `lo` agora tem três tamanhos (30%, 15% e 5%). `userData.nv` diz quantos detalhes a malha tem.
+- **Construções (Leve e Média):** `casaPassos` põe no fim da lista a mesma peça sem os triângulos de menos de 40 cm² (`userData.mg`). Ela faz a sombra, e `fatias` usa a parte dela nos pedaços a mais de 69 m vezes `PXD`.
+- **Ilha bem longe (`LONGE2`, `I.l2`):** o chão usa a versão `ll` (uma em cada cinco linhas da grade) e a árvore, a `Y`, que `ralaG` tira da `X` sozinha, com a mesma cor média. Árvore nova não precisa de modelo a mais.
+- Os miúdos da casa somem mais perto quando a tela tem menos pontos (`fk`), sempre do mesmo tamanho na tela. Golfinhos de longe usam a Leve também na Média.
+- A sombra do que está parado (`sol`) só é refeita a cada 0,4 s ou quando algo muda. Ao contar triângulos, ela não entra no quadro comum.

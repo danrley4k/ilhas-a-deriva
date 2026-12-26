@@ -148,7 +148,7 @@ Troque o `id` e as frases de `novidades.json` (até 6, curtas, para o jogador en
 - `public/horta.js` devolve **receitas** para `carneP` (não mais listas de peças): `canteiro(molhado)`, `planta(tipo, fase)` e `solto[tipo]` (a comida no chão). `Z(leve, média, alta)` diz quantas divisões cada parte tem.
 - **Planta nova:** ponha os lugares em `LUG`, a semente em `BROTO`, o desenho em `cada` e a comida em `solto`, e inclua o nome na lista que liga `SOLTOS` a `mHo().solto`, em `jogo.js`. Enquanto não tiver desenho, aparece a planta da batata, sem dar erro.
 - **Terra arada (`arado(molhado)`):** feita com a enxada, do tamanho do canteiro e sem a madeira. Já tem as três versões, com o mesmo relevo do canteiro.
-- Cada ilha continua com uma malha só (`I.cog`, material `mHor`), montada em passos por `juntaCo`. A Média e a Alta levam no fim uma cópia da Leve, que faz a sombra, o reflexo e o de longe (40 m na Média, 48 m na Alta). O vento balança as folhas pela altura.
+- Cada ilha continua com uma malha só (`I.cog`, material `mHor`), montada em passos por `juntaCo`. A Média e a Alta levam no fim uma cópia da Leve, que faz a sombra, o reflexo e o de longe (40 m na Média, 48 m na Alta). A sombra e a meia distância usam a Leve sem os triângulos miúdos, tirados sozinhos por `meiosH`. O vento balança as folhas pela altura.
 - Peso de um canteiro com a planta pronta: Leve de 0,8 a 1,1 mil triângulos, Média de 2,8 a 3,6 mil, Alta de 11 a 13 mil. Antes eram 1,4 a 2,3 mil nas três.
 
 ## Pesca (três versões)
