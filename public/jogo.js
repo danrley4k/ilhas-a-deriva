@@ -5491,8 +5491,37 @@ function poseF(e,dt,d){
  const c=b.corpo;c.rotation.set(sin(f+.6)*.09*co*w,0,sin(f)*.03*w*(1-co));c.scale.set(1+.07*h,1-.10*h+(1-w)*.012*sin(t*2),1+.05*h);
  const ol=clamp(dif(e.g.rotation.y,atan2(PL.x-e.x,PL.z-e.z)),-.8,.8)*(d<18&&A>.3?1:0);e.ol=lerp(e.ol||0,ol,1-Math.exp(-dt*6));
  b.cab.rotation.set((u?.16:.10)-.16*A*(1-k2)-.30*k1*(u?0:1)+.22*k2+sin(t*.9)*.05*(1-A)+er*.6,e.ol+sin(t*.5)*.25*(1-A)*(1-w),0);b.boca.rotation.x=.004+A*(.14+.05*sin(t*7))+.50*k1+.12*k2*(1-k2);b.rb.rotation.set(u?0:.25-.55*A,sin(t*(A>.5?3:1.6))*.22,0);if(W)remaF(e,b,W,max(0,1-k1-k2))}
+/* ───────── o polvo abraça o barco, e o fim dele ─────────
+   Entre um golpe e outro, o tentáculo sobe pelo costado, passa por cima da borda, deita no convés e aperta (e.abr: w quanto está abraçado, r e hd: onde está a borda e a altura do convés, ap: o aperto).
+   As juntas seguem um caminho de pontos no plano do tentáculo. Só desenho: quem bate, quando e onde continua vindo do servidor */
+const CAMP=[],angP=new Float64Array(7);
+function caminhoP(L,n,passo){let i=0,f=0,x=L[0][0],y=L[0][1],a0=0;for(let k=0;k<n;k++){let falta=passo,X=x,Y=y;while(falta>1e-6&&i<L.length-1){const A=L[i],B=L[i+1],l=hypot(B[0]-A[0],B[1]-A[1])||1e-6,r=l*(1-f);if(r>falta){f+=falta/l;falta=0}else{falta-=r;i++;f=0}const C=L[min(i,L.length-1)],D=L[min(i+1,L.length-1)];X=lerp(C[0],D[0],f);Y=lerp(C[1],D[1],f)}
+  let a=falta>passo*.5?a0+.55:atan2(X-x,Y-y);while(a-a0>PI)a-=2*PI;while(a-a0<-PI)a+=2*PI;angP[k]=a-a0;a0=a;x=X;y=Y}return angP}
+function abracaP(e,dt,t,Q_,b,g){const q=e.abr||(e.abr={w:0,r:-1,hd:-99,ts:0,s:(e.id*1.7)%6.28,ap:0,ta:2+random()*3}),s=sin(e.yaw),c=cos(e.yaw);
+ if((q.ts-=dt)<=0){q.ts=.25;q.r=-1;for(let r=.15;r<3.2*Q_&&q.r<0;r+=.15)if(noConves(e.x+s*r,e.z+c*r)>-50){q.r=r;q.hd=noConves(e.x+s*(r+.45),e.z+c*(r+.45));if(q.hd<-50)q.hd=noConves(e.x+s*r,e.z+c*r)}}
+ const quer=q.r>0&&e.nas>.97&&g<0&&sin(t*.40+q.s)>-.60;q.w=clamp(q.w+(quer?dt*1.25:-dt*(g>=0?7:1.5)),0,1);if(q.w<=.002)return;
+ const alto=q.hd>.95,bo=alto?.86:.14,W=ss(0,1,q.w);if(q.w>.95&&(q.ta-=dt)<0){q.ta=2.6+random()*2.6;q.ap=1;if(hypot(PL.x-e.x,PL.z-e.z)<45){const x=e.x+s*(q.r+.1),z=e.z+c*(q.r+.1);solta(x,q.hd+bo+.1,z,'#c79458',[3,6,10][QL],{e:.5*Q_,vy:2.0,f:1.4});solta(e.x+s*q.r*.7,.2,e.z+c*q.r*.7,'#eafffb',[3,6,10][QL],{e:.5*Q_,vy:1.6,f:1})}}
+ q.ap=max(0,q.ap-dt*1.25);const a=sin(PI*q.ap),R=q.r,H=q.hd+bo-e.y,D=q.hd-e.y,on=.05*Q_*sin(t*2.1+q.s),L=CAMP;
+ L[0]=[0,0];L[1]=[R-(.44-.06*a)*Q_,H*.60];L[2]=[R-.10*Q_,H+(.26-.10*a)*Q_];L[3]=[R+.42*Q_,H+(.10-.14*a)*Q_];L[4]=[R+(.86-.10*a)*Q_,D+(alto?.42:.20)*Q_];L[5]=[R+(1.42-.22*a)*Q_,D+.17*Q_+on];L[6]=[R+(1.92-.34*a)*Q_,D+.36*Q_-on];L[7]=[R+(1.86-.40*a)*Q_,D+.80*Q_];L[8]=[R+(1.50-.34*a)*Q_,D+.86*Q_];L[9]=[R+(1.46-.3*a)*Q_,D+.60*Q_];
+ const A=caminhoP(L,7,.62*Q_);for(let i=0;i<7;i++){const r=b['s'+i].rotation;r.x=lerp(r.x,A[i],W);r.z=lerp(r.z,.07*sin(t*1.15-i*.75+q.s)*(i>0?1:.4)+(i>3?.10*sin(t*.6+q.s):0),W)}}
+// tentáculo cortado: estremece, amolece, cai para fora do barco e afunda
+function morreT(e,dt){const t0=e.cai,t=e.cai+=dt,b=e.b,Q_=e.tam||1,m=e.mo||(e.mo={y:e.y-ondaR(e.x,e.z),x:Array.from({length:7},(_,i)=>b['s'+i].rotation.x),z:Array.from({length:7},(_,i)=>b['s'+i].rotation.z)}),k=pow(ss(.30,1.45,t),1.5),pas=v=>t0<v&&t>=v,s=sin(e.yaw),c=cos(e.yaw),perto=hypot(PL.x-e.x,PL.z-e.z)<60;b.m.material=t<.10?mBiF:mBi;
+ for(let i=0;i<7;i++){const r=b['s'+i].rotation,tr=sin(t*58+i*1.9)*.10*(1-ss(.15,.45,t)),mo=.11*sin(t*3.1-i*.85)*ss(1,1.5,t);r.x=lerp(m.x[i],i?-.17-.05*sin(i*2.1):-.62,k)+tr+mo;r.z=lerp(m.z[i],.10*e.la*sin(i*1.3+1),k)}
+ e.y=ondaR(e.x,e.z)+m.y-.25*Q_*k-pow(max(0,t-1.9),1.5)*.62*Q_;e.g.position.y=e.y;if(!perto)return;
+ if(pas(.02))solta(e.x,e.y+1.3*Q_,e.z,'#43204f',[6,12,20][QL],{e:.5*Q_,f:2,vy:1.8,g:-9,s:.055,v:.8});
+ for(let j=0;j<4;j++)if(pas(1.16+j*.06)){const r=-(.6+j*.95)*Q_,x=e.x+s*r,z=e.z+c*r,y=ondaR(x,z);solta(x,y+.1,z,'#eafffb',[5,9,15][QL],{e:.6*Q_,vy:3.2-.4*j,f:1.8});if(QL)ondinha(x,z,.8)}
+ if(t>1.4&&t<4&&random()<dt*[6,12,20][QL]){const r=-random()*2.6*Q_;solta(e.x+s*r,ondaR(e.x,e.z)+.05,e.z+c*r,'#e6fbff',1,{e:.4,vy:.7,f:.3,g:-2.4,s:.05,v:.5})}}
+// a cabeça: solta tinta, tomba de lado, murcha e afunda. A tinta (TIN) usa a mesma malha do vulto
+const TIN={on:false,t0:0,x:0,z:0,r:1};
+function morreO(e,dt){const t0=e.cai,t=e.cai+=dt,b=e.b,Q_=e.tam||1,m=e.mo||(e.mo={y:e.y-ondaR(e.x,e.z),yaw:e.yaw}),pas=v=>t0<v&&t>=v,perto=hypot(PL.x-e.x,PL.z-e.z)<70,k=ss(.45,2.1,t),tr=1-ss(.2,.65,t);b.m.material=t<.14?mBiF:mBi;
+ e.y=ondaR(e.x,e.z)+m.y+.10*sin(t*2.2)*Q_*(1-k)-.12*Q_*k-pow(max(0,t-2.5),1.5)*.60*Q_;e.g.position.y=e.y;e.g.rotation.set(-.30*k+sin(t*47)*.05*tr,m.yaw+.35*k*e.la,e.la*1.02*k+sin(t*39)*.10*tr);
+ b.corpo.scale.set(1+.13*k+.06*sin(t*30)*tr,1-.27*k-.06*sin(t*30)*tr,1-.05*k);for(const s of LADO)b[s>0?'bE':'bD'].rotation.set(lerp(0,.75,k)+.10*sin(t*2.6+s),s*.25*k,-s*.45*k);
+ if(pas(.05)){TIN.on=true;TIN.t0=uT.value;TIN.x=e.x;TIN.z=e.z;TIN.r=Q_}if(!perto)return;const s=sin(e.yaw),c=cos(e.yaw);
+ if(t<.9&&random()<dt*[16,34,60][QL])solta(e.x+(.93*c-.03*s)*Q_,e.y+.45*Q_,e.z+(-.93*s-.03*c)*Q_,'#2a1436',1,{e:.15*Q_,f:.7,vy:3.4*(1-t*.6),vx:1.3*c,vz:-1.3*s,g:-9,s:.085,v:.9});
+ if(pas(1.45)){const y=ondaR(e.x,e.z);solta(e.x,y+.1,e.z,'#eafffb',[10,18,30][QL],{e:1.2*Q_,vy:3,f:2.2});if(QL)ondinha(e.x,e.z,1)}
+ if(t>1.8&&t<4.8&&random()<dt*[8,18,32][QL])solta(e.x,ondaR(e.x,e.z)+.05,e.z,'#e6fbff',1,{e:.8*Q_,vy:.9,f:.4,g:-2.4,s:.06,v:.6})}
 // caiu: o lobo e o urso tombam de lado; a cobra vira de barriga
-function caiF(e,dt){const t0=e.cai,t=e.cai+=dt,k=min(1,t/.5),q=k*k*(3-2*k),b=e.b,s=e.f.e;if(e.f.mol){for(const n of['s0','s1','s2','s3','s4','s5','s6'])if(b[n])b[n].rotation.x=lerp(b[n].rotation.x,sin(t*9+n.charCodeAt(1))*.35,1-Math.exp(-dt*6));e.y-=dt*(1.2+t*2.6);e.g.position.y=e.y;if(t0<.05||t0<.6&&t>=.6)solta(e.x,.1,e.z,'#eafffb',12,{e:1.2,vy:4,f:2});return}
+function caiF(e,dt){if(e.f.mol){e.k==10?morreO(e,dt):morreT(e,dt);return}const t0=e.cai,t=e.cai+=dt,k=min(1,t/.5),q=k*k*(3-2*k),b=e.b,s=e.f.e;
  if(t<.7)e.b.m.material=mBi;e.g.rotation.set(0,e.g.rotation.y,q*(e.k==8?PI:PI*.5)*e.la);e.g.position.y=e.y+(e.k==8?.14*q:e.k==7?.34*q:.13*q)*s+sin(PI*k)*.22*s-max(0,t-1.7)*1.1*s;
  for(const n in b)if(b[n].isBone&&/^[ft]\db?$/.test(n))b[n].rotation.x=lerp(b[n].rotation.x,n[2]?.5:-.25+(n[0]=='t'?.4:0),1-Math.exp(-dt*5));if(b.cab)b.cab.rotation.x=lerp(b.cab.rotation.x,.35,1-Math.exp(-dt*4));if(b.boca)b.boca.rotation.x=.3;
  if(t0<.42&&t>=.42&&hypot(PL.x-e.x,PL.z-e.z)<60)solta(e.x,e.y+.1,e.z,e.k==7?'#ffffff':'#d9c8a0',round(8*s),{e:1.1*s,f:1.8,vy:1.6,g:-6,s:.09,c:.6})}
@@ -5504,18 +5533,21 @@ function bichoM(e,dt,q){
  if(e.k==10){e.y=a-(1.9*(1-n)+.24)*Q_+sin(t*1.1)*.07;e.g.position.set(e.x,e.y,e.z);e.g.rotation.set(sin(t*.9)*.05,e.yaw,sin(t*.7)*.05);b.corpo.scale.set(1+.04*sin(t*1.6)+.08*h,1-.05*sin(t*1.6)-.10*h,1);if(Q_>1.15&&n>.9&&d<70){e.ja=(e.ja??2+random()*3)-dt;if(e.ja<0)e.ja=4+random()*5;if(e.ja<.8&&random()<dt*(QL?46:22)){const c=cos(e.yaw),s=sin(e.yaw);solta(e.x+(.93*c-.03*s)*Q_,e.y+.52*Q_,e.z+(-.93*s-.03*c)*Q_,'#eafffb',1,{e:.12*Q_,f:.5,vy:4.6,vx:1.1*c,vz:-1.1*s,g:-9,s:.075,v:.95})}}for(const s of LADO)b[s>0?'bE':'bD'].rotation.set(sin(t*1.1+s)*.07,sin(t*.8+s*2)*.12,s*(sin(t*1.3+s)*.09-.03))}
  else{e.y=a-(4.4*(1-n)+.35)*Q_;e.g.position.set(e.x,e.y,e.z);e.g.rotation.set(0,e.yaw,0);const k1=g>=0?ss(0,.30,g)*(1-ss(.40,.5,g)):0,k2=g>=0?ss(.40,.5,g)*(1-ss(.62,.85,g)):0,D=clamp(((e.v||e.dg||3)/Q_-1)/3.6,0,1);if(e.v)e.dg=e.v;
   for(let i=0;i<7;i++){const s=b['s'+i],o=(1-k2)*(1-k1*.6);s.rotation.set((sin(t*1.35-i*.7)*.13+.045*i-.06)*o-.20*k1*(i<5?1:-.6)+lerp(BATE1[i],BATE2[i],D)*1.42*k2+h*.10*(i>2?-1:0),0,sin(t*1.05-i*.8+1)*.12*o)}
+  abracaP(e,dt,t,Q_,b,g);
   if(g0<.5&&g>=.5){const x=e.x+sin(e.yaw)*(e.dg||3),z=e.z+cos(e.yaw)*(e.dg||3);if(d<40){const yb=max(.6,noConves(x,z,8)+.2);solta(x,yb,z,'#eafffb',Q_>1?20:12,{e:.8*Q_,vy:3.6,f:3});solta(x,yb,z,'#c79458',Q_>1?9:4,{e:.6,vy:2.4,f:2});sonoro('tentaculo',x,z,50);if(!calmo&&d<14)tremor=max(tremor,.30*(1-d/14))}}
   if(e.nas<.9&&random()<dt*26&&d<60)solta(e.x,a+.1,e.z,'#f2fffd',2,{e:.8,vy:3,f:1.6,g:-8,s:.07})}
  if(e.dor<=0)e.im=0;else if(!e.im){e.im=1;if(d<50){const y=e.y+(e.k==9?1.7:1)*Q_;impacto(e.x,y,e.z,.9,0);solta(e.x,y,e.z,'#5b2b6e',8,{f:3,vy:2.4,g:-9,s:.05,v:.5})}}
  {const n=QL>0&&d<detD()*2+(e.det?1:0)&&temB(e.km,QL)?QL:0;if(n!==(e.det||0)){e.det=n;e.b.m.geometry=moldeB(e.km,n).g}}
  const v=e.nas>.6;e.b0.visible=e.b1.visible=v;if(v){const y=a+(e.k==9?.8+2.7*Q_:1.35*Q_+(Q_>1?.5:0)),w=.95*min(1.5,Q_),q=max(.001,e.hp/100);e.b0.position.set(e.x,y,e.z);e.b0.scale.set(w+.08,.17,1);e.b1.position.copy(e.b0.position);e.b1.center.set(.5/q,.5);e.b1.scale.set(w*q,.1,1)}}
 /* vulto do polvo por baixo d'água: aparece antes dele subir e depois fica mais fraco, embaixo da jangada. Uma chamada, só enquanto ele está ali */
-const mVul=(()=>{const m=new T.Mesh(new T.PlaneGeometry(2,2,12,12).rotateX(-PI/2),new T.ShaderMaterial({uniforms:{...U,uA:{value:0}},transparent:true,depthWrite:false,vertexShader:MARV+`varying vec2 vL;void main(){vL=position.xz;vec4 w=modelMatrix*vec4(position,1.);
+const mVul=(()=>{const m=new T.Mesh(new T.PlaneGeometry(2,2,12,12).rotateX(-PI/2),new T.ShaderMaterial({uniforms:{...U,uA:{value:0},uTi:{value:0}},transparent:true,depthWrite:false,vertexShader:MARV+`varying vec2 vL;void main(){vL=position.xz;vec4 w=modelMatrix*vec4(position,1.);
  w.y=marY(w.xz)+.09;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uT,uA;varying vec2 vL;void main(){float d=length(vL),g=atan(vL.y,vL.x)*8.+sin(d*7.-uT*1.6)*1.3+sin(uT*.7)*.6,b=1.-smoothstep(.26,.62,d),r=smoothstep(.10,.55,cos(g)*.5+.5-d*.50)*(1.-smoothstep(.66,1.,d));gl_FragColor=vec4(.008,.030,.055,max(b,r*.85)*uA);
+ fragmentShader:`uniform float uT,uA,uTi;varying vec2 vL;void main(){float d=length(vL),g=atan(vL.y,vL.x)*8.+sin(d*7.-uT*1.6)*1.3+sin(uT*.7)*.6,b=1.-smoothstep(.26,.62,d),r=smoothstep(.10,.55,cos(g)*.5+.5-d*.50)*(1.-smoothstep(.66,1.,d));gl_FragColor=vec4(.008,.030,.055,max(b,r*.85)*uA);
+ // tinta do polvo: a mancha abre e se desfaz
+ if(uTi>0.){vec2 p=vL+vec2(.07,-.05)+.10*sin(vL.yx*vec2(3.1,3.9)+vec2(1.,2.6)+uTi*2.)+.075*sin(vL.yx*vec2(11.,9.7)+vec2(.4,4.)-uT*.25);p+=.045*sin(p.yx*vec2(19.,23.)+uT*.35);float D=length(p),R=.18+.66*sqrt(uTi),q=smoothstep(1.,.25,D/R),w=.5+.5*sin(p.x*13.+4.*sin(p.y*9.+uT*.3));gl_FragColor=vec4(mix(vec3(.016,.006,.028),vec3(.060,.028,.090),w*q),min(1.,q*1.4)*uA*(.82+.18*w));}
  #include <colorspace_fragment>
 }`}));m.renderOrder=5.5;m.visible=false;m.frustumCulled=false;S.add(m);return m})();
-function vulto(){if(!GBI[700]&&PL.bordo&&KJ().nau){preparaB(69,0,-1);preparaB(70,0,-1)}let c=null,x=0,z=0,n=0;for(const e of BI.values())if(e.f.mol){if(e.k==10)c=e;else if(!e.cai){x+=e.x;z+=e.z;n++}}const u=mVul.material.uniforms.uA,q=c&&!c.cai?c.nas||0:0;if(!q||hypot(c.x-PL.x,c.z-PL.z)>70){mVul.visible=false;return}
+function vulto(){if(!GBI[700]&&PL.bordo&&KJ().nau){preparaB(69,0,-1);preparaB(70,0,-1)}let c=null,x=0,z=0,n=0;for(const e of BI.values())if(e.f.mol){if(e.k==10)c=e;else if(!e.cai){x+=e.x;z+=e.z;n++}}const u=mVul.material.uniforms.uA,q=c&&!c.cai?c.nas||0:0,ti=mVul.material.uniforms.uTi;ti.value=0;if(TIN.on&&!q){const v=(uT.value-TIN.t0)/9;if(v>1||v<0||hypot(TIN.x-PL.x,TIN.z-PL.z)>90){TIN.on=false;mVul.visible=false;return}ti.value=max(.001,v);u.value=ss(0,.05,v)*(1-ss(.45,1,v))*.92;mVul.position.set(TIN.x,0,TIN.z);mVul.scale.setScalar(6.5*TIN.r);mVul.rotation.y=TIN.t0%6;mVul.visible=true;return}if(!q||hypot(c.x-PL.x,c.z-PL.z)>70){mVul.visible=false;return}
  u.value=ss(0,.16,q)*(1-.45*ss(.45,1,q))*.78;if(n==4)mVul.position.set(x/4,0,z/4);else if(!mVul.visible)mVul.position.set(c.x,0,c.z);mVul.scale.setScalar((6.4+3.2*ss(0,.8,q))*(c.tam||1));mVul.rotation.y=c.yaw;mVul.visible=true}
 // o polvo está segurando esta jangada?
 const presa=()=>{for(const e of BI.values())if(e.k==9&&!e.cai&&hypot(e.x-B.x,e.z-B.z)<6*(e.tam||1))return true;return false};
@@ -5527,7 +5559,7 @@ function vivaQ(o,dt,x,y,z,D,r=2.4,minimo=1){const n=(D>10||!QL)&&!naVista(x,y,z,
 function bichos(dt){
  navios(dt);boiaParados(dt);tirosB(dt);const q=1-Math.exp(-dt*9);uBra.value=.6+.22*sin(uT.value*2.6);
  for(const e of BI.values()){
-  if(e.p){pirata(e,dt,q);continue}if(e.cai){e.f.fera?caiF(e,dt):caiB(e,dt);if(e.cai>2.6)tiraB(e);continue}if(e.f.mol){bichoM(e,dt,q);continue}
+  if(e.p){pirata(e,dt,q);continue}if(e.cai){e.f.fera?caiF(e,dt):caiB(e,dt);if(e.cai>(e.f.mol?5.2:2.6))tiraB(e);continue}if(e.f.mol){bichoM(e,dt,q);continue}
   const mx=e.tx-e.x,mz=e.tz-e.z;if(hypot(mx,mz)>8){e.x=e.tx;e.z=e.tz}else{e.x+=mx*q;e.z+=mz*q}e.yaw+=dif(e.yaw,e.ty)*q;e.dor=max(0,e.dor-dt);
   let h=altI(e.I,e.x,e.z)-e.I.sink;const g0=e.golpe,bo_=h<.2?ondaR(e.x,e.z,1)-(e.f.fera?e.k==8?.12:.62:.34)*e.f.e:-99;e.na=bo_>h+.05;if(e.na){h=bo_;if(e.vs>.6&&random()<dt*e.vs*3.2&&hypot(e.x-PL.x,e.z-PL.z)<60)solta(e.x+(random()-.5)*.8,.1,e.z+(random()-.5)*.8,'#f2fffd',2,{f:1.3,vy:1.7,s:.05*e.f.e,v:.6})}if(e.saP>0){e.saP-=dt;h+=sin(PI*clamp(1-e.saP/e.saT,0,1))*(e.k==3?1.7:.95)}e.y=e.y==null?h:e.saP>0?h:lerp(e.y,h,1-Math.exp(-dt*14));e.vs=lerp(e.vs,e.v||0,1-Math.exp(-dt*10));e.passo+=dt*(2+e.vs*1.7);if(e.golpe>=0&&(e.golpe+=dt)>.85)e.golpe=-1;
   const d=hypot(PL.x-e.x,PL.z-e.z);if(d<32&&e.vs>.4&&e.I.m.b=='vulcao'&&random()<dt*9&&lavaEm(e.I,e.x,e.z))solta(e.x,e.y+.1,e.z,'#ff8a2a',2,{e:.9*e.f.e,f:1,vy:2.4,g:-5,s:.045,v:.7});      // atravessando a lava: fagulhas

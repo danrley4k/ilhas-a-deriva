@@ -535,6 +535,12 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - `giroG(F, em, perfil, o)`: peça redonda feita de um perfil [raio, altura], para usar dentro de `SOLTOS`.
 - **`BRR`** diz a cor do brilho de cada um. `brilhaRaro` solta uma faísca de vez em quando em quem está no chão, até 20 m. Item raro novo: faça o `SOLTOS.r_nome` e ponha a cor em `BRR`. Na Alta, o que tem `g` acende à noite.
 
+## Polvo: abraço e morte (26/12)
+- **Abraço (`abracaP`):** entre um golpe e outro, o tentáculo sobe pelo costado, passa por cima da borda, deita no convés e aperta de vez em quando. Acha a borda sozinho com `noConves` (4 vezes por segundo), então vale para a jangada e para qualquer navio. É só desenho: `golpe`, dano e lugar continuam vindo do servidor, e no começo do golpe ele solta o barco.
+- `caminhoP(L, n, passo)`: dá o ângulo de cada junta para o tentáculo seguir os pontos de `L`. Serve para outros bichos de juntas em fila.
+- **Morte:** `morreT` (tentáculo estremece, amolece, cai para fora e afunda) e `morreO` (a cabeça solta tinta, tomba, murcha e afunda). Seguem a onda (`ondaR`) e somem em 5,2 s; os outros bichos continuam em 2,6 s (`bichos`).
+- **Tinta (`TIN`):** usa a mesma malha do vulto (`mVul`, uniforme `uTi`), sem chamada de desenho a mais.
+
 ## Falta fazer
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
 - **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
