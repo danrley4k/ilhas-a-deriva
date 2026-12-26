@@ -5,7 +5,7 @@ const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const M = require('./public/mundo.js');
 const { ranking } = require('./servidor/ranking.js'), { historico, soNovas } = require('./servidor/atualizacoes.js');
-const { Contas, nomeLimpo, nomeVale, corDe, mascara } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js'), { Aparelhos } = require('./servidor/aparelhos.js');
+const { Contas, nomeLimpo, nomeVale, corDe, mascara } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js'), { Aparelhos, podeLer } = require('./servidor/aparelhos.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
@@ -55,6 +55,7 @@ const servidor = http.createServer((req, res) => {
   }
   if (url === '/proximas') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(PROX); return; }
   if (url === '/atualizacoes') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(HIST); return; }
+  if (url === '/quedas') { const pode = req.method === 'GET' && podeLer(req.headers['x-chave']); res.writeHead(pode ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(pode ? JSON.stringify({ medidas: aparelhos.lista(), quedas: aparelhos.q }) : '{}'); return; }      // só com a chave de leitura
   if (url === '/ranking') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(ranking(contas, jogo)); return; }
   if (url === '/nome') {                                // o apelido está livre?
     let n = ''; try { n = nomeLimpo(new URL(req.url, 'http://x').searchParams.get('n')); } catch (e) {} const vale = nomeVale(n), livre = vale && contas.livre(n);

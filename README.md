@@ -567,7 +567,7 @@ A aba "Próximas atualizações", na janela do botão de atualizações, vem de 
 
 - A página manda sozinha (`medeAp`, `quedaAp`, em `jogo.js`) e o servidor soma (`servidor/aparelhos.js`): **medida** (`ds`): modelo da placa, gráfico em uso e média de quadros por segundo, depois de 90 segundos jogando e a cada 10 minutos; **queda** (`dq`): 10 segundos abaixo de 30 quadros, ou de 70% do que vinha fazendo, com o tempo de cada parte, o que atrasou, resolução, triângulos e o tipo de lugar. No máximo uma a cada 5 minutos.
 - **Nunca entra apelido, conta, endereço nem hora do dia real.** Não acrescente nada que diga de quem é sem o dono pedir e sem mudar `privacidade.html`. Ficam em `placas.json` e `quedas.json`, na pasta de dados.
-- Só o dono vê (`dsv`): Menu, Conta, **Como roda nos aparelhos**, Ver e Copiar. Para investigar, ele cola o texto na conversa. `QDN` dá o nome de cada número. Mensagem com `q` número é a medida da internet: por isso o gráfico vai em `gr`.
+- Só o dono vê (`dsv`): Menu, Conta, **Como roda nos aparelhos**, Ver e Copiar. Para investigar, ele cola o texto na conversa, ou o Claude lê direto em `GET /quedas`, com a chave no cabeçalho `x-chave` (aprovado em 26/12). A chave só lê esta lista e nunca vai para o repositório: aqui fica a impressão dela (`LEITURA`, em `aparelhos.js`). Para cancelar, apague a impressão. `QDN` dá o nome de cada número. Mensagem com `q` número é a medida da internet: por isso o gráfico vai em `gr`.
 - Prova: `queda.corpo` (navegador).
 
 ## Qualidade automática
