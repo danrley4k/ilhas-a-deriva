@@ -720,7 +720,7 @@ Os piratas chegam em uma balsa de verdade: um barco de nível `JAN_NV` (5), de v
 
 ## Grupo dentro da conversa
 
-Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das abas: uma faixa com o nome e a vida de cada um. Tocada, a faixa abre as opções (sair, remover) no lugar das mensagens. Fechada a conversa, ele volta para o lugar dele na tela. Antes ele ia para o lado e ficava solto no meio da tela (no celular em pé, sumia). Prova: `grchat.corpo`.
+Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das abas: uma faixa com o nome e a vida de cada um. Tocada, a faixa abre as opções (sair, remover) no lugar das mensagens. Fechada a conversa, ele volta para o lugar dele na tela. Esse lugar é logo embaixo da vida e da missão (`--eb`), com duas pessoas por linha. A conversa fechada também passa por `ajeitaCht`: no computador ela sobe para cima de Criar e Construir, e mostra menos mensagens se encostar no grupo. Antes ele ia para o lado e ficava solto no meio da tela (no celular em pé, sumia). Prova: `grchat.corpo`.
 
 ## Ir sozinho pelo mapa
 

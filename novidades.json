@@ -1,7 +1,8 @@
 {
-  "id": "2026-12-27-grupo-na-conversa",
+  "id": "2026-12-27-grupo-na-tela",
   "t": [
-    "Com a conversa aberta, o grupo aparece dentro dela, com a vida de cada um",
-    "As mensagens novas de amigos aparecem em um número vermelho na aba"
+    "O grupo agora fica embaixo da sua vida, com duas pessoas por linha",
+    "Com a conversa aberta, ele aparece dentro dela",
+    "No computador, a conversa não passa mais por trás de Criar e Construir"
   ]
 }
