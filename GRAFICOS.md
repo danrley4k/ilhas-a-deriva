@@ -563,7 +563,7 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - `mioloQ(n, q, g)` é o lado de dentro quebrado. `DES` são as tábuas e os barris que boiam por uns 20 segundos (`mDes`, duas chamadas de desenho). `afundam(dt)` move tudo.
 - **Peso:** de 6 a 14 chamadas de desenho durante uns 10 segundos, só para quem está a menos de 160 m. Depois, nada.
 - **A janela "O navio afundou!"** agora espera uns 4 segundos (`depoisAf`), porque tapava a cena. O texto não mudou.
-- **Para o chat das regras, se quiser:** quando o barco dos piratas afunda, chamar `afundaBarco(N.g)` e esconder o `N.g` dá a mesma cena.
+- A balsa dos piratas e o navio pirata também usam a cena quando afundam (`navios`, `N.af`).
 
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
@@ -571,7 +571,7 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - Vêm nas próximas publicações, com o nome escrito aqui: barco machucado, parede da casa caindo, baú enterrado, mar que brilha de noite e aurora na ilha gelada.
 
 ## Falta fazer
-- **Navio pirata do mar aberto (27/12), a pedido do dono:** usa o barco de nível 12 dos jogadores com a vela preta (`COD`, em `servidor/corsario.js`), nas três versões. Falta o que faça dele um navio pirata de longe: caveira na vela, bandeira preta, casco mais escuro e remendado, e fumaça quando afunda. O casco (`casco(12)`) não pode mudar de medida: a tripulação anda por ele.
+- **Navio pirata do mar aberto (27/12), a pedido do dono:** usa o barco de nível 12 dos jogadores com a vela preta (`COD`, em `servidor/corsario.js`), nas três versões. Falta o que faça dele um navio pirata de longe: caveira na vela, bandeira preta, casco mais escuro e remendado. O casco (`casco(12)`) não pode mudar de medida: a tripulação anda por ele.
 - **Balsa dos piratas (27/12), a pedido do dono:** eles agora chegam na balsa de nível 5 com a vela preta e um canhão (`CODP`), pelos mesmos modelos dos barcos dos jogadores, nas três versões. Falta um enfeite só deles: caveira na vela, barris e remendos.
 - **Farol, colunas de fora (27/12):** as colunas de pedra dos níveis 4 e 5 agora são duras (`cf`, em `FAROL`, `mundo.js`: quantas, meia largura, quanto saem, altura). Se mudar o desenho delas em `torreP`, mude `cf` junto.
 - **Armadura em peças (26/12, à noite), a pedido do dono:** a de ferro e a de obsidiana agora são cinco peças separadas. No molde do equipamento (`moldePP`, `eq` 1): 71 e 72 capacete, 4 e 5 peito com ombreiras, 73 e 74 braçadeira, 75 e 76 coxa, joelho e canela, 77 e 78 cano da bota (ferro, obsidiana). Mão, calça e bota mudam de cor em `corRoupa`. O capacete é a forma do reforçado em metal, e o pé é a bota de sempre pintada: falta um elmo próprio e o pé de placas, nas três versões. O guarda do navio usa a armadura inteira por `p.gua`.
