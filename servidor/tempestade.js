@@ -2,7 +2,7 @@
 /* tempestade no mar aberto: uma a cada 1 a 2 horas, na mesma hora para todos do mar. A hora sai do relógio (M.tmpEm), então reiniciar o servidor não muda nada.
    1 minuto de aviso (o vento sobe e o céu fecha), M.TMP.ch segundos com o mar bravo e M.TMP.fim para acalmar. A força de cada instante é M.tmpF(segundos desde o aviso), a mesma conta da página, que desenha as ondas com ela.
    Só pega quem está no mar aberto (marAberto, em feras.js). Perto das ilhas, no píer, na zona do Navio Mercante e em barco sem ninguém a bordo não acontece nada.
-   Onda: uma a cada M.TMP.onda segundos. De frente ou de costas para ela o barco não perde nada; de lado, perde uma parte da vida do casco (perde()). Os barcos grandes perdem menos.
+   Onda: uma a cada M.TMP.onda segundos, no rumo que ela tem naquele lugar (M.ondaDir: perto de uma ilha ela anda para a ilha). De frente ou de costas para ela o barco não perde nada; de lado, perde uma parte da vida do casco (perde()). Os barcos grandes perdem menos.
    Raio: o lugar aparece marcado RAIO_T segundos antes, um pouco à frente de quem navega; dá para virar ou frear.
    Caixas: restos de naufrágio boiando (b.cx na bolsa, b.tp é quando ela some), espalhadas perto de quem está no mar.
    Enquanto ela dura não aparece navio pirata nem polvo, e os piratas não atacam as casas.
@@ -41,7 +41,7 @@ module.exports = {
   ondaTmp() {
     for (const j of [...this.js.values()]) {
       if (!j.jg || !j.d || !(j.d[11] > -90) || !this.marAberto(j.jg[0], j.jg[1])) continue; const g = this.naJangadaDe(j); if (!g.length) continue;
-      const k = max(0, (abs(sin(j.d[10] - T_.dir)) - .2) / .8), d = round(M.VIDAJ(j.conta.feitos) * perde(j.conta.feitos) * novato(j) * k * (.85 + random() * .3)); for (const o of g) manda(o, { t: 'on', k: r2(k), d }); if (d > 0) this.gastaJ(j, d);
+      const k = max(0, (abs(sin(j.d[10] - M.ondaDir(this.ils, j.jg[0], j.jg[1]))) - .2) / .8), d = round(M.VIDAJ(j.conta.feitos) * perde(j.conta.feitos) * novato(j) * k * (.85 + random() * .3)); for (const o of g) manda(o, { t: 'on', k: r2(k), d }); if (d > 0) this.gastaJ(j, d);
     }
   },
   raiosTmp() {
