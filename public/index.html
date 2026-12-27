@@ -432,6 +432,7 @@ body.fosco .cx{background:#06303fa3;-webkit-backdrop-filter:blur(10px) saturate(
 .cx .l{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .topo{display:flex;justify-content:space-between;align-items:center;gap:10px}.topo h2{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* mochila e baú: nada rola. tamBolsa, no jogo.js, escolhe as colunas e o lado do quadrado (--q) pelo espaço da tela. .pe: em pé, um painel em cima do outro */
+.mvO{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:5px 13px;font-size:14.5px;white-space:nowrap}.mvO[hidden]{display:none}.mvO svg.i{width:19px;height:19px}@media(max-width:560px){#mesa.livro #mesaMv span{display:none}}
 #base{padding:6px;overflow:hidden}#base .cx{width:auto;max-width:100%;max-height:100%;overflow:hidden;padding:10px 14px 11px}#base .cx.pe{padding:10px}#base h2{font-size:23px}#base .topo{height:44px}
 #bauL{display:flex;gap:10px;justify-content:center;margin:0}.pe #bauL{flex-direction:column;gap:8px}
 /* a mochila aberta sozinha: sem o painel do outro lado, e com os desenhos menores */
@@ -552,7 +553,7 @@ button.bs{background:#ffffff33}.bs b em{font-style:normal;opacity:.75}.bs.f{box-
 </div></section>
 <div id="avM" role="status" hidden></div>
 <section id="mesa" class="tela modal" hidden role="dialog" aria-label="Criar"><div class="cx">
-  <div class="topo"><button id="ajBk" class="sec" hidden>Voltar</button><h2 id="mesaT">Criar</h2><span id="mesaC" class="cont">Dá para fazer agora</span><button id="fechaM" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
+  <div class="topo"><button id="ajBk" class="sec" hidden>Voltar</button><h2 id="mesaT">Criar</h2><span id="mesaC" class="cont">Dá para fazer agora</span><button id="mesaMv" class="sec mvO" hidden title="Mudar de lugar" aria-label="Mudar a bancada de lugar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="mover"></svg><span>Mudar de lugar</span></button><button id="fechaM" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
   <div id="mesaB" class="bcz"></div>
   <div id="livro"><div id="ofA" role="tablist"></div><div id="ofG"></div></div>
   <div id="ajd" hidden></div>
@@ -641,7 +642,7 @@ button.bs{background:#ffffff33}.bs b em{font-style:normal;opacity:.75}.bs.f{box-
   <div id="nvL"></div>
 </div></section>
 <section id="big" class="tela modal" hidden role="dialog" aria-label="Bigorna"><div class="cx">
-  <div class="topo"><h2 id="bgT">Bigorna</h2><div id="bgA" class="seg" role="tablist"><button role="tab" data-a="f">Forja</button><button role="tab" data-a="c">Consertar</button><button role="tab" data-a="a">Aprimorar</button><button role="tab" data-a="e">Especiais</button></div><b id="bgM" aria-label="Suas moedas"></b><button id="fechaBg" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
+  <div class="topo"><h2 id="bgT">Bigorna</h2><div id="bgA" class="seg" role="tablist"><button role="tab" data-a="f">Forja</button><button role="tab" data-a="c">Consertar</button><button role="tab" data-a="a">Aprimorar</button><button role="tab" data-a="e">Especiais</button></div><b id="bgM" aria-label="Suas moedas"></b><button id="bgMv" class="sec mvO" hidden title="Mudar de lugar" aria-label="Mudar de lugar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="mover"></svg><span>Mudar de lugar</span></button><button id="fechaBg" class="sec x" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" data-i="fechar"></svg></button></div>
   <p id="bgF" role="status"></p>
   <div id="bgL"></div>
   <div id="ofiB"></div>

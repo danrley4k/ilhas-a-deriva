@@ -798,7 +798,7 @@ Em Construir, Móveis (ou Plantio), Editar: apontar para o móvel e tocar em Mud
 
 - **Coisas da ilha (`c.co`):** mensagem `mc` (`id`, `x`, `z`, `r`, `n`), em `horta.js`. O móvel é o mesmo, com o que tem dentro e a fila dele. Cerca, terra arada e mudas ficam de fora.
 - **As primeiras** (bancada, forja, fogueira, coletor, farol, cocho e 1º baú) usam `mo` e `bm`, que já existiam.
-- Na página, `OBR.mudo` diz o que está sendo mudado. Com coisa dentro, só aparece Mudar, sem Remover. O baú também tem Mudar de lugar na tela dele. Prova: `mudar.corpo`.
+- Na página, `OBR.mudo` diz o que está sendo mudado. Com coisa dentro, só aparece Mudar, sem Remover. O baú, a fogueira, a forja e as bancadas também têm Mudar de lugar na tela deles (`mudaOf`), só na própria ilha. Prova dessa parte: `mudaof.corpo`. Prova: `mudar.corpo`.
 
 ## Animais, corda e baú da jangada
 
