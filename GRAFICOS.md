@@ -792,4 +792,4 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
-- **Muralha da ilha (27/12):** `public/muralha.js`, nova e simples: trecho de toras, trecho de pedra, portão e as três fases de gasto (`st`). Funciona nas três versões. Falta o acabamento: pedras da Alta com mais variação, musgo, tocha ou bandeira nos pilares, e uma queda animada quando um trecho cai (hoje são só lascas e poeira). Manter o número de triângulos: 60 trechos aparecem de uma vez.
+- **Muralha da ilha (27/12):** `public/muralha.js`, nova e simples: trecho de toras, de pedra e de pedra nível 2 (escura, com cintas de ferro), três alturas (`a`), portão e as três fases de gasto (`st`). Funciona nas três versões. Falta o acabamento: pedras da Alta com mais variação, musgo, tocha ou bandeira nos pilares, e uma queda animada quando um trecho cai (hoje são só lascas e poeira). Manter o número de triângulos: 60 trechos aparecem de uma vez.

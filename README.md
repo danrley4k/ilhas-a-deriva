@@ -737,14 +737,15 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 Regras em `servidor/muralha.js`, lugares e custos em `public/mundo.js` (`MURO`, `anel`, `trecho`), desenho em `public/muralha.js` e a tela em `public/jogo.js` (procure por `poeMuro`).
 
 - **Lugar:** 60 trechos fixos, uns 7 a 12 metros para dentro da beira da água. `anel` escolhe a volta que desvia das árvores e das pedras do molde. O trecho 0 fica de frente para o píer. Quando a ilha cresce, a volta cresce junto e os trechos continuam os mesmos.
-- **Material:** madeira (8 troncos, 800 de vida) ou pedra (6 blocos, 2000). O portão custa um pouco mais e tem 80% da vida. Volta fechada tem sempre um portão. Remover devolve o material conforme a vida que sobrou.
+- **Material:** madeira (8 troncos, 800 de vida), pedra (6 blocos, 2000) ou pedra nível 2 (10 blocos e 2 barras de ferro, 4500). O portão custa um pouco mais e tem 80% da vida. Volta fechada tem sempre um portão. Remover devolve o material conforme a vida que sobrou.
+- **Altura:** normal (2,6 m), alta (3,6) e muito alta (4,6). Cada uma soma metade do custo e 25% da vida, segura flecha mais alta e não deixa pular por cima. `mudaMuro` diz o que muda em um trecho que já existe: nunca piora, o portão continua portão, só subir a altura cobra a diferença, e trocar o material devolve o da peça antiga.
 - **Portão:** abre para dono, quem mora junto, amigos e grupo, e por dentro para qualquer um. Aberto, passa quem quiser. Quem decide é o servidor (`mg`); a tela de quem é da casa já abre na hora.
-- **Quebrar:** qualquer arma (`mwb`, com o dano que ela dá em bicho), flecha, e canhão, que tira 700 do trecho do meio e 30% disso dos vizinhos. Vale com o dono fora do jogo. Não vale com escudo, nem para iniciante, amigo ou grupo.
+- **Quebrar:** qualquer arma (`mwb`, com o dano que ela dá em bicho), flecha, e canhão, que tira 1000 do trecho do meio e 30% disso dos vizinhos. Vale com o dono fora do jogo. Não vale com escudo, nem para iniciante, amigo ou grupo.
 - **Consertar:** `mwc` conserta e levanta o que caiu, menos o trecho que levou golpe nos últimos 10 segundos, e nunca com piratas na ilha.
 - **Ninguém atravessa:** `muroAnda` na tela e `barraMuro` no servidor. Os animais também respeitam (`linhasMuro`).
-- **Piratas:** o mapa deles (`chaoP`, `G.mu`) conta a muralha como parede: quebram o trecho mais barato. Do desembarque até o baú, no nível 14: 13 s sem ela, 34 s com madeira e 66 s com pedra.
+- **Piratas:** o mapa deles (`chaoP`, `G.mu`) conta a muralha como parede: quebram o trecho mais barato. Do desembarque até o baú, no nível 14: 12 s sem ela, uns 35 s com madeira, 50 a 65 s com pedra e uns 160 s com pedra nível 2 muito alta.
 - **Desenho:** a volta é dividida em 6 pedaços; só o que mudou é refeito, aos poucos. De longe aparece a versão da Leve.
-- Provas: `node -r ./contacrua.js muralha.js` (regras e piratas) e `muro.corpo` (fotos e colisão).
+- Provas: `node -r ./contacrua.js muralha.js` (regras e piratas), `muro.corpo` (fotos e colisão) e `muro4.corpo` (alturas e materiais).
 
 ## Navio pirata do mar aberto
 

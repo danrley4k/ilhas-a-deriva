@@ -1,12 +1,10 @@
 {
-  "id": "2026-12-27-muralha",
+  "id": "2026-12-27-muralha-alta",
   "t": [
-    "Muralha em volta da ilha, de madeira ou pedra: Criar, Ilha, Defesa",
-    "O portão abre para você, amigos e grupo. Quem é de fora tem de quebrar",
-    "Toda arma quebra muralha, e o canhão quebra mais rápido",
-    "Saque: um baú de cada vez, 20% de cada. Cada baú fica 8 horas fechado",
-    "O escudo da ilha liga depois de 3 baús ou quando o ladrão vai embora",
-    "Mochila cheia no saque: volte em 15 minutos e busque o resto"
+    "Muralha mais alta: escolha Normal, Alta ou Muito alta no botão de altura",
+    "Pedra nível 2: escura, com cintas de ferro, aguenta mais que o dobro da pedra",
+    "Para melhorar, toque no trecho que já existe: subir cobra só a diferença",
+    "O canhão ficou mais forte contra a muralha"
   ],
   "r": 1
 }
