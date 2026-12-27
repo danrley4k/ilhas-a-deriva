@@ -596,6 +596,15 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **`tingeAu()`**, no fim de `clima`, deixa a neve um pouco verde. **`CEUS` não mudou.**
 - **Peso:** nada longe do gelo, de dia ou em noite sem aurora. Com ela, de 3% a 10% do tempo do quadro, medido sem placa de vídeo.
 
+## Navio pirata com visual próprio (27/12)
+- **É o mesmo barco dos jogadores (`nauP`), com a cor 4.** Nenhuma medida mudou: casco, convés, mastro, canhões e escada ficam no lugar de sempre. Quem tomou uma balsa dos piratas (código 2048) tem o mesmo visual em todos os níveis.
+- `PIN`: casco escuro com uma faixa vermelha e convés gasto. `velhaN(F,i0)` escurece a madeira do ponto `i0` em diante; ferro, lampião e o que brilha ficam como são.
+- `caveN`: caveira de lenço vermelho com sabres cruzados, desenho nosso, dos dois lados da vela e da bandeira preta no topo do mastro. O pano tem a barra esfiapada e balança com o vento como antes.
+- `pirN`, só em casco de tábuas (nível 8 em diante): remendos pregados que seguem o casco (`pregaN`), espetos de ferro e a caveira da proa (`cavePN`). Ela fica no lugar do lampião da proa, e a luz dele acende os olhos dela de noite.
+- Machucado e afundando também valem para ele.
+- **Peso:** nenhuma chamada a mais. Triângulos do nível 12 (Leve, Média e Alta): 4,6 → 6,2 mil, 16,5 → 23,3 mil, 44,6 → 61,6 mil. De longe todos usam o da Leve.
+- Em todos os barcos: fechada uma fresta de luz no canto da popa (Média e Alta).
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -604,12 +613,12 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Baú enterrado:** `fazBen()` (em `MONTA`) monta o grupo da qualidade escolhida.
 - **Mar que brilha de noite:** nada a preparar. Está dentro dos materiais do mar, que já são aquecidos.
 - **Aurora:** nada a montar. `mAur` já nasce na cena, e o material é aquecido com os outros por `aqueceP`.
+- **Barcos dos piratas:** a balsa (`CODP`) e o navio (`CODN`), na versão de longe, estão em `MONTA`. **Se mudar `COD` em `servidor/corsario.js`, mude `CODN` junto.**
 - As seis peças desse pedido estão no ar.
 
 ## Falta fazer
 - **Tempestade no mar aberto (27/12), a pedido do dono:** as três versões já funcionam com o que existia: ondas maiores (`uMa.x`), água mais escura com espuma na crista (`uTmp`), céu e nuvens escuros, chuva deitada (`uVe`) e o risco do raio caindo na água (`RAL`, em `precipita`). Falta, se couber no desempenho: espuma comprida riscada pelo vento, borrifo na proa quando ela fura a onda, e a caixa de naufrágio própria (hoje é o baú de sempre meio afundado, `boiaCx`): caixote quebrado com tábuas e corda em volta. Para ver: `/admin`, Mais, Chamar uma tempestade.
 - **Lobo alfa (27/12), a pedido do dono:** `alfaG`, em `public/jogo.js` (molde 66), só repinta o lobo de branco com as costas cinza, e ele fica 1,55 vez maior. Falta um corpo próprio nas três versões: juba, cicatriz e o pelo eriçado. A pose do uivo já existe (`e.uvT`, em `poseF`), e a fúria do bando solta brasas (`e.fu`).
-- **Navio pirata do mar aberto (27/12), a pedido do dono:** usa o barco de nível 12 dos jogadores com a vela preta (`COD`, em `servidor/corsario.js`), nas três versões. Falta o que faça dele um navio pirata de longe: caveira na vela, bandeira preta, casco mais escuro e remendado. O casco (`casco(12)`) não pode mudar de medida: a tripulação anda por ele.
 - **Balsa dos piratas (27/12), a pedido do dono:** eles agora chegam na balsa de nível 5 com a vela preta e um canhão (`CODP`), pelos mesmos modelos dos barcos dos jogadores, nas três versões. Falta um enfeite só deles: caveira na vela, barris e remendos.
 - **Farol, colunas de fora (27/12):** as colunas de pedra dos níveis 4 e 5 agora são duras (`cf`, em `FAROL`, `mundo.js`: quantas, meia largura, quanto saem, altura). Se mudar o desenho delas em `torreP`, mude `cf` junto.
 - **Armadura em peças (26/12, à noite), a pedido do dono:** a de ferro e a de obsidiana agora são cinco peças separadas. No molde do equipamento (`moldePP`, `eq` 1): 71 e 72 capacete, 4 e 5 peito com ombreiras, 73 e 74 braçadeira, 75 e 76 coxa, joelho e canela, 77 e 78 cano da bota (ferro, obsidiana). Mão, calça e bota mudam de cor em `corRoupa`. O capacete é a forma do reforçado em metal, e o pé é a bota de sempre pintada: falta um elmo próprio e o pé de placas, nas três versões. O guarda do navio usa a armadura inteira por `p.gua`.

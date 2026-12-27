@@ -1,10 +1,8 @@
 {
-  "id": "2026-12-27-tempestade",
+  "id": "2026-12-27-navio-pirata",
   "t": [
-    "Tempestade no mar aberto: uma a cada 1 ou 2 horas, com 1 minuto de aviso",
-    "As ondas ficam bem maiores. De frente o barco aguenta; de lado, o casco perde vida",
-    "Raios caem no mar. O lugar aparece marcado antes, dá tempo de desviar",
-    "Caixas de naufrágio boiam durante a tempestade e aparecem no mapa",
-    "Perto das ilhas e no píer, você e o barco ficam seguros"
+    "Navio pirata com cara própria: casco escuro remendado e caveira na vela",
+    "Bandeira preta no topo do mastro e uma caveira na proa, com olhos que acendem de noite",
+    "A jangada tomada dos piratas também ganhou a vela e a bandeira"
   ]
 }
