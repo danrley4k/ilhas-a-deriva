@@ -559,6 +559,7 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Quanto pesa (só no computador, sem placa de vídeo):** a neblina toda soma de 7 a 15% ao quadro na Leve, perto de metade na água e metade nos cartões. Para baixar mais que isso só tirando cartão, e aí dá para ver.
 
 ## Falta fazer
+- **Painel Equipado (26/12, à noite):** a pessoa aparece na mochila pela função `fotoEu`, em `public/jogo.js`, com a luz do meio-dia só durante a foto. Se mudar o tamanho do boneco ou juntar luz na cena, confira a foto: ela esconde tudo que é filho de `S`, menos `H.g` e as luzes.
 - **Staff e fase beta (26/12, à noite):** `mStaff` e `pintaStaff`, em `public/jogo.js`: "Staff" em letras douradas em cima do nome do dono, com luz que passa (Leve), brilho que pulsa (Média) e faíscas (Alta). O aviso de fase beta da tela inicial é `#beta`, em `public/index.html`, só com transform e opacity.
 - **Escudo da ilha e nome de quem lutou (26/12, à noite):** `mEsc`, em `public/jogo.js`: parede de luz em volta da ilha saqueada (8 horas), uma casca só, com as três versões pela conta (`uQe`). `placa(nome, cor, st)`: nome vermelho que pulsa (st 1, derrotou alguém), contorno azul com escudo (st 2, protegido). Funcionam assim; se quiser caprichar, mantenha `st` e o tamanho da casca (`I.m.r*1.32`).
 - **Brilho do que a pessoa vai usar (26/12):** `mBri` e `BRI`, em `public/jogo.js`: hoje é o mesmo anel com luz fraca nas três versões. Pedido do dono: brilho fraco, só para diferenciar a coisa que está perto. Um desenho só; o tamanho de cada tipo está em `RBRI`.

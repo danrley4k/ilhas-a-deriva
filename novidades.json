@@ -1,8 +1,7 @@
 {
-  "id": "2026-12-26-jogar-tudo",
+  "id": "2026-12-26-equipado",
   "t": [
-    "Dá para jogar fora qualquer item da mochila, também as sementes e as mudas",
-    "Item raro pede confirmação antes de ir para o chão",
-    "Conserto: Pegar o que couber agora leva os itens raros"
+    "Painel Equipado novo: você aparece nele com a roupa e a arma",
+    "A arma da mão tem lugar próprio, com o dano. Arraste outra para lá e ela troca"
   ]
 }

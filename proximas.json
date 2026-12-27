@@ -1,12 +1,8 @@
 [
   {
-    "n": "Painel Equipado novo",
-    "d": "Mais bonito, e com a arma da mão aparecendo nele",
-    "f": 1
-  },
-  {
     "n": "Mais leve no celular",
-    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual"
+    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual",
+    "f": 1
   },
   {
     "n": "Segunda fogueira",
