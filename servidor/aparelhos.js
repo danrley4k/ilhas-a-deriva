@@ -19,10 +19,12 @@ class Aparelhos {
     if (v[0] >= 5000) { v[1] = Math.round(v[1] / v[0] * 2500); v[0] = 2500; }      // as medidas novas continuam pesando
     v[0]++; v[1] += f; v[2] = Math.min(v[2], f); v[3] = new Date(ag).toISOString().slice(0, 10); this.l.set(k, v); this.sujo = true; return true;
   }
+  // a versão da página que mediu: quem não recarregou continua na antiga. Página que não sabe a sua sai com ? depois da versão do servidor
+  pag(d) { return limpa(d.v, 12) || this.versao + '?'; }
   // uma queda. n: os números, na ordem de quedaAp (jogo.js)
   queda(j, d, ag = Date.now()) {
     const g = limpa(d.g, 48); if (ag - (j.apQ || 0) < ESPERAQ || !g || ![0, 1, 2].includes(d.gr) || !Array.isArray(d.n) || d.n.length > 20 || !d.n.every(v => Number.isFinite(v) && Math.abs(v) < 1e5)) return false; j.apQ = ag;
-    this.q.push([new Date(ag).toISOString().slice(0, 10), this.versao, g, d.gr, d.n.map(v => Math.round(v * 10) / 10), limpa(d.l, 24), limpa(d.c, 160), limpa(d.e, 260)]); if (this.q.length > MAXQ) this.q.shift(); this.sujo = true; return true;
+    this.q.push([new Date(ag).toISOString().slice(0, 10), this.pag(d), g, d.gr, d.n.map(v => Math.round(v * 10) / 10), limpa(d.l, 24), limpa(d.c, 160), limpa(d.e, 260)]); if (this.q.length > MAXQ) this.q.shift(); this.sujo = true; return true;
   }
   // o que aconteceu com a tela em um abrir e fechar do teclado. x: linha do tempo, em milésimos; s: navegador e sistema
   teclado(j, d, ag = Date.now()) {
@@ -31,7 +33,7 @@ class Aparelhos {
   }
   raio(j, d, ag = Date.now()) {
     const g = limpa(d.g, 48), x = limpa(d.x, 2200); if (ag - (j.apR || 0) < ESPERAT || !g || !x || ![0, 1, 2].includes(d.gr)) return false; j.apR = ag;
-    this.rx.push([new Date(ag).toISOString().slice(0, 10), this.versao, g, d.gr, x]); if (this.rx.length > MAXT) this.rx.shift(); this.sujo = true; return true;
+    this.rx.push([new Date(ag).toISOString().slice(0, 10), this.pag(d), g, d.gr, x]); if (this.rx.length > MAXT) this.rx.shift(); this.sujo = true; return true;
   }
   // [[modelo, gráfico, medidas, média, pior, dia], …], do mais lento para o mais rápido
   lista() { return [...this.l].map(([k, v]) => { const i = k.lastIndexOf('|'); return [k.slice(0, i), +k.slice(i + 1), v[0], Math.round(v[1] / v[0]), v[2], v[3]]; }).sort((a, b) => a[3] - b[3]); }
