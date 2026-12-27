@@ -1,6 +1,11 @@
 {
-  "id": "2026-12-27-chat-no-lugar",
+  "id": "2026-12-27-balsa-dos-piratas",
+  "r": 1,
   "t": [
-    "A conversa aberta não fica mais em cima dos botões Criar e Construir"
+    "Os piratas agora chegam em uma balsa maior, com canhão",
+    "No mar eles atiram em você. Vire a jangada para escapar da bala",
+    "Suba na balsa deles e todos a bordo vão para cima de você",
+    "Quem toma a balsa dos piratas fica com ela e com o canhão",
+    "O canhão do seu navio pode afundar a balsa antes de ela chegar"
   ]
 }

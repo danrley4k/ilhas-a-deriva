@@ -695,6 +695,16 @@ A HUD também entra na conta (log v9): barras mudam por `transform` (função `b
 
 Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos. Tudo que persegue algo em movimento (câmera, ossos) usa `firme(k,dt)`: com `1-exp(-k*dt)` o atraso muda com a duração do quadro e o boneco treme. `testes/treme.js`, fora do repositório, mede isso em pixels.
 
+## A balsa dos piratas
+
+Os piratas chegam em uma balsa de verdade: um barco de nível `JAN_NV` (5), de vela preta, com um canhão na proa (`CODP`, em `jogo.js`; bit 2048 do código do barco). Quem a toma fica com ela assim, com o canhão.
+
+- **Reação (`reageP`, em `servidor/piratas.js`):** o canhão atira em quem é da casa atacada, em quem já mexeu com eles e em quem chega a 24 m, até 62 m (`canhaoP`). Vale no mar, na praia e na fuga. A mira é onde o alvo vai estar: parado ou em linha reta, acerta quase sempre; virando, quase nunca.
+- **No convés:** quem sobe na balsa leva todos os que estão a bordo para cima, e o canhão para. Cada pirata tem o seu lugar no convés em `dk`.
+- **Artilheiro (`art`, do nível 4 em diante):** um pirata a mais, que não desembarca. Sem os outros, ele ainda defende a balsa.
+- **Canhão contra eles (`caiNosPiratas`):** fere quem está a bordo e, no mar, gasta o casco (`vc`). No zero a balsa afunda e a carga fica boiando.
+- Prova: `balsap.js`. O navio pirata que persegue no mar aberto é outra coisa e continua guardado no ramo `navio-pirata`.
+
 ## Jangada em qualquer praia
 
 `servidor/solta.js`. Na beira do mar de qualquer ilha, com 20 madeiras e 8 fibras na mochila, a pessoa monta uma jangada simples (Criar, aba Jangada, ou o botão Montar quando está sem barco por perto) e já sai no leme (`jm`).

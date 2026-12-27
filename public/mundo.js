@@ -915,14 +915,14 @@
   const voo = (a, b, k, h = Math.hypot(b[0] - a[0], b[2] - a[2]) * .035) => { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + h * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; };
   function paraVoo(a, b, chao, parede, h) { let u = a; for (let i = 1; i <= 30; i++) { const k = i / 30, q = voo(a, b, k, h); if (i > 1 && i < 30 && chao(q[0], q[2]) > q[1] + .12) return k; if (parede(u, q)) return (i - .5) / 30; u = q; } return 1; }
 
-  /* a jangada dos piratas vencidos: onde ela entra na lista de barcos da pessoa. Um lugar vago (o segundo vale mesmo com o píer no começo), ou no lugar da jangada mais fraca, do nível 1 ao 3. Sem lugar (null), ela é desmontada (JAN_P) */
+  /* a jangada dos piratas vencidos: onde ela entra na lista de barcos da pessoa. Um lugar vago (o segundo vale mesmo com o píer no começo), ou no lugar da jangada mais fraca, do nível 1 ao 4. Sem lugar (null), ela é desmontada (JAN_P). É uma balsa (nível 5) de vela preta, com um canhão na proa: o mesmo barco em que eles chegam */
   // desmontar um barco: metade do que ele custou volta (um quarto, se estava quebrado), a jangada dos piratas dá JAN_P, e o que já foi entregue na obra volta inteiro. Item raro de peça pronta não volta. b: um de c.barcos
   const sobraB = b => {
     const g = {}, f = b.q ? .25 : .5, poe = (c, q) => { for (const k in c) g[k] = (g[k] || 0) + c[k] * q; }; let n0 = 2; if (b.pi) { poe(JAN_P, 1); n0 = JAN_NV + 1; } else if (b.n >= 1) poe({ madeira: TRONCOS, fibra: AMARRA }, f);
     for (let n = n0; n <= b.n; n++) poe(custoBarco(n, PORTOS.obra), f); for (const k in b.p || {}) if (PECAS_N[k]) poe(PECAS_N[k].c, f); for (const k in b.e || {}) if (!k.startsWith('r_')) g[k] = (g[k] || 0) + b.e[k];
     for (const k in g) if (!(g[k] = floor(g[k]))) delete g[k]; return g;
   };
-  const JAN_P = { madeira: 14, tabua: 10, pano: 4, fibra: 8, prego: 6 }, JAN_NV = 4, tomaEm = (B, cais) => {
+  const JAN_P = { madeira: 14, tabua: 10, pano: 4, fibra: 8, prego: 6 }, JAN_NV = 5, tomaEm = (B, cais) => {
     for (let i = 0; i < 2; i++) { const b = B[i]; if (!b || !(b.n >= 1) && !b.q) return { i, novo: 1 }; }
     let m = -1; B.forEach((b, i) => { if (b.n < JAN_NV && (m < 0 || b.n < B[m].n)) m = i; }); return m < 0 ? null : { i: m, novo: 0 };
   };

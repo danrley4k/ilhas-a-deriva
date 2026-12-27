@@ -10,7 +10,7 @@ const temBau = f => !!(f.nau || f.casco);
 module.exports = {
   // o barco pedido, se a pessoa está nele e perto do baú
   alvoBarco(j, d) {
-    if (d.pi) { const il = Number.isInteger(d.i) && d.i >= 0 && d.i < M.CASAS && this.ils[d.i], A = il && il.atq; return A && !A.pego && A.f !== 5 ? { A, il, K: M.casco(1), onde: () => il.atq === A && !A.pego && A.f !== 5 ? [A.x, A.z, A.yaw] : null } : null; }
+    if (d.pi) { const il = Number.isInteger(d.i) && d.i >= 0 && d.i < M.CASAS && this.ils[d.i], A = il && il.atq; return A && !A.pego && A.f !== 5 ? { A, il, K: M.casco(M.JAN_NV), onde: () => il.atq === A && !A.pego && A.f !== 5 ? [A.x, A.z, A.yaw] : null } : null; }
     if (Number.isInteger(d.id)) { const k = this.js.get(d.id), R = this.jangadaDe(j); if (!k || k === j || !R || R.k !== k || !temBau(k.conta.feitos)) return null; return { dona: k.conta, K: R.K, onde: () => { const q = this.jangadaDe(j); return q && q.k === k ? [q.jg[0], q.jg[1], q.yaw] : null; } }; }
     const il = Number.isInteger(d.i) && d.i >= 0 && d.i < M.CASAS && this.ils[d.i]; if (!il || !il.conta || !il.m) return null; const acha = () => this.parados(il).find(b => b.p === d.p && b.bv), b = acha(); return b ? { dona: b.c, il, K: b.K, onde: () => { const q = acha(); return q && q.c === b.c ? [q.x, q.z, q.yaw] : null; } } : null;
   },

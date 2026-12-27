@@ -21,7 +21,7 @@ function religaEmp(m) { for (const c of m.values()) if (c.emp && c.emp.so) { poe
 const cabeBj = (c, b) => { const cabem = M.BAUJ(poeF({}, b)), usa = M.ITENS.reduce((s, k) => s + Math.ceil((c.bj && c.bj[k] || 0) / M.PILHA), 0); return usa > cabem ? ['O baú não cabe no outro', `Deixe até ${cabem} quadrados ocupados nele.`] : null; };
 // o que um barco b vale para o resto do jogo
 function poeF(f, b) {
-  const n = b.q ? RESERVA : b.n, p = b.p || {}, q = canhoes(p); for (const k of ['nau', 'nc', 'nl', 'na', 'nh', 'pj', ...M.NIVEIS]) delete f[k]; if (b.pi && !b.q && n < 5) f.pj = 1; M.NIVEIS.forEach((k, i) => { if (n >= i + 2) f[k] = 1; });
+  const n = b.q ? RESERVA : b.n, p = b.p || {}, q = canhoes(p); for (const k of ['nau', 'nc', 'nl', 'na', 'nh', 'pj', ...M.NIVEIS]) delete f[k]; if (b.pi && !b.q && n <= M.JAN_NV) f.pj = 1; M.NIVEIS.forEach((k, i) => { if (n >= i + 2) f[k] = 1; });
   if (n >= 5) { f.nau = min(M.NAU_MAX, n); if (q) f.nc = q; if (p.luz) f.nl = 1; if (p.ari) f.na = 1; if (p.cha) f.nh = 1; } return f;
 }
 // deixa a conta no formato de hoje (as antigas tinham a jangada em c.feitos e o navio em c.nau) e copia para c.feitos
@@ -35,7 +35,7 @@ function sincN(c) {
   if (c.emp && !c._eb) return; const b = ativo(c); if (!b.q && b.n < 5) b.n = max(b.n, doF(f), inteira ? 1 : 0); poeF(f, b);
 }
 // o navio em um número, para a tela dos outros
-const codigoN = f => f.nau ? f.nau | (f.nc || 0) << 5 | (f.nl ? 256 : 0) | (f.na ? 512 : 0) | (f.nh ? 1024 : 0) : 0;
+const codigoN = f => f.nau ? f.nau | (f.nc || 0) << 5 | (f.nl ? 256 : 0) | (f.na ? 512 : 0) | (f.nh ? 1024 : 0) | (f.pj ? 2048 : 0) : 0;      // 2048: vela preta
 const CONSERTO_N = (n, meio) => { const c = n < 5 ? { madeira: 10, fibra: 8 } : { tabua: 12 + n * 2, barra: 4 + n }; if (meio) for (const k in c) c[k] = Math.ceil(c[k] / 2); return c; };
 const nvC = c => M.nvCais(mascara(c)), codigoB = b => !b || b.q || !(b.n > 0) ? 0 : b.n >= 5 ? codigoN(poeF({}, b)) : 4096 + (b.n > 3 ? 7 : b.n > 2 ? 3 : b.n > 1 ? 1 : 0) + (b.pi ? 8 : 0);
 
@@ -136,12 +136,12 @@ const Mar = {
     const v = M.tomaEm(c.barcos, nvC(c)); il.atq = null; this.xp(c, 40);
     if (!v) { this.da(j, M.JAN_P); this.mudou(j); return nao('Jangada desmontada', 'Os seus dois lugares no píer já estão ocupados por barcos melhores.'); }
     const V = c.barcos[v.i], uso = v.i === (c.bu | 0) && !c.emp, casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; this.voltaObra(c, V && V.e);
-    c.barcos[v.i] = { n: M.JAN_NV, e: {}, p: {}, pi: 1 }; const oc = this.ocupadoB(j); let ja = uso && !oc; if (uso) { if (v.novo) c.bau.madeira += c.troncos | 0; delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; } else if (!oc && !this.trocaB(c, v.i)) ja = true; sincN(c);
+    c.barcos[v.i] = { n: M.JAN_NV, e: {}, p: { can1: 1 }, pi: 1 }; const oc = this.ocupadoB(j); let ja = uso && !oc; if (uso) { if (v.novo) c.bau.madeira += c.troncos | 0; delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; } else if (!oc && !this.trocaB(c, v.i)) ja = true; sincN(c);
     this.jogo.contas.suja(c); this.mudou(j, true); this.jogo.conta(j);
     if (ja) {      // sai do raso, com a proa para o mar, e a pessoa já está no leme
-      const K = M.cascoDe(c.feitos); let d = A.d; const X = () => il.x + A.u * d, Z = () => il.z + A.w * d; while (d < A.d + 14 && this.alt(il.x + A.u * (d - K.c), il.z + A.w * (d - K.c)) > -.75) d += .5; const x = X(), z = Z(), y = atan2(A.u, A.w); j.jg = [x, z]; if (j.d) { j.d = [...j.d]; j.d[8] = r2(x); j.d[9] = r2(z); j.d[10] = r2(y); j.d[11] = 0; } manda(j, { t: 'ub', x: r2(x), z: r2(z), y, n: 0, s: 1, l: 1 });
+      const K = M.cascoDe(c.feitos); let d = A.d; const X = () => il.x + A.u * d, Z = () => il.z + A.w * d; while (d < A.d + 14 && this.alt(il.x + A.u * (d - K.c), il.z + A.w * (d - K.c)) > -.75) d += .5; const x = X(), z = Z(), y = atan2(A.u, A.w); j.jg = [x, z]; if (j.d) { j.d = [...j.d]; j.d[8] = r2(x); j.d[9] = r2(z); j.d[10] = r2(y); j.d[11] = 0; } manda(j, { t: 'ub', x: r2(x), z: r2(z), y, n: c.feitos.nau ? 1 : 0, s: 1, l: 1 });
     } else if (uso && casa && casa.m && casa.m.pier && !oc) this.noLugar(j, casa, 1);
-    if (j.d) { this.poeTxt(j); j.mudou = true; } manda(j, { t: 'nn', n: M.JAN_NV, b: v.i, pi: 1 }); nao('A jangada dos piratas é sua!', uso && !v.novo ? 'Ela entrou no lugar da sua, que era mais fraca.' : ja ? 'Ela tem uma vaga guardada no seu píer.' : 'Ela está guardada no seu píer.' + (oc ? ' ' + oc[0] + '.' : ''));
+    if (j.d) { this.poeTxt(j); j.mudou = true; } manda(j, { t: 'nn', n: M.JAN_NV, b: v.i, pi: 1 }); nao('A balsa dos piratas é sua!', uso && !v.novo ? 'Ela entrou no lugar da sua, que era mais fraca.' : ja ? 'Ela tem uma vaga guardada no seu píer.' : 'Ela está guardada no seu píer.' + (oc ? ' ' + oc[0] + '.' : ''));
   },
   // o navio que está na água afundou: ele espera conserto, e vai para a água o outro barco ou a jangada de reserva. Entra em naufraga (jangada.js)
   quebraN(c) { if (c.emp && c.emp.so) return void this.fimE(c, true); if (c.emp) { const D = this.jogo.contas.m.get(c.emp.d); devolve(c, D, true); if (D) { this.jogo.contas.suja(D); D.recados && !D.j && D.recados.push({ afundou: c.n, em: Date.now() }); } return; } const o = c.barcos[1 - (c.bu | 0)]; ativo(c).q = 1; delete c.jv; if (o && o.n >= 1 && !o.q) { c.bu = 1 - (c.bu | 0); if (o.jv !== undefined) c.jv = o.jv; delete o.jv; } c.troncos = M.TRONCOS; c.amarrada = true; for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); },
@@ -176,7 +176,7 @@ const Mar = {
     const j = p.de, ag = Date.now(), a = p.q.a; if (j.mar !== this) return;
     for (const v of [...this.js.values()]) { if (v.jg && v.d && v.d[11] > -90 && v !== p.dono && this.podeCanhao(j, v)) { const K = M.cascoDe(v.conta.feitos); if (hypot(v.jg[0] - p.x, v.jg[1] - p.z) < a + K.rb * .8) { this.atacou(j, v.conta); v.ferido = { por: j, em: ag }; this.gastaJ(v, p.jan * (v.conta.feitos.nh ? .66 : 1), j.conta.n); } } }
     for (const v of [...this.js.values()]) if (v.mar === this && hypot(v.x - p.x, v.z - p.z) < a + .35 && this.podeCanhao(j, v)) { this.atacou(j, v.conta); v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, Math.round(p.d), 'jogador', { n: j.conta.n, y: r2(atan2(v.x - p.ex, v.z - p.ez)), p: 1.2 }); }
-    this.caiNaTerra(j, p); for (const e of [...this.mol.ini]) if (this.mol.ini.includes(e) && hypot(e.x - p.x, e.z - p.z) < a + (e.f.r || .5) + .4) this.fereBicho(j, this.mol, e, Math.round(p.d));
+    this.caiNosPiratas(j, p); this.caiNaTerra(j, p); for (const e of [...this.mol.ini]) if (this.mol.ini.includes(e) && hypot(e.x - p.x, e.z - p.z) < a + (e.f.r || .5) + .4) this.fereBicho(j, this.mol, e, Math.round(p.d));
     if (this.cors) for (const o of [...this.cors]) if (o.f === 1 && hypot(o.x - p.x, o.z - p.z) < a + 3.2) this.fereCasco(j, o, p.jan); for (const s of this.tub) if (hypot(s.x - p.x, s.z - p.z) < 9) { s.fuga = 9; const y = atan2(s.x - p.x, s.z - p.z); s.tx = s.x + sin(y) * 60; s.tz = s.z + cos(y) * 60; }
   }
 };

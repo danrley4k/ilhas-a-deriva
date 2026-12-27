@@ -130,7 +130,7 @@ class Mar {
   chamaCarona(k) { for (const j of this.js.values()) { const e = j.espC; if (!e || e.dono !== k.conta.id) continue; if (e.ate < Date.now()) { j.espC = null; continue; } if (!k.jg || j.modo === 1 || j.cc || hypot(j.x - k.jg[0], j.z - k.jg[1]) > 60) continue; j.espC = null; manda(j, { t: 'ca', c: [k.id, e.u, e.w], hb: e.hb }); } }
   // em cima de alguma jangada: a da pessoa, a de outra ou a que ficou parada no píer
   noConves(x, z) {
-    for (const il of this.ils) if (il.atq && il.atq.f !== 5 && hypot(x - il.atq.x, z - il.atq.z) < M.casco(1).raio) return true;
+    for (const il of this.ils) if (il.atq && il.atq.f !== 5 && hypot(x - il.atq.x, z - il.atq.z) < M.casco(M.JAN_NV).raio) return true;
     for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < M.cascoDe(j.conta.feitos).raio) return true;
     for (const il of this.ils) if (il.conta && il.m && il.m.pier && this.pertoP([x, z], il)) for (const b of this.parados(il)) if (hypot(x - b.x, z - b.z) < b.K.raio + .3) return true; for (const S of this.soltasAqui()) if (hypot(x - S.x, z - S.z) < M.casco(0).raio) return true; return false;
   }
