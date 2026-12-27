@@ -1,11 +1,6 @@
 {
-  "id": "2026-12-27-jangada-em-qualquer-praia",
+  "id": "2026-12-27-chat-no-lugar",
   "t": [
-    "Monte uma jangada em qualquer praia: 20 madeiras e 8 fibras, na beira do mar",
-    "A sua fica salva, e com o píer 5 são duas. As outras podem ser levadas e somem se afundar",
-    "O dia ficou mais longo: 45 minutos de claro e 15 de noite",
-    "Ninguém mais entra nas colunas de pedra do farol",
-    "A tora não desliza mais no chão quando você corta uma árvore e pula"
-  ],
-  "r": 1
+    "A conversa aberta não fica mais em cima dos botões Criar e Construir"
+  ]
 }
