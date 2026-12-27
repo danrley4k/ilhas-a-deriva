@@ -37,7 +37,7 @@ arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arq
 const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/som.js', '/mundo.js', '/ajuda.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
 guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';window.PAGINA=' + JSON.stringify(PAGINA) + ';'));
 /* novidades.json: { id, t: [frases curtas] }. Quem publica troca o id e as frases; cada jogador vê uma vez. É lido do disco também na hora de desligar, quando os arquivos novos já chegaram */
-const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)) }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();
+const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)), r: n.r ? 1 : undefined }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();
 
 // proximas.json: o que vem por aí, na ordem. [{ n: nome, d: o que é, f: 1 se já está sendo feito }]. Quem publica tira da lista o que acabou de chegar
 const PROX = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(__dirname, 'proximas.json'), 'utf8')); return JSON.stringify(l.slice(0, 20).map(p => ({ n: String(p.n).slice(0, 60), d: String(p.d || '').slice(0, 160), f: p.f ? 1 : 0 }))); } catch (e) { return '[]'; } })();

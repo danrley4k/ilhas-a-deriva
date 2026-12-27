@@ -7264,8 +7264,9 @@ function contaAtu(d){ATU=performance.now()+d.s*1000;let u=-1;const f=()=>{const 
 // a conexão fechou para atualizar: o jogo fica parado na tela e tenta voltar logo. Passou de 25 s, vira queda comum
 function pausaAtu(){if(!PAUS){PAUS=performance.now();if(estado!='fim'&&estado!='jogo')abre(null);clearInterval(atT_);mostraAtu('Atualizando o jogo','Já volta, do mesmo lugar.');esp=350}else esp=min(1200,esp*1.3);tRec=setTimeout(conecta,esp)}
 function fimPausa(){if(!PAUS)return;evento(`atualização: ${round(performance.now()-PAUS)} ms de pausa`);PAUS=0;esp=800;fechaAtu()}
+// n.r: a novidade é grande, e quem não recarregou é lembrado de novo a cada 12 minutos. Nas básicas, avisa uma vez só
 function versao_(d){pegaAtz();const n=d.n||{},era=le('ilhas-nov');fechaAtu();ATU=0;
- if(window.PAGINA&&d.v&&d.v!==window.PAGINA){const f=()=>{if(estado!='inicio')mostraAtu('Tem novidade no jogo','Recarregue a página quando puder. Você volta para o mesmo lugar.',atL_?null:n.t,'recarrega',25000);atL_=setTimeout(f,12*60e3)};clearTimeout(atL_);atL_=0;f();return}
+ if(window.PAGINA&&d.v&&d.v!==window.PAGINA){const f=()=>{if(estado!='inicio')mostraAtu('Tem novidade no jogo',n.r?'Recarregue a página quando puder. Você volta para o mesmo lugar.':'Pode continuar jogando: o que mudou na tela aparece na próxima vez que você entrar.',atL_?null:n.t,'recarrega',n.r?25000:12000);if(n.r)atL_=setTimeout(f,12*60e3)};clearTimeout(atL_);atL_=0;f();return}
  if(!n.id||n.id===era)return;grava('ilhas-nov',n.id);if(era||J.xp>0)mostraAtu('O que mudou','',n.t,'ok',12000)}
 // recarregar e entrar de novo sozinho
 const recarrega=()=>{try{sessionStorage.setItem('ilhas-volta','1')}catch(e){}location.reload()};
@@ -9931,7 +9932,7 @@ let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 /* até quantos metros um corpo usa o modelo de perto. Na Alta a conta é pelo tamanho na tela: 32 m foram acertados numa imagem de 1080 linhas; numa menor, o mesmo bicho some em poucos pontos bem antes, e os 10 mil triângulos dele não aparecem */
 const detD=()=>QL>1?QA.gente*clamp(LH*NIV[niv]/1060,.5,1)*(JUNTA?.75:1):QL?min(QA.gente,15*max(.45,PXD)):QA.gente;
 const porPonto=d=>2*d*Math.tan(cam.fov*PI/360)/LH;
-function poeNome(t,p,longe){const d=max(1,cam.position.distanceTo(p)),pt=(MOVEL?16:19)*ESC-(longe?4*ss(20,90,d):0),h=clamp(pt*porPonto(d),.1,4);t.scale.set(h*256/56,h,1);t.position.set(p.x,p.y+2.32+h*.5,p.z)}
+function poeNome(t,p,longe){const d=max(1,cam.position.distanceTo(p)),pt=(MOVEL?16:19)*ESC-(longe?4*ss(20,90,d):0),h=clamp(pt*porPonto(d),.1,4);t.scale.set(h*256/56,h,1);t.position.set(p.x,p.y+2.32+h*.5,p.z);presas(t)}
 /* o nome em cima da pessoa. st: 1 derrotou alguém há pouco (vermelho, brilhando), 2 protegido dos outros jogadores (contorno azul e um escudo antes do nome), 3 os dois */
 const marcaN=(rub,imu)=>{const a=Date.now();return(rub>a?1:0)|(imu>a?2:0)};
 function placa(t,c,st=0){const k=document.createElement('canvas');k.width=256;k.height=56;const x=k.getContext('2d'),e=st&2?26:0;x.font='800 32px Nunito,system-ui,sans-serif';const w=min(248,x.measureText(t).width+34+e);x.fillStyle=st&1?'#3a0606e6':'#2a180cd9';x.beginPath();x.roundRect?x.roundRect(128-w/2,4,w,48,16):x.rect(128-w/2,4,w,48);x.fill();
@@ -9961,8 +9962,10 @@ mLive.onBeforeCompile=s=>{s.uniforms.uT=uT;s.uniforms.uQs=uQs;s.fragmentShader=s
 mLive.map=(()=>{const k=document.createElement('canvas');k.width=320;k.height=100;const m=new T.CanvasTexture(k);m.colorSpace=T.SRGBColorSpace;return m})();
 function pintaLive(){const k=mLive.map.image,x=k.getContext('2d'),pl=()=>{x.beginPath();x.roundRect?x.roundRect(68,21,184,58,18):x.rect(68,21,184,58)};x.clearRect(0,0,320,100);x.save();x.shadowColor='#ff1a24';x.shadowBlur=19;x.fillStyle='#ff1a24';pl();x.fill();pl();x.fill();x.restore();const g=x.createLinearGradient(0,21,0,79);g.addColorStop(0,'#ff4a4a');g.addColorStop(.5,'#ec1622');g.addColorStop(1,'#b80a18');x.fillStyle=g;pl();x.fill();x.lineWidth=4;x.strokeStyle='#ffd9d4';pl();x.stroke();x.font='800 40px Nunito,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff';x.fillText('LIVE',176,52);mLive.map.needsUpdate=true}
 function liveEm(tag,on){let s=LVF.get(tag);if(!on){if(s){S.remove(s);LVF.delete(tag)}return}if(s)return;if(!LVF.size)pintaLive();s=soAqui(new T.Sprite(mLive));s.renderOrder=11;s.visible=false;LVF.set(tag,s);S.add(s)}
-function staffs(){if(!STF.size&&!LVF.size)return;uQs.value=QL;for(const[t,s]of STF){if(!(s.visible=t.visible))continue;const h=t.scale.y*1.25;s.scale.set(h*3.2,h,1);s.position.set(t.position.x,t.position.y+t.scale.y*.42+h*.38,t.position.z)}
- for(const[t,s]of LVF){if(!(s.visible=t.visible))continue;const h=t.scale.y*1.45;s.scale.set(h*3.2,h,1);s.position.set(t.position.x,t.position.y+t.scale.y*(STF.has(t)?1.45:.48)+h*.36,t.position.z)}}
+// as duas placas andam junto com o nome, na mesma hora (poeNome): um quadro depois, elas tremiam em volta dele
+function presas(t){const a=STF.get(t),b=LVF.get(t),p=t.position,H=t.scale.y;if(a){const h=H*1.25;a.visible=t.visible;a.scale.set(h*3.2,h,1);a.position.set(p.x,p.y+H*.42+h*.38,p.z)}if(b){const h=H*1.45;b.visible=t.visible;b.scale.set(h*3.2,h,1);b.position.set(p.x,p.y+H*(a?1.45:.48)+h*.36,p.z)}}
+// quem saiu da tela leva as placas
+function staffs(){if(!STF.size&&!LVF.size)return;uQs.value=QL;for(const M of[STF,LVF])for(const[t,s]of M)if(!t.visible)s.visible=false}
 function criaPar(id){
  const g=new T.Group(),p=boneco(pessoaGeo(0,0,visPad(0)));g.add(p.g);g.rotation.order='YXZ';
  const r=malhaJ(0,0);const tag=new T.Sprite(new T.SpriteMaterial({depthTest:false,fog:false,transparent:true}));soAqui(tag).renderOrder=10;tag.scale.set(3.4,.74,1);
