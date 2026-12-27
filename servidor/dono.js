@@ -1,6 +1,6 @@
 'use strict';
 /* painel do dono (/admin no chat). Só entra quem passa em eDono: a conta guardada pelo número em dono.json (servidor/porta.js). A página só mostra os botões; quem decide é sempre daqui.
-   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · il { id } vai à ilha dela · lv { id } põe e tira o LIVE em cima do nome dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · tp chama a tempestade neste mar, ou para a que está tendo · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
+   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · tz { id } traz a pessoa até o dono · il { id } vai à ilha dela · lv { id } põe e tira o LIVE em cima do nome dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · tp chama a tempestade neste mar, ou para a que está tendo · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
 const M = require('../public/mundo.js'), { novo } = require('./eqbase.js'), { cabe, bauDe, maxV } = require('./contas.js');
 const { hypot, sin, cos, atan2, min, max, abs, PI } = Math, r2 = v => Math.round(v * 100) / 100, manda = (j, o) => { if (j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const inteiro = (v, a, b) => Number.isInteger(v) ? min(b, max(a, v)) : a;
@@ -10,6 +10,10 @@ module.exports = {
     switch (d.o) {
       case 'l': return this.admLista(j);
       case 'ir': { const o = quem(d.id), k = o && o.j; if (!k || !k.mar) return av('Esta pessoa saiu do jogo'); this.admVai(j, k.mar, this.admLado(k), k); return av('Você está ao lado de ' + o.n); }
+      case 'tz': {
+        const o = quem(d.id), k = o && o.j; if (!k || !k.mar || !k.d) return av('Esta pessoa saiu do jogo'); if (j.tom || !j.d) return; if (k.tom) return av(o.n + ' caiu no chão', 'Espere a pessoa se levantar.');
+        k.mar.admVai(k, this, this.admLado(j), j); manda(k, { t: 'av', a: c.n + ' trouxe você até ele', b: 'O seu barco ficou onde estava.' }); av(o.n + ' está ao seu lado'); return this.admLista(j);
+      }
       case 'il': { const o = quem(d.id), l = o && o.dc.lugar, il = l && l.mar.ils[l.i]; if (!il || !il.m) return av('A ilha não está no mapa agora'); this.admVai(j, l.mar, [il.x, il.z + 2.5, PI]); return av('Ilha de ' + o.n); }
       case 'lv': { const o = quem(d.id); if (!o) return; if (o.live) delete o.live; else o.live = 1; J.contas.suja(o); const k = o.j; if (k && k.mar) { k.mar.marcou(k); } av(o.live ? 'LIVE no nome de ' + o.n : 'LIVE tirado de ' + o.n); return this.admLista(j); }
       case 'casa': return J.voltaPraCasa(j);
@@ -41,7 +45,7 @@ module.exports = {
     for (let i = 0; i < 12; i++) { const a = k.yaw + PI + (i & 1 ? 1 : -1) * (i + 1 >> 1) * PI / 6, x = k.x + sin(a) * 1.5, z = k.z + cos(a) * 1.5; if (abs(m.alt(x, z) - h0) > .7) continue; if (il && (M.tapado(il.pc, {}, k.x - il.x, k.z - il.z, x - il.x, z - il.z, (y ?? h0) + 1) || M.pisoDe(il.pc, k.x - il.x, k.z - il.z) !== M.pisoDe(il.pc, x - il.x, z - il.z) || il.m.plantas.some(p => il.hp[p.idx] > 0 && hypot(il.x + p.x - x, il.z + p.z - z) < .9))) continue; return [x, z, atan2(k.x - x, k.z - z), y]; }
     return v;
   },
-  // leva o dono: no mesmo mar, só a posição; em outro, entra nele. O barco dele fica onde estava
+  // leva o dono, ou quem ele manda trazer (j): no mesmo mar, só a posição; em outro, entra nele. O barco fica onde estava. k: quem já está lá
   admVai(j, mar, [x, z, yaw, h], k) {
     const J = this.jogo, c = j.conta; if (j.mar !== mar) { j.mar.sai(j); mar.entra(j, { x, z, yaw, b: 0, h: h === undefined ? undefined : r2(h) }); J.avisaAmigos(c); J.avisaGrupo(c.gr); return; }
     this.soltaLeme(j); j.psc = null; this.paraArrombar(j); j.x = x; j.z = z; j.yaw = yaw; j.modo = 0; j.car = 0; j.cc = null; j.folga = 60; j.anda = Date.now(); j.imune = Date.now() + 3000; manda(j, { t: 'tp', ep: ++j.ep, x: r2(x), z: r2(z), y: r2(yaw), h: h === undefined ? undefined : r2(h), adm: 1, w: k ? k.id : undefined }); this.visao(j);
