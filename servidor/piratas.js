@@ -266,7 +266,7 @@ module.exports = {
   fotoPiratas(j, l, n, cache) {
     for (let i = 0; i < CASAS; i++) {
       const il = this.ils[i], A = il.atq; if (!A) continue; const dn = hypot(j.x - A.x, j.z - A.z), di = hypot(j.x - il.x, j.z - il.z); if (min(dn, di - il.m.r) > 560) continue;
-      n.push([i, r2(A.x), r2(A.z), r2(A.yaw), A.f, il.ini.length, A.n0, A.leva ? 1 : 0, r2(A.ab / ABRE), A.av && il.conta === j.conta.dc ? max(0, Math.round((A.d - A.fim) / VMAR)) : -1]);
+      n.push([i, r2(A.x), r2(A.z), r2(A.yaw), A.f, il.ini.length, A.n0, A.leva ? 1 : 0, r2(A.ab / ABRE), A.av && il.conta === j.conta.dc ? max(0, Math.round((A.d - A.fim) / VMAR)) : -1, A.pego ? 1 : 0]);
       if (dn > 170 && di > il.m.r + 105) continue;
       if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), ceil(e.hp / e.f.hp * 100), e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, r2(e.y), (e.bordo ? 1 : 0) + (e.saco ? 2 : 0) + (e.abre ? 4 : 0) + (e.golpe >= 0 && e.peca ? 8 : 0) + (e.at ? 16 : 0)])])); l.push(cache.get(i));
     }

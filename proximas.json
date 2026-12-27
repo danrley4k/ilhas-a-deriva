@@ -1,12 +1,8 @@
 [
   {
-    "n": "Arrombar o baú dos barcos",
-    "d": "Nos barcos de outras pessoas e nos dos piratas",
-    "f": 1
-  },
-  {
     "n": "Mochila com opções",
-    "d": "Tocar em um item mostra usar, equipar e jogar fora"
+    "d": "Tocar em um item mostra usar, equipar e jogar fora",
+    "f": 1
   },
   {
     "n": "Mais leve no celular",

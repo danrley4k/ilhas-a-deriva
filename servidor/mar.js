@@ -31,7 +31,7 @@ class Mar {
     return { i: il.i, m: il.m.base ?? il.m.i, g: il.m.g || undefined, pm: c ? this.fotoArv(c, ag) : undefined, e: [il.est, Math.round(il.t * 10) / 10, r2(il.sink), il.gente || 0], d: c ? { n: c.n, mo: c.mor.length ? this.jogo.gente(c).slice(1).map(o => o.n) : undefined, k: corDe(c), o: il.online ? 1 : 0, f: mascara(c), p: c.poder, v: M.nivel(c.xp), s: c.escudo > ag ? Math.ceil((c.escudo - ag) / 60000) : 0, c: c.xp < M.INICIANTE ? 1 : 0, vb: this.fotoVagas(il), u: c.bp, mv: Object.keys(c.mv).length ? c.mv : undefined } : undefined };
   }
   // os barcos parados no píer: [morador, qual dos dois, o barco em um número, cor da vela]
-  fotoVagas(il) { const l = this.parados(il).map(b => [b.p, b.i, b.cod, b.cor]); return l.length ? l : undefined; }
+  fotoVagas(il) { const l = this.parados(il).map(b => [b.p, b.i, b.cod, b.cor, b.bv ? 1 : undefined]); return l.length ? l : undefined; }
   detalhe(il) { const h = []; il.hp.forEach((v, k) => { if (v !== M.TIPOS[il.m.plantas[k].tipo].hp) h.push([k, v]); }); return { t: 'det', i: il.i, h, c: il.cxs.map(c => [r2(c.x), r2(c.z), r2(c.ry), c.ab ? 1 : 0]), p: il.conta && il.conta.casa.length ? il.conta.casa : undefined, dn: il.conta ? il.conta.dn : undefined, qb: il.conta && il.conta.qb.length ? il.conta.qb : undefined, cq: il.conta ? il.conta.cq : undefined, co: il.conta && il.conta.co && il.conta.co.length ? this.fotoCo(il.conta) : undefined, fg: il.conta ? this.fotoFogo(il.conta) : undefined, fn: il.conta ? this.fotoForno(il.conta) : undefined, cp: il.conta ? this.fotoForno(il.conta, 'cp') : undefined, pd: il.conta ? this.fotoForno(il.conta, 'pd') : undefined, cz: il.conta ? this.fotoForno(il.conta, 'cz') : undefined, of: il.conta ? this.fotoOf(il.conta) : undefined, cg: il.conta && il.conta.chg && il.conta.chg.length ? il.conta.chg : undefined, cv: this.fotoCav(il), bt: il.conta ? baus.topos(il.conta) : undefined }; }
   poeCasa(i, conta, online) {
     const il = this.ils[i], ag = Date.now(); il.m = null; il.mz = undefined; il.conta = conta; il.online = online; conta.lugar = { mar: this, i }; if (conta.lg !== i) { conta.lg = i; this.jogo.contas.suja(conta); } this.arvores(il);
@@ -380,6 +380,7 @@ class Mar {
       }
       case 'bk': { const b = c.corpo; if (!c.feitos.cantil || !((c.agua | 0) > 0) || b.s > 97) return this.mudou(j); c.agua--; b.s = min(100, b.s + 35); this.mostraCorpo(j); this.mudou(j); return; }
       case 'x': return this.arromba(j, d.i);
+      case 'xb': return this.arrombaB(j, d);                         // o baú de um barco (abordar.js)
       case '+': {                                                   // pedir amizade: pisando na ilha da pessoa, ou com ela visitando a minha
         if (!pe) return; const v = Number.isInteger(d.o) ? this.js.get(d.o) : null, o = v ? v.conta : inteiro(d.i, CASAS) ? this.ils[d.i].conta : null, cs = this.jogo.contas; if (!o || o === c) return;
         if (!this.naIlha(j, o) && !(v && this.naIlha(v, c) && perto(v.x, v.z, 40))) return;
@@ -571,6 +572,7 @@ class Mar {
   paraArrombar(j) { if (j.arr) { j.arr = null; manda(j, { t: 'arr', ms: 0 }); } }
   tempo(ms) { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.ceil(m / 60) + ' h' : m + ' min'; }
   conclui(j) {
+    if (j.arr.b) return this.concluiB(j);
     const il = j.arr.il, d = il.conta, c = j.conta; j.arr = null; manda(j, { t: 'arr', ms: 0 }); if (!d || d.escudo > Date.now()) return;
     const parte = {}; let tem = false; for (const k of M.ITENS) { parte[k] = M.ehRaro(k) ? 0 : floor(d.bau[k] * M.PARTE); if (parte[k]) tem = true; }
     const g = tem ? this.da(j, parte, true) : null; if (!g) { manda(j, { t: 'av', a: 'Baú quase vazio', b: 'Não havia o que levar daqui.' }); return; }
@@ -583,7 +585,7 @@ class Mar {
   passo(dt) {
     const ag = Date.now(); this.passoArde(ag);
     for (const j of this.js.values()) if (j.d) { if (j.cc) this.levaParado(j, ag); if (j.pil) this.levaDono(j, ag); }
-    for (const j of [...this.js.values()]) { this.corpo(j, dt, ag); if (j.mar !== this) continue; if (j.modo === 2 && this.alt(j.x, j.z) < -2.6) j.fundo += dt; else j.fundo = max(0, j.fundo - dt * 2); if (j.arr) { if (j.modo !== 0 || !this.noBauDe(j, j.arr.il)) this.paraArrombar(j); else if (ag >= j.arr.ate) this.conclui(j); } }
+    for (const j of [...this.js.values()]) { this.corpo(j, dt, ag); if (j.mar !== this) continue; if (j.modo === 2 && this.alt(j.x, j.z) < -2.6) j.fundo += dt; else j.fundo = max(0, j.fundo - dt * 2); if (j.arr) { if (j.modo !== 0 || !(j.arr.b ? this.noBauB(j, j.arr.b) : this.noBauDe(j, j.arr.il))) this.paraArrombar(j); else if (ag >= j.arr.ate) this.conclui(j); } }
     for (const il of this.ils) {
       if (!il.m) continue; if (il.conta && ag > (il.boP || 0)) { il.boP = ag + 4000; this.bota(il, ag); } if (il.conta && il.conta.co && ag > (il.tqP || 0)) { il.tqP = ag + 1000; this.passoTanques(il, ag); } if (il.conta && il.conta.fg && ag > (il.fgP || 0)) { il.fgP = ag + 1000; this.passoFogo(il, ag); } if (il.conta && (il.conta.fn || il.conta.cp || il.conta.pd || il.conta.cz) && ag > (il.fnP || 0)) { il.fnP = ag + 1000; this.passoForno(il, ag); }
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && M.ocupada(il.pc, il.conta.mv, mascara(il.conta), p, il.conta.co) || il.solo && il.solo.perto(p.x, p.z, .6)) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; this.marcaCorte(il, n, 0); this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
@@ -690,5 +692,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./golpes.js'), require('./jangada.js'), require('./leme.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./golpes.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };

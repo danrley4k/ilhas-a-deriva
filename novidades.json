@@ -1,9 +1,8 @@
 {
-  "id": "2026-12-26-arco-e-linha",
+  "id": "2026-12-26-arrombar-barco",
   "t": [
-    "Arco: segure para mirar e ferir bem mais. O toque rápido fere menos e pode errar",
-    "O caminho do tutorial agora é uma linha fina no chão, no lugar das setas",
-    "O nome de quem está longe ou andando furtivo só aparece para o grupo",
-    "O dono do jogo aparece com Staff brilhando em cima do nome"
+    "Dá para arrombar o baú do barco dos outros, no mar ou parado no píer da ilha",
+    "A jangada dos piratas tem um baú com munição, metal e moedas: arrombe uma vez",
+    "Barco arrombado fica protegido por 1 hora"
   ]
 }
