@@ -590,6 +590,12 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - A mancha de luz sai da mesma conta dos anéis (`anela`, agora com quatro números; o quarto é a luz).
 - **Peso:** nenhuma chamada nem triângulo a mais. De dia a conta não é feita. De noite, de 1% a 5% do tempo do quadro, medido sem placa de vídeo, nas três versões.
 
+## Aurora na ilha gelada (27/12)
+- **`mAur`**: cortinas de luz verde e roxa que ondulam no céu, uma chamada só (2 cortinas na Leve, 3 na Média e 4 na Alta, com mais raios), 672 triângulos no máximo. Fica atrás das nuvens e na frente das estrelas.
+- **`aurora(dt)`** decide a força (`uAu`): só de noite, com o céu limpo, perto de uma ilha gelada (aparece inteira a menos de 70 m da margem e some aos 260 m), em mais ou menos 6 de cada 10 noites. A noite sai do relógio do servidor, então é a mesma para todos.
+- **`tingeAu()`**, no fim de `clima`, deixa a neve um pouco verde. **`CEUS` não mudou.**
+- **Peso:** nada longe do gelo, de dia ou em noite sem aurora. Com ela, de 3% a 10% do tempo do quadro, medido sem placa de vídeo.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -597,7 +603,8 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Parede que cai:** nada a preparar. Usa o material da casa (`mLar`) e é montada na hora da queda.
 - **Baú enterrado:** `fazBen()` (em `MONTA`) monta o grupo da qualidade escolhida.
 - **Mar que brilha de noite:** nada a preparar. Está dentro dos materiais do mar, que já são aquecidos.
-- Vem na próxima publicação, com o nome escrito aqui: aurora na ilha gelada.
+- **Aurora:** nada a montar. `mAur` já nasce na cena, e o material é aquecido com os outros por `aqueceP`.
+- As seis peças desse pedido estão no ar.
 
 ## Falta fazer
 - **Lobo alfa (27/12), a pedido do dono:** `alfaG`, em `public/jogo.js` (molde 66), só repinta o lobo de branco com as costas cinza, e ele fica 1,55 vez maior. Falta um corpo próprio nas três versões: juba, cicatriz e o pelo eriçado. A pose do uivo já existe (`e.uvT`, em `poseF`), e a fúria do bando solta brasas (`e.fu`).

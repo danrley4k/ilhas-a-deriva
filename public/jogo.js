@@ -1981,6 +1981,8 @@ void main(){vec4 t=texture2D(uTN,vT);
 const POR=.672,NASCE=.935;
 const CEUS=[[0,'#3f9fe0','#ffdca6','#ffc98a',2.1,1,.9],[.05,'#2c92de','#e6e6cc','#ffdca8',3,1.12,1],[.12,'#1f86dc','#c9eef7','#ffeccb',3.05,1.25,1],[.42,'#1c80d8','#bfeaf6','#fff0d8',3.15,1.28,1],[.56,'#4568bd','#ffb070','#ffa45c',3,.95,.86],[.64,'#3a3685','#f0787a','#ff7f50',1.1,.8,.5],[.67,'#182468','#75609f','#9db0ff',.3,.75,.22],[.74,'#081a4c','#254a86','#a8c4ff',1.3,1.25,.1],[.88,'#0b1f58','#2f5894','#a8c4ff',1.2,1.25,.12],[.935,'#1f3a80','#80699c','#d8a8b0',.55,1.02,.27],[.965,'#3560ac','#e39a92','#ffb47c',1.15,.92,.56],[1,'#3f9fe0','#ffdca6','#ffc98a',2.1,1,.9]].map(k=>({t:k[0],top:new T.Color(k[1]),hor:new T.Color(k[2]),sol:new T.Color(k[3]),i:k[4],h:k[5],l:k[6]}));
 const cFun=new T.Color(),cBr=new T.Color('#fff'),cSo=new T.Color('#cdb98c'),cNo=new T.Color('#33508a');
+// a aurora (mAur) deixa a neve um pouco verde. uAu: força dela, de 0 a 1
+const uAu={value:0},cAu=new T.Color('#5dffb0');function tingeAu(){if(uAu.value>.01){hemi.color.lerp(cAu,.30*uAu.value);hemi.intensity*=1+.22*uAu.value}}
 function clima(){
  const d=J.dia%1;let i=0;while(CEUS[i+1].t<d)i++;const a=CEUS[i],b=CEUS[i+1],k=(d-a.t)/(b.t-a.t);
  U.uTop.value.copy(a.top).lerp(b.top,k);U.uHor.value.copy(a.hor).lerp(b.hor,k);sol.color.copy(a.sol).lerp(b.sol,k);sol.intensity=lerp(a.i,b.i,k)*ss(0,.016,abs(d-POR))*ss(0,.016,abs(d-NASCE));hemi.intensity=lerp(a.h,b.h,k);U.uLuz.value=lerp(a.l,b.l,k);tempoAgora();
@@ -1991,7 +1993,7 @@ function clima(){
  // uAst: onde o sol e a lua aparecem no céu. A luz e a sombra ficam mais altas que ele, para a sombra não esticar demais. uPo: quanto é nascente ou poente; uPoe: de que lado
  {const A=U.uAst.value.copy(U.uSol.value),dn=d>=NASCE?d-1:d,b=noite_?lerp(.62,1,ss(POR,.75,d)*ss(NASCE,.86,d)):dn<.2?ss(NASCE-.997,.09,dn):1-ss(.47,.652,dn);A.y=noite_?A.y*b:lerp(-.045,A.y,b);A.normalize();U.uPo.value=(dn<.2?ss(NASCE-1,NASCE-.955,dn)*(1-ss(.02,.11,dn)):ss(.47,.60,dn)*(1-ss(.655,.70,dn)))*(1-.9*nu);
   if(noite_)U.uPoe.value.set(d<.8?-.895:.894,-.447);else{const l=hypot(A.x,A.z);U.uPoe.value.set(A.x/l,A.z/l)}}
- const nb=estado=='inicio'?0:ss(NEBLINA-75,NEBLINA+5,hypot(PL.x,PL.z));const mn=U.uNb.value=manhaB(d)*(1-.75*nu);S.fog.near=lerp(lerp(90,26,mn)-50*nu*(1-mn),3,nb);S.fog.far=lerp(lerp(560,450,mn)-190*nu,48,Math.sqrt(nb));mNuv.visible=nb<.5;mNuv.count=[18,34,NNU][QL];U.uF.value.set(S.fog.near,S.fog.far);ceu.material.uniforms.uNeb.value=nb;ceu.material.uniforms.uDi.value=noite_?0:1;ceu.material.uniforms.uLua.value=lua}
+ const nb=estado=='inicio'?0:ss(NEBLINA-75,NEBLINA+5,hypot(PL.x,PL.z));const mn=U.uNb.value=manhaB(d)*(1-.75*nu);S.fog.near=lerp(lerp(90,26,mn)-50*nu*(1-mn),3,nb);S.fog.far=lerp(lerp(560,450,mn)-190*nu,48,Math.sqrt(nb));mNuv.visible=nb<.5;mNuv.count=[18,34,NNU][QL];U.uF.value.set(S.fog.near,S.fog.far);ceu.material.uniforms.uNeb.value=nb;ceu.material.uniforms.uDi.value=noite_?0:1;ceu.material.uniforms.uLua.value=lua;tingeAu()}
 
 /* a cor do sol, do céu, da neblina e da luz muda tão devagar que 10 vezes por segundo é igual a 60 na tela; em todo quadro, eram uns 90 comandos a mais para a placa (cada material recebe todas de novo). Com relâmpago, em todo quadro */
 let nCl=0,raioA=0;function climaQ(){tempoAgora();const r=CLI.luz>0;if(!r&&!raioA&&estado=='jogo'&&++nCl<(limite||HZ<70?6:9))return;nCl=0;raioA=r;clima()}
@@ -10110,6 +10112,38 @@ void main(){float T=.62+.42*aL.y,k=(uT-aL.x)/T;if(k<0.||k>=1.){gl_Position=vec4(
 }`}),NLEN));m.frustumCulled=false;m.renderOrder=8.4;m.visible=false;S.add(m);return m})();COMQV.push(mCas,mLen);let iLe=0,tLe=0;
 function lencol(x,z,yaw,larg,F,vx=0,vz=0,coroa=0){const a=mLen.geometry.attributes,i=iLe=(iLe+1)%NLEN;mLen.setMatrixAt(i,mat4(x,0,z,yaw,1));a.aL.setXYZW(i,uT.value,F,larg,random());a.aV.setXYZ(i,vx,vz,coroa);mLen.instanceMatrix.needsUpdate=a.aL.needsUpdate=a.aV.needsUpdate=true;tLe=1.3;mLen.visible=true}
 /* anéis na água de verdade: até 8 lugares de onde saem ondinhas (mão, pé, queda, peixe). O mar dobra o brilho e o reflexo por cima deles (ANELA), então não é desenho em cima da água. xz: lugar, z: hora, w: força */
+/* ───────── aurora na ilha gelada: cortinas de luz verde e roxa que ondulam no céu, em mais ou menos 6 de cada 10 noites (a mesma noite para todos) ─────────
+   Uma chamada só: 2 cortinas na Leve, 3 na Média e 4 na Alta (com mais raios). Aparece aos poucos perto de uma ilha gelada (uAu). A neve pega um pouco da cor (tingeAu, no fim de clima). Não mexe em CEUS */
+const mAur=(()=>{const NS=84,p=[],a=[],ix=[];[[-1.9,1.30,800,62,330,.7],[1.35,1.15,860,84,300,3.1],[2.95,.95,760,120,350,5.3],[-.35,1.05,900,150,360,8.9]].forEach(([az,w,r,y,h,s])=>{const b=p.length/3;for(let i=0;i<=NS;i++)for(const v of[0,1]){const u=i/NS*2-1;p.push(az+u*w,v,r);a.push(y,h,s,u)}for(let i=0;i<NS;i++){const q=b+i*2;ix.push(q,q+1,q+2,q+2,q+1,q+3)}});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aA',new T.Float32BufferAttribute(a,4));g.setIndex(ix);g.userData.NS=NS;
+ const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{uT,uN:U.uN,uAu},defines:{QV:QL},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,vertexShader:`attribute vec4 aA;uniform float uT;varying vec4 vA;void main(){float u=aA.w,s=aA.z,v=position.y;
+ float an=position.x+.070*sin(u*8.5+uT*.050+s)+.020*sin(u*19.-uT*.083+s*2.),r=position.z*(1.+.15*sin(u*6.7+uT*.041+s*3.)+.05*sin(u*15.-uT*.07+s))+v*60.,y=aA.x+30.*sin(u*4.3+uT*.047+s*1.7)+v*aA.y*(.82+.25*sin(u*5.1-uT*.06+s*2.3));
+ vA=vec4(u,v,s,1.1+.595*cos(u*8.5+uT*.050+s)+.38*cos(u*19.-uT*.083+s*2.));vec4 q=projectionMatrix*viewMatrix*vec4(cos(an)*r+cameraPosition.x,y,sin(an)*r+cameraPosition.z,1.);gl_Position=vec4(q.xy,q.w*.99999,q.w);}`,
+ fragmentShader:`// vA.w: quanto a cortina está de lado para quem olha; onde ela dobra, a luz se junta
+uniform sampler2D uN;uniform float uT,uAu;varying vec4 vA;void main(){float u=vA.x,v=vA.y,s=vA.z;vec4 a=texture2D(uN,vec2(u*.62+s*.31+uT*.0021,s*.17+uT*.0017));float ra=a.a*.62+a.r*.38;
+#if QV>0
+ vec4 b=texture2D(uN,vec2(u*2.3-uT*.0035+s,.37+s*.11+uT*.0026+v*.012));ra=ra*.52+(b.a*.55+b.r*.45)*.48;
+#endif
+#if QV>0
+ ra=smoothstep(.30,.72,ra);
+#else
+ ra=smoothstep(.26,.62,ra);
+#endif
+#if QV>1
+ vec4 c=texture2D(uN,vec2(u*6.1+uT*.006+s*1.7,.71+uT*.004+v*.02));ra*=.62+.76*smoothstep(.25,.80,c.r*.5+c.a*.5);
+#endif
+ // embaixo ela acaba quase de uma vez; para cima vai sumindo, mais alto onde o raio é forte
+ float pe=smoothstep(.0,.055+.05*a.g,v),h=.20+.55*ra,k=pe*exp(-v*v/(h*h)*1.15)*smoothstep(1.,.82,v)*(.16+1.05*ra)*smoothstep(1.,.62,abs(u))*(.62+.38*sin(u*5.3-uT*.11+s*4.))*1.05/(.60+max(vA.w,0.));
+ vec3 co=mix(vec3(.045,.88,.20),vec3(.03,.60,.40),smoothstep(.14,.42,v));co=mix(co,vec3(.40,.10,.72),smoothstep(.26,.74,v+.16*(a.b-.5)));
+#if QV>0
+ co+=vec3(.75,.10,.42)*smoothstep(.11,.03,v)*ra*.55;
+#endif
+ gl_FragColor=vec4(co*k*uAu,1.);
+ #include <colorspace_fragment>
+}`}));m.frustumCulled=false;m.renderOrder=6.1;m.visible=false;S.add(m);return m})();COMQV.push(mAur);
+let tAur=0,alAu=0;
+function aurora(dt){if((tAur-=dt)<0){tAur=.5;const n=floor((Date.now()+horaDif)/18e5);let D=1e9;if(estado!='inicio'&&hash(n,11)<.6)for(const I of ISL)if(I.m&&I.m.b=='gelo')D=min(D,hypot(I.x-PL.x,I.z-PL.z)-I.m.r);alAu=(1-ss(70,260,D))*(.75+.25*hash(n,3))}
+ const k=alAu*(1-ss(.14,.32,U.uLuz.value))*(1-.92*CLI.nu);uAu.value+=(k-uAu.value)*min(1,dt*.5);if(k<.001&&uAu.value<.004)uAu.value=0;mAur.visible=uAu.value>.003;if(mAur.visible)mAur.geometry.setDrawRange(0,mAur.geometry.userData.NS*6*[2,3,4][QL])}
 /* mar que brilha de noite: U.uBi vai de 0 (dia) a perto de 1 (noite fechada), um pouco diferente a cada noite. O mar, a esteira dos barcos, a água que pula e as gotas perguntam por ele; de dia a conta não é feita. gotaC(): a cor de uma gota */
 function brilhaMar(dt){const l=U.uLuz.value,n=floor(Date.now()/18e5);U.uBi.value=estado=='inicio'&&!QL?0:(1-ss(.16,.46,l))*(.72+.28*hash(n,7));
  // em volta de quem joga: nadando ou andando no raso, mais forte quanto mais ele se mexe
@@ -10830,7 +10864,7 @@ function passo(dt){
  uT.value+=dt;if(estado!='inicio')hora();
  if(estado=='inicio'){J.dia=.1;mares(dt);efeitos(dt);particulas(dt);sons(dt);return}
  if(passando>0&&(passando-=dt)<=0)$('nebla').classList.remove('on');
- if(ADMV)admViva(dt);if(estado=='jogo')anda(dt);else if(AU&&(PL.bordo||PIL)&&!morto&&estado!='inicio'){soCai=true;anda(dt);soCai=false}else corpoSo(dt);mares(dt);navio(dt);hortaViva(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);golfinhos(dt);natureza(dt);bruma(dt);caiPar(dt);bauEnt(dt);brilhaMar(dt);afundam(dt);feridas(dt);bolsasNoChao();topoBaus(dt);if(estado=='jogo')corpo(dt);flechas(dt);baloes(dt);efeitos(dt);particulas(dt);rastro(dt);folhasNoAr(dt);escudosI(dt);brilhoA(dt);staffs();sons(dt)}
+ if(ADMV)admViva(dt);if(estado=='jogo')anda(dt);else if(AU&&(PL.bordo||PIL)&&!morto&&estado!='inicio'){soCai=true;anda(dt);soCai=false}else corpoSo(dt);mares(dt);navio(dt);hortaViva(dt);jangada(dt);{const t=performance.now();bichos(dt);TM.inim+=performance.now()-t}tubaroes(dt);golfinhos(dt);natureza(dt);bruma(dt);caiPar(dt);bauEnt(dt);brilhaMar(dt);aurora(dt);afundam(dt);feridas(dt);bolsasNoChao();topoBaus(dt);if(estado=='jogo')corpo(dt);flechas(dt);baloes(dt);efeitos(dt);particulas(dt);rastro(dt);folhasNoAr(dt);escudosI(dt);brilhoA(dt);staffs();sons(dt)}
 // limite de 60: em tela de 60 Hz desenha sempre, em 120 uma vez sim, outra não, e em 90 duas a cada três
 let ult=0,proxQd=0;
 function quadro(t){requestAnimationFrame(quadro);{const d=t-tQ;tQ=t;if(d>2&&d<200){QI[iQ++%60]=d;if(d<10.2)rapidas++;if(iQ%10==0)HZ=telaHz()||60}}if(trava30&&t-ult<25&&!tamSujo)return;if(limite&&!medindo&&HZ>70){if(t<proxQd-2.5&&!tamSujo)return;proxQd=t-proxQd>30?t+16.667:proxQd+16.667}else proxQd=t+16.667;if(medindo||cgP||TQ_){ult=t;iniQ=0;return}const real=clamp((t-ult)/1000||.016,.001,.25);if(VOLTA)pilota(real);const contaQ=!!TELAS[estado]&&!document.hidden&&!cgM&&cgE.hidden&&(t-ult<900||!saiu&&t-ult<5000);saiu=false;comecaQ(t,t-ult,contaQ);const mapaA=TM.mapa,hudA=tH;ult=t;if(medeQ){medeQ=false;mede();FEZ.push('resolução nova')}if(cgM)cgM.push(real*1000);const t0=performance.now(),n=real>.04?2:1;if(!PAUS)for(let i=0;i<n;i++)passo(min(.05,real/n));climaQ();pares(min(.05,real));pescaViva(min(.05,real));transmite(real);const t1=performance.now();
