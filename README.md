@@ -1015,9 +1015,17 @@ Medido com `obra.corpo` (quantos pontos cada coisa pinta) e `eco.corpo` (triâng
 - **Trocas de modelo do celular também em computador com placa junto do processador (`ECO`):** pessoa, animal, planta, horta, ovo e passarinho. As distâncias crescem com a janela (`ECD`), para a troca acontecer com a coisa do mesmo tamanho na tela. De 288 para 264 mil triângulos por quadro na ilha cheia.
 - **Placa por parte:** no computador, um quadro em cada 25 é medido em três pedaços (reflexo, sombra, tela) e sai no log.
 
+## Menos conta por quadro no celular (27/12)
+
+O raio-x mostrou que na Mali-G52 (Média, 854 pontos de largura) os triângulos custam 26 ms de um quadro de 60, e os pontos só 5. Três mudanças, na mesma publicação:
+
+- **Modelos sem cantos repetidos (`ENX`, celular e computador com placa junto do processador, em todas as qualidades).** Casa, telhado, bancadas e enfeites têm 3 cantos por triângulo, muitos iguais em tudo. Cada modelo à vista ganha, aos poucos (até 1 ms por quadro), uma cópia com lista e sem os repetidos, usada só na hora de desenhar (`R.render`). O modelo de origem não muda; se alguém mexe nele, a versão do atributo não bate e a cópia sai. Imagem igual ponto a ponto nas três qualidades (`enx.corpo`). Os cantos por quadro na ilha cheia caíram de uns 330 mil para uns 200 mil, com a mudança de baixo junto.
+- **Trocas para o modelo leve mais perto, só em placa que sofre com triângulo (`FRACA`, na Média).** Entram Mali-T, G3x e G50 a G52, e qualquer outro celular em que o raio-x medir a mesma coisa (`ilhas-fraca`). `FQ` (0,6) vale para animais, árvores, capim, casa e outras pessoas; `FP` (0,8) para a plantação, porque com 0,6 a falta de folhas aparecia no milho de perto. A pessoa a mais de uns 7 m da câmera usa o corpo simples. De 168 para 138 mil triângulos olhando para a horta (`fraca.corpo`).
+- **Raio-x, terceira versão (`ilhas-raio3`):** agora separa `triângulos` (o que some com 1 triângulo por desenho) de `chamadas` (o que custam os pedidos em si).
+
 ## Raio-x do celular lento (27/12)
 
-`raioX`, em `jogo.js`: no fim do carregamento, em celular de placa fraca ou que já teve queda de quadros (`ilhas-lento`), o jogo mede por até 4,5 segundos quanto custa cada parte do mundo, com a placa terminando cada quadro, e manda (`rx`) sem dizer de quem é. Até três vezes por dia: duas olhando para a frente (cada uma mede uma metade das partes) e uma para trás. Sai em `raio`, no `GET /quedas`. Leitura: `pontos` é o que some quando só 1 ponto é pintado (tesoura); `triângulos`, o que some a mais quando nada é desenhado; `envio` é só a página, sem esperar a placa; `vazio`, sem nada na cena; `sombra`, refazer a sombra; o resto é quanto cada parte tira do quadro. A primeira versão mudava a resolução no meio, e isso sozinho custava mais que o quadro. Prova: `raiox.corpo`.
+`raioX`, em `jogo.js`: no fim do carregamento, em celular de placa fraca ou que já teve queda de quadros (`ilhas-lento`), o jogo mede por até 4,5 segundos quanto custa cada parte do mundo, com a placa terminando cada quadro, e manda (`rx`) sem dizer de quem é. Até três vezes por dia: duas olhando para a frente (cada uma mede uma metade das partes) e uma para trás. Sai em `raio`, no `GET /quedas`. Leitura: `pontos` é o que some quando só 1 ponto é pintado (tesoura); `triângulos`, o que some a mais com um triângulo só por desenho; `chamadas`, o que custam os pedidos de desenho em si; `envio` é só a página, sem esperar a placa; `vazio`, sem nada na cena; `sombra`, refazer a sombra; o resto é quanto cada parte tira do quadro. A primeira versão mudava a resolução no meio, e isso sozinho custava mais que o quadro. Prova: `raiox.corpo`.
 
 ## Perfil no celular lento (27/12)
 
