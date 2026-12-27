@@ -404,7 +404,7 @@ Lista de ajustes que valem uma vez só, na partida do servidor e só na conta do
 - **Vela que tapa a vista:** `velaTapa` vê se ela está entre a câmera e a pessoa; nesse caso o pano fica transparente (`mJaV`)
 - **Canhões do porão (13 em diante):** o 2º e o 3º ficam embaixo (`can` com três números: o terceiro é a altura do berço) e atiram pela janela do casco (`portN`), até 65 graus para cada lado (`GIRO_P`; o servidor confere em `tiroCanhao`). A câmera vai para fora do casco. Prova de tudo isso: `navio2.js`; fotos: `vistanavio.js`
 - **Colisão (`moveB`, em `jogo.js`):** usa o contorno de `casco(n)` contra a praia (`rasoB`), a beirada do cais (`contatoB`, `beiraC`), os outros barcos (`bolasB`) e o Navio Mercante. O barco é empurrado para fora do que encostou e desliza; só o movimento que piora é segurado, então ele nunca fica preso. Prova: `colisao.js` (`NV` barco, `CA` cais).
-- **Velocidade:** a jangada do nível 4 faz perto de 18 m/s. Do 5 ao 13 o barco vai ficando mais lento, de 13 a 8 (`VELN`), e com dois mastros (16) sobe para 9.
+- **Velocidade:** as jangadas fazem 6,5, 9, 10,5 e 12 m/s do nível 1 ao 4, com o vento mudando até 1,8 (`VELJ`; em 27/12 o dono achou os 18 m/s de antes rápidos demais). Do 5 ao 13 o barco vai ficando mais lento, de 12 a 8 (`VELN`). Perto do próprio píer (`porto`) o barco ganha de 25 a 50%, e a jangada, 10% (`PORTO_J`). A página e o servidor (`ritmo`) usam as mesmas contas. Com dois mastros (16) o barco sobe para 9.
 - **Canhão (`CANHAO`, `tiroCanhao`):** a mira anda no mar (`MC`, em `jogo.js`), de 5 a 110 metros, e a vela some para não tapar. Cada tiro gasta 1 bala e 1 pólvora. **A bala vale para tudo onde cair** (`caiCanhao` no mar, `caiNaTerra` na ilha): barco, gente, bicho, pirata, animal, árvore, pedra e parede de casa. Casa de outro jogador só apanha com o dono no jogo, sem escudo, sem ser amigo ou do grupo e os dois fora da proteção de iniciante (`podeDerrubar`); a própria casa não apanha. Prova: `cantudo.js`. Amigo ou alguém do grupo do dono também atira. Valem as proteções de iniciante, de grupo e do Navio Mercante.
 - **Bala e pólvora:** na forja. O enxofre sai das rochas do Vulcão Negro.
 - **Afundou (nível 5 em diante):** o barco fica quebrado (`q`) e vai para a água o outro; quem só tem um usa uma jangada de reserva (nível 2) até consertar (`nr`). Nível e peças não se perdem. Do 1 ao 4 continua como antes: monta de novo com metade dos troncos.
@@ -703,7 +703,18 @@ Os piratas chegam em uma balsa de verdade: um barco de nível `JAN_NV` (5), de v
 - **No convés:** quem sobe na balsa leva todos os que estão a bordo para cima, e o canhão para. Cada pirata tem o seu lugar no convés em `dk`.
 - **Artilheiro (`art`, do nível 4 em diante):** um pirata a mais, que não desembarca. Sem os outros, ele ainda defende a balsa.
 - **Canhão contra eles (`caiNosPiratas`):** fere quem está a bordo e, no mar, gasta o casco (`vc`). No zero a balsa afunda e a carga fica boiando.
-- Prova: `balsap.js`. O navio pirata que persegue no mar aberto é outra coisa e continua guardado no ramo `navio-pirata`.
+- Prova: `balsap.js`.
+
+## Navio pirata do mar aberto
+
+`servidor/corsario.js`. Um barco de nível 12 com três canhões, lanternas e a vela preta (`COD`), que persegue quem navega.
+
+- **Quando:** do nível 5 em diante, com vela ou navio, depois de 80 a 170 segundos somados de mar aberto. Saque na mochila e noite encurtam. Não vem junto com o polvo.
+- **Perseguição:** vem de trás, ou de longe pela frente. Atira a até 62 m, com o canhão da proa ou o do lado do alvo. Desiste a 22 m de uma ilha, perto do Navio Mercante, a mais de 260 m por 6 segundos ou depois de 4 minutos.
+- **Abordagem:** com o barco da pessoa parado, ele encosta de lado. Dá para pular de um convés para o outro, ou subir a nado (Subir). Com um inimigo no convés ele para, e todos vão para cima. Canhão, pistola e luta são os da balsa (`reageP` e `canhaoP`): o navio se apresenta como um ataque, com `K` (casco), `CV` (postos), `nc` (canhões) e `il`.
+- **Fim:** sem tripulação, ou com o casco no zero, ele afunda. O saque fica boiando, e quem bateu ganha 15 + 3 por nível em moedas.
+- Na tela é um `NAV` com `co` e `i` negativo; a tripulação fica presa ao convés (`lu`, `lw`).
+- Provas: `CORSARIO=3 node -r ./contacrua.js corsariob.js` (o ambiente faz ele vir em 3 segundos). O lobo alfa continua guardado no ramo `navio-pirata`, sem aprovação.
 
 ## Jangada em qualquer praia
 
