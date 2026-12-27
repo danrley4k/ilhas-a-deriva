@@ -24,7 +24,7 @@ module.exports = {
   passoBur() { this.chuvaBur(Date.now()); for (const il of this.ils) if (il.cavS) this.guardaCav(il); },
   // enquanto chove, a cada C.chuva segundos todo buraco sobe um ponto. A tela faz a mesma conta com { s: 1 }
   chuvaBur(ag) {
-    if (ag < (this.chB || 0) || !M.fogoMolha(ag / 1000)) return; this.chB = ag + C.chuva * 1000;
+    if (ag < (this.chB || 0) || !M.fogoMolha(ag / 1000) && !this.tmpMolha(ag)) return; this.chB = ag + C.chuva * 1000;
     for (const il of this.ils) if (il.solo && il.solo.n && il.solo.enche(1).length) { this.quemVe(il.i, { t: 'bu', i: il.i, s: 1 }); if (il.conta) il.cavS = true; }
   },
   // quem pode cavar nesta ilha: na de alguém, só quem mora, os amigos e o grupo

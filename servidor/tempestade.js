@@ -23,6 +23,8 @@ module.exports = {
     const A = this.tmpA; if (A && ag >= A && ag - A < TUDO) return A === this.tmpN ? 0 : A;
     const i = M.tmpEm(ag, this.id); return ag >= i && ag - i < TUDO && i !== this.tmpN && !(A && abs(i - A) < TUDO * 2) ? i : 0;
   },
+  // está chovendo por causa dela, nas ilhas também?
+  tmpMolha(ag = Date.now()) { return !!this.tmp && M.tmpMolha((ag - this.tmp.i) / 1000); },
   fotoTmp() { return this.tmp ? { s: r2((Date.now() - this.tmp.i) / 1000) } : undefined; },
   // uma vez por segundo
   passoTmp(ag) {

@@ -1,11 +1,11 @@
 {
-  "id": "2026-12-27-cabra-no-porao",
+  "id": "2026-12-27-mudar-de-lugar",
   "t": [
-    "Animais na corda descem ao porão e sobem na cabine com você, pela escada",
-    "A ilha some inteira quando afunda, com as árvores",
-    "A ilha afundada só volta quando não tiver ninguém perto",
-    "Celular: corrigida a tela que piscava quando o teclado abria e fechava",
-    "Gráfico Alta mais leve em computador sem placa de vídeo separada",
-    "O aviso da ressaca não fica mais em cima do aviso da maré"
+    "Móveis mudam de lugar: em Construir, Móveis, Editar, aponte e toque em Mudar",
+    "Vale para cama, baús com tudo dentro, luzes, placa, bancadas e fogueira",
+    "A tempestade apaga a fogueira sem teto e enche o tanque de chuva",
+    "Celular: novo conserto para a tela não piscar ao escrever na conversa",
+    "Celular: corrigido o quadrado chiando que aparecia ao abrir o baú",
+    "Carona: se o dono do barco não voltar de uma atualização, você vai para o seu barco"
   ]
 }

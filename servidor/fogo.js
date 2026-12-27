@@ -26,7 +26,15 @@ module.exports = {
   // as fogueiras a mais: [[id, foto], …]
   fotoFogos(c) { const l = c.fgs ? fogueiras(c).filter(e => e[0]).map(([id]) => [id, this.fotoFogo(c, id)]).filter(e => e[1]) : []; return l.length ? l : undefined; },
   // tem uma fogueira acesa a menos de r desta pessoa? A chuva apaga as que estão a céu aberto
-  noCalor(j, il, r, ag = Date.now()) { return !!il.conta && fogueiras(il.conta).some(([id, x, z]) => hypot(j.x - il.x - x, j.z - il.z - z) < r && !(M.fogoMolha(ag / 1000) && !coberto(il.conta, id))); },
+  noCalor(j, il, r, ag = Date.now()) { return !!il.conta && fogueiras(il.conta).some(([id, x, z]) => hypot(j.x - il.x - x, j.z - il.z - z) < r && !((M.fogoMolha(ag / 1000) || this.tmpMolha(ag)) && !coberto(il.conta, id))); },
+  /* uma vez por segundo: a tempestade (tempestade.js) também apaga o fogo sem teto e enche o tanque. Ela não está na conta do relógio (o dono pode chamar ou parar uma), então o tempo dela é empurrado para a frente em cada fila, de segundo em segundo */
+  tmpFogo(ag) {
+    const m = this.tmpMolha(ag), dt = min(3000, ag - (this.tfA || ag)), virou = m !== !!this.tfM; this.tfA = ag; this.tfM = m; if (!m && !virou) return; const so = m && !M.fogoMolha(ag / 1000);
+    for (const il of this.ils) {
+      const c = il.conta; if (!c || !il.m) continue; if (so) for (const o of c.co || []) if (o.k === 'tanque') o.g = min(1, (o.g || 0) + dt / 1000 / M.COISAS.tanque.enche);
+      for (const [id] of fogueiras(c)) { const f = fogoDe(c, id), z = id ? c.of && c.of[id] : c.cz, a = !!f && f.l.length > 0, b = !!z && z.l.length > 0; if (!a && !b || coberto(c, id)) continue; if (so) { if (a) f.t += dt; if (b) z.t += dt; this.jogo.contas.suja(c); } if (virou) { if (a) this.mandaFogo(il, id); if (b) this.mandaForno(il, 'cz', id); } }
+    }
+  },
   mandaFogo(il, id = 0) { this.quemVe(il.i, { t: 'fg', i: il.i, c: id || undefined, f: this.fotoFogo(il.conta, id) || 0 }); },
   passoFogo(il, ag) { const c = il.conta; if (c) for (const [id] of fogueiras(c)) { const f = fogoDe(c, id); if (f && f.l.length && acerta(c, ag, id)) { this.jogo.contas.suja(c); this.mandaFogo(il, id); } } },
   // a fogueira ao alcance: { il, id }. id: a que a pessoa escolheu, se der para chegar; senão, a mais perto

@@ -18,7 +18,7 @@ const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 
 // o que a pessoa tem para pôr no fogo
-const LONGE_IL = 95;
+const LONGE_IL = 95, ESP_CAR = 10e3;
 class Mar {
   constructor(id, jogo) {
     this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.res = 0; this.resA = false; this.voando = []; this.gado = []; this.tub = []; this.tiros = []; this.cors = []; this.tmp = null; this.tmpA = this.tmpN = 0; this.mol = { i: NILHAS, mol: 1, x: 0, z: 0, ini: [] }; this.polvos = []; this.ev = null; this.evProx = Date.now() + M.EV_1; this.nv = { f: 0, ate: Date.now() + M.NAVIO.primeira * 1000, id: 0 }; this.vazioDesde = Date.now();
@@ -126,8 +126,15 @@ class Mar {
   // de volta: se o dono da jangada está no mar, a pessoa já volta em cima dela; senão, sobe assim que ele chegar (chamaCarona)
   posDe(j, v) {
     const p = { x: v.x, z: v.z, yaw: v.yaw, b: v.b, j: v.j, em: v.em, h: v.h, hb: v.hb, v: { j: v.j, em: v.em, h: v.h, hb: v.hb, dono: v.dono, u: v.u, w: v.w } }; if (!v.dono) return p; const c = this.jogo.contas.m.get(v.dono), k = c && c.j; j.espC = null;
-    if (k && k.mar === this && k.jg) { const r = this.carona(j, [k.id, v.u, v.w, 0]); if (r) return { ...p, x: r.x, z: r.z, ca: [k.id, v.u, v.w] }; } j.espC = { dono: v.dono, u: v.u, w: v.w, hb: v.hb, ate: Date.now() + 120e3 }; return p;
+    if (k && k.mar === this && k.jg) { const r = this.carona(j, [k.id, v.u, v.w, 0]); if (r) return { ...p, x: r.x, z: r.z, ca: [k.id, v.u, v.w] }; } j.espC = { dono: v.dono, u: v.u, w: v.w, hb: v.hb, ini: Date.now(), ate: Date.now() + 120e3 }; return p;
   }
+  /* estava de carona e o dono do barco não voltou em ESP_CAR milissegundos (celular dormindo, por exemplo): em vez de ficar nadando no meio do mar, a pessoa vai para o leme do próprio barco, onde ele ficou. Sem barco no mar, para casa. Quem já saiu da água por conta própria fica onde está */
+  salvaCarona(j, ag) {
+    const e = j.espC, k = [...this.js.values()].find(o => o.conta.id === e.dono); if (k && k.jg || ag > e.ate) return; if (ag - e.ini < ESP_CAR) { if (j.modo === 2) j.imune = max(j.imune || 0, ag + 3000); return; }
+    j.espC = null; if (j.modo !== 2 || !this.marFundo(j.x, j.z)) return; if (!j.jg || !j.d || !(j.d[11] > -90)) { this.jogo.voltaPraCasa(j); manda(j, { t: 'av', a: 'Você voltou para casa', b: 'O dono do barco em que você estava saiu do jogo.' }); return; }
+    const [x, z] = j.jg, yaw = j.d[10]; j.x = x; j.z = z; j.yaw = yaw; j.modo = 1; j.cc = null; j.car = 0; j.folga = 60; j.anda = ag; j.imune = ag + 3000; manda(j, { t: 'tp', ep: ++j.ep, x: r2(x), z: r2(z), y: r2(yaw), b: 1, lm: 1 }); manda(j, { t: 'av', a: 'De volta ao seu barco', b: 'O dono do barco em que você estava saiu do jogo.' }); this.visao(j);
+  }
+  marFundo(x, z) { return this.alt(x, z) < -2; }
   chamaCarona(k) { for (const j of this.js.values()) { const e = j.espC; if (!e || e.dono !== k.conta.id) continue; if (e.ate < Date.now()) { j.espC = null; continue; } if (!k.jg || j.modo === 1 || j.cc || hypot(j.x - k.jg[0], j.z - k.jg[1]) > 60) continue; j.espC = null; manda(j, { t: 'ca', c: [k.id, e.u, e.w], hb: e.hb }); } }
   // em cima de alguma jangada: a da pessoa, a de outra ou a que ficou parada no píer
   noConves(x, z) {
@@ -305,7 +312,7 @@ class Mar {
       case 'pu': return this.puxa(j);
       case 'pp': return this.pegaPeixe(j, d);
       case 'mu': return this.tiraMuda(j, d);       // muda de árvore, com a pá
-      case 'cn': case 'pc': case 'tc': case 'pl': case 'rg': case 'hc': case 'tq': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
+      case 'cn': case 'pc': case 'tc': case 'mc': case 'pl': case 'rg': case 'hc': case 'tq': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
       case 'lc': return this.compra(j, d.k, d.b);                        // loja do Navio Mercante
       case 'lv': return this.vende(j, d.k);
       case 'mr': return this.recebe(j, d.d);                        // prêmio de uma missão completa
@@ -612,8 +619,8 @@ class Mar {
   }
   lento() {      // uma vez por segundo
     for (const j of this.js.values()) { const c = j.conta; c.tp = (c.tp || 0) + 1; if (c.tp % 30 === 0) this.jogo.contas.suja(c); this.novaMissao(j, Date.now()); tutor.passo(this, j); }
-    if ([...this.js.values()].some(j => j.espC)) for (const k of this.js.values()) if (k.jg && k.d) this.chamaCarona(k);
-    this.passoSoltas(Date.now()); this.cuidaBarcos(); this.nasceGado(); this.criaGado(Date.now()); this.passoTmp(Date.now()); if (!this.tmp) { this.chamaPiratas(Date.now()); this.chamaPolvo(); this.chamaCorsario(); } this.eventos(Date.now()); this.passaNavio(Date.now());
+    if ([...this.js.values()].some(j => j.espC)) { for (const k of this.js.values()) if (k.jg && k.d) this.chamaCarona(k); for (const j of [...this.js.values()]) if (j.espC && j.d) this.salvaCarona(j, Date.now()); }
+    this.passoSoltas(Date.now()); this.cuidaBarcos(); this.nasceGado(); this.criaGado(Date.now()); this.passoTmp(Date.now()); this.tmpFogo(Date.now()); if (!this.tmp) { this.chamaPiratas(Date.now()); this.chamaPolvo(); this.chamaCorsario(); } this.eventos(Date.now()); this.passaNavio(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
     const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink), i.gente || 0]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);

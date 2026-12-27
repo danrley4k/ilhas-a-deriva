@@ -747,6 +747,7 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 - **Raio:** o lugar aparece marcado 2,4 s antes, um pouco à frente de quem navega. Tira 18 da pessoa e 13% do casco (até 45). Virar ou frear livra.
 - **Caixas:** 4 mais uma por pessoa no mar (até 9), e mais algumas na metade. São bolsas comuns com `cx` e `tp` (quando somem, 3 minutos depois do fim); a ressaca não leva.
 - Enquanto ela dura não aparece navio pirata nem polvo, e os piratas não atacam as casas.
+- **Nas ilhas** ela vale como chuva (`tmpMolha`): apaga a fogueira sem teto, enche o tanque e fecha os buracos. O tempo dela não está na conta do relógio, então `tmpFogo` (`fogo.js`) empurra a fila de cada fogueira de segundo em segundo. Prova: `fogotmp.js`.
 - Mensagens: `tm` (segundos desde o aviso; vazia quando acaba), `on` (a onda bateu: `k` de lado, `d` dano), `rz` (raio).
 - Na página: `CLI.tp` e `uTmp` guardam a força; ela mexe na altura das ondas (`uMa.x`), no céu, na neblina, na chuva deitada, no vento e no som. No celular há menos chuva e menos borrifo. O painel (`#tmp`) mostra o tempo que falta e a seta de para onde a onda corre.
 - Provas: `node -r ./contacrua.js tempb.js` (regras) e `temp.corpo` com `TEMPESTADE=-20` no ambiente (começa com 20 segundos de aviso já passados).
@@ -772,6 +773,18 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 ## Teclado do celular (27/12)
 
 Abrir e fechar o teclado muda a altura da janela várias vezes. `mede()` não refaz mais o desenho nessa hora (`TEC`): ele fica do tamanho que estava, por baixo do teclado, e só os botões se ajeitam. Também não refaz quando o tamanho não mudou. Prova: `teclado.corpo`.
+
+Com a conversa aberta, no Chrome e no Samsung, o teclado nem mexe na janela (`navigator.virtualKeyboard.overlaysContent`, em `tecladoCh`): ele abre por cima, e `ajeitaTec` sobe a conversa para o campo ficar acima dele. No iPhone isso não existe e vale só a regra de cima. Prova: `teclado2.corpo` com `matavk.js` (teclado de mentira).
+
+O retrato do Equipado (`fotoEu`), no celular, é desenhado em uma tela à parte (`FE.rt`). Antes usava o canto de baixo da tela do jogo, e em alguns aparelhos ele aparecia como um quadrado de chiado ao abrir o baú.
+
+## Mudar um móvel de lugar (27/12)
+
+Em Construir, Móveis (ou Plantio), Editar: apontar para o móvel e tocar em Mudar (tecla N). Nas páginas Casa e Cerca o botão se chama Remover e faz o mesmo.
+
+- **Coisas da ilha (`c.co`):** mensagem `mc` (`id`, `x`, `z`, `r`, `n`), em `horta.js`. O móvel é o mesmo, com o que tem dentro e a fila dele. Cerca, terra arada e mudas ficam de fora.
+- **As primeiras** (bancada, forja, fogueira, coletor, farol, cocho e 1º baú) usam `mo` e `bm`, que já existiam.
+- Na página, `OBR.mudo` diz o que está sendo mudado. Com coisa dentro, só aparece Mudar, sem Remover. O baú também tem Mudar de lugar na tela dele. Prova: `mudar.corpo`.
 
 ## Animais, corda e baú da jangada
 
@@ -903,6 +916,8 @@ Quem está de carona continua na jangada mesmo com o jogo parado:
 - Quem sai por ficar 8 minutos parado tem 10 minutos para voltar ao mesmo lugar e não perde a mochila.
 
 Teste: `volta.js` passa por todos os casos com dois jogadores.
+
+**Dono do barco que não volta (27/12):** quem estava de carona quando o servidor reiniciou espera 10 segundos por ele, sem levar dano (`salvaCarona`, em `mar.js`). Se ele não vier, a pessoa vai para o leme do próprio barco; sem barco no mar, para casa. Prova: `salvacar.js`.
 
 ## Tamanho da HUD, fome e tela cheia
 
