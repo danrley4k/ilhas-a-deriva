@@ -87,6 +87,6 @@ const Mar = {
     if (q <= 0) { if (!d && s[k]) manda(j, { t: 'av', a: 'Você já leva muitas dessas', b: 'Cabem 99 de cada na mochila.' }); return; } c.sem[k] = (c.sem[k] || 0) + (d ? -q : q); s[k] = (s[k] || 0) + (d ? q : -q); if (!s[k]) delete s[k]; this.mudou(j, true);
   },
   // o primeiro baú vai ser retirado e há outro: o outro passa a ser o primeiro, com o que tem dentro
-  viraPrimeiro(c, id) { acerta(c); c.bs[0] = c.bs[id]; delete c.bs[id]; for (const e of c.be || []) if ((e.b | 0) === id) delete e.b; }
+  viraPrimeiro(c, id) { acerta(c); c.bs[0] = c.bs[id]; delete c.bs[id]; if (c.bsE) { if (c.bsE[id]) c.bsE[0] = c.bsE[id]; else delete c.bsE[0]; delete c.bsE[id]; } for (const e of c.be || []) if ((e.b | 0) === id) delete e.b; }
 };
 module.exports = { topos, separa, GRUPOS, Mar, acerta, ids, livre, soma, vazioB, fotoBs, EQ_B, EQ_T };
