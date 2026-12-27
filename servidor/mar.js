@@ -18,6 +18,7 @@ const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 
 // o que a pessoa tem para pôr no fogo
+const LONGE_IL = 95;
 class Mar {
   constructor(id, jogo) {
     this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.res = 0; this.resA = false; this.voando = []; this.gado = []; this.tub = []; this.tiros = []; this.cors = []; this.tmp = null; this.tmpA = this.tmpN = 0; this.mol = { i: NILHAS, mol: 1, x: 0, z: 0, ini: [] }; this.polvos = []; this.ev = null; this.evProx = Date.now() + M.EV_1; this.nv = { f: 0, ate: Date.now() + M.NAVIO.primeira * 1000, id: 0 }; this.vazioDesde = Date.now();
@@ -640,10 +641,11 @@ class Mar {
       manda(j, { t: 'vg', nv, l, b: b.length ? b : undefined, ...o1 });
     }
   }
+  // a ilha afundada só volta com todo mundo a mais de LONGE_IL metros da praia, por 14 segundos seguidos (pedido do dono, 27/12: antes ela subia 35 segundos depois, mesmo com gente do lado)
   mare(il, dt) {
     let dm = 1e9; for (const j of this.js.values()) { const d = hypot(j.x - il.x, j.z - il.z); if (d < dm) dm = d; } const n = dm < il.m.r * 1.2 ? this.genteNa(il) : 0;
     if (il.est === 0) { if (n) { il.est = 1; il.t = 0; il.fora = 0; il.fim = 0; il.gente = 0; this.reune(il, n); this.todos({ t: 'm', l: [[il.i, 1, 0, 0, il.gente]] }); } return; }
-    if (il.est === 1) { if (n > (il.gente || 0)) { this.reune(il, n); this.todos({ t: 'm', l: [[il.i, 1, Math.round(il.t * 10) / 10, r2(il.sink), il.gente]] }); } il.t = min(il.m.T, il.t + dt); il.sink = M.afunda(il.m, il.t); il.fora = dm > il.m.r + 62 ? il.fora + dt : 0; if (il.t >= il.m.T && dm > il.m.r * .9) il.fim += dt; if (il.fora > 14 || il.fim > 35) { il.est = 2; this.todos({ t: 'm', l: [[il.i, 2, r2(il.t), r2(il.sink)]] }); } return; }
+    if (il.est === 1) { if (n > (il.gente || 0)) { this.reune(il, n); this.todos({ t: 'm', l: [[il.i, 1, Math.round(il.t * 10) / 10, r2(il.sink), il.gente]] }); } il.t = min(il.m.T, il.t + dt); il.sink = M.afunda(il.m, il.t); il.fora = dm > il.m.r + LONGE_IL ? il.fora + dt : 0; if (il.fora > 14) { il.est = 2; this.todos({ t: 'm', l: [[il.i, 2, r2(il.t), r2(il.sink)]] }); } return; }
     il.sink = max(0, il.sink - dt * il.m.topo / 9); if (il.sink <= 0 && dm > il.m.r * 1.3) { il.est = 0; il.t = 0; this.povoa(il); this.todos({ t: 'm', l: [[il.i, 0, 0, 0]] }); this.quemVe(il.i, this.detalhe(il)); }
   }
   bichos(il, dt) {

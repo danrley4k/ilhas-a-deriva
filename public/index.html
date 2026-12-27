@@ -417,6 +417,8 @@ body.toque :is(#esq,#cht,#dir,#bolsa,#bts,#mocB,#joy,#bInt,#obA,#fazB){will-chan
 #ress svg.i{width:38px;height:38px}#ress b{display:block;font:400 19px/1.1 Deriva,Nunito,sans-serif;color:#bff6f0}#ress small{display:block;font-size:13px;line-height:1.3;text-wrap:balance}#ress strong{min-width:46px;text-align:center;font:400 46px/1 Deriva,Nunito,sans-serif;color:#fff1d2;animation:pulsa .5s ease-out}
 #ress.perto{background:#a83d1af0;box-shadow:inset 0 0 0 1.5px #ffd98a,0 8px 24px #04202c80}#ress.perto b{color:#ffe3ae}
 @keyframes chega{from{opacity:0;margin-top:-16px}}@keyframes pulsa{from{transform:scale(1.5);opacity:.3}}
+/* com a maré no alto (faixa), a ressaca desce, e quem fica embaixo dela desce junto */
+#hud.faixa~#ress{margin-top:calc(58px*var(--u,1))}#hud.faixa~#ress:not([hidden])~:is(#pir,#tmp){margin-top:calc(124px*var(--u,1))!important}
 @media(max-width:760px) and (min-height:481px){#ress{top:calc(var(--bt,0px) + 152px*var(--u,1))}}@media(max-height:480px){#ress{top:calc(var(--bt,0px) + 46px*var(--u,1));padding:5px 15px 5px 9px}#ress strong{font-size:36px}#ress svg.i{width:30px;height:30px}#ress b{font-size:17px}}
 /* janelas: vidro escuro por cima da ilha. Enquanto uma está aberta, a tela de jogo some (#hud.quieta) */
 .modal{align-items:center;justify-content:center;padding:14px 20px;background:#04202c4d;box-shadow:0 0 0 200px #04202c4d}

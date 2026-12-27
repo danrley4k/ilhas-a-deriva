@@ -621,6 +621,9 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Barcos dos piratas:** a balsa (`CODP`) e o navio (`CODN`), na versão de longe, estão em `MONTA`. **Se mudar `COD` em `servidor/corsario.js`, mude `CODN` junto.**
 - As seis peças desse pedido estão no ar.
 
+## Ordem de desenho (27/12)
+O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan`) logo depois dele. Malha opaca nova e grande que cobre o chão (parede, casco, telhado) deve ter `renderOrder` −1: assim o chão atrás dela não é pintado à toa. Quem desenha por cima do chão com mistura, sem ser transparente, precisa vir depois de −0,9.
+
 ## Falta fazer
 - **Tempestade no mar aberto (27/12), a pedido do dono:** as três versões já funcionam com o que existia: ondas maiores (`uMa.x`), água mais escura com espuma na crista (`uTmp`), céu e nuvens escuros, chuva deitada (`uVe`) e o risco do raio caindo na água (`RAL`, em `precipita`). Falta, se couber no desempenho: espuma comprida riscada pelo vento, borrifo na proa quando ela fura a onda, e a caixa de naufrágio própria (hoje é o baú de sempre meio afundado, `boiaCx`): caixote quebrado com tábuas e corda em volta. Para ver: `/admin`, Mais, Chamar uma tempestade.
 - **Lobo alfa (27/12), a pedido do dono:** `alfaG`, em `public/jogo.js` (molde 66), só repinta o lobo de branco com as costas cinza, e ele fica 1,55 vez maior. Falta um corpo próprio nas três versões: juba, cicatriz e o pelo eriçado. A pose do uivo já existe (`e.uvT`, em `poseF`), e a fúria do bando solta brasas (`e.fu`).

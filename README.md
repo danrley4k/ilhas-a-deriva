@@ -760,6 +760,19 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 - **Limites:** 2 soltas por pessoa e 24 por mar; a mais velha sai, se ninguém está vendo. Elas voltam depois de uma atualização (`Mar.foto`, campo `sol`).
 - Na página, as livres ficam em `NAV` com `so: 1`, junto com a jangada dos piratas vencidos. Prova: `solta.js`.
 
+## Animal dentro do navio (27/12)
+
+`andaNau`, em `servidor/gado.js`. O animal na corda vai para o mesmo andar da pessoa: porão, convés ou alto da cabine (no leme, do 18 em diante). Ele só muda de andar pela escada, e no convés dá a volta no buraco do porão, na cabine e na escada (`caixas`). Preso no mastro, volta para o convés. A altura dos pés (`hb`) vai para a página no fim da lista `gd`. Provas: `cabranau.js` (7 tamanhos de navio) e `gadonavio.js`.
+
+## Maré: ilha que afunda e volta (27/12)
+
+- Na tela, a ilha desce mais do que no servidor (`I.fu`, `pontaI`), até a ponta mais alta dela sumir. Antes, 3 a 4 metros das copas ficavam de fora.
+- Ela só volta com todo mundo a mais de 95 m da praia, por 14 segundos (`LONGE_IL`, em `mar.js`). Prova: `volta_ilha.js`.
+
+## Teclado do celular (27/12)
+
+Abrir e fechar o teclado muda a altura da janela várias vezes. `mede()` não refaz mais o desenho nessa hora (`TEC`): ele fica do tamanho que estava, por baixo do teclado, e só os botões se ajeitam. Também não refaz quando o tamanho não mudou. Prova: `teclado.corpo`.
+
 ## Animais, corda e baú da jangada
 
 > O botão "Abrir" anda até o alvo e só usa quando chega a `a` metros dele (`vaiAte`, em `jogo.js`). `a` precisa ser maior que o corpo duro do objeto: o baú da jangada tem 0,76 m, e com `a: .6` a pessoa dava voltas por 4 s antes de abrir. Quem fica preso já bem perto do alvo agora usa em até 1 s.
@@ -950,6 +963,14 @@ Medido na Média, na ilha cheia, com o processador 4 vezes mais lento.
 - **Botão de ação:** a animação de aparecer alterna entre duas iguais (`nasce` e `nasceB`), em vez de pedir `offsetWidth`, que parava tudo para arrumar a página.
 - **Modelos montados durante o jogo (`DESM`):** depois de um passo longo, os quadros seguintes descansam.
 - **Ilhas mais longe umas das outras:** medido (`ilhascusto.corpo`): esconder todas as outras tira só 9 a 10% dos triângulos. Afastar não compensa.
+
+## Alta no computador, quinta parte (27/12)
+
+Medido com `obra.corpo` (quantos pontos cada coisa pinta) e `eco.corpo` (triângulos).
+
+- **O chão é pintado depois da casa e das copas** (`renderOrder` −0,9; as manchas, `mMan`, −0,8). Antes ele era o primeiro, e em casa mais da metade dele era coberta depois: o chão pintado caiu de 0,92 para 0,40 tela em casa e de 0,89 para 0,49 fora. A imagem é idêntica, ponto a ponto (`ordem.corpo`), na Média e na Alta. As manchas precisam vir logo depois do chão e antes do resto, senão escurecem pés e pedras.
+- **Trocas de modelo do celular também em computador com placa junto do processador (`ECO`):** pessoa, animal, planta, horta, ovo e passarinho. As distâncias crescem com a janela (`ECD`), para a troca acontecer com a coisa do mesmo tamanho na tela. De 288 para 264 mil triângulos por quadro na ilha cheia.
+- **Placa por parte:** no computador, um quadro em cada 25 é medido em três pedaços (reflexo, sombra, tela) e sai no log.
 
 ## Alta no celular, com configuração própria (26/12)
 

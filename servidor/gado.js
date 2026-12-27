@@ -10,6 +10,25 @@ const cascoJ = j => M.cascoDe(j.conta.feitos), nome = a => (M.GADO[a.k].o === 'a
 const dentro = (jg, yaw, x, z) => { const dx = x - jg[0], dz = z - jg[1], s = sin(yaw), c = cos(yaw); return [dx * c - dz * s, dx * s + dz * c]; }, fora = (jg, yaw, u, w) => { const s = sin(yaw), c = cos(yaw); return [jg[0] + u * c + w * s, jg[1] - u * s + w * c]; };
 const FOCINHO = [.38, .92, 1, .95, 1.3, .4, .38];      // do meio do corpo até a ponta do focinho: galinha, porco, cabra, ovelha, vaca, pato e coelho
 const TEMPO = a => M.LEITE * 1000 / (M.GADO[a.k].x || 1), CABE_L = a => 4 * (M.GADO[a.k].x || 1);      // quanto leva cada ovo, leite ou lã, e quantos o animal junta
+/* animal no navio, nas contas de dentro dele (u para o lado, w para a proa). Andares (a.lv): -1 porão, 0 convés, 1 alto da cabine (do 18 em diante). a.esc: em que escada ele está (o andar de baixo dela); a.hb: altura dos pés, que a página usa para desenhar.
+   Ele só muda de andar pela escada, e no convés dá a volta no buraco do porão, na cabine e na escada dela (caixas) */
+const CX_N = new Map(), caixas = (K, lv) => { const ch = K.n * 3 + lv; let l = CX_N.get(ch); if (l) return l; const P = K.por, C = K.cab, E = K.esc; l = lv < 0 ? [[P.u - P.l - .3, P.u + P.l + .3, P.a - .6, P.b + .2]] : lv ? [] : [P && [P.u - P.l - .3, P.u + P.l + .3, P.a - .3, P.b + .3], C && [-C.l - .35, C.l + .35, C.w0 - .35, C.w1 + .35], E && [E.u0 - .2, E.u1 + .2, E.b - .2, E.a + .2]].filter(Boolean); CX_N.set(ch, l); return l; };
+const naCx = (b, u, w, f = .01) => u > b[0] + f && u < b[1] - f && w > b[2] + f && w < b[3] - f;
+// o segmento passa por dentro da caixa?
+const cruzaCx = (b, u, w, x, z) => { let a = 0, e = 1; for (const [p, d, m, n] of [[u, x - u, b[0] + .01, b[1] - .01], [w, z - w, b[2] + .01, b[3] - .01]]) { if (abs(d) < 1e-9) { if (p <= m || p >= n) return false; continue; } const t0 = (m - p) / d, t1 = (n - p) / d; a = max(a, min(t0, t1)); e = min(e, max(t0, t1)); } return a < e; };
+const cantos = b => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]];
+// o ponto permitido mais perto de (u, w), naquele andar
+const noAndar = (K, lv, u, w) => {
+  if (lv > 0) { const C = K.cab; return [max(-C.l + .35, min(C.l - .35, u)), max(C.w0 + .4, min(C.w1 - .3, w))]; }
+  if (lv < 0) { const P = K.por; w = max(P.r + .5, min(P.v - .5, w)); } else { const c = K.c * .7 - .35; w = max(-c, min(c, w)); }
+  const lim = () => max(.15, lv < 0 ? M.MEIAP(K, w) - .35 : K.meia(w) - .4); u = max(-lim(), min(lim(), u));
+  for (let v = 0; v < 3; v++) for (const b of caixas(K, lv)) if (naCx(b, u, w)) { const q = [[b[0], w], [b[1], w], [u, b[2]], [u, b[3]]].filter(p => abs(p[0]) <= lim() + .15 || p[0] === u).sort((p, r) => hypot(p[0] - u, p[1] - w) - hypot(r[0] - u, r[1] - w))[0]; if (q) [u, w] = q; }
+  return [u, w];
+};
+// as duas pontas de uma escada, [embaixo, em cima]. e: o andar de baixo
+const pontas = (K, e) => { const P = K.por, E = K.esc; if (e < 0) return [[P.u, P.b + .4], [P.u, P.a - .4]]; const u = (E.u0 + E.u1) / 2; return [[u, E.a + .35], [u, E.b - .45]]; };
+// na lista que vai para a página, o 17º número é a altura dos pés, só para quem está em um navio
+const noNavio = (a, v) => { if (a.jan && a.hb !== undefined) { while (v.length < 16) v.push(null); v.push(r2(a.hb)); } return v; };
 const LUGARES = [[1.15, 1.35], [-1.15, 1.35], [0, 1.95], [1.3, .3], [-1.3, .3]];      // em volta do mastro
 module.exports = {
   novoGado(k, x, z, mais) { const a = { id: this.prox++, k, x, z, yaw: random() * 6, vs: 0, i: -1, dono: null, jp: 0, mas: null, jan: 0, u: 0, w: 0, t: random() * 4, tx: x, tz: z, foge: 0, p: Date.now(), ...mais }; this.gado.push(a); return a; },
@@ -84,11 +103,29 @@ module.exports = {
     }
   },
   arruma(a, k) { const usados = this.gado.filter(o => o !== a && o.mas === k.conta.id).map(o => o.lug), n = LUGARES.findIndex((_, i) => !usados.includes(i)); a.lug = n < 0 ? 0 : n; a.jan = k.id; },
+  // um passo do animal dentro do navio, até ficar a para metros de (tu, tw), que está no andar po
+  andaNau(a, K, po, tu, tw, dt, para) {
+    a.lv = a.lv || 0; if (a.lv > 0 && !K.esc || a.lv < 0 && !K.por) { a.lv = 0; a.esc = undefined; } if (a.esc !== undefined && !(a.esc < 0 ? K.por : K.esc)) a.esc = undefined;
+    const v = dt * 2.6; let x, z, d, livre = false;
+    if (a.esc !== undefined) { const ci = po > a.esc; [x, z] = pontas(K, a.esc)[ci ? 1 : 0]; livre = true; if (hypot(x - a.u, z - a.w) < .08) { a.lv = a.esc + (ci ? 1 : 0); a.esc = undefined; livre = false; } }
+    if (a.esc === undefined) {
+      if (po !== a.lv) { const e = po > a.lv ? a.lv : a.lv - 1; [x, z] = pontas(K, e)[po > a.lv ? 0 : 1]; if (hypot(x - a.u, z - a.w) < .08) { a.esc = e; [x, z] = pontas(K, e)[po > a.lv ? 1 : 0]; livre = true; } para = 0; }
+      else { [x, z] = noAndar(K, a.lv, tu, tw); if (hypot(tu - a.u, tw - a.w) < para + .1 || hypot(x - a.u, z - a.w) < .08) { x = a.u; z = a.w; } }
+    }
+    if (!livre) {      // no andar: dá a volta nas caixas
+      const l = caixas(K, a.lv), b = l.find(b => naCx(b, a.u, a.w, .03)); if (b) [x, z] = [[b[0], a.w], [b[1], a.w], [a.u, b[2]], [a.u, b[3]]].filter(p => abs(p[0]) < K.meia(p[1]) - .2).sort((p, q) => hypot(p[0] - a.u, p[1] - a.w) - hypot(q[0] - a.u, q[1] - a.w))[0] || [x, z];
+      else { const c = l.filter(b => cruzaCx(b, a.u, a.w, x, z)).sort((p, q) => hypot((p[0] + p[1]) / 2 - a.u, (p[2] + p[3]) / 2 - a.w) - hypot((q[0] + q[1]) / 2 - a.u, (q[2] + q[3]) / 2 - a.w))[0];
+        if (c) { const Q = cantos(c), cabe = p => abs(p[0]) < K.meia(p[1]) - .15 && abs(p[1]) < K.c * .72, liv = (p, x, z) => !cruzaCx(c, p[0], p[1], x, z), D = (p, q) => hypot(p[0] - q[0], p[1] - q[1]), T = [x, z], fim = i => liv(Q[i], x, z) ? D(Q[i], T) : 99, resto = i => min(fim(i), ...[1, 3].map(k => (i + k) % 4).map(k => cabe(Q[k]) ? D(Q[i], Q[k]) + fim(k) : 99)); let m = 1e9, r = null;
+          for (let i = 0; i < 4; i++) { const p = Q[i]; if (!cabe(p) || D(p, [a.u, a.w]) < .005 || !liv(p, a.u, a.w)) continue; const e = D(p, [a.u, a.w]) + resto(i); if (e < m) { m = e; r = p; } } if (r) [x, z] = r; } }
+    }
+    const du = x - a.u, dw = z - a.w; d = hypot(du, dw); if (d > .004) { const s = min(1, v / d); a.u += du * s; a.w += dw * s; a.vs = min(2.6, d / dt); a.yr = atan2(du, dw); }
+    a.hb = M.pisoB(K, a.u, a.w, a.hb === undefined ? K.a : a.hb) ?? K.a;
+  },
   passoGado(dt, ag) {
     for (const a of [...this.gado]) {
       const g = M.GADO[a.k]; a.vs = 0;
       if (a.mas) {      // preso na vela
-        const k = this.js.get(a.jan); if (!k || !k.jg || !k.d) continue; if (a.lug === undefined) this.arruma(a, k); const K = cascoJ(k), [lu, lw] = LUGARES[a.lug], q = min(1, dt * 3); a.u += ((K.nau ? lu * .8 : lu * K.e) - a.u) * q; a.w += ((K.nau ? K.c * .1 + lw * .8 : lw * K.e) - a.w) * q; [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue;
+        const k = this.js.get(a.jan); if (!k || !k.jg || !k.d) continue; if (a.lug === undefined) this.arruma(a, k); const K = cascoJ(k), [lu, lw] = LUGARES[a.lug], q = min(1, dt * 3); if (K.nau) { this.andaNau(a, K, 0, lu * .8, K.c * .1 + lw * .8, dt, .05); a.yaw = k.d[10] + (a.yr || 0); [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue; } a.u += ((K.nau ? lu * .8 : lu * K.e) - a.u) * q; a.w += ((K.nau ? K.c * .1 + lw * .8 : lw * K.e) - a.w) * q; [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue;
       }
       if (a.jp) {
         const j = this.js.get(a.jp); if (!j) { this.escapa(a, true); continue; } const R = this.jangadaDe(j);
@@ -97,10 +134,11 @@ module.exports = {
           if (a.jan !== R.k.id) {
             // chegou perto do barco com a pessoa em cima: sobe. O casco do navio é maior, então vale de um pouco mais longe da borda
             const nau = R.K.nau, [eu, ew] = nau ? dentro(R.jg, R.yaw, a.x, a.z) : [0, 0];
-            if (nau ? M.noCasco(R.K, eu, ew, 4) : hypot(a.x - R.jg[0], a.z - R.jg[1]) < 7.5) { [a.u, a.w] = dentro(R.jg, R.yaw, a.x, a.z); a.jan = R.k.id; } }
+            if (nau ? M.noCasco(R.K, eu, ew, 4) : hypot(a.x - R.jg[0], a.z - R.jg[1]) < 7.5) { [a.u, a.w] = dentro(R.jg, R.yaw, a.x, a.z); a.jan = R.k.id; a.lv = 0; a.esc = a.hb = undefined; } }
           // entrando: vai da terra até dentro da borda andando, sem pular de um lugar para outro
-          if (a.jan === R.k.id) { const gu = max(-l, min(l, a.u)) - a.u, gw = max(-c, min(c, a.w)) - a.w, g = hypot(gu, gw); if (g > .05) { const s = min(1, dt * 7 / g); a.u += gu * s; a.w += gw * s; a.vs = 5; [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const [ju, jw] = dentro(R.jg, R.yaw, j.x, j.z), du = ju - a.u, dw = jw - a.w, d = hypot(du, dw); if (d > 1.3) { const v = min(d - 1.2, dt * 2.6); a.u = max(-l, min(l, a.u + du / d * v)); a.w = max(-c, min(c, a.w + dw / d * v)); a.vs = v / dt; a.yaw = atan2(du, dw); } [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; }
-        } else if (a.jan) { const k = this.js.get(a.jan); if (k && k.jg && hypot(j.x - k.jg[0], j.z - k.jg[1]) > 18) { this.escapa(a); continue; } a.yaw = atan2(j.x - a.x, j.z - a.z); a.jan = 0; }
+          if (a.jan === R.k.id) { const nv = !!R.K.nau && (a.lv || a.esc !== undefined), gu = max(-l, min(l, a.u)) - a.u, gw = max(-c, min(c, a.w)) - a.w, g = hypot(gu, gw); if (g > .05 && !nv) { const s = min(1, dt * 7 / g); a.u += gu * s; a.w += gw * s; a.vs = 5; [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const [ju, jw] = dentro(R.jg, R.yaw, j.x, j.z); if (R.K.nau) { const K = R.K, le = j.modo === 1 || !!j.pil, h = le ? K.a + K.ass[2] : j.bh ? j.bh[0] : K.a, po = K.por && h < K.a - .7 ? -1 : K.esc && h > K.a + 1.2 ? 1 : 0, q = a.id * 2.4; this.andaNau(a, K, po, (le ? K.ass[0] : ju) + cos(q) * .3, (le ? K.ass[1] : jw) + sin(q) * .3, dt, 1.2); a.yaw = R.yaw + (a.yr || 0); [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const du = ju - a.u, dw = jw - a.w, d = hypot(du, dw); if (d > 1.3) { const v = min(d - 1.2, dt * 2.6); a.u = max(-l, min(l, a.u + du / d * v)); a.w = max(-c, min(c, a.w + dw / d * v)); a.vs = v / dt; a.yaw = atan2(du, dw); } [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; }
+        } else if (a.jan) { const k = this.js.get(a.jan); if (k && k.jg && hypot(j.x - k.jg[0], j.z - k.jg[1]) > 18) { this.escapa(a); continue; } if (k && k.jg && k.d && (a.lv || a.esc !== undefined)) { const K = cascoJ(k); if (K.nau) { this.andaNau(a, K, 0, 0, K.c * .3, dt, .3); a.yaw = k.d[10] + (a.yr || 0); [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue; } }      // estava no porão ou na cabine: primeiro volta para o convés
+          a.yaw = atan2(j.x - a.x, j.z - a.z); a.jan = 0; }
         const dx = j.x - a.x, dz = j.z - a.z, d = hypot(dx, dz); if (d > 20) { this.escapa(a); continue; }
         if (d > 1.9) { const v = min(9, (d - 1.7) * 3.2), s = min(d - 1.7, v * dt); a.x += dx / d * s; a.z += dz / d * s; a.vs = v; a.yaw = atan2(dx, dz); } continue;
       }
@@ -188,7 +226,7 @@ module.exports = {
     }
   },
   mostraGado() {
-    for (const j of this.js.values()) { const l = []; for (const a of this.gado) if (hypot(a.x - j.x, a.z - j.z) < 125) l.push([a.id, a.k, r2(a.x), r2(a.z), r2(a.yaw), Math.round(a.vs * 10) / 10, a.jp, a.jan, r2(a.u), r2(a.w), a.dono === j.conta.dc.id ? this.leiteDe(a) : 0, a.dono ? a.dono === j.conta.dc.id ? 1 : 2 : 0, a.mas ? 1 : 0, a.hp === undefined ? 100 : Math.ceil(a.hp / M.GADO[a.k].hp / (this.crescido(a) ? 1 : .5) * 100), ...(a.n && !this.crescido(a) ? [r2((Date.now() - a.n) / 1000 / M.CRESCE)] : a.k === 3 ? [null] : []), ...(a.k === 3 ? [Math.round(this.laDe(a) * 20) / 20] : [])]); const s = JSON.stringify(l); if (s === j.gUlt || (!l.length && !j.gUlt)) continue; const antes = j.gUlt ? j.gMap : null, m = j.gMap = new Map(), o = l.map(v => { const q = JSON.stringify(v); m.set(v[0], q); return antes && antes.get(v[0]) === q ? v[0] : q; }); j.gUlt = s; manda(j, `{"t":"gd","l":[${o.join()}]}`); }      // quem não mudou vai só com o número dele
+    for (const j of this.js.values()) { const l = []; for (const a of this.gado) if (hypot(a.x - j.x, a.z - j.z) < 125) l.push(noNavio(a, [a.id, a.k, r2(a.x), r2(a.z), r2(a.yaw), Math.round(a.vs * 10) / 10, a.jp, a.jan, r2(a.u), r2(a.w), a.dono === j.conta.dc.id ? this.leiteDe(a) : 0, a.dono ? a.dono === j.conta.dc.id ? 1 : 2 : 0, a.mas ? 1 : 0, a.hp === undefined ? 100 : Math.ceil(a.hp / M.GADO[a.k].hp / (this.crescido(a) ? 1 : .5) * 100), ...(a.n && !this.crescido(a) ? [r2((Date.now() - a.n) / 1000 / M.CRESCE)] : a.k === 3 ? [null] : []), ...(a.k === 3 ? [Math.round(this.laDe(a) * 20) / 20] : [])])); const s = JSON.stringify(l); if (s === j.gUlt || (!l.length && !j.gUlt)) continue; const antes = j.gUlt ? j.gMap : null, m = j.gMap = new Map(), o = l.map(v => { const q = JSON.stringify(v); m.set(v[0], q); return antes && antes.get(v[0]) === q ? v[0] : q; }); j.gUlt = s; manda(j, `{"t":"gd","l":[${o.join()}]}`); }      // quem não mudou vai só com o número dele
   },
   // para continuar igual depois de uma atualização: os de casa e os presos na vela já estão nas contas
   fotoDoGado() { const l = []; for (const a of this.gado) { if (a.mas || (a.dono && !a.jp)) continue; if (a.jp) { const j = this.js.get(a.jp), k = a.jan && this.js.get(a.jan), il = this.terraDe(a.x, a.z); if (k) { k.conta.nav = [...this.gado.filter(o => o.mas === k.conta.id).map(o => o.k), a.k]; this.jogo.contas.suja(k.conta); continue; } if (!il || (il.conta && il.conta !== (j && j.conta.dc))) continue; if (il.conta) { il.conta.gado = [...(il.conta.gado || []), { k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n }]; this.jogo.contas.suja(il.conta); continue; } l.push([a.k, r2(a.x), r2(a.z), il.i]); } else if (a.i >= CASAS) l.push([a.k, r2(a.x), r2(a.z), a.i]); } return l; },
