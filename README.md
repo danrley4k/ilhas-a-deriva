@@ -1003,6 +1003,10 @@ Medido com `obra.corpo` (quantos pontos cada coisa pinta) e `eco.corpo` (triâng
 - **Trocas de modelo do celular também em computador com placa junto do processador (`ECO`):** pessoa, animal, planta, horta, ovo e passarinho. As distâncias crescem com a janela (`ECD`), para a troca acontecer com a coisa do mesmo tamanho na tela. De 288 para 264 mil triângulos por quadro na ilha cheia.
 - **Placa por parte:** no computador, um quadro em cada 25 é medido em três pedaços (reflexo, sombra, tela) e sai no log.
 
+## Raio-x do celular lento (27/12)
+
+`raioX`, em `jogo.js`: no fim do carregamento, em celular de placa fraca ou que já teve queda de quadros (`ilhas-lento`), o jogo mede por até 3,5 segundos quanto custa cada parte do mundo, com a placa terminando cada quadro, e manda (`rx`) sem dizer de quem é. Duas vezes por dia, uma olhando para cada lado. Sai em `raio`, no `GET /quedas`. Leitura: `envio` é só o processador; `metade` é o quadro com metade da resolução (se cair muito, quem segura é a placa pintando pontos); `vazio` é o custo sem nada na cena; o resto é quanto cada parte tira do quadro. Prova: `raiox.corpo`.
+
 ## Alta no celular, com configuração própria (26/12)
 
 Pedido do dono: no computador a Alta continua com folga; no celular ela é outra, bem mais leve, com o mesmo visual. O jogo reconhece o celular sozinho (`MOVEL`), e `CELA()` diz "celular na Alta". Em ilha cheia, um quadro caiu de cerca de 430 mil para 260 a 320 mil triângulos, conforme os animais por perto. A regra é sempre a mesma: usar o modelo da Média onde o da Alta tem mais triângulos que pontos na tela.
