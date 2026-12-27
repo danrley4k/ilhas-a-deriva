@@ -778,6 +778,10 @@ Com a conversa aberta, no Chrome e no Samsung, o teclado nem mexe na janela (`na
 
 Celular deitado: a barra do Android aparece do lado junto com o teclado, e a largura também diminui (até 20% conta como teclado). Depois de sair do campo, a proteção vale por mais 1,6 s, enquanto o teclado desce. Antes ela podia vencer no meio, e a tela era refeita duas vezes ao fechar. O log de desempenho marca quando a tela cheia liga e desliga. Prova: `teclado3.corpo`.
 
+Mesmo assim piscava 7 de 10 vezes em um Mali-G52 na Média, deitado (a 28 quadros por segundo). Suspeita: ao abrir o teclado o Android refaz a janela, e a placa ocupada não entrega a tela a tempo. Por isso o jogo para de desenhar por meio segundo (`PAT`, em `quadro`) ao entrar e ao sair do campo da conversa. O teclado por cima fica ligado o tempo todo, menos nos outros campos.
+
+**Diário do teclado (`TKD`, mensagem `dk`):** a página guarda o que aconteceu com a tela em cada abrir e fechar (tamanhos, tela cheia, esperas) e manda ao servidor, até 4 por partida, sem dizer de quem é. Sai em `teclado`, no mesmo `GET /quedas`. Prova: `teclado4.corpo` com `matavk.js`.
+
 O retrato do Equipado (`fotoEu`), no celular, é desenhado em uma tela à parte (`FE.rt`). Antes usava o canto de baixo da tela do jogo, e em alguns aparelhos ele aparecia como um quadrado de chiado ao abrir o baú.
 
 ## Mudar um móvel de lugar (27/12)

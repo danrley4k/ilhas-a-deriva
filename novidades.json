@@ -1,6 +1,6 @@
 {
-  "id": "2026-12-27-teclado-deitado",
+  "id": "2026-12-27-teclado-parado",
   "t": [
-    "Celular deitado: a tela não é mais refeita quando o teclado abre e fecha"
+    "Celular: o desenho espera meio segundo enquanto o teclado abre, para não piscar"
   ]
 }
