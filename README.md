@@ -1005,7 +1005,7 @@ Medido com `obra.corpo` (quantos pontos cada coisa pinta) e `eco.corpo` (triâng
 
 ## Raio-x do celular lento (27/12)
 
-`raioX`, em `jogo.js`: no fim do carregamento, em celular de placa fraca ou que já teve queda de quadros (`ilhas-lento`), o jogo mede por até 3,5 segundos quanto custa cada parte do mundo, com a placa terminando cada quadro, e manda (`rx`) sem dizer de quem é. Duas vezes por dia, uma olhando para cada lado. Sai em `raio`, no `GET /quedas`. Leitura: `envio` é só o processador; `metade` é o quadro com metade da resolução (se cair muito, quem segura é a placa pintando pontos); `vazio` é o custo sem nada na cena; o resto é quanto cada parte tira do quadro. Prova: `raiox.corpo`.
+`raioX`, em `jogo.js`: no fim do carregamento, em celular de placa fraca ou que já teve queda de quadros (`ilhas-lento`), o jogo mede por até 4,5 segundos quanto custa cada parte do mundo, com a placa terminando cada quadro, e manda (`rx`) sem dizer de quem é. Até três vezes por dia: duas olhando para a frente (cada uma mede uma metade das partes) e uma para trás. Sai em `raio`, no `GET /quedas`. Leitura: `pontos` é o que some quando só 1 ponto é pintado (tesoura); `triângulos`, o que some a mais quando nada é desenhado; `envio` é só a página, sem esperar a placa; `vazio`, sem nada na cena; `sombra`, refazer a sombra; o resto é quanto cada parte tira do quadro. A primeira versão mudava a resolução no meio, e isso sozinho custava mais que o quadro. Prova: `raiox.corpo`.
 
 ## Alta no celular, com configuração própria (26/12)
 
