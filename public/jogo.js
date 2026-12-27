@@ -1803,20 +1803,25 @@ const U={uT,uNb:{value:0},uBi:{value:0},uBiN:{value:new T.Vector4()},uH:{value:t
  const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapNearestFilter;t.generateMipmaps=true;t.needsUpdate=true;U.uN.value=t}
 const CM=MOVEL?3.6:2.6,NM=MOVEL?64:104,MH=CM*NM/2;
 /* ondas do mar: uma tabela só, usada pela placa (MARG) e pelas contas (ondaR), para barco, pessoa e espuma ficarem sempre em cima da água que se vê.
-   OND: [altura, x, z, velocidade] das ondas de sempre; VAG: a vaga comprida do mar aberto. Longe das ilhas (fundo de 6,5 m para mais) a vaga entra e as outras crescem, em grupos: de tempos em tempos passa uma maior.
+   OND: [altura, x, z, velocidade] das ondas de sempre; VAG: a vaga comprida do mar aberto; TEM: [altura no mar aberto, a mais na tempestade, x, z, velocidade] das ondas mais curtas, que andam em cima da vaga e crescem na crista dela. Longe das ilhas (fundo de 5 m para mais) a vaga entra e as outras crescem, em grupos: de tempos em tempos passa uma maior.
+   A forma não é redonda: exp(sen) deixa a crista fina e o vale largo, como no mar, e a vaga é mais em pé do lado para onde ela anda. As curtas são empurradas para a crista da vaga (q). A velocidade de cada uma é a do mar fundo (raiz de g vezes k).
+   cr: espuma da crista (0 a 1), que fica um pouco para trás dela.
    uMa: força do mar aberto (o tempo fechado aumenta), e o lugar do Navio Mercante, em volta dele o mar é calmo.
-   orla: perto da praia, a crista que vem do fundo é a mesma que quebra na areia (quebra): sobe a água de verdade, e no fim o nível da água sobe e desce junto com a lâmina que corre na areia */
-const OND=[[.30,.100,.046,1.04],[.19,-.052,.129,1.17],[.11,.205,.163,1.60],[.06,.36,-.33,2.19]],VAG=[.50,.049,.049,.825];
+   orla: a uns 40 m da praia a onda se alinha com ela, cresce no raso e quebra na areia (quebra): sobe a água de verdade, e no fim o nível da água sobe e desce junto com a lâmina que corre na areia. Na tempestade ela é maior e a espuma começa mais longe */
+const OND=[[.30,.100,.046,1.04],[.19,-.052,.129,1.17],[.11,.205,.163,1.60],[.06,.36,-.33,2.19]],VAG=[.46,.049,.049,.825],TEM=[[.30,.62,.1333,.0679,1.211],[.19,.32,.0834,.2172,1.511],[.08,.14,.2912,.2276,1.904]];
 U.uMa={value:new T.Vector4(.8,0,0,0)};U.uCas={value:new T.Vector4()};U.uCaT={value:new T.Vector2()};U.uRip={value:Array.from({length:8},()=>new T.Vector4(0,0,-99,0))};U.uRiC={value:new T.Vector3()};U.uRj=uRj;
-const MARG=(()=>{const f=v=>{const s=String(v);return/[.e]/.test(s)?s:s+'.'},v=k=>`vec4(${OND.map(o=>f(o[k])).join()})`;return`uniform vec4 uMa;
-float marAb(vec2 p,float d){return smoothstep(6.5,11.5,d)*uMa.x*mix(1.,smoothstep(45.,110.,distance(p,uMa.yz)),uMa.w);}
-float marK(vec2 p,float d){return clamp(d/4.,.12,1.)*mix(.35,1.,smoothstep(-.2,1.6,d))*(1.-smoothstep(${f(MH*.62)},${f(MH*.95)},distance(p,uC)));}
-float marO(vec2 p,float ab,out vec2 g){vec4 a=p.x*${v(1)}+p.y*${v(2)}-uT*${v(3)},s=sin(a),c=cos(a);float b=dot(p,vec2(${f(VAG[1])},${f(VAG[2])}))-uT*${f(VAG[3])},q=sin(b),G=1.+ab*(.5+.55*sin(p.x*.017+p.y*.013-uT*.13));
- vec4 A=${v(0)}*vec4(G,1.+.5*ab,1.,1.),C=A*c;float B=${f(VAG[0])}*ab*G;C.x*=1.+.56*s.x;g=vec2(dot(C,${v(1)}),dot(C,${v(2)}))+B*cos(b)*(1.+.56*q)*vec2(${f(VAG[1])},${f(VAG[2])});
- s.x+=.28*(s.x*s.x-.5);return dot(A,s)+B*(q+.28*(q*q-.5));}
-float orla(float ph,float d,out float dh){dh=0.;if(d>7.6||d<-1.5)return 0.;float sc=d<2.3?.42*(1.-pow(max(d,0.)/2.3,1.176)):(2.3-d)/4.65,q=uT*.135+ph*.24-sc,k=floor(q+.5),e=q-k,w=e<0.?60.:20.,P=exp(-e*e*w),A=(.10+.34*smoothstep(4.6,1.3,d))*smoothstep(7.6,4.5,d)*smoothstep(-.1,1.,d)*(.66+.34*sin(k*2.4+ph*1.3)),f;
- dh=-A*P*2.*e*w*.215;return A*(P-.22)+quebra(ph,uT,f).x*smoothstep(1.6,.1,d);}
-float marY(vec2 p){vec2 g;float d=-alt(p),h;return marO(p,marAb(p,d),g)*marK(p,d)+(d<7.6?orla(fasQ(p),d,h):0.);}
+const MARG=(()=>{const f=v=>{const s=String(v);return/[.e]/.test(s)?s:s+'.'},v=k=>`vec4(${OND.map(o=>f(o[k])).join()})`,w=k=>`vec3(${TEM.map(o=>f(o[k])).join()})`;return`uniform vec4 uMa;
+float marAb(vec2 p,float d){return smoothstep(5.,11.5,d)*uMa.x*mix(1.,smoothstep(45.,110.,distance(p,uMa.yz)),uMa.w);}
+float marK(vec2 p,float d){return clamp(d/4.,.12,1.)*mix(.35,1.,smoothstep(-.2,1.6,d))*(1.-smoothstep(${f(MH*1.4)},${f(MH*1.9)},distance(p,uC)));}
+float marO(vec2 p,float ab,out vec2 g,out float cr){float D=distance(p,uC),f1=1.-smoothstep(${f(MH*.6)},${f(MH*.92)},D),G=1.+ab*(.5+.55*sin(p.x*.017+p.y*.013-uT*.13)),b0=dot(p,vec2(${f(VAG[1])},${f(VAG[2])}))-uT*${f(VAG[3])},b=b0-.28*sin(b0),s=sin(b),c=cos(b),E=exp(1.5*s-1.5),B=${f(VAG[0])}*ab*G,y=B*(E-.367)*2.105;
+ g=vec2(${f(VAG[1])},${f(VAG[2])})*(B*3.158*c*E*(1.-.28*cos(b0)));cr=smoothstep(.72,1.03,s+.35*c)*smoothstep(1.1,2.4,B);vec2 q=p-g*4.;
+ {vec4 a=q.x*${v(1)}+q.y*${v(2)}-uT*${v(3)},e=exp(1.2*sin(a)-1.2),A=${v(0)}*vec4(G,1.+.5*ab,f1,f1),C=A*2.64*cos(a)*e;y+=dot(A,(e-.42)*2.2);g+=vec2(dot(C,${v(1)}),dot(C,${v(2)}));}
+ if(ab>.01){vec3 a=q.x*${w(2)}+q.y*${w(3)}-uT*${w(4)},s=sin(a),c=cos(a),e=exp(1.5*s-1.5),A=(${w(0)}*ab+${w(1)}*clamp((ab-1.4)/.6,0.,1.))*(.55+.75*E)*vec3(1.-smoothstep(${f(MH*.9)},${f(MH*1.5)},D),f1,f1),C=A*3.158*c*e;y+=dot(A,(e-.367)*2.105);g+=vec2(dot(C,${w(2)}),dot(C,${w(3)}));
+  vec3 z=smoothstep(.74,1.03,s+.35*c)*smoothstep(.28,.80,A);cr=max(cr,max(z.x,z.y*.8));}
+ return y;}
+float orla(float ph,float d,out float dh,out float cr){dh=cr=0.;if(d>11.9||d<-1.5)return 0.;float tp=clamp((uMa.x-1.4)/.6,0.,1.),sc=d<2.3?.42*(1.-pow(max(d,0.)/2.3,1.176)):(2.3-d)/4.65,q=uT*.135+ph*.24-sc,k=floor(q+.5),e=q-k,fu=smoothstep(3.,8.,d),w=e<0.?mix(60.,24.,fu):mix(20.,9.,fu),P=exp(-e*e*w),F=.66+.34*sin(k*2.4+ph*1.3),A=(.22+.55*smoothstep(6.5,1.6,d))*smoothstep(11.9,8.,d)*smoothstep(-.1,1.,d)*F*(1.+.6*tp),f;
+ cr=P*P*smoothstep(mix(4.8,7.8,tp),mix(2.8,4.2,tp),d)*smoothstep(.2,1.1,d)*F*(.72+.28*tp);dh=-A*P*2.*e*w*.215;return A*(P-.22)+quebra(ph,uT,f).x*smoothstep(1.6,.1,d);}
+float marY(vec2 p){vec2 g;float d=-alt(p),h,c;return marO(p,marAb(p,d),g,c)*marK(p,d)+(d<11.9?orla(fasQ(p),d,h,c):0.);}
 `})();
 const GL=QUEBRA+`uniform float uT,uLuz,uSk,uLeve,uTmp;uniform sampler2D uH,uN;uniform vec4 uI[4];uniform vec2 uC,uF;uniform vec3 uSol,uSolC,uHor,uTop,uAst;uniform float uPo;uniform vec2 uPoe;varying vec3 vW,vO;varying float vQ;
 float alt(vec2 p){float h=texture2D(uH,p/${W.toFixed(1)}*.5+.5).r;if(uSk>.001)for(int i=0;i<4;i++){vec2 q=p-uI[i].xy;if(dot(q,q)<uI[i].z*uI[i].z)h-=uI[i].w;}return h;}`,
@@ -1824,29 +1829,38 @@ float alt(vec2 p){float h=texture2D(uH,p/${W.toFixed(1)}*.5+.5).r;if(uSk>.001)fo
  MARV=QUEBRA+`uniform float uT,uSk;uniform sampler2D uH;uniform vec4 uI[4];uniform vec2 uC;
 float alt(vec2 p){float h=texture2D(uH,p/${W.toFixed(1)}*.5+.5).r;if(uSk>.001)for(int i=0;i<4;i++){vec2 q=p-uI[i].xy;if(dot(q,q)<uI[i].z*uI[i].z)h-=uI[i].w;}return h;}
 `+MARG;
-const fasQ=(x,z)=>sin(x*.047+1.7*sin(z*.033))+sin(z*.053-x*.019),picoO=s=>s+.28*(s*s-.5);
+const fasQ=(x,z)=>sin(x*.047+1.7*sin(z*.033))+sin(z*.053-x*.019);
 // altura da água em um ponto. liso: sem a onda que quebra na praia, para as regras (quem nada, quem anda) não ficarem trocando a cada crista
-const ondaR=(x,z,liso)=>{const t=uT.value,d=-alt(x,z),m=U.uMa.value,c=U.uC.value,k=clamp(d/4,.12,1)*lerp(.35,1,ss(-.2,1.6,d))*(1-ss(MH*.62,MH*.95,hypot(x-c.x,z-c.y)));let ab=ss(6.5,11.5,d)*m.x;if(ab&&m.w)ab*=lerp(1,ss(45,110,hypot(x-m.y,z-m.z)),m.w);
- const G=1+ab*(.5+.55*sin(x*.017+z*.013-t*.13)),f=i=>sin(x*OND[i][1]+z*OND[i][2]-t*OND[i][3]);let y=OND[0][0]*G*picoO(f(0))+OND[1][0]*(1+.5*ab)*f(1)+OND[2][0]*f(2)+OND[3][0]*f(3);if(ab)y+=VAG[0]*ab*G*picoO(sin(x*VAG[1]+z*VAG[2]-t*VAG[3]));y*=k;
- if(d<7.6&&d>-1.5&&!liso){const ph=fasQ(x,z),sc=d<2.3?.42*(1-pow(max(d,0)/2.3,1.176)):(2.3-d)/4.65,cc=t*.135+ph*.24,q=cc-sc,n=floor(q+.5),e=q-n,A=(.10+.34*ss(4.6,1.3,d))*ss(7.6,4.5,d)*ss(-.1,1,d)*(.66+.34*sin(n*2.4+ph*1.3));y+=A*(Math.exp(-e*e*(e<0?60:20))-.22);
+const ondaR=(x,z,liso)=>{const t=uT.value,d=-alt(x,z),m=U.uMa.value,c=U.uC.value,D=hypot(x-c.x,z-c.y),k=clamp(d/4,.12,1)*lerp(.35,1,ss(-.2,1.6,d))*(1-ss(MH*1.4,MH*1.9,D)),f1=1-ss(MH*.6,MH*.92,D),X=Math.exp;let ab=ss(5,11.5,d)*m.x;if(ab&&m.w)ab*=lerp(1,ss(45,110,hypot(x-m.y,z-m.z)),m.w);
+ const G=1+ab*(.5+.55*sin(x*.017+z*.013-t*.13));let y=0,E=0,qx=x,qz=z;
+ if(ab){const b0=x*VAG[1]+z*VAG[2]-t*VAG[3],b=b0-.28*sin(b0),B=VAG[0]*ab*G,g=4*B*3.158*cos(b)*(E=X(1.5*sin(b)-1.5))*(1-.28*cos(b0));y=B*(E-.367)*2.105;qx-=g*VAG[1];qz-=g*VAG[2]}
+ for(let i=0;i<4;i++){const o=OND[i],A=o[0]*(i?i>1?f1:1+.5*ab:G);if(A)y+=A*(X(1.2*sin(qx*o[1]+qz*o[2]-t*o[3])-1.2)-.42)*2.2}
+ if(ab>.01){const tp=clamp((ab-1.4)/.6,0,1),r=.55+.75*E;for(let i=0;i<3;i++){const o=TEM[i],A=(o[0]*ab+o[1]*tp)*r*(i?f1:1-ss(MH*.9,MH*1.5,D));if(A)y+=A*(X(1.5*sin(qx*o[2]+qz*o[3]-t*o[4])-1.5)-.367)*2.105}}
+ y*=k;
+ if(d<11.9&&d>-1.5&&!liso){const ph=fasQ(x,z),sc=d<2.3?.42*(1-pow(max(d,0)/2.3,1.176)):(2.3-d)/4.65,cc=t*.135+ph*.24,q=cc-sc,n=floor(q+.5),e=q-n,fu=ss(3,8,d),A=(.22+.55*ss(6.5,1.6,d))*ss(11.9,8,d)*ss(-.1,1,d)*(.66+.34*sin(n*2.4+ph*1.3))*(1+.6*clamp((m.x-1.4)/.6,0,1));y+=A*(X(-e*e*(e<0?lerp(60,24,fu):lerp(20,9,fu)))-.22);
   if(d<1.6){const n0=floor(cc),s=cc-n0,b=clamp((s-.57)/.43,0,1);y+=(-.07+.40*(.66+.34*sin(n0*2.4+ph*1.3))*sin(clamp((s-.42)/.15,0,1)*PI/2)*(1-b*b*(3-2*b)))*ss(1.6,.1,d)}}return y};
 let mar;
 {const p=[],ix=[],n=NM+1,h=NM*CM/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++)p.push(i*CM-h,0,j*CM-h);
  for(let j=0;j<NM;j++)for(let i=0;i<NM;i++){const a=j*n+i;(i+j)%2?ix.push(a,a+n,a+1,a+1,a+n,a+n+1):ix.push(a,a+n,a+n+1,a,a+n+1,a+1)}
- const f=1700,xs=[-f,-h,h,f];for(let j=0;j<3;j++)for(let i=0;i<3;i++){if(i==1&&j==1)continue;const b=p.length/3;p.push(xs[i],0,xs[j],xs[i+1],0,xs[j],xs[i],0,xs[j+1],xs[i+1],0,xs[j+1]);ix.push(b,b+2,b+1,b+1,b+2,b+3)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);emFila(g,8,CM*2);
+ // em volta, um anel de casas 4 vezes maiores até o dobro da distância, para a onda não acabar perto de quem olha. A borda de dentro usa os mesmos pontos da malha fina, senão abria fresta
+ {const Q=NM/4,q=Q/2,ja=new Map(),pt=(i,j)=>{const a=(i-q)*4,b=(j-q)*4;if(a>=0&&b>=0&&a<=NM&&b<=NM)return b*n+a;const c=j*999+i;if(!ja.has(c)){ja.set(c,p.length/3);p.push(a*CM-h,0,b*CM-h)}return ja.get(c)},tri=(a,b,c)=>{const s=(p[b*3]-p[a*3])*(p[c*3+2]-p[a*3+2])-(p[c*3]-p[a*3])*(p[b*3+2]-p[a*3+2]);s<0?ix.push(a,b,c):ix.push(a,c,b)};
+  for(let j=0;j<Q*2;j++)for(let i=0;i<Q*2;i++){const di=i>=q&&i<q+Q,dj=j>=q&&j<q+Q;if(di&&dj)continue;const a=pt(i,j),b=pt(i+1,j),c=pt(i,j+1),d=pt(i+1,j+1);let L=null,o=0,o2=0;
+   if(dj&&i==q-1){L=e=>pt(i+1,j)+e*n;o=a;o2=c}else if(dj&&i==q+Q){L=e=>pt(i,j)+e*n;o=b;o2=d}else if(di&&j==q-1){L=e=>pt(i,j+1)+e;o=a;o2=b}else if(di&&j==q+Q){L=e=>pt(i,j)+e;o=c;o2=d}
+   if(L){for(let e=0;e<4;e++)tri(e<2?o:o2,L(e),L(e+1));tri(o,o2,L(2))}else if((i+j)%2){tri(a,c,b);tri(b,c,d)}else{tri(a,c,d);tri(a,d,b)}}}
+ const f=1700,xs=[-f,-h*2,h*2,f];for(let j=0;j<3;j++)for(let i=0;i<3;i++){if(i==1&&j==1)continue;const b=p.length/3;p.push(xs[i],0,xs[j],xs[i+1],0,xs[j],xs[i],0,xs[j+1],xs[i+1],0,xs[j+1]);ix.push(b,b+2,b+1,b+1,b+2,b+3)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);emFila(g,8,CM*4);
  mar=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,defines:{QAG:QA.agua},transparent:true,vertexShader:GL+MARG+`
 #if QAG==2
 uniform mat4 uRM;varying vec4 vR;
 #endif
-varying vec3 vQb;
-void main(){vec4 w=modelMatrix*vec4(position,1.);vec2 p=w.xz,g;float d=-alt(p),ab=marAb(p,d),k=marK(p,d),o=marO(p,ab,g);
- vQ=clamp(.5+.24*sin(p.x*.31+sin(p.y*.17)*2.+uT*.21)+.22*sin(p.y*.27-p.x*.12+uT*.17)+.12*sin((p.x+p.y)*.71-uT*.3),0.,1.);vQ=mix(vQ,.5,smoothstep(${(MH*.5).toFixed(1)},${(MH*.92).toFixed(1)},distance(p,uC)));g*=k*mix(1.7,1.25,ab);w.y=o*k;vQb=vec3(0.);if(d<7.6&&d>-1.5){float ph=fasQ(p),dh;vec2 gd=-vec2(alt(p+vec2(2.2,0.)),alt(p+vec2(0.,2.2)))-d;w.y+=orla(ph,d,dh);g+=gd*dh*.60;vQb=vec3(ph,gd/max(length(gd),.05));}vO=vec3(-g.x,1.,-g.y);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
+varying vec3 vQb;varying float vCr;
+void main(){vec4 w=modelMatrix*vec4(position,1.);vec2 p=w.xz,g;float d=-alt(p),ab=marAb(p,d),k=marK(p,d),o=marO(p,ab,g,vCr);vCr*=k;
+ vQ=clamp(.5+.24*sin(p.x*.31+sin(p.y*.17)*2.+uT*.21)+.22*sin(p.y*.27-p.x*.12+uT*.17)+.12*sin((p.x+p.y)*.71-uT*.3),0.,1.);vQ=mix(vQ,.5,smoothstep(${(MH*.5).toFixed(1)},${(MH*.92).toFixed(1)},distance(p,uC)));g*=k*mix(1.7,1.15,min(ab,1.));w.y=o*k;vQb=vec3(0.);if(d<11.9&&d>-1.5){float ph=fasQ(p),dh,cr;vec2 gd=-vec2(alt(p+vec2(2.2,0.)),alt(p+vec2(0.,2.2)))-d;w.y+=orla(ph,d,dh,cr);vCr=max(vCr,cr);g+=gd*dh*.85;vQb=vec3(ph,gd/max(length(gd),.05));}vO=vec3(-g.x,1.,-g.y);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
 #if QAG==2
  vR=uRM*vec4(w.x,0.,w.z,1.);
 #endif
 }`,
- fragmentShader:GL+FACHO+RAJG+`uniform vec4 uBiN;uniform float uNb,uBi;uniform vec2 uCv;uniform vec4 uCas;uniform vec2 uCaT;uniform vec4 uRip[8];uniform vec3 uRiC;varying vec3 vQb;
+ fragmentShader:GL+FACHO+RAJG+`uniform vec4 uBiN;uniform float uNb,uBi;uniform vec2 uCv;uniform vec4 uCas;uniform vec2 uCaT;uniform vec4 uRip[8];uniform vec3 uRiC;varying vec3 vQb;varying float vCr;
 // anéis: para onde a água inclina (xy), quanto de brilho na crista (z) e, de noite, a luz que fica onde a água foi mexida (w)
 vec4 anela(vec2 p){vec4 o=vec4(0.);for(int i=0;i<8;i++){float a=uT-uRip[i].z;if(a<0.||a>3.)continue;vec2 v=p-uRip[i].xy;float r=length(v)+.001,x=r-(.06+1.05*a),la=mix(9.,3.2,min(a*.6,1.)),e=exp(-x*x*la)*uRip[i].w*exp(-a*1.15)*smoothstep(3.,2.,a),q=x*mix(15.,9.5,min(a*.5,1.));o.xyz+=vec3(v/r*cos(q)*e,max(0.,sin(q+1.2))*e);if(uBi>.01)o.w+=exp(-r*r*(2.1-.5*a))*min(1.,uRip[i].w*2.3)*exp(-a*.5)*smoothstep(3.,2.,a)*smoothstep(0.,.12,a);}return o;}
 #if QAG>0
@@ -1869,16 +1883,19 @@ void main(){if(uCaT.x>0.){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*
  float fr=1.-max(dot(n,v),0.);fr*=fr;fr*=fr;c=mix(c,mix(uHor,uTop,.55),min(fr*.62,.6));
  float s=max(dot(reflect(-uAst,n),v),0.);s*=s;s*=s;s*=s;c+=uSolC*(s*.12*uLuz+(1.-uLuz+.35*uPo)*s*s*(.14+.9*smoothstep(.5,.92,h.r)));
  float f=clamp(smoothstep(.55,.05,d+(h.g-.5)*.5+sin(uT*.9+q*6.)*.16)*qn+h.b*smoothstep(1.6,.3,d)*.45+qf*(.14+1.15*h.b),0.,1.);c+=vec3(.0,.13,.11)*qh*uLuz;c=mix(c,mix(vec3(.21,.28,.40),vec3(.96,1.,.99),uLuz),f);
- if(uTmp>.01){float b=uTmp*smoothstep(.34,.78,vy+(h.r-.5)*.7)*smoothstep(4.,8.,d)*smoothstep(.44,.70,h.b)*smoothstep(.40,.72,q+(h.r-.5)*.7)*.62;c=mix(c,vec3(.66,.75,.77)*(.2+.8*uLuz),b);}
+ // a crista: água mais clara, com a luz passando, e espuma
+ if(vCr>.01){c+=vec3(.02,.12,.11)*vCr*uLuz;float b=vCr*(.25+.75*smoothstep(.36,.62,h.a))*smoothstep(.84-.40*vCr,1.10-.36*vCr,h.b*.75+h.r*.45+.10);f=max(f,b);c=mix(c,mix(vec3(.21,.28,.40),vec3(.86,.93,.94),uLuz),b*.9);}
  float a=max(mix(.42,.98,smoothstep(0.,3.8,dp)),f*.95);a=mix(a,1.,fr*.5);
 #else
  vec4 h=texture2D(uN,(p*8.5+vec2(-uT*.9,uT*.7))/64.),e=texture2D(uN,(p*2.4+vec2(sin(uT*.5),cos(uT*.4))*1.5-uT*.22)/64.);
  // rajada: a água arrepia e escurece onde ela passa
  float rj=uRj.w>.01?rajF(p+(e.rg-.5)*9.):0.;vec2 ar=vec2(0.);if(rj>.01)ar=(texture2D(uN,(p*19.-uRj.xy*uT*11.)/64.).rg-.5)*rj*pt;
  // espuma rendada: a trama só aparece onde a água está rasa, na crista alta e na onda que corre para a praia
- float o=sin(uT*.9+q*6.),lz=h.b*.62+e.b*.5+(h.r-.5)*.3,cor=fract(d*.42+uT*.13+q*.45),on=smoothstep(0.,.07,cor)*smoothstep(.62,.07,cor)*smoothstep(3.4,.7,d);
+ float o=sin(uT*.9+q*6.),lz=h.b*.62+e.b*.5+(h.r-.5)*.3,cor=fract(d*.42+uT*.13+q*.45),on=smoothstep(0.,.07,cor)*smoothstep(.62,.07,cor)*smoothstep(3.4,.7,d),fc=vCr>.01?vCr*(.22+.78*smoothstep(.40,.60,e.a*.75+h.a*.25))*smoothstep(.78-.46*vCr,1.06-.42*vCr,e.b*.42+h.b*.42+e.g*.34):0.;
+ // riscos de espuma que o vento estica, na tempestade
+ if(uTmp>.01){vec4 w=texture2D(uN,vec2(dot(p,vec2(.707))*.021-uT*.03,dot(p,vec2(-.707,.707))*.16));fc=max(fc,uTmp*(.10+.16*smoothstep(-.4,1.,vy))*smoothstep(.56,.80,w.r*.62+w.g*.40)*(.4+.9*e.b)*smoothstep(4.,9.,d)*smoothstep(110.,20.,dist));}
  float m=max(max(smoothstep(.50,.0,d+(e.g-.5)*.4+o*.12)*1.12*qn,qf),max(on*.50,smoothstep(1.9,.2,d+o*.2)*.36)),cr=smoothstep(.34,.72,vy+(e.r-.5)*.3)*smoothstep(4.,8.,d)*smoothstep(.45,.8,e.g);
- float f=clamp(smoothstep(1.02-m,1.42-m,lz+.12)+smoothstep(.95,1.2,m)*.85+cr*(.10+.5*h.r*h.g+.35*h.b*h.r)*(1.+1.1*uTmp),0.,1.)*(1.-.25*pt*(1.-h.g));
+ float f=clamp(smoothstep(1.02-m,1.42-m,lz+.12)+smoothstep(.95,1.2,m)*.85+cr*(.10+.5*h.r*h.g+.35*h.b*h.r)*(1.-.6*uTmp)+fc,0.,1.)*(1.-.25*pt*(1.-h.g));
  float sss=pow(max(-dot(normalize(v.xz+.0001),normalize(uSol.xz+.0001)),0.),2.)*smoothstep(-.15,.75,vy+(e.r-.5)*.35)*(1.-.6*uSol.y);
 #if QAG==1
  n.xz+=(e.rg-.5)*.2+(h.rg+h.br*.3-.65)*.26*pt+ar*.42;float ch=0.;if(uCv.x>.02&&dist<24.){vec3 a=anelC(p*1.7,uT*1.5)*uCv.x*(1.-smoothstep(12.,24.,dist));n.xz+=a.xy*.5;ch=a.z*.16;}n=normalize(n);
@@ -1904,6 +1921,9 @@ void main(){if(uCaT.x>0.){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*
 #endif
 #endif
  c+=an_.z*vec3(.10,.17,.17)*(.25+.75*uLuz);
+#if QAG>0
+ c+=vec3(.015,.13,.12)*vCr*(1.-f)*uLuz;
+#endif
  // a mancha da luz do farol: acende a cor da água e faz as ondas miúdas brilharem
  {float fh=facho(p);if(fh>.004){float bri=smoothstep(.46,.82,h.r*.55+h.g*.45);c+=fh*(mix(vec3(.20,.46,.42),vec3(.10,.30,.34),smoothstep(.5,5.,d))*(.55+.7*q)+vec3(1.,.93,.74)*(.10+.55*bri*bri));a=max(a,min(1.,fh*.9));}}
  // de noite a água mexida acende: a onda que quebra na praia, os anéis e o lugar de quem nada
@@ -5996,9 +6016,9 @@ const NRI=18,IMP=[],mRis=(()=>{const g=new T.BufferGeometry(),p=[],ix=[];for(let
 function impacto(x,y,z,tam=.7,cor=0){if(IMP.length<9)IMP.push({x,y,z,tam,cor,t:0})}
 const CORR={fLv:6,fFo:3,fMt:3,fAr:4,fAd:2,fMg:5,fSb:6,fLn:7};      // cor do rastro do golpe
 function riscos(dt){
- let n=0;const a=mRis.geometry.attributes.aR,bota=(g,tp,x,y,z,yaw,gv=0,co=0)=>{if(n>=NRI||!(g>=.34&&g<.74)||!(tp=='luta'||tp=='estoca'||tp=='lenha'))return;const l=tp=='estoca';M4.compose(vA.set(x,y+(l?1.22:1.12),z),QT.setFromEuler(eRi.set(l?.04:.06,yaw,l?0:tp!='luta'||!gv?-.42:gv==1?.10:-1.42)),vB.set(tp=='luta'&&gv==1?-1:1,1,1));mRis.setMatrixAt(n,M4);a.setXYZW(n++,l?1:0,(g-.34)/.4,tp=='lenha'?.5:co?1.15:.95,co)};
- if(!PL.bordo&&!PL.nada)bota(PL.golpe,PL.tipo,H.g.position.x,H.g.position.y,H.g.position.z,PL.yaw,H.gV,CORR[H.fer]);
- for(const P of PAR.values())if(P.on&&P.golpe>=0&&P.modo==0&&hypot(P.x-PL.x,P.z-PL.z)<60)bota(P.golpe,P.tipo,P.g.position.x,P.g.position.y,P.g.position.z,P.g.rotation.y,P.p.gV,CORR[P.p.fer]);
+ let n=0;const a=mRis.geometry.attributes.aR,bota=(g,tp,x,y,z,yaw,gv=0,co=0,mao=0)=>{if(n>=NRI||!(g>=.34&&g<.74)||!(tp=='luta'||tp=='estoca'||tp=='lenha'))return;if(tp=='luta'&&mao)return;const l=tp=='estoca';M4.compose(vA.set(x,y+(l?1.22:1.12),z),QT.setFromEuler(eRi.set(l?.04:.06,yaw,l?0:tp!='luta'||!gv?-.42:gv==1?.10:-1.42)),vB.set(tp=='luta'&&gv==1?-1:1,1,1));mRis.setMatrixAt(n,M4);a.setXYZW(n++,l?1:0,(g-.34)/.4,tp=='lenha'?.5:co?1.15:.95,co)};
+ if(!PL.bordo&&!PL.nada)bota(PL.golpe,PL.tipo,H.g.position.x,H.g.position.y,H.g.position.z,PL.yaw,H.gV,CORR[H.fer],H.fer==null);      // mao: soco não corta, então não deixa o risco da lâmina
+ for(const P of PAR.values())if(P.on&&P.golpe>=0&&P.modo==0&&hypot(P.x-PL.x,P.z-PL.z)<60)bota(P.golpe,P.tipo,P.g.position.x,P.g.position.y,P.g.position.z,P.g.rotation.y,P.p.gV,CORR[P.p.fer],P.p.fer==null);
  for(let i=IMP.length-1;i>=0;i--){const q=IMP[i];if((q.t+=dt/.26)>=1){IMP.splice(i,1);continue}if(n>=NRI)continue;M4.makeTranslation(q.x,q.y,q.z);mRis.setMatrixAt(n,M4);a.setXYZW(n++,2,q.t,q.tam,q.cor)}
  mRis.visible=n>0;if(n){mRis.count=n;envia(mRis.instanceMatrix,n);envia(a,n)}}
 /* ───────── efeito vivo das armas especiais ─────────
@@ -8618,7 +8638,7 @@ function anda(dt){
  batidas();
  if(NVM.f)nvoAnda(dt);solidos(ox,oz);PL.x=clamp(PL.x,-W*.96,W*.96);PL.z=clamp(PL.z,-W*.96,W*.96);
  const h=pisa(PL.x,PL.z,yq,PL.y),ag=CAVI.length&&fundoC(PL.x,PL.z)>.03?-99:ondaR(PL.x,PL.z,1),era=PL.nada;const tN=tetoNau(PL.x,PL.z,PL.y);if(PL.vy>0&&PL.y+1.72>min(tetoEm(PL.x,PL.z,yq,PL.y),tN))PL.vy=0;PL.nada=h<ag-1.15&&PL.y<ag-.6;
- if(PL.nada){if(!era){SOM.agua();caiNagua(PL.x,PL.z,clamp(.35-PL.vy*.09,.3,1.2))}PL.y=lerp(PL.y,ondaR(PL.x,PL.z)-1.12,1-Math.exp(-dt*9));PL.vy=0;PL.chao=false;PL.fundo+=(-h>2.6?dt:-dt*2);PL.fundo=max(0,PL.fundo)}
+ if(PL.nada){if(!era){SOM.agua();caiNagua(PL.x,PL.z,clamp(.35-PL.vy*.09,.3,1.2))}PL.y=lerp(PL.y,ondaR(PL.x,PL.z)-1.12,1-Math.exp(-dt*(9+11*CLI.tp)));PL.vy=0;PL.chao=false;PL.fundo+=(-h>2.6?dt:-dt*2);PL.fundo=max(0,PL.fundo)}
  else{PL.fundo=0;if(PL.chao&&K.Space&&!soCai){if(PL.fur)agacha(false);PL.vy=6.6;PL.chao=false}PL.vy-=17*dt;PL.y+=PL.vy*dt;if(tN<90&&PL.y+1.72>tN)PL.y=max(h,tN-1.72);if(PL.y<=h||PL.chao&&PL.y-h<.5&&PL.vy<=0){PL.y=PL.y<h?lerp(PL.y,h,1-Math.exp(-dt*22)):h;if(PL.y<h-.6)PL.y=h-.6;PL.vy=0;PL.chao=true}else PL.chao=PL.y-h<.05;if(PL.y<ag-1.1&&h<ag-1.15)PL.nada=true}
 
  achaCarona();if(cor&&l>.1)J.fome-=dt*CORPO.corre}
@@ -8868,13 +8888,14 @@ function chegaLb(d){if(d.f){if(PILM)PILM.fim=1;return}if(!PILM||PILM.id!==d.i)PI
 function segueLb(dt){const em=naMinha(),q=em?naJan(B,B.yaw,PL.x,PL.z):null,y0=B.yaw,u=PILM.l[PILM.l.length-1];if(!u)return;const[x,z,yw,v]=leTr(PILM,dt);[B.x,B.z,B.yaw]=emenda(PILM,1,x,z,yw,dt);B.v=v;B.inc=0;
  if(em){const g=dif(y0,B.yaw),[a,b]=doJan(B,B.yaw,q[0],q[1]);alv.x+=a-PL.x;alv.z+=b-PL.z;PL.x=a;PL.z=b;PL.yaw+=g;cy+=g}if(PILM.fim&&PILM.clk>=u[0])PILM=null}
 /* barco na onda: ele tem peso. A água empurra (mola) e ele chega um pouco depois dela, passa do ponto e volta: a jangada é leve e cola na onda, o navio é pesado e balança devagar. o: quem guarda o estado; e1, e2: onde a água é medida, na proa e nos lados.
+   De lado ele balança mais solto que de proa (wl e z3): passa do ponto, volta e demora a parar, e o navio grande balança mais devagar.
    Quando a água sobe mais rápido que o casco, a onda bate nele: espirra, faz barulho e segura um pouco (batida). Devolve { y, p, r }: altura, proa para cima ou para baixo, e lado */
 function flutua(o,x,z,yaw,K_,v,dt,perto){
- const na=K_.nau,e1=na?K_.c*.6:2,e2=na?K_.l*.75:1.7,am=na?.78:.92,s=sin(yaw),c=cos(yaw),a=ondaR(x+s*e1,z+c*e1),b=ondaR(x-s*e1,z-c*e1),l=ondaR(x+c*e2,z-s*e2),r=ondaR(x-c*e2,z+s*e2),Y=(a+b+l+r)/4+.16,P=-atan2(a-b,e1*2)*am,R_=atan2(l-r,e2*2)*am;
- let f=o.flu;if(!f||f.n!==na||hypot(x-f.x,z-f.z)>12||!(dt>0))f=o.flu={y:Y,p:P,r:R_,vy:0,vp:0,vr:0,n:na,q:[0,0,0],t:1.5,Y,P,R:R_,ay:0,ap:0,ar:0};f.x=x;f.z=z;if(dt>0){const n=dt>.034?2:1,h=min(dt,.1)/n,w=na?4.2-na*.07:9,wr=na?3.1-na*.05:8,z1=na?.62:.8,z2=na?.42:.7;
+ const na=K_.nau,e1=na?K_.c*.6:2,e2=na?K_.l*.75:1.7,am=na?.92:1,s=sin(yaw),c=cos(yaw),a=ondaR(x+s*e1,z+c*e1),b=ondaR(x-s*e1,z-c*e1),l=ondaR(x+c*e2,z-s*e2),r=ondaR(x-c*e2,z+s*e2),Y=(na?(a+b+l+r+ondaR(x,z)*2)/6:(a+b+l+r)/4)+.16,P=clamp(-atan2(a-b,e1*2)*am,-.33,.33),R_=clamp(atan2(l-r,e2*2)*am,-.30,.30);
+ let f=o.flu;if(!f||f.n!==na||hypot(x-f.x,z-f.z)>12||!(dt>0))f=o.flu={y:Y,p:P,r:R_,vy:0,vp:0,vr:0,n:na,q:[0,0,0],t:1.5,Y,P,R:R_,ay:0,ap:0,ar:0};f.x=x;f.z=z;if(dt>0){const n=dt>.034?2:1,h=min(dt,.1)/n,w=na?4.2-na*.07:7.5,wr=na?2.9-na*.05:5.6,wl=na?2.3-na*.045:5,z1=na?.55:.62,z2=na?.36:.5,z3=na?.24:.36;
   // com que rapidez a água sobe e inclina: a jangada vai junto, o navio só em parte
   const k_=1-Math.exp(-dt*14),se=na?.55:1;f.ay=lerp(f.ay,clamp((Y-f.Y)/dt,-4,4),k_);f.ap=lerp(f.ap,clamp((P-f.P)/dt,-1,1),k_);f.ar=lerp(f.ar,clamp((R_-f.R)/dt,-1,1),k_);f.Y=Y;f.P=P;f.R=R_;
-  for(let i=0;i<n;i++){f.vy+=((Y-f.y)*w*w-2*z1*w*(f.vy-f.ay*se))*h;f.vp+=((P-f.p)*wr*wr-2*z2*wr*(f.vp-f.ap*se))*h;f.vr+=((R_-f.r)*wr*wr-2*z2*wr*(f.vr-f.ar*se))*h;f.y+=f.vy*h;f.p+=f.vp*h;f.r+=f.vr*h}
+  for(let i=0;i<n;i++){f.vy+=((Y-f.y)*w*w-2*z1*w*(f.vy-f.ay*se))*h;f.vp+=((P-f.p)*wr*wr-2*z2*wr*(f.vp-f.ap*se))*h;f.vr+=((R_-f.r)*wl*wl-2*z3*wl*(f.vr-f.ar*se))*h;f.y+=f.vy*h;f.p+=f.vp*h;f.r+=f.vr*h}
   // quanto a água passou do casco em cada ponta, e com que rapidez
   f.t-=dt;if(perto){const y=f.y-.16,q=[a-(y-sin(f.p)*e1),l-(y+sin(f.r)*e2),r-(y-sin(f.r)*e2)];for(let i=0;i<3;i++){const u=(q[i]-f.q[i])/dt+(i?0:max(0,v)*.05),g=na?.10:.020;if(f.t<0&&q[i]>g&&u>(na?.20:.10)){const F=clamp((q[i]-g)*(na?1.6:5)+u*.42+(i?0:max(0,v)*.045),.25,1.25);f.t=2+random()*2.6;batida(o,x,z,s,c,K_,i,F,v);if(!i)f.vp-=.10*F;else f.vr+=(i>1?-1:1)*.10*F}f.q[i]=q[i]}}}
  return f}
@@ -9271,7 +9292,7 @@ function noMarAv(o){const e=2.4,x=o.x,z=o.z;o.g.position.set(x,ondaR(x,z)+.22,z)
 function tempesta(dt){const a=performance.now();
  for(let i=RZS.length-1;i>=0;i--){const[x,z,q]=RZS[i];if(a<q)continue;RZS.splice(i,1);if(a-q>1500)continue;const D=hypot(x-PL.x,z-PL.z);if(!RAL||a-RAL.em>260||D<hypot(RAL.x-PL.x,RAL.z-PL.z))RAL={x,z,em:a,k:1+(RAL?RAL.k:0)%997};SOM.trovao(clamp(1.15-D/330,.3,1),min(1.2,D/340));if(D<90){const y=ondaR(x,z);solta(x,y+.2,z,'#eafffb',[10,20,30][QL],{e:1.2,f:3.6,vy:7,g:-11,s:.10,v:.95});solta(x,y+.3,z,'#cfe6ff',[5,9,14][QL],{k:2,e:.6,f:4.5,vy:4,g:-7,s:.06,v:.5});lencol(x,z,random()*6.28,1.6,1.2,0,0,1);if(!calmo)tremor=max(tremor,.5*(1-D/90))}}
  // o vento arranca borrifo da crista das ondas em volta. Só com o barco por perto do mar aberto; no celular, menos
- if(CLI.tp>.35&&QL){tmpV+=dt*CLI.tp*(MOVEL?5:QL>1?20:11);let n=0;while(tmpV>1){tmpV--;if(++n>4){tmpV%=1;break}const g=cy+(random()-.5)*2,r=5+random()*20,x=PL.x+sin(g)*r,z=PL.z+cos(g)*r,y=ondaR(x,z);if(y<.9||alt(x,z)>-8)continue;solta(x,y+.05,z,'#eafffb',2,{k:0,e:.9,f:.7,vx:5.2,vz:3.6,vy:1.1,g:-3,s:.10,c:1.6,v:.6,a:.5})}}
+ if(CLI.tp>.35&&QL){tmpV+=dt*CLI.tp*(MOVEL?5:QL>1?20:11);let n=0;while(tmpV>1){tmpV--;if(++n>4){tmpV%=1;break}const g=cy+(random()-.5)*2,r=5+random()*20,x=PL.x+sin(g)*r,z=PL.z+cos(g)*r,y=ondaR(x,z);if(y<1.5||alt(x,z)>-8)continue;solta(x,y+.05,z,'#eafffb',2,{k:0,e:.9,f:.7,vx:5.2,vz:3.6,vy:1.1,g:-3,s:.10,c:1.6,v:.6,a:.5})}}
  if(a-tmpT>140)pintaTmp()}
 /* painel: quanto falta e, no barco em mar aberto, para que lado a onda corre em relação à câmera. Em terra ele só aparece no aviso e no começo */
 function pintaTmp(ja){tmpT=performance.now();const e=$('tmp'),s=tmpS(),{av,ch,fim,dir}=Mundo.TMP,F=av+ch;if(ja)tmpU='';if(s<0||s>F+fim||estado!='jogo'){if(!e.hidden)e.hidden=true;tmpU='';return}
@@ -10645,7 +10666,7 @@ function camera(dt){
  // dentro de um buraco a câmera sobe até ver o fundo por cima da beirada
  {let m=0;if(bu_>.7){const p0=p,an=desceu(p0);let b=an,bp=p0;if(an<min(cDm,5))for(let q=p0+.12;q<1.46;q+=.12){const l=desceu(q);if(l>b+.15){b=l;bp=q}if(l>=min(cDm,5))break}m=bp-p0;function desceu(q){p=q;for(let r=.7;r<=cDm;r+=.45){at(r);if(altF(pos.x,pos.z)>pos.y-.22)return r-.45}return cDm}p=p0}cBu=lerp(cBu,m,firme(5,dt));if(cBu<.004)cBu=0;p=min(1.48,p+cBu)}
  for(let q=bu_>.7?.7:1.5;q<=cDm;q+=bu_>.7?.4:.7){at(q);if(max(altF(pos.x,pos.z),cascoN(pos.x,pos.z))>pos.y-(bu_>.7?.2:.35)){d=max(bu_>.7?.9:1.6,q-(bu_>.7?.4:.6));break}}const te=bo||tor?99:tetoEm(PL.x,PL.z,PL.y,PL.y);const I=te<90&&ISL.find(I=>I.pc.size&&abs(PL.x-I.x)<72&&abs(PL.z-I.z)<72);{const Z=!I&&!bo&&!tor&&!MC?zonaN():null,l=I?min(d,soltaCam(I,at,d)):Z&&(Z.z=='c'||Z.z=='p'&&Z.y+1.45<Z.K.a-.05)?min(d,camNau(Z,at,d)):d;cL=l<cL?l:lerp(cL,l,firme(5,dt));d=min(d,cL)}{const q=d<.8&&!I&&!bo&&!!zonaN()?.z;if(q!==semCorpo){semCorpo=q;H.g.visible=!q}}uCD.value=d-.9;at(d);if(te<90)pos.y=min(pos.y,te-.3,tetoEm(pos.x,pos.z,PL.y,PL.y)-.22);uDe.value=1;if(te<90){const I=ISL.find(I=>I.pc.size&&abs(PL.x-I.x)<72&&abs(PL.z-I.z)<72);if(I)uDe.value=Mundo.cruzaParede(I.pc,PL.x-I.x,PL.z-I.z,pos.x-I.x,pos.z-I.z,PL.y+I.sink+1.3)?2:0}pos.y=max(pos.y,altF(pos.x,pos.z)+(bu_>.7?.22:.4),cascoN(pos.x,pos.z)+.4,bu_>.3||CAVI.length&&fundoC(pos.x,pos.z)>.05?-99:.55);cam.position.copy(pos);
- if(tremor>0){tremor-=dt;const q=max(0,tremor)*.42,t=uT.value;cam.position.x+=cos(cy)*sin(t*67)*q;cam.position.z-=sin(cy)*sin(t*67)*q;cam.position.y+=sin(t*53+1)*q*.8}if(PL.bordo||PL.nada||CAR||naBarco()){const y=ondaR(cam.position.x,cam.position.z)+.55;if(cam.position.y<y)cam.position.y=y}cam.lookAt(alv.x+ox,alv.y+.35*min(1,d/2)+oy,alv.z+oz);if(mW||PRI)primeira();abreVista()}
+ if(tremor>0){tremor-=dt;const q=max(0,tremor)*.42,t=uT.value;cam.position.x+=cos(cy)*sin(t*67)*q;cam.position.z-=sin(cy)*sin(t*67)*q;cam.position.y+=sin(t*53+1)*q*.8}if(PL.bordo||PL.nada||CAR||naBarco()){const y=ondaR(cam.position.x,cam.position.z)+.55;if(cam.position.y<y)cam.position.y=y}cam.lookAt(alv.x+ox,alv.y+.35*min(1,d/2)+oy,alv.z+oz);if(PL.bordo&&CLI.tp>.05&&!calmo&&!mW&&B.flu)cam.rotateZ((B.flu.r*cos(cy-B.yaw)-B.flu.p*sin(cy-B.yaw))*.14*CLI.tp);if(mW||PRI)primeira();abreVista()}
 /* mira do arco em 1ª pessoa: a câmera vai para o olho e o corpo gira junto dela, sem a cabeça. Assim o arco fica sempre na frente da vista, até apontando para o céu. PRI: já está no olho */
 let PRI=false;const qPr=new T.Quaternion(),ePr=new T.Euler(0,0,0,'YXZ'),vPr=V(),OLHO=1.57;
 function primeira(){const k=PL.bordo||PL.nada||CAR&&PIL?0:ss(.10,.9,mW),on=k>.5;if(on!==PRI){PRI=on;H.cab.scale.setScalar(on?1e-4:1);cam.near=on?.09:.2;cam.updateProjectionMatrix();if(!on&&!PL.bordo)H.g.rotation.set(0,PL.yaw,0)}
