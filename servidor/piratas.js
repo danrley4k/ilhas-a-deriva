@@ -60,7 +60,7 @@ module.exports = {
     for (const p of il.ini) if (p.bordo) { const [u, w] = p.dk || (p.dk = [...CONVES[p.lug % CONVES.length]]); p.x = A.x + u * c + w * s; p.z = A.z + w * c - u * s; if (p.olha === undefined) p.yaw = A.yaw; p.y = -50; }
   },
   // a altura de um bicho ou pirata, para a flecha
-  altB(e) { return e.f.mol ? 0 : e.pir ? e.nvp ? e.nvp.K.a : e.bordo ? .75 : e.y : this.alt(e.x, e.z); },
+  altB(e) { return e.f.mol ? 0 : e.pir ? e.na ? e.na.hb : e.nvp ? e.nvp.K.a : e.bordo ? .75 : e.y : this.alt(e.x, e.z); },
 
   /* ── o mapa da ilha para eles: quadrados de 1 m, com a altura, o que não dá para atravessar e as paredes nas divisas ── */
   chaoP(il) {
@@ -220,7 +220,8 @@ module.exports = {
       if (a) {      // alguém no convés: vão para cima, cada um pelo seu lado
         olha(a.o.x, a.o.z); if (m < e.f.al) { if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.alvoT = null; e.mira = a.o.id; } if (m > 1) continue; } const g = tr.indexOf(e) * 2.4; tx = a.u + sin(g) * 1.05; tw = a.w + cos(g) * 1.05; v = e.f.v * .85;
       } else {
-        const p = pes.reduce((x, y) => !x || y.D < x.D ? y : x, null); if (p) { olha(p.o.x, p.o.z); if ((e.at || e.tipo === 'capitao') && e.cd <= 0 && p.D < 26) { const o = p.o, k = o.modo === 1 ? min(o.d[11], 14) * .35 : o.d[5] > .5 ? min(o.d[5], 6.5) * .3 : 0, y = o.modo === 1 ? o.d[10] : o.d[4]; e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.mira = o.id; e.alvoT = [o.x + sin(y) * k, o.z + cos(y) * k]; continue; } } else e.olha = undefined;
+        const p = pes.reduce((x, y) => !x || y.D < x.D ? y : x, null); if (p) { olha(p.o.x, p.o.z); if ((e.at || e.tipo === 'capitao') && e.cd <= 0 && p.D < 26 && !(A.nvp && A.g.some(i => i.na && hypot(i.x - p.o.x, i.z - p.o.z) < 2.4))) {      // não atira em quem está lutando com um deles
+          const o = p.o, k = o.modo === 1 ? min(o.d[11], 14) * .35 : o.d[5] > .5 ? min(o.d[5], 6.5) * .3 : 0, y = o.modo === 1 ? o.d[10] : o.d[4]; e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.mira = o.id; e.alvoT = [o.x + sin(y) * k, o.z + cos(y) * k]; continue; } } else e.olha = undefined;
         [tx, tw] = CV[e.art ? 0 : (e.lug + (A.temA || 0)) % CV.length];
         // navio encostado: quem luta de espada vai para a borda do lado da pessoa e bate se alcançar
         if (p && A.nvp && !e.at && !e.art && e.tipo !== 'capitao' && p.D < 13) { const [pu, pw] = dentro(p.o.x, p.o.z); tx = pu; tw = pw + (e.lug % 3 - 1) * .9; v = e.f.v * .7; if (e.cd <= 0 && p.o.modo === 0 && hypot(p.o.x - e.x, p.o.z - e.z) < e.f.al) { e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.alvoT = null; e.mira = p.o.id; continue; } }
@@ -232,7 +233,7 @@ module.exports = {
   },
   // o canhão da proa: mira onde o alvo vai estar, e quem muda de rumo escapa. O círculo vermelho mostra onde a bala cai. Com alguém no convés, ninguém atira
   canhaoP(il, A, tr, pes, em, dt) {
-    A.cc -= dt; const e = tr.find(e => e.art) || tr.find(e => !e.at && e.tipo !== 'capitao') || tr[0], l = pes.filter(p => p.D > 9 && p.D < TCAN), J = A.nvp && A.f === 1 && !em.length && pes.length && A.j.jg && A.j.d ? A.j : null, enc = J && hypot(J.jg[0] - A.x, J.jg[1] - A.z) < 13; if (!enc && !l.length || em.length) { A.cc = max(A.cc, 1.4); return; } if (A.cc > 0 || e.golpe >= 0) return; if (enc) return this.canhaoLado(il, A, e, J);
+    A.cc -= dt; const e = tr.find(e => e.art) || tr.find(e => !e.at && e.tipo !== 'capitao') || tr[0], l = pes.filter(p => p.D > 9 && p.D < TCAN), J = A.nvp && A.f === 1 && !em.length && pes.length && !A.g.some(e => e.na) && A.j.jg && A.j.d ? A.j : null, enc = J && hypot(J.jg[0] - A.x, J.jg[1] - A.z) < 13; if (!enc && !l.length || em.length) { A.cc = max(A.cc, 1.4); return; } if (A.cc > 0 || e.golpe >= 0) return; if (enc) return this.canhaoLado(il, A, e, J);
     const p = l.reduce((x, y) => y.D - (y.o.modo === 1 || y.o.car ? 14 : 0) < x.D - (x.o.modo === 1 || x.o.car ? 14 : 0) ? y : x), o = p.o, v = o.modo === 1 ? max(-6, min(16, o.d[11])) : min(o.d[5], 6.5), y = o.modo === 1 ? o.d[10] : o.d[4], T = min(2.5, max(1.15, p.D / 19)), k = .6 + random() * .45, s = 1.4 + p.D * .035;
     const K = A.K || NB, sn = sin(A.yaw), cs = cos(A.yaw), dx = o.x - A.x, dz = o.z - A.z, rl = M.dif(A.yaw, atan2(dx, dz)), q = (A.nc || 1) < 3 || abs(rl) < .6 ? 0 : dx * cs - dz * sn > 0 ? 1 : 2, [u, w] = K.can[q], x = A.x + u * cs + w * sn, z = A.z - u * sn + w * cs; A.cc = 6 - min(2, A.nv * .09) + random() * 1.6;      // q: qual canhão. Com três, o da proa ou o do lado em que o alvo está
     for (let b = 0; b < (A.nt || 1); b++) {

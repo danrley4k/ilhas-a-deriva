@@ -1,9 +1,8 @@
 {
-  "id": "2026-12-27-piratas-dano",
+  "id": "2026-12-27-abordagem",
   "t": [
-    "Conserto: piratas encostados agora dão dano em quem está no leme do navio grande",
-    "Navio pirata encostado atira de canhão no seu casco: não fique parado do lado dele",
-    "Pirata de espada vai para a borda e bate em quem estiver perto, no convés vizinho",
-    "Conserto: a flecha com mira acerta quem sobe e desce com a onda"
+    "Os piratas agora pulam no seu barco quando encostam: solte o leme e lute",
+    "Eles sobem na cabine e descem ao porão atrás de você",
+    "Eles só pulam com o seu barco parado: continue navegando para escapar"
   ]
 }

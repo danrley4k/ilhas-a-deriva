@@ -4,6 +4,7 @@
    Ele também serve de "ataque" para reageP e canhaoP (servidor/piratas.js): K é o casco, CV os postos no convés, nc quantos canhões, raiva em quem atiram, il uma ilha de mentira com a tripulação dentro.
    Por isso o canhão, a pistola e a luta no convés são os mesmos da balsa que ataca as casas.
    A tripulação fica em this.mol.ini, como o polvo: golpe, flecha e vida valem sem código a mais. Sem ninguém vivo a bordo, o navio afunda e o saque fica boiando.
+   Encostado por alguns segundos, quem luta de espada pula para o barco da pessoa (abordagem): e.na é o lugar dele lá dentro.
    Para escapar: chegar a uma ilha ou ao Navio Mercante, ou abrir distância. Com o barco da pessoa parado, ele encosta de lado, e dá para pular de um convés para o outro. Com um inimigo no convés, ele para.
    CORSARIO=segundos de mar aberto até ele vir, no ambiente, é para testar. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { carga, vazio } = require('./contas.js');
@@ -35,14 +36,14 @@ module.exports = {
     }
     this.cors.push(p); this.poeTrip(p); for (const o of this.naJangadaDe(j, 6)) manda(o, { t: 'av', a: 'Navio pirata!', b: `Vem do ${VENTO[(round(atan2(X - j.x, -(Z - j.z)) / (PI / 4)) + 8) % 8]} atrás de você. Fuja para uma ilha ou derrube a tripulação.`, al: 1 }); return true;
   },
-  poeTrip(p) { const s = sin(p.yaw), c = cos(p.yaw); for (const e of p.g) { const [u, w] = e.dk; e.x = p.x + u * c + w * s; e.z = p.z - u * s + w * c; if (e.olha === undefined) e.yaw = p.yaw; } },
+  poeTrip(p) { const s = sin(p.yaw), c = cos(p.yaw); for (const e of p.g) { if (e.na) continue; const [u, w] = e.dk; e.x = p.x + u * c + w * s; e.z = p.z - u * s + w * c; if (e.olha === undefined) e.yaw = p.yaw; } },
   passoCorsarios(dt) {
     const ag = Date.now(); for (const p of [...this.cors]) {
       p.t += dt; if (p.f === 5) { if (p.t > 6) this.cors.splice(this.cors.indexOf(p), 1); continue; } const j = p.j; let alvo = null;
       if (p.f === 1) {
         const J = j.mar === this && j.jg && (p.em || hypot(j.x - j.jg[0], j.z - j.jg[1]) < 70) ? j.jg : null, av = (a, b) => { for (const o of new Set([j, ...this.naJangadaDe(j, 6)])) if (o.mar === this) manda(o, { t: 'av', a, b }); };
         if (!J) this.vaiEmbora(p); else if (!p.em && (this.seguro(J[0], J[1]) || this.ils.some(il => il.m && il.est !== 2 && hypot(J[0] - il.x, J[1] - il.z) < il.m.r + TERRA))) { this.vaiEmbora(p); av('Os piratas desistiram', 'Eles não chegam perto da terra.'); }
-        else { const D = hypot(J[0] - p.x, J[1] - p.z); p.longe = D > 260 ? p.longe + dt : 0; if (!p.em && (p.longe > 6 || p.t > 240)) { this.vaiEmbora(p); av('Você despistou o navio pirata', ''); this.xp(j.conta, 10); } else alvo = J; }
+        else { const D = hypot(J[0] - p.x, J[1] - p.z); p.longe = D > 260 ? p.longe + dt : 0; if (!p.em && (p.longe > 6 || p.t > 240 && !p.g.some(e => e.na))) { this.vaiEmbora(p); av('Você despistou o navio pirata', ''); this.xp(j.conta, 10); } else alvo = J; }
       }
       let mira = p.yaw, vm = 11, ac = .7; if (alvo) {
         const Kj = M.cascoDe(j.conta.feitos), jv = j.modo === 1 && j.d ? j.d[11] : 0, jy = j.d ? j.d[10] : 0, vx = sin(jy) * jv, vz = cos(jy) * jv, D = hypot(alvo[0] - p.x, alvo[1] - p.z), q = min(3.5, D / 13), s = sin(jy), c = cos(jy); p.jx = alvo[0]; p.jz = alvo[1]; p.raiva.set(j.id, ag + 4e3);
@@ -54,12 +55,45 @@ module.exports = {
         // abalroou
         p.bat -= dt; const enc = K.rb + Kj.rb; if (D < enc + 1.2 && p.bat <= 0) { const rel = hypot(sin(p.yaw) * p.v - vx, cos(p.yaw) * p.v - vz); if (rel > 3) { p.bat = 3; const ari = j.conta.feitos.na; this.gastaJ(j, min(45, (rel - 2) * 2.4) * (ari ? .35 : 1), 'navio pirata'); if (ari) { this.fereCasco(j, p, 30 + rel * 6); if (p.f !== 1) continue; } p.v *= -.25; if (j.mar !== this || !j.jg) { this.vaiEmbora(p); alvo = null; } } }
         if (alvo && D < K.l + Kj.l + .35 && D > .01) { p.x -= (alvo[0] - p.x) / D * dt * 4; p.z -= (alvo[1] - p.z) / D * dt * 4; }
-      } else if (p.f === 4) { mira = p.sai; vm = 13; if (!p.em && (p.t > 26 || ![...this.js.values()].some(o => hypot(o.x - p.x, o.z - p.z) < 300))) { this.tiraTrip(p); this.cors.splice(this.cors.indexOf(p), 1); continue; } }
+      } else if (p.f === 4) { mira = p.sai; vm = 13; if (!p.em && (p.t > (p.g.some(e => e.na) ? 90 : 26) || ![...this.js.values()].some(o => hypot(o.x - p.x, o.z - p.z) < 300))) { this.tiraTrip(p); this.cors.splice(this.cors.indexOf(p), 1); continue; } }
       if (p.em) { vm = 0; ac = 1.6; mira = p.yaw; }      // lutando no convés: o navio para
       else for (const il of this.ils) if (il.m) { const dx = p.x - il.x, dz = p.z - il.z, d = hypot(dx, dz), R = il.m.r + RUMO; if (d < R + 20) { const y = atan2(dx, dz), lado = M.dif(y, mira) > 0 ? 1 : -1; mira = d < R ? y : y + lado * 1.35; } }      // dá a volta nas ilhas
-      p.yaw += max(-1, min(1, M.dif(p.yaw, mira))) * (1 - exp(-dt * 1.3)); p.v += (vm * (abs(M.dif(p.yaw, mira)) > 1.4 ? .6 : 1) - p.v) * (1 - exp(-dt * ac)); p.x += sin(p.yaw) * p.v * dt; p.z += cos(p.yaw) * p.v * dt; this.poeTrip(p); this.reageP(p.il, p, dt, ag); this.poeTrip(p);
+      p.yaw += max(-1, min(1, M.dif(p.yaw, mira))) * (1 - exp(-dt * 1.3)); p.v += (vm * (abs(M.dif(p.yaw, mira)) > 1.4 ? .6 : 1) - p.v) * (1 - exp(-dt * ac)); p.x += sin(p.yaw) * p.v * dt; p.z += cos(p.yaw) * p.v * dt; this.poeTrip(p); this.reageP(p.il, p, dt, ag); this.poeTrip(p); this.abordagem(p, dt, ag);
     }
   },
+  /* a abordagem: e.na = { k (dono do barco), u, w, lv, esc, hb }, as contas de dentro do navio que os animais usam (andaNau, em servidor/gado.js): eles sobem na cabine e descem ao porão pela escada.
+     Só vai quem luta de espada: até 3 em navio, 1 em jangada. O capitão, o artilheiro e os da pistola ficam no navio deles. Com gente deles a bordo, o canhão não atira */
+  abordagem(p, dt, ag) {
+    const k = p.j, J = k.mar === this && k.jg && k.d && k.d[11] > -90 ? k.jg : null, la = p.g.filter(e => e.na), foi = J && p.uJ && hypot(J[0] - p.uJ[0], J[1] - p.uJ[1]) > 25; p.uJ = J ? [J[0], J[1]] : null; if (!J || foi) {      // o barco afundou, ou foi parar em outro lugar
+      for (const e of la) this.voltaTrip(p, e); p.tA = 0; return; }
+    const K = M.cascoDe(k.conta.feitos), Y = k.d[10], s = sin(Y), c = cos(Y), perto = hypot(J[0] - p.x, J[1] - p.z) < p.K.l + K.l + 1.7, no = (x, z) => [(x - J[0]) * c - (z - J[1]) * s, (x - J[0]) * s + (z - J[1]) * c], gente = [];
+    for (const o of this.js.values()) {      // quem está no barco: no leme, no convés, no porão ou no alto da cabine
+      if (!o.d || o.modo === 2 || hypot(o.x - J[0], o.z - J[1]) > K.raio + 1) continue; const le = o === k && o.modo === 1 || o.pl === k.id, [u, w] = le ? K.ass : no(o.x, o.z); if (!le && !M.noCasco(K, u, w, .3)) continue;
+      const h = le ? K.a + K.ass[2] : o.bh ? o.bh[0] : K.a; gente.push({ o, u, w, h, po: K.por && h < K.a - .7 ? -1 : K.esc && h > K.a + 1.2 ? 1 : 0, vale: !o.tom && !o.imo && !o.h && ag >= (o.imune || 0) && ag >= (o.calma || 0) && !this.seguro(o.x, o.z) });
+    }
+    const alvos = gente.filter(g => g.vale);
+    if (p.f === 1 && perto && !p.em && abs(k.d[11]) < 2 && alvos.length) {
+      p.tA = (p.tA || 0) + dt; const l = p.g.filter(e => e.bordo && !e.at && !e.art && e.tipo !== 'capitao' && e.golpe < 0);
+      if (p.tA > 5 && l.length && la.length < (K.nau ? 3 : 1)) {
+        const [pu, pw] = no(p.x, p.z), e = l.sort((a, b) => hypot(a.x - J[0], a.z - J[1]) - hypot(b.x - J[0], b.z - J[1]))[0], w = max(-K.c * .55, min(K.c * .45, no(e.x, e.z)[1])); e.na = { k, u: (pu > 0 ? 1 : -1) * (K.meia(w) - .5), w, lv: 0, hb: K.a, vs: 0 }; e.bordo = false; e.cd = 1; e.sem = 0; la.push(e); p.tA = 5 - 2.4;
+        if (!p.avA) { p.avA = 1; for (const g of gente) manda(g.o, { t: 'av', a: 'Piratas no seu barco!', b: 'Eles pularam no convés. Solte o leme e lute.', al: 1 }); }
+      }
+    } else p.tA = 0;
+    for (const e of la) {
+      const a = e.na; e.cd -= dt; e.vs = 0; let m = 1e9, g = null; for (const q of alvos) { const d = hypot(q.u - a.u, q.w - a.w) + (q.po !== (a.lv || 0) ? 6 : 0); if (d < m) { m = d; g = q; } }
+      const junto = g && hypot(g.u - a.u, g.w - a.w) < e.f.al && abs(g.h - a.hb) < 1.3;
+      if (e.golpe >= 0) {
+        e.golpe += dt; if (!e.bt && e.golpe > .5) { e.bt = true; if (e.mira) { const q = alvos.find(q => q.o.id === e.mira); if (q && hypot(q.u - a.u, q.w - a.w) < e.f.al + .5 && abs(q.h - a.hb) < 1.5) this.fere(q.o, max(1, round(e.f.d * .7)), e.tipo, { y: r2(atan2(q.o.x - e.x, q.o.z - e.z)) }); } else if (!gente.length) this.gastaJ(k, 4, 'navio pirata'); if (!k.jg || !p.g.includes(e)) return; }
+        if (e.golpe > .85) { e.golpe = -1; e.cd = .8 + random() * .6; }
+      } else if (g) { e.sem = 0; if (junto && a.esc === undefined) { if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.mira = g.o.id; } } else { const q = e.id * 2.4; this.andaNau(a, K, g.po, g.u + cos(q) * .5, g.w + sin(q) * .5, dt, .5); e.vs = a.vs; a.vs = 0; } }
+      else {      // ninguém para bater: quebra o barco, e depois volta
+        e.sem += dt; if (!gente.length && e.cd <= 0) { e.golpe = 0; e.bt = false; e.mira = 0; e.cd = 1.4; } if (e.sem > (p.em && perto ? 1.5 : gente.length ? 1e9 : 12)) { this.voltaTrip(p, e); continue; }
+      }
+      const n = la.find(o => o !== e && o.na && (o.na.lv || 0) === (a.lv || 0) && hypot(o.na.u - a.u, o.na.w - a.w) < .75); if (n && a.esc === undefined) { const x = a.u - n.na.u, z = a.w - n.na.w, d = hypot(x, z) || 1, l = max(.2, K.meia(a.w) - .5); a.u = max(-l, min(l, a.u + (x / d || .5) * dt)); a.w += z / d * dt; }
+      e.x = J[0] + a.u * c + a.w * s; e.z = J[1] - a.u * s + a.w * c; const y = g && (junto || e.golpe >= 0) ? atan2(g.o.x - e.x, g.o.z - e.z) : e.vs > .2 ? Y + a.yr : e.yaw; e.yaw += M.dif(e.yaw, y) * (1 - exp(-dt * 9));
+    }
+  },
+  voltaTrip(p, e) { e.na = null; e.bordo = true; e.golpe = -1; e.dk = [...POSTO[(e.lug + 1) % POSTO.length]]; this.poeTrip(p); },
   vaiEmbora(p) { if (p.f !== 1) return; p.f = 4; p.t = 0; p.sai = p.jx === undefined ? p.yaw : atan2(p.x - p.jx, p.z - p.jz); },
   // bala de canhão ou proa de ferro no casco. No zero, afunda com quem estiver a bordo
   fereCasco(j, p, d) { p.q.add(j); p.raiva.set(j.id, Date.now() + 30e3); p.vc -= d; if (p.vc > 0 || p.f === 5) return; for (const e of p.g) { j.conta.mt = (j.conta.mt || 0) + 1; this.xp(j.conta, e.f.xp); } this.tiraTrip(p); this.afunda(p); },
