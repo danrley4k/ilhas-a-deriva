@@ -1,17 +1,19 @@
 'use strict';
 /* painel do dono (/admin no chat). Só entra quem passa em eDono: a conta guardada pelo número em dono.json (servidor/porta.js). A página só mostra os botões; quem decide é sempre daqui.
-   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · il { id } vai à ilha dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo */
+   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · il { id } vai à ilha dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
 const M = require('../public/mundo.js'), { novo } = require('./eqbase.js'), { cabe, bauDe, maxV } = require('./contas.js');
 const { hypot, sin, cos, atan2, min, max, abs, PI } = Math, r2 = v => Math.round(v * 100) / 100, manda = (j, o) => { if (j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const inteiro = (v, a, b) => Number.isInteger(v) ? min(b, max(a, v)) : a;
 module.exports = {
   adm(j, d) {
-    const c = j.conta, J = this.jogo, av = (a, b = '') => manda(j, { t: 'av', a, b }), quem = id => typeof id === 'string' && id !== c.id && J.contas.m.get(id); if (!this.eDono(c)) return;
+    const c = j.conta, J = this.jogo, av = (a, b = '') => manda(j, { t: 'av', a, b }), quem = id => typeof id === 'string' && id !== c.id && J.contas.m.get(id); if (!this.ehDoDono(c)) return;
     switch (d.o) {
       case 'l': return this.admLista(j);
       case 'ir': { const o = quem(d.id), k = o && o.j; if (!k || !k.mar) return av('Esta pessoa saiu do jogo'); this.admVai(j, k.mar, this.admLado(k), k); return av('Você está ao lado de ' + o.n); }
       case 'il': { const o = quem(d.id), l = o && o.dc.lugar, il = l && l.mar.ils[l.i]; if (!il || !il.m) return av('A ilha não está no mapa agora'); this.admVai(j, l.mar, [il.x, il.z + 2.5, PI]); return av('Ilha de ' + o.n); }
       case 'casa': return J.voltaPraCasa(j);
+      case 'ze': return J.doZero(j);
+      case 'vo': return J.voltaDoTeste(j);
       case 'it': {
         if (!M.ITENS.includes(d.k)) return; const n = inteiro(d.n, 1, 500), q = min(n, max(0, cabe(c, d.k))), bp = bauDe(c), b = bp ? min(n - q, max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau))) : 0; c.inv[d.k] += q; c.bau[d.k] += b; if (!q && !b) return av('Não cabe', 'A mochila e o baú estão cheios.');
         this.mudou(j); return manda(j, { t: 'adk', k: d.k, q, b, f: n - q - b });

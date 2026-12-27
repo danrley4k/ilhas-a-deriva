@@ -208,5 +208,5 @@ class Jogo {
     }
   }
 }
-Object.assign(Jogo.prototype, require('./morar.js').Jogo);
+Object.assign(Jogo.prototype, require('./morar.js').Jogo, require('./teste.js').Jogo);
 module.exports = { Jogo, nomeLimpo };

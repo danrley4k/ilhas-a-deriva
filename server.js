@@ -5,7 +5,7 @@ const { execSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const M = require('./public/mundo.js');
 const { ranking } = require('./servidor/ranking.js'), { historico, soNovas } = require('./servidor/atualizacoes.js');
-const { Contas, nomeLimpo, nomeVale, corDe, mascara } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js'), { Aparelhos, podeLer } = require('./servidor/aparelhos.js');
+const { Contas, chaveNome, nomeLimpo, nomeVale, corDe, mascara } = require('./servidor/contas.js'), { Jogo } = require('./servidor/jogo.js'), { manda } = require('./servidor/mar.js'), { Google } = require('./servidor/google.js'), { Porta } = require('./servidor/porta.js'), { Aparelhos, podeLer } = require('./servidor/aparelhos.js');
 
 const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
@@ -137,33 +137,35 @@ async function oi(j, d) {
   } else if (d.c && !c) { manda(j, { t: 'semconta' }); return; }
   if (!porta.deixa(c)) { manda(j, { t: 'fechado' }); j.ws.close(4005); return; }
   if (g && d.ve) { if (c) { manda(j, { t: 'eis', n: c.n, f: c.fem || 0, vi: c.vis, s: corDe(c), nv: M.nivel(c.xp) }); return; } manda(j, { t: 'semnome', m: 'falta' }); return; }      // a tela do personagem vem antes de entrar
-  const quer = nomeVale(nome) ? nome : c && nomeVale(c.n) ? c.n : '';
+  // o dono em jogo de teste (servidor/teste.js): entra na conta de teste. O nome dela fica guardado na página, e não pode virar o nome da conta de verdade
+  const te = contas.testeDe(c), quer = c && (te || c.nt && chaveNome(nome) === chaveNome(c.nt)) ? c.n : nomeVale(nome) ? nome : c && nomeVale(c.n) ? c.n : '';
   if (!quer) { manda(j, { t: 'semnome', m: 'falta' }); return; }
   if (!contas.livre(quer, c)) { manda(j, { t: 'semnome', m: 'existe', n: quer, s: contas.sugere(quer) }); return; }
-  let com = null; if (d.am) { com = jogo.marDe(nomeLimpo(d.am), String(d.ak || ''), c); if (com.m) { manda(j, { t: 'amigo', m: com.m, n: nomeLimpo(d.am) }); return; } }
+  let com = null; if (d.am) { com = jogo.marDe(nomeLimpo(d.am), String(d.ak || ''), te || c); if (com.m) { manda(j, { t: 'amigo', m: com.m, n: nomeLimpo(d.am) }); return; } }
   if (c) {
     if (c.n !== quer) contas.nomeia(c, quer); if (g && !c.g) contas.liga(c, g);
-    if (d.f === 0 || d.f === 1) contas.personagem(c, d.f); contas.visual(c, d.vi);                                             // só vem quando a pessoa trocou na tela inicial
+    if (d.f === 0 || d.f === 1) contas.personagem(te || c, d.f); contas.visual(te || c, d.vi);                                             // só vem quando a pessoa trocou na tela inicial
     if (c !== daqui) manda(j, { t: 'conta', c: contas.novaChave(c), o: daqui ? 1 : 0 });
   } else {
     const h = Math.floor(Date.now() / 3600e3), k = novas.get(j.ip), n = k && k.h === h ? k.n : 0; if (n >= NOVAS_POR_IP) { manda(j, { t: 'espera' }); j.ws.close(4004); return; }
     novas.set(j.ip, { h, n: n + 1 }); if (novas.size > 5000) for (const [i, v] of novas) if (v.h !== h) novas.delete(i);
     const [nova, cred] = contas.cria(quer); c = nova; contas.personagem(c, (d.f ?? d.fn) === 1); contas.visual(c, d.vi); if (g) contas.liga(c, g); manda(j, { t: 'conta', c: cred, o: daqui ? 1 : 0 });
   }
+  if (te) c = te;
   if (c.j) { const v = c.j; jogo.sai(v); v.conta = null; v.mar = null; v.ws.close(4002); }              // a mesma ilha aberta em outro aparelho
   j.conta = c; j.cor = corDe(c);
   if (!jogo.entra(j, com)) { j.conta = null; c.j = null; manda(j, { t: 'cheio' }); j.ws.close(1013); return; }
-  if (porta.eDono(c)) manda(j, { t: 'dono', f: porta.fechado ? 1 : 0 });
+  if (porta.eDono(c)) manda(j, { t: 'dono', f: porta.fechado ? 1 : 0, te: te ? 1 : undefined });
   manda(j, { t: 'ver', v: PAGINA, n: NOV }); if (fecha_) manda(j, avisoFim());
 }
 // o dono abre ou fecha o jogo para os outros
 function abreOuFecha(j, fecha) {
-  if (!porta.eDono(j.conta)) return; porta.muda(fecha, () => [...wss.clients].map(w => w.j).filter(Boolean), manda, o => { manda(o, { t: 'fechado' }); o.ws.close(4005); }); manda(j, { t: 'dono', f: porta.fechado ? 1 : 0 });
+  if (!porta.eDono(j.conta)) return; porta.muda(fecha, () => [...wss.clients].map(w => w.j).filter(Boolean), manda, o => { manda(o, { t: 'fechado' }); o.ws.close(4005); }); manda(j, { t: 'dono', f: porta.fechado ? 1 : 0, te: j.conta.doDono ? 1 : undefined });
   manda(j, { t: 'av', a: fecha ? 'Jogo fechado' : 'Jogo aberto', b: fecha ? 'Quem está jogando sai em 30 segundos. Só você entra.' : 'Todo mundo pode entrar de novo.' });
 }
 // quem já está jogando liga a ilha aberta a uma conta do Google
 async function ligaGoogle(j, d) {
-  const c = j.conta, g = await google.confere(d.g), av = (a, b) => manda(j, { t: 'av', a, b }); if (!c || j.conta !== c) return;
+  const c = j.conta, g = await google.confere(d.g), av = (a, b) => manda(j, { t: 'av', a, b }); if (!c || j.conta !== c) return; if (c.doDono) return av('Este é um jogo de teste', 'Volte ao seu progresso no painel antes.');
   if (!g) return av('O Google não confirmou', 'Tente de novo em instantes.');
   if (c.g && c.g !== g) return av('Esta ilha já está ligada', 'Ela usa outra conta do Google.');
   if (contas.porG.has(g) && contas.porG.get(g) !== c) return av('Essa conta já tem uma ilha', 'Cada conta do Google abre uma ilha só.');

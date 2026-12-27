@@ -1,8 +1,16 @@
 [
   {
-    "n": "Mais leve no celular",
-    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual",
+    "n": "Arrombar o baú dos barcos",
+    "d": "Nos barcos de outras pessoas e nos dos piratas",
     "f": 1
+  },
+  {
+    "n": "Mochila com opções",
+    "d": "Tocar em um item mostra usar, equipar e jogar fora"
+  },
+  {
+    "n": "Mais leve no celular",
+    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual"
   },
   {
     "n": "Segunda fogueira",

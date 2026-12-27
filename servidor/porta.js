@@ -11,7 +11,7 @@ class Porta {
     if (!this.dono) { const c = contas.doNome(APELIDO); if (c && c.criada < ATE) { this.dono = c.id; this.grava(); } }
   }
   grava() { try { fs.writeFileSync(this.arq + '.novo', JSON.stringify({ dono: this.dono, fechado: this.fechado }), { mode: 0o600 }); fs.renameSync(this.arq + '.novo', this.arq); } catch (e) { console.error('não gravou dono.json', e.message); } }
-  eDono(c) { return !!c && !!this.dono && c.id === this.dono; }
+  eDono(c) { return !!c && !!this.dono && (c.id === this.dono || c.doDono === this.dono); }      // a conta de teste dele também (servidor/teste.js)
   deixa(c) { return !this.fechado || this.eDono(c); }
   // fecha: avisa todo mundo e, meio minuto depois, tira quem não é o dono. todos(): as conexões abertas; manda e sai: como falar e como tirar
   muda(fecha, todos, manda, sai) {

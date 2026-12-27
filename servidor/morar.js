@@ -46,7 +46,7 @@ const Jogo = {
   },
   // o que impede G de ir morar com H agora
   naoPode(G, H) {
-    const l = H.lugar, g = G.j, L = G.lugar; if (!l) return ['A ilha não está no mar']; if (!g || !g.mar) return [G.n + ' está fora do jogo']; if (G.mora) return [G.n + ' já mora com outra pessoa']; if (G.mor.length) return ['Mora gente na ilha de ' + G.n, 'Quem tem morador não pode se mudar.'];
+    const l = H.lugar, g = G.j, L = G.lugar; if (!l) return ['A ilha não está no mar']; if (!g || !g.mar) return [G.n + ' está fora do jogo']; if (G.doDono || H.doDono) return ['Esta é uma conta de teste']; if (G.mora) return [G.n + ' já mora com outra pessoa']; if (G.mor.length) return ['Mora gente na ilha de ' + G.n, 'Quem tem morador não pode se mudar.'];
     if (g.mar !== l.mar || !l.mar.naIlha(g, H) || g.modo !== 0) return [G.n + ' precisa estar na ilha', 'Para se mudar, a pessoa vem de barco e fica em pé na ilha.'];
     if (L) { const il = L.mar.ils[L.i]; if (il.atq) return ['A ilha de ' + G.n + ' está sendo atacada']; if (L.mar.arrombado(il)) return ['Estão arrombando o baú de ' + G.n]; for (const q of L.mar.js.values()) if (q !== g && hypot(q.x - il.x, q.z - il.z) < 120) return ['Tem gente na ilha de ' + G.n, 'Espere a visita ir embora.']; }
     return null;

@@ -17,7 +17,7 @@ window.Ajuda = {
   lanca: [['luta', 'Com a arma na mão, chegue perto e ataque. Os bichos avisam antes de avançar: saia da frente e bata depois.']],
   espada: [['luta', 'Com a arma na mão, chegue perto e ataque. Os bichos avisam antes de avançar: saia da frente e bata depois.'], ['bigui', 'Toda arma gasta. Conserte na forja, aba Consertar.']],
   espada2: [['obsid', 'Leva obsidiana, do Vulcão Negro. Para quebrar, só a picareta de ouro.'], ['luta', 'Bate mais que o dobro da lança.']],
-  arco: [['arco', 'Segure o ataque para mirar em primeira pessoa e solte para atirar. Dá para mirar em qualquer lugar.'], [null, 'Cada tiro gasta uma flecha. Quanto mais longe, mais alto você precisa mirar.']],
+  arco: [['arco', 'Segure o ataque para mirar em primeira pessoa e solte para atirar. É assim que o arco fere mais, e dá para mirar em qualquer lugar.'], [null, 'O toque rápido mira sozinho no alvo, mas fere menos da metade e pode errar: quanto mais longe, mais erra.'], [null, 'Cada tiro gasta uma flecha. Quanto mais longe, mais alto você precisa mirar.']],
   flecha: [['arco', 'As flechas não ocupam a mochila. Cabem 40 com você.']],
   escudo: [['mochila', 'Toque no escudo na mochila: ele vai para o braço.'], ['luta', 'Ele segura uma parte de cada golpe sozinho, sem apertar nada.']],
   // roupas

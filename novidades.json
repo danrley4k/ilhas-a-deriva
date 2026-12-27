@@ -1,8 +1,9 @@
 {
-  "id": "2026-12-26-luta-e-escudo",
+  "id": "2026-12-26-arco-e-linha",
   "t": [
-    "Quem derrota outro jogador fica com o nome vermelho brilhando por 10 minutos",
-    "Quem foi derrotado fica 10 minutos protegido. Se atacar alguém, a proteção acaba",
-    "Ilha saqueada ganha um escudo de luz em volta, por 8 horas"
+    "Arco: segure para mirar e ferir bem mais. O toque rápido fere menos e pode errar",
+    "O caminho do tutorial agora é uma linha fina no chão, no lugar das setas",
+    "O nome de quem está longe ou andando furtivo só aparece para o grupo",
+    "O dono do jogo aparece com Staff brilhando em cima do nome"
   ]
 }
