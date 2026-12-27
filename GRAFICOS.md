@@ -565,10 +565,17 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **A janela "O navio afundou!"** agora espera uns 4 segundos (`depoisAf`), porque tapava a cena. O texto não mudou.
 - A balsa dos piratas e o navio pirata também usam a cena quando afundam (`navios`, `N.af`).
 
+## Barco machucado (27/12)
+- **`feridas(dt)`** escolhe o estágio pela vida: 1 abaixo de 70%, 2 de 45%, 3 de 22% (`stFe`). `fereNP` (navio) e `fereJP` (jangada) montam aos poucos: furos no casco (`furoF`), borda arrancada, tábuas partidas, poças (`pocaF`) e o pano rasgado (`panoF`). No estágio 2 e no 3 ele aderna um pouco e fica alguns centímetros mais fundo (`FEI`, no máximo 3 graus e 6 cm). Consertou, tudo sai.
+- O modelo não muda: são listas novas de triângulos em cima dos mesmos pontos. **Quem trocar a geometria da jangada (`jg.m`) deve passar por `trocaFe(g)`.**
+- **Vale para o barco de quem joga e para o que ele estiver pilotando**, que são os que têm a vida aqui. **Para o chat do servidor, se quiser:** mandando a vida do barco dos outros, basta pôr a fração (0 a 1) em `P.vb` e eles aparecem machucados também.
+- **Peso a mais, só com o barco machucado:** 1 ou 2 chamadas de desenho. Triângulos no pior estágio (Leve, Média e Alta): até 1,3, 6 e 15 mil, quase tudo o pano recortado.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
-- Vêm nas próximas publicações, com o nome escrito aqui: barco machucado, parede da casa caindo, baú enterrado, mar que brilha de noite e aurora na ilha gelada.
+- **Barco machucado:** quem entra no jogo com o barco já machucado pede a montagem no primeiro quadro (`fereB`, pela fila `prepara`). Se a tela de carregamento chamar `feridas(0)` e esvaziar a fila antes de abrir, ele já aparece pronto.
+- Vêm nas próximas publicações, com o nome escrito aqui: parede da casa caindo, baú enterrado, mar que brilha de noite e aurora na ilha gelada.
 
 ## Falta fazer
 - **Navio pirata do mar aberto (27/12), a pedido do dono:** usa o barco de nível 12 dos jogadores com a vela preta (`COD`, em `servidor/corsario.js`), nas três versões. Falta o que faça dele um navio pirata de longe: caveira na vela, bandeira preta, casco mais escuro e remendado. O casco (`casco(12)`) não pode mudar de medida: a tripulação anda por ele.
