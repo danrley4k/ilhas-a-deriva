@@ -1,8 +1,7 @@
 {
-  "id": "2026-12-26-arrombar-barco",
+  "id": "2026-12-26-mochila-opcoes",
   "t": [
-    "Dá para arrombar o baú do barco dos outros, no mar ou parado no píer da ilha",
-    "A jangada dos piratas tem um baú com munição, metal e moedas: arrombe uma vez",
-    "Barco arrombado fica protegido por 1 hora"
+    "Mochila: toque em um item para comer, equipar, vestir, plantar ou jogar fora",
+    "Com o baú aberto, o toque continua guardando e pegando direto"
   ]
 }

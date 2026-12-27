@@ -57,6 +57,7 @@ Tudo que aparece na tela tem três versões (Leve, Média e Alta). As regras e o
 - o nome de alguém aparece até 45 m (`LNOME`), e nunca em quem anda furtivo; quem é do grupo ou mora junto vê até 150 m, sempre
 - jogo de teste do dono (`servidor/teste.js`): no /admin, aba Mais, ele começa do zero e depois volta. A conta de verdade não é mexida: ele entra em outra, ligada a ela, que é apagada na volta. A ilha de verdade fica com escudo enquanto isso
 - o baú dos barcos também pode ser arrombado (`servidor/abordar.js`): o de quem está jogando, onde o barco estiver, e o do barco em uso parado no píer de quem saiu. Leva 20%, sem os raros, e depois esse baú fica 1 hora protegido (`c.bjE`). A jangada dos piratas tem um baú com munição, metal, pano e moedas, uma vez por jangada
+- mochila aberta sozinha: tocar em um item abre um quadro (`opIt`, `abreIt`, em `public/jogo.js`) com comer ou beber, equipar, vestir ou tirar, plantar, pôr na barra e jogar fora. Com um baú ou uma caixa do lado, o toque passa o item direto
 - quem derrota outro jogador fica 10 minutos com o nome vermelho brilhando (`c.rub`); quem foi derrotado fica 10 minutos protegido dos outros jogadores (`c.imu`): golpe, flecha e canhão. Bicho, pirata e mar continuam machucando. Se ele atacar alguém, arrombar um baú, roubar uma bancada ou caçar bicho dos outros, a proteção acaba na hora
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
