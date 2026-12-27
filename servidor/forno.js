@@ -13,13 +13,13 @@ const filaDe = (c, o, id) => id ? c.of && c.of[id] : c[o], poeFila = (c, o, id, 
 // as filas que existem na ilha: [[oficina, id], …]
 const todas = c => [...TODAS.filter(o => c[o]).map(o => [o, 0]), ...(c.of ? (c.co || []).filter(q => c.of[q.id] && M.COISAS[q.k].of).map(q => [M.COISAS[q.k].of, q.id]) : [])];
 // quando fica pronto o que está sendo feito. A cozinha é a fogueira: para com a chuva
-const fimDe = (c, o, f) => { const T = tempo(o, f.l[0][0]); return o === 'cz' ? fimFogo(c, f.t, T) : f.t + T; };
-function acerta(c, o, ag, id = 0) { const f = filaDe(c, o, id); let mudou = false; if (!f) return false; for (let fim; f.l.length && ag >= (fim = fimDe(c, o, f));) { const e = f.l[0], sai = OF[o].R[e[0]].da || e[0]; f.t = fim; f.p[sai] = (f.p[sai] || 0) + (OF[o].R[e[0]].q || 1); if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
+const fimDe = (c, o, f, id) => { const T = tempo(o, f.l[0][0]); return o === 'cz' ? fimFogo(c, f.t, T, id) : f.t + T; };
+function acerta(c, o, ag, id = 0) { const f = filaDe(c, o, id); let mudou = false; if (!f) return false; for (let fim; f.l.length && ag >= (fim = fimDe(c, o, f, id));) { const e = f.l[0], sai = OF[o].R[e[0]].da || e[0]; f.t = fim; f.p[sai] = (f.p[sai] || 0) + (OF[o].R[e[0]].q || 1); if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
 const DIZ = { fn: ['A forja terminou', 'esta forja é', 'Forja cheia', 'a sua forja'], cp: ['O carpinteiro terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de carpinteiro'], pd: ['A bancada de pedra terminou', 'esta bancada é', 'Bancada cheia', 'a sua bancada de pedra'], cz: ['A comida está pronta', 'esta cozinha é', 'Panela cheia', 'a sua cozinha'] };
 
 module.exports = {
   // [fila, prontos, segundos até a próxima, segundos até acabar tudo]
-  fotoForno(c, o = 'fn', ag = Date.now(), id = 0) { const f = filaDe(c, o, id); if (!f) return undefined; acerta(c, o, ag, id); if (!f.l.length && !soma(f.p)) return undefined; const q = f.l.length ? fimDe(c, o, f) - ag : 0; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(o, e[0]), 0) - tempo(o, f.l[0][0])) / 1000) : 0]; },
+  fotoForno(c, o = 'fn', ag = Date.now(), id = 0) { const f = filaDe(c, o, id); if (!f) return undefined; acerta(c, o, ag, id); if (!f.l.length && !soma(f.p)) return undefined; const q = f.l.length ? fimDe(c, o, f, id) - ag : 0; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(o, e[0]), 0) - tempo(o, f.l[0][0])) / 1000) : 0]; },
   // as filas das oficinas a mais: [[id, foto], …]
   fotoOf(c) { const l = todas(c).filter(e => e[1]).map(([o, id]) => [id, this.fotoForno(c, o, undefined, id)]).filter(e => e[1]); return l.length ? l : undefined; },
   mandaForno(il, o = 'fn', id = 0) { this.quemVe(il.i, { t: 'fn', i: il.i, o, c: id || undefined, f: this.fotoForno(il.conta, o, undefined, id) || 0 }); },

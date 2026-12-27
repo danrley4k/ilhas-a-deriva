@@ -98,7 +98,7 @@ function posicao(j, d) {
   if (tem && j.modo === 1 && p[6] === 1 && j.d && p[0] - j.d[0] < 600) j.mar.bateu(j, j.d[11], p[11], ag);
   if (dist > .05 || p[7] !== j.ng) j.mexeu = ag; j.ng = p[7];
   j.x = p[1]; j.z = p[3]; j.yaw = p[4]; j.modo = p[6]; j.h = d.h ? 1 : 0; j.d = p; j.mudou = true;
-  j.cc = car ? [car.id, car.u, car.w, car.l] : null; j.arc = d.w === 1 ? 1 : 0; j.lav = d.w;      // w: 1 arco, 2 enxada, 3 pá na mão
+  j.cc = car ? [car.id, car.u, car.w, car.l] : null; j.arc = d.w === 1 ? 1 : 0; j.lav = d.w;      // w: 1 arco, 2 enxada, 3 pá, 4 arma especial, 5 mãos livres
   j.bh = Array.isArray(d.b) && Number.isFinite(d.b[0]) ? [Math.round(Math.max(-4, Math.min(9, d.b[0])) * 100) / 100, d.b[1] ? 1 : 0] : 0;      // em cima de um barco: altura dos pés em relação a ele, e se está no ar
   j.mar.poeTxt(j);
 }

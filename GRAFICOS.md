@@ -485,8 +485,8 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 
 ## Fogueira na chuva (25/12)
 - **`fogoChuva`** continua dizendo só se está apagada (`I.apg`). O desenho é de `fogoVivo(dt)`: `I.fk` é o tamanho da chama (encolhe em 1,8 s e volta em 2,6 s), `I.fb` a brasa que resta (uns 15 s) e `I.fm` quanto está molhada (seca em 9 s).
-- **Lenha molhada:** uma segunda passada do mesmo modelo (`MOLF`, `mMolha`), só na fogueira molhada mais perto, até 44 m. Uma chamada a mais, só na chuva.
-- **Luz:** a luz de verdade e o clarão do chão seguem `I.fk`. No `clarao`, os pontos da fogueira levam .25 a mais no tipo e são os únicos que leem `uFk`; quem mexer na linha `LAMP.fogueira` não precisa fazer nada.
+- **Lenha molhada:** uma segunda passada do mesmo modelo (`MOLF`, `mMolha`), só nas duas fogueiras molhadas mais perto, até 44 m. Uma chamada a mais por fogueira, só na chuva.
+- **Luz:** a luz de verdade e o clarão do chão seguem `F.fk` (26/12: cada fogueira da ilha tem a sua ficha em `I.fs`: `F.m` a chama, `F.fk`, `F.fb`, `F.fm`, `F.apg`; `fogoP` é a ficha da que ilumina, e a luz passa de uma para a outra apagando e acendendo, `fogoK`). A segunda fogueira usa o mesmo modelo da primeira (`MOVC.fogueira2`) nas três qualidades. No `clarao`, os pontos da fogueira levam .25 a mais no tipo e são os únicos que leem `uFk`; quem mexer na linha `LAMP.fogueira` não precisa fazer nada.
 - **Vapor:** gota no fogo ainda aceso, fumaça branca ao apagar e respingo nas pedras (Média e Alta).
 
 ## Caído e socorro (25/12)
