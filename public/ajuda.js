@@ -34,6 +34,7 @@ window.Ajuda = {
   poste: [['luz', 'Vai na terra, fora da casa. Ponha alguns ao longo do caminho, da casa até o píer.']],
   moradores: [[null, 'Escolha um lugar na terra, fora da casa. Os nomes de quem mora na ilha aparecem sozinhos, um em cada tábua.']],
   tocha: [['luz', 'Vai na terra ou dentro de casa e fica sempre acesa.']],
+  muralha: [['casa', 'Em Criar, Ilha, Defesa. A muralha tem lugar certo: ande perto da praia e o trecho aparece. Volta toda levanta o que der de uma vez.'], ['luta', 'Quem é de fora precisa quebrar para entrar: qualquer arma serve, e o canhão é mais rápido. De pedra, aguenta mais que o dobro.']],
   cerca: [['cerca', 'Ponha as peças em volta: as pontas grudam uma na outra. Feche com uma porteira.'], ['corda', 'Leve os animais com a corda e solte lá dentro.'], ['cocho', 'Com um cocho cheio, dois animais do mesmo tipo dão filhote.']],
   cocho: [['cocho', 'Ponha dentro da cerca. De um lado vai comida, do outro água.'], ['animal', 'Com os dois lados cheios, os animais dão ovo, leite e lã, e nascem filhotes.']],
   fogueira: [['fogueira', 'Chegue perto e ponha carne, peixe ou legumes. Volte quando estiver pronto.'], [null, 'Ficar perto do fogo recupera a sua vida.'], [null, 'A chuva apaga o fogo a céu aberto, e ele volta quando ela passa. Para não apagar, estenda o telhado da casa até em cima da fogueira.']],

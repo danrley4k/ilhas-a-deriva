@@ -64,7 +64,7 @@ module.exports = {
 
   /* ── o mapa da ilha para eles: quadrados de 1 m, com a altura, o que não dá para atravessar e as paredes nas divisas ── */
   chaoP(il) {
-    const m = il.m, c = il.conta, R = 54 + (m.g || 0) * M.MAIS_G, N = R * 2, f = mascara(c), G = { ce: new Map(), R, N, h: new Float32Array(N * N), cu: new Float32Array(N * N), vx: new Map(), vz: new Map() }, P = m.pier;
+    const m = il.m, c = il.conta, R = 54 + (m.g || 0) * M.MAIS_G, N = R * 2, f = mascara(c), G = { ce: new Map(), mu: new Map(), R, N, h: new Float32Array(N * N), cu: new Float32Array(N * N), vx: new Map(), vz: new Map() }, P = m.pier;
     const cq = M.furos(c.cq), ob = M.presentes(c.mv, f).filter(([, A]) => !A[3]).map(([k, A, nv]) => [k, A, nv, k === 'farol' ? (nv > 1 ? M.FAROL[nv].B : 1.9) + .35 : k === 'chuva' ? 1.6 : 1]); for (const o of c.co || []) if (M.COISAS[o.k].col) ob.push([o.k, [o.x, o.z, o.r], 1, M.COISAS[o.k].col + .5]);
     for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) {
       const x = a - R + .5, z = b - R + .5, q = b * N + a, p = M.pisoDe(il.pc, x, z), h = p === null ? M.altM(m, x, z) : p; G.h[q] = h; let k = h < -1.7 ? Infinity : h < -.3 ? 3 : 0;
@@ -74,6 +74,8 @@ module.exports = {
     }
     for (const p of m.plantas) if (il.hp[p.idx] > 0 && p.tipo !== 'arbusto' && !M.TIPOS[p.tipo].mao) { const r = p.r * .9 + .3; for (let b = floor(p.z - r + R); b <= p.z + r + R; b++) for (let a = floor(p.x - r + R); a <= p.x + r + R; a++) if (a >= 0 && b >= 0 && a < N && b < N && hypot(a - R + .5 - p.x, b - R + .5 - p.z) < r) G.cu[b * N + a] = Infinity; }
     for (const [k, [t, i, j, r, , , an]] of il.pc) if (M.naBorda(t) && !an) for (let q = 0; q < M.LADO; q++) r ? G.vx.set((j * 3 + q + R) * N + i * 3 + R, k) : G.vz.set((j * 3 + R) * N + i * 3 + q + R, k);
+    // a muralha: os quadrados por onde cada trecho de pé passa
+    for (const s in c.mu || {}) { const [x0, z0, x1, z1] = M.trecho(m, +s), n = ceil(hypot(x1 - x0, z1 - z0) / .2); let u = -1; for (let i = 0; i <= n; i++) { const v = this.cel(G, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); if (v === u) continue; if (u >= 0 && !this.lado(G, u, v)) G.mu.set(floor(u / N) * N + v % N, +s); G.mu.set(v, +s); u = v; } }
     return G;
   },
   cel(G, x, z) { const a = max(0, min(G.N - 1, floor(x) + G.R)), b = max(0, min(G.N - 1, floor(z) + G.R)); return b * G.N + a; },
@@ -84,12 +86,14 @@ module.exports = {
     const { N, h, cu } = G, n = N * N, D = new Float32Array(n).fill(Infinity), prox = new Int32Array(n).fill(-1), dn = il.conta.dn, forca = max(1, il.ini.length), ini = this.cel(G, x, z), H = [], K = [];
     const poe = (k, v) => { let i = H.length; H.push(v); K.push(k); while (i) { const p = i - 1 >> 1; if (H[p] <= v) break; H[i] = H[p]; K[i] = K[p]; i = p; } H[i] = v; K[i] = k; };
     const tira = () => { const k = K[0], v = H.pop(), q = K.pop(), l = H.length; if (l) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= l) break; if (c + 1 < l && H[c + 1] < H[c]) c++; if (H[c] >= v) break; H[i] = H[c]; K[i] = K[c]; i = c; } H[i] = v; K[i] = q; } return k; };
+    const { mu } = G, mur = s => { const p = (il.conta.mu || {})[s]; return p ? 1.5 + M.vidaMuro(p) * p[2] / 100 / BATE * RITMO * 3 / forca : 0; };
     const muro = k => { const p = il.pc.get(k); return p ? 1.5 + M.vidaPeca(p) * (dn[k] ?? 100) / 100 / BATE * RITMO * 3 / forca : 0; };
     D[ini] = 0; poe(ini, 0); const feito = new Uint8Array(n);
     while (H.length) {
       const u = tira(); if (feito[u]) continue; feito[u] = 1; const a = u % N, b = (u - a) / N;
       for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
         if (!p && !q || a + p < 0 || b + q < 0 || a + p >= N || b + q >= N) continue; const v = u + q * N + p; if (feito[v] || cu[v] === Infinity) continue; const s = h[u] - h[v]; let k = 1 + cu[v];
+        if (mu.size) { if (p && q && (mu.has(u) || mu.has(v) || mu.has(u + p) || mu.has(u + q * N))) continue; if (mu.has(u) && !mu.has(v)) k += mur(mu.get(u)); }      // o caminho é contado do fim para o começo: quem anda entra em u
         if (p && q) { const o = u + p, w = u + q * N; if (abs(s) > .7 || cu[o] === Infinity || cu[w] === Infinity || this.divisa(G, v, o) || this.divisa(G, v, w) || this.divisa(G, o, u) || this.divisa(G, w, u)) continue; k += .414; }
         else { const m = this.divisa(G, v, u); if (m) k += muro(m); if (s > SOBE) k += 4 + s * 4; else if (s < -1.4) k += 1.5 - s; }
         if (D[u] + k < D[v]) { D[v] = D[u] + k; prox[v] = u; poe(v, D[v]); }
@@ -100,7 +104,7 @@ module.exports = {
   // tem cerca de pé no caminho reto?
   cercado_(G, x0, z0, x1, z1) { if (!G.ce.size) return false; const n = ceil(hypot(x1 - x0, z1 - z0) / .4) || 1, u = this.cel(G, x0, z0); let sai = G.ce.has(u); for (let i = 1; i <= n; i++) { const t = G.ce.has(this.cel(G, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n)); if (t && !sai) return true; if (!t) sai = false; } return false; },
   // tem parede no caminho reto?
-  tapado(G, x0, z0, x1, z1) { const n = ceil(hypot(x1 - x0, z1 - z0) / .3) || 1; let u = this.cel(G, x0, z0); for (let i = 1; i <= n; i++) { const v = this.cel(G, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); if (v === u) continue; const d = v - u; if (abs(d) !== 1 && abs(d) !== G.N) { const o = u + (d > 0 ? d > G.N - 2 ? G.N : 1 : d < 2 - G.N ? -G.N : -1); if (this.divisa(G, u, o)) return true; const e = v - o; if ((abs(e) === 1 || abs(e) === G.N) && this.divisa(G, o, v)) return true; } else if (this.divisa(G, u, v)) return true; u = v; } return false; },
+  tapado(G, x0, z0, x1, z1) { const n = ceil(hypot(x1 - x0, z1 - z0) / .3) || 1; let u = this.cel(G, x0, z0); for (let i = 1; i <= n; i++) { const v = this.cel(G, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); if (v === u) continue; if (G.mu.has(v) && !G.mu.has(u)) return true; const d = v - u; if (abs(d) !== 1 && abs(d) !== G.N) { const o = u + (d > 0 ? d > G.N - 2 ? G.N : 1 : d < 2 - G.N ? -G.N : -1); if (this.divisa(G, u, o)) return true; const e = v - o; if ((abs(e) === 1 || abs(e) === G.N) && this.divisa(G, o, v)) return true; } else if (this.divisa(G, u, v)) return true; u = v; } return false; },
   // anda um pedacinho. sobe: pode escalar um degrau alto (só quem segue o caminho). Devolve falso se ficou preso
   andaP(il, G, e, mx, mz, sobe) {
     if (e.frio > Date.now()) { mx *= .45; mz *= .45; }      // adaga de gelo
@@ -151,7 +155,7 @@ module.exports = {
     { const p = M.pisoDe(il.pc, x, z), h = max(-1, p === null ? M.altM(il.m, x, z) : p) + (il.conta.co && this.curral(il).s.some(g => M.ateSeg(x, z, g) < .5) ? 1 : 0); e.y += max(-9 * dt, min(6 * dt, h - e.y)); }
     if (e.rec > 0) { e.rec -= dt; this.andaP(il, G, e, e.kx * dt, e.kz * dt, false); return; }
     if (e.golpe >= 0) {
-      e.golpe += dt; if (!e.bt && e.golpe > .5) { e.bt = true; if (e.peca) { const d = e.tipo === 'capitao' ? BATE * 1.7 : BATE; e.peca[0] === 'c' ? this.bateCerca(il, +e.peca[1], d) : this.batePeca(il, e.peca, d); } else if (e.bi) { const a = this.gado.find(a => a.id === e.bi); if (a && hypot(a.x - e.x, a.z - e.z) < 2.3) this.fereGado(null, a, BATEG, e.x, e.z, il); } else if (e.alvoT) this.tiroP(il, e); else { const a = this.js.get(e.mira); if (a && a.d && !a.h && a.modo === 0 && hypot(a.x - e.x, a.z - e.z) < f.al + .7 && abs(a.d[2] - e.y) < 2.3) this.fere(a, f.d, e.tipo); } }
+      e.golpe += dt; if (!e.bt && e.golpe > .5) { e.bt = true; if (e.peca) { const d = e.tipo === 'capitao' ? BATE * 1.7 : BATE; e.peca[0] === 'm' ? this.bateMuroP(il, +e.peca.slice(1), d) : e.peca[0] === 'c' ? this.bateCerca(il, +e.peca[1], d) : this.batePeca(il, e.peca, d); } else if (e.bi) { const a = this.gado.find(a => a.id === e.bi); if (a && hypot(a.x - e.x, a.z - e.z) < 2.3) this.fereGado(null, a, BATEG, e.x, e.z, il); } else if (e.alvoT) this.tiroP(il, e); else { const a = this.js.get(e.mira); if (a && a.d && !a.h && a.modo === 0 && hypot(a.x - e.x, a.z - e.z) < f.al + .7 && abs(a.d[2] - e.y) < 2.3) this.fere(a, f.d, e.tipo); } }
       if (il.atq !== A) return; if (e.golpe > .85) { e.golpe = -1; e.cd = e.peca ? RITMO - .85 : e.alvoT ? 1.5 + random() * .9 : .55 + random() * .4; if (!e.peca && !e.bi && !e.alvoT && random() < .4) e.rc = .45; e.alvoT = null; } return;
     }
     /* quem luta: metade vai atrás de quem estiver perto, a outra metade só pensa no baú, a não ser que apanhe. Com o baú sendo aberto, todos os outros protegem quem abre; na fuga, quem não leva o saco segura quem vem atrás */
@@ -192,10 +196,13 @@ module.exports = {
       const m = this.lado(G, u, n) && this.divisa(G, u, n); if (m) {            // uma parede no caminho: bate nela
         const d = n - u; gira(d === 1 ? PI / 2 : d === -1 ? -PI / 2 : d === G.N ? 0 : PI, 12); if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = m; } e.preso = 0; return;
       }
+      if (G.mu.has(n) && !G.mu.has(u)) {                                         // a muralha no caminho: bate nela até cair
+        gira(atan2(n % G.N - G.R + .5 - x, floor(n / G.N) - G.R + .5 - z), 12); if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = 'm' + G.mu.get(n); } e.preso = 0; return;
+      }
       if (G.ce.has(n) && !G.ce.has(u)) {                                         // a cerca no caminho: derruba este lado
         gira(atan2(n % G.N - G.R + .5 - x, floor(n / G.N) - G.R + .5 - z), 12); if (e.cd <= 0) { e.golpe = 0; e.bt = false; e.peca = 'c' + G.ce.get(n); } e.preso = 0; return;
       }
-      let q = n; const w = C.prox[n]; if (w >= 0 && !(G.ce.has(w) && !G.ce.has(n)) && !(this.lado(G, n, w) && this.divisa(G, n, w)) && G.cu[w] !== Infinity && abs(G.h[w] - G.h[u]) < .6 && !this.tapado(G, x, z, w % G.N - G.R + .5, floor(w / G.N) - G.R + .5)) q = w; tx = q % G.N - G.R + .5; tz = floor(q / G.N) - G.R + .5;
+      let q = n; const w = C.prox[n]; if (w >= 0 && !G.mu.has(w) && !(G.ce.has(w) && !G.ce.has(n)) && !(this.lado(G, n, w) && this.divisa(G, n, w)) && G.cu[w] !== Infinity && abs(G.h[w] - G.h[u]) < .6 && !this.tapado(G, x, z, w % G.N - G.R + .5, floor(w / G.N) - G.R + .5)) q = w; tx = q % G.N - G.R + .5; tz = floor(q / G.N) - G.R + .5;
     }
     const dx = tx - x, dz = tz - z, d = hypot(dx, dz) || 1, ax = e.x, az = e.z; gira(atan2(dx, dz), 8); v *= G.h[u] < -.3 ? .6 : 1; const ok = this.andaP(il, G, e, dx / d * min(d, v * dt), dz / d * min(d, v * dt), true); e.vs = ok ? v : 0; this.afasta(il, G, e, dt);
     // preso em algum canto: escorrega para o quadrado seguinte

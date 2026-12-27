@@ -1,8 +1,12 @@
 {
-  "id": "2026-12-27-abordagem",
+  "id": "2026-12-27-muralha",
   "t": [
-    "Os piratas agora pulam no seu barco quando encostam: solte o leme e lute",
-    "Eles sobem na cabine e descem ao porão atrás de você",
-    "Eles só pulam com o seu barco parado: continue navegando para escapar"
-  ]
+    "Muralha em volta da ilha, de madeira ou pedra: Criar, Ilha, Defesa",
+    "O portão abre para você, amigos e grupo. Quem é de fora tem de quebrar",
+    "Toda arma quebra muralha, e o canhão quebra mais rápido",
+    "Saque: um baú de cada vez, 20% de cada. Cada baú fica 8 horas fechado",
+    "O escudo da ilha liga depois de 3 baús ou quando o ladrão vai embora",
+    "Mochila cheia no saque: volte em 15 minutos e busque o resto"
+  ],
+  "r": 1
 }

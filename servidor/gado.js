@@ -45,7 +45,7 @@ module.exports = {
       if ((il.gt -= 1) > 0) continue; if (this.naVista(il.x, il.z, il.m.r + 70)) continue; const p = this.pastoEm(il); if (p) this.novoGado(l[floor(random() * l.length)], p[0], p[1], { i }); il.gt = 150 + random() * 150; }
   },
   // as paredes da casa em linhas (M.muros), refeitas uma vez por segundo
-  murosDe(il, ag = Date.now()) { if (!il.mur || !(ag < il.muT)) { il.muT = ag + 1000; il.mur = il.pc && il.pc.size ? M.muros(il.m, il.pc) : []; } return il.mur; },
+  murosDe(il, ag = Date.now()) { if (!il.mur || !(ag < il.muT)) { il.muT = ag + 1000; il.mur = [...(il.pc && il.pc.size ? M.muros(il.m, il.pc) : []), ...this.linhasMuro(il)]; } return il.mur; },
   // o passo de (x0, z0) a (x, z) encosta o animal na parede? L: do meio do corpo até o focinho. Quem já está perto demais só pode se afastar
   naParede(s, x0, z0, x, z, ux, uz, L, vai) { if (M.cruzaCerca(s, x0, z0, x + ux * L, z + uz * L)) return true; const R = vai ? .4 : L * .75; return s.some(g => { const d = M.ateSeg(x, z, g); return d < R && d < M.ateSeg(x0, z0, g) - .001; }); },
   // o lugar de fora da casa mais perto de (x, z), sem mudar quem já está fora. Animal não mora dentro de casa

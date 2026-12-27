@@ -53,7 +53,8 @@ Tudo que aparece na tela tem três versões (Leve, Média e Alta). As regras e o
 - conversas (botão de balão ou Enter): local é o mesmo mar, com balão em cima de quem falou; global é todo mundo; amigos é mensagem direta para quem está online. O local e o global ficam guardados por 24 horas (`conversas.json`, ao lado das contas; até 300 por canal), e quem entra recebe as 80 últimas de cada um com a hora. O que um amigo diz ao outro não é guardado. `/local` e `/global` trocam de canal; com um texto depois, já mandam. 5 mensagens a cada 10 segundos, sem links no local e no global, e cada um pode silenciar quem quiser
 - na aba Amigos: adicionar pelo apelido (a pessoa precisa aceitar), convite por link, grupo e “Ir para o mar dele”, que leva a ilha inteira; a pessoa começa em casa
 - clicar no nome no chat abre o perfil: nível, poder, saques, derrotas, construções e se está jogando. Não mostra o que a pessoa tem no baú nem na mochila
-- quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas, e uma parede de luz aparece em volta dela para todo mundo ver
+- saque (`servidor/saque.js`): um baú de cada vez, 20% do que está nele, e esse baú fica fechado por 8 horas (`c.bsE`). O escudo da ilha, também de 8 horas, liga depois de 3 baús, quando não sobra nada para levar ou quando quem roubou vai embora (`c.rou`). Quem não consegue levar nem metade pela mochila cheia tem 15 minutos para voltar e buscar o resto. Prova: `saque2.js`
+- muralha (`servidor/muralha.js`): fecha a volta da ilha, de madeira ou de pedra, e quem é de fora tem de quebrar. Ver "Muralha da ilha"
 - o nome de alguém aparece até 45 m (`LNOME`), e nunca em quem anda furtivo; quem é do grupo ou mora junto vê até 150 m, sempre
 - jogo de teste do dono (`servidor/teste.js`): no /admin, aba Mais, ele começa do zero e depois volta. A conta de verdade não é mexida: ele entra em outra, ligada a ela, que é apagada na volta. A ilha de verdade fica com escudo enquanto isso
 - o baú dos barcos também pode ser arrombado (`servidor/abordar.js`): o de quem está jogando, onde o barco estiver, e o do barco em uso parado no píer de quem saiu. Leva 20%, sem os raros, e depois esse baú fica 1 hora protegido (`c.bjE`). A jangada dos piratas tem um baú com munição, metal, pano e moedas, uma vez por jangada
@@ -730,6 +731,20 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 ## Ir sozinho pelo mapa
 
 `auCaminho` usa uma grade de 14 m com folga em volta de ilhas, píeres e do Navio Mercante. Lugar apertado, em que só cabe a largura do barco, também vale, mas custa quatro vezes mais. Sem caminho até o fim, o barco vai até o ponto mais perto. Prova: `ausoz3.corpo` (3.000 viagens; antes, 457 falhavam, quase todas voltando para casa).
+
+## Muralha da ilha
+
+Regras em `servidor/muralha.js`, lugares e custos em `public/mundo.js` (`MURO`, `anel`, `trecho`), desenho em `public/muralha.js` e a tela em `public/jogo.js` (procure por `poeMuro`).
+
+- **Lugar:** 60 trechos fixos, uns 7 a 12 metros para dentro da beira da água. `anel` escolhe a volta que desvia das árvores e das pedras do molde. O trecho 0 fica de frente para o píer. Quando a ilha cresce, a volta cresce junto e os trechos continuam os mesmos.
+- **Material:** madeira (8 troncos, 800 de vida) ou pedra (6 blocos, 2000). O portão custa um pouco mais e tem 80% da vida. Volta fechada tem sempre um portão. Remover devolve o material conforme a vida que sobrou.
+- **Portão:** abre para dono, quem mora junto, amigos e grupo, e por dentro para qualquer um. Aberto, passa quem quiser. Quem decide é o servidor (`mg`); a tela de quem é da casa já abre na hora.
+- **Quebrar:** qualquer arma (`mwb`, com o dano que ela dá em bicho), flecha, e canhão, que tira 700 do trecho do meio e 30% disso dos vizinhos. Vale com o dono fora do jogo. Não vale com escudo, nem para iniciante, amigo ou grupo.
+- **Consertar:** `mwc` conserta e levanta o que caiu, menos o trecho que levou golpe nos últimos 10 segundos, e nunca com piratas na ilha.
+- **Ninguém atravessa:** `muroAnda` na tela e `barraMuro` no servidor. Os animais também respeitam (`linhasMuro`).
+- **Piratas:** o mapa deles (`chaoP`, `G.mu`) conta a muralha como parede: quebram o trecho mais barato. Do desembarque até o baú, no nível 14: 13 s sem ela, 34 s com madeira e 66 s com pedra.
+- **Desenho:** a volta é dividida em 6 pedaços; só o que mudou é refeito, aos poucos. De longe aparece a versão da Leve.
+- Provas: `node -r ./contacrua.js muralha.js` (regras e piratas) e `muro.corpo` (fotos e colisão).
 
 ## Navio pirata do mar aberto
 
