@@ -695,6 +695,8 @@ Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo
 
 ## Animais, corda e baú da jangada
 
+> O botão "Abrir" anda até o alvo e só usa quando chega a `a` metros dele (`vaiAte`, em `jogo.js`). `a` precisa ser maior que o corpo duro do objeto: o baú da jangada tem 0,76 m, e com `a: .6` a pessoa dava voltas por 4 s antes de abrir. Quem fica preso já bem perto do alvo agora usa em até 1 s.
+
 `servidor/gado.js` cuida dos animais mansos (as funções entram na classe `Mar`): nascem nas ilhas do tesouro só com todo mundo longe, seguem quem puxa a corda, viajam presos na vela (até 3) e moram na ilha de quem os soltou lá (até 8), juntando comida. Os de casa ficam na conta em `gado`, os presos na jangada em `nav`, então ninguém perde animal ao sair. Quais animais e em que ilha: `GADO` e `MANSOS`, em `public/mundo.js`. Na tela: `moldeG` (modelo com ossos), `poseG` (movimento) e `corda3` (corda), em `public/jogo.js`.
 
 ### Caça, carne e couro
