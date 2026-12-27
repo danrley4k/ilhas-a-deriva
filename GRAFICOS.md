@@ -558,6 +558,18 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Economia sem mudar o desenho:** o cartão vem recortado (`recorteB`), o que está apagado nem vai para a tela, a cor sai pronta do vértice e a lista só é refeita quando a câmera anda meio metro (`BRL`). Conferido ponto a ponto com a versão de antes, na Leve e na Média: no máximo 0,004% da tela muda mais de 3 tons em 255. Na Alta o mar já muda sozinho de um quadro para o outro, e fora isso ficou igual.
 - **Quanto pesa (só no computador, sem placa de vídeo):** a neblina toda soma de 7 a 15% ao quadro na Leve, perto de metade na água e metade nos cartões. Para baixar mais que isso só tirando cartão, e aí dá para ver.
 
+## Barco afundando (27/12)
+- **`afundaBarco(h)`** (chamada por `naufragou`): `h` é o grupo do barco, ainda inteiro ali. O navio racha em dois (`corteZ` diz onde), a jangada se solta em feixes de troncos. Usa os mesmos pontos do modelo: `parteG(g, n, f)` só faz listas novas de triângulos. **Para jogar fora uma dessas peças use `soltaPa`, nunca `dispose` direto**, ou o barco inteiro some da placa.
+- `mioloQ(n, q, g)` é o lado de dentro quebrado. `DES` são as tábuas e os barris que boiam por uns 20 segundos (`mDes`, duas chamadas de desenho). `afundam(dt)` move tudo.
+- **Peso:** de 6 a 14 chamadas de desenho durante uns 10 segundos, só para quem está a menos de 160 m. Depois, nada.
+- **A janela "O navio afundou!"** agora espera uns 4 segundos (`depoisAf`), porque tapava a cena. O texto não mudou.
+- **Para o chat das regras, se quiser:** quando o barco dos piratas afunda, chamar `afundaBarco(N.g)` e esconder o `N.g` dá a mesma cena.
+
+## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
+O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
+- **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
+- Vêm nas próximas publicações, com o nome escrito aqui: barco machucado, parede da casa caindo, baú enterrado, mar que brilha de noite e aurora na ilha gelada.
+
 ## Falta fazer
 - **Navio pirata do mar aberto (27/12), a pedido do dono:** usa o barco de nível 12 dos jogadores com a vela preta (`COD`, em `servidor/corsario.js`), nas três versões. Falta o que faça dele um navio pirata de longe: caveira na vela, bandeira preta, casco mais escuro e remendado, e fumaça quando afunda. O casco (`casco(12)`) não pode mudar de medida: a tripulação anda por ele.
 - **Balsa dos piratas (27/12), a pedido do dono:** eles agora chegam na balsa de nível 5 com a vela preta e um canhão (`CODP`), pelos mesmos modelos dos barcos dos jogadores, nas três versões. Falta um enfeite só deles: caveira na vela, barris e remendos.
