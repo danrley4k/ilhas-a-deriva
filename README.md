@@ -718,6 +718,10 @@ Os piratas chegam em uma balsa de verdade: um barco de nível `JAN_NV` (5), de v
 
 `DED`, em `public/jogo.js`: os dedos que estão no mundo, fora dos botões. O direcional, os botões e a câmera têm cada um o seu dedo. Dois dedos no mundo só viram zoom quando o direcional está solto. O navegador não manda clique do segundo dedo em diante, então o toque curto em um botão é refeito pela página. `#hud` tem `touch-action: none`: sem isso, o terceiro dedo virava zoom da página e soltava os outros. Prova: `dedos.corpo`.
 
+## Grupo dentro da conversa
+
+Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das abas: uma faixa com o nome e a vida de cada um. Tocada, a faixa abre as opções (sair, remover) no lugar das mensagens. Fechada a conversa, ele volta para o lugar dele na tela. Antes ele ia para o lado e ficava solto no meio da tela (no celular em pé, sumia). Prova: `grchat.corpo`.
+
 ## Ir sozinho pelo mapa
 
 `auCaminho` usa uma grade de 14 m com folga em volta de ilhas, píeres e do Navio Mercante. Lugar apertado, em que só cabe a largura do barco, também vale, mas custa quatro vezes mais. Sem caminho até o fim, o barco vai até o ponto mais perto. Prova: `ausoz3.corpo` (3.000 viagens; antes, 457 falhavam, quase todas voltando para casa).

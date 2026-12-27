@@ -1,11 +1,7 @@
 {
-  "id": "2026-12-27-menos-loot",
+  "id": "2026-12-27-grupo-na-conversa",
   "t": [
-    "Caixas das ilhas do tesouro dão perto da metade do que davam",
-    "Sementes, cenouras e batatas estão mais raras nas ilhas e nas caixas",
-    "Colheita: cenoura, milho, mandioca e algodão dão 2, e batata, 3",
-    "A pá nem sempre tira uma muda, e cada árvore espera 1 hora",
-    "O baú enterrado tem menos moedas e menos itens",
-    "A chance dos itens raros para as armas não mudou"
+    "Com a conversa aberta, o grupo aparece dentro dela, com a vida de cada um",
+    "As mensagens novas de amigos aparecem em um número vermelho na aba"
   ]
 }
