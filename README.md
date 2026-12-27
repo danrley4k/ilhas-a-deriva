@@ -184,7 +184,7 @@ Com uma janela aberta as teclas não valem, mas `corpoSo` termina o que o corpo 
 ## Portas, animais fora de casa e o relógio (24/12)
 - **Portas:** ficam fechadas e abrem para o dono da ilha e para quem está no grupo dele (`donoP`), dos dois lados da tela (`portasCasa`). Amigo fora do grupo, inimigo e animal não abrem; quem está dentro de um cômodo fechado sempre sai (`noComodo`). As folhas são uma malha só por ilha (`I.fol`, forma em `folhaG`, desenhada por `larPassos` com `K.so`); porta machucada pelos piratas volta a ser peça parada e aberta. `passaP` é a colisão e `portaFecha`, a câmera. Prova: `portas.js`.
 - **Animais:** `muros` (mundo.js) dá paredes e portas do térreo como linhas, e `naParede` (gado.js) guarda a distância do focinho (`FOCINHO`). Ao carregar a ilha, quem estava dentro de casa vai para fora (`foraDeCasa`); com a corda não dá para soltar lá dentro. Borboletas, vaga-lumes e passarinhos também não entram (`naCasa`). Cabem 50 por ilha (`CASTRO`), e na rede só vai inteiro quem mudou.
-- **Relógio:** `DIA` é o dia inteiro em segundos (30 minutos; eram 11) e `DUR`, cada pedaço de tempo seco ou de chuva (8 minutos; eram 4).
+- **Relógio:** `DIA` é o dia inteiro em segundos (1 hora: 45 minutos claros e 15 de noite; eram 30 minutos, com 20 e 10). `diaEm` dá a hora do jogo de 0 a 1, com a noite mais depressa que o dia, e `DUR`, cada pedaço de tempo seco ou de chuva (8 minutos; eram 4).
 
 ## Casa no morro
 
@@ -694,6 +694,15 @@ No jogo, `fps · log` embaixo do minimapa. São 10 cenários fixos (`CENAS`, em 
 A HUD também entra na conta (log v9): barras mudam por `transform` (função `barra`), textos só quando mudam (`poeTxt`), e o minimapa usa ilhas já desenhadas (`carimboMapa`) sobre um aro fixo. Nada de `width`, `filter` ou `drop-shadow` em coisa que muda durante o jogo: no celular isso pesa mais que o 3D.
 
 Com o limite de 60 ligado, telas de 90 e 120 Hz recebem 60 quadros em ritmo fixo; telas de 60 Hz desenham todos. Tudo que persegue algo em movimento (câmera, ossos) usa `firme(k,dt)`: com `1-exp(-k*dt)` o atraso muda com a duração do quadro e o boneco treme. `testes/treme.js`, fora do repositório, mede isso em pixels.
+
+## Jangada em qualquer praia
+
+`servidor/solta.js`. Na beira do mar de qualquer ilha, com 20 madeiras e 8 fibras na mochila, a pessoa monta uma jangada simples (Criar, aba Jangada, ou o botão Montar quando está sem barco por perto) e já sai no leme (`jm`).
+
+- **Salva:** quem não tem barco pronto fica com ela no lugar dela. Com o píer no nível 5 e o 2º lugar vazio, ela é a 2ª salva. Vale também para a jangada solta que a pessoa pega (`js`).
+- **Solta:** com os lugares ocupados, ela não é de ninguém. Quem usa está com um barco emprestado (`c.emp.so`), e o próprio espera no píer. A mais de 9 m dela, fora do convés, ela fica livre e qualquer um leva. Afundou, some. Sem uso por 40 minutos, some.
+- **Limites:** 2 soltas por pessoa e 24 por mar; a mais velha sai, se ninguém está vendo. Elas voltam depois de uma atualização (`Mar.foto`, campo `sol`).
+- Na página, as livres ficam em `NAV` com `so: 1`, junto com a jangada dos piratas vencidos. Prova: `solta.js`.
 
 ## Animais, corda e baú da jangada
 

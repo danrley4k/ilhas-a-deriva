@@ -81,7 +81,7 @@ class Mar {
 
   /* ── o mar inteiro, para continuar igual depois de uma atualização do jogo ── */
   foto() {
-    this.passoBur(); return { id: this.id, prox: this.prox, bolsas: this.bolsas, gado: this.fotoDoGado(), ils: this.ils.map(il => il.m ? { m: il.m.i, c: il.conta ? il.conta.id : undefined, hp: il.hp, v: [...il.volta], cxs: il.cxs, ini: il.ini.map(({ id, tipo, f, hp, x, z, hx, hz, yaw }) => ({ id, tipo, hp: f.chefe || tipo === 'rei' ? hp / f.hp * M.forca(tipo, il.nv).hp : hp, x, z, hx, hz, yaw })), est: il.est, t: il.t, sink: il.sink, fora: il.fora, fim: il.fim, nv: il.nv || 0, gente: il.gente || 0, cv: il.conta ? undefined : this.fotoSolo(il) } : null), ev: this.ev, evp: max(0, this.evProx - Date.now()), nv: { ...this.nv, ate: max(0, this.nv.ate - Date.now()) } };
+    this.passoBur(); return { id: this.id, prox: this.prox, bolsas: this.bolsas, gado: this.fotoDoGado(), ils: this.ils.map(il => il.m ? { m: il.m.i, c: il.conta ? il.conta.id : undefined, hp: il.hp, v: [...il.volta], cxs: il.cxs, ini: il.ini.map(({ id, tipo, f, hp, x, z, hx, hz, yaw }) => ({ id, tipo, hp: f.chefe || tipo === 'rei' ? hp / f.hp * M.forca(tipo, il.nv).hp : hp, x, z, hx, hz, yaw })), est: il.est, t: il.t, sink: il.sink, fora: il.fora, fim: il.fim, nv: il.nv || 0, gente: il.gente || 0, cv: il.conta ? undefined : this.fotoSolo(il) } : null), ev: this.ev, evp: max(0, this.evProx - Date.now()), nv: { ...this.nv, ate: max(0, this.nv.ate - Date.now()) }, sol: this.fotoSoltas() };
   }
   restaura(f) {
     if (f.ev && f.ils[f.ev.i]) this.ev = f.ev; if (f.evp !== undefined) this.evProx = Date.now() + f.evp; if (f.nv) this.nv = { ...f.nv, ate: Date.now() + f.nv.ate };
@@ -94,7 +94,7 @@ class Mar {
       il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k]; il.gente = s.gente || 0; if (s.cv) { il.solo = new M.Solo(s.cv[0]); il.solo.raso(); }
       if (il.nv !== M.nvIlha(i)) { if (il.est) this.fortalece(il, M.nvIlha(i)); else return this.povoa(il); } if (il.gente > 1) this.reforca(il);
     });
-    this.bolsas = f.bolsas.map(b => ({ ...b, itens: { ...vazio(), ...b.itens } })); this.prox = f.prox; this.restauraGado(f.gado || []);
+    this.bolsas = f.bolsas.map(b => ({ ...b, itens: { ...vazio(), ...b.itens } })); this.prox = f.prox; this.restauraGado(f.gado || []); this.restauraSoltas(f.sol);
   }
 
   /* ── corpo: vida, fome e sede são decididas aqui; o navegador só mostra ── */
@@ -132,7 +132,7 @@ class Mar {
   noConves(x, z) {
     for (const il of this.ils) if (il.atq && il.atq.f !== 5 && hypot(x - il.atq.x, z - il.atq.z) < M.casco(1).raio) return true;
     for (const j of this.js.values()) if (j.jg && hypot(x - j.jg[0], z - j.jg[1]) < M.cascoDe(j.conta.feitos).raio) return true;
-    for (const il of this.ils) if (il.conta && il.m && il.m.pier && this.pertoP([x, z], il)) for (const b of this.parados(il)) if (hypot(x - b.x, z - b.z) < b.K.raio + .3) return true; return false;
+    for (const il of this.ils) if (il.conta && il.m && il.m.pier && this.pertoP([x, z], il)) for (const b of this.parados(il)) if (hypot(x - b.x, z - b.z) < b.K.raio + .3) return true; for (const S of this.soltasAqui()) if (hypot(x - S.x, z - S.z) < M.casco(0).raio) return true; return false;
   }
   corpo(j, dt, ag) {
     if (j.tom) return this.passoTombo(j, ag); const b = j.conta.corpo, mx = maxV(j.conta); if (j.imo) { b.v = mx; b.f = b.s = 100; j.ven = 0; return; } if (j.h && ag - j.mexeu > 1500) return;                  // menu aberto e parado: o tempo do corpo para
@@ -164,6 +164,7 @@ class Mar {
 
   // quem volta com o barco perto do próprio píer encontra ele na vaga; se estava em cima dele, vai junto
   entraVaga(j, pos, il) {
+    if (j.conta.emp && j.conta.emp.so) return;      // a jangada solta fica onde está
     const em = hypot(pos.x - il.x, pos.z - il.z) < il.m.r * 1.35, p = pos.b ? [pos.x, pos.z] : pos.j; if (p ? !this.pertoP(p, il) : pos.b || !em) return; const v = this.vagaB(j, il).map(r2);
     if (pos.b) { pos.x = v[0]; pos.z = v[1]; pos.yaw = v[2]; return; } pos.j = v; if (pos.em) { const [u, w] = pos.em, s = sin(v[2]), q = cos(v[2]); pos.x = r2(v[0] + u * q + w * s); pos.z = r2(v[1] - u * s + w * q); }
   }
@@ -171,7 +172,7 @@ class Mar {
     if (M.temBarco(j.conta) && j.conta.lugar && j.conta.lugar.mar === this) this.entraVaga(j, pos, this.ils[j.conta.lugar.i]);
     j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.veio = pos.v || null; j.jg = pos.j ? [pos.j[0], pos.j[1]] : null; j.car = pos.ca ? pos.ca[0] : 0; j.cc = pos.ca ? [pos.ca[0], pos.ca[1], pos.ca[2], 0] : null; j.parado = false; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set([NILHAS]); j.ven = 0; j.fundo = 0; j.arr = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
     const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca, j: pos.j, em: pos.em, h: pos.h, hb: pos.hb }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)), ev: this.fotoEvento(), nv: this.fotoNavio() });
-    this.gadoEntra(j); this.visao(j); for (const o of this.js.values()) if (o.tom) this.avisaTombo(o, j); if (this.jogo.historico) this.jogo.historico(j);      // as conversas das últimas 24 horas, daqui e do global
+    this.mandaSoltas(j); this.gadoEntra(j); this.visao(j); for (const o of this.js.values()) if (o.tom) this.avisaTombo(o, j); if (this.jogo.historico) this.jogo.historico(j);      // as conversas das últimas 24 horas, daqui e do global
   }
   sai(j) { j.psc = null; this.soltaLeme(j); this.gadoSai(j); this.js.delete(j.id); j.arr = j.ver = null; const s = JSON.stringify({ t: 'x', id: j.id }); for (const o of this.js.values()) if (o.ve.delete(j.id)) manda(o, s); if (!this.js.size) this.vazioDesde = Date.now(); }
   visao(j) {
@@ -244,6 +245,8 @@ class Mar {
         for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 160) manda(q, m); return;
       }
       case 'jt': return this.tomaJangada(j);
+      case 'jm': return this.montaPraia(j);      // montar uma jangada na praia, e pegar o leme de uma solta (servidor/solta.js)
+      case 'js': return this.pegaSolta(j, d.id);
       case 'gp': case 'gs': case 'gm': case 'gl': case 'gt': case 'go': return this.acaoGado(j, d);
       case 'at': {                                                  // atirar para onde a mira aponta: c = [x, y, z] de onde a flecha deve cair. Quem estiver no caminho na hora é atingido
         // d.v: tiro livre para uma direção, até para o céu (lancaF). ARCO.livre: até onde a mira alcança alguém ou o chão
@@ -310,6 +313,7 @@ class Mar {
         if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; if (c.comSaque) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else { let L = livreB(); for (const k of M.ITENS) { const n = min(L, c.inv[k]); c.bau[k] += n; c.inv[k] -= n; L -= n; } } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
       case 'tj': {                                                  // chamar o barco de volta para a ponta do píer: do píer (nível 2) ou de qualquer praia da ilha (nível 3)
+        if (c.emp && c.emp.so && pe && casa && c.feitos.cais2) { const e = this.jangadaDe(j); if (!(e && e.k === j)) this.largaSolta(j); }
         if (!casa || !pe || !c.feitos.cais2 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2) && !(c.feitos.cais3 && perto(casa.x, casa.z, casa.m.r * 1.5))) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao(c.feitos.nau ? 'Tem gente no seu navio' : 'Tem gente na sua jangada', 'Espere descerem.');
         const [x, z] = this.vagaB(j, casa); j.jg = [x, z]; manda(j, { t: 'tj', x: r2(x), z: r2(z) }); return;
       }
@@ -329,7 +333,7 @@ class Mar {
         // o básico (mao) se faz em qualquer lugar, menos nadando; o que fica na ilha, só na bancada de casa; o resto, em qualquer bancada
         const fixo = !!M.MOVEL[ni ? ni[0] : d.k] || !!M.NIV[d.k] || !!M.NVC[d.k]; if (o && fixo && !casa) return nao('Volte para o seu mar', 'Isto fica na sua ilha.');
         if (!o || o.fora || !(o.mao ? j.modo !== 2 : pe) || !(o.mao || noCais || (fixo ? naMesa || ali && emCasa : o.fo ? naForja : emMesa)) || c.feitos[d.k] || !M.podeNivel(d.k, c.feitos, c.troncos >= M.TRONCOS && c.amarrada)) return;
-        if (M.NIVEIS.includes(d.k) && c.emp) return nao('Este barco é emprestado', 'Volte para o seu antes de evoluir.'); if (M.NIVEIS.includes(d.k) && c.barcos[c.bu | 0].q) return nao('Conserte o seu barco antes', 'Esta é só a jangada de reserva.');
+        if (M.NIVEIS.includes(d.k) && c.emp) return c.emp.so ? nao('Esta jangada não está salva', 'Só o seu barco, no píer, sobe de nível.') : nao('Este barco é emprestado', 'Volte para o seu antes de evoluir.'); if (M.NIVEIS.includes(d.k) && c.barcos[c.bu | 0].q) return nao('Conserte o seu barco antes', 'Esta é só a jangada de reserva.');
         const mv = { ...c.mv }, qual = ni ? ni[0] : d.k; if (M.MOVEL[qual] && Number.isFinite(d.x) && !ali) return nao('Longe demais', 'Chegue perto do lugar.');
         if (casa && M.MOVEL[qual]) {                                 // o lugar de fábrica pode estar com uma casa em cima
           const viva = n => casa.hp[n] > 0, ob = M.presentes(c.mv, mascara(c), c.co), na = d.n === 1 || d.n === 2 ? d.n : 0; let l = ali && [r2(d.x), r2(d.z), r2(d.r % (PI * 2))];
@@ -605,7 +609,7 @@ class Mar {
   lento() {      // uma vez por segundo
     for (const j of this.js.values()) { const c = j.conta; c.tp = (c.tp || 0) + 1; if (c.tp % 30 === 0) this.jogo.contas.suja(c); this.novaMissao(j, Date.now()); tutor.passo(this, j); }
     if ([...this.js.values()].some(j => j.espC)) for (const k of this.js.values()) if (k.jg && k.d) this.chamaCarona(k);
-    this.cuidaBarcos(); this.nasceGado(); this.criaGado(Date.now()); this.chamaPiratas(Date.now()); this.chamaPolvo(); this.eventos(Date.now()); this.passaNavio(Date.now());
+    this.passoSoltas(Date.now()); this.cuidaBarcos(); this.nasceGado(); this.criaGado(Date.now()); this.chamaPiratas(Date.now()); this.chamaPolvo(); this.eventos(Date.now()); this.passaNavio(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
     const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink), i.gente || 0]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);
@@ -701,5 +705,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./golpes.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };
