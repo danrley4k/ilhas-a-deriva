@@ -872,6 +872,16 @@ Medido em uma ilha cheia (30 árvores, 24 canteiros, casa, bancadas, 12 animais)
 - Os miúdos da casa somem mais perto quando a tela tem menos pontos (`fk`), sempre do mesmo tamanho na tela. Golfinhos de longe usam a Leve também na Média.
 - A sombra do que está parado (`sol`) só é refeita a cada 0,4 s ou quando algo muda. Ao contar triângulos, ela não entra no quadro comum.
 
+## Menos comandos para a placa e página mais quieta (26/12)
+
+Medido na Média, na ilha cheia, com o processador 4 vezes mais lento.
+
+- **Ossos em uma textura só (`OSX`, perto de `new T.Scene`):** uma linha por esqueleto, e o que mudou sobe junto uma vez por quadro (`sobeOs`). De 13 envios de textura para 2, e de 727 para 588 chamadas por quadro. Quem cria esqueleto não muda nada; quem descarta deve chamar `skeleton.dispose()`. Até 63 ossos. Provas: `ossostex.corpo`, `envia.corpo`.
+- **Nada de `:has()` no `body` nem no `#hud`:** com ele, esconder ou mostrar qualquer botão refazia o estilo da tela toda. Agora são classes no `#hud`: `chA` (conversa aberta), `faixa` (maré ou alvo no alto) e `avisa`. O trabalho da página caiu de 2,5 para 1,4 ms por quadro. Prova: `pag.corpo`.
+- **Botão de ação:** a animação de aparecer alterna entre duas iguais (`nasce` e `nasceB`), em vez de pedir `offsetWidth`, que parava tudo para arrumar a página.
+- **Modelos montados durante o jogo (`DESM`):** depois de um passo longo, os quadros seguintes descansam.
+- **Ilhas mais longe umas das outras:** medido (`ilhascusto.corpo`): esconder todas as outras tira só 9 a 10% dos triângulos. Afastar não compensa.
+
 ## Alta no celular, com configuração própria (26/12)
 
 Pedido do dono: no computador a Alta continua com folga; no celular ela é outra, bem mais leve, com o mesmo visual. O jogo reconhece o celular sozinho (`MOVEL`), e `CELA()` diz "celular na Alta". Em ilha cheia, um quadro caiu de cerca de 430 mil para 260 a 320 mil triângulos, conforme os animais por perto. A regra é sempre a mesma: usar o modelo da Média onde o da Alta tem mais triângulos que pontos na tela.

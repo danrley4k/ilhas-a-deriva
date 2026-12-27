@@ -278,7 +278,27 @@ O.add=function(...l){for(const o of l)if(o){o.matrixWorldNeedsUpdate=true;if(!o.
 // a do three marcava a cena inteira como mexida a cada chamada (uma por coleira, por quadro)
 O.updateWorldMatrix=function(a,b){const P=this.parent;if(a&&P&&P.matrixWorldAutoUpdate)P.updateWorldMatrix(true,false);if(this.matrixAutoUpdate&&mexeu(this))this.updateMatrix();if(P)this.matrixWorld.multiplyMatrices(P.matrixWorld,this.matrix);else this.matrixWorld.copy(this.matrix);if(this.isBone)this.mv=(this.mv|0)+1;if(b)for(const f of this.children)if(f.matrixWorldAutoUpdate)f.updateWorldMatrix(false,true)};
 B.updateMatrixWorld=function(f){this.mv=(this.mv|0)+1;uM.call(this,f)};
-T.Skeleton.prototype.update=function(){const l=this.bones,e=this.boneInverses,n=this.boneMatrices,v=this.mvs||(this.mvs=new Int32Array(l.length).fill(-1));let m=false;for(let i=0;i<l.length;i++){const b=l[i],k=b.mv|0;if(v[i]===k)continue;v[i]=k;m=true;mO.multiplyMatrices(b.matrixWorld,e[i]).toArray(n,16*i)}if(m&&this.boneTexture)this.boneTexture.needsUpdate=true};
+T.Skeleton.prototype.update=function(){const l=this.bones,e=this.boneInverses,n=this.boneMatrices,v=this.mvs||(this.mvs=new Int32Array(l.length).fill(-1));let m=false;for(let i=0;i<l.length;i++){const b=l[i],k=b.mv|0;if(v[i]===k)continue;v[i]=k;m=true;mO.multiplyMatrices(b.matrixWorld,e[i]).toArray(n,16*i)}if(m&&this.boneTexture)if(this.boneTexture===OSX){OSS[this.oy]=1;osSuj=true}else this.boneTexture.needsUpdate=true};
+/* os ossos de todos (pessoas, animais e bichos) moram em uma textura só, uma linha para cada esqueleto, e o que mudou vai para a placa de uma vez por quadro. Antes era uma textura e um envio por esqueleto: 11 envios e mais de 100 chamadas por quadro em uma ilha comum, caro em celular e em placa junto do processador.
+   A linha de cada um vai no canto livre da bindMatrix (elemento 3), que o three já manda por objeto: os esqueletos são todos montados na origem, então ela não serve para mais nada (o shader não usa mais ela na conta). Cabem 63 ossos; o último ponto da linha é do arfar da pessoa (boneMatrices 1020 e 1021). Acabaram as linhas: o esqueleto ganha textura própria, com a mesma forma.
+   Quem deixa de usar um esqueleto chama skeleton.dispose(), que devolve a linha; se esquecer, ela volta quando o navegador limpar a memória. Prova: ossostex.corpo */
+const NOS=256,OSD=new Float32Array(NOS*1024),OSX=new T.DataTexture(OSD,256,NOS,T.RGBAFormat,T.FloatType),OSL=[],OSS=new Uint8Array(NOS),OSF=typeof FinalizationRegistry=='function'?new FinalizationRegistry(y=>OSL.push(y)):null;let osProx=0,osSuj=false;OSX.needsUpdate=true;
+T.Skeleton.prototype.computeBoneTexture=function(){const y=OSL.length?OSL.pop():osProx<NOS?osProx++:-1,n=this.bones.length;if(n>63)throw Error('esqueleto com ossos demais: '+n);let v;
+ if(y<0){v=new Float32Array(1024);this.oy=0;this.boneTexture=new T.DataTexture(v,256,1,T.RGBAFormat,T.FloatType);this.boneTexture.needsUpdate=true}else{v=OSD.subarray(y*1024,(y+1)*1024);v.fill(0);this.oy=y;this.boneTexture=OSX;OSS[y]=1;osSuj=true;if(OSF)OSF.register(this,y,this)}
+ v.set(this.boneMatrices.subarray(0,n*16));this.boneMatrices=v;this.mvs=null;for(const m of this.mal||[])m.bindMatrix.elements[3]=this.oy;return this};
+T.Skeleton.prototype.dispose=function(){if(!this.boneTexture)return;if(this.boneTexture===OSX){OSL.push(this.oy);if(OSF)OSF.unregister(this)}else this.boneTexture.dispose();this.boneMatrices=this.boneMatrices.slice();this.boneTexture=null};
+const prende=T.SkinnedMesh.prototype.bind;T.SkinnedMesh.prototype.bind=function(s,m){if(m){m=m.clone();m.elements[3]=0}prende.call(this,s,m);(s.mal||(s.mal=[])).push(this);if(!s.boneTexture)s.computeBoneTexture();this.bindMatrix.elements[3]=s.oy};
+// manda as linhas que mudaram, juntando as vizinhas. Chamado antes do primeiro desenho com ossos do quadro: a essa altura o three já refez os esqueletos de todos que vão aparecer
+const sobeOs=()=>{if(!osSuj)return;osSuj=false;const g=R.getContext(),q=R.properties.get(OSX).__webglTexture;if(!q){R.initTexture(OSX);OSS.fill(0);return}
+ R.state.bindTexture(g.TEXTURE_2D,q);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,4);
+ for(let y=0;y<osProx;y++){if(!OSS[y])continue;let f=y;for(let k=y;k<osProx&&k-f<4;k++)if(OSS[k]){f=k;OSS[k]=0}g.texSubImage2D(g.TEXTURE_2D,0,0,y,256,f-y+1,g.RGBA,g.FLOAT,OSD,y*1024);y=f}};
+T.SkinnedMesh.prototype.onBeforeRender=T.SkinnedMesh.prototype.onBeforeShadow=sobeOs;
+{const C=T.ShaderChunk,troca=(k,a,b)=>{if(!C[k].includes(a))throw Error('ossos: '+k);C[k]=C[k].replace(a,b)};
+ C.skinning_pars_vertex=`#ifdef USE_SKINNING
+uniform mat4 bindMatrix;uniform mat4 bindMatrixInverse;uniform highp sampler2D boneTexture;
+int ossoY(){return int(bindMatrix[0][3]+.5);}
+mat4 getBoneMatrix(const in float i){int x=int(i+.5)*4,y=ossoY();return mat4(texelFetch(boneTexture,ivec2(x,y),0),texelFetch(boneTexture,ivec2(x+1,y),0),texelFetch(boneTexture,ivec2(x+2,y),0),texelFetch(boneTexture,ivec2(x+3,y),0));}
+#endif`;troca('skinning_vertex','bindMatrix * vec4( transformed, 1.0 )','vec4( transformed, 1.0 )');troca('skinnormal_vertex','skinMatrix = bindMatrixInverse * skinMatrix * bindMatrix;','skinMatrix = bindMatrixInverse * skinMatrix;')}
 const anda=(o,t)=>{if(!o.visible&&!o.isBone){if(t)o.matrixWorldNeedsUpdate=true;return}
  if(o.matrixAutoUpdate){if(mexeu(o))o.updateMatrix()}else t=true;
  if(o.matrixWorldNeedsUpdate||t){if(o.parent)o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);o.matrixWorldNeedsUpdate=false;t=true;if(o.isBone)o.mv=(o.mv|0)+1;else if(o.isSkinnedMesh&&o.bindMode===T.AttachedBindMode)o.bindMatrixInverse.copy(o.matrixWorld).invert()}
@@ -535,7 +555,7 @@ const uPe={value:0},uCont={value:new T.Color()},mPe=new T.MeshLambertMaterial({v
 mPe.customProgramCacheKey=()=>'pessoa';mPe.onBeforeCompile=s=>{s.uniforms.uPe=uPe;s.uniforms.uCont=uCont;s.fragmentShader='uniform float uPe;uniform vec3 uCont;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`{float b=1.-max(dot(normal,normalize(vViewPosition)),0.);b*=b*b;totalEmissiveRadiance+=diffuseColor.rgb*uPe+uCont*b*(.35+.65*max(normal.y,0.));}
 #include <emissivemap_fragment>`)};
 // cada ponto do corpo depende de no máximo 2 ossos: metade das contas do padrão
-{const ossos=(s,n)=>s.replace('#include <skinbase_vertex>','mat4 bX=getBoneMatrix(skinIndex.x),bY=getBoneMatrix(skinIndex.y);mat4 bM=bX*skinWeight.x+bY*skinWeight.y;').replace('#include <skinnormal_vertex>',n?'objectNormal=mat3(bindMatrixInverse)*(mat3(bM)*(mat3(bindMatrix)*objectNormal));':'').replace('#include <skinning_vertex>','transformed=(bindMatrixInverse*(bM*(bindMatrix*vec4(transformed,1.)))).xyz;');
+{const ossos=(s,n)=>s.replace('#include <skinbase_vertex>','mat4 bX=getBoneMatrix(skinIndex.x),bY=getBoneMatrix(skinIndex.y);mat4 bM=bX*skinWeight.x+bY*skinWeight.y;').replace('#include <skinnormal_vertex>',n?'objectNormal=mat3(bindMatrixInverse)*(mat3(bM)*objectNormal);':'').replace('#include <skinning_vertex>','transformed=(bindMatrixInverse*(bM*vec4(transformed,1.))).xyz;');
  const f=mPe.onBeforeCompile;mPe.onBeforeCompile=s=>{f(s);s.vertexShader=ossos(s.vertexShader,true)};mProfP.customProgramCacheKey=()=>'pessoa';mProfP.onBeforeCompile=s=>{s.vertexShader=ossos(s.vertexShader,false)}}
 // (na roupa, 16 calça de couro costurada e 17 calça listrada, em qualquer qualidade)
 // tipo de cada ponto (aT): 1 pele, 2 cabelo, 3 camisa, 4 calça, 5 lenço, 6 palha, 8 pálpebra que pisca, 9 metal, 10 madeira, 11 couro e corda, 12 couro do colete, 13 vista da camisa, 14 vidro negro. Na Alta, cada um ganha a sua textura
@@ -559,7 +579,7 @@ const peBase=mPe.onBeforeCompile;mPe.customProgramCacheKey=()=>'pessoa'+(QA.agua
  vBr=vec4(0.,position.z+position.y*.4,position.y,0.);
 #ifdef USE_SKINNING
  // molhado (veja sente): quanto e até que altura
- {vec4 ag=texelFetch(boneTexture,ivec2(15),0);if(ag.x>.004)vBr.w=ag.x*smoothstep(ag.y+.05,ag.y-.10,position.y+.035*sin(position.x*29.+position.z*17.));}
+ {vec4 ag=texelFetch(boneTexture,ivec2(255,ossoY()),0);if(ag.x>.004)vBr.w=ag.x*smoothstep(ag.y+.05,ag.y-.10,position.y+.035*sin(position.x*29.+position.z*17.));}
 #endif
  // calça da roupa: 16 couro costurado, 17 listrada. y: o lugar em volta da perna, de -1 a 1
  if(aT>15.5){vBr.x=aT<16.5?.2:.3;vBr.y=(abs(position.x)-.110)/mix(.066,.110,smoothstep(.22,.80,position.y));}
@@ -5101,8 +5121,9 @@ function chegaGado(d){const vi=new Set();for(const v of d.l){if(typeof v=='numbe
    ch: nome do pedido · nome: o que aparece no log · tem(): já existe? · passos(): função geradora · pressa: passa na frente · fim(): o que fazer quando fica pronto */
 const filaM=new Map(),emJogo=()=>estado!='inicio'&&!CARR&&!cgP&&mundoOk;
 function prepara(ch,nome,tem,passos,pressa=0,fim=null){const p=filaM.get(ch);if(p){if(pressa>p.pressa)p.pressa=pressa;return}if(!tem())filaM.set(ch,{nome,tem,passos,pressa,fim,g:null})}
-let ulM=0;function preparando(ate=0){const t=performance.now();ate=ate||clamp((t-ulM)*.12,2.5,6);ulM=t;if(!filaM.size)return;do{let e=null;for(const q of filaM)if(!e||q[1].pressa>e[1].pressa)e=q;if(!e)return;const[ch,p]=e;FEZ.push(p.nome);let fim=!p.g&&p.tem();if(!fim){p.g=p.g||p.passos();do fim=p.g.next().done;while(!fim&&performance.now()-t<ate)}
-  if(fim){filaM.delete(ch);sobeP(p.tem());if(p.fim)p.fim()}}while(performance.now()-t<ate)}
+// em aparelho lento, um passo sozinho pode passar muito dos 2,5 ms: aí os quadros seguintes descansam (DESM), em vez de vários seguidos ficarem pesados. Pedido com pressa não espera
+let ulM=0,DESM=0;function preparando(ate=0){const t=performance.now(),solto=!ate;ate=ate||clamp((t-ulM)*.12,2.5,6);ulM=t;if(!filaM.size)return;if(solto&&DESM>0&&(DESM--,![...filaM.values()].some(p=>p.pressa)))return;do{let e=null;for(const q of filaM)if(!e||q[1].pressa>e[1].pressa)e=q;if(!e)return;const[ch,p]=e;FEZ.push(p.nome);let fim=!p.g&&p.tem();if(!fim){p.g=p.g||p.passos();do fim=p.g.next().done;while(!fim&&performance.now()-t<ate)}
+  if(fim){filaM.delete(ch);sobeP(p.tem());if(p.fim)p.fim()}}while(performance.now()-t<ate);if(solto){const g=performance.now()-t;DESM=g>7?min(4,round(g/6)):0}}
 const preparaG=(k,v,fi,nv,pressa)=>{const c=k*100+v*10+nv;prepara('g'+c+!!fi,fi?'filhote':'animal',()=>(fi?GGF:GG)[c],()=>peleP(k,v,fi,nv),pressa)},
  // o modelo de perto já está pronto? Se não, pede com pressa
  temG=(k,v,fi,nv)=>{if((fi?GGF:GG)[k*100+v*10+nv])return true;preparaG(k,v,fi,nv,1);return false},
@@ -7077,8 +7098,8 @@ const CH={l:[],g:[],a:new Map()},NLE=new Map(),MUDOS=new Set();try{for(const n o
 let canal='l',PARC='',FALAS=[];const filaDe=()=>canal=='a'?CH.a.get(PARC)||[]:CH[canal],naoLidas=()=>{let n=0;for(const v of NLE.values())n+=v;return n},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 /* a conversa fica no canto da tela de jogo. Fechada: as 5 últimas mensagens de todos os canais. Aberta (CVA): cresce ali mesmo, e o jogo continua */
 let TODAS=[],CVA=false,AMV='+',tCalma=0;const amigosEmOrdem=()=>[...AM.values()].sort((a,b)=>!!b.m-!!a.m||a.n.localeCompare(b.n)),dedo=()=>document.body.classList.contains('toque');
-function abreChat(c){if(estado!='jogo'&&estado!='tombo')return;if(c)canal=c;else if(naoLidas()){canal='a';for(const[k,v]of NLE)if(v)PARC=k}CVA=true;$('cht').classList.add('aberta');pintaChat();$('chL').scrollTop=1e6;if(!dedo()&&!$('chI').disabled)$('chI').focus({preventScroll:true})}
-function fechaChat(){if(!CVA)return;CVA=false;$('chI').blur();$('cht').classList.remove('aberta');acordaChat();pintaChat();if(estado=='jogo')cv.focus()}
+function abreChat(c){if(estado!='jogo'&&estado!='tombo')return;if(c)canal=c;else if(naoLidas()){canal='a';for(const[k,v]of NLE)if(v)PARC=k}CVA=true;$('cht').classList.add('aberta');hud.classList.add('chA');pintaChat();$('chL').scrollTop=1e6;if(!dedo()&&!$('chI').disabled)$('chI').focus({preventScroll:true})}
+function fechaChat(){if(!CVA)return;CVA=false;$('chI').blur();$('cht').classList.remove('aberta');hud.classList.remove('chA');acordaChat();pintaChat();if(estado=='jogo')cv.focus()}
 // sem novidade por um tempo, a conversa fechada fica mais apagada
 function acordaChat(){clearTimeout(tCalma);$('cht').classList.remove('calma');tCalma=setTimeout(()=>{if(!CVA)$('cht').classList.add('calma')},12000)}
 function selo(){const n=PED.length,l=naoLidas();$('chN').hidden=!n;$('chN').textContent=n>9?'9+':n;$('chAm').textContent='Amigos'+(l?` (${l})`:'');$('chO').children[1].textContent=l?`Conversar (${l})`:'Conversar'}
@@ -7164,7 +7185,9 @@ let tSel=0;function seleciona(P){SEL=P;tSel=performance.now();pintaAlvo();ultAdd
 $('alvo').addEventListener('click',e=>{if(performance.now()-tSel<450){e.stopPropagation();e.preventDefault()}},true);
 const ilhaDe=n=>ISL.find(I=>I.d&&I.d.n==n),naIlhaDe=(q,I)=>!!I&&hypot(q.x-I.x,q.z-I.z)<I.m.r*1.2;
 const podeAdd=()=>!!SEL&&(naIlhaDe(PL,ilhaDe(SEL.n))||naIlhaDe(SEL,MINHA)&&hypot(SEL.x-PL.x,SEL.z-PL.z)<38)&&!PL.bordo;
-let ultAl='';function pintaAlvo(){const e=$('alvo');if(e.hidden===!!SEL)e.hidden=!SEL;if(!SEL){ultAl='';return}const g=grNome(SEL.n),a=amNome(SEL.n),A=$('alA'),G=$('alG'),ped=PEDI.has(SEL.n),pd=podeAdd(),q=[SEL.id,SEL.n,SEL.nv,!!g,!!a,SEL.c,SEL.h,ped,pd,CHAM.has(SEL.n),GR.size].join();if(q===ultAl)return;ultAl=q;
+// a maré ou o alvo no alto da tela: o aviso dos piratas desce. Classe, e não :has() no CSS: com :has() no hud ou no body, mostrar ou esconder qualquer botão refazia o estilo da tela inteira
+const faixaT=()=>hud.classList.toggle('faixa',!mareEl.hidden||!$('alvo').hidden);
+let ultAl='';function pintaAlvo(){const e=$('alvo');if(e.hidden===!!SEL){e.hidden=!SEL;faixaT()}if(!SEL){ultAl='';return}const g=grNome(SEL.n),a=amNome(SEL.n),A=$('alA'),G=$('alG'),ped=PEDI.has(SEL.n),pd=podeAdd(),q=[SEL.id,SEL.n,SEL.nv,!!g,!!a,SEL.c,SEL.h,ped,pd,CHAM.has(SEL.n),GR.size].join();if(q===ultAl)return;ultAl=q;
  $('alN').textContent=SEL.n;$('alI').textContent='nível '+(SEL.nv||1)+(g?' · grupo':a?' · amigo':SEL.c?' · iniciante':'');const h=SEL.h??100;barra($('alH'),h/100);$('alV').textContent=h+'%';e.className=g?'grupo':a?'amigo':'';anel.material.color.set(g?'#62b0ff':a?'#ffe14d':'#ff5a3c');
  A.hidden=!!a;A.disabled=ped||!pd;A.firstElementChild.textContent=ped?'Pedido enviado':pd?'Adicionar':'Adicionar: só na ilha';G.hidden=!!g;const ch=CHAM.has(SEL.n),ch2=GR.size>2;G.disabled=ch||ch2;G.firstElementChild.textContent=ch2?'Grupo cheio':ch?'Convite enviado':'Chamar para o grupo'}
 function addSel(){if(!SEL)return adiciona();if(amNome(SEL.n)||PEDI.has(SEL.n)||!podeAdd())return;const n=SEL.n;PEDI.add(n);setTimeout(()=>{PEDI.delete(n);pintaAlvo()},60000);manda({a:'+',o:SEL.id});pintaAlvo()}
@@ -7363,7 +7386,7 @@ let ultAc='',ultBt='';
 function botaoAcao(){
  // o botão de atacar mostra a arma que está na mão
  const ar_=arma(),bt=MC?'bala':ARMA?'arco':VARA?'vara'+(PSC?PSC.f:''):ar_=='especial'?(ICO[J.feitos.especial]?J.feitos.especial:'espada'):ar_;if(bt!==ultBt){ultBt=bt;$('bBate').innerHTML=ico(MC?'bala':VARA?'vara':bt)+`<span>${ARMA||MC?'Atirar':VARA?PSC?PSC.f==2?'Puxar!':'Recolher':'Pescar':bt=='enxada'?'Arar':bt=='pa'?'Cavar':'Atacar'}</span>`;$('bBate').classList.toggle('fisga',!!PSC&&PSC.f==2)}
- const v=acao&&(acao.f||acao.falta)?acao.r+acao.i+(acao.f?'':'x'):'';if(v===ultAc)return;const b=$('bInt');ultAc=v;b.hidden=!v;b.classList.toggle('nao',!!v&&!acao.f);if(!v)return;b.innerHTML=ico(acao.i)+`<span>${acao.r}</span><kbd>E</kbd>`;b.classList.remove('nasce');b.offsetWidth;b.classList.add('nasce')}
+ const v=acao&&(acao.f||acao.falta)?acao.r+acao.i+(acao.f?'':'x'):'';if(v===ultAc)return;const b=$('bInt');ultAc=v;b.hidden=!v;b.classList.toggle('nao',!!v&&!acao.f);if(!v)return;b.innerHTML=ico(acao.i)+`<span>${acao.r}</span><kbd>E</kbd>`;b.classList.add('nasce');b.classList.toggle('b')}      // duas animações iguais, uma de cada vez: recomeçar a mesma pedia o tamanho do botão, e o navegador parava para arrumar a página
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa();else if(!ligado&&!parou&&estado=='caiu'&&$('cB').hidden)conecta()});
 
 /* ───────── ações: a página mostra na hora e pede ao servidor, que confere e responde ───────── */
@@ -10291,7 +10314,7 @@ function painelT(){
  if(parteT==1){parteT=2;acao=opcoes();botaoAcao();segurando();
   pintaAdd();protegido();{const v=!!MINHA&&!!area&&area===ilhaOb()&&!PL.bordo&&!OBR;if($('obA').hidden===v)$('obA').hidden=!v;const c=!OBR&&!PL.nada;if($('fazB').hidden===c)$('fazB').hidden=!c}
   return}
- parteT=0;const I=ISL.find(i=>i.est==1&&hypot(PL.x-i.x,PL.z-i.z)<i.m.r+45);if(mareEl.hidden!==!I)mareEl.hidden=!I;if(I){const r=ceil(I.m.T-I.t);poeTxt(mareEl.children[0],r>0?I.m.ev&&r>170?'A ilha afunda em':'A maré está subindo':'Ilha submersa');poeTxt(mareEl.children[1],floor(r/60)+':'+String(r%60).padStart(2,'0'));barra(mareEl.children[2].firstElementChild,I.t/I.m.T);mareEl.classList.toggle('fim',r<60)}
+ parteT=0;const I=ISL.find(i=>i.est==1&&hypot(PL.x-i.x,PL.z-i.z)<i.m.r+45);if(mareEl.hidden!==!I){mareEl.hidden=!I;faixaT()}if(I){const r=ceil(I.m.T-I.t);poeTxt(mareEl.children[0],r>0?I.m.ev&&r>170?'A ilha afunda em':'A maré está subindo':'Ilha submersa');poeTxt(mareEl.children[1],floor(r/60)+':'+String(r%60).padStart(2,'0'));barra(mareEl.children[2].firstElementChild,I.t/I.m.T);mareEl.classList.toggle('fim',r<60)}
   if(vez++%2==0){const t=performance.now();mapa();TM.mapa+=performance.now()-t}const q=ilhaEm(PL.x,PL.z,1.25);if(q!==area){area=q;if(q===MINHA&&q){if(J.inv.metal+J.inv.perola)aviso('Sua ilha','Você voltou vivo. Guarde o saque no baú.',3000)}else if(q&&q.d)aviso(nomeIlha(q),(q.d.c?'Iniciante: ilha protegida':q.d.s>0?'Protegida por escudo':q.d.o?'O dono está jogando agora':'O dono está fora')+', nível '+q.d.v,3200)}}
 function tela(dt){
  obraViva(dt);araViva(dt);
