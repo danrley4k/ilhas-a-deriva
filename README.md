@@ -776,6 +776,8 @@ Abrir e fechar o teclado muda a altura da janela várias vezes. `mede()` não re
 
 Com a conversa aberta, no Chrome e no Samsung, o teclado nem mexe na janela (`navigator.virtualKeyboard.overlaysContent`, em `tecladoCh`): ele abre por cima, e `ajeitaTec` sobe a conversa para o campo ficar acima dele. No iPhone isso não existe e vale só a regra de cima. Prova: `teclado2.corpo` com `matavk.js` (teclado de mentira).
 
+Celular deitado: a barra do Android aparece do lado junto com o teclado, e a largura também diminui (até 20% conta como teclado). Depois de sair do campo, a proteção vale por mais 1,6 s, enquanto o teclado desce. Antes ela podia vencer no meio, e a tela era refeita duas vezes ao fechar. O log de desempenho marca quando a tela cheia liga e desliga. Prova: `teclado3.corpo`.
+
 O retrato do Equipado (`fotoEu`), no celular, é desenhado em uma tela à parte (`FE.rt`). Antes usava o canto de baixo da tela do jogo, e em alguns aparelhos ele aparecia como um quadrado de chiado ao abrir o baú.
 
 ## Mudar um móvel de lugar (27/12)

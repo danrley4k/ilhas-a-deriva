@@ -1,11 +1,6 @@
 {
-  "id": "2026-12-27-mudar-de-lugar",
+  "id": "2026-12-27-teclado-deitado",
   "t": [
-    "Móveis mudam de lugar: em Construir, Móveis, Editar, aponte e toque em Mudar",
-    "Vale para cama, baús com tudo dentro, luzes, placa, bancadas e fogueira",
-    "A tempestade apaga a fogueira sem teto e enche o tanque de chuva",
-    "Celular: novo conserto para a tela não piscar ao escrever na conversa",
-    "Celular: corrigido o quadrado chiando que aparecia ao abrir o baú",
-    "Carona: se o dono do barco não voltar de uma atualização, você vai para o seu barco"
+    "Celular deitado: a tela não é mais refeita quando o teclado abre e fecha"
   ]
 }

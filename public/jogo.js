@@ -7242,10 +7242,11 @@ const CH={l:[],g:[],a:new Map()},NLE=new Map(),MUDOS=new Set();try{for(const n o
 let canal='l',PARC='',FALAS=[];const filaDe=()=>canal=='a'?CH.a.get(PARC)||[]:CH[canal],naoLidas=()=>{let n=0;for(const v of NLE.values())n+=v;return n},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 /* a conversa fica no canto da tela de jogo. Fechada: as 5 últimas mensagens de todos os canais. Aberta (CVA): cresce ali mesmo, e o jogo continua */
 /* teclado do celular na conversa: enquanto ela está aberta, ele abre por cima da página, sem mudar o tamanho dela (virtualKeyboard, no Chrome e no Samsung). Sem isso a janela encolhia e crescia a cada vez, e a tela piscava de preto. Como a página não sabe mais do teclado, ajeitaTec sobe a conversa para o campo ficar acima dele. TCL: altura do teclado agora, 0 fechado */
-let TCL=0,tVkb=0;const VKB=MOVEL&&!MOLD&&navigator.virtualKeyboard||null;
+let TCL=0,tVkb=0;const VKB=MOVEL&&(MOLD?top:self).navigator.virtualKeyboard||null;
 function tecladoCh(l){if(!VKB)return;clearTimeout(tVkb);if(l)VKB.overlaysContent=true;else tVkb=setTimeout(()=>{if(!CVA)VKB.overlaysContent=false},900)}
 function ajeitaTec(){const c=$('cht');c.style.translate='';if(chtS){c.style.bottom=c.style.height=c.style.maxHeight='';chtS=''}if(!TCL||!CVA){ajeitaCht();return}const a=c.getBoundingClientRect(),k=a.width/c.offsetWidth||1,f=innerHeight-TCL-6*k;c.style.height=max(96,round(min(a.height,f-6*k)/k))+'px';chtS='t';const d=c.getBoundingClientRect().bottom-f;if(d>0)c.style.translate='0 '+round(-d/k)+'px';$('chL').scrollTop=1e6}
-if(VKB)VKB.addEventListener('geometrychange',()=>{const r=VKB.boundingRect,h=VKB.overlaysContent&&r&&r.height>60?min(r.height,innerHeight*.75):0;if(h===TCL)return;TCL=h;ajeitaTec()});
+// no "Site para computador" (MOLD) quem manda no teclado é a página de fora, e a medida dela vem em outra escala
+if(VKB)for(const v of new Set([VKB,navigator.virtualKeyboard]))v.addEventListener('geometrychange',()=>{const r=v.boundingRect,n=r?r.height*(MOLD?innerHeight/top.innerHeight:1):0,h=VKB.overlaysContent&&n>60?min(n,innerHeight*.75):0;if(h===TCL)return;TCL=h;ajeitaTec()});
 let TODAS=[],CVA=false,AMV='+',tCalma=0;const amigosEmOrdem=()=>[...AM.values()].sort((a,b)=>!!b.m-!!a.m||a.n.localeCompare(b.n)),dedo=()=>document.body.classList.contains('toque');
 // o grupo mora na tela; com a conversa aberta, entra nela, embaixo das abas
 const GRL=document.createComment('grupo');function dentroG(on){const g=$('grupo'),c=$('cht');if(on===c.contains(g))return;if(on){g.replaceWith(GRL);c.firstElementChild.after(g)}else GRL.replaceWith(g)}
@@ -10769,10 +10770,10 @@ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('toque');
 let niv=(()=>{const v=(le('ilhas-niv')||'').split(':');return v[3]==(MOLD?'f':MOVEL?'m':'s')&&v[0]==QL&&v[1]==DPR&&+v[2]>=0?min(+v[2],NIV.length-1):0})(),fpsM='–',nF=0,tF=0,ruim=0,bom=0,teto=niv,medindo=false;const TM={regras:0,painel:0,desenho:0,inim:0,mapa:0};
 /* trocar o tamanho do desenho apaga o que está na tela. tamSujo avisa o quadro(), que desenha antes de o navegador mostrar; sem isso a tela pisca vazia por um instante */
 var tamSujo=false;
-/* no celular, o teclado que abre e fecha muda a altura da janela várias vezes seguidas, e refazer o desenho em cada uma piscava a tela de preto (aviso da Isabelinha, ao abrir e fechar a conversa). Com a pessoa escrevendo, ou logo depois, a altura menor é o teclado: o desenho fica do tamanho que estava, por baixo dele, e só os botões se ajeitam. TEC: até quando a mudança ainda conta como teclado */
-let TEC=0,tTec=0;
-function mede(){telaAuto();const w=innerWidth,h=innerHeight,ag=performance.now();if(MOVEL&&w===LW&&h<LH&&(ag<TEC||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))){TEC=ag+900;clearTimeout(tTec);tTec=setTimeout(mede,1000);return}
- LW=w;LH=h;cv.style.height=h+'px';const pr=NIV[niv],igual=R.getPixelRatio()===pr&&cv.width===floor(w*pr)&&cv.height===floor(h*pr);if(!igual){R.setPixelRatio(pr);R.setSize(w,h,false);tamSujo=true}cam.aspect=w/h;cam.fov=w<h?70:58;cam.updateProjectionMatrix();PXD=h*NIV[niv]/(Math.tan(cam.fov*PI/360)*1948);if(VQP>=0&&VQP!==+vidaM())vidaQ()}
+/* no celular, o teclado que abre e fecha muda a altura da janela várias vezes seguidas, e refazer o desenho em cada uma piscava a tela de preto (aviso da Isabelinha, ao abrir e fechar a conversa). Com a pessoa escrevendo, ou logo depois, a altura menor é o teclado: o desenho fica do tamanho que estava, por baixo dele, e só os botões se ajeitam. Com o celular deitado, a barra do Android aparece do lado junto com o teclado e a largura também diminui um pouco: conta igual. TEC: até quando a mudança ainda conta como teclado */
+let TEC=0,tTec=0;if(MOVEL)addEventListener('focusout',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName||''))TEC=performance.now()+1600},true);      // o teclado ainda leva um tempo para descer depois que a pessoa sai do campo
+function mede(){telaAuto();const w=innerWidth,h=innerHeight,ag=performance.now();if(MOVEL&&w<=LW&&h<=LH&&(w<LW||h<LH)&&w>LW*.8){const e=/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');if(e)TEC=ag+1600;if(ag<TEC){clearTimeout(tTec);tTec=setTimeout(mede,e?1000:TEC-ag+60);return}}
+ LW=w;LH=h;cv.style.width=w+'px';cv.style.height=h+'px';const pr=NIV[niv],igual=R.getPixelRatio()===pr&&cv.width===floor(w*pr)&&cv.height===floor(h*pr);if(!igual){R.setPixelRatio(pr);R.setSize(w,h,false);tamSujo=true}cam.aspect=w/h;cam.fov=w<h?70:58;cam.updateProjectionMatrix();PXD=h*NIV[niv]/(Math.tan(cam.fov*PI/360)*1948);if(VQP>=0&&VQP!==+vidaM())vidaQ()}
 addEventListener('resize',mede);mede();
 /* celular deitado: tela cheia sozinha. O navegador só deixa ao virar a tela ou em um toque, então tenta nos dois; em pé, volta ao normal */
 if(MOVEL){const D=MOLD||document,E=D.documentElement,pede=E.requestFullscreen||E.webkitRequestFullscreen,sai=D.exitFullscreen||D.webkitExitFullscreen,cheia=()=>D.fullscreenElement||D.webkitFullscreenElement,so=screen.orientation,deitada=()=>so&&so.type?so.type.startsWith('landscape'):innerWidth>innerHeight;let minha=false,indo=false;
@@ -10780,7 +10781,7 @@ if(MOVEL){const D=MOLD||document,E=D.documentElement,pede=E.requestFullscreen||E
   virou=()=>{if(deitada())enche();else if(minha&&cheia()){minha=false;try{Promise.resolve(sai.call(D)).catch(()=>{})}catch(e){}}};
  if(so&&so.addEventListener)so.addEventListener('change',virou);else addEventListener('orientationchange',virou);
  addEventListener('touchend',enche,{capture:true,passive:true});addEventListener('click',enche,true);
- for(const e of['fullscreenchange','webkitfullscreenchange'])D.addEventListener(e,()=>{if(!cheia())minha=false;mede()})}
+ for(const e of['fullscreenchange','webkitfullscreenchange'])D.addEventListener(e,()=>{if(!cheia())minha=false;evento('tela cheia '+(cheia()?'ligou':'desligou')+(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')?' com o teclado aberto':''));mede()})}
 // a resolução nova só entra no começo do quadro seguinte (medeQ): na hora, o quadro que acabou de sair tinha de ser desenhado outra vez, e isso custava de 40 a 80 ms
 let medeQ=false;const mudaNiv=(n,porque)=>{niv=n;grava('ilhas-niv',QL+':'+DPR+':'+n+(MOLD?':f':MOVEL?':m':':s'));medeQ=true;evento(`resolução ${NIV[n]}x (${porque})`)};
 
