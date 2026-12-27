@@ -50,8 +50,8 @@ class Mar {
   tiraCasa(i) { const il = this.ils[i]; if (il.atq) this.somePiratas(il); this.gado = this.gado.filter(a => a.i !== i); if (il.conta) il.conta.lugar = null; il.m = null; il.conta = null; il.pc = new Map(); il.online = false; il.volta.clear(); if (this.pxs) for (const [id, p] of this.pxs) if (p.il === il) this.pxs.delete(id); for (const j of this.js.values()) { j.assin.delete(i); if (j.arr && j.arr.il === il) this.paraArrombar(j); } this.avisaIlha(il); }
   avisaIlha(il) { this.todos({ t: 'ilha', r: this.receita(il) }); }
   povoa(il) {
-    il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .55) { il.hp[p.idx] = 0; il.volta.set(p.idx, 300 + random() * 1500); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = 0;
-    for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = ri(...il.m.loot[q]); if (random() < .12) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = ri(1, 3); } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
+    il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .75) { il.hp[p.idx] = 0; il.volta.set(p.idx, 900 + random() * 2700); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = 0;
+    for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = max(0, ri(...il.m.loot[q])); if (random() < .06) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = 1; } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
     il.m.ini.forEach((tipo, k) => { const c = M.BICHOS[tipo].chefe ? { x: il.m.chefe[0], z: il.m.chefe[1] } : il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
     this.povoaGado(il); this.fortalece(il, M.nvIlha(il.i));
   }
@@ -67,7 +67,7 @@ class Mar {
   }
   // o que as caixas rendem, pela dificuldade da ilha e por quantos estão nela. Caixa em que alguém já mexeu não muda
   enche(il) {
-    const n = il.nv, q = M.fartura(n) * (1 + .25 * (min(4, max(1, il.gente || 1)) - 1)); for (const k of il.cxs) { if (k.ab || k.u && k.u !== JSON.stringify(k.loot)) continue; k.b = k.b || { ...k.loot }; for (const i in k.b) if (k.b[i]) k.loot[i] = Math.floor(k.b[i] * q + random() * .99); if (n > 4 && !k.p && random() < min(.6, .08 * (n - 4))) { k.p = 1; k.b.perola = (k.b.perola || 0) + 1; k.loot.perola = (k.loot.perola || 0) + 1; } k.u = JSON.stringify(k.loot); }
+    const n = il.nv, q = M.farturaC(n) * (1 + .25 * (min(4, max(1, il.gente || 1)) - 1)); for (const k of il.cxs) { if (k.ab || k.u && k.u !== JSON.stringify(k.loot)) continue; k.b = k.b || { ...k.loot }; for (const i in k.b) if (k.b[i]) k.loot[i] = Math.floor(k.b[i] * q + random() * .99); if (n > 4 && !k.p && random() < min(.35, .04 * (n - 4))) { k.p = 1; k.b.perola = (k.b.perola || 0) + 1; k.loot.perola = (k.loot.perola || 0) + 1; } k.u = JSON.stringify(k.loot); }
   }
   // chegou mais gente na ilha (g pessoas ao mesmo tempo, conta até 4): aparecem mais bichos, o chefe aguenta mais e as caixas rendem mais. Não volta atrás até a maré levar tudo
   reune(il, g) {
@@ -205,7 +205,7 @@ class Mar {
         else if (t.pic) { if (fim || random() < t.rende) g[t.item] = 1; else g.pedra = 1; }
         else { g.fibra = 2; g.fruta = 1; }
         if (fim) { il.volta.set(d.n, t.volta); this.marcaCorte(il, d.n, t.volta); }
-        this.quemVe(il.i, { t: 'n', i: il.i, n: d.n, h: il.hp[d.n], y: r2(atan2(x - j.x, z - j.z)), q: j.id }); this.da(j, g); this.colheu(j, g); if (t.item === 'fibra' && !t.mao) this.achaSemente(j, M.SEM_ARB, .22); if (t.mato) this.daSemente(j, t.mato, 1 + (random() < .4 ? 1 : 0)); if (fim && t.pic && il.m.id === 'meteoro') this.raro(j, 'meteoro'); this.xp(c, 1); return;
+        this.quemVe(il.i, { t: 'n', i: il.i, n: d.n, h: il.hp[d.n], y: r2(atan2(x - j.x, z - j.z)), q: j.id }); this.da(j, g); this.colheu(j, g); if (t.item === 'fibra' && !t.mao) this.achaSemente(j, M.SEM_ARB, .08); if (t.mato && random() < .5) this.daSemente(j, t.mato, 1); if (fim && t.pic && il.m.id === 'meteoro') this.raro(j, 'meteoro'); this.xp(c, 1); return;
       }
       case 'e': {                                                   // bater em bicho
         if (!pe || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700 || !inteiro(d.i, NILHAS + 1)) return; const il = this.ils[d.i] || this.mol, e = il.ini.find(e => e.id === d.e); if (!e || !perto(e.x, e.z, e.f.r + 4.4 + M.alcA(c.feitos, d.w))) return; j.golpe = ag;
@@ -528,7 +528,7 @@ class Mar {
   pega(j, v, g) {
     const c = j.conta, o = v.o; let achou = false;                                       // o que alguém pôs ali não conta como saque
     for (const k in g) { const p = o.postos && o.postos[k] || 0; if (g[k] > p) { achou = true; if (v.caixa) this.mis(j, 'c', [k], g[k] - p); } if (p) o.postos[k] = max(0, p - g[k]); v.it[k] -= g[k]; c.inv[k] += g[k]; }
-    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .3); const fa = M.fartura(v.caixa.il.nv || 1); if (random() < .05 * fa) this.achaEq(j); this.raro(j, 'negra', fa); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
+    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .1); const fa = M.fartura(v.caixa.il.nv || 1); if (random() < .025 * fa) this.achaEq(j); this.raro(j, 'negra', fa); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
     manda(j, { t: 'g', g, c: 1 }); this.mudou(j); const vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length) && !temSem(o);
     if (v.caixa) { if (vazia) { o.ab = true; this.quemVe(v.caixa.il.i, { t: 'c', i: v.caixa.il.i, c: v.caixa.c }); } } else if (vazia) this.tiraBolsa(o); else if (o.s) this.todos({ t: 'bo', b: this.desenho(o) });
     this.mostra(o);

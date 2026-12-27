@@ -1,8 +1,11 @@
 {
-  "id": "2026-12-27-bau",
+  "id": "2026-12-27-menos-loot",
   "t": [
-    "Achou um baú enterrado? Ele sobe da terra, a tampa abre e as moedas pulam",
-    "As moedas quicam no chão e voam até você",
-    "A terra em volta dos buracos ficou com a cor certa"
+    "Caixas das ilhas do tesouro dão perto da metade do que davam",
+    "Sementes, cenouras e batatas estão mais raras nas ilhas e nas caixas",
+    "Colheita: cenoura, milho, mandioca e algodão dão 2, e batata, 3",
+    "A pá nem sempre tira uma muda, e cada árvore espera 1 hora",
+    "O baú enterrado tem menos moedas e menos itens",
+    "A chance dos itens raros para as armas não mudou"
   ]
 }

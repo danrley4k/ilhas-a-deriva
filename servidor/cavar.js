@@ -57,7 +57,7 @@ module.exports = {
     if (!v && il.solo && il.solo.n >= C.max) return nao('Esta ilha já foi cavada demais', 'Tape algum lugar em Construir, em Remover.');
     j.golpe = ag; this.gasta(j, 'pa'); if (!il.solo) { il.solo = new M.Solo(); if (il.pc) il.pc.solo = il.solo; } const l = this.mexeSolo(il, i, k, C.pa), nova = il.solo.no(i, k) > (v >>> 12); this.mandaCav(il, l); this.soltos(j, il, x, z);
     const T = M.SOLO[il.m.casa ? 'casa' : il.m.b] || M.SOLO.praia, F = T[p < 3 ? 0 : 1], o = { t: 'cv', x: r2(il.x + x), z: r2(il.z + z) }; let it = '', s = random(); if (nova) for (const n in F) if ((s -= F[n]) < 0) { it = n; break; } this.xp(c, it ? 1 : random() < .34 ? 1 : 0);
-    if (it === 'bau') { const n = 12 + floor(random() * 29), g = {}; for (const [k, a, z, p] of [['metal', 1, 3, .7], ['perola', 1, 2, .35], ['pano', 1, 3, .4], ['barra', 1, 1, .2]]) if (random() < p) g[k] = a + floor(random() * (z - a + 1)); c.moedas = (c.moedas | 0) + n; if (Object.keys(g).length) this.da(j, g, true); this.xp(c, 12); this.mudou(j); manda(j, { ...o, k: 'bau', n }); }
+    if (it === 'bau') { const n = 8 + floor(random() * 18), g = {}; for (const [k, a, z, p] of [['metal', 1, 2, .5], ['perola', 1, 1, .2], ['pano', 1, 2, .3], ['barra', 1, 1, .1]]) if (random() < p) g[k] = a + floor(random() * (z - a + 1)); c.moedas = (c.moedas | 0) + n; if (Object.keys(g).length) this.da(j, g, true); this.xp(c, 12); this.mudou(j); manda(j, { ...o, k: 'bau', n }); }
     else if (it) { this.da(j, { [it]: 1 }); this.colheu(j, { [it]: 1 }); if (it === 'perola') manda(j, { ...o, k: 'ach', v: 6 }); }
   },
   // graveto, pedrinha e moita que estavam no lugar vão para a mochila. Não nascem de novo enquanto houver buraco (volta, em mar.js)

@@ -34,7 +34,9 @@ module.exports = {
     const p = il.m.plantas[d.n], T = M.MUDA[p.tipo], dona = il.conta; if (hypot(j.x - il.x - p.x, j.z - il.z - p.z) > p.r + 3.4) return; if (!T) return nao('Desta árvore não sai muda');
     if (dona && dona !== c.dc && (p.o || !this.jogo.noGrupo(c, dona))) return nao('Esta árvore é de ' + dona.n); if (!p.o && il.hp[d.n] <= 0) return; j.golpe = ag;
     if (p.o && (p.o.ate > ag || il.hp[d.n] <= 0)) { this.gasta(j, 'pa'); dona.pm.splice(p.pm, 1); this.mudouArv(il); this.daSemente(j, p.tipo); return manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); }
-    il.mz = il.mz || new Map(); const ch = p.o || d.n, f = il.mz.get(ch); if (f > ag) { nao('Esta árvore já deu uma muda', `Tente outra, ou volte em ${M.tempoM(f - ag)}.`); j.golpe = 0; return this.cava(j, d); }      // cava a terra do lado, como em qualquer lugar
-    il.mz.set(ch, ag + M.MUDA_V * 1000 / RAPIDO); this.gasta(j, 'pa'); this.daSemente(j, p.tipo); manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); if (!c.jm) { c.jm = 1; nao('Muda de ' + T.o, 'Ela está na mochila: toque nela para escolher onde plantar na sua ilha.'); }
+    il.mz = il.mz || new Map(); const ch = p.o || d.n, f = il.mz.get(ch); if (f > ag) { nao('Você já mexeu nesta árvore', `Tente outra, ou volte em ${M.tempoM(f - ag)}.`); j.golpe = 0; return this.cava(j, d); }      // cava a terra do lado, como em qualquer lugar
+    il.mz.set(ch, ag + M.MUDA_V * 1000 / RAPIDO); this.gasta(j, 'pa');
+    if (c.jm && random() >= M.MUDA_S[p.tipo]) { manda(j, { t: 'cv', x: il.x + p.x, z: il.z + p.z }); return nao('Não saiu muda desta vez', 'Tente em outra árvore.'); }      // a primeira muda da pessoa sai sempre
+    this.daSemente(j, p.tipo); manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); if (!c.jm) { c.jm = 1; nao('Muda de ' + T.o, 'Ela está na mochila: toque nela para escolher onde plantar na sua ilha.'); }
   }
 };

@@ -68,7 +68,7 @@ module.exports = {
       if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha no coletor de chuva da sua ilha.'); const n = this.regaTerra(j, il) + this.regaMudas(j, il); if (!n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n }); return muda();
     }
     if (d.a === 'hc') {                                             // colher tudo que está pronto por perto
-      let n = 0; const da = {}; for (const v of dono.co) if (pronta(v, ag) && (v === o || hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 3.4)) { const P = M.PLANTA[v.p]; for (const k in P.da) da[k] = (da[k] || 0) + P.da[k]; const s = v.p; this.daSemente(j, s, 1 + (random() < .35 ? 1 : 0)); v.p = v.g = v.t = v.w = undefined; n++; } if (!n) return;
+      let n = 0; const da = {}; for (const v of dono.co) if (pronta(v, ag) && (v === o || hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 3.4)) { const P = M.PLANTA[v.p]; for (const k in P.da) da[k] = (da[k] || 0) + P.da[k]; const s = v.p; this.daSemente(j, s, 1 + (random() < .1 ? 1 : 0)); v.p = v.g = v.t = v.w = undefined; n++; } if (!n) return;
       this.da(j, da); this.colheu(j, da); this.xp(c, 4 * n); this.mudou(j); return muda();
     }
   }
