@@ -30,8 +30,11 @@ const pontas = (K, e) => { const P = K.por, E = K.esc; if (e < 0) return [[P.u, 
 // na lista que vai para a página, o 17º número é a altura dos pés, só para quem está em um navio
 const noNavio = (a, v) => { if (a.jan && a.hb !== undefined) { while (v.length < 16) v.push(null); v.push(r2(a.hb)); } return v; };
 const LUGARES = [[1.15, 1.35], [-1.15, 1.35], [0, 1.95], [1.3, .3], [-1.3, .3]];      // em volta do mastro
+// a cor (0 a 2). naNav: tipo e cor em um número só, para c.nav (antes era só o tipo)
+const corDe = a => a.id % 3, naNav = a => a.k + 10 * (corDe(a) + 1);
 module.exports = {
-  novoGado(k, x, z, mais) { const a = { id: this.prox++, k, x, z, yaw: random() * 6, vs: 0, i: -1, dono: null, jp: 0, mas: null, jan: 0, u: 0, w: 0, t: random() * 4, tx: x, tz: z, foge: 0, p: Date.now(), ...mais }; this.gado.push(a); return a; },
+  /* a cor sai do número do animal (id % 3, na página). O número muda quando o servidor reinicia, então a cor é guardada (v, corDe) e o animal volta com um número que dá a mesma */
+  novoGado(k, x, z, mais = {}) { const { v, ...resto } = mais; if (v >= 0 && v < 3) while (this.prox % 3 !== v) this.prox++; const a = { id: this.prox++, k, x, z, yaw: random() * 6, vs: 0, i: -1, dono: null, jp: 0, mas: null, jan: 0, u: 0, w: 0, t: random() * 4, tx: x, tz: z, foge: 0, p: Date.now(), ...resto }; this.gado.push(a); return a; },
   // um lugar de terra firme na ilha, longe da água e da lava
   pastoEm(il) { for (let n = 0; n < 40; n++) { const a = random() * 2 * PI, d = Math.sqrt(random()) * il.m.r * .85, x = cos(a) * d, z = sin(a) * d; if (M.altM(il.m, x, z) > .9 && !M.lavaM(il.m, x, z)) return [il.x + x, il.z + z]; } return null; },
   mansosDe(il) { return il.m.ev ? [] : M.MANSOS[il.m.b] || []; },
@@ -50,10 +53,10 @@ module.exports = {
     const s = this.murosDe(il, 0), livre = (a, b) => M.pisoDe(il.pc, a, b) === null && M.altM(il.m, a, b) > .7 && !s.some(g => M.ateSeg(a, b, g) < 1.3); if (!il.pc || !il.pc.size || livre(x, z)) return [x, z];
     for (let r = .7; r < 24; r += .7) for (let k = 0; k < 16; k++) { const a = x + cos(k * PI / 8) * r, b = z + sin(k * PI / 8) * r; if (livre(a, b)) return [a, b]; } return [x, z];
   },
-  gadoDeCasa(il) { for (const g of il.conta.gado || []) if (M.GADO[g.k]) { const [gx, gz] = this.foraDeCasa(il, g.x, g.z); this.novoGado(g.k, il.x + gx, il.z + gz, { i: il.i, dono: il.conta.id, p: g.p || Date.now(), n: g.n }); } },
-  salvaGado(c) { if (!c) return; const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (il) c.gado = this.gado.filter(a => a.dono === c.dc.id && a.i === il.i && !a.jp && !a.mas).map(a => ({ k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n })); if (c.j && c.j.mar === this) c.nav = this.gado.filter(a => a.mas === c.id).map(a => a.k); this.jogo.contas.suja(c); },
-  gadoEntra(j) { for (const k of j.conta.nav || []) if (M.GADO[k]) this.novoGado(k, j.x, j.z, { mas: j.conta.id, jan: j.id }); j.gUlt = ''; },
-  gadoSai(j) { const c = j.conta; for (const a of [...this.gado]) if (a.jp === j.id) this.escapa(a, true); c.nav = this.gado.filter(a => a.mas === c.id).map(a => a.k); this.gado = this.gado.filter(a => a.mas !== c.id); this.jogo.contas.suja(c); },
+  gadoDeCasa(il) { for (const g of il.conta.gado || []) if (M.GADO[g.k]) { const [gx, gz] = this.foraDeCasa(il, g.x, g.z); this.novoGado(g.k, il.x + gx, il.z + gz, { i: il.i, dono: il.conta.id, p: g.p || Date.now(), n: g.n, v: g.v }); } },
+  salvaGado(c) { if (!c) return; const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (il) c.gado = this.gado.filter(a => a.dono === c.dc.id && a.i === il.i && !a.jp && !a.mas).map(a => ({ k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n, v: corDe(a) })); if (c.j && c.j.mar === this) c.nav = this.gado.filter(a => a.mas === c.id).map(naNav); this.jogo.contas.suja(c); },
+  gadoEntra(j) { for (const e of j.conta.nav || []) { const k = e % 10; if (M.GADO[k]) this.novoGado(k, j.x, j.z, { mas: j.conta.id, jan: j.id, v: e > 9 ? floor(e / 10) - 1 : undefined }); } j.gUlt = ''; },
+  gadoSai(j) { const c = j.conta; for (const a of [...this.gado]) if (a.jp === j.id) this.escapa(a, true); c.nav = this.gado.filter(a => a.mas === c.id).map(naNav); this.gado = this.gado.filter(a => a.mas !== c.id); this.jogo.contas.suja(c); },
   // a ilha em que está pisando
   terraDe(x, z) { for (const il of this.ils) if (il.m && hypot(x - il.x, z - il.z) < il.m.r * 1.45 && M.altI(il, x, z) - il.sink > .1) return il; return null; },
   // a jangada em que a pessoa está em cima: pilotando, de carona ou em pé na própria
@@ -97,7 +100,8 @@ module.exports = {
         if (lota || l.filter(a => a.k === k && this.crescido(a) && Q.em(a.x - il.x, a.z - il.z) === kc).length < 2) { delete c.cria[k]; return; }
         if (!c.cria[k]) { c.cria[k] = ag; this.jogo.contas.suja(c); if (j) manda(j, { t: 'av', a: `${g.o === 'a' ? 'Duas' : 'Dois'} ${g.n}s na cerca`, b: `Ficando aí, nasce um ${g.fi} em ${Math.round(M.CRIA * (g.cria || 1) / 60)} minutos.` }); return; }
         if (ag - c.cria[k] < M.CRIA * 1000 * (g.cria || 1) || l.length >= M.CASTRO(this.jogo.gente(c).length)) return;
-        const [x, z] = this.vagaCer(il, Q, kc), a = this.novoGado(k, x, z, { i: il.i, dono: c.id, n: ag, p: ag + M.CRESCE * 1000 }); l.push(a); c.cria[k] = ag; this.salvaGado(c);
+        const [x, z] = this.vagaCer(il, Q, kc), pais = l.filter(a => a.k === k && this.crescido(a)), a = this.novoGado(k, x, z, { i: il.i, dono: c.id, n: ag, p: ag + M.CRESCE * 1000, v: corDe(pais[floor(random() * pais.length)]) });      // o filhote puxa a cor de um dos pais
+         l.push(a); c.cria[k] = ag; this.salvaGado(c);
         if (j) { this.xp(c, 10); manda(j, { t: 'av', a: 'Nasceu um ' + g.fi, b: l.length >= M.CASTRO(this.jogo.gente(c).length) ? 'Não cabe mais nenhum.' : `${l.length} de ${M.CASTRO(this.jogo.gente(c).length)} animais na ilha.` }); }
       });
     }
@@ -229,6 +233,6 @@ module.exports = {
     for (const j of this.js.values()) { const l = []; for (const a of this.gado) if (hypot(a.x - j.x, a.z - j.z) < 125) l.push(noNavio(a, [a.id, a.k, r2(a.x), r2(a.z), r2(a.yaw), Math.round(a.vs * 10) / 10, a.jp, a.jan, r2(a.u), r2(a.w), a.dono === j.conta.dc.id ? this.leiteDe(a) : 0, a.dono ? a.dono === j.conta.dc.id ? 1 : 2 : 0, a.mas ? 1 : 0, a.hp === undefined ? 100 : Math.ceil(a.hp / M.GADO[a.k].hp / (this.crescido(a) ? 1 : .5) * 100), ...(a.n && !this.crescido(a) ? [r2((Date.now() - a.n) / 1000 / M.CRESCE)] : a.k === 3 ? [null] : []), ...(a.k === 3 ? [Math.round(this.laDe(a) * 20) / 20] : [])])); const s = JSON.stringify(l); if (s === j.gUlt || (!l.length && !j.gUlt)) continue; const antes = j.gUlt ? j.gMap : null, m = j.gMap = new Map(), o = l.map(v => { const q = JSON.stringify(v); m.set(v[0], q); return antes && antes.get(v[0]) === q ? v[0] : q; }); j.gUlt = s; manda(j, `{"t":"gd","l":[${o.join()}]}`); }      // quem não mudou vai só com o número dele
   },
   // para continuar igual depois de uma atualização: os de casa e os presos na vela já estão nas contas
-  fotoDoGado() { const l = []; for (const a of this.gado) { if (a.mas || (a.dono && !a.jp)) continue; if (a.jp) { const j = this.js.get(a.jp), k = a.jan && this.js.get(a.jan), il = this.terraDe(a.x, a.z); if (k) { k.conta.nav = [...this.gado.filter(o => o.mas === k.conta.id).map(o => o.k), a.k]; this.jogo.contas.suja(k.conta); continue; } if (!il || (il.conta && il.conta !== (j && j.conta.dc))) continue; if (il.conta) { il.conta.gado = [...(il.conta.gado || []), { k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n }]; this.jogo.contas.suja(il.conta); continue; } l.push([a.k, r2(a.x), r2(a.z), il.i]); } else if (a.i >= CASAS) l.push([a.k, r2(a.x), r2(a.z), a.i]); } return l; },
-  restauraGado(l) { this.gado = this.gado.filter(a => a.dono); for (const [k, x, z, i] of l) if (M.GADO[k] && this.ils[i] && this.ils[i].m) this.novoGado(k, x, z, { i }); },
+  fotoDoGado() { const l = []; for (const a of this.gado) { if (a.mas || (a.dono && !a.jp)) continue; if (a.jp) { const j = this.js.get(a.jp), k = a.jan && this.js.get(a.jan), il = this.terraDe(a.x, a.z); if (k) { k.conta.nav = [...this.gado.filter(o => o.mas === k.conta.id).map(naNav), naNav(a)]; this.jogo.contas.suja(k.conta); continue; } if (!il || (il.conta && il.conta !== (j && j.conta.dc))) continue; if (il.conta) { il.conta.gado = [...(il.conta.gado || []), { k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n, v: corDe(a) }]; this.jogo.contas.suja(il.conta); continue; } l.push([a.k, r2(a.x), r2(a.z), il.i, corDe(a)]); } else if (a.i >= CASAS) l.push([a.k, r2(a.x), r2(a.z), a.i, corDe(a)]); } return l; },
+  restauraGado(l) { this.gado = this.gado.filter(a => a.dono); for (const [k, x, z, i, v] of l) if (M.GADO[k] && this.ils[i] && this.ils[i].m) this.novoGado(k, x, z, { i, v }); },
 };

@@ -761,6 +761,14 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 - **Limites:** 2 soltas por pessoa e 24 por mar; a mais velha sai, se ninguém está vendo. Elas voltam depois de uma atualização (`Mar.foto`, campo `sol`).
 - Na página, as livres ficam em `NAV` com `so: 1`, junto com a jangada dos piratas vencidos. Prova: `solta.js`.
 
+## Cor dos animais (27/12)
+
+A cor sai de `id % 3`, na página. Como o número muda quando o servidor reinicia, a cor é guardada com o animal (`v` em `c.gado` e na foto das ilhas; em `c.nav`, tipo + 10 × (cor + 1)), e ele volta com um número que dá a mesma cor (`novoGado`). O filhote puxa a de um dos pais. Prova: `corgado.js`.
+
+## Cerca nova na hora (27/12)
+
+A cerca da ilha é uma malha só, e refazer tudo a cada peça demorava segundos no celular. Agora a peça posta ganha a malha dela (`I.cerX`) e aparece na hora; 5 segundos depois da última, tudo é juntado de novo (`CER_T`). Tirar uma peça, ou chegar com mais de 3 de uma vez, refaz tudo como antes. A horta não é mais refeita quando só a cerca muda. Provas: `cerca4.corpo` e `cerca5.corpo`.
+
 ## Animal dentro do navio (27/12)
 
 `andaNau`, em `servidor/gado.js`. O animal na corda vai para o mesmo andar da pessoa: porão, convés ou alto da cabine (no leme, do 18 em diante). Ele só muda de andar pela escada, e no convés dá a volta no buraco do porão, na cabine e na escada (`caixas`). Preso no mastro, volta para o convés. A altura dos pés (`hb`) vai para a página no fim da lista `gd`. Provas: `cabranau.js` (7 tamanhos de navio) e `gadonavio.js`.
@@ -823,6 +831,8 @@ São 20 quadrados (30 com a Mochila grande), e cada um leva até 20 do mesmo ite
 ## Arco
 
 Toque rápido no ataque: atira no alvo (ação `ar`). Segurar: mira livre (`MIRA`, `miraViva`), e soltar manda `at` com o ponto onde a flecha deve cair. O caminho da flecha (`voo`) e onde ela para em morro ou parede (`paraVoo`) ficam em `public/mundo.js`, usados pela linha na tela e pelo servidor. O servidor acompanha a flecha no ar (`flechaLivre`) e acerta quem estiver no caminho naquela hora. Pular desiste do tiro.
+
+**Toque rápido sem ninguém na frente (27/12):** a flecha sai para onde a câmera olha (`atiraReto`, mensagem `at` com `ra: 1`) e fere como o toque rápido. Com o arco na mão o ataque não vira soco. Tocar de novo no arco, na barra, deixa a mão livre.
 
 ## Onde dá para criar
 

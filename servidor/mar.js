@@ -264,7 +264,7 @@ class Mar {
         const D = hypot(d.c[0] - j.x, d.c[2] - j.z); if (!lv && (D < .5 || D > M.ARCO.livre + 3)) return; const h = lv ? lv.h : D > M.ARCO.alcance ? D * D * .00117 : undefined;
         const a = [j.x, y0, j.z].map(r2), b = [d.c[0], max(-6, min(y0 + 30, d.c[1])), d.c[2]].map(r2), casas = this.ils.filter(il => il.pc.size && hypot(j.x - il.x, j.z - il.z) < 80);
         const kf = M.paraVoo(a, b, (x, z) => this.alt(x, z), (u, q) => casas.some(il => M.cruzaParede(il.pc, u[0] - il.x, u[2] - il.z, q[0] - il.x, q[2] - il.z, (u[1] + q[1]) / 2)), h), T = lv ? lv.T * 1000 : max(60, D / M.ARCO.vel * 1000), n = this.nFle = (this.nFle || 0) % 1e6 + 1;
-        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push({ livre: 1, j, a, b, kf, T, h, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), h: h && r2(h), n }, 160); return;
+        c.fl--; j.tiro = j.golpe = ag; this.gasta(j, 'arco'); this.mudou(j); this.voando.push({ livre: 1, ra: d.ra ? 1 : 0, j, a, b, kf, T, h, t0: ag, u: 0, n }); this.pertoDe(j, { t: 'fl', q: j.id, d: a, p: b, ms: Math.round(T), k: r2(kf), h: h && r2(h), n }, 160); return;
       }
       case 'fz': {                                                  // fazer um feixe de flechas
         if (!pe || !c.feitos.arco) return; if (c.fl >= M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); if (!paga(M.FLECHA.c)) return;
@@ -491,7 +491,7 @@ class Mar {
     if (v.conta.imu > Date.now()) { manda(j, { t: 'av', a: v.conta.n + ' está protegido', b: `Foi derrotado há pouco. Falta ${this.tempo(v.conta.imu - Date.now())}.` }); return false; }
     this.atacou(j, v.conta); return true;
   }
-  // flecha da mira livre: a cada passo, vê quem está no pedaço que ela acabou de voar. Devolve true quando acabou
+  // flecha da mira livre, e a do toque rápido sem ninguém na frente (ra: fere como o toque rápido): a cada passo, vê quem está no pedaço que ela acabou de voar. Devolve true quando acabou
   flechaLivre(f, ag) {
     const { j } = f; if (j.mar !== this) return true; const k = min(f.kf, (ag - f.t0) / f.T), A = M.voo(f.a, f.b, f.u, f.h), B = M.voo(f.a, f.b, k, f.h), dx = B[0] - A[0], dz = B[2] - A[2], L = dx * dx + dz * dz || 1; f.u = k; let m = null, ms = 2;
     const passa = (x, y, z, r, alto, o) => { const s = max(0, min(1, ((x - A[0]) * dx + (z - A[2]) * dz) / L)), h = A[1] + (B[1] - A[1]) * s; if (s < ms && hypot(A[0] + dx * s - x, A[2] + dz * s - z) < r && h > y - .3 && h < y + alto) { ms = s; m = o; } };
@@ -499,7 +499,7 @@ class Mar {
     for (const il of [...this.ils, this.mol]) if (il.mol || il.m && il.ini && (il.atq || hypot(il.x - A[0], il.z - A[2]) < il.m.r + 40)) for (const e of il.ini) passa(e.x, this.altB(e), e.z, e.f.r + .4 + min(.4, e.f.mol ? 0 : e.vs * .06), (e.f.ht || (e.pir ? 1.85 : 1.2) * e.f.e) + .3, { e, il });
     for (const a of this.gado) if (a.jp !== j.id && !(a.mas && a.jan === j.id)) passa(a.x, this.altG(a), a.z, .75 + min(.4, a.vs * .06), .95, { g: a });
     if (!m) return k >= f.kf; const H = [A[0] + dx * ms, A[1] + (B[1] - A[1]) * ms, A[2] + dz * ms]; this.pertoDe(j, { t: 'fh', n: f.n, c: H.map(r2) }, 160);
-    if (m.g) { if (this.podeCacar(j, m.g)) this.fereGado(j, m.g, M.danoFle(j.conta.feitos, 1)[0], j.x, j.z); } else if (m.e) this.fereBicho(j, m.il, m.e, M.danoFle(j.conta.feitos, 1)[0]); else if (this.podeFerir(j, m.v)) { const v = m.v; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.danoFle(j.conta.feitos, 1)[1], 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
+    if (m.g) { if (this.podeCacar(j, m.g)) this.fereGado(j, m.g, M.danoFle(j.conta.feitos, !f.ra)[0], j.x, j.z); } else if (m.e) this.fereBicho(j, m.il, m.e, M.danoFle(j.conta.feitos, !f.ra)[0]); else if (this.podeFerir(j, m.v)) { const v = m.v; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.danoFle(j.conta.feitos, !f.ra)[1], 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
     return true;
   }
   altG(a) { const h = this.alt(a.x, a.z); return a.jan || h < -.3 ? .3 : h; }
