@@ -80,7 +80,7 @@ O que os jogadores jogam fora fica no chão até a ressaca (`ressaca`, em `servi
 
 ## Janelas e tela de jogo
 
-Todas as janelas usam o mesmo vidro escuro (`--vidro`, `.cx`); no computador com gráfico médio ou alto o fundo fica desfocado (`body.fosco`). Com uma janela aberta a tela de jogo some (`#hud.quieta`). A página Criar tem abas (`GOF`), um quadrado por item e a ficha do escolhido (`fichaDe` diz o que mostrar). A missão encolhe para uma linha depois de 7 segundos, menos no começo do jogo. O fps fica escondido: Menu, Ajustes, "Mostrar fps na tela".
+Todas as janelas usam o mesmo vidro escuro (`--vidro`, `.cx`); no computador com gráfico médio ou alto o fundo fica desfocado (`body.fosco`). Com uma janela aberta a tela de jogo some (`#hud.quieta`). O livro de receitas tem abas (`GOF`: Ferramentas, Armas, Roupas, Bancadas, Itens, Ilha e Jangada, cada uma em partes com título; `nivK` escreve o nível ou onde se faz), um quadrado por item e a ficha do escolhido (`fichaDe` diz o que mostrar). A missão encolhe para uma linha depois de 7 segundos, menos no começo do jogo. O fps fica escondido: Menu, Ajustes, "Mostrar fps na tela".
 
 ## Conversa e botões do alto
 
@@ -706,6 +706,8 @@ De quem se pode caçar (`podeCacar`): bicho sem dono e os próprios, sempre. Os 
 **Duas fogueiras (26/12):** a segunda é a coisa `fogueira2`: o que assa nela fica em `c.fgs[id]` e a cozinha, em `c.of[id]` (`cz`). `fogueiras(c)` lista todas, `noCalor` diz se há uma acesa por perto (a chuva é vista em cada uma) e os pedidos `as` e `ap` levam `c`, a escolhida. Na tela, `I.fs` tem uma ficha por fogueira (`poeFogos`): chama, brasa, molhada e apagada são de cada uma. Provas: `fogo2.js`, `fogochuva.js`.
 
 **Guia do tutorial no barco (26/12):** `tutor()` separa `em` (na ilha dela, com o píer inteiro e a jangada parada na praia), `che` (no barco, já encostado: "Desça da jangada") e `bor` (longe: `pPier`, a vaga no píer). `praiaM` diz quanto falta para a praia. No mar, `caminhoR` contorna a própria ilha. Prova: `tutjan.corpo`.
+
+**Evoluir o barco (26/12):** o botão só aparece a 2 m da ponta do píer (`pEvo`), com os pés nele. A janela ainda abre do píer inteiro por Criar, Jangada, Navio.
 
 **Mãos livres (26/12):** `MAO='soco'` é a pessoa que desequipou a arma (`soltaMao`), e `armaDe(f,'soco')` agora é soco mesmo com arma na mochila. Vai aos outros como `w: 5`. Uma arma nova volta a ir para a mão (`novaMao`).
 
