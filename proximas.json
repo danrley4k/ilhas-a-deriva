@@ -1,15 +1,15 @@
 [
   {
-    "n": "Mais leve no celular",
-    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual",
-    "f": 1
-  },
-  {
     "n": "Segunda fogueira",
-    "d": "Ter 2 na ilha, para cozinhar e assar mais"
+    "d": "Ter 2 na ilha, para cozinhar e assar mais",
+    "f": 1
   },
   {
     "n": "Mais leve no computador",
     "d": "Gráfico Alta mais fluido em computador sem placa de vídeo separada"
+  },
+  {
+    "n": "Mais leve no celular",
+    "d": "Mais quadros por segundo em aparelhos simples, sem mudar o visual"
   }
 ]

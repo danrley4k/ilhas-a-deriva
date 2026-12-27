@@ -9,7 +9,7 @@ const VAZIAS = new Set('com sem que dos das nos nas uma uns umas para por mais a
 const palavras = f => new Set(String(f).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(p => p.length > 2 && !VAZIAS.has(p)));
 const igual = (a, b) => { let n = 0; for (const p of a) if (b.has(p)) n++; return n > 0 && n / (a.size + b.size - n) >= .6; };
 // o que é só do dono do jogo também não: SO_DONO sai da lista e do arquivo guardado. Publicação cujo título começa com "Interno:" não entra
-const FORA = /falta ligar|respingo e fogo macios, com folhas/i, SO_DONO = /\/admin|painel do dono|^dono (constroi|constrói)|^interno:/i;
+const FORA = /falta ligar|respingo e fogo macios, com folhas|^A fogueira pode ficar dentro de casa, no piso, e/i, SO_DONO = /\/admin|painel do dono|^dono (constroi|constrói)|^interno:/i;
 let ANTES = [];
 function semRepetir(l) { const vi = [], o = []; for (const x of [...l].reverse()) { const t = []; for (const f of x.t) { if (FORA.test(f)) continue; const p = palavras(f); if (vi.some(q => igual(p, q))) continue; vi.push(p); t.push(f); } if (t.length) o.push({ em: x.em, t }); } return o.reverse(); }
 // das frases de uma versão, só as que ainda não tinham saído. Se nenhuma é nova, vão todas
