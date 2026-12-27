@@ -20,7 +20,7 @@ const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262
 // o que a pessoa tem para pôr no fogo
 class Mar {
   constructor(id, jogo) {
-    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.res = 0; this.resA = false; this.voando = []; this.gado = []; this.tub = []; this.tiros = []; this.cors = []; this.mol = { i: NILHAS, mol: 1, x: 0, z: 0, ini: [] }; this.polvos = []; this.ev = null; this.evProx = Date.now() + M.EV_1; this.nv = { f: 0, ate: Date.now() + M.NAVIO.primeira * 1000, id: 0 }; this.vazioDesde = Date.now();
+    this.id = id; this.jogo = jogo; this.js = new Map(); this.prox = 1; this.bolsas = []; this.res = 0; this.resA = false; this.voando = []; this.gado = []; this.tub = []; this.tiros = []; this.cors = []; this.tmp = null; this.tmpA = this.tmpN = 0; this.mol = { i: NILHAS, mol: 1, x: 0, z: 0, ini: [] }; this.polvos = []; this.ev = null; this.evProx = Date.now() + M.EV_1; this.nv = { f: 0, ate: Date.now() + M.NAVIO.primeira * 1000, id: 0 }; this.vazioDesde = Date.now();
     this.ils = M.LUGARES.map(([x, z], i) => ({ i, x, z, m: null, conta: null, pc: new Map(), online: false, hp: [], volta: new Map(), cxs: [], ini: [], est: 0, t: 0, sink: 0, fora: 0, fim: 0 }));
     M.tesouros().forEach((k, i) => { const il = this.ils[CASAS + i]; il.m = M.MOLDES[k]; this.povoa(il); });
     this.povoaTubaroes();
@@ -172,7 +172,7 @@ class Mar {
   entra(j, pos) {
     if (M.temBarco(j.conta) && j.conta.lugar && j.conta.lugar.mar === this) this.entraVaga(j, pos, this.ils[j.conta.lugar.i]);
     j.mar = this; j.x = pos.x; j.z = pos.z; j.yaw = pos.yaw || 0; j.modo = pos.b ? 1 : 0; j.d = null; j.veio = pos.v || null; j.jg = pos.j ? [pos.j[0], pos.j[1]] : null; j.car = pos.ca ? pos.ca[0] : 0; j.cc = pos.ca ? [pos.ca[0], pos.ca[1], pos.ca[2], 0] : null; j.parado = false; j.mudou = false; j.ep++; j.folga = 60; j.anda = Date.now(); j.ve = new Set(); j.assin = new Set([NILHAS]); j.ven = 0; j.fundo = 0; j.arr = null; j.ver = null; j.chegou = Date.now(); j.imune = Date.now() + 3000; j.hp = Math.round(min(1, j.conta.corpo.v / maxV(j.conta)) * 100); this.js.set(j.id, j);
-    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca, j: pos.j, em: pos.em, h: pos.h, hb: pos.hb }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)), ev: this.fotoEvento(), nv: this.fotoNavio() });
+    const l = j.conta.lugar; manda(j, { t: 'mar', id: this.id, s: Date.now(), eu: j.id, cor: j.cor, fe: j.conta.fem || 0, vi: j.conta.vis, ep: j.ep, casa: l && l.mar === this ? l.i : null, pos: { x: r2(pos.x), z: r2(pos.z), y: r2(pos.yaw || 0), b: pos.b ? 1 : 0, ca: pos.ca, j: pos.j, em: pos.em, h: pos.h, hb: pos.hb }, ils: this.ils.filter(i => i.m).map(i => this.receita(i)), bo: this.bolsas.map(b => this.desenho(b)), ev: this.fotoEvento(), nv: this.fotoNavio(), tm: this.fotoTmp() });
     this.mandaSoltas(j); this.gadoEntra(j); this.visao(j); for (const o of this.js.values()) if (o.tom) this.avisaTombo(o, j); if (this.jogo.historico) this.jogo.historico(j);      // as conversas das últimas 24 horas, daqui e do global
   }
   sai(j) { j.psc = null; this.soltaLeme(j); this.gadoSai(j); this.js.delete(j.id); j.arr = j.ver = null; const s = JSON.stringify({ t: 'x', id: j.id }); for (const o of this.js.values()) if (o.ve.delete(j.id)) manda(o, s); if (!this.js.size) this.vazioDesde = Date.now(); }
@@ -536,7 +536,7 @@ class Mar {
 
   /* ── coisas no chão: a mochila de quem caiu ou itens soltos (s) ── */
   desenho(b) { const l = [b.id, r2(b.x), r2(b.z), b.n, b.s ? temSem(b) ? { ...b.itens, ...Object.fromEntries(Object.entries(b.sem).map(([k, n]) => ['s:' + k, n])) } : b.itens : 0];      // 's:milho': o saquinho, no nome do modelo dele
-    if (Number.isFinite(b.h)) l.push(r2(b.h)); if (b.s && b.eq && b.eq.length) { if (l.length < 6) l.push(null); l.push(b.eq.map(e => [e.k, e.r])); } return l; }
+    if (Number.isFinite(b.h)) l.push(r2(b.h)); if (b.s && b.eq && b.eq.length) { if (l.length < 6) l.push(null); l.push(b.eq.map(e => [e.k, e.r])); } if (b.cx) { while (l.length < 7) l.push(null); l.push(1); } return l; }      // no fim, 1: é uma caixa da tempestade
   monte(j) { let m = null, md = 3.5; for (const b of this.bolsas) { const d = hypot(b.x - j.x, b.z - j.z); if (b.s && d < md && !(j.d && abs((b.h ?? j.d[2]) - j.d[2]) > 2.4)) { md = d; m = b; } } return m; }
   derruba(j, itens, em, eq, sem) {
     let b = em || this.monte(j); if (!b) { b = { id: this.prox++, x: j.x + sin(j.yaw) * .9, z: j.z + cos(j.yaw) * .9, h: j.d ? j.d[2] : undefined, itens: vazio(), n: '', s: 1, de: j.conta.id, ate: 0 }; this.poeNoChao(b); } if (j.ver && j.ver.chao) j.ver.b = b;
@@ -545,7 +545,7 @@ class Mar {
   /* ── ressaca: 10 minutos depois de alguém deixar algo no chão, o mar leva tudo o que está solto. Avisa 1 minuto antes e conta os últimos 10 segundos.
      A mochila de quem caiu não vai: ela tem os 5 minutos dela. res: quando a onda chega (0 = nada no chão); resA: já avisou ── */
   ressaca(ag) {
-    const l = this.bolsas.filter(b => b.s); if (!l.length) { if (this.resA) this.todos({ t: 'rs', s: -1 }); this.res = 0; this.resA = false; return; }
+    const l = this.bolsas.filter(b => b.s && !b.tp); if (!l.length) { if (this.resA) this.todos({ t: 'rs', s: -1 }); this.res = 0; this.resA = false; return; }
     if (!this.res) this.res = ag + RESSACA; if (!this.resA && this.res - ag < 50e3 || ag - this.res > 5e3) { this.res = ag + 60e3; this.resA = false; }      // o mar ficou vazio e o tempo passou: avisa antes do mesmo jeito
     const s = Math.round((this.res - ag) / 1000); if (s <= 60 && !this.resA) { this.resA = true; this.todos({ t: 'rs', s: 60 }); return; }
     if (s > 0) { if (s <= 10) this.todos({ t: 'rs', s }); return; }
@@ -612,7 +612,7 @@ class Mar {
   lento() {      // uma vez por segundo
     for (const j of this.js.values()) { const c = j.conta; c.tp = (c.tp || 0) + 1; if (c.tp % 30 === 0) this.jogo.contas.suja(c); this.novaMissao(j, Date.now()); tutor.passo(this, j); }
     if ([...this.js.values()].some(j => j.espC)) for (const k of this.js.values()) if (k.jg && k.d) this.chamaCarona(k);
-    this.passoSoltas(Date.now()); this.cuidaBarcos(); this.nasceGado(); this.criaGado(Date.now()); this.chamaPiratas(Date.now()); this.chamaPolvo(); this.chamaCorsario(); this.eventos(Date.now()); this.passaNavio(Date.now());
+    this.passoSoltas(Date.now()); this.cuidaBarcos(); this.nasceGado(); this.criaGado(Date.now()); this.passoTmp(Date.now()); if (!this.tmp) { this.chamaPiratas(Date.now()); this.chamaPolvo(); this.chamaCorsario(); } this.eventos(Date.now()); this.passaNavio(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
     const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink), i.gente || 0]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);
@@ -710,5 +710,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./corsario.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./corsario.js'), require('./tempestade.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };

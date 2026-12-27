@@ -56,7 +56,7 @@ module.exports = {
   voaTiro(k, e, x, z, X, Z, T, a) { const o = JSON.stringify({ t: 'pj', k, e, x: r2(x), z: r2(z), X: r2(X), Z: r2(Z), T: r2(T), a }); for (const w of this.js.values()) if (hypot(w.x - x, w.z - z) < 130 && w.ws.readyState === 1) w.ws.send(o); },
   passoTiros(dt) {
     for (let i = this.tiros.length - 1; i >= 0; i--) {
-      const p = this.tiros[i]; if ((p.t -= dt) > 0) continue; this.tiros.splice(i, 1); if (p.de) { this.caiCanhao(p); continue; }
+      const p = this.tiros[i]; if ((p.t -= dt) > 0) continue; this.tiros.splice(i, 1); if (p.de) { this.caiCanhao(p); continue; } if (p.raio) { this.caiRaio(p); continue; }
       if (p.jan) for (const j of [...this.js.values()]) if (j.jg && j.d && j.d[11] > -90 && hypot(j.jg[0] - p.x, j.jg[1] - p.z) < p.q.a + max(2.1, M.cascoDe(j.conta.feitos).rb * .8) && !this.seguro(j.jg[0], j.jg[1])) this.gastaJ(j, p.jan * (j.conta.feitos.nh ? .66 : 1), 'canhão');
       for (const j of [...this.js.values()]) {
         if (hypot(j.x - p.x, j.z - p.z) > (p.q.a || 1.1) + .35 || this.seguro(j.x, j.z) || altura(this, j) > 2.4) continue; const antes = j.conta.corpo.v; this.fere(j, max(1, Math.round(p.d)), p.tipo, p.q.a ? { y: r2(atan2(j.x - p.ex, j.z - p.ez)), p: 1.2 } : undefined); if (j.mar !== this || !(j.conta.corpo.v < antes)) continue;

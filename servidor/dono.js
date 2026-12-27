@@ -1,6 +1,6 @@
 'use strict';
 /* painel do dono (/admin no chat). Só entra quem passa em eDono: a conta guardada pelo número em dono.json (servidor/porta.js). A página só mostra os botões; quem decide é sempre daqui.
-   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · il { id } vai à ilha dela · lv { id } põe e tira o LIVE em cima do nome dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
+   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · il { id } vai à ilha dela · lv { id } põe e tira o LIVE em cima do nome dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · tp chama a tempestade neste mar, ou para a que está tendo · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
 const M = require('../public/mundo.js'), { novo } = require('./eqbase.js'), { cabe, bauDe, maxV } = require('./contas.js');
 const { hypot, sin, cos, atan2, min, max, abs, PI } = Math, r2 = v => Math.round(v * 100) / 100, manda = (j, o) => { if (j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const inteiro = (v, a, b) => Number.isInteger(v) ? min(b, max(a, v)) : a;
@@ -26,6 +26,7 @@ module.exports = {
       case 'vi': j.ven = 0; Object.assign(c.corpo, { v: maxV(c), f: 100, s: 100 }); this.mostraCorpo(j); this.vidaMudou(j); return av('Vida, fome e sede cheias');
       case 'im': j.imo = !j.imo; manda(j, { t: 'adi', v: j.imo ? 1 : 0 }); return av(j.imo ? 'Você não leva mais dano' : 'Você voltou a levar dano', j.imo ? 'Vale até sair do jogo.' : '');
       case 'bc': delete c.jv; this.mudou(j); manda(j, { t: 'jv', v: M.VIDAJ(c.feitos), d: 0 }); return av('Barco consertado');
+      case 'tp': return this.chamaTmp() ? av('Tempestade chamada', 'Começa em 1 minuto, para todo mundo deste mar.') : av('Tempestade parada');
       case 'dl': return void (Number.isFinite(d.em) && (J.apagaFala(j, d.c === 'g' ? 'g' : 'l', d.em) || av('Esta mensagem já saiu')));
       case 'tx': { const x = String(d.x ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 140); if (!x) return; let n = 0; for (const m of J.mares.values()) for (const o of m.js.values()) { manda(o, { t: 'avg', x }); n++; } return manda(j, { t: 'adk', x: n }); }
     }

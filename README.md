@@ -737,6 +737,20 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 - Na tela é um `NAV` com `co` e `i` negativo; a tripulação fica presa ao convés (`lu`, `lw`).
 - Provas: `CORSARIO=3 node -r ./contacrua.js corsariob.js` (o ambiente faz ele vir em 3 segundos).
 
+## Tempestade no mar aberto
+
+`servidor/tempestade.js`. Uma a cada 1 a 2 horas, na mesma hora para todos do mar. A hora sai do relógio (`tmpEm`, em `public/mundo.js`), então reiniciar o servidor não muda nada. A força de cada instante é `tmpF`, a mesma conta no servidor e na página.
+
+- **Fases (`TMP`):** 1 minuto de aviso, 4 minutos de mar bravo e 25 segundos para acalmar.
+- **Onde pega:** só no mar aberto (`marAberto`: a mais de 45 m da praia e fora da zona do Navio Mercante). No píer, perto das ilhas e em barco sem ninguém a bordo não acontece nada.
+- **Onda:** uma a cada 7,6 s. De frente ou de costas para ela o casco não perde nada; de lado, a jangada perde 10% da vida por onda e o navio, de 3,5% (nível 5) a 1,5% (nível 20). Iniciante perde a metade.
+- **Raio:** o lugar aparece marcado 2,4 s antes, um pouco à frente de quem navega. Tira 18 da pessoa e 13% do casco (até 45). Virar ou frear livra.
+- **Caixas:** 4 mais uma por pessoa no mar (até 9), e mais algumas na metade. São bolsas comuns com `cx` e `tp` (quando somem, 3 minutos depois do fim); a ressaca não leva.
+- Enquanto ela dura não aparece navio pirata nem polvo, e os piratas não atacam as casas.
+- Mensagens: `tm` (segundos desde o aviso; vazia quando acaba), `on` (a onda bateu: `k` de lado, `d` dano), `rz` (raio).
+- Na página: `CLI.tp` e `uTmp` guardam a força; ela mexe na altura das ondas (`uMa.x`), no céu, na neblina, na chuva deitada, no vento e no som. No celular há menos chuva e menos borrifo. O painel (`#tmp`) mostra o tempo que falta e a seta de para onde a onda corre.
+- Provas: `node -r ./contacrua.js tempb.js` (regras) e `temp.corpo` com `TEMPESTADE=-20` no ambiente (começa com 20 segundos de aviso já passados).
+
 ## Jangada em qualquer praia
 
 `servidor/solta.js`. Na beira do mar de qualquer ilha, com 20 madeiras e 8 fibras na mochila, a pessoa monta uma jangada simples (Criar, aba Jangada, ou o botão Montar quando está sem barco por perto) e já sai no leme (`jm`).
