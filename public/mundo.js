@@ -11,8 +11,8 @@
   const sorteio = s => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
   const CEL = 1.5, LAVA = [.4, 2.3, 4.4], C = 'caranguejo';
-  const MAR = 1250;       // metade do lado do mapa
-  const NEBLINA = 1180;   // a partir daqui a jangada atravessa para outro mar
+  const MAR = 1550;       // metade do lado do mapa
+  const NEBLINA = 1475;   // a partir daqui a jangada atravessa para outro mar
 
   /* ── formas de ilha ── */
   // T: segundos até a maré cobrir; cx: caixas; ini: bichos; pl: plantas [tipo, quantas, altura, tamanho, raio, espaço, inclinação]
@@ -380,15 +380,15 @@
   // lugares 0 a 7: anel de dentro; 8 a 19: anel de fora; 20 em diante: tesouros. Todo múltiplo de 5 m (o fundo do mar depende disso, veja assa em jogo.js).
   // Entre ilhas de jogadores vizinhas são uns 355 a 375 m (antes de 24/12, 245); de qualquer uma ao tesouro mais perto, uns 200 m, como sempre foi. A rota do Navio Mercante passa a mais de 130 m de todas.
   // Feito por espalha.js: quatro quartos quase iguais (o sorteio dos tesouros gira de um para o outro)
-  const CASAS = 20, DENTRO = 8, VIZINHO = 430, LUGARES = [
-    [510, 20], [300, 315], [-75, 420], [-410, 300], [-405, -60], [-310, -410], [40, -495], [335, -295],
-    [820, 190], [640, 515], [290, 670], [-75, 815], [-420, 660], [-780, 290], [-780, -105], [-665, -480], [-275, -770], [90, -850], [400, -665], [700, -305],
-    [275, 110], [-240, 170], [-245, -200], [140, -270],
-    [395, 510], [545, -185], [700, 20], [565, 330], [825, 405], [-595, 380], [-5, 600], [125, 790], [-240, 545], [-610, 720],
-    [-425, -580], [-530, 90], [-720, 85], [-730, -295], [-865, -555], [525, -395], [-115, -640], [-105, -855], [190, -655], [535, -810],
-    [675, 715], [-965, 95], [-335, -1020], [875, -170]], EVENTOS = 44;      // de EVENTOS em diante: lugares vazios onde surgem as ilhas de evento. VIZINHO: até que distância duas ilhas de jogador são vizinhas
+  const CASAS = 20, DENTRO = 8, VIZINHO = 540, LUGARES = [
+    [640, 25], [375, 395], [-95, 525], [-510, 375], [-505, -75], [-390, -510], [50, -620], [420, -370],
+    [1025, 240], [800, 645], [360, 840], [-95, 1020], [-525, 825], [-975, 360], [-975, -130], [-830, -600], [-345, -960], [110, -1060], [500, -830], [875, -380],
+    [345, 140], [-300, 210], [-305, -250], [175, -340],
+    [495, 640], [680, -230], [875, 25], [705, 410], [1030, 505], [-745, 475], [-5, 750], [155, 990], [-300, 680], [-760, 900],
+    [-530, -725], [-660, 110], [-900, 105], [-910, -370], [-1080, -695], [655, -495], [-145, -800], [-130, -1070], [240, -820], [670, -1010],
+    [845, 895], [-1205, 120], [-420, -1275], [1095, -210]], EVENTOS = 44;      // de EVENTOS em diante: lugares vazios onde surgem as ilhas de evento. VIZINHO: até que distância duas ilhas de jogador são vizinhas
   // qual tesouro vai em cada lugar, sempre o mesmo em todo mar: 0 Mata, 1 Naufrágio, 2 Gelada, 3 Vulcão; iguais longe um do outro. DIF_T é a dificuldade do lugar (veja DIFS).
-  // Toda ilha de jogador tem uma fácil a uns 230 m (a pior, 317 m); as médias ficam no meio do mar e as muito difíceis nas pontas
+  // Toda ilha de jogador tem uma fácil a uns 290 m (a pior, 396 m); as médias ficam no meio do mar e as muito difíceis nas pontas
   const TIPO_T = [3, 2, 3, 2, 1, 1, 2, 0, 3, 0, 0, 2, 1, 3, 0, 1, 3, 1, 2, 0, 1, 3, 0, 2], DIF_T = [1, 1, 1, 1, 0, 0, 2, 0, 3, 0, 1, 2, 0, 3, 0, 0, 2, 2, 3, 2, 1, 2, 0, 3], tesouros = () => TIPO_T.map(k => TESOUROS[k]);
   // a dificuldade é da ilha, não de quem chega: [nome, nível dos bichos e das caixas]. As de evento são todas do nível EV_NV. maisGente: quantos bichos a mais, de n, quando g pessoas estão na ilha (conta até 4)
   const DIFS = [['fácil', 1], ['média', 4], ['difícil', 9], ['muito difícil', 15]], EV_NV = 8, difIlha = i => DIF_T[i - CASAS] ?? -1, nvIlha = i => i >= EVENTOS ? EV_NV : (DIFS[difIlha(i)] || DIFS[0])[1], maisGente = (n, g) => Math.round(n * .33 * (min(4, max(1, g || 1)) - 1));
@@ -434,8 +434,8 @@
      vigia: até que distância da ilha ele mostra os inimigos ao dono (`vigia`, no servidor) */
   const FAROL = [null, { l: 2.6, f: 2.6, t: 2.6, q: 3, p: 3, luz: 10.6, vigia: 80 },
     { l: 3.2, f: 4.2, t: 3.2, q: 3.6, p: 3.4, B: 3.2, Ri: 2.1, Re: 2.45, voltas: 1.7, passo: 3.2, H: 5.44, Rg: 4, sac: 1.7, luz: 11.4, vigia: 270 },
-    { l: 3.8, f: 4.8, t: 3.8, q: 4.2, p: 4, B: 3.8, Ri: 2.4, Re: 2.8, voltas: 4.7, passo: 3.2, H: 15.04, Rg: 4.2, luz: 16.9, vigia: 600 },
-    { l: 4.2, f: 5.2, t: 4.2, q: 4.6, p: 4.4, B: 4.2, Ri: 2.6, Re: 3.1, voltas: 6.7, passo: 3.2, H: 21.44, Rg: 4.7, luz: 23.3, vigia: 1100 },
+    { l: 3.8, f: 4.8, t: 3.8, q: 4.2, p: 4, B: 3.8, Ri: 2.4, Re: 2.8, voltas: 4.7, passo: 3.2, H: 15.04, Rg: 4.2, luz: 16.9, vigia: 750 },
+    { l: 4.2, f: 5.2, t: 4.2, q: 4.6, p: 4.4, B: 4.2, Ri: 2.6, Re: 3.1, voltas: 6.7, passo: 3.2, H: 21.44, Rg: 4.7, luz: 23.3, vigia: 1375 },
     { l: 4.7, f: 5.7, t: 4.7, q: 5.1, p: 4.9, B: 4.7, Ri: 2.9, Re: 3.45, voltas: 8.7, passo: 3.2, H: 27.84, Rg: 5.2, luz: 29.7, vigia: 3000 }];
   const nvFarol = f => f < 0 ? 1 : !(f & 8) ? 0 : f & 256 ? 5 : f & 128 ? 4 : f & 64 ? 3 : f & 32 ? 2 : 1, NV = { farol: 1, farol2: 2, farol3: 3, farol4: 4, farol5: 5 };
   // cercado, por nível: meia largura (l) e meio comprimento (f, t). A porteira fica no meio da frente (+z), com PORTEIRA de meia largura

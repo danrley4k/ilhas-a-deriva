@@ -1764,7 +1764,7 @@ function*terrenoP(m){
  return TER[m.i]=r}
 
 /* ───────── mar e céu ───────── */
-const TX=W*2/1.25,FUNDO=T.DataUtils.toHalfFloat(-12),buf=new Uint16Array(TX*TX).fill(FUNDO),ASSA=[];let texNa=false;
+const TX=W*2/(R.capabilities.maxTextureSize<W*1.6?2.5:1.25),FUNDO=T.DataUtils.toHalfFloat(-12),buf=new Uint16Array(TX*TX).fill(FUNDO),ASSA=[];let texNa=false;
 /* o fundo do mar fica assado em uma textura, para a água saber a profundidade */
 // cada ponto vale 1,25 m e toda ilha fica em um múltiplo de 5 m: o desenho de uma forma serve para todas as ilhas iguais, sem calcular de novo
 const moldeA=m=>{if(ASSA[m.i])return ASSA[m.i];const c=2*W/TX,n=ceil(m.r*1.75/c),l=2*n,d=new Uint16Array(l*l);for(let j=0;j<l;j++)for(let i=0;i<l;i++)d[j*l+i]=T.DataUtils.toHalfFloat(altM(m,(i-n+.5)*c,(j-n+.5)*c));return ASSA[m.i]={n,l,d}};
@@ -6910,20 +6910,23 @@ $('bauB').addEventListener('click',e=>{const b=e.target.closest('.sl'),k=b&&BAR[
 $('qtd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){quanto=+b.dataset.q;pintaBau()}});
 $('pegaT').onclick=()=>{manda({a:'ct'});SOM.pega()};
 /* ───────── mesa de trabalho: tudo que dá para construir, por tipo ───────── */
-let CAIS=0,OG='mao',OK1='';const abreMesa=c=>{fechaAj();CAIS=c;const k=!c&&(comeco()||[])[4],b=bcDe('mesa');b.lv=false;if(c)OG='jang';if(k)receita_('mesa',k);else if(c){b.s=[];b.r='';const q=NIVEIS.find(k=>fichaDe(k).da)||NIVEIS.find(k=>!fichaDe(k).f);if(q)receita_('mesa',q)}pintaMesa();abre('mesa')},bancadaDe=I=>!!I&&!!pertoOf('mesa',3.7,I),naBancada=()=>!!pertoOf('mesa',3.7),
+// MLV: a janela foi aberta pelo botão Criar, e começa no livro (as opções por tipo); pela bancada, começa na mesa com os quadrados
+let CAIS=0,OG='mao',OK1='',MLV=false;const abreMesa=(c,livro)=>{fechaAj();CAIS=c;MLV=!!livro;const k=!c&&(comeco()||[])[4],b=bcDe('mesa');b.lv=MLV;if(c)OG='jang';if(k&&MLV){const g=GOF.find(g=>g[3].includes(k));if(g)OG=g[0]}else if(k)receita_('mesa',k);else if(c){b.s=[];b.r='';const q=NIVEIS.find(k=>fichaDe(k).da)||NIVEIS.find(k=>!fichaDe(k).f);if(q)receita_('mesa',q)}pintaMesa();abre('mesa')},bancadaDe=I=>!!I&&!!pertoOf('mesa',3.7,I),naBancada=()=>!!pertoOf('mesa',3.7),
  // na própria ilha vale o baú também; fora dela, só o que está na mochila
  emCasaA=()=>!!MINHA&&hypot(PL.x-MINHA.x,PL.z-MINHA.z)<MINHA.m.r*1.35,temA=k=>J.inv[k]+(emCasaA()?J.bau[k]:0),raros_=Object.defineProperty(J,'ra',{get:()=>Object.fromEntries(Object.keys(Mundo.RAROS).map(k=>[k,temA('r_'+k)]))}),      // J.ra: os raros que dá para usar aqui
  pagaA=c=>GRA||Object.entries(c).every(([k,n])=>temA(k)>=n);   // CAIS: aberta no píer, só com o que é da jangada
-function abreCriacao(){if(estado!='jogo')return;if(PL.nada){aviso('Saia da água para criar','',1800);return}abreMesa(0)}
+function abreCriacao(){if(estado!='jogo')return;if(PL.nada){aviso('Saia da água para criar','',1800);return}tCria=performance.now();abreMesa(0,true)}
+// o botão Criar abre a janela quando o dedo encosta; ao levantar, o toque caía no que estivesse embaixo e escolhia uma receita sozinho
+let tCria=-1e4;$('mesa').addEventListener('click',e=>{if(performance.now()-tCria<450){e.stopPropagation();e.preventDefault()}},true);
 // as abas: código, nome, ícone e o que tem nelas
 /* o livro de receitas. Cada aba: [nome curto, título, ícone, tudo o que tem nela, as partes: [[título, itens], …]] */
-const GOF=[['mao','Ferramentas','machado',{'Ferramentas':['machado','picareta','enxada','pa','vara'],'Mais fortes':['machado2','picareta2','picareta3'],'Para levar com você':['mochila','cantil','corda']}],
+const GOF=[['mao','Ferramentas','machado',{'Ferramentas básicas':['machado','picareta','enxada','pa','vara'],'Mais fortes':['machado2','picareta2','picareta3'],'Para levar com você':['mochila','cantil','corda']}],
+ ['jang','Jangada','vela',{'Melhorias da jangada':NIVEIS,'Depois do nível 4':['navio']}],
  ['eq','Armas','espada',{'De perto':['lanca','espada','espada2'],'De longe':['arco','flecha'],'Defesa':['escudo']}],
  ['ves','Roupas','colete',{'De couro':['capacete','colete','luvas','calca','botas'],'De metal':['armadura','armadura2']}],
  ['ban','Bancadas','mesa',{'Para fabricar':['mesa','carp','pedr','forja','fogueira'],'Para consertar e melhorar':['bigorna']}],
  ['ite','Itens','barra',{'Para construir':['tabua','tbordo','bloco','pano'],'Metais':['barra','barrao','aco','prego'],'Para o canhão':['bala','polvora']}],
- ['ilha','Ilha','telhado',{'Casa':['lar','cama','bau','tranca','moradores'],'Luzes':['tocha','lampiao','lampPar','poste'],'Água e animais':['chuva','cerca','cocho'],'Píer e farol':['cais','farol']}],
- ['jang','Jangada','vela',{'Melhorias da jangada':NIVEIS,'Depois do nível 4':['navio']}]].map(([g,n,i,s])=>[g,n,i,Object.values(s).flat(),Object.entries(s)]),
+ ['ilha','Ilha','telhado',{'Casa':['lar','cama','bau','tranca','moradores'],'Luzes':['tocha','lampiao','lampPar','poste'],'Água e animais':['chuva','cerca','cocho'],'Píer e farol':['cais','farol']}]].map(([g,n,i,s])=>[g,n,i,Object.values(s).flat(),Object.entries(s)]),
  // embaixo do nome: o nível de quem tem nível (nunca um número solto) ou onde o item é feito
  nivK=k=>FEITIO[k]?'na bancada':ITENS[k]&&foraM(k)?({fn:'na forja',cp:'no carpinteiro',pd:'bancada de pedra'})[foraM(k)]:NIVEIS.includes(k)?'nível '+(NIVEIS.indexOf(k)+2):k=='navio'?(n=>n>4?'nível '+n:'do nível 5 em diante')((barcoA()||{}).n|0):k=='cais'?'nível '+caisAgora():k=='farol'&&nvAgora()?'nível '+nvAgora():'',
  // já tem este equipamento ou um melhor da mesma família, com ele ou no baú
@@ -6969,7 +6972,7 @@ async function pintaAj(){const k=AJP[AJP.length-1],e=$('ajd');$('mesa').classLis
  const tem_=GOF.some(g=>g[3].includes(k)),o=tem_?fichaDe(k):{n:ITENS[k][0].toUpperCase()+ITENS[k].slice(1),i:k,d:ONDE[k]||''},c=o.c||(COISAS[k=='cerca'?'porteira':k]||{}).c||null,P=A[k]||[];$('mesaT').textContent=o.n;
  // no material, o texto de cima seria o mesmo da foto
  e.innerHTML=(tem_||!P.length?`<p>${o.d}</p>`:'')+(P.length?`<ol class="${P.length<2?'um':''}">${P.map(([f,x],i)=>`<li>${f?`<img src="ajuda/${f}.webp" width="640" height="360" alt="" decoding="async">`:''}<p>${P.length>1?`<i>${i+1}</i>`:''}<span>${x}</span></p></li>`).join('')}</ol>`:'')+(c&&Object.keys(c).length?`<h3>O que precisa</h3><div id="ajM">${Object.entries(c).map(([i,n])=>`<button class="${temA(i)<n?'f':''}" data-j="${i}">${ico(i)}<span><b>${nomeN(i,n)}</b><small>${ONDE[i]||''}</small></span><em>${min(temA(i),n)}/${n}</em></button>`).join('')}</div>`:'');e.scrollTop=0}
-$('ajBk').onclick=()=>{if(AJP.length){voltaAj();return}bcDe('mesa').lv=false;SOM.clique();pintaMesa()};for(const q of['mesaB','ajd'])$(q).addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b){e.stopImmediatePropagation();abreAj(b.dataset.j)}});
+$('ajBk').onclick=()=>{if(AJP.length){voltaAj();return}bcDe('mesa').lv=MLV;SOM.clique();pintaMesa()};for(const q of['mesaB','ajd'])$(q).addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b){e.stopImmediatePropagation();abreAj(b.dataset.j)}});
 /* ───────── bancada e forja: a mesa com os quadrados, a seta, o que sai dela e, embaixo, os itens da pessoa ─────────
    bcDe(st): { s: os itens que estão na mesa, r: a receita escolhida a dedo (vazia: vale a primeira que combina), v: a que está aparecendo, lv: o livro de receitas está aberto }. st: 'mesa' ou a oficina (fn, cp, pd, cz).
    Pôr um item na mesa só escolhe: ele continua na mochila até a pessoa mandar fazer, e quem cobra é o servidor */
@@ -6997,12 +7000,12 @@ function qualB(st,op){const b=bcDe(st);if(b.r){const c=custoB(st,b.r);if(c&&!Obj
 const poeH=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}ajeitaB(e)};
 function ajeitaB(e){const g=e&&e.querySelector('.bcI .gr');if(!g||!g.clientWidth)return;const n=g.children.length,W=g.clientWidth,A=g.clientHeight;let m=0,c=5;for(let a=4;a<15;a++){const r=ceil(n/a),s=min(58,(W-(a-1)*5)/a,(A-(r-1)*5)/r);if(s>m){m=s;c=a}}m=max(28,floor(m*2)/2);g.style.gridTemplateColumns=`repeat(${c},${m}px)`;g.style.gridAutoRows=m+'px';g.style.setProperty('--q',m+'px')}
 function pintaMesa(){if(AJP.length)return;if(arrB&&arrB.fant){arrB.sujo=true;return}const b=bcDe('mesa'),lv=b.lv;$('mesa').classList.toggle('livro',lv);
- $('mesaT').textContent=lv?'Receitas':CAIS?'Melhorar a jangada':naBancada()?'Bancada':'Criar';$('ajBk').hidden=!lv;$('mesaC').hidden=!lv;
+ $('mesaT').textContent=lv?MLV?'Criar':'Receitas':CAIS?'Melhorar a jangada':naBancada()?'Bancada':'Criar';$('ajBk').hidden=lv===MLV;$('mesaC').hidden=!lv;
  // terminou o que estava escolhido no começo do jogo: já mostra o próximo passo
- {const p=!CAIS&&(comeco()||[])[4];if(p&&b.r&&fichaDe(b.r).f)receita_('mesa',p)}
+ const passoT=!CAIS&&(comeco()||[])[4]||'';if(passoT&&!lv&&b.r&&fichaDe(b.r).f)receita_('mesa',passoT);
  if(lv){$('ofA').hidden=!!CAIS;const G=GOF.find(g=>g[0]==(CAIS?'jang':OG));
   $('ofA').innerHTML=GOF.map(([g,n,i,l])=>`<button role="tab" data-g="${g}" aria-selected="${g==OG}">${ico(i)}<span>${n}</span>${l.some(k=>fichaDe(k).da&&!temIgual(k))?'<i class="n" title="Dá para fazer algo aqui"></i>':''}</button>`).join('');
-  $('ofG').innerHTML=(CAIS?G[4].slice(0,1):G[4]).map(([t,l])=>`<h4>${t}</h4>`+l.map(k=>{const o=fichaDe(k),nv=nivK(k);return`<button class="ti ${o.f?'ok':o.da?'da':''}" data-k="${k}">${ico(o.i)}<span>${{casco:'Casco',chuva:'Coletor',mesa:'Bancada simples',carp:'De carpinteiro',pedr:'De pedra',mochila:'Mochila',lanca:'Lança',colete:'Colete',capacete:'Capacete',luvas:'Luvas',calca:'Calça',botas:'Botas',tranca:'Tranca',vara:'Vara',machado2:'Machado de ferro',picareta2:'Picareta de ferro',picareta3:'Picareta de ouro',espada2:'Espada de obsidiana',armadura:'Armadura de ferro',armadura2:'Armadura de obsidiana',leme:'Leme',moradores:'Placa',lampPar:'Lampião de parede',cais:'Píer',farol:'Farol'}[k]||o.n}</span>${nv?`<small>${nv}</small>`:''}${o.f||o.ja?`<i class="v" title="${o.f?'Pronto':'Você tem'}">${ico('certo')}</i>`:''}</button>`}).join('')).join('');return}
+  $('ofG').innerHTML=(CAIS?G[4].slice(0,1):G[4]).map(([t,l])=>`<h4>${t}</h4>`+l.map(k=>{const o=fichaDe(k),nv=nivK(k);return`<button class="ti ${o.f?'ok':o.da?'da':''}${k==passoT?' pas':''}" data-k="${k}">${ico(o.i)}<span>${{casco:'Casco',chuva:'Coletor',mesa:'Bancada simples',carp:'De carpinteiro',pedr:'De pedra',mochila:'Mochila',lanca:'Lança',colete:'Colete',capacete:'Capacete',luvas:'Luvas',calca:'Calça',botas:'Botas',tranca:'Tranca',vara:'Vara',machado2:'Machado de ferro',picareta2:'Picareta de ferro',picareta3:'Picareta de ouro',espada2:'Espada de obsidiana',armadura:'Armadura de ferro',armadura2:'Armadura de obsidiana',leme:'Leme',moradores:'Placa',lampPar:'Lampião de parede',cais:'Píer',farol:'Farol'}[k]||o.n}</span>${nv?`<small>${nv}</small>`:''}${o.f||o.ja?`<i class="v" title="${o.f?'Pronto':'Você tem'}">${ico('certo')}</i>`:''}</button>`}).join('')).join('');return}
  const R=recsB('mesa'),op=combinaB('mesa',R),r=qualB('mesa',op),o=r?fichaDe(r):null,c=o&&o.c;OK1=r;if(!b.r)b.s=b.s.filter(k=>temA(k)>0);
  const bt=!o?'':o.f&&r!='lar'&&r!='cerca'?TAMO[r]||NIVO[r]?`<button data-o="mudar">Mudar de lugar</button>`:'<button disabled>Pronto</button>':o.b.map(([n,x,ok,q,leve])=>`<button data-o="${q||r}" data-n="${n}" class="${ok&&!leve?'forte':''}" ${ok?'':'disabled'}>${x}</button>`).join(''),b0=o&&!o.f&&o.b.find(e=>e[2]&&!e[4]),
   ot=b.s.length&&!r?b.s.length==1&&Object.values(OFICINA).find(T_=>Object.values(T_.R).some(R=>R.c[b.s[0]]&&!(b.s[0]=='madeira')))||0:0;
@@ -9919,7 +9922,7 @@ function efeitos(dt){
  naJanela(dt);bau2Vivo(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=!BA2&&PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld();SPA.suja=true}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=62;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=63;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 /* até quantos metros um corpo usa o modelo de perto. Na Alta a conta é pelo tamanho na tela: 32 m foram acertados numa imagem de 1080 linhas; numa menor, o mesmo bicho some em poucos pontos bem antes, e os 10 mil triângulos dele não aparecem */
@@ -10260,7 +10263,7 @@ const cartaE=()=>cc.canvas.width/2/(NEBLINA+34);
 function pintaCarta(){
  const s=cc.canvas.width,c=s/2,e=cartaE(),k=s/max(1,cc.canvas.clientWidth),pr=(x,z)=>[c+x*e,c+z*e],txt=(t,a,b,q,cor)=>{cc.font=`800 ${q*k}px Nunito,system-ui,sans-serif`;cc.textAlign='center';cc.textBaseline='middle';const w=cc.measureText(t).width/2+4*k;a=clamp(a,w,s-w);cc.lineJoin='round';cc.lineWidth=3.5*k;cc.strokeStyle='#2a180cee';cc.strokeText(t,a,b);cc.fillStyle=cor;cc.fillText(t,a,b)};
  cc.clearRect(0,0,s,s);cc.save();cc.beginPath();cc.arc(c,c,c-1,0,7);cc.clip();cc.fillStyle='#dfeef1';cc.fillRect(0,0,s,s);const g=cc.createRadialGradient(c,c,0,c,c,NEBLINA*e);g.addColorStop(0,'#17849b');g.addColorStop(.9,'#0f6379');g.addColorStop(1,'#0f6379');cc.fillStyle=g;cc.beginPath();cc.arc(c,c,NEBLINA*e,0,7);cc.fill();
- cc.strokeStyle='#ffffff14';cc.lineWidth=k;for(const r of[295,590,885])cc.beginPath(),cc.arc(c,c,r*e,0,7),cc.stroke();cc.beginPath();cc.moveTo(c-NEBLINA*e,c);cc.lineTo(c+NEBLINA*e,c);cc.moveTo(c,c-NEBLINA*e);cc.lineTo(c,c+NEBLINA*e);cc.stroke();
+ cc.strokeStyle='#ffffff14';cc.lineWidth=k;for(const r of[1,2,3].map(n=>n*NEBLINA/4))cc.beginPath(),cc.arc(c,c,r*e,0,7),cc.stroke();cc.beginPath();cc.moveTo(c-NEBLINA*e,c);cc.lineTo(c+NEBLINA*e,c);cc.moveTo(c,c-NEBLINA*e);cc.lineTo(c,c+NEBLINA*e);cc.stroke();
  const[px,pz]=pr(PL.x,PL.z);if(DEST){const[a,b]=pr(DEST.x,DEST.z);cc.setLineDash([7*k,6*k]);cc.strokeStyle='#ff8cc4';cc.lineWidth=2.5*k;cc.beginPath();cc.moveTo(px,pz);if(AU&&AU.I===DEST)for(let i=AU.p.length-1;i>=0;i--){const[u,v]=pr(AU.p[i][0],AU.p[i][1]);cc.lineTo(u,v)}else cc.lineTo(a,b);cc.stroke();cc.setLineDash([])}
  for(const I of ISL){const[a,b]=pr(I.x,I.z);if(I===OLHA){cc.fillStyle='#ffffff30';cc.beginPath();cc.arc(a,b,I.m.r*1.5*e+5*k,0,7);cc.fill();cc.strokeStyle='#fff';cc.lineWidth=2*k;cc.stroke()}desenhaIlha(cc,I,a,b,-e,0)}
  const vb=vigia(),ini=inimigos(),dele=new Set(ini.map(e=>e.id));if(vb&&MINHA){const[a,b]=pr(MINHA.x,MINHA.z),r=FAROL[vb.nv].vigia*e;if(vb.nv<5){cc.save();cc.beginPath();cc.arc(c,c,NEBLINA*e,0,7);cc.clip();cc.fillStyle='#ffd35c17';cc.strokeStyle='#ffd35cb0';cc.lineWidth=1.5*k;cc.setLineDash([5*k,5*k]);cc.beginPath();cc.arc(a,b,r,0,7);cc.fill();cc.stroke();cc.restore()}for(const[q,x,z]of vb.b){const[u,v]=pr(x,z);barbatana(cc,u,v,q,(q>8?4.5:1.7)*k)}}

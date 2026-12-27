@@ -6,7 +6,7 @@
 const M = require('../public/mundo.js');
 const { hypot, random, round, floor, min, max, sin, cos, atan2, PI, exp } = Math, r2 = v => round(v * 100) / 100;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
-const CARD = 3, FUNDOS = 26, VE_P = 62, ACORDA = 90, RAZO = -1.15, VOLTA_P = 75;      // VOLTA_P: segundos até um peixe novo entrar no cardume
+const CARD = 3, FUNDOS = 40, VE_P = 62, ACORDA = 90, RAZO = -1.15, VOLTA_P = 75;      // VOLTA_P: segundos até um peixe novo entrar no cardume
 const LUTA_P = { base: .52, lanca: .25, susto: .14 };      // chance de pegar: com a mão, a mais com a lança na mão, e a menos com o cardume assustado
 
 module.exports = {

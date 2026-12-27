@@ -184,11 +184,11 @@ class Jogo {
   foto() {
     const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, ju: m.lugarJ(j), r: this.naCasa(j.conta, m, j.x, j.z, m.lugarJ(j).j), livre: true });
     for (const c of this.contas.m.values()) if (c.volta) vs.push({ c: c.id, m: c.volta.mar.id, x: c.volta.x, z: c.volta.z, y: c.volta.yaw, b: c.volta.b, ju: (({ j, em, dono, u, w, h, hb }) => ({ j, em, dono, u, w, h, hb }))(c.volta), r: c.volta.r, livre: c.volta.livre, ate: c.volta.ate });
-    return { v: 4, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
+    return { v: 5, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
   }
   // quem estava jogando tem 3 minutos para voltar ao mesmo lugar; depois disso entra em casa, sem perder a mochila
   restaura(f) {
-    const ag = Date.now(); if (f.v === 3) f = require('./mudamapa.js')(f); if (f.v !== 4 || ag - f.em > RETOMA) return;      // a versão muda quando o desenho do mar muda: aí todos entram em casa
+    const ag = Date.now(); if (f.v === 4) f = require('./mudamapa.js')(f); if (f.v !== 5 || ag - f.em > RETOMA) return;      // a versão muda quando o desenho do mar muda: aí todos entram em casa
     try {
       for (const s of f.mares) { const m = new Mar(s.id, this); this.mares.set(s.id, m); m.restaura(s); m.vazioDesde = ag + RETOMA - 60e3; }
       for (const l of f.gs || []) { const g = { m: l.map(id => this.contas.m.get(id)).filter(c => c && !c.gr) }; if (g.m.length > 1) { for (const c of g.m) { c.gr = g; c.visto = ag; } this.grupos.add(g); } }
