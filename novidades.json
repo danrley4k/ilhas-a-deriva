@@ -1,9 +1,9 @@
 {
-  "id": "2026-12-27-barco-na-onda",
+  "id": "2026-12-27-piratas-dano",
   "t": [
-    "Conserto: a água não passa mais por cima do convés da jangada e do navio",
-    "Conserto: a onda não derruba mais quem está em cima do barco",
-    "Conserto: nadar perto da praia sem ficar caindo no ar quando a onda passa",
-    "Perto das ilhas as ondas vêm mais compridas, e o barco acompanha cada uma"
+    "Conserto: piratas encostados agora dão dano em quem está no leme do navio grande",
+    "Navio pirata encostado atira de canhão no seu casco: não fique parado do lado dele",
+    "Pirata de espada vai para a borda e bate em quem estiver perto, no convés vizinho",
+    "Conserto: a flecha com mira acerta quem sobe e desce com a onda"
   ]
 }

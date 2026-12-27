@@ -6,7 +6,9 @@
    No bicho: e.es (o especial em andamento), e.ce (segundos até poder usar outro), e.per (segundos que ainda persegue quem sumiu de perto), e.tonto. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
 const { hypot, atan2, sin, cos, min, max, abs, random, exp } = Math, r2 = v => Math.round(v * 100) / 100;
+const noTiro = (mar, j) => j.modo === 1 || !!j.cc || mar.noConves(j.x, j.z) || altura(mar, j) <= 2.4;
 const LONGE_M = 46;      // quantos metros da beira da ilha o bicho ainda nada atrás de alguém
+// acima do chão ou da água parada. Em um barco esse número sobe e desce com a onda, e o leme do navio grande fica a uns 4 m: para tiro, quem está em um barco não usa esta conta (noTiro)
 const altura = (mar, j) => j.d ? j.d[2] - max(mar.alt(j.x, j.z), -.3) : 0;
 
 module.exports = {
@@ -59,7 +61,7 @@ module.exports = {
       const p = this.tiros[i]; if ((p.t -= dt) > 0) continue; this.tiros.splice(i, 1); if (p.de) { this.caiCanhao(p); continue; } if (p.raio) { this.caiRaio(p); continue; }
       if (p.jan) for (const j of [...this.js.values()]) if (j.jg && j.d && j.d[11] > -90 && hypot(j.jg[0] - p.x, j.jg[1] - p.z) < p.q.a + max(2.1, M.cascoDe(j.conta.feitos).rb * .8) && !this.seguro(j.jg[0], j.jg[1])) this.gastaJ(j, p.jan * (j.conta.feitos.nh ? .66 : 1), 'canhão');
       for (const j of [...this.js.values()]) {
-        if (hypot(j.x - p.x, j.z - p.z) > (p.q.a || 1.1) + .35 || this.seguro(j.x, j.z) || altura(this, j) > 2.4) continue; const antes = j.conta.corpo.v; this.fere(j, max(1, Math.round(p.d)), p.tipo, p.q.a ? { y: r2(atan2(j.x - p.ex, j.z - p.ez)), p: 1.2 } : undefined); if (j.mar !== this || !(j.conta.corpo.v < antes)) continue;
+        if (hypot(j.x - p.x, j.z - p.z) > (p.q.a || 1.1) + .35 || this.seguro(j.x, j.z) || !noTiro(this, j)) continue; const antes = j.conta.corpo.v; this.fere(j, max(1, Math.round(p.d)), p.tipo, p.q.a ? { y: r2(atan2(j.x - p.ex, j.z - p.ez)), p: 1.2 } : undefined); if (j.mar !== this || !(j.conta.corpo.v < antes)) continue;
         if (p.q.ven) { const novo = !(j.ven > 0); j.ven = max(j.ven || 0, p.q.ven); if (novo) this.mostraCorpo(j); } if (p.q.len && j.ws.readyState === 1) j.ws.send(JSON.stringify({ t: 'lt', s: p.q.len }));
       }
     }

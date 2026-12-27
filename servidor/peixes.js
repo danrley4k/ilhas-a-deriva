@@ -38,7 +38,7 @@ module.exports = {
       if (s.viv !== (1 << s.n) - 1 && (s.volta -= dt) < 0) { s.volta = VOLTA_P; for (let i = 0; i < s.n; i++) if (!(s.viv & 1 << i)) { s.viv |= 1 << i; break; } }
     }
   },
-  naAguaP(j) { if (!j.d || j.modo === 1) return false; const y = j.d[2]; return j.modo === 2 || this.alt(j.x, j.z) < -.25 && y < -.1; },
+  naAguaP(j) { if (!j.d || j.modo === 1) return false; const y = j.d[2]; return j.modo === 2 || this.alt(j.x, j.z) < -.25 && y < -.1 && !this.noConves(j.x, j.z); },
   livreP(x, z) { return !(this.nv.f && hypot(x - M.NAVIO.x, z - M.NAVIO.z) < 24); },
   fotoPeixes() {
     if (!this.pxs || !this.pxs.size) { for (const j of this.js.values()) if (j.pxN) { j.pxN = 0; manda(j, { t: 'px', l: [] }); } return; }

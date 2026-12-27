@@ -206,7 +206,8 @@ module.exports = {
     const tr = il.ini.filter(e => e.bordo), K = A.K || NB, CV = A.CV || CONVES; A.em = 0; if (!tr.length) return; const c = il.conta, s = sin(A.yaw), q = cos(A.yaw), dentro = (x, z) => [(x - A.x) * q - (z - A.z) * s, (x - A.x) * s + (z - A.z) * q], pes = [], em = [];
     for (const o of this.js.values()) {
       if (!o.d || o.h || o.tom || o.imo || ag < (o.imune || 0) || ag < (o.calma || 0) || this.seguro(o.x, o.z)) continue; const D = hypot(o.x - A.x, o.z - A.z); if (D > TCAN) continue; const [u, w] = dentro(o.x, o.z);
-      if (o.modo === 0 && M.noCasco(K, u, w, .3) && o.d[2] > K.a - .7) { em.push({ o, D, u, w }); A.raiva.set(o.id, ag + 20e3); if (!A.avE) { A.avE = 1; manda(o, { t: 'av', a: A.nvp ? 'Você está no navio pirata!' : 'Você está na balsa dos piratas!', b: 'Todos a bordo vão para cima de você.', al: 1 }); } } else if (D < PERTO || A.raiva.get(o.id) > ag || o.conta.dc === c || this.jogo.noGrupo(c, o.conta)) pes.push({ o, D });
+      if (o.modo === 0 && !o.bh && M.noCasco(K, u, w, .3) && o.d[2] > K.a - .7 - (this.alt(o.x, o.z) < -1 ? 2.2 : 0)) {      // no mar aberto a onda baixa o convés até uns 2 m
+        em.push({ o, D, u, w }); A.raiva.set(o.id, ag + 20e3); if (!A.avE) { A.avE = 1; manda(o, { t: 'av', a: A.nvp ? 'Você está no navio pirata!' : 'Você está na balsa dos piratas!', b: 'Todos a bordo vão para cima de você.', al: 1 }); } } else if (D < PERTO || A.raiva.get(o.id) > ag || o.conta.dc === c || this.jogo.noGrupo(c, o.conta)) pes.push({ o, D });
     }
     A.em = em.length; this.canhaoP(il, A, tr, pes, em, dt);
     for (const e of tr) {
@@ -221,6 +222,8 @@ module.exports = {
       } else {
         const p = pes.reduce((x, y) => !x || y.D < x.D ? y : x, null); if (p) { olha(p.o.x, p.o.z); if ((e.at || e.tipo === 'capitao') && e.cd <= 0 && p.D < 26) { const o = p.o, k = o.modo === 1 ? min(o.d[11], 14) * .35 : o.d[5] > .5 ? min(o.d[5], 6.5) * .3 : 0, y = o.modo === 1 ? o.d[10] : o.d[4]; e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.mira = o.id; e.alvoT = [o.x + sin(y) * k, o.z + cos(y) * k]; continue; } } else e.olha = undefined;
         [tx, tw] = CV[e.art ? 0 : (e.lug + (A.temA || 0)) % CV.length];
+        // navio encostado: quem luta de espada vai para a borda do lado da pessoa e bate se alcançar
+        if (p && A.nvp && !e.at && !e.art && e.tipo !== 'capitao' && p.D < 13) { const [pu, pw] = dentro(p.o.x, p.o.z); tx = pu; tw = pw + (e.lug % 3 - 1) * .9; v = e.f.v * .7; if (e.cd <= 0 && p.o.modo === 0 && hypot(p.o.x - e.x, p.o.z - e.z) < e.f.al) { e.golpe = 0; e.bt = false; e.peca = null; e.bi = 0; e.alvoT = null; e.mira = p.o.id; continue; } }
       }
       let dx = tx - u, dw = tw - w; const d = hypot(dx, dw); if (d > .08) { const k = min(d, v * dt) / d; dx *= k; dw *= k; e.vs = d > .3 ? v : 0; } for (const o of tr) if (o !== e) { const ax = u - o.dk[0], aw = w - o.dk[1], D = hypot(ax, aw); if (D < .7 && D > .01) { dx += ax / D * dt * 1.4; dw += aw / D * dt * 1.4; } }
       e.dk[1] = max(A.wm ?? .5 - K.c, min(K.c - .5, w + dw)); const L = K.meia(e.dk[1]) - .4; e.dk[0] = max(-L, min(L, u + dx));
@@ -229,13 +232,18 @@ module.exports = {
   },
   // o canhão da proa: mira onde o alvo vai estar, e quem muda de rumo escapa. O círculo vermelho mostra onde a bala cai. Com alguém no convés, ninguém atira
   canhaoP(il, A, tr, pes, em, dt) {
-    A.cc -= dt; const e = tr.find(e => e.art) || tr.find(e => !e.at && e.tipo !== 'capitao') || tr[0], l = pes.filter(p => p.D > 9 && p.D < TCAN); if (!l.length || em.length) { A.cc = max(A.cc, 1.4); return; } if (A.cc > 0 || e.golpe >= 0) return;
+    A.cc -= dt; const e = tr.find(e => e.art) || tr.find(e => !e.at && e.tipo !== 'capitao') || tr[0], l = pes.filter(p => p.D > 9 && p.D < TCAN), J = A.nvp && A.f === 1 && !em.length && pes.length && A.j.jg && A.j.d ? A.j : null, enc = J && hypot(J.jg[0] - A.x, J.jg[1] - A.z) < 13; if (!enc && !l.length || em.length) { A.cc = max(A.cc, 1.4); return; } if (A.cc > 0 || e.golpe >= 0) return; if (enc) return this.canhaoLado(il, A, e, J);
     const p = l.reduce((x, y) => y.D - (y.o.modo === 1 || y.o.car ? 14 : 0) < x.D - (x.o.modo === 1 || x.o.car ? 14 : 0) ? y : x), o = p.o, v = o.modo === 1 ? max(-6, min(16, o.d[11])) : min(o.d[5], 6.5), y = o.modo === 1 ? o.d[10] : o.d[4], T = min(2.5, max(1.15, p.D / 19)), k = .6 + random() * .45, s = 1.4 + p.D * .035;
     const K = A.K || NB, sn = sin(A.yaw), cs = cos(A.yaw), dx = o.x - A.x, dz = o.z - A.z, rl = M.dif(A.yaw, atan2(dx, dz)), q = (A.nc || 1) < 3 || abs(rl) < .6 ? 0 : dx * cs - dz * sn > 0 ? 1 : 2, [u, w] = K.can[q], x = A.x + u * cs + w * sn, z = A.z - u * sn + w * cs; A.cc = 6 - min(2, A.nv * .09) + random() * 1.6;      // q: qual canhão. Com três, o da proa ou o do lado em que o alvo está
     for (let b = 0; b < (A.nt || 1); b++) {
       const Tb = T + b * .4, X = o.x + sin(y) * v * Tb * k + (random() - .5) * s * (2 + b), Z = o.z + cos(y) * v * Tb * k + (random() - .5) * s * (2 + b);
       this.tiros.push({ x: X, z: Z, t: Tb, q: { a: 2.4 }, d: min(24, 7 + A.nv * .9), jan: min(34, 9 + A.nv * .9), tipo: 'canhaop', ex: x, ez: z }); this.voaTiro('bomba', e.id, x, z, X, Z, Tb, 2.4); if (b) continue; const m = JSON.stringify({ t: 'cp', i: il.i, k: q || undefined, x: r2(X), z: r2(Z) }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 170) manda(o, m);
     }
+  },
+  // navio encostado de lado: o canhão daquele lado atira no casco, uma bala por vez, na metade virada para ele
+  canhaoLado(il, A, e, j) {
+    const Kj = M.cascoDe(j.conta.feitos), y = j.d[10], s = sin(y), c = cos(y), dx = A.x - j.jg[0], dz = A.z - j.jg[1], u = (dx * c - dz * s > 0 ? 1 : -1) * Kj.l * .7, w = (random() - .5) * Kj.c * .9, X = j.jg[0] + u * c + w * s, Z = j.jg[1] - u * s + w * c, sn = sin(A.yaw), cs = cos(A.yaw), q = -dx * cs + dz * sn > 0 ? 1 : 2, K = A.K, [a, b] = K.can[(A.nc || 1) < 3 ? 0 : q], x = A.x + a * cs + b * sn, z = A.z - a * sn + b * cs, T = 1.15; A.cc = 5.5 + random() * 2;
+    this.tiros.push({ x: X, z: Z, t: T, q: { a: 2.4 }, d: min(24, 7 + A.nv * .9), jan: min(34, 9 + A.nv * .9), tipo: 'canhaop', ex: x, ez: z }); this.voaTiro('bomba', e.id, x, z, X, Z, T, 2.4); const m = JSON.stringify({ t: 'cp', i: il.i, k: (A.nc || 1) < 3 ? undefined : q, x: r2(X), z: r2(Z) }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 170) manda(o, m);
   },
   // a bala de canhão de alguém caiu perto da balsa: fere quem está a bordo e, no mar, gasta o casco. No zero ela afunda com todos
   caiNosPiratas(j, p) {

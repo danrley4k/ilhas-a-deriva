@@ -738,9 +738,11 @@ Com a conversa aberta, `dentroG` põe o `#grupo` dentro do `#cht`, embaixo das a
 - **Quando:** do nível 5 em diante, com vela ou navio, depois de 80 a 170 segundos somados de mar aberto. Saque na mochila e noite encurtam. Não vem junto com o polvo.
 - **Perseguição:** vem de trás, ou de longe pela frente. Atira a até 62 m, com o canhão da proa ou o do lado do alvo. Desiste a 22 m de uma ilha, perto do Navio Mercante, a mais de 260 m por 6 segundos ou depois de 4 minutos.
 - **Abordagem:** com o barco da pessoa parado, ele encosta de lado. Dá para pular de um convés para o outro, ou subir a nado (Subir). Com um inimigo no convés ele para, e todos vão para cima. Canhão, pistola e luta são os da balsa (`reageP` e `canhaoP`): o navio se apresenta como um ataque, com `K` (casco), `CV` (postos), `nc` (canhões) e `il`.
+- **Encostado:** quem tem pistola atira em quem está no leme ou no convés, quem luta de espada vai para a borda e bate em quem alcançar, e o canhão daquele lado acerta o casco a cada 5,5 a 7,5 segundos (`canhaoLado`). Com alguém no convés deles, o canhão para.
+- **Altura:** para tiro, quem está em um barco não conta a altura (`noTiro`, em `servidor/golpes.js`). Antes, o leme do navio do 18 em diante, a uns 4 m da água, deixava a pessoa imune, e a onda fazia o mesmo por instantes. Pelo mesmo motivo, no mar aberto `reageP` aceita quem está no convés deles com a onda embaixo, e a flecha com mira tem 0,8 m de folga para cima e para baixo.
 - **Fim:** sem tripulação, ou com o casco no zero, ele afunda. O saque fica boiando, e quem bateu ganha 15 + 3 por nível em moedas.
 - Na tela é um `NAV` com `co` e `i` negativo; a tripulação fica presa ao convés (`lu`, `lw`).
-- Provas: `CORSARIO=3 node -r ./contacrua.js corsariob.js` (o ambiente faz ele vir em 3 segundos).
+- Provas: `node -r ./contacrua.js piratadano.js` (dano no leme, no convés e no casco, com três tamanhos de onda) e `CORSARIO=3 node -r ./contacrua.js corsariob.js` (o ambiente faz ele vir em 3 segundos).
 
 ## Tempestade no mar aberto
 

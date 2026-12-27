@@ -75,7 +75,7 @@ module.exports = {
         const mx = M.VIDAJ(j.conta.feitos), vi = min(mx, j.conta.jv === undefined ? mx : j.conta.jv), q = min(vi - 1, round(mx * M.POLVO.pega)); if (q >= 1) { this.gastaJ(j, q); for (const o of this.naJangadaDe(j)) manda(o, { t: 'av', a: 'O polvo agarrou o barco!', b: `Tirou ${q} de vida. Corte os tentáculos antes que ele quebre tudo.`, al: 1 }); } continue;
       }
       // quem está no leme ou no porão está protegido: aí o tentáculo desce no próprio barco, e só ele gasta
-      const K = M.cascoDe(j.conta.feitos), S = p.cab.tam || 1, solto = o => o.modo === 0 && !(K.por && o.d && o.d[2] < K.a - .8), gente = this.naJangadaDe(j).filter(solto), ri = p.cab.f.ritmo || 1; p.cd -= dt;
+      const K = M.cascoDe(j.conta.feitos), S = p.cab.tam || 1, solto = o => o.modo === 0 && !(K.por && o.d && (o.bh ? o.bh[0] : o.d[2]) < K.a - .8), gente = this.naJangadaDe(j).filter(solto), ri = p.cab.f.ritmo || 1; p.cd -= dt;
       if (p.cd <= 0) {      // o tentáculo mais perto de alguém levanta e bate onde a pessoa está agora: quem sair dali escapa
         const o = gente.length ? gente[Math.floor(random() * gente.length)] : null, s = sin(p.yaw), c = cos(p.yaw); let b = null, m = o ? 6.5 * S : 99; for (const q of p.br) if (q.hp > 0 && q.golpe < 0) { const d = o ? hypot(q.x - o.x, q.z - o.z) + random() * 1.5 : random(); if (d < m) { m = d; b = q; } }
         if (b) { let u, w; if (o) { const X = o.x - p.x, Z = o.z - p.z; u = X * c - Z * s; w = X * s + Z * c; } else { const X = b.x - p.x, Z = b.z - p.z; u = (X * c - Z * s) * .3; w = (X * s + Z * c) * (.7 + random() * .5); } b.lu = { u, w, x: p.x + u * c + w * s, z: p.z - u * s + w * c }; b.golpe = 0; b.bt = false; } p.cd = (gente.length > 1 ? 1.9 : 2.7) / ri + random() * .8;
