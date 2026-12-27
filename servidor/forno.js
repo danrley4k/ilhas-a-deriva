@@ -43,7 +43,7 @@ module.exports = {
     } else {
       if (!soma(f.p)) return; if (!junto) { if (D.xp < M.INICIANTE) return nao('Ilha de iniciante', 'Ninguém leva nada daqui.'); if (D.escudo > ag) return nao('Protegida pelo escudo'); if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Isso começa com ${M.INICIANTE} de experiência.`); }
       const g = {}; for (const k in f.p) { const n = min(f.p[k], cabe(c, k)); if (n <= 0) continue; f.p[k] -= n; if (!f.p[k]) delete f.p[k]; c.inv[k] += n; g[k] = n; } if (!soma(g)) return nao('Mochila cheia');
-      if (!meu && !junto) { c.comSaque = true; if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou ' + z[3], b: Object.entries(g).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g, fj: o === 'fn' ? 1 : o === 'cp' ? 2 : o === 'pd' ? 3 : 4, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
+      if (!meu && !junto) { this.atacou(j, D); c.comSaque = true; if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou ' + z[3], b: Object.entries(g).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g, fj: o === 'fn' ? 1 : o === 'cp' ? 2 : o === 'pd' ? 3 : 4, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
     }
     this.jogo.contas.suja(D); this.mudou(j); this.mandaForno(il, o, id);
   }

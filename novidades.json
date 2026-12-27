@@ -1,7 +1,8 @@
 {
-  "id": "2026-12-26-perto-e-brilho",
+  "id": "2026-12-26-luta-e-escudo",
   "t": [
-    "O botão de abrir, usar ou arrombar só aparece bem perto, e nunca através da parede",
-    "Um brilho fraco mostra qual coisa você vai usar"
+    "Quem derrota outro jogador fica com o nome vermelho brilhando por 10 minutos",
+    "Quem foi derrotado fica 10 minutos protegido. Se atacar alguém, a proteção acaba",
+    "Ilha saqueada ganha um escudo de luz em volta, por 8 horas"
   ]
 }

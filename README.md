@@ -53,7 +53,8 @@ Tudo que aparece na tela tem três versões (Leve, Média e Alta). As regras e o
 - conversas (botão de balão ou Enter): local é o mesmo mar, com balão em cima de quem falou; global é todo mundo; amigos é mensagem direta para quem está online. O local e o global ficam guardados por 24 horas (`conversas.json`, ao lado das contas; até 300 por canal), e quem entra recebe as 80 últimas de cada um com a hora. O que um amigo diz ao outro não é guardado. `/local` e `/global` trocam de canal; com um texto depois, já mandam. 5 mensagens a cada 10 segundos, sem links no local e no global, e cada um pode silenciar quem quiser
 - na aba Amigos: adicionar pelo apelido (a pessoa precisa aceitar), convite por link, grupo e “Ir para o mar dele”, que leva a ilha inteira; a pessoa começa em casa
 - clicar no nome no chat abre o perfil: nível, poder, saques, derrotas, construções e se está jogando. Não mostra o que a pessoa tem no baú nem na mochila
-- quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas (1 hora se o dono estiver online)
+- quem saqueia leva até 20% do baú e não destrói nada; depois a ilha ganha escudo de 8 horas, e uma parede de luz aparece em volta dela para todo mundo ver
+- quem derrota outro jogador fica 10 minutos com o nome vermelho brilhando (`c.rub`); quem foi derrotado fica 10 minutos protegido dos outros jogadores (`c.imu`): golpe, flecha e canhão. Bicho, pirata e mar continuam machucando. Se ele atacar alguém, arrombar um baú, roubar uma bancada ou caçar bicho dos outros, a proteção acaba na hora
 - com menos de 150 de experiência ninguém ataca nem saqueia você
 - o apelido é obrigatório e único: aparece em cima do jogador e da ilha
 - amigos: é preciso ir até a ilha da pessoa e tocar em Adicionar, e ela aceitar. Amigos aparecem no minimapa, mas ainda podem se atacar

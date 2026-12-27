@@ -10,6 +10,8 @@ const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando es
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
 const NTUB = 70, TOCA = 60, FARO = 42, LONGE_T = 120, AVISO_T = 3;      // AVISO_T: segundos que o tubarão ronda de perto antes de atacar
 const VALOR = ['aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
+const MARCA = (+process.env.MARCA || 600) * 1e3;      // quem derrota alguém fica este tempo de nome vermelho (c.rub), e quem foi derrotado, protegido dos outros jogadores (c.imu)
+const falta = t => t > Date.now() ? Math.ceil((t - Date.now()) / 1000) : undefined;
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
@@ -150,7 +152,7 @@ class Mar {
   morre(j, q, n, ja) {                                              // a mochila fica no chão e a pessoa acorda em casa. Em grupo, antes disso, fica caída esperando ajuda (tombo.js)
     if (!ja && this.tomba(j, q, n)) return;
     const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; j.ven = 0; if (j.pl) this.largaLeme(this.js.get(j.pl)); c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; manda(j, { t: 'mo', q, n }); this.larga(c, j.x, j.z, j.d ? j.d[2] : undefined); this.morteEq(j);
-    const f = j.ferido; j.ferido = null; if (f && ag - f.em < 8000 && f.por.mar === this) { f.por.conta.du = (f.por.conta.du || 0) + 1; this.xp(f.por.conta, 25); manda(f.por, { t: 'av', a: 'Você venceu ' + c.n, b: 'A mochila ficou no chão.' }); this.mudou(f.por); }
+    const f = j.ferido; j.ferido = null; if (f && ag - f.em < 8000 && f.por.mar === this) { f.por.conta.du = (f.por.conta.du || 0) + 1; f.por.conta.rub = ag + MARCA; c.imu = ag + MARCA; this.xp(f.por.conta, 25); manda(f.por, { t: 'av', a: 'Você venceu ' + c.n, b: `A mochila ficou no chão. Seu nome fica vermelho por ${this.tempo(MARCA)}.` }); this.mudou(f.por); this.marcou(f.por); this.marcou(j); }
     b.v = maxV(c); b.f = max(b.f, 60); b.s = max(b.s, 60); this.mudou(j); this.jogo.voltaPraCasa(j); j.mar.mostraCorpo(j); j.mar.vidaMudou(j);
   }
 
@@ -439,7 +441,7 @@ class Mar {
   }
   xp(c, n) { const a = c.xp; c.xp = min(1e7, c.xp + n); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE) manda(c.j, { t: 'av', a: 'Você não é mais iniciante', b: 'Agora outros jogadores podem visitar e saquear, e você também.' }); if (c.j) c.j.sujo = true; this.jogo.contas.suja(c); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE && c.lugar) c.lugar.mar.avisaIlha(c.lugar.mar.ils[c.lugar.i]); }
   // como os outros veem uma pessoa
-  quem(o) { return { t: 'q', id: o.id, n: o.conta.n, s: o.cor, fe: o.conta.fem || 0, vi: o.conta.vis, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100, fu: o.fur || undefined }; }
+  quem(o) { return { t: 'q', id: o.id, n: o.conta.n, s: o.cor, fe: o.conta.fem || 0, vi: o.conta.vis, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100, fu: o.fur || undefined, rb: falta(o.conta.rub), im: falta(o.conta.imu) }; }
   mudou(j, ilha) { j.sujo = true; this.jogo.contas.suja(j.conta); const H = j.conta.dc; if (H && H.mor.length) for (const o of this.jogo.gente(H)) if (o.j) o.j.sujo = true; const l = j.conta.lugar; if (ilha && l) l.mar.avisaIlha(l.mar.ils[l.i]); }
   pertoDe(j, o) { const s = JSON.stringify(o); for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 90) manda(q, s); }
 
@@ -451,12 +453,17 @@ class Mar {
     if (e.po) this.feriuPolvo(j, e);
   }
   // as regras da luta entre jogadores, iguais para golpe e flecha
+  // mudou a cor do nome ou a proteção: quem está vendo a pessoa recebe de novo os dados dela
+  marcou(j) { this.jogo.contas.suja(j.conta); j.sujo = true; for (const o of this.js.values()) if (o !== j && o.ve.has(j.id)) manda(o, this.quem(j)); }
+  // quem está protegido e ataca alguém (de perto, com flecha, canhão, arrombando ou roubando) perde a proteção na hora
+  atacou(j, de) { const c = j.conta; if (!(c.imu > Date.now())) return; c.imu = 0; this.marcou(j); manda(j, { t: 'av', a: 'Sua proteção acabou', b: `Você atacou ${de.n}. Agora podem atacar você.` }); }
   podeFerir(j, v) {
     const c = j.conta;
     if (this.seguro(j.x, j.z) || this.seguro(v.x, v.z)) { manda(j, { t: 'av', a: 'Área segura', b: 'Perto do Navio Mercante ninguém pode atacar ninguém.' }); return false; }
     if (c.xp < M.INICIANTE || v.conta.xp < M.INICIANTE) { manda(j, { t: 'av', a: c.xp < M.INICIANTE ? 'Você ainda é iniciante' : v.conta.n + ' é iniciante', b: `A luta entre jogadores começa com ${M.INICIANTE} de experiência.` }); return false; }
     if (this.jogo.noGrupo(c, v.conta)) { const m = c.dc === v.conta.dc; manda(j, { t: 'av', a: v.conta.n + (m ? ' mora com você' : ' é do seu grupo'), b: m ? 'Quem mora junto não se machuca.' : 'No grupo não há fogo amigo.' }); return false; }
-    return true;
+    if (v.conta.imu > Date.now()) { manda(j, { t: 'av', a: v.conta.n + ' está protegido', b: `Foi derrotado há pouco. Falta ${this.tempo(v.conta.imu - Date.now())}.` }); return false; }
+    this.atacou(j, v.conta); return true;
   }
   // flecha da mira livre: a cada passo, vê quem está no pedaço que ela acabou de voar. Devolve true quando acabou
   flechaLivre(f, ag) {
@@ -474,7 +481,7 @@ class Mar {
   flechas(ag) {
     for (let k = this.voando.length - 1; k >= 0; k--) {
       const f = this.voando[k]; if (f.livre) { if (this.flechaLivre(f, ag)) this.voando.splice(k, 1); continue; } if (f.ate > ag) continue; this.voando.splice(k, 1); const { j, v, e, il } = f; if (j.mar !== this) continue;
-      if (v) { if (v.mar !== this || hypot(v.x - f.x, v.z - f.z) > (v.modo === 1 ? 3.4 : 1.9) || this.jogo.noGrupo(j.conta, v.conta)) continue; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.danoFle(j.conta.feitos)[1], 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
+      if (v) { if (v.mar !== this || hypot(v.x - f.x, v.z - f.z) > (v.modo === 1 ? 3.4 : 1.9) || this.jogo.noGrupo(j.conta, v.conta) || v.conta.imu > ag) continue; v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.pertoDe(v, { t: 'pf', id: v.id }); this.fere(v, M.danoFle(j.conta.feitos)[1], 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
       else if (f.g) { if (this.gado.includes(f.g) && hypot(f.g.x - f.x, f.g.z - f.z) < 1.9) this.fereGado(j, f.g, M.danoFle(j.conta.feitos)[0], j.x, j.z); }
       else if (il.ini.includes(e) && hypot(e.x - f.x, e.z - f.z) < e.f.r + 1.5) this.fereBicho(j, il, e, M.danoFle(j.conta.feitos)[0]);
     }
@@ -534,7 +541,7 @@ class Mar {
     if (dono.xp < M.INICIANTE) return nao(dono.n + ' é iniciante', 'Ilhas de iniciantes são protegidas.');
     if (this.jogo.noGrupo(c, dono)) return nao(dono.n + ' é do seu grupo', 'Quem está no grupo não se saqueia.');
     if (dono.escudo > ag) return nao('Ilha com escudo', `Protegida por mais ${this.tempo(dono.escudo - ag)}.`);
-    const ms = ARROMBA * (dono.feitos.tranca ? 2 : 1); j.arr = { il, ate: ag + ms }; manda(j, { t: 'arr', ms }); for (const o of this.jogo.gente(dono)) if (o.j) manda(o.j, { t: 'av', a: c.n + ' está arrombando seu baú!', b: o.j.mar === this ? 'Corra para defender.' : 'Volte para o seu mar.', al: 1 });
+    this.atacou(j, dono); const ms = ARROMBA * (dono.feitos.tranca ? 2 : 1); j.arr = { il, ate: ag + ms }; manda(j, { t: 'arr', ms }); for (const o of this.jogo.gente(dono)) if (o.j) manda(o.j, { t: 'av', a: c.n + ' está arrombando seu baú!', b: o.j.mar === this ? 'Corra para defender.' : 'Volte para o seu mar.', al: 1 });
   }
   noBauDe(j, il) { const b = il.m && il.conta && bauDe(il.conta); return !!b && [b, ...(il.conta.co || []).filter(o => o.k === 'bau2').map(o => [o.x, o.z, 0, o.a | 0])].some(b => this.mesmoAndar(j, il, b[0], b[1], b[3]) && hypot(j.x - il.x - b[0], j.z - il.z - b[1]) < 2.9 && !M.tapado(il.pc, il.conta.dn, j.x - il.x, j.z - il.z, b[0], b[1], j.d && Number.isFinite(j.d[2]) ? j.d[2] + 1 : undefined)); }      // ninguém saqueia através da parede
   arrombado(il) { for (const q of this.js.values()) if (q.arr && q.arr.il === il) return true; return false; }
@@ -562,8 +569,8 @@ class Mar {
     const il = j.arr.il, d = il.conta, c = j.conta; j.arr = null; manda(j, { t: 'arr', ms: 0 }); if (!d || d.escudo > Date.now()) return;
     const parte = {}; let tem = false; for (const k of M.ITENS) { parte[k] = M.ehRaro(k) ? 0 : floor(d.bau[k] * M.PARTE); if (parte[k]) tem = true; }
     const g = tem ? this.da(j, parte, true) : null; if (!g) { manda(j, { t: 'av', a: 'Baú quase vazio', b: 'Não havia o que levar daqui.' }); return; }
-    for (const k in g) d.bau[k] -= g[k]; c.comSaque = true; c.escudo = 0; d.escudo = Date.now() + (il.online ? 1 : 8) * HORA; this.xp(c, 40);
-    for (const o of this.jogo.gente(d)) if (o.j) { manda(o.j, { t: 'av', a: c.n + ' saqueou seu baú', b: 'Você perdeu uma parte. Sua ilha ganhou escudo por 1 hora.', al: 1 }); o.j.sujo = true; } else { o.recados.push({ q: c.n, g, em: Date.now() }); if (o.recados.length > 10) o.recados.shift(); this.jogo.contas.suja(o); }
+    for (const k in g) d.bau[k] -= g[k]; c.comSaque = true; if (c.escudo > Date.now()) { c.escudo = 0; const l = c.dc.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } else c.escudo = 0; d.escudo = Date.now() + 8 * HORA; this.xp(c, 40);
+    for (const o of this.jogo.gente(d)) if (o.j) { manda(o.j, { t: 'av', a: c.n + ' saqueou seu baú', b: 'Você perdeu uma parte. Sua ilha ganhou um escudo por 8 horas.', al: 1 }); o.j.sujo = true; } else { o.recados.push({ q: c.n, g, em: Date.now() }); if (o.recados.length > 10) o.recados.shift(); this.jogo.contas.suja(o); }
     this.jogo.contas.suja(d); this.mudou(j, true); this.avisaIlha(il);
   }
 

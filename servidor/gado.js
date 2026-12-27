@@ -131,7 +131,7 @@ module.exports = {
     const c = j.conta, o = this.donoG(a), ag = Date.now(), nao = (x, y) => { if (ag - (j.avG || 0) > 1500) { j.avG = ag; manda(j, { t: 'av', a: x, b: y }); } return false; }; if (!o || o === c.dc) return true; const n = nome(a);
     if (this.jogo.noGrupo(c, o)) return nao('É de ' + o.n, 'Vocês estão no mesmo grupo.'); if (this.jogo.contas.saoAmigos(c, o)) return nao('É de ' + o.n, 'Vocês são amigos.');
     if (c.xp < M.INICIANTE || o.xp < M.INICIANTE) return nao(c.xp < M.INICIANTE ? 'Você ainda é iniciante' : o.n + ' é iniciante', 'Cace nas ilhas do tesouro.'); if (o.escudo > ag) return nao('Ilha com escudo', `${n[0].toUpperCase() + n.slice(1)} está sob proteção.`);
-    if (o.abate && o.abate[1] > ag && o.abate[0] >= CACA) return nao('Os animais daqui estão protegidos', `${o.n} já perdeu ${CACA}. Volte em ${this.tempo(o.abate[1] - ag)}.`); return true;
+    if (o.abate && o.abate[1] > ag && o.abate[0] >= CACA) return nao('Os animais daqui estão protegidos', `${o.n} já perdeu ${CACA}. Volte em ${this.tempo(o.abate[1] - ag)}.`); this.atacou(j, o); return true;
   },
   // dano em um animal. j: quem bateu (nulo se foi um pirata); x, z: de onde veio o golpe
   fereGado(j, a, dano, x, z, il) {

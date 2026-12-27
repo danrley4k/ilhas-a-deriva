@@ -559,6 +559,7 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Quanto pesa (só no computador, sem placa de vídeo):** a neblina toda soma de 7 a 15% ao quadro na Leve, perto de metade na água e metade nos cartões. Para baixar mais que isso só tirando cartão, e aí dá para ver.
 
 ## Falta fazer
+- **Escudo da ilha e nome de quem lutou (26/12, à noite):** `mEsc`, em `public/jogo.js`: parede de luz em volta da ilha saqueada (8 horas), uma casca só, com as três versões pela conta (`uQe`). `placa(nome, cor, st)`: nome vermelho que pulsa (st 1, derrotou alguém), contorno azul com escudo (st 2, protegido). Funcionam assim; se quiser caprichar, mantenha `st` e o tamanho da casca (`I.m.r*1.32`).
 - **Brilho do que a pessoa vai usar (26/12):** `mBri` e `BRI`, em `public/jogo.js`: hoje é o mesmo anel com luz fraca nas três versões. Pedido do dono: brilho fraco, só para diferenciar a coisa que está perto. Um desenho só; o tamanho de cada tipo está em `RBRI`.
 - **Atenção com a sombra (25/12):** a pessoa agora escolhe a sombra separada da qualidade. Pode existir Leve com sombra de verdade e Alta com a mancha simples. Pergunte por `QA.som` (tem sombra) e `QA.suave` (sombra macia), nunca por `QL`. O reflexo do mar também pode estar desligado na Alta (`QA.re===false`).
 - **Horta em pedaços (25/12):** a minha horta agora são várias malhas (`I.hts`), e não mais `I.cog`. Em `I.cog` ficaram só os móveis, baús, tanque e lampiões; a dos vizinhos continua inteira nele.
