@@ -114,7 +114,10 @@ class Jogo {
   conversas() { this.poda(); return { g: this.geral, l: [...this.locais] }; }
   leConversas(o) { const vale = l => (Array.isArray(l) ? l : []).filter(m => m && typeof m.n === 'string' && typeof m.x === 'string' && Number.isFinite(m.em)).slice(-GUARDA); this.geral = vale(o.g); for (const [k, l] of o.l || []) this.locais.set(k, vale(l)); this.poda(); }
   poda() { const de = Date.now() - 864e5; while (this.geral.length && (this.geral[0].em < de || this.geral.length > GUARDA)) this.geral.shift(); for (const [k, l] of this.locais) { while (l.length && (l[0].em < de || l.length > GUARDA)) l.shift(); if (!l.length) this.locais.delete(k); } }
-  guardaFala(l, c, x, ag) { l.push({ n: c.n, x, em: ag }); this.falou = true; if (l.length > GUARDA) l.shift(); }
+  // devolve a hora da mensagem, que é também o número dela: nunca duas iguais na mesma conversa
+  guardaFala(l, c, x, ag) { const u = l[l.length - 1], em = u && u.em >= ag ? u.em + 1 : ag; l.push({ n: c.n, x, em }); this.falou = true; if (l.length > GUARDA) l.shift(); return em; }
+  // o dono do jogo exclui uma mensagem do local ou do global: sai do que está guardado e da tela de todo mundo (servidor/dono.js confere quem pediu)
+  apagaFala(j, c, em) { const l = c === 'g' ? this.geral : this.locais.get(j.mar.id), i = l ? l.findIndex(m => m.em === em) : -1; if (i < 0) return false; l.splice(i, 1); this.falou = true; const s = JSON.stringify({ t: 'chd', c: c === 'g' ? 'g' : 'l', em }); for (const m of c === 'g' ? this.mares.values() : [j.mar]) for (const q of m.js.values()) manda(q, s); return true; }
   historico(j) { this.poda(); const f = l => (l || []).slice(-80).map(m => [m.n, m.x, m.em]); manda(j, { t: 'chh', g: f(this.geral), l: f(j.mar && this.locais.get(j.mar.id)) }); }
   fala(j, d) {
     const c = j.conta, ag = Date.now(), av = (a, b) => manda(j, { t: 'av', a, b: b || '' }), x = String(d.x ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); if (!x || /^\/admin\b/i.test(x)) return;      // o comando do dono nunca vira mensagem
@@ -124,8 +127,8 @@ class Jogo {
       manda(o.j, { t: 'ch', c: 'a', o: c.id, n: c.n, x }); manda(j, { t: 'ch', c: 'a', o: o.id, n: c.n, x, eu: 1 }); return;
     }
     if (/https?:|www\.|\.(com|net|org|gg|io|br|me|ly)\b/i.test(x)) return av('Links não são permitidos', 'No chat local e no global.');
-    if (d.c === 'l') { let l = this.locais.get(j.mar.id); if (!l) this.locais.set(j.mar.id, l = []); this.guardaFala(l, c, x, ag); const s = JSON.stringify({ t: 'ch', c: 'l', i: j.id, n: c.n, x }); for (const q of j.mar.js.values()) manda(q, s); }
-    else if (d.c === 'g') { this.guardaFala(this.geral, c, x, ag); const s = JSON.stringify({ t: 'ch', c: 'g', i: j.id, n: c.n, x }); for (const m of this.mares.values()) for (const q of m.js.values()) manda(q, s); }
+    if (d.c === 'l') { let l = this.locais.get(j.mar.id); if (!l) this.locais.set(j.mar.id, l = []); const em = this.guardaFala(l, c, x, ag), s = JSON.stringify({ t: 'ch', c: 'l', i: j.id, n: c.n, x, em }); for (const q of j.mar.js.values()) manda(q, s); }
+    else if (d.c === 'g') { const em = this.guardaFala(this.geral, c, x, ag), s = JSON.stringify({ t: 'ch', c: 'g', i: j.id, n: c.n, x, em }); for (const m of this.mares.values()) for (const q of m.js.values()) manda(q, s); }
   }
   // leva a ilha para o mar do amigo. A pessoa começa em casa: até o amigo, é de jangada
   mudaMar(j, id) {
