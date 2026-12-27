@@ -584,13 +584,27 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Peso, só durante a cena:** 4 ou 5 chamadas (Leve 4, sem a luz). Triângulos: até 800, 5 mil e 17 mil (Leve, Média e Alta), a maior parte as moedas, que são uma chamada só.
 - Os torrões em volta de qualquer buraco saíam pretos; agora têm a cor da terra de cima (`sobrasC`).
 
+## Mar que brilha de noite (27/12)
+- **`U.uBi`** (0 de dia, perto de 1 na noite fechada, um pouco diferente a cada noite) e **`U.uBiN`** (lugar e força do brilho em volta de quem joga), postos por `brilhaMar(dt)`. Perguntam por eles: o mar (`mar`), a esteira dos barcos (`mRas`), a água que pula (`mLen`) e o aro de espuma (`mAro`).
+- Acende azul: a onda que quebra na praia, os anéis na água (`ondinha`, então vale também para quem nada perto, peixe e queda), a esteira e a proa de todos os barcos, e o lugar de quem nada ou anda no raso, mais forte quanto mais a pessoa se mexe. As gotas mudam de cor em `gotaC()`: **use essa função no lugar de `'#f2fbff'` em gota nova.**
+- A mancha de luz sai da mesma conta dos anéis (`anela`, agora com quatro números; o quarto é a luz).
+- **Peso:** nenhuma chamada nem triângulo a mais. De dia a conta não é feita. De noite, de 1% a 5% do tempo do quadro, medido sem placa de vídeo, nas três versões.
+
+## Aurora na ilha gelada (27/12)
+- **`mAur`**: cortinas de luz verde e roxa que ondulam no céu, uma chamada só (2 cortinas na Leve, 3 na Média e 4 na Alta, com mais raios), 672 triângulos no máximo. Fica atrás das nuvens e na frente das estrelas.
+- **`aurora(dt)`** decide a força (`uAu`): só de noite, com o céu limpo, perto de uma ilha gelada (aparece inteira a menos de 70 m da margem e some aos 260 m), em mais ou menos 6 de cada 10 noites. A noite sai do relógio do servidor, então é a mesma para todos.
+- **`tingeAu()`**, no fim de `clima`, deixa a neve um pouco verde. **`CEUS` não mudou.**
+- **Peso:** nada longe do gelo, de dia ou em noite sem aurora. Com ela, de 3% a 10% do tempo do quadro, medido sem placa de vídeo.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
 - **Barco machucado:** quem entra no jogo com o barco já machucado pede a montagem no primeiro quadro (`fereB`, pela fila `prepara`). Se a tela de carregamento chamar `feridas(0)` e esvaziar a fila antes de abrir, ele já aparece pronto.
 - **Parede que cai:** nada a preparar. Usa o material da casa (`mLar`) e é montada na hora da queda.
 - **Baú enterrado:** `fazBen()` (em `MONTA`) monta o grupo da qualidade escolhida.
-- Vêm nas próximas publicações, com o nome escrito aqui: mar que brilha de noite e aurora na ilha gelada.
+- **Mar que brilha de noite:** nada a preparar. Está dentro dos materiais do mar, que já são aquecidos.
+- **Aurora:** nada a montar. `mAur` já nasce na cena, e o material é aquecido com os outros por `aqueceP`.
+- As seis peças desse pedido estão no ar.
 
 ## Falta fazer
 - **Tempestade no mar aberto (27/12), a pedido do dono:** as três versões já funcionam com o que existia: ondas maiores (`uMa.x`), água mais escura com espuma na crista (`uTmp`), céu e nuvens escuros, chuva deitada (`uVe`) e o risco do raio caindo na água (`RAL`, em `precipita`). Falta, se couber no desempenho: espuma comprida riscada pelo vento, borrifo na proa quando ela fura a onda, e a caixa de naufrágio própria (hoje é o baú de sempre meio afundado, `boiaCx`): caixote quebrado com tábuas e corda em volta. Para ver: `/admin`, Mais, Chamar uma tempestade.
