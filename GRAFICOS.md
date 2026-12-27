@@ -577,12 +577,20 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - É só cena: a regra continua no servidor e os pedaços não batem em ninguém. `CAI` guarda os que estão caindo ou no chão; `caiPar(dt)` anda com eles.
 - **Peso:** nada com a casa em pé. Na queda, no máximo 12, 18 e 30 pedaços (Leve, Média e Alta), uma chamada cada, por uns 12 segundos. Acima de 55 m não monta.
 
+## Baú enterrado (27/12)
+- **`sobeBau(d,fim)`**, chamada por `chegaCava` quando a escavação acha o baú: a terra treme, um baú velho (madeira gasta, ferrugem, limo e raízes, por cima do baú de sempre: `velhoG`) sobe do buraco, a tampa abre, sai a luz do ouro e as moedas pulam, quicam e vão para quem achou. Dura uns 8 segundos e o baú volta para a terra.
+- **O som, o "+N moedas" e o aviso agora saem quando a tampa abre** (`fim`), 1,2 segundo depois da mensagem do servidor. A regra não mudou: as moedas já entraram na conta antes.
+- Há um grupo só (`BEN`); achar outro antes do fim recomeça a cena no lugar novo. Só quem achou vê.
+- **Peso, só durante a cena:** 4 ou 5 chamadas (Leve 4, sem a luz). Triângulos: até 800, 5 mil e 17 mil (Leve, Média e Alta), a maior parte as moedas, que são uma chamada só.
+- Os torrões em volta de qualquer buraco saíam pretos; agora têm a cor da terra de cima (`sobrasC`).
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
 - **Barco machucado:** quem entra no jogo com o barco já machucado pede a montagem no primeiro quadro (`fereB`, pela fila `prepara`). Se a tela de carregamento chamar `feridas(0)` e esvaziar a fila antes de abrir, ele já aparece pronto.
 - **Parede que cai:** nada a preparar. Usa o material da casa (`mLar`) e é montada na hora da queda.
-- Vêm nas próximas publicações, com o nome escrito aqui: baú enterrado, mar que brilha de noite e aurora na ilha gelada.
+- **Baú enterrado:** `fazBen()` (em `MONTA`) monta o grupo da qualidade escolhida.
+- Vêm nas próximas publicações, com o nome escrito aqui: mar que brilha de noite e aurora na ilha gelada.
 
 ## Falta fazer
 - **Navio pirata do mar aberto (27/12), a pedido do dono:** usa o barco de nível 12 dos jogadores com a vela preta (`COD`, em `servidor/corsario.js`), nas três versões. Falta o que faça dele um navio pirata de longe: caveira na vela, bandeira preta, casco mais escuro e remendado. O casco (`casco(12)`) não pode mudar de medida: a tripulação anda por ele.
