@@ -1,10 +1,7 @@
 {
-  "id": "2026-12-27-muralha-alta",
+  "id": "2026-12-27-muralha-botao",
   "t": [
-    "Muralha mais alta: escolha Normal, Alta ou Muito alta no botão de altura",
-    "Pedra nível 2: escura, com cintas de ferro, aguenta mais que o dobro da pedra",
-    "Para melhorar, toque no trecho que já existe: subir cobra só a diferença",
-    "O canhão ficou mais forte contra a muralha"
+    "Conserto: com a muralha completa, o botão de melhorar e remover estava travado em Criar"
   ],
   "r": 1
 }
