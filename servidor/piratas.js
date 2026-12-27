@@ -23,6 +23,7 @@ const TCAN = 62, PERTO = 24;      // alcance do canhão deles, e de que distânc
 module.exports = {
   /* ── quando atacam: só com o dono jogando e perto de casa. O relógio para enquanto ele não está ── */
   chamaPiratas(ag) {
+    if (this.jogo.recente(180e3)) return;      // acabou de atualizar: 3 minutos de paz
     for (let i = 0; i < CASAS; i++) {
       const il = this.ils[i], c = il.conta, j = c && c.j; if (!j || il.atq || j.mar !== this || ag - j.mexeu > 90e3) continue;
       if (c.xp < M.INICIANTE || !bauDe(c) || c.escudo > ag) continue; let n = 0; for (const k of M.ITENS) n += c.bau[k]; if (n < 10) continue;

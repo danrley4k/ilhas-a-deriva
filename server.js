@@ -64,7 +64,8 @@ const servidor = http.createServer((req, res) => {
   const a = arquivos.get(url);
   if (!a) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Não encontrado'); return; }
   const h = { 'content-type': a.tipo, etag: a.tag, 'cache-control': a.fixo ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', vary: 'accept-encoding' };
-  if (req.headers['if-none-match'] === a.tag) { res.writeHead(304, h).end(); return; }
+  const pf = a.tipo.startsWith('text/html') && /(?:^|;\s*)ilhas_perfil=1/.test(req.headers.cookie || ''); if (pf) h['document-policy'] = 'js-profiling';      // celular lento: deixa a página ver quais funções dela mais gastam (perfilX, em jogo.js)
+  if (!pf && req.headers['if-none-match'] === a.tag) { res.writeHead(304, h).end(); return; }
   const gz = a.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
   if (gz) h['content-encoding'] = 'gzip';
   const c = gz ? a.gz : a.b; h['content-length'] = c.length;
@@ -78,6 +79,7 @@ const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0
 const VEL = +process.env.TESTE_VEL || 1;
 const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], pt = il && il.m && M.porto(M.nvCais(mascara(j.conta))), porto = pt && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < pt[0] + 30 ? f.nau ? pt[1] : M.PORTO_J : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * (f.nau ? M.VELN(f.nau) * 1.12 : M.VELJ(f, 1)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35); };
 function posicao(j, d) {
+  if (j.graca && d.e === j.ep) { j.graca = 0; j.imune = Math.max(j.imune || 0, Date.now() + 8000); }      // voltou de uma atualização: 8 segundos sem levar dano, contados de quando a tela dela abriu
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
   const p = []; for (let i = 0; i < 12; i++) { const v = d.p[i]; if (typeof v !== 'number' || !Number.isFinite(v)) return; p.push(Math.min(LIM[i][1], Math.max(LIM[i][0], v))); }
   const ag = Date.now(), c = j.conta, tem = M.temBarco(c);
@@ -198,7 +200,7 @@ servidor.listen(PORTA, HOST, () => console.log(`Ilhas à Deriva ${versao} em htt
 /* atualização: quem está jogando recebe um aviso com contagem curta e só depois o servidor desliga. A página pausa, espera o servidor novo (1 a 2 s) e continua do mesmo lugar. O systemd espera (até 90 s) */
 const AVISO = process.env.AVISO !== undefined ? +process.env.AVISO : process.env.NODE_ENV === 'production' ? 5 : 0; let fecha_ = 0, novas_ = null;
 const avisoFim = () => ({ t: 'atu', s: Math.max(1, Math.round((fecha_ - Date.now()) / 1000)), l: novas_ && novas_.id !== NOV.id ? novas_.t : undefined });
-const desliga = () => { guardaMares(); guardaConversas(); aparelhos.grava(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
+const desliga = () => { jogo.fechando = true; guardaMares(); guardaConversas(); aparelhos.grava(); for (const c of contas.m.values()) if (c.j) contas.suja(c); contas.grava(); for (const ws of wss.clients) ws.close(1012); servidor.close(); setTimeout(() => process.exit(0), 300); };
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => {
   if (fecha_) return; const l = [...wss.clients].map(w => w.j).filter(j => j && j.mar); fecha_ = Date.now() + AVISO * 1e3; if (!AVISO || !l.length) return desliga();
   novas_ = leNovidades(); novas_.t = soNovas(novas_.t); for (const j of l) manda(j, avisoFim()); setTimeout(desliga, AVISO * 1e3);

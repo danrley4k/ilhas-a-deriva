@@ -855,6 +855,18 @@ Teste: `regram.js` (regras) e `criar.js` (navegador).
 - Mochila e baú nunca rolam: `tamBolsa` testa cada número de colunas e fica com o maior quadrado que cabe. Quem mudar o cabeçalho, os títulos ou o rodapé dessa janela precisa ajustar as medidas fixas lá (há uma rede de segurança que encolhe se passar).
 - `telas.js` e `telabolsa.js`, nos testes, abrem todas as janelas em 13 tamanhos de tela e acusam o que rola ou sai da tela.
 
+## Atualizar sem ninguém perder nada (27/12)
+
+O ariri perdeu coisas quando uma atualização caiu no meio de um ataque de piratas. Regras de agora (`recente`, em `servidor/jogo.js`), valendo por 10 minutos depois que o servidor volta:
+
+- Quem recarrega a página ou cai fora de casa não perde a mochila, e tem 4 min e meio para voltar ao mesmo lugar. Depois disso, ela vai com a pessoa para casa.
+- A mochila de quem morreu, no chão, ganha pelo menos mais 5 minutos (`Mar.restaura`).
+- Quem estava caído esperando ajuda volta de pé, com 35 de vida.
+- Nos 3 primeiros minutos não nasce ataque de pirata nem corsário, e cada um fica 8 segundos sem levar dano, contados de quando a tela dele abre (`j.graca`).
+- Ao desligar (`fechando`), a queda da conexão não conta mais como sair do jogo. Antes, quem estava caído podia perder a mochila de vez, se a gravação das contas passasse bem nessa hora.
+
+Prova: `atualiza.js`.
+
 ## Fechar o jogo por um tempo
 
 `servidor/porta.js`. O dono (conta achada uma vez pelo apelido CR7 e guardada pelo número em `dono.json`, na pasta de dados) vê, em Menu, Conta, o botão **Fechar o jogo**. Todo mundo é avisado e sai em 30 segundos; só o dono entra até ele abrir de novo. Continua fechado mesmo se o servidor reiniciar. `/saude` mostra `aberto` e `dono`.
@@ -1006,6 +1018,10 @@ Medido com `obra.corpo` (quantos pontos cada coisa pinta) e `eco.corpo` (triâng
 ## Raio-x do celular lento (27/12)
 
 `raioX`, em `jogo.js`: no fim do carregamento, em celular de placa fraca ou que já teve queda de quadros (`ilhas-lento`), o jogo mede por até 4,5 segundos quanto custa cada parte do mundo, com a placa terminando cada quadro, e manda (`rx`) sem dizer de quem é. Até três vezes por dia: duas olhando para a frente (cada uma mede uma metade das partes) e uma para trás. Sai em `raio`, no `GET /quedas`. Leitura: `pontos` é o que some quando só 1 ponto é pintado (tesoura); `triângulos`, o que some a mais quando nada é desenhado; `envio` é só a página, sem esperar a placa; `vazio`, sem nada na cena; `sombra`, refazer a sombra; o resto é quanto cada parte tira do quadro. A primeira versão mudava a resolução no meio, e isso sozinho custava mais que o quadro. Prova: `raiox.corpo`.
+
+## Perfil no celular lento (27/12)
+
+`perfilX`: uma vez por dia, depois de 25 segundos de jogo, o navegador anota por mais 25 segundos em que função a página está (JS Self-Profiling, uma olhada a cada 10 ms), e as que mais gastam vão para a mesma lista do raio-x (`perfil: …`), em ms por quadro. Só funciona se a página vier com `document-policy: js-profiling`: o servidor põe isso quando chega o cookie `ilhas_perfil`, que o raio-x deixa e o perfil apaga. Prova: `perfilx.corpo`.
 
 ## Alta no celular, com configuração própria (26/12)
 

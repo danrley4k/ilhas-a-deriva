@@ -30,7 +30,7 @@ class Aparelhos {
     this.tc.push([new Date(ag).toISOString().slice(0, 10), this.versao, g, d.gr, limpa(d.s, 60), x]); if (this.tc.length > MAXT) this.tc.shift(); this.sujo = true; return true;
   }
   raio(j, d, ag = Date.now()) {
-    const g = limpa(d.g, 48), x = limpa(d.x, 900); if (ag - (j.apR || 0) < ESPERAT || !g || !x || ![0, 1, 2].includes(d.gr)) return false; j.apR = ag;
+    const g = limpa(d.g, 48), x = limpa(d.x, 2200); if (ag - (j.apR || 0) < ESPERAT || !g || !x || ![0, 1, 2].includes(d.gr)) return false; j.apR = ag;
     this.rx.push([new Date(ag).toISOString().slice(0, 10), this.versao, g, d.gr, x]); if (this.rx.length > MAXT) this.rx.shift(); this.sujo = true; return true;
   }
   // [[modelo, gráfico, medidas, média, pior, dia], …], do mais lento para o mais rápido

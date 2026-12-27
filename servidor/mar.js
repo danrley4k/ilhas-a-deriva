@@ -95,7 +95,7 @@ class Mar {
       il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k]; il.gente = s.gente || 0; if (s.cv) { il.solo = new M.Solo(s.cv[0]); il.solo.raso(); }
       if (il.nv !== M.nvIlha(i)) { if (il.est) this.fortalece(il, M.nvIlha(i)); else return this.povoa(il); } if (il.gente > 1) this.reforca(il);
     });
-    this.bolsas = f.bolsas.map(b => ({ ...b, itens: { ...vazio(), ...b.itens } })); this.prox = f.prox; this.restauraGado(f.gado || []); this.restauraSoltas(f.sol);
+    this.bolsas = f.bolsas.map(b => ({ ...b, ...(b.ate ? { ate: max(b.ate, Date.now() + 300e3) } : {}), itens: { ...vazio(), ...b.itens } })); this.prox = f.prox; this.restauraGado(f.gado || []); this.restauraSoltas(f.sol);
   }
 
   /* ── corpo: vida, fome e sede são decididas aqui; o navegador só mostra ── */

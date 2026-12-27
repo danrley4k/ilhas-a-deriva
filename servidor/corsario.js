@@ -17,6 +17,7 @@ const VENTO = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oest
 module.exports = {
   // uma vez por segundo
   chamaCorsario() {
+    if (this.jogo.recente(180e3)) return;
     const escuro = M.noite(Date.now()); for (const j of this.js.values()) {
       const c = j.conta; if (j.modo !== 1 || !j.jg || !j.d || !c.feitos.vela && !c.feitos.nau || M.nivel(c.xp) < NIVEL || !this.marAberto(j.x, j.z)) continue;
       j.mCo = (j.mCo || 0) + 1 + min(1.5, carga(c) / 60) + (escuro ? .4 : 0); if (!j.mCoL) j.mCoL = TESTE || 80 + random() * 90;

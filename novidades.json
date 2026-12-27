@@ -1,6 +1,8 @@
 {
-  "id": "2026-12-27-raio-x",
+  "id": "2026-12-27-atualizar-sem-perder",
   "t": [
-    "Celular lento: ao entrar, o jogo mede o que pesa no aparelho, para ficar mais leve depois"
+    "Atualizar não faz mais ninguém perder a mochila, nem recarregando longe de casa",
+    "A mochila caída no chão ganha mais 5 minutos quando o jogo atualiza",
+    "Depois de atualizar: 3 minutos sem ataque de piratas e 8 segundos sem levar dano"
   ]
 }

@@ -3,7 +3,7 @@
 const M = require('../public/mundo.js');
 const { Mar, manda, VISTA } = require('./mar.js'), { foto } = require('./missoes.js'), { fotoEq, fotoBe } = require('./equipo.js'), { devolve, sincN } = require('./nau.js'), { fimE, fechaMar } = require('./solta.js'), { fotoBs } = require('./baus.js'), { carga, nomeLimpo } = require('./contas.js');
 const { hypot, random, abs, floor, PI, sin, cos, atan2 } = Math;
-const ONLINE = 20, JOGOU = 50, MARES = 12, POR_MAR = 26, VOLTA = 90e3, DESCANSO = 600e3, RETOMA = 180e3, GRUPO = 4, DIAS = 30 * 864e5, DELE = 7 * 864e5;
+const ONLINE = 20, JOGOU = 50, MARES = 12, POR_MAR = 26, VOLTA = 90e3, DESCANSO = 600e3, RETOMA = 180e3, GRUPO = 4, DIAS = 30 * 864e5, DELE = 7 * 864e5, NOVA = 600e3;
 const r2 = v => Math.round(v * 100) / 100;
 const CASAS = M.CASAS, DENTRO = M.DENTRO, COLADO = 160;                // uma ilha não surge nem some com alguém a menos de 160 m dela
 const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online === on ? 1 : 0), 0);
@@ -11,7 +11,7 @@ const conta = (mar, on) => mar.ils.reduce((s, i) => s + (i.conta && i.online ===
 const lugarNaJangada = q => { try { const c = JSON.parse(q.txt)[3]; return c ? [c[1], c[2], c[3]] : [.9, .7, 0]; } catch { return [.9, .7, 0]; } };
 const GUARDA = 300;      // mensagens guardadas em cada canal
 class Jogo {
-  constructor(contas) { this.contas = contas; this.mares = new Map(); this.grupos = new Set(); this.geral = []; this.locais = new Map(); this.falou = false; }
+  constructor(contas) { this.ligou = Date.now(); this.retomou = this.fechando = false; this.contas = contas; this.mares = new Map(); this.grupos = new Set(); this.geral = []; this.locais = new Map(); this.falou = false; }
   get jogadores() { let n = 0; for (const m of this.mares.values()) n += m.js.size; return n; }
   novoMar() { if (this.mares.size >= MARES) return null; let i = 1; while (this.mares.has(i)) i++; const m = new Mar(i, this); this.mares.set(i, m); return m; }
   // 70% das vezes procura gente parecida, 20% mais forte, 10% mais fraca
@@ -72,7 +72,7 @@ class Jogo {
     const il = mar.ils[c.lugar.i]; if (!il.online || c.dc.mor.length) { il.online = true; mar.avisaIlha(il); }      // com mais gente na ilha, avisa também que o barco dela já não está só parado no píer
     if (c.volta) { const v = c.volta; c.volta = null; if (v.ate > Date.now() && this.mares.get(v.mar.id) === v.mar) { mar = v.mar; pos = mar.posDe(j, this.segueCasa(c, v)); } else if (!v.livre) this.perdeu(c, v); }
     if (c.emp && !pos) { fimE(this, c); mar.avisaIlha(il); } this.pegoEmp(c, mar, j);
-    this.conta(j); { const b = c.corpo; manda(j, { t: 'co', v: r2(b.v), f: r2(b.f), s: r2(b.s) }); } if (c.recados.length) { manda(j, { t: 'rec', l: c.recados }); c.recados = []; } this.contas.suja(c); mar.entra(j, pos || this.emCasa(c)); if (c.dc.mor.length) mar.avisaIlha(il);
+    this.conta(j); { const b = c.corpo; manda(j, { t: 'co', v: r2(b.v), f: r2(b.f), s: r2(b.s) }); } if (c.recados.length) { manda(j, { t: 'rec', l: c.recados }); c.recados = []; } this.contas.suja(c); mar.entra(j, pos || this.emCasa(c)); if (this.recente()) j.graca = 1; if (c.dc.mor.length) mar.avisaIlha(il);
     this.contas.convite(c); this.amigos(j); this.avisaAmigos(c); if (c.gr) this.avisaGrupo(c.gr);
     if (com && com.i === undefined) { const ja = this.contas.saoAmigos(c, com.a); manda(j, { t: 'av', a: 'Mar de ' + com.a.n, b: ja ? 'Siga o minimapa e vá de jangada até lá.' : `Vá de jangada até a ilha de ${com.a.n} e toque em Adicionar.` }); if (com.a.j) manda(com.a.j, { t: 'av', a: c.n + ' entrou no seu mar', b: ja ? 'Seu amigo aparece no minimapa.' : 'Veio pelo seu convite.' }); }
     return true;
@@ -151,12 +151,15 @@ class Jogo {
   // o que estava na ilha da pessoa (ela e o barco) é guardado também em relação à ilha. Se a ilha estiver em outro lugar na volta, os dois vão junto com ela
   naCasa(c, mar, x, z, J) { const l = c.lugar, il = l && l.mar === mar && mar.ils[l.i], d = (a, b) => hypot(a - il.x, b - il.z) < il.m.r * 1.35 + 40 ? 1 : 0; return il && il.m ? { i: l.i, p: d(x, z), j: J ? d(J[0], J[1]) : 0 } : undefined; }
   segueCasa(c, v) { const r = v.r, l = c.lugar; if (!r || !l || l.mar !== v.mar || l.i === r.i || !v.mar.ils[r.i]) return v; const a = v.mar.ils[r.i], b = v.mar.ils[l.i], X = b.x - a.x, Z = b.z - a.z; if (r.p) { v.x += X; v.z += Z; } if (r.j && v.j) v.j = [r2(v.j[0] + X), r2(v.j[1] + Z), v.j[2]]; v.r = { ...r, i: l.i }; return v; }
+  /* a atualização não pode custar nada a ninguém. Nos NOVA milissegundos depois de o servidor voltar: quem recarrega a página ou cai fora de casa não perde a mochila e tem mais tempo para voltar; pirata e corsário esperam; quem estava caído no chão volta de pé; e a mochila de quem morreu fica no chão por mais 5 minutos (Mar.restaura) */
+  recente(ms = NOVA) { return this.retomou && Date.now() - this.ligou < ms; }
   sai(j) {
+    if (this.fechando) return;      // o servidor está desligando: tudo já foi guardado, e cair agora não conta como sair
     if (j.mar && j.tom) j.mar.desiste(j);      // saiu do jogo caído: não espera ajuda
     const c = j.conta, mar = j.mar, ju = mar ? mar.lugarJ(j) : {}; if (mar) mar.sai(j); if (!c || c.j !== j) return; c.j = null; c.visto = Date.now(); const l = c.lugar; if (l) { const il = l.mar.ils[l.i]; il.online = this.gente(c).some(o => o.j); l.mar.avisaIlha(il);
       // fora de casa, a pessoa tem 90 segundos para reconectar; depois a mochila fica no mar. Quem saiu por ficar parado tem 10 minutos, e a mochila vai com ele para casa
       // em casa também volta para onde estava (recarregou a página), só que sem mochila em risco
-      const casa = mar === l.mar && hypot(j.x - il.x, j.z - il.z) <= il.m.r * 1.35; if (mar) c.volta = { mar, x: j.x, z: j.z, yaw: j.yaw || 0, b: j.modo === 1, ...ju, r: this.naCasa(c, mar, j.x, j.z, ju.j), livre: j.parado || casa || undefined, ate: Date.now() + (j.parado ? DESCANSO : VOLTA) }; }
+      const casa = mar === l.mar && hypot(j.x - il.x, j.z - il.z) <= il.m.r * 1.35; if (mar) c.volta = { mar, x: j.x, z: j.z, yaw: j.yaw || 0, b: j.modo === 1, ...ju, r: this.naCasa(c, mar, j.x, j.z, ju.j), livre: j.parado || casa || this.recente() || undefined, ate: Date.now() + (j.parado ? DESCANSO : this.recente() ? VOLTA * 3 : VOLTA) }; }
     this.contas.suja(c); this.avisaAmigos(c); this.avisaGrupo(c.gr);
   }
   /* c entrou, e alguém da casa está com o barco que ele usava: ele fica com o 2º barco. Se não tem outro, o barco volta para ele na hora, e a pessoa segue no dela */
@@ -182,7 +185,7 @@ class Jogo {
   conta(j) { const c = j.conta; j.sujo = false; manda(j, { t: 'eu', lv: c.live ? 1 : undefined, tu: c.tu, cs: c.comSaque ? 1 : undefined, cm: c.cama, bc: c.barcos, bu: c.bu | 0, vp: this.gente(c).indexOf(c) || undefined, ve: c.emp ? c.emp.so ? [this.gente(c).indexOf(c), c.bu | 0] : [this.gente(c).findIndex(o => o.id === c.emp.d), c.emp.i] : undefined, so: c.emp && c.emp.so ? 1 : undefined, bx: Object.values(c.bj || {}).some(n => n > 0) ? 1 : 0, ag: c.agua ?? -1, fl: c.fl, n: c.n, inv: c.inv, bs: fotoBs(c), bau: c.bau, f: c.feitos, tr: c.troncos, am: c.amarrada ? 1 : 0, jv: c.jv, xp: c.xp, p: c.poder, s: c.saques || 0, mo: c.mortes || 0, gg: c.g ? 1 : 0, es: Math.max(0, c.escudo - Date.now()), rb: Math.max(0, (c.rub || 0) - Date.now()) || undefined, im: Math.max(0, (c.imu || 0) - Date.now()) || undefined, mi: foto(c), moe: c.moedas | 0, az: c.az, se: c.sem, pz: c.pz, eq: fotoEq(c), be: fotoBe(c), beb: (c.be || []).some(e => e.b) ? c.be.map(e => e.b | 0) : undefined, rc: c.rac ? [floor(c.rac.c), floor(c.rac.a)] : undefined, mr: this.fotoMora(c), lj: j.mar ? j.mar.fotoLoja(c) : undefined }); }
   /* ── atualização do jogo: guarda onde cada um está e continua dali ── */
   foto() {
-    const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, ju: m.lugarJ(j), r: this.naCasa(j.conta, m, j.x, j.z, m.lugarJ(j).j), livre: true });
+    const vs = []; for (const m of this.mares.values()) for (const j of m.js.values()) vs.push({ c: j.conta.id, m: m.id, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1, tom: j.tom ? 1 : undefined, ju: m.lugarJ(j), r: this.naCasa(j.conta, m, j.x, j.z, m.lugarJ(j).j), livre: true });
     for (const c of this.contas.m.values()) if (c.volta) vs.push({ c: c.id, m: c.volta.mar.id, x: c.volta.x, z: c.volta.z, y: c.volta.yaw, b: c.volta.b, ju: (({ j, em, dono, u, w, h, hb }) => ({ j, em, dono, u, w, h, hb }))(c.volta), r: c.volta.r, livre: c.volta.livre, ate: c.volta.ate });
     return { v: 5, em: Date.now(), mares: [...this.mares.values()].map(m => m.foto()), vs, gs: [...this.grupos].map(g => g.m.map(c => c.id)) };
   }
@@ -192,7 +195,7 @@ class Jogo {
     try {
       for (const s of f.mares) { const m = new Mar(s.id, this); this.mares.set(s.id, m); m.restaura(s); m.vazioDesde = ag + RETOMA - 60e3; }
       for (const l of f.gs || []) { const g = { m: l.map(id => this.contas.m.get(id)).filter(c => c && !c.gr) }; if (g.m.length > 1) { for (const c of g.m) { c.gr = g; c.visto = ag; } this.grupos.add(g); } }
-      for (const p of f.vs) { const c = this.contas.m.get(p.c), mar = this.mares.get(p.m); if (c && c.lugar && mar) { c.volta = { mar, x: p.x, z: p.z, yaw: p.y, b: p.b, ...p.ju, r: p.r, livre: p.livre, ate: p.ate || ag + RETOMA }; mar.soltaRaso(c.volta); } }
+      for (const p of f.vs) { const c = this.contas.m.get(p.c), mar = this.mares.get(p.m); if (c && c.lugar && mar) { c.volta = { mar, x: p.x, z: p.z, yaw: p.y, b: p.b, ...p.ju, r: p.r, livre: p.livre, ate: p.ate || ag + RETOMA }; mar.soltaRaso(c.volta); } if (c && p.tom) c.corpo.v = Math.max(c.corpo.v, 35); } this.retomou = true;
     } catch (e) { console.error('não deu para retomar os mares', e); this.mares.clear(); this.grupos.clear(); for (const c of this.contas.m.values()) c.lugar = c.volta = c.gr = null; }
   }
   passo(dt) { for (const m of this.mares.values()) if (m.js.size) m.passo(dt); }
