@@ -584,13 +584,20 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Peso, só durante a cena:** 4 ou 5 chamadas (Leve 4, sem a luz). Triângulos: até 800, 5 mil e 17 mil (Leve, Média e Alta), a maior parte as moedas, que são uma chamada só.
 - Os torrões em volta de qualquer buraco saíam pretos; agora têm a cor da terra de cima (`sobrasC`).
 
+## Mar que brilha de noite (27/12)
+- **`U.uBi`** (0 de dia, perto de 1 na noite fechada, um pouco diferente a cada noite) e **`U.uBiN`** (lugar e força do brilho em volta de quem joga), postos por `brilhaMar(dt)`. Perguntam por eles: o mar (`mar`), a esteira dos barcos (`mRas`), a água que pula (`mLen`) e o aro de espuma (`mAro`).
+- Acende azul: a onda que quebra na praia, os anéis na água (`ondinha`, então vale também para quem nada perto, peixe e queda), a esteira e a proa de todos os barcos, e o lugar de quem nada ou anda no raso, mais forte quanto mais a pessoa se mexe. As gotas mudam de cor em `gotaC()`: **use essa função no lugar de `'#f2fbff'` em gota nova.**
+- A mancha de luz sai da mesma conta dos anéis (`anela`, agora com quatro números; o quarto é a luz).
+- **Peso:** nenhuma chamada nem triângulo a mais. De dia a conta não é feita. De noite, de 1% a 5% do tempo do quadro, medido sem placa de vídeo, nas três versões.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
 - **Barco machucado:** quem entra no jogo com o barco já machucado pede a montagem no primeiro quadro (`fereB`, pela fila `prepara`). Se a tela de carregamento chamar `feridas(0)` e esvaziar a fila antes de abrir, ele já aparece pronto.
 - **Parede que cai:** nada a preparar. Usa o material da casa (`mLar`) e é montada na hora da queda.
 - **Baú enterrado:** `fazBen()` (em `MONTA`) monta o grupo da qualidade escolhida.
-- Vêm nas próximas publicações, com o nome escrito aqui: mar que brilha de noite e aurora na ilha gelada.
+- **Mar que brilha de noite:** nada a preparar. Está dentro dos materiais do mar, que já são aquecidos.
+- Vem na próxima publicação, com o nome escrito aqui: aurora na ilha gelada.
 
 ## Falta fazer
 - **Lobo alfa (27/12), a pedido do dono:** `alfaG`, em `public/jogo.js` (molde 66), só repinta o lobo de branco com as costas cinza, e ele fica 1,55 vez maior. Falta um corpo próprio nas três versões: juba, cicatriz e o pelo eriçado. A pose do uivo já existe (`e.uvT`, em `poseF`), e a fúria do bando solta brasas (`e.fu`).
