@@ -705,6 +705,22 @@ Os piratas chegam em uma balsa de verdade: um barco de nível `JAN_NV` (5), de v
 - **Canhão contra eles (`caiNosPiratas`):** fere quem está a bordo e, no mar, gasta o casco (`vc`). No zero a balsa afunda e a carga fica boiando.
 - Prova: `balsap.js`.
 
+## Lobo alfa
+
+`poeAlfa`, `passoAlfa` e `caiAlfa`, em `servidor/feras.js`; `alfa` em `BICHOS`. Um por bando na Ilha da Mata, só nas ilhas de nível 5 para cima (hoje, as difíceis e as muito difíceis).
+
+- Com ele a menos de 32 m, os lobos levam 30% menos dano. A cada 15 s ele uiva por 1,5 s (aviso `ez`, `uivo`): se ninguém bater nele, os lobos ficam 10 s em fúria (mais rápidos, 35% mais dano, um pouco de vida de volta). Bater nele corta o uivo (`corta`).
+- Quando ele cai, o bando foge por 9 s (`medo`) e apanha 35% mais. Vale por 8 lobos na chance da Presa do Lobo Branco.
+- Na tela ele é um lobo (`k` 6) com `alfa` e o molde 66. Prova: `alfa.js`.
+
+## Vários dedos na tela
+
+`DED`, em `public/jogo.js`: os dedos que estão no mundo, fora dos botões. O direcional, os botões e a câmera têm cada um o seu dedo. Dois dedos no mundo só viram zoom quando o direcional está solto. O navegador não manda clique do segundo dedo em diante, então o toque curto em um botão é refeito pela página. `#hud` tem `touch-action: none`: sem isso, o terceiro dedo virava zoom da página e soltava os outros. Prova: `dedos.corpo`.
+
+## Ir sozinho pelo mapa
+
+`auCaminho` usa uma grade de 14 m com folga em volta de ilhas, píeres e do Navio Mercante. Lugar apertado, em que só cabe a largura do barco, também vale, mas custa quatro vezes mais. Sem caminho até o fim, o barco vai até o ponto mais perto. Prova: `ausoz3.corpo` (3.000 viagens; antes, 457 falhavam, quase todas voltando para casa).
+
 ## Navio pirata do mar aberto
 
 `servidor/corsario.js`. Um barco de nível 12 com três canhões, lanternas e a vela preta (`COD`), que persegue quem navega.
@@ -714,7 +730,7 @@ Os piratas chegam em uma balsa de verdade: um barco de nível `JAN_NV` (5), de v
 - **Abordagem:** com o barco da pessoa parado, ele encosta de lado. Dá para pular de um convés para o outro, ou subir a nado (Subir). Com um inimigo no convés ele para, e todos vão para cima. Canhão, pistola e luta são os da balsa (`reageP` e `canhaoP`): o navio se apresenta como um ataque, com `K` (casco), `CV` (postos), `nc` (canhões) e `il`.
 - **Fim:** sem tripulação, ou com o casco no zero, ele afunda. O saque fica boiando, e quem bateu ganha 15 + 3 por nível em moedas.
 - Na tela é um `NAV` com `co` e `i` negativo; a tripulação fica presa ao convés (`lu`, `lw`).
-- Provas: `CORSARIO=3 node -r ./contacrua.js corsariob.js` (o ambiente faz ele vir em 3 segundos). O lobo alfa continua guardado no ramo `navio-pirata`, sem aprovação.
+- Provas: `CORSARIO=3 node -r ./contacrua.js corsariob.js` (o ambiente faz ele vir em 3 segundos).
 
 ## Jangada em qualquer praia
 

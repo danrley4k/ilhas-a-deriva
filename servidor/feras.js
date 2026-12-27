@@ -19,6 +19,19 @@ module.exports = {
       if (!serve(x, z, v < 40 ? tipo === 'cobra' ? 9 : 18 : 7)) continue; this.bicho(il, tipo, il.x + x, il.z + z); if (tipo === 'lobo' && !toca) toca = [x, z]; break;
     }
   },
+  /* ── lobo alfa ── um por povoada, nas ilhas de nível 5 para cima (as difíceis), no meio do bando */
+  poeAlfa(il) {
+    if (il.m.id !== 'mata' || (il.nv || 0) < 5 || il.alf) return; const l = il.ini.filter(e => e.tipo === 'lobo'); if (l.length < 2) return; const js = [...this.js.values()];
+    for (let v = 0; v < 40; v++) { const o = l[v % l.length], a = random() * 6.28, x = o.x + cos(a) * 2.6, z = o.z + sin(a) * 2.6; if (M.altI(il, x, z) - il.sink < .7 || js.some(j => hypot(j.x - x, j.z - z) < 14) || il.m.obst.some(c => hypot(c.x + il.x - x, c.z + il.z - z) < c.r + 1)) continue; il.alf = 1; this.bicho(il, 'alfa', x, z); return; }
+  },
+  alfaVivo(il, e) { return il.ini.some(o => o.tipo === 'alfa' && hypot(o.x - e.x, o.z - e.z) < 32); },
+  // devolve true enquanto uiva. No fim do uivo, os lobos por perto ficam em fúria
+  passoAlfa(il, e, dt, a) {
+    if (e.uv > 0) { e.uv -= dt; if (e.uv <= 0) { let n = 0; for (const o of il.ini) if (o.tipo === 'lobo' && hypot(o.x - e.x, o.z - e.z) < 34) { o.furia = 10; o.medo = 0; o.hp = min(o.f.hp, o.hp + o.f.hp * .15); if (a) { o.brabo = 12; o.alvo = a.id; } n++; } if (n) this.quemVe(il.i, { t: 'ez', e: e.id, k: 'furia', T: 10, x: r2(e.x), z: r2(e.z) }); } return true; }
+    e.ui = (e.ui === undefined ? 1.2 : e.ui) - dt; if (!a || e.ui > 0 || e.es || e.golpe >= 0 || !il.ini.some(o => o.tipo === 'lobo')) return false; e.ui = 15; e.uv = e.f.uivo; this.quemVe(il.i, { t: 'ez', e: e.id, k: 'uivo', T: e.f.uivo, x: r2(e.x), z: r2(e.z) }); this.quemVe(il.i, { t: 'ui', x: r2(e.x), z: r2(e.z) }); return true;
+  },
+  cortaUivo(il, e) { e.uv = 0; e.ui = 8; this.quemVe(il.i, { t: 'ez', e: e.id, k: 'corta', T: 0, x: r2(e.x), z: r2(e.z) }); },
+  caiAlfa(j, il, e) { let n = 0; for (const o of il.ini) if (o.tipo === 'lobo' && hypot(o.x - e.x, o.z - e.z) < 60) { o.medo = 9; o.furia = 0; o.es = o.avi = null; o.golpe = -1; n++; } for (const o of this.js.values()) if (hypot(o.x - e.x, o.z - e.z) < 60) manda(o, { t: 'av', a: 'Lobo alfa derrotado', b: n ? 'O bando fugiu com medo. Agora ele apanha mais.' : '' }); this.raro(j, 'presa', 8); },
   // cobra: fica enterrada até alguém chegar perto, e o primeiro bote é rápido. Sem ninguém por uns segundos, se enterra de novo
   salta(e, d) { if (d > e.f.ag) { e.vs = 0; return false; } e.esc = 0; e.cal = 0; e.cd = min(e.cd, .1); e.vs = 0; return true; },      // sai da terra e avisa antes de morder (avisa, em golpes.js)
   enterra(e, ve, dt) { e.cal = ve || e.golpe >= 0 ? 0 : (e.cal || 0) + dt; if (e.cal < 5) return false; e.esc = 1; e.vs = 0; return true; },
@@ -29,7 +42,7 @@ module.exports = {
   },
   // o golpe de um bicho em alguém: o urso empurra, a cobra envenena
   pega_(a, e) {
-    const f = e.f, antes = a.conta.corpo.v; this.fere(a, f.d, e.tipo, f.emp ? { y: r2(atan2(a.x - e.x, a.z - e.z)), p: f.emp } : undefined);
+    const f = e.f, antes = a.conta.corpo.v; this.fere(a, round(f.d * (e.furia > 0 ? 1.35 : 1)), e.tipo, f.emp ? { y: r2(atan2(a.x - e.x, a.z - e.z)), p: f.emp } : undefined);
     if (f.ven && a.mar === this && a.conta.corpo.v < antes) { const novo = !(a.ven > 0); a.ven = f.ven; if (novo) { this.mostraCorpo(a); manda(a, { t: 'av', a: 'Você foi envenenado', b: 'Coma uma fruta para cortar o veneno.' }); } }
   },
 

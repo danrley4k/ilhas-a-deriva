@@ -303,10 +303,11 @@ body.toque :is(#esq,#cht,#dir,#bolsa,#bts,#mocB,#joy,#bInt,#obA,#fazB){will-chan
 #obP{gap:5px}#obP .sl{height:58px;align-content:center;gap:1px;touch-action:none}#obP .sl svg.i{width:27px;height:27px}#obP .sl small{font-size:10.5px;line-height:1;font-weight:800}
 #obT{background:var(--areia);color:#2b1606;font-size:14px;font-weight:800;border-radius:10px;padding:5px 13px;white-space:nowrap;max-width:calc(var(--lw,100vw) - 20px);overflow:hidden;text-overflow:ellipsis}#obT.nao{background:#a3301b;color:#fff}
 #obB button{position:absolute;display:grid;place-content:center;justify-items:center;gap:0;line-height:1.1;touch-action:none}#obB svg.i{width:21px;height:21px}#obOk svg.i{width:32px;height:32px}#obB :is(#obX,#obG){font-size:10.5px}#obOk{right:22px;bottom:20px;width:78px;height:78px;font-size:14px!important;background:#3f7a2cc0;box-shadow:inset 0 0 0 3px #a7f08b,0 2px 10px #0006}#obOk.nao{background:#04202c94;box-shadow:inset 0 0 0 2.5px #ead9b680;opacity:.7}#obX{right:110px;bottom:20px;width:52px;height:52px;font-size:12.5px}#obG{right:94px;bottom:80px;width:52px;height:52px;font-size:12.5px}#obB :is(#obN,#obD){right:22px;width:78px;height:50px;border-radius:14px;font-size:12px}#obN{bottom:108px}#obD{bottom:166px}
-/* controles do celular */
+/* controles do celular. Nos botões do jogo o navegador não mexe com o toque: com vários dedos na tela, um deles virava zoom da página e soltava os outros */
+#hud,#hud button,#hud .sl{touch-action:none}#hud #chL{touch-action:pan-y}
 #joy,#bts{display:none}
 .toque #joy{display:block;position:absolute;left:14px;bottom:78px;width:104px;height:104px;border-radius:50%;background:#04202c52;box-shadow:inset 0 0 0 2px #fff1d273;pointer-events:auto;touch-action:none}
-#joy::after{content:"";position:absolute;inset:-14px;border-radius:50%}#joy i{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#ead9b6c8;will-change:transform}
+#joy::after{content:"";position:absolute;inset:-32px -30px -14px -14px;border-radius:46px}#joy i{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#ead9b6c8;will-change:transform}
 .toque #bts{display:block;position:absolute;right:12px;bottom:78px;width:190px;height:80px;pointer-events:none}
 #bts button{position:absolute;display:grid;place-content:center;justify-items:center;gap:0;font-size:10.5px;line-height:1.1;touch-action:none}#bBate svg.i{width:36px;height:36px}#bPula svg.i{width:26px;height:26px}#bBate{right:0;bottom:0;width:74px;height:74px;font-size:12.5px!important;background:#a83d1a9e;box-shadow:inset 0 0 0 3px #ffb45c,0 2px 10px #0006}
 #bPula{right:82px;bottom:0;width:50px;height:50px}
@@ -421,6 +422,8 @@ body.fosco .cx{background:#06303fa3;-webkit-backdrop-filter:blur(10px) saturate(
 /* mochila e baú: nada rola. tamBolsa, no jogo.js, escolhe as colunas e o lado do quadrado (--q) pelo espaço da tela. .pe: em pé, um painel em cima do outro */
 #base{padding:6px;overflow:hidden}#base .cx{width:auto;max-width:100%;max-height:100%;overflow:hidden;padding:10px 14px 11px}#base .cx.pe{padding:10px}#base h2{font-size:23px}#base .topo{height:44px}
 #bauL{display:flex;gap:10px;justify-content:center;margin:0}.pe #bauL{flex-direction:column;gap:8px}
+/* a mochila aberta sozinha: sem o painel do outro lado, e com os desenhos menores */
+.so .pn[data-l="0"]{display:none}.so #gM .it svg.i{width:62%;height:62%}
 .pn{flex:none;background:#ffffff12;border-radius:15px;padding:0 9px 9px;border:2px solid transparent}.pn.aqui{border-color:var(--areia);background:#ffffff24}
 .pt{position:relative;display:flex;align-items:center;gap:7px;height:32px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.pe .pt{height:36px}.pt button{display:flex;align-items:center;gap:5px;min-height:28px;padding:3px 11px;font-size:13px;border-radius:9px}.pt button svg.i{width:18px;height:18px}.pe .pt button{min-height:32px}.cx:not(.pe) .pt button{padding:3px 7px}.cx:not(.pe) .pt button span{display:none}.pt b{font:400 17px/1.1 Deriva,Nunito,sans-serif;color:var(--areia);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .enc{position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:3px;background:#ffffff24;overflow:hidden}#bauO.chB{color:#ff9d7a}.enc i{display:block;height:100%;background:var(--agua);transition:width .2s}.cheia .enc i{background:var(--coral)}.cheia #bauC{color:#ffb4a1}

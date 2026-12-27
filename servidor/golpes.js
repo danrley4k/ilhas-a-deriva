@@ -22,7 +22,7 @@ module.exports = {
      Não avisa quem já apanhou, quem foi chamado pelo bando nem quem já está caçando. e.avi = { t, T, d0 }; e.paz: segundos em que só se importa com quem chega bem perto.
      Devolve 1 enquanto avisa, 2 se deixou para lá, 0 para seguir normal */
   avisa(il, e, a, d, R, vis, dt) {
-    if (e.paz > 0) e.paz -= dt; if (e.esc || e.brabo > 0 || e.per > 0 || e.es || e.golpe >= 0 || e.tonto > 0) { e.avi = null; return 0; } let s = e.avi;
+    if (e.paz > 0) e.paz -= dt; if (e.esc || e.brabo > 0 || e.per > 0 || e.uv > 0 || e.medo > 0 || e.es || e.golpe >= 0 || e.tonto > 0) { e.avi = null; return 0; } let s = e.avi;
     if (!s) { if (!vis || !a) return 0; if (e.paz > 0 && d > R * .55) return 2; s = e.avi = { t: 0, T: (e.f.av || M.AVISO) * max(.65, 1 - .02 * (il.nv || 1)), d0: d }; this.quemVe(il.i, { t: 'ez', e: e.id, k: 'avisa', T: r2(s.T), j: a.id, x: r2(e.x), z: r2(e.z) }); }
     s.t += dt; if (!a || d > R * 1.12 || d > s.d0 + 3) { e.avi = null; e.paz = 4; this.quemVe(il.i, { t: 'ez', e: e.id, k: 'calma', T: 0, x: r2(e.x), z: r2(e.z) }); return 2; }
     if (s.t >= s.T || s.t > .7 && d < e.f.al + 1.4) { e.avi = null; return 0; } e.yaw += M.dif(e.yaw, atan2(a.x - e.x, a.z - e.z)) * (1 - exp(-dt * 8)); return 1;
@@ -42,7 +42,7 @@ module.exports = {
   },
   // anda com o especial. Devolve a velocidade, para a animação
   passoEspecial(il, e, dt) {
-    const s = e.es, f = e.f; s.t += dt; const acerta = (R, q) => { for (const j of [...this.js.values()]) if (!s.ja.has(j) && hypot(j.x - e.x, j.z - e.z) < R && this.alvoDe(il, e, j) && !(j.modo === 0 && altura(this, j) > 1.25)) { s.ja.add(j); this.fere(j, Math.round(f.d * q), e.tipo, { y: r2(atan2(j.x - e.x, j.z - e.z)), p: s.k === 'inv' ? 4 : 1 }); } };
+    const s = e.es, f = e.f; s.t += dt; const acerta = (R, q) => { for (const j of [...this.js.values()]) if (!s.ja.has(j) && hypot(j.x - e.x, j.z - e.z) < R && this.alvoDe(il, e, j) && !(j.modo === 0 && altura(this, j) > 1.25)) { s.ja.add(j); this.fere(j, Math.round(f.d * q * (e.furia > 0 ? 1.35 : 1)), e.tipo, { y: r2(atan2(j.x - e.x, j.z - e.z)), p: s.k === 'inv' ? 4 : 1 }); } };
     if (s.k === 'salto') { if (s.t < s.T) return 0; s.ja = new Set(); acerta(f.salto.r, 1.1); this.quemVe(il.i, { t: 'ez', e: e.id, k: 'cai', T: 0, x: r2(e.x), z: r2(e.z), r: f.salto.r }); e.es = null; e.cd = 1.3; return 0; }
     if (s.t < s.T) return 0; const v = s.k === 'bote' ? 13 : 11.5; if (!this.anda(il, e, sin(s.y) * v * dt, cos(s.y) * v * dt)) { e.es = null; e.tonto = s.k === 'inv' ? 1.8 : .5; e.cd = max(e.cd, e.tonto); if (s.k === 'inv') this.quemVe(il.i, { t: 'ez', e: e.id, k: 'tonto', T: e.tonto, x: r2(e.x), z: r2(e.z) }); return 0; }
     acerta(s.k === 'bote' ? 1.5 : f.r + .9, s.k === 'bote' ? 1.25 : 1.2); if (s.t > s.T + s.n) { e.es = null; e.cd = s.k === 'inv' ? 1.1 : .7; } return v;
