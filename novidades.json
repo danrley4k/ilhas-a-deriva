@@ -1,8 +1,8 @@
 {
-  "id": "2026-12-26-duas-fogueiras",
+  "id": "2026-12-26-guia-pier",
   "t": [
-    "Agora cabem 2 fogueiras na ilha: cada uma assa e cozinha a sua própria fila",
-    "Dá para desequipar a arma da mão: toque nela em Equipado, e ela vai para a mochila",
-    "Desequipar também funciona arrastando do painel Equipado para a mochila"
+    "O guia do começo agora leva até o píer da sua ilha, e não mais ao meio dela",
+    "Na jangada encostada na praia, ele avisa para descer em vez de mandar navegar",
+    "A linha no mar contorna a sua ilha em vez de passar por cima"
   ]
 }

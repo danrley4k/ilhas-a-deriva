@@ -705,6 +705,8 @@ De quem se pode caçar (`podeCacar`): bicho sem dono e os próprios, sempre. Os 
 
 **Duas fogueiras (26/12):** a segunda é a coisa `fogueira2`: o que assa nela fica em `c.fgs[id]` e a cozinha, em `c.of[id]` (`cz`). `fogueiras(c)` lista todas, `noCalor` diz se há uma acesa por perto (a chuva é vista em cada uma) e os pedidos `as` e `ap` levam `c`, a escolhida. Na tela, `I.fs` tem uma ficha por fogueira (`poeFogos`): chama, brasa, molhada e apagada são de cada uma. Provas: `fogo2.js`, `fogochuva.js`.
 
+**Guia do tutorial no barco (26/12):** `tutor()` separa `em` (na ilha dela, com o píer inteiro e a jangada parada na praia), `che` (no barco, já encostado: "Desça da jangada") e `bor` (longe: `pPier`, a vaga no píer). `praiaM` diz quanto falta para a praia. No mar, `caminhoR` contorna a própria ilha. Prova: `tutjan.corpo`.
+
 **Mãos livres (26/12):** `MAO='soco'` é a pessoa que desequipou a arma (`soltaMao`), e `armaDe(f,'soco')` agora é soco mesmo com arma na mochila. Vai aos outros como `w: 5`. Uma arma nova volta a ir para a mão (`novaMao`).
 
 Fogueira (`servidor/fogo.js`, guardada em `c.fg` na conta do dono da ilha): com carne ou peixe na mochila aparece "Assar" (ação `as`), e tudo vai para o fogo, até `FOGO` (12). Assa um de cada vez, `ASSA` (30) segundos cada, mesmo com a pessoa longe ou fora do jogo. O pronto espera ali até alguém pegar (ação `ap`), e qualquer um pode pegar; o dono é avisado se não for amigo nem do grupo. Prova: `parte1.js`. A assada dá 45 de fome e 15 de vida (`COMIDA`); a crua não se come. O couro serve para o colete (`OBRAS.colete`), que tira um quinto de cada golpe (`COLETE`, em `fere`).
