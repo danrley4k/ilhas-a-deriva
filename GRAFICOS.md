@@ -578,6 +578,7 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - Vêm nas próximas publicações, com o nome escrito aqui: parede da casa caindo, baú enterrado, mar que brilha de noite e aurora na ilha gelada.
 
 ## Falta fazer
+- **Lobo alfa (27/12), a pedido do dono:** `alfaG`, em `public/jogo.js` (molde 66), só repinta o lobo de branco com as costas cinza, e ele fica 1,55 vez maior. Falta um corpo próprio nas três versões: juba, cicatriz e o pelo eriçado. A pose do uivo já existe (`e.uvT`, em `poseF`), e a fúria do bando solta brasas (`e.fu`).
 - **Navio pirata do mar aberto (27/12), a pedido do dono:** usa o barco de nível 12 dos jogadores com a vela preta (`COD`, em `servidor/corsario.js`), nas três versões. Falta o que faça dele um navio pirata de longe: caveira na vela, bandeira preta, casco mais escuro e remendado. O casco (`casco(12)`) não pode mudar de medida: a tripulação anda por ele.
 - **Balsa dos piratas (27/12), a pedido do dono:** eles agora chegam na balsa de nível 5 com a vela preta e um canhão (`CODP`), pelos mesmos modelos dos barcos dos jogadores, nas três versões. Falta um enfeite só deles: caveira na vela, barris e remendos.
 - **Farol, colunas de fora (27/12):** as colunas de pedra dos níveis 4 e 5 agora são duras (`cf`, em `FAROL`, `mundo.js`: quantas, meia largura, quanto saem, altura). Se mudar o desenho delas em `torreP`, mude `cf` junto.

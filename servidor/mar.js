@@ -50,7 +50,7 @@ class Mar {
   tiraCasa(i) { const il = this.ils[i]; if (il.atq) this.somePiratas(il); this.gado = this.gado.filter(a => a.i !== i); if (il.conta) il.conta.lugar = null; il.m = null; il.conta = null; il.pc = new Map(); il.online = false; il.volta.clear(); if (this.pxs) for (const [id, p] of this.pxs) if (p.il === il) this.pxs.delete(id); for (const j of this.js.values()) { j.assin.delete(i); if (j.arr && j.arr.il === il) this.paraArrombar(j); } this.avisaIlha(il); }
   avisaIlha(il) { this.todos({ t: 'ilha', r: this.receita(il) }); }
   povoa(il) {
-    il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .55) { il.hp[p.idx] = 0; il.volta.set(p.idx, 300 + random() * 1500); } }); il.cxs = []; il.ini = []; il.nv = il.gente = 0;
+    il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .55) { il.hp[p.idx] = 0; il.volta.set(p.idx, 300 + random() * 1500); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = 0;
     for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = ri(...il.m.loot[q]); if (random() < .12) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = ri(1, 3); } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
     il.m.ini.forEach((tipo, k) => { const c = M.BICHOS[tipo].chefe ? { x: il.m.chefe[0], z: il.m.chefe[1] } : il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
     this.povoaGado(il); this.fortalece(il, M.nvIlha(il.i));
@@ -58,7 +58,7 @@ class Mar {
   /* a ilha do tesouro tem a dificuldade dela (M.nvIlha), seja quem for que chegue: n é o nível dos bichos e das caixas. Quem já apanhou continua com a mesma parte da vida */
   fortalece(il, n) {
     const era = il.nv || 1; il.nv = n; for (const e of il.ini) { const f = M.forca(e.tipo, n); e.hp = e.hp / e.f.hp * f.hp; e.f = f; }
-    this.poeBichos(il, M.extras(n) - M.extras(era)); this.poeFeras(il, M.feras(il.m.id, n) - M.feras(il.m.id, era)); this.enche(il);
+    this.poeBichos(il, M.extras(n) - M.extras(era)); this.poeFeras(il, M.feras(il.m.id, n) - M.feras(il.m.id, era)); this.poeAlfa(il); this.enche(il);
   }
   // mais n bichos dos que já são da ilha, longe de quem está nela
   poeBichos(il, n) {
@@ -463,10 +463,11 @@ class Mar {
 
   fereBicho(j, il, e, dano) {
     if (e.nvp) return this.fereTrip(j, e, dano);      // tripulação do navio pirata (servidor/corsario.js)
+    if (e.tipo === 'lobo') dano *= e.medo > 0 ? 1.35 : this.alfaVivo(il, e) ? .7 : 1; if (e.uv > 0) this.cortaUivo(il, e);      // lobo alfa (servidor/feras.js)
     const c = j.conta; e.hp -= dano; const dx = e.x - j.x, dz = e.z - j.z, q = hypot(dx, dz) || 1; { const g = 1 - (e.f.firme || 0); e.rec = .18 * g; e.kx = dx / q * 5 * g; e.kz = dz / q * 5 * g; } e.brabo = 9; e.alvo = j.id; e.esc = 0; if (!e.pir && !e.po) this.bando(il, e, j.id, e.f.roda ? 26 : 15); if (e.es) e.rec = 0; if (e.pir) { e.kx *= .6; e.kz *= .6; e.golpe = -1; if (e.hp > 0) this.chamaP(il, e, j.id); }
     if (e.hp <= 0) { c.mt = (c.mt || 0) + 1; if (e.tipo === 'rei' || e.tipo === 'capitao') c.ch = (c.ch || 0) + 1; }      // para o ranking
     if (e.hp <= 0 && e.pir) return this.caiPirata(j, il, e);
-    if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); if (e.f.chefe) return this.caiChefe(j, il, e); if (e.tipo !== 'polvo') { const g = M.SOLTA[e.tipo] || { fruta: 1 }; this.da(j, g); this.colheu(j, g); this.derrubou(j, e.tipo, il.m && il.m.T ? M.fartura(il.nv || 1) : 1); } this.xp(c, e.f.xp); } else if (e.f.chefe) this.feriuChefe(j, il, e);
+    if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); if (e.f.chefe) return this.caiChefe(j, il, e); if (e.tipo !== 'polvo') { const g = M.SOLTA[e.tipo] || { fruta: 1 }; this.da(j, g); this.colheu(j, g); this.derrubou(j, e.tipo, il.m && il.m.T ? M.fartura(il.nv || 1) : 1); } this.xp(c, e.f.xp); if (e.tipo === 'alfa') this.caiAlfa(j, il, e); } else if (e.f.chefe) this.feriuChefe(j, il, e);
     if (e.po) this.feriuPolvo(j, e);
   }
   // as regras da luta entre jogadores, iguais para golpe e flecha
@@ -511,7 +512,7 @@ class Mar {
     const v = j.ver, perto = (x, z) => hypot(j.x - x, j.z - z) < 4.2; if (!v) return null; if (v.jan) { const R = this.jangadaDe(j); return R && R.k.conta === v.jan && j.modo === 0 ? { o: null, it: v.jan.bj, n: v.jan.feitos.nau ? 'Baú do navio' : 'Baú da jangada', jan: v.jan } : null; } if (v.k) return !v.k.ab && v.il.cxs[v.c] === v.k && perto(v.il.x + v.k.x, v.il.z + v.k.z) ? { o: v.k, it: v.k.loot, n: 'Caixa', caixa: v } : null;
     if (v.b && (!this.bolsas.includes(v.b) || !perto(v.b.x, v.b.z))) { if (!v.chao) return null; v.b = null; } if (v.b) return { o: v.b, it: v.b.itens, n: v.b.s ? 'Chão' : 'Mochila de ' + v.b.n }; return v.chao ? { o: null, it: {}, n: 'Chão' } : null;
   }
-  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined, sm: v.o && temSem(v.o) ? v.o.sem : undefined }); }
+  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, mo: j.ver.chao || undefined, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined, sm: v.o && temSem(v.o) ? v.o.sem : undefined }); }
   mostra(o) { for (const j of this.js.values()) if (j.ver && (j.ver.k === o || j.ver.b === o)) this.janela(j); }
   // põe (guarda) ou tira do baú da jangada, até onde couber
   noBauJ(j, dona, itens, guarda) {
@@ -648,9 +649,11 @@ class Mar {
   bichos(il, dt) {
     const js = []; for (const j of this.js.values()) if (hypot(j.x - il.x, j.z - il.z) < il.m.r + 85) js.push(j); if (!js.length) return; const escuro = M.noite(Date.now());
     for (let k = il.ini.length - 1; k >= 0; k--) {
-      const e = il.ini[k], f = e.f; let a = null, da = 1e9, va = 1; for (const j of js) { if (!this.alvoDe(il, e, j)) continue; const k_ = this.vulto(e, j); if (!k_) continue; const d = hypot(j.x - e.x, j.z - e.z) / k_ - (e.brabo > 0 && e.alvo === j.id ? 6 : 0); if (d < da) { da = d; a = j; va = k_; } }
+      const e = il.ini[k], f = e.f; if (e.medo > 0) e.medo -= dt; let a = null, da = 1e9, va = 1; for (const j of js) { if (!this.alvoDe(il, e, j)) continue; const k_ = this.vulto(e, j); if (!k_) continue; const d = hypot(j.x - e.x, j.z - e.z) / k_ - (e.brabo > 0 && e.alvo === j.id ? 6 : 0); if (d < da) { da = d; a = j; va = k_; } }
       const d = a ? hypot(a.x - e.x, a.z - e.z) : 1e9, ag_ = (f.nt && escuro ? f.ag * f.nt : f.ag) * va, vis_ = d < ag_ || (e.brabo > 0 && d < ag_ * 2.4), avi = this.avisa(il, e, a, d, ag_, vis_, dt); if (avi === 1) { e.vs = 0; e.cd -= dt; continue; } const vis = vis_ && avi !== 2, ve = vis || (e.per || 0) > 0 && d < ag_ * 1.8, naA = M.altI(il, e.x, e.z) - il.sink < -.1; if (vis && a && !e.esc) { if (!(e.per > 0) && (il.nv || 1) > 2 && !f.roda && !e.esc) this.bando(il, e, a.id, 8); e.per = 6; e.pv = a.id; } else e.per = max(0, (e.per || 0) - dt); e.ce = (e.ce === undefined ? .3 + random() * 1.2 : e.ce) - dt; if (e.esc ? !this.salta(e, d) : f.esc && !naA && this.enterra(e, ve, dt)) continue; if (f.roda) this.uiva(il, e, ve && a); let v = 0, tx = 0, tz = 0; e.cd -= dt; e.brabo = max(0, e.brabo - dt); const gira = (y, q) => { e.yaw += M.dif(e.yaw, y) * (1 - exp(-dt * q)); };
       if (e.rec > 0) { e.rec -= dt; this.anda(il, e, e.kx * dt, e.kz * dt); }
+      else if (e.tipo === 'alfa' && this.passoAlfa(il, e, dt, ve && a)) { if (a) gira(atan2(a.x - e.x, a.z - e.z), 5); e.vs = 0; continue; }
+      else if (e.medo > 0 && a && d < 34) { e.golpe = -1; const q = atan2(e.x - a.x, e.z - a.z) + sin(e.id) * .7; v = f.v * 1.1; tx = e.x + sin(q) * 5; tz = e.z + cos(q) * 5; if (!this.anda(il, e, sin(q) * .02, cos(q) * .02)) { tx = il.x; tz = il.z; } gira(atan2(tx - e.x, tz - e.z), 9); }      // o alfa caiu: foge
       else if (e.es) { e.vs = this.passoEspecial(il, e, dt); continue; }
       else if (e.tonto > 0) { e.tonto -= dt; e.vs = 0; continue; }
       else if (e.golpe >= 0) { e.golpe += dt * (f.ritmo || 1); if (!e.bt && e.golpe > .5) { e.bt = true; if (e.mira) this.atira(il, e); else if (f.area) this.pancada(il, e); else if (a && d < f.al + .7) this.pega_(a, e); } if (e.golpe > .85) { e.golpe = -1; e.cd = (.55 + random() * .5) * (f.espera || 1) / (f.ritmo || 1); } }
@@ -658,7 +661,7 @@ class Mar {
       else if (ve) { gira(atan2(a.x - e.x, a.z - e.z), 9); if (!naA && f.roda && e.cd > .25 && d < 6) { const q = atan2(e.x - a.x, e.z - a.z) + (e.id & 1 ? .7 : -.7); v = f.v * .7; tx = a.x + sin(q) * 3.7; tz = a.z + cos(q) * 3.7; } else if (d < f.al && e.cd <= 0) { e.golpe = 0; e.bt = false; } else if (d > f.al * .85) { v = f.v; tx = a.x; tz = a.z; } }
       else if (naA) { v = f.v; tx = e.hx; tz = e.hz; gira(atan2(tx - e.x, tz - e.z), 5); }      // desistiu no meio da água: volta para a ilha
       else { e.esp -= dt; const q = hypot(e.dx - e.x, e.dz - e.z); if (q > 1 && e.esp < 6) { v = f.v * .38; tx = e.dx; tz = e.dz; gira(atan2(tx - e.x, tz - e.z), 5); } if (e.esp <= 0) { e.esp = 4 + random() * 6; const b = random() * 6.28, r = random() * 7; e.dx = e.hx + cos(b) * r; e.dz = e.hz + sin(b) * r; } }
-      if (naA) v *= f.nd || .5; if (v) {
+      if (e.furia > 0) { e.furia -= dt; v *= 1.2; } if (naA) v *= f.nd || .5; if (v) {
         const q = hypot(tx - e.x, tz - e.z) || 1; if (!this.anda(il, e, (tx - e.x) / q * v * dt, (tz - e.z) / q * v * dt)) { v = 0; e.esp = min(e.esp, .4); }
         il.m.plantas.forEach((n, i) => { if (il.hp[i] <= 0 || n.tipo === 'arbusto' || M.TIPOS[n.tipo].mao) return; const ax = e.x - il.x - n.x, az = e.z - il.z - n.z; if (abs(ax) > 3 || abs(az) > 3) return; const D = hypot(ax, az), m = n.r * .8 + f.r * .7; if (D < m && D > .01) { e.x = il.x + n.x + ax / D * m; e.z = il.z + n.z + az / D * m; } });
         for (const o of il.ini) if (o !== e) { const ax = e.x - o.x, az = e.z - o.z, D = hypot(ax, az), m = (f.r + o.f.r) * .8; if (D < m && D > .01) { e.x += ax / D * dt * 2; e.z += az / D * dt * 2; } }
@@ -698,7 +701,7 @@ class Mar {
   bichosFoto() {
     const cache = new Map(), k = Date.now();
     for (const j of this.js.values()) {
-      const l = []; for (let i = CASAS; i < NILHAS; i++) { const il = this.ils[i]; if (!il.m || hypot(j.x - il.x, j.z - il.z) > il.m.r + 105) continue; if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), Math.ceil(e.hp / e.f.hp * 100), e.esc ? -2 : e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, ...(e.f.gen ? [r2(this.alt(e.x, e.z)), 0] : [])])])); l.push(cache.get(i)); }
+      const l = []; for (let i = CASAS; i < NILHAS; i++) { const il = this.ils[i]; if (!il.m || hypot(j.x - il.x, j.z - il.z) > il.m.r + 105) continue; if (!cache.has(i)) cache.set(i, JSON.stringify([i, il.ini.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), Math.ceil(e.hp / e.f.hp * 100), e.esc ? -2 : e.golpe >= 0 ? r2(e.golpe) : -1, Math.round(e.vs * 10) / 10, ...(e.f.gen ? [r2(this.alt(e.x, e.z)), 0] : e.furia > 0 ? [0, 1] : [])])])); l.push(cache.get(i)); }
       this.fotoPolvos(j, l); const u = this.tub.map((s, i) => [i, r2(s.x), r2(s.z), r2(s.yaw)]).filter(s => hypot(s[1] - j.x, s[2] - j.z) < 190).sort((a, b) => hypot(a[1] - j.x, a[2] - j.z) - hypot(b[1] - j.x, b[2] - j.z)).slice(0, 3);
       const n = []; this.fotoPiratas(j, l, n, cache); if (this.cors.length) this.fotoCorsarios(j, n);
       if (l.length || u.length || n.length || j.tinha) manda(j, `{"t":"i","k":${k},"l":[${l.join(',')}],"u":${JSON.stringify(u)}${n.length ? ',"n":' + JSON.stringify(n) : ''}}`); j.tinha = l.length || u.length || n.length;
