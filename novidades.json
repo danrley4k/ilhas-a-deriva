@@ -1,7 +1,8 @@
 {
-  "id": "2026-12-26-mochila-opcoes",
+  "id": "2026-12-26-jogar-tudo",
   "t": [
-    "Mochila: toque em um item para comer, equipar, vestir, plantar ou jogar fora",
-    "Com o baú aberto, o toque continua guardando e pegando direto"
+    "Dá para jogar fora qualquer item da mochila, também as sementes e as mudas",
+    "Item raro pede confirmação antes de ir para o chão",
+    "Conserto: Pegar o que couber agora leva os itens raros"
   ]
 }

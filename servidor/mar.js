@@ -9,8 +9,9 @@ const tutor = require('./tutor.js');
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
 const NTUB = 70, TOCA = 60, FARO = 42, LONGE_T = 120, AVISO_T = 3;      // AVISO_T: segundos que o tubarão ronda de perto antes de atacar
-const VALOR = ['aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
+const VALOR = [...M.ITENS.filter(M.ehRaro), 'aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const MARCA = (+process.env.MARCA || 600) * 1e3;      // quem derrota alguém fica este tempo de nome vermelho (c.rub), e quem foi derrotado, protegido dos outros jogadores (c.imu)
+const temSem = o => !!(o && o.sem && Object.keys(o.sem).length);      // tem semente ou muda neste monte do chão
 const falta = t => t > Date.now() ? Math.ceil((t - Date.now()) / 1000) : undefined;
 const HORA = 3600e3, ARROMBA = 6000, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
@@ -277,10 +278,14 @@ class Mar {
       }
       case 'gj': { const v = this.dentro(j); if (!v || !v.jan) return this.janela(j); return this.noBauJ(j, v.jan, c.inv, 1); }          // guardar tudo no baú da jangada
       case 'wj': { const R = this.jangadaDe(j); if (!R || j.modo !== 0 || !R.k.conta.feitos.casco && !R.k.conta.feitos.nau) return; if (R.k !== j && !this.jogo.noGrupo(c, R.k.conta)) return nao('Este baú é de ' + R.k.conta.n, 'Só quem está no grupo pode abrir.'); j.ver = { jan: R.k.conta }; return this.janela(j); }
-      case 'ct': { const v = this.dentro(j); if (!v) return this.janela(j); if (v.jan) return this.noBauJ(j, v.jan, v.it, 0); const g = this.quantoCabe(c, v.it), eq = v.o && v.o.eq ? v.o.eq.map(e => e.id) : []; if (Object.keys(g).length) this.pega(j, v, g); else if (!eq.length) this.janela(j); for (const id of eq) if (this.dentro(j) && !this.apanhaEq(j, id)) break; return; }
+      case 'ct': { const v = this.dentro(j); if (!v) return this.janela(j); if (v.jan) return this.noBauJ(j, v.jan, v.it, 0); const g = this.quantoCabe(c, v.it), eq = v.o && v.o.eq ? v.o.eq.map(e => e.id) : []; if (Object.keys(g).length) this.pega(j, v, g); else if (!eq.length) this.janela(j); for (const id of eq) if (this.dentro(j) && !this.apanhaEq(j, id)) break; { const q = this.dentro(j); if (q && q.o === v.o) this.apanhaSems(j, q); } return; }
       case 'cd': {                                                  // arrastou para fora da janela: cai no chão
         if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; const n = min(d.n, c.inv[d.k]); if (n <= 0) return; c.inv[d.k] -= n; if (!carga(c)) c.comSaque = false; this.mudou(j); this.derruba(j, { [d.k]: n }); return;
       }
+      case 'sfo': {                                                 // semente ou muda jogada fora: fica no chão com o resto
+        const s = c.sem || {}, k = d.k; if (typeof k !== 'string' || !Object.hasOwn(s, k) || !(Object.hasOwn(M.PLANTA, k) || Object.hasOwn(M.MUDA, k)) || !Number.isInteger(d.n) || d.n < 1 || j.modo === 1) return; const n = min(d.n, s[k]); if (!(n > 0)) return; s[k] -= n; if (!s[k]) delete s[k]; this.mudou(j); this.derruba(j, {}, undefined, undefined, { [k]: n }); return;
+      }
+      case 'sfp': { const v = this.dentro(j); if (!v || !v.o || typeof d.k !== 'string') return this.janela(j); return this.apanhaSem(j, v, d.k); }
       case 'eu': return this.usaEq(j, d.id);                         // equipamento: usar ou tirar, largar, pegar do chão, baú, bigorna
       case 'ed': return this.largaEq(j, d.id);
       case 'ep': return void this.apanhaEq(j, d.id);
@@ -500,7 +505,7 @@ class Mar {
     const v = j.ver, perto = (x, z) => hypot(j.x - x, j.z - z) < 4.2; if (!v) return null; if (v.jan) { const R = this.jangadaDe(j); return R && R.k.conta === v.jan && j.modo === 0 ? { o: null, it: v.jan.bj, n: v.jan.feitos.nau ? 'Baú do navio' : 'Baú da jangada', jan: v.jan } : null; } if (v.k) return !v.k.ab && v.il.cxs[v.c] === v.k && perto(v.il.x + v.k.x, v.il.z + v.k.z) ? { o: v.k, it: v.k.loot, n: 'Caixa', caixa: v } : null;
     if (v.b && (!this.bolsas.includes(v.b) || !perto(v.b.x, v.b.z))) { if (!v.chao) return null; v.b = null; } if (v.b) return { o: v.b, it: v.b.itens, n: v.b.s ? 'Chão' : 'Mochila de ' + v.b.n }; return v.chao ? { o: null, it: {}, n: 'Chão' } : null;
   }
-  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined }); }
+  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined, sm: v.o && temSem(v.o) ? v.o.sem : undefined }); }
   mostra(o) { for (const j of this.js.values()) if (j.ver && (j.ver.k === o || j.ver.b === o)) this.janela(j); }
   // põe (guarda) ou tira do baú da jangada, até onde couber
   noBauJ(j, dona, itens, guarda) {
@@ -509,22 +514,26 @@ class Mar {
     this.mudou(j); this.jogo.contas.suja(dona); for (const o of this.js.values()) if (o.ver && o.ver.jan === dona) this.janela(o);
   }
   // cabe tudo? pega na hora. Não cabe? abre a janela para escolher
-  abreOuPega(j) { const v = this.dentro(j); if (!v) { j.ver = null; return; } if (v.o && v.o.eq && v.o.eq.length) return this.janela(j); const q = this.quantoCabe(j.conta, v.it); for (const k in v.it) if (v.it[k] > (q[k] || 0)) return this.janela(j); j.ver = null; const g = {}; for (const k in v.it) if (v.it[k] > 0) g[k] = v.it[k]; this.pega(j, v, g); }
+  abreOuPega(j) { const v = this.dentro(j); if (!v) { j.ver = null; return; } if (v.o && v.o.eq && v.o.eq.length) return this.janela(j); const q = this.quantoCabe(j.conta, v.it); for (const k in v.it) if (v.it[k] > (q[k] || 0)) return this.janela(j); j.ver = null; const g = {}; for (const k in v.it) if (v.it[k] > 0) g[k] = v.it[k]; if (Object.keys(g).length || !temSem(v.o)) this.pega(j, v, g); this.apanhaSems(j, v); }
+  // sementes e mudas do chão. Cabem 99 de cada com a pessoa; o que passar disso fica
+  apanhaSem(j, v, k) { const o = v.o, s = o.sem; if (!s || !Object.hasOwn(s, k)) return; const n = min(s[k], 99 - ((j.conta.sem || {})[k] || 0)); if (n <= 0) return manda(j, { t: 'av', a: 'Você já tem 99', b: 'É o máximo de cada semente.' }); s[k] -= n; if (!s[k]) delete s[k]; this.daSemente(j, k, n); this.vazioOuMostra(v); }
+  apanhaSems(j, v) { if (temSem(v.o)) for (const k of Object.keys(v.o.sem)) this.apanhaSem(j, v, k); }
   pega(j, v, g) {
     const c = j.conta, o = v.o; let achou = false;                                       // o que alguém pôs ali não conta como saque
     for (const k in g) { const p = o.postos && o.postos[k] || 0; if (g[k] > p) { achou = true; if (v.caixa) this.mis(j, 'c', [k], g[k] - p); } if (p) o.postos[k] = max(0, p - g[k]); v.it[k] -= g[k]; c.inv[k] += g[k]; }
     if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .3); const fa = M.fartura(v.caixa.il.nv || 1); if (random() < .05 * fa) this.achaEq(j); this.raro(j, 'negra', fa); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
-    manda(j, { t: 'g', g, c: 1 }); this.mudou(j); const vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length);
+    manda(j, { t: 'g', g, c: 1 }); this.mudou(j); const vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length) && !temSem(o);
     if (v.caixa) { if (vazia) { o.ab = true; this.quemVe(v.caixa.il.i, { t: 'c', i: v.caixa.il.i, c: v.caixa.c }); } } else if (vazia) this.tiraBolsa(o); else if (o.s) this.todos({ t: 'bo', b: this.desenho(o) });
     this.mostra(o);
   }
 
   /* ── coisas no chão: a mochila de quem caiu ou itens soltos (s) ── */
-  desenho(b) { const l = [b.id, r2(b.x), r2(b.z), b.n, b.s ? b.itens : 0]; if (Number.isFinite(b.h)) l.push(r2(b.h)); if (b.s && b.eq && b.eq.length) { if (l.length < 6) l.push(null); l.push(b.eq.map(e => [e.k, e.r])); } return l; }
+  desenho(b) { const l = [b.id, r2(b.x), r2(b.z), b.n, b.s ? temSem(b) ? { ...b.itens, ...Object.fromEntries(Object.entries(b.sem).map(([k, n]) => ['s:' + k, n])) } : b.itens : 0];      // 's:milho': o saquinho, no nome do modelo dele
+    if (Number.isFinite(b.h)) l.push(r2(b.h)); if (b.s && b.eq && b.eq.length) { if (l.length < 6) l.push(null); l.push(b.eq.map(e => [e.k, e.r])); } return l; }
   monte(j) { let m = null, md = 3.5; for (const b of this.bolsas) { const d = hypot(b.x - j.x, b.z - j.z); if (b.s && d < md && !(j.d && abs((b.h ?? j.d[2]) - j.d[2]) > 2.4)) { md = d; m = b; } } return m; }
-  derruba(j, itens, em, eq) {
+  derruba(j, itens, em, eq, sem) {
     let b = em || this.monte(j); if (!b) { b = { id: this.prox++, x: j.x + sin(j.yaw) * .9, z: j.z + cos(j.yaw) * .9, h: j.d ? j.d[2] : undefined, itens: vazio(), n: '', s: 1, de: j.conta.id, ate: 0 }; this.poeNoChao(b); } if (j.ver && j.ver.chao) j.ver.b = b;
-    for (const k in itens) b.itens[k] += itens[k]; if (eq) { b.eq = b.eq || []; eq.id = this.prox++; b.eq.push(eq); } this.todos({ t: 'bo', b: this.desenho(b) }); this.mostra(b);
+    for (const k in itens) b.itens[k] += itens[k]; if (sem) { b.sem = b.sem || {}; for (const k in sem) b.sem[k] = (b.sem[k] || 0) + sem[k]; } if (eq) { b.eq = b.eq || []; eq.id = this.prox++; b.eq.push(eq); } this.todos({ t: 'bo', b: this.desenho(b) }); this.mostra(b);
   }
   /* ── ressaca: 10 minutos depois de alguém deixar algo no chão, o mar leva tudo o que está solto. Avisa 1 minuto antes e conta os últimos 10 segundos.
      A mochila de quem caiu não vai: ela tem os 5 minutos dela. res: quando a onda chega (0 = nada no chão); resA: já avisou ── */

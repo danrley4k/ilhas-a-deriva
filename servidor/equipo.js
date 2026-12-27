@@ -44,7 +44,7 @@ module.exports = {
     const v = this.dentro(j), c = j.conta; if (!v || !v.o || !v.o.eq) return this.janela(j); const i = v.o.eq.findIndex(e => e.id === id); if (i < 0) return this.janela(j); if (cheia(c)) { manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); return false; }
     const [e] = v.o.eq.splice(i, 1); this.ganhaEq(j, Object.assign(novo(c, e.k, e.r, e.u), e.m || e.s ? { m: e.m, s: e.s } : {})); manda(j, { t: 'eqg', k: e.k, r: e.r, m: e.m || undefined }); this.vazioOuMostra(v); return true;
   },
-  vazioOuMostra(v) { const o = v.o, vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length); if (v.caixa) return; if (vazia) this.tiraBolsa(o); else { if (o.s) this.todos({ t: 'bo', b: this.desenho(o) }); this.mostra(o); } },
+  vazioOuMostra(v) { const o = v.o, vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length) && !(o.sem && Object.keys(o.sem).length); if (v.caixa) return; if (vazia) this.tiraBolsa(o); else { if (o.s) this.todos({ t: 'bo', b: this.desenho(o) }); this.mostra(o); } },
   // d: 1 guarda no baú b da ilha, 0 pega dele. Quem mora junto conta os equipamentos à parte: número repetido ganha outro
   bauEq(j, id, d, b) {
     const c = j.conta, de = d ? c.eq : c.be, i = de.findIndex(e => e.id === id && (d || (e.b | 0) === b)); if (i < 0) return; if (!d && cheia(c)) return manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); if (d && (c.be.length >= EQ_T || c.be.filter(e => (e.b | 0) === b).length >= EQ_B)) return manda(j, { t: 'av', a: 'Baú cheio de equipamento', b: `Cabem ${EQ_B} em cada um.` }); const [e] = de.splice(i, 1), pa = d ? c.be : c.eq; e.on = 0; delete e.b; if (d && b) e.b = b; while (pa.some(o => o.id === e.id)) e.id = c.eqN = max(c.eqN || 0, ...pa.map(o => o.id)) + 1;
