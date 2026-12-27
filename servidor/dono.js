@@ -1,6 +1,6 @@
 'use strict';
 /* painel do dono (/admin no chat). Só entra quem passa em eDono: a conta guardada pelo número em dono.json (servidor/porta.js). A página só mostra os botões; quem decide é sempre daqui.
-   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · il { id } vai à ilha dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
+   Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · il { id } vai à ilha dela · lv { id } põe e tira o LIVE em cima do nome dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
 const M = require('../public/mundo.js'), { novo } = require('./eqbase.js'), { cabe, bauDe, maxV } = require('./contas.js');
 const { hypot, sin, cos, atan2, min, max, abs, PI } = Math, r2 = v => Math.round(v * 100) / 100, manda = (j, o) => { if (j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const inteiro = (v, a, b) => Number.isInteger(v) ? min(b, max(a, v)) : a;
@@ -11,6 +11,7 @@ module.exports = {
       case 'l': return this.admLista(j);
       case 'ir': { const o = quem(d.id), k = o && o.j; if (!k || !k.mar) return av('Esta pessoa saiu do jogo'); this.admVai(j, k.mar, this.admLado(k), k); return av('Você está ao lado de ' + o.n); }
       case 'il': { const o = quem(d.id), l = o && o.dc.lugar, il = l && l.mar.ils[l.i]; if (!il || !il.m) return av('A ilha não está no mapa agora'); this.admVai(j, l.mar, [il.x, il.z + 2.5, PI]); return av('Ilha de ' + o.n); }
+      case 'lv': { const o = quem(d.id); if (!o) return; if (o.live) delete o.live; else o.live = 1; J.contas.suja(o); const k = o.j; if (k && k.mar) { k.mar.marcou(k); } av(o.live ? 'LIVE no nome de ' + o.n : 'LIVE tirado de ' + o.n); return this.admLista(j); }
       case 'casa': return J.voltaPraCasa(j);
       case 'ze': return J.doZero(j);
       case 'vo': return J.voltaDoTeste(j);
@@ -30,7 +31,7 @@ module.exports = {
     }
   },
   admLista(j) {
-    const l = []; for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) { const il = m.ils.find(i => i.m && hypot(o.x - i.x, o.z - i.z) < i.m.r * 1.35), d = il && il.conta; l.push({ id: o.conta.id, n: o.conta.n, v: M.nivel(o.conta.xp), h: Math.round(o.conta.corpo.v), on: o.modo === 1 ? 'No leme do barco' : d ? d === o.conta.dc ? 'Na própria ilha' : 'Na ilha de ' + d.n : il ? 'Em ' + ((il.m && il.m.n) || 'uma ilha do tesouro') : o.modo === 2 ? 'Nadando' : 'No mar', d: m === this ? Math.round(hypot(o.x - j.x, o.z - j.z)) : -1 }); }
+    const l = []; for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) { const il = m.ils.find(i => i.m && hypot(o.x - i.x, o.z - i.z) < i.m.r * 1.35), d = il && il.conta; l.push({ id: o.conta.id, n: o.conta.n, lv: o.conta.live ? 1 : undefined, v: M.nivel(o.conta.xp), h: Math.round(o.conta.corpo.v), on: o.modo === 1 ? 'No leme do barco' : d ? d === o.conta.dc ? 'Na própria ilha' : 'Na ilha de ' + d.n : il ? 'Em ' + ((il.m && il.m.n) || 'uma ilha do tesouro') : o.modo === 2 ? 'Nadando' : 'No mar', d: m === this ? Math.round(hypot(o.x - j.x, o.z - j.z)) : -1 }); }
     manda(j, { t: 'adm', l: l.sort((a, b) => a.n.localeCompare(b.n)), im: j.imo ? 1 : 0 });
   },
   // um lugar livre ao lado de alguém: em chão da mesma altura e sem parede no meio. Em cima de um barco ou na água, o próprio lugar dele

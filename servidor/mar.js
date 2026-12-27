@@ -452,7 +452,7 @@ class Mar {
   }
   xp(c, n) { const a = c.xp; c.xp = min(1e7, c.xp + n); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE) manda(c.j, { t: 'av', a: 'Você não é mais iniciante', b: 'Agora outros jogadores podem visitar e saquear, e você também.' }); if (c.j) c.j.sujo = true; this.jogo.contas.suja(c); if (c.j && a < M.INICIANTE && c.xp >= M.INICIANTE && c.lugar) c.lugar.mar.avisaIlha(c.lugar.mar.ils[c.lugar.i]); }
   // como os outros veem uma pessoa
-  quem(o) { return { t: 'q', id: o.id, n: o.conta.n, s: o.cor, fe: o.conta.fem || 0, vi: o.conta.vis, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100, fu: o.fur || undefined, rb: falta(o.conta.rub), im: falta(o.conta.imu), st: this.eDono(o.conta) ? 1 : undefined }; }
+  quem(o) { return { t: 'q', id: o.id, n: o.conta.n, s: o.cor, fe: o.conta.fem || 0, vi: o.conta.vis, v: M.nivel(o.conta.xp), c: o.conta.xp < M.INICIANTE ? 1 : 0, h: o.hp ?? 100, fu: o.fur || undefined, rb: falta(o.conta.rub), im: falta(o.conta.imu), st: this.eDono(o.conta) ? 1 : undefined, lv: o.conta.live ? 1 : undefined }; }
   mudou(j, ilha) { j.sujo = true; this.jogo.contas.suja(j.conta); const H = j.conta.dc; if (H && H.mor.length) for (const o of this.jogo.gente(H)) if (o.j) o.j.sujo = true; const l = j.conta.lugar; if (ilha && l) l.mar.avisaIlha(l.mar.ils[l.i]); }
   pertoDe(j, o) { const s = JSON.stringify(o); for (const q of this.js.values()) if (hypot(q.x - j.x, q.z - j.z) < 90) manda(q, s); }
 

@@ -20,7 +20,10 @@ const LISTA = [
   // 200 balas de canhão e 200 pólvoras (25/12): no baú do barco que está em uso, de onde os canhões tiram; o que não couber vai para o baú de casa
   { id: 'balas200', faz(c) { c.bj = c.bj || {}; for (const k of ['bala', 'polvora']) { const P = M.PILHA, usa = M.ITENS.reduce((s, i) => s + (i === k ? 0 : Math.ceil((c.bj[i] || 0) / P)), 0), n = Math.max(0, Math.min(200, (M.BAUJ(c.feitos) - usa) * P - (c.bj[k] || 0))); c.bj[k] = (c.bj[k] || 0) + n; c.bau[k] = (c.bau[k] || 0) + 200 - n; } } }
 ];
+// o LIVE em cima do nome de quem transmite o jogo (26/12), uma vez só. Depois, o dono põe e tira no painel dele
+function live(contas) { const c = contas.doNome('CaBriTo'); if (c && !c.liveJa) { c.live = c.liveJa = 1; contas.suja(c); } }
 function pedidos(contas, dono) {
+  live(contas);
   const c = dono && contas.m.get(dono); if (!c) return 0; let n = 0; c.ord = Array.isArray(c.ord) ? c.ord : [];
   for (const p of LISTA) { if (c.ord.includes(p.id)) continue; (c.antes = c.antes || {})[p.id] = JSON.parse(JSON.stringify({ barcos: c.barcos, bu: c.bu, jv: c.jv, inv: c.inv, troncos: c.troncos, amarrada: c.amarrada, eq: c.eq, be: c.be, feitos: { ...c.feitos } })); try { p.faz(c); c.ord.push(p.id); n++; } catch (e) { console.error('pedido', p.id, e.message); } }
   if (n) { c.poder = contas.poder(c); contas.suja(c); } return n;
