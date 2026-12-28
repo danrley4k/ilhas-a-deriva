@@ -232,7 +232,7 @@ A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mun
 
 ### Predadores (servidor/feras.js)
 
-- Só aparecem nas ilhas de nível maior que 2 (as fáceis não têm): `feras(id, n)` diz quantos. Lobos na Mata, cobras no Naufrágio, urso no Gelo. Ficam em `il.ini`, junto com os caranguejos.
+- Aparecem nas ilhas de nível maior que 2. Das fáceis, só a Mata tem, e são 2 lobos (28/12, aviso do CaBriTo: quatro das seis Matas eram fáceis e ninguém achava lobo): `feras(id, n)` diz quantos. Lobos na Mata, cobras no Naufrágio, urso no Gelo. Ficam em `il.ini`, junto com os caranguejos.
 - **Lobo:** quem vê alguém chama o bando (`ui`); de noite percebe de quase duas vezes mais longe (`nt`); depois de morder, dá a volta (`roda`). **Cobra:** enterrada (`esc`, golpe -2 na foto) até alguém chegar perto; envenena (`j.ven`, `VENENO` de vida por segundo) e comer fruta corta. **Urso:** empurra (`emp`).
 - **Polvo:** aparece para quem comanda a jangada no mar aberto, longe das ilhas, do nível 4 em diante, a cada 2 a 5 minutos de mar aberto (de noite, antes). A cabeça e os quatro tentáculos ficam em `this.mol.ini`, uma "ilha" de número `NILHAS` que é o próprio mar. A jangada presa anda a 18% (`presa()`). O tentáculo marca onde a pessoa está quando levanta, e bate ali: quem sai do lugar escapa.
 - **Polvo do tamanho do barco (25/12):** `M.polvoT(casco)` diz quanto ele cresce (1 na jangada, 2,1 no navio 20); vai em `e.tam` e no fim da linha de rede. No navio os tentáculos ficam colados na borda (`K.meia(w)`), para a espada alcançar do convés, e a cabeça fica na frente da proa. Quem está no leme ou no porão não apanha: sem ninguém solto no convés, o tentáculo desce no próprio barco e só ele gasta. Prova: `kraken.js`, `verkra.js`.
@@ -543,6 +543,8 @@ Cada machado, arma ou armadura é uma coisa separada, com raridade e usos. As li
 - **Pá (`cv`):** escava o chão. Veja Escavação.
 
 Testes: `equipo.js` (regras) e `verequipo.js` (navegador).
+
+**O que está na mão não ocupa a mochila (28/12):** o navegador avisa o que a pessoa segura (`nm`, com o número do item), a conta guarda em `c.nmao` e `sinc` (`eqbase.js`) desconta um lugar. Mãos livres, ou arma quebrada, voltam a contar. Prova: `namao.js`.
 
 ## Aprimorar armas, de +1 a +5 (25/12)
 

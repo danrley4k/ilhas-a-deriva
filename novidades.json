@@ -1,9 +1,7 @@
 {
-  "id": "2026-12-28-sapo",
+  "id": "2026-12-28-mao",
   "t": [
-    "A aranha saiu do jogo. No lugar dela entrou o sapo venenoso gigante",
-    "Monstros novos nas ilhas: gosma, morcego, esqueleto, arqueiro, bruxo e golem",
-    "Arqueiro e bruxo atiram de longe: ande de lado para desviar",
-    "Botão Auto, ao lado da barra: luta, coleta, bebe e come. No computador, tecla L"
+    "A arma ou ferramenta que está na mão não ocupa mais lugar na mochila",
+    "Toda Ilha da Mata tem lobos agora, até as fáceis (2 lobos fracos)"
   ]
 }

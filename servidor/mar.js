@@ -5,7 +5,7 @@ const { codigoN, codigoB, sincN } = require('./nau.js');
 const { vazio, mascara, carga, cabe, corDe, bauDe, maxV, nomeLimpo } = require('./contas.js'), baus = require('./baus.js');
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random, exp } = Math;
 const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (b - a + 1));
-const tutor = require('./tutor.js');
+const tutor = require('./tutor.js'), eqb = require('./eqbase.js');
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
 const NTUB = 108, TOCA = 60, FARO = 42, LONGE_T = 120, AVISO_T = 3;      // AVISO_T: segundos que o tubarão ronda de perto antes de atacar
@@ -53,7 +53,7 @@ class Mar {
   tiraCasa(i) { const il = this.ils[i]; if (il.atq) this.somePiratas(il); this.gado = this.gado.filter(a => a.i !== i); if (il.conta) il.conta.lugar = null; il.m = null; il.conta = null; il.pc = new Map(); il.online = false; il.volta.clear(); if (this.pxs) for (const [id, p] of this.pxs) if (p.il === il) this.pxs.delete(id); for (const j of this.js.values()) { j.assin.delete(i); if (j.arr && j.arr.il === il) this.paraArrombar(j); } this.avisaIlha(il); }
   avisaIlha(il) { this.todos({ t: 'ilha', r: this.receita(il) }); }
   povoa(il) {
-    il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .75) { il.hp[p.idx] = 0; il.volta.set(p.idx, 900 + random() * 2700); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = 0;
+    il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .75) { il.hp[p.idx] = 0; il.volta.set(p.idx, 900 + random() * 2700); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = il.nvF = 0;
     for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = max(0, ri(...il.m.loot[q])); if (random() < .06) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = 1; } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
     il.m.ini.forEach((tipo, k) => { const c = M.BICHOS[tipo].chefe ? { x: il.m.chefe[0], z: il.m.chefe[1] } : il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
     this.povoaGado(il); this.fortalece(il, this.nvDe(il)); this.poeBichos(il, M.mistura(il.m, il.nv).length, M.mistura(il.m, il.nv));
@@ -61,7 +61,7 @@ class Mar {
   /* a ilha do tesouro tem a dificuldade dela (M.nvIlha), seja quem for que chegue: n é o nível dos bichos e das caixas. Quem já apanhou continua com a mesma parte da vida */
   fortalece(il, n) {
     const era = il.nv || 1; il.nv = n; for (const e of il.ini) { const f = M.forca(e.tipo, n); e.hp = e.hp / e.f.hp * f.hp; e.f = f; }
-    this.poeBichos(il, M.extras(n) - M.extras(era)); this.poeFeras(il, M.feras(il.m.id, n) - M.feras(il.m.id, era)); this.poeAlfa(il); this.enche(il);
+    this.poeBichos(il, M.extras(n) - M.extras(era)); this.poeFeras(il, M.feras(il.m.id, n) - (il.nvF ? M.feras(il.m.id, era) : 0)); il.nvF = 1; this.poeAlfa(il); this.enche(il);
   }
   // mais n bichos dos que já são da ilha, longe de quem está nela
   poeBichos(il, n, quais) {
@@ -95,6 +95,7 @@ class Mar {
       if (s.hp.length !== il.m.plantas.length) { if (i >= CASAS) this.povoa(il); return; }      // a ilha mudou de forma na versão nova
       il.hp = s.hp; il.volta = new Map(s.v); if (i < CASAS) return;
       il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { if (!M.BICHOS[e.tipo]) e.tipo = 'sapo'; this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k]; il.gente = s.gente || 0; if (s.cv) { il.solo = new M.Solo(s.cv[0]); il.solo.raso(); }
+      il.nvF = 1; if (!il.est && il.nv === this.nvDe(il)) this.poeFeras(il, M.feras(il.m.id, il.nv) - il.ini.filter(e => /^(lobo|urso|cobra)$/.test(e.tipo)).length);      // ilha em que ninguém pisou, guardada antes de uma mudança: ganha as feras que faltam
       if (il.nv !== this.nvDe(il)) { if (il.est) this.fortalece(il, this.nvDe(il)); else return this.povoa(il); } if (il.gente > 1) this.reforca(il);
     });
     this.bolsas = f.bolsas.map(b => ({ ...b, ...(b.ate ? { ate: max(b.ate, Date.now() + 300e3) } : {}), itens: { ...vazio(), ...b.itens } })); this.prox = f.prox; this.restauraGado(f.gado || []); this.restauraSoltas(f.sol);
@@ -301,6 +302,7 @@ class Mar {
       }
       case 'sfp': { const v = this.dentro(j); if (!v || !v.o || typeof d.k !== 'string') return this.janela(j); return this.apanhaSem(j, v, d.k); }
       case 'eu': return this.usaEq(j, d.id);                         // equipamento: usar ou tirar, largar, pegar do chão, baú, bigorna
+      case 'nm': { const e = d.id && c.eq.find(e => e.id === d.id), n = e && e.on && M.NA_MAO.includes(M.EQUIP[e.k].f) ? e.id : 0; if (n === (c.nmao | 0)) return; c.nmao = n; eqb.sinc(c); return this.mudou(j, true); }      // o que está na mão não ocupa a mochila (eqbase.js, sinc)
       case 'ed': return this.largaEq(j, d.id);
       case 'ep': return void this.apanhaEq(j, d.id);
       case 'em': return noBau ? this.bauEq(j, d.id, !!d.d, bq) : undefined;

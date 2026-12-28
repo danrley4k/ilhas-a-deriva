@@ -8,6 +8,7 @@ function sinc(c) {
   if (!c.eq) return;
   const f = c.feitos, rp = [0, 0, 0, 0, 0]; for (const k in M.EQUIP) delete f[k]; delete f.especial; let n = 0; const ml = M.MELF.map(() => 0); for (const e of c.eq) { if (e.on && inteiro(e)) { f[e.k] = 1; if (M.EQUIP[e.k].f === 'especial') f.especial = e.k; const s = M.ROUPAF.indexOf(M.EQUIP[e.k].f); if (s >= 0) rp[s] = M.EQUIP[e.k].mt ? 3 + M.EQUIP[e.k].mt : e.r + 1; const q = M.MELF.indexOf(M.EQUIP[e.k].f); if (q >= 0) ml[q] = e.m | 0; for (const b of BASE[e.k] || []) f[b] = 1; } if (!(M.EQUIP[e.k].v && e.on)) n++; }
   if (rp.some(x => x)) f.rp = rp.join(''); else delete f.rp; if (ml.some(x => x)) f.ml = ml.join(''); else delete f.ml;      // o que está vestido e a raridade de cada peça (roupa, em mundo.js)
+  { const e = c.nmao && c.eq.find(e => e.id === c.nmao), na = e && e.on && inteiro(e) && M.NA_MAO.includes(M.EQUIP[e.k].f); if (na) { f.mao = e.id; n--; } else delete f.mao; }      // c.nmao: a arma ou ferramenta que está na mão agora (o navegador avisa: 'nm', em mar.js). Também não ocupa (28/12, aviso do CaBriTo)
   if (n) f.eqn = n; else delete f.eqn;      // quantos quadrados da mochila o equipamento ocupa: o que está vestido não ocupa
 }
 // equipa e: um de cada família (machado, picareta, espada, corpo…)
