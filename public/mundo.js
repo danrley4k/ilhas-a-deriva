@@ -463,7 +463,7 @@
   const praFarol = ([x, z, r], X, Z) => { const s = Math.sin(r), c = cos(r), a = X - x, b = Z - z; return [a * c - b * s, a * s + b * c]; }, doFarol = ([x, z, r], a, b) => { const s = Math.sin(r), c = cos(r); return [x + a * c + b * s, z + b * c - a * s]; };
   /* coisas que a pessoa põe na ilha, quantas quiser até max (servidor/horta.js). l, f, t: meia largura, frente e trás; q e p: folga para plantas e para o piso da casa; c: do que é feita; horta: dá para plantar nela */
   /* limites por ilha: os números daqui valem para um morador, e dobram a cada novo (30, 60, 120, 240). Quando alguém sai, voltam ao de antes e o que passou sai da ilha (cortaExtra, em servidor/morar.js). gt: quantos moram. As camas não dobram: são uma por morador */
-  const GENTE = 4, limDe = (n, gt = 1) => n * 2 ** (min(GENTE, Math.max(1, gt | 0)) - 1), maxDe = (k, gt) => COISAS[k].cama || COISAS[k].um || COISAS[k].de ? COISAS[k].max : limDe(COISAS[k].max, gt), pecasMax = gt => min(960, limDe(MAX_PECAS, gt)), limBaus = gt => limDe(BAUS, gt);
+  const GENTE = 4, limDe = (n, gt = 1) => n * 2 ** (min(GENTE, Math.max(1, gt | 0)) - 1), maxDe = (k, gt) => COISAS[k].cama || COISAS[k].um || COISAS[k].big || COISAS[k].de ? COISAS[k].max : limDe(COISAS[k].max, gt), pecasMax = gt => min(960, limDe(MAX_PECAS, gt)), limBaus = gt => limDe(BAUS, gt);
   const OFMAX = 2, todasDe = (mv, tem, co, k) => [...(tem ? [[0, ...lugarDe(mv, k)]] : []), ...(co || []).filter(o => COISAS[o.k].de === k).map(o => [o.id, o.x, o.z, o.r, o.a | 0])];      // todasDe: onde estão todas as bancadas ou forjas da ilha: [[id (0 a primeira), x, z, giro, andar], …]
   const COISAS = {      // o canteiro de madeira saiu do jogo em 25/12: contas.js troca cada um por terra arada, no mesmo lugar
     arado: { n: 'Terra arada', g: 'horta', l: 1.15, f: .8, t: .8, q: 1.1, p: .9, c: {}, max: 30, horta: 1, rap: 1 },
@@ -486,6 +486,8 @@
     poste: { n: 'Poste de luz', g: 'casa', l: .3, f: .3, t: .3, q: .45, p: .4, c: { tabua: 6, barra: 2, pano: 1 }, max: 12, luz: 1, chao: 1 },
     // o nome de quem mora na ilha, um por tábua. um: só uma por ilha, more quem morar
     moradores: { n: 'Placa dos moradores', g: 'casa', l: .95, f: .3, t: .3, q: 1, p: .9, c: { madeira: 6, tabua: 6, fibra: 4 }, max: 1, um: 1 },
+    // bigorna: conserta e melhora como a da forja (pertoBig, em servidor/mar.js)
+    bigorna: { n: 'Bigorna', g: 'casa', l: .35, f: .35, t: .35, q: .6, p: .5, c: { barra: 5, madeira: 10 }, max: 2, big: 1 },
     // mudas de árvore (servidor/arvores.js): plantadas viram uma árvore de verdade, na lista de plantas da ilha. muda: qual árvore (MUDA)
     ...Object.fromEntries(['palma', 'arvore', 'pinheiro', 'bordo'].map(k => ['m' + k, { n: 'Muda', g: 'horta', l: .45, f: .45, t: .45, q: 1.2, p: 1, c: {}, max: 99, ceu: 1, muda: k }])) };      // arado: feito com a enxada. rap: quantas vezes mais rápido a planta cresce ali
   /* árvores plantadas. T: segundos até ficar do tamanho certo (cresce sozinha, sem regar); r: raio do tronco; e: tamanho; ARVS: quantas por ilha; NOVAS: quantas crescendo ao mesmo tempo; MUDA_V: segundos até tentar de novo na mesma árvore; MUDA_S: a chance de a pá tirar uma muda; onde: em que ilha a árvore nasce */
@@ -807,7 +809,7 @@
   }
   // dá para pôr o objeto k aqui? devolve {y} ou {e} com o motivo. ob: o que já está construído; bau: onde está o baú; nv: nível do farol
   /* o mesmo no 2º e no 3º andar (an: 1 ou 2). Só o que cabe dentro de casa sobe */
-  const SOBE = new Set(['bau', 'bau2', 'carp', 'pedr', 'carp2', 'pedr2', 'cama', 'lampiao', 'tocha']);
+  const SOBE = new Set(['bau', 'bau2', 'carp', 'pedr', 'carp2', 'pedr2', 'cama', 'lampiao', 'tocha', 'bigorna']);
   function lugarAlto(mc, k, x, z, ry, ob, bau, an) {
     if (!SOBE.has(k)) return { e: nomeOb(k) + ': só no chão ou no térreo' }; const A = [x, z, ry, an], q = tamanho(k), C = pontos(k, A, .85), y = pisoDe(mc, x, z, an); if (y === null) return { e: 'Precisa de piso embaixo' }; if (LV) return { y };
     if (C.some(c => pisoDe(mc, ...c, an) !== y)) return { e: 'Não cabe inteiro no piso' }; if (C.some(c => mc.has('e' + floor(c[0] / LADO) + ',' + floor(c[1] / LADO) + suf(an)))) return { e: 'A escada está no caminho' };
@@ -902,6 +904,7 @@
     if (COISAS[k].par) { if ((co || []).filter(o => o.k === k).length >= maxDe(k, gt)) return { e: `Cabem ${maxDe(k, gt)} na ilha` }; const w = paredeDe(mc, { x, z, r: ry, a: an }); if (!w) return { e: 'Precisa de uma parede lisa, sem porta nem janela' }; if ((co || []).some(o => o.k === k && (o.a | 0) === (an | 0) && hypot(o.x - x, o.z - z) < .45 && cos(o.r - ry) > .5)) return { e: 'Já tem uma luz aqui' }; return { y: w.y }; }
     if (COISAS[k].chao && pisoDe(mc, x, z) !== null) return { e: 'Fica na terra, fora da casa' };
     if (COISAS[k].luz) { if ((co || []).filter(o => o.k === k).length >= maxDe(k, gt)) return { e: `Cabem ${maxDe(k, gt)} na ilha` }; const A = [x, z, ry, an]; if (ob.some(([o, p]) => o === k && juntos(k, A, k, p, 1, 1))) return { e: 'Já tem uma luz aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau, 1, an); }
+    if (COISAS[k].big) { if ((co || []).filter(o => o.k === k).length >= maxDe(k, gt)) return { e: `Cabem ${maxDe(k, gt)} na ilha` }; if (ob.some(([o, p]) => o === k && juntos(k, [x, z, ry, an], k, p, 1, 1))) return { e: 'Já tem uma aqui' }; return lugarMovel(m, mc, viva, k, x, z, ry, ob, bau, 1, an); }
     if (COISAS[k].cama) return podeCama(mc, ob, bau, co || [], k, x, z, ry, an); if (!COISAS[k].muda && !COISAS[k].cerca && furado(mc, x, z, COISAS[k].l || 1)) return FURADO;
     if (COISAS[k].cerca) return podeCerca(m, mc, viva, ob, bau, co, k, x, z, ry, g, gt);
     if (COISAS[k].muda) { if (m.plantas.length - (m.bs || m).plantas.length >= limDe(ARVS, gt)) return { e: `Cabem ${limDe(ARVS, gt)} árvores plantadas na ilha` }; const ag = Date.now(); if (m.plantas.filter(p => jovem(p, ag)).length >= limDe(NOVAS, gt)) return { e: `Já tem ${limDe(NOVAS, gt)} mudas crescendo: espere uma` }; for (const p of m.plantas) if (!TIPOS[p.tipo].mao && hypot(p.x - x, p.z - z) < (p.tipo == 'arbusto' ? 1.2 : p.r + 1.5)) return { e: TIPOS[p.tipo].item == 'pedra' ? 'Perto demais de uma pedra' : p.tipo == 'arbusto' ? 'Perto demais de um arbusto' : 'Perto demais de outra árvore' }; }

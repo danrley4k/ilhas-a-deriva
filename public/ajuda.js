@@ -49,7 +49,7 @@ window.Ajuda = {
   prego: [['fornoui', 'Na forja, 1 barra de ferro faz 6 pregos.'], ['bigui', 'Com tábuas e pregos, a ferramenta comum vira incomum.']],
   bala: [['fornoui', 'Na forja, 1 barra de ferro e 1 tronco fazem 2 balas.'], ['canhao', 'Cada tiro de canhão gasta 1 bala e 1 pólvora, da sua mochila ou do baú do navio.']],
   polvora: [['negra', 'O enxofre sai das pedras pretas do Vulcão Negro. Bata nelas com a picareta.'], ['fornoui', 'Na forja, 2 enxofres e 1 tronco fazem 2 pólvoras.'], ['canhao', 'Cada tiro de canhão gasta 1 pólvora e 1 bala.']],
-  bigorna: [['bigui', 'Fica na forja, aba Consertar. Ali você conserta e melhora o que gastou.'], [null, 'Para passar de rara e fazer armas especiais, procure o Mestre Bigorna, no Navio Mercante.']],
+  bigorna: [['bigui', 'Crie uma e ponha na ilha ou dentro de casa. A forja também tem a sua. Ali você conserta e melhora o que gastou.'], [null, 'Para passar de rara e fazer armas especiais, procure o Mestre Bigorna, no Navio Mercante.']],
   tranca: [['bau', 'Vale para os baús da sua ilha: quem tenta arrombar demora o dobro.']],
   // tábuas
   tabua: [['corta', 'Corte palmeiras para juntar troncos.'], ['carp', 'Na bancada de carpinteiro, 1 tronco vira 1 tábua em 10 segundos.']],

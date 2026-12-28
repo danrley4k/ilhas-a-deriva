@@ -195,7 +195,7 @@ class Mar {
     const perto = (x, z, r) => hypot(j.x - x, j.z - z) < r, pe = j.modo === 0;
     const naOf = (il, k, r) => !!il.conta && !!il.m && perto(il.x, il.z, il.m.r * 1.5) && M.todasDe(il.conta.mv, il.conta.feitos[k], il.conta.co, k).some(l => perto(il.x + l[1], il.z + l[2], r)), naMesa = !!casa && naOf(casa, 'mesa', 3.8), emCasa = !!casa && perto(casa.x, casa.z, casa.m.r * 1.35),
       // qualquer bancada serve, a própria ou a dos outros. Longe da própria ilha só vale o que está na mochila
-      emMesa = naMesa || this.ils.some(il => naOf(il, 'mesa', 3.8)), naForja = this.ils.some(il => naOf(il, 'forja', 4.4)), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), bq = this.qualBau(j, casa, d.b), noBau = bq >= 0, livreB = () => max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau)), cheioB = () => nao('Baú cheio', `Cabem ${M.BAU_CABE} itens em cada um. Use outro, ou ponha mais: até ${M.limBaus(this.jogo.gente(c).length)} por ilha.`), nao = (a, b = '') => manda(j, { t: 'av', a, b });
+      emMesa = naMesa || this.ils.some(il => naOf(il, 'mesa', 3.8)), naForja = this.ils.some(il => naOf(il, 'forja', 4.4)), pertoBig = () => this.ils.some(il => il.conta && il.m && (il.conta.co || []).some(o => o.k === 'bigorna' && perto(il.x + o.x, il.z + o.z, 3.4))), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), bq = this.qualBau(j, casa, d.b), noBau = bq >= 0, livreB = () => max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau)), cheioB = () => nao('Baú cheio', `Cabem ${M.BAU_CABE} itens em cada um. Use outro, ou ponha mais: até ${M.limBaus(this.jogo.gente(c).length)} por ilha.`), nao = (a, b = '') => manda(j, { t: 'av', a, b });
     const emAtaque = !!casa && !!casa.atq && (casa.atq.f === 2 || casa.atq.f === 3);
     switch (d.a) {
       case 'cs': { if (casa && pe && perto(casa.x, casa.z, casa.m.r * 1.35)) this.conserta(j, casa); return; }      // consertar a casa
@@ -302,7 +302,7 @@ class Mar {
       case 'ed': return this.largaEq(j, d.id);
       case 'ep': return void this.apanhaEq(j, d.id);
       case 'em': return noBau ? this.bauEq(j, d.id, !!d.d, bq) : undefined;
-      case 'bz': return this.bigorna(j, d.id, naForja, !!d.s);
+      case 'bz': return this.bigorna(j, d.id, naForja || pertoBig(), !!d.s);
       case 'esp': return this.forjaEsp(j, d.k);      // forjar uma arma especial
       case 'mel': return this.aprimora(j, d);        // de +1 a +5, com o Mestre Bigorna
       case 'az': return this.ara(j, d);                              // enxada e pá

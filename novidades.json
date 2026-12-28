@@ -1,7 +1,8 @@
 {
-  "id": "2026-12-27-muralha-botao",
+  "id": "2026-12-28-bigorna",
   "t": [
-    "Conserto: com a muralha completa, o botão de melhorar e remover estava travado em Criar"
-  ],
-  "r": 1
+    "Bigorna: agora dá para criar e pôr na ilha ou dentro de casa (5 barras e 10 troncos)",
+    "Criar: todo item tem o botão Criar, e ele diz o que está faltando",
+    "Longe da bancada ou da forja? O botão Criar leva você até ela"
+  ]
 }
