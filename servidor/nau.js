@@ -178,7 +178,7 @@ const Mar = {
     for (const v of [...this.js.values()]) { if (v.jg && v.d && v.d[11] > -90 && v !== p.dono && this.podeCanhao(j, v)) { const K = M.cascoDe(v.conta.feitos); if (hypot(v.jg[0] - p.x, v.jg[1] - p.z) < a + K.rb * .8) { this.atacou(j, v.conta); v.ferido = { por: j, em: ag }; this.gastaJ(v, p.jan * (v.conta.feitos.nh ? .66 : 1), j.conta.n); } } }
     for (const v of [...this.js.values()]) if (v.mar === this && hypot(v.x - p.x, v.z - p.z) < a + .35 && this.podeCanhao(j, v)) { this.atacou(j, v.conta); v.ferido = { por: j, em: ag }; if (v.arr) this.paraArrombar(v); this.fere(v, Math.round(p.d), 'jogador', { n: j.conta.n, y: r2(atan2(v.x - p.ex, v.z - p.ez)), p: 1.2 }); }
     this.caiNosPiratas(j, p); this.caiNaTerra(j, p); for (const e of [...this.mol.ini]) if (this.mol.ini.includes(e) && hypot(e.x - p.x, e.z - p.z) < a + (e.f.r || .5) + .4) this.fereBicho(j, this.mol, e, Math.round(p.d));
-    if (this.cors) for (const o of [...this.cors]) if (o.f === 1 && hypot(o.x - p.x, o.z - p.z) < a + 3.2) this.fereCasco(j, o, p.jan); for (const s of this.tub) if (hypot(s.x - p.x, s.z - p.z) < 9) { s.fuga = 9; const y = atan2(s.x - p.x, s.z - p.z); s.tx = s.x + sin(y) * 60; s.tz = s.z + cos(y) * 60; }
+    if (this.cors) for (const o of [...this.cors]) if (o.f !== 5 && hypot(o.x - p.x, o.z - p.z) < a + 3.2) this.fereCasco(j, o, p.jan); for (const s of this.tub) if (hypot(s.x - p.x, s.z - p.z) < 9) { s.fuga = 9; const y = atan2(s.x - p.x, s.z - p.z); s.tx = s.x + sin(y) * 60; s.tz = s.z + cos(y) * 60; }
   }
 };
 module.exports = { Mar, sincN, poeF, codigoN, codigoB, CONSERTO_N, empresta, devolve, poeEb, religaEmp };

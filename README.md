@@ -751,10 +751,11 @@ Regras em `servidor/muralha.js`, lugares e custos em `public/mundo.js` (`MURO`, 
 
 ## Navio pirata do mar aberto
 
-`servidor/corsario.js`. Um barco de nível 12 com três canhões, lanternas e a vela preta (`COD`), que persegue quem navega.
+`servidor/corsario.js`. Um barco de nível 12 com três canhões, lanternas e a vela preta (`COD`), que ronda o mar.
 
-- **Quando:** do nível 5 em diante, com vela ou navio, depois de 80 a 170 segundos somados de mar aberto. Saque na mochila e noite encurtam. Não vem junto com o polvo.
-- **Perseguição:** vem de trás, ou de longe pela frente. Atira a até 62 m, com o canhão da proa ou o do lado do alvo. Desiste a 22 m de uma ilha, perto do Navio Mercante, a mais de 260 m por 6 segundos ou depois de 4 minutos.
+- **Ronda (28/12, pedido do dono):** são `QTOS` (3) por mar, sempre navegando (`f` 7) de um ponto a outro em volta das ilhas. Ninguém vê um nascer: ele aparece a mais de `LONGE` (640 m) de todo mundo, e a página recebe os navios a até 580 m, dentro da neblina do horizonte. O que afundou volta em 6 minutos (`VOLTA`). Longe de todos por 90 segundos, ele se refaz.
+- **Quem ele persegue:** do nível 10 em diante, quem ele avista (`VE`, 260 m de dia e 160 m de noite, sem ilha no meio) por uns 3 segundos. De qualquer nível, quem chega a 50 m (`CHEGA`) ou bate nele (`provoca`). Dos outros ele desvia. A força da tripulação é a do nível de quem está no barco (`forcaE`). A pessoa é avisada quando ele está no horizonte ou por perto.
+- **Perseguição:** atira a até 62 m, com o canhão da proa ou o do lado do alvo. Desiste a 22 m de uma ilha, perto do Navio Mercante, a mais de 340 m por 6 segundos ou depois de 4 minutos (150 m e 90 segundos abaixo do nível 10), se afasta (`f` 4) e volta a rondar. Por 4 minutos ele não vai atrás da mesma pessoa só por ver de longe.
 - **Abordagem:** com o barco da pessoa parado, ele encosta de lado. Dá para pular de um convés para o outro, ou subir a nado (Subir). Com um inimigo no convés ele para, e todos vão para cima. Canhão, pistola e luta são os da balsa (`reageP` e `canhaoP`): o navio se apresenta como um ataque, com `K` (casco), `CV` (postos), `nc` (canhões) e `il`.
 - **Encostado:** quem tem pistola atira em quem está no leme ou no convés, quem luta de espada vai para a borda e bate em quem alcançar, e o canhão daquele lado acerta o casco a cada 5,5 a 7,5 segundos (`canhaoLado`). Com alguém no convés deles, o canhão para.
 - **Abordagem** (`abordagem`): encostado por 5 segundos, com o barco da pessoa parado, quem luta de espada pula para ele, um a cada 2,4 segundos: até 3 em navio e 1 em jangada. O lugar deles é `e.na` (`k`, o dono do barco, e as contas de dentro do navio que os animais usam, com `andaNau`): sobem na cabine e descem ao porão pela escada. Batem com 70% do dano. Com eles a bordo, o canhão não atira, e a pistola não atira em quem está lutando com um deles. Se o barco sair navegando, vão junto. Com o barco vazio, quebram o casco e voltam depois de 12 segundos; com você no navio deles, voltam logo.
@@ -762,7 +763,7 @@ Regras em `servidor/muralha.js`, lugares e custos em `public/mundo.js` (`MURO`, 
 - **Altura:** para tiro, quem está em um barco não conta a altura (`noTiro`, em `servidor/golpes.js`). Antes, o leme do navio do 18 em diante, a uns 4 m da água, deixava a pessoa imune, e a onda fazia o mesmo por instantes. Pelo mesmo motivo, no mar aberto `reageP` aceita quem está no convés deles com a onda embaixo, e a flecha com mira tem 0,8 m de folga para cima e para baixo.
 - **Fim:** sem tripulação, ou com o casco no zero, ele afunda. O saque fica boiando, e quem bateu ganha 15 + 3 por nível em moedas.
 - Na tela é um `NAV` com `co` e `i` negativo; a tripulação fica presa ao convés (`lu`, `lw`).
-- Provas: `node -r ./contacrua.js abordagem.js` (o pulo, a luta em cada andar e a volta), `invasao.corpo` (fotos), `node -r ./contacrua.js piratadano.js` (dano no leme, no convés e no casco, com três tamanhos de onda) e `CORSARIO=3 node -r ./contacrua.js corsariob.js` (o ambiente faz ele vir em 3 segundos).
+- Provas: `node -r ./contacrua.js abordagem.js` (o pulo, a luta em cada andar e a volta), `invasao.corpo` (fotos), `node -r ./contacrua.js piratadano.js` (dano no leme, no convés e no casco, com três tamanhos de onda) e `corsariob.js` (a luta) e `ronda.js` (a ronda, quem é perseguido e quanto demora para encontrar um).
 
 ## Tempestade no mar aberto
 

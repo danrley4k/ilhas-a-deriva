@@ -214,7 +214,7 @@ module.exports = {
     for (const o of this.js.values()) {
       if (!o.d || o.h || o.tom || o.imo || ag < (o.imune || 0) || ag < (o.calma || 0) || this.seguro(o.x, o.z)) continue; const D = hypot(o.x - A.x, o.z - A.z); if (D > TCAN) continue; const [u, w] = dentro(o.x, o.z);
       if (o.modo === 0 && !o.bh && M.noCasco(K, u, w, .3) && o.d[2] > K.a - .7 - (this.alt(o.x, o.z) < -1 ? 2.2 : 0)) {      // no mar aberto a onda baixa o convés até uns 2 m
-        em.push({ o, D, u, w }); A.raiva.set(o.id, ag + 20e3); if (!A.avE) { A.avE = 1; manda(o, { t: 'av', a: A.nvp ? 'Você está no navio pirata!' : 'Você está na balsa dos piratas!', b: 'Todos a bordo vão para cima de você.', al: 1 }); } } else if (D < PERTO || A.raiva.get(o.id) > ag || o.conta.dc === c || this.jogo.noGrupo(c, o.conta)) pes.push({ o, D });
+        em.push({ o, D, u, w }); A.raiva.set(o.id, ag + 20e3); if (!A.avE) { A.avE = 1; manda(o, { t: 'av', a: A.nvp ? 'Você está no navio pirata!' : 'Você está na balsa dos piratas!', b: 'Todos a bordo vão para cima de você.', al: 1 }); } } else if (D < PERTO || A.raiva.get(o.id) > ag || c && (o.conta.dc === c || this.jogo.noGrupo(c, o.conta))) pes.push({ o, D });
     }
     A.em = em.length; this.canhaoP(il, A, tr, pes, em, dt);
     for (const e of tr) {

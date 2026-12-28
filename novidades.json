@@ -1,8 +1,9 @@
 {
-  "id": "2026-12-28-bigorna",
+  "id": "2026-12-28-ronda",
   "t": [
-    "Bigorna: agora dá para criar e pôr na ilha ou dentro de casa (5 barras e 10 troncos)",
-    "Criar: todo item tem o botão Criar, e ele diz o que está faltando",
-    "Longe da bancada ou da forja? O botão Criar leva você até ela"
+    "Navios piratas agora rondam o mar: dá para ver de longe e desviar",
+    "Eles perseguem do nível 10 para cima, ou qualquer um que chegar perto deles",
+    "Conserto: o leme da balsa dos piratas funciona",
+    "Balsa: dá para soltar os animais, e cada botão só aparece perto do que ele usa"
   ]
 }
