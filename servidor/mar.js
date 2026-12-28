@@ -608,7 +608,7 @@ class Mar {
     this.passoSoltas(Date.now()); this.passoSaque(Date.now()); this.cuidaBarcos(); this.nasceGado(); this.criaGado(Date.now()); this.passoTmp(Date.now()); this.tmpFogo(Date.now()); if (!this.tmp) { this.chamaPiratas(Date.now()); this.chamaPolvo(); this.chamaCorsario(); } this.eventos(Date.now()); this.passaNavio(Date.now());
     const ag = Date.now(); for (const b of [...this.bolsas]) if (!b.s && b.ate < ag) this.tiraBolsa(b); this.ressaca(ag);
     for (const j of this.js.values()) { const b = j.conta.corpo, a = j.co; this.vidaMudou(j); if (!a || abs(a[0] - b.v) + abs(a[1] - b.f) + abs(a[2] - b.s) > 1.5) this.mostraCorpo(j); }
-    const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink), i.gente || 0]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j);
+    const l = this.ils.filter(i => i.est).map(i => [i.i, i.est, Math.round(i.t * 10) / 10, r2(i.sink), i.gente || 0]); if (l.length) this.todos({ t: 'm', l }); for (const j of this.js.values()) this.visao(j); this.mapaCors();
     // onde estão os amigos e o grupo que estão neste mar, para o minimapa
     for (const j of this.js.values()) { const a = []; for (const o of this.js.values()) if (o !== j && (this.jogo.noGrupo(j.conta, o.conta) || this.jogo.contas.saoAmigos(j.conta, o.conta))) a.push([o.conta.id, r2(o.x), r2(o.z)]); if (a.length || j.comAm) manda(j, { t: 'amp', l: a }); j.comAm = a.length > 0; }
     this.vigia(ag);

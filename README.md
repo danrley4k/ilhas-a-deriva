@@ -239,6 +239,8 @@ A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mun
 - **Dano no barco (26/12, `M.POLVO`):** ao agarrar ele arranca 6% da vida do barco (nunca afunda só com isso) e cada golpe tira pelo menos 2%. Sem tentáculos ou sem cabeça ele morre (antes o aviso dizia que fugiu). Prova: `polvodano.js`.
 - Para testar o polvo: `POLVO=3` faz ele aparecer depois de 3 segundos no mar aberto.
 
+**Navios piratas no mapa (28/12, aviso do CaBriTo):** `mapaCors` (`corsario.js`) manda a todos, uma vez por segundo, onde estão os navios que rondam o mar (`nvp`). O mapa grande e o mapinha desenham a vela preta; com o círculo vermelho, ele está caçando alguém. A balsa que ataca a própria ilha também aparece no mapa grande.
+
 ### Monstros (28/12)
 
 - Oito bichos novos em `BICHOS` (`mon: 1`), com o desenho em `public/monstros.js`. Fracos: gosma e morcego. De luta: esqueleto e sapo gigante, que também cospe veneno (28/12: entrou no lugar da aranha, que o dono pediu para tirar; `restaura` troca as que estavam guardadas). De longe: arqueiro e bruxo. Fortes: golem e o guardião (chefe, guardado para a caverna).

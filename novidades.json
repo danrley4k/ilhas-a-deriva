@@ -1,7 +1,9 @@
 {
-  "id": "2026-12-28-mao",
+  "id": "2026-12-28-piratas-mapa",
   "t": [
+    "Os navios piratas aparecem no mapa grande e no mapinha, em qualquer lugar do mar",
+    "Círculo vermelho no navio: ele está caçando alguém",
     "A arma ou ferramenta que está na mão não ocupa mais lugar na mochila",
-    "Toda Ilha da Mata tem lobos agora, até as fáceis (2 lobos fracos)"
+    "Toda Ilha da Mata tem lobos agora, até as fáceis"
   ]
 }

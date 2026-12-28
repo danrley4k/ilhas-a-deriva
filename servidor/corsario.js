@@ -151,5 +151,7 @@ module.exports = {
     for (const o of p.q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; o.conta.moedas = (o.conta.moedas | 0) + mo; this.xp(o.conta, 30); this.mudou(o); manda(o, { t: 'av', a: 'Navio pirata afundado!', b: `O saque ficou boiando no mar. Você ganhou ${mo} moedas.` }); }
   },
   // o que vai para a tela, na mesma lista da balsa: [-id, x, z, yaw, fase, vivos, eram, 0, 0, 0, 0, código do navio]
+  // uma vez por segundo, para o mapa de todo mundo: [número, x, z, 1 se está caçando alguém]
+  mapaCors() { const l = this.cors.filter(p => p.f !== 5).map(p => [p.id, round(p.x), round(p.z), p.f === 7 ? 0 : 1]); if (l.length || this.temCm) this.todos({ t: 'nvp', l }); this.temCm = l.length > 0; },
   fotoCorsarios(j, n) { for (const p of this.cors) if (hypot(p.x - j.x, p.z - j.z) < 580) n.push([-p.id, r2(p.x), r2(p.z), r2(p.yaw), p.f, p.g.length, p.n0, 0, 0, 0, 0, COD]); }
 };
