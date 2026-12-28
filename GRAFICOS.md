@@ -668,6 +668,14 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Cabelo por baixo (`soFer`):** com o elmo de metal some todo o cabelo que fica por dentro dele (`dentro`). Nos outros capacetes, a franja e as mechas que balançam também somem acima da borda (antes só as presas no osso da cabeça sumiam).
 - **Peso da pessoa com a armadura inteira** (sem o peito): Leve igual, 5,8 a 6,1 mil triângulos; Média 12,6 a 13,8 mil e Alta de 24,4 para 26,1 mil. Nenhuma chamada a mais: continua na mesma malha do corpo.
 
+## Chão do vulcão: cinza, lava lisa e fendas em brasa (28/12)
+- Vale para as três ilhas de vulcão (`vulcao`, `meteoro` e `garra`). Tudo é cor e conta no material do chão (`matChao(2)`); nenhum triângulo nem chamada a mais.
+- **No terreno (`terrenoP`):** a pedra ficou mais escura e menos vermelha. `aV`, que no vulcão não servia para nada, agora leva r: quanto de cinza (manchas no que é plano) e g: quanto de lava lisa resfriada (dos dois lados dos rios). `aQ`, o calor, ganhou um anel em volta da cratera.
+- **No material:** a cinza entra primeiro nas rachaduras e depois cobre a pedra; a lava lisa tem cordas (`cd`); a brasa aparece só dentro das fendas (`qe`), em manchas, mais forte de noite. De longe ela vira um tom médio, para a cor não mudar quando a pessoa chega perto.
+- **Leve:** só cores, com a mesma leitura de textura de antes. **Média:** as três leituras de antes. **Alta:** as rachaduras afundam e as cordas sobem na luz (duas leituras no lugar de três), e poros na pedra a menos de 20 m.
+- **Peso medido** (tempo do quadro com o vulcão na tela, sem placa de vídeo): Leve 1 a 3% a mais, Média 2 a 4%.
+- A lava que queima (`lavaM`) e os rios não mudaram. As fendas em brasa são só desenho.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -683,6 +691,7 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Ondas (28/12):** o efeito da mancha (`mMaE`) já nasce com a cena, então `aqueceP` cuida dele. A caixa da tempestade está em `MONTA`; a versão da Média e a da Alta entram na fila quando a pessoa chega perto.
 - **Lobo alfa (28/12):** o da Leve está em `MONTA`, porque ele aparece no meio do jogo. O da Média e o da Alta entram na fila (`preparaB`) quando ele nasce; até lá aparece o da Leve.
 - **Elmo e pé de placas (28/12):** nada a mudar. Ficam no molde do equipamento (`eq` 1), que já é montado em passos como o resto da armadura.
+- **Chão do vulcão (28/12):** nada a mudar. É o mesmo material `mChs[2]`, e as cores saem no mesmo passo do terreno.
 
 ## Ordem de desenho (27/12)
 O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan`) logo depois dele. Malha opaca nova e grande que cobre o chão (parede, casco, telhado) deve ter `renderOrder` −1: assim o chão atrás dela não é pintado à toa. Quem desenha por cima do chão com mistura, sem ser transparente, precisa vir depois de −0,9.
