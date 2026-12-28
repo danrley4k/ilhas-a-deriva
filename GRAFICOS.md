@@ -657,6 +657,11 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Caixa da tempestade (`caixaT`, `cxtG`):** caixote de navio quebrado, com o ouro à vista, corda e tábuas soltas boiando em volta. Três versões; a da Leve é também a de longe. O lugar, o alcance e o que ela dá não mudaram.
 - A altura da onda não mudou, então `ondaR` e `igualonda.corpo` continuam iguais.
 
+## Lobo alfa com corpo próprio (28/12)
+- `feraP(66,nv)`: é a receita do lobo com `al` ligado. Os ossos e as poses são os mesmos, então andar, bote, uivo, nado e queda continuam iguais. `alfaG`, que só repintava, saiu.
+- **O que ele tem de próprio:** peito e pescoço mais largos, juba (leques de pelo que seguem a subida do pescoço, `rumo`), crista de pelo em pé da nuca ao rabo, pelo branco com o lombo cinza, presas maiores, rabo mais cheio, orelha esquerda rasgada, olho esquerdo cego (`pup` e `pu`, em `olho`), dois riscos por cima dele, um no focinho e a marca de três garras no lado esquerdo (`risco`).
+- **Peso** (triângulos na Leve, Média e Alta): 1,1, 3,6 e 11,7 mil (o lobo comum tem 1,0, 2,8 e 10,5). Uma chamada de desenho, como antes, e só existe um por bando.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -670,6 +675,7 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Ilhas novas (28/12):** a versão Leve do enfeite é feita junto com o chão da ilha (`solo` em `constroiMar`). A da Média e a da Alta entram quando a pessoa chega perto.
 - **Muralha (28/12):** nada a acrescentar. O desenho novo é feito em `fazMuro`, que já roda na tela de carregamento. Os pedaços da queda são feitos na hora em que um trecho cai.
 - **Ondas (28/12):** o efeito da mancha (`mMaE`) já nasce com a cena, então `aqueceP` cuida dele. A caixa da tempestade está em `MONTA`; a versão da Média e a da Alta entram na fila quando a pessoa chega perto.
+- **Lobo alfa (28/12):** o da Leve está em `MONTA`, porque ele aparece no meio do jogo. O da Média e o da Alta entram na fila (`preparaB`) quando ele nasce; até lá aparece o da Leve.
 
 ## Ordem de desenho (27/12)
 O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan`) logo depois dele. Malha opaca nova e grande que cobre o chão (parede, casco, telhado) deve ter `renderOrder` −1: assim o chão atrás dela não é pintado à toa. Quem desenha por cima do chão com mistura, sem ser transparente, precisa vir depois de −0,9.
@@ -681,7 +687,7 @@ O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan
 - **Bigorna solta (28/12):** `MOVC.bigorna` usa o `ferreiroG` (cepo, bigorna, ferro em brasa e tenaz) nas três versões. Já serve; se quiser, faça um cepo próprio ou um martelo encostado nela.
 - **Ondas novas (27/12, à tarde), a pedido do dono, já nas três versões:** a forma da onda, a espuma da crista (`vCr`), os riscos do vento e a chegada na praia mudaram em `marO`, `orla` e no material do mar. Se mexer na altura da onda, mude `ondaR` junto e rode `igualonda.corpo`: as duas contas têm de dar igual. O soco não deixa mais o risco claro de lâmina (`riscos`, `mao`). O borrifo da crista e a mancha de espuma do casco ficaram prontos em 28/12.
 - **Tempestade no mar aberto (27/12), a pedido do dono:** as três versões já funcionam com o que existia: ondas maiores (`uMa.x`), água mais escura com espuma na crista (`uTmp`), céu e nuvens escuros, chuva deitada (`uVe`) e o risco do raio caindo na água (`RAL`, em `precipita`). A espuma riscada pelo vento (27/12), o borrifo, a mancha do casco e a caixa própria (28/12) estão prontos. Para ver: `/admin`, Mais, Chamar uma tempestade.
-- **Lobo alfa (27/12), a pedido do dono:** `alfaG`, em `public/jogo.js` (molde 66), só repinta o lobo de branco com as costas cinza, e ele fica 1,55 vez maior. Falta um corpo próprio nas três versões: juba, cicatriz e o pelo eriçado. A pose do uivo já existe (`e.uvT`, em `poseF`), e a fúria do bando solta brasas (`e.fu`).
+- **Lobo alfa (27/12), a pedido do dono:** fica 1,55 vez maior que o lobo. O corpo próprio ficou pronto em 28/12 (veja "Lobo alfa com corpo próprio"). A pose do uivo é `e.uvT`, em `poseF`, e a fúria do bando solta brasas (`e.fu`).
 - **Farol, colunas de fora (27/12):** as colunas de pedra dos níveis 4 e 5 agora são duras (`cf`, em `FAROL`, `mundo.js`: quantas, meia largura, quanto saem, altura). Se mudar o desenho delas em `torreP`, mude `cf` junto.
 - **Armadura em peças (26/12, à noite), a pedido do dono:** a de ferro e a de obsidiana agora são cinco peças separadas. No molde do equipamento (`moldePP`, `eq` 1): 71 e 72 capacete, 4 e 5 peito com ombreiras, 73 e 74 braçadeira, 75 e 76 coxa, joelho e canela, 77 e 78 cano da bota (ferro, obsidiana). Mão, calça e bota mudam de cor em `corRoupa`. O capacete é a forma do reforçado em metal, e o pé é a bota de sempre pintada: falta um elmo próprio e o pé de placas, nas três versões. O guarda do navio usa a armadura inteira por `p.gua`.
 - **LIVE (26/12, à noite), a pedido do dono:** `mLive` e `pintaLive`, em `public/jogo.js`: placa vermelha em cima do nome de quem transmite o jogo. Leve: a bolinha pisca. Média: o brilho em volta pulsa. Alta: uma luz passa pela placa e saem ondas da bolinha.
