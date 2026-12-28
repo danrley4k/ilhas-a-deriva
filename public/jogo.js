@@ -7073,7 +7073,27 @@ function topoBaus(dt){if((tTop-=dt)<=0){tTop=.35;const l=[],R_=leve?16:24;for(co
   const b=g.boundingSphere,s=min(1.5,.43/max(.05,b.radius)),ab=(e.n?BA2&&BA2.o.id===e.n&&BA2.I===e.I&&gBa2.visible?gBa2.children[1].userData.a||0:0:e.I.tampa&&e.I.tampa.userData.a||0)/1.75,t=uT.value+e.n*1.7;
   m.visible=true;m.scale.setScalar(s);m.position.set(e.x,e.y+topH+.12+.30*ab+(b.radius-b.center.y)*s+.025*sin(t*1.7),e.z);m.rotation.y=t*.55}}
 // caixa da tempestade: o baú de sempre meio afundado, deitado conforme a onda. pq: a versão do modelo de agora (vesteBau)
-function boiaCx(b,D){const m=b.m,p=(D<(b.pt>1?25:22)?2:D<(b.pt>0?63:60)?1:0)+QL*3;if(b.pq!==p){b.pq=p;b.pt=p%3;vesteBau(m.children[0],m.userData.t,b.pt)}const y=ondaR(b.x,b.z),t=uT.value,e=1.2;m.position.y=y-.34+.05*sin(t*2.1+b.id);m.rotation.set(atan2(ondaR(b.x,b.z-e)-ondaR(b.x,b.z+e),e*2)+.14*sin(t*1.3+b.id),b.id*2.4+.25*sin(t*.21+b.id),atan2(ondaR(b.x+e,b.z)-ondaR(b.x-e,b.z),e*2)+.16*sin(t*1.1+b.id*1.7),'YXZ')}
+/* o desenho dela: caixote de navio quebrado, com uma tábua arrancada e o ouro à vista, tábuas soltas boiando em volta e a corda que o prendia. Três versões; a da Leve é também a de longe */
+const CXT=[],caixaT=function*(q){const F=forja(q>1,5150),n=(a,b,c)=>[a,b,c][q],{caixa,haste}=F,MA=['#a7815a','#94704b','#b8936a','#876443'],X=.62,Y=.40,Z=.44,h=i=>hash(i,3.7);
+ // tábuas dos quatro lados, com um vão entre elas; na frente falta uma e a outra está torta
+ for(let r=0;r<3;r++){const y=.13+r*.255,a=.115;for(const s of LADO){if(!(s>0&&r==2)){const t=s>0&&r==1?.10:0;F.hexa([[-X,y-a,s*Z+.03],[X,y-a-t,s*Z+.03],[X,y+a-t,s*Z+.03],[-X,y+a,s*Z+.03]],[[-X,y-a,s*Z-.03],[X,y-a-t,s*Z-.03],[X,y+a-t,s*Z-.03],[-X,y+a,s*Z-.03]],MA[(r+(s>0?0:2))%4],3,{j:.08})}caixa([s*X,y,0],[.028,0,0],[0,a,0],[0,0,Z],MA[(r*2+(s>0?1:3))%4],3,{j:.08,tira:q?'':'f'})}}
+ for(const s of LADO)for(const t of LADO)caixa([s*(X+.005),.39,t*(Z+.005)],[.055,0,0],[0,.42,0],[0,0,.055],'#6f4f33',3,{j:.05});
+ // tampa: duas tábuas no lugar e a terceira arrancada, em pé de lado
+ for(let i=0;i<2;i++)caixa([0,.80,-.27+i*.27],[X+.05,0,0],[0,.026,0],[0,0,.125],MA[(i+1)%4],3,{j:.07});F.hexa([[-.60,.80,.20],[.52,.96,.34],[.54,1.10,.18],[-.58,.86,.02]].map(([a,b,c])=>[a+.02,b+.02,c+.03]),[[-.60,.80,.20],[.52,.96,.34],[.54,1.10,.18],[-.58,.86,.02]].map(([a,b,c])=>[a,b-.03,c]),'#b8936a',3,{});
+ // o que tem dentro
+ caixa([0,.40,.02],[X-.06,0,0],[0,.16,0],[0,0,Z-.08],'#c28a2a',0,{j:.02});for(let i=0;i<n(4,9,18);i++){const a=i*2.4,r=.06+.34*h(i),x=cos(a)*r*1.2,z=sin(a)*r*.7+.05;haste([x,.55,z],[x+.02,.585+.03*h(i+9),z+.01],.075,n(5,7,11),i%3?'#ffd257':'#f3b53a',4,{topo:'#ffe28a',g:.25})}
+ // cantoneiras de ferro, pregos e a cinta partida
+ if(q){for(const s of LADO)for(const y of[.05,.74])for(const t of LADO)caixa([s*(X+.035),y,t*(Z-.10)],[.032,0,0],[0,.035,0],[0,0,.16],'#4c5359',4,{j:.05});F.hexa([[.18,.02,Z+.045],[.27,.02,Z+.045],[.30,.60,Z+.050],[.21,.62,Z+.050]],[[.18,.02,Z+.03],[.27,.02,Z+.03],[.30,.60,Z+.03],[.21,.62,Z+.03]],'#565d63',4,{})}yield;
+ // corda: duas voltas frouxas no caixote e a ponta que boia
+ const co=(P,r)=>{for(let i=0;i<P.length-1;i++)haste(P[i],P[i+1],r,n(3,5,7),'#d3bd8c',q>1?10:3,{j:.03})},vo=(y,k,N)=>Array.from({length:N+1},(_,i)=>{const a=i/N*2*PI,c=cos(a),s=sin(a),m=1/max(abs(c)/(X+.08),abs(s)/(Z+.08));return[c*m,y+.04*sin(a*2+k),s*m]});co(vo(.52,1,n(8,14,22)),.032);if(q)co(vo(.44,3,n(8,14,22)),.030);co(Array.from({length:n(5,10,18)+1},(_,i)=>{const u=i/n(5,10,18);return[X+.05+1.15*u,.52-.24*ss(0,.4,u)+.03*sin(u*9),Z*.6+.42*sin(u*5.5)]}),.030);
+ // tábuas soltas em volta, na altura da água (o caixote fica 46 cm afundado)
+ for(let i=0;i<n(2,4,5);i++){const a=[.9,2.7,4.1,5.4,3.4][i],r=1.25+.35*h(i+3),l=.42+.30*h(i+5),g=a+1.1+h(i),x=cos(a)*r,z=sin(a)*r,c=cos(g),s=sin(g);F.hexa([[-l,-.02,.10],[l,-.02,.09],[l*(.86+.1*h(i)),.03,.08],[-l,.03,.10]].map(([u,y,w])=>[x+u*c-w*s,.43+y,z+u*s+w*c]),[[-l,-.02,-.10],[l*.9,-.02,-.09],[l,.03,-.08],[-l,.03,-.10]].map(([u,y,w])=>[x+u*c-w*s,.43+y,z+u*s+w*c]),MA[i%4],3,{j:.08})}
+ // um pedaço de vela rasgada, preso na tampa
+ if(q){const f=(u,v)=>[-.30-.75*u,.86-.52*ss(.35,.8,u)+.05*sin(u*9+v*4),-.30+v*.62+.10*sin(u*5)];for(const g of LADO)F.malha((u,v)=>f(u,v*(1-.35*u*abs(sin(v*9)))),n(1,6,12),n(1,4,8),(u,v)=>mixH('#efe5cc','#b9a887',u*.8),9,{meio:g>0?[-.6,-4,0]:[-.6,5,0],am:[.4,.5],e:.01})}
+ yield;return yield*F.fechaP()};
+function cxtG(q){if(!CXT[q]){if(!q)CXT[0]=tudo(caixaT(0));else{prepara('cxt'+q,'caixa de naufrágio',()=>CXT[q],function*(){CXT[q]=yield*caixaT(q)},0);return null}}return CXT[q]}
+MONTA.push(()=>cxtG(0));
+function boiaCx(b,D){const m=b.m,p=(D<(b.pt>1?25:22)?2:D<(b.pt>0?63:60)?1:0)+QL*3;{const nv=p%3>1?QL:p%3?min(1,QL):0,g=cxtG(nv)||CXT[b.gq||0]||cxtG(0);b.pt=p%3;if(b.pq!==g){b.pq=g;b.gq=CXT.indexOf(g);const c=m.children[0];c.geometry=g;c.material=b.gq>1?mTo:mS;c.castShadow=true;m.userData.t.visible=false}}const y=ondaR(b.x,b.z),t=uT.value,e=1.2;m.position.y=y-.46+.05*sin(t*2.1+b.id);m.rotation.set(atan2(ondaR(b.x,b.z-e)-ondaR(b.x,b.z+e),e*2)+.14*sin(t*1.3+b.id),b.id*2.4+.25*sin(t*.21+b.id),atan2(ondaR(b.x+e,b.z)-ondaR(b.x-e,b.z),e*2)+.16*sin(t*1.1+b.id*1.7),'YXZ')}
 function bolsasNoChao(){{const a=performance.now();DTB=min(.1,(a-(bolsasNoChao.t||a))/1000);bolsasNoChao.t=a}for(const b of BOL.values()){const D=hypot(PL.x-b.x,PL.z-b.z),v=D<(b.cx?230:140),m=b.m;if(m.visible!==v)m.visible=v;if(v&&b.cx){boiaCx(b,D);continue}if(v){if(b.me){vesteChao(b);b.me.visible=D<90}const q=!b.so&&QL&&D<detD()*(QL>1?.8:1)+(m.userData.q?1:0)&&preparaI(b.it,1)?QL:0;if(!b.so&&q!==m.userData.q){m.userData.q=q;m.geometry=monteG(listaS(b.it),q);m.material=q>1?mTo:mS}const c=chaoB(b),a=ondaR(b.x,b.z)-.12,ag=a>c;m.position.y=ag?a:c;brilhaRaro(b,D,ag?a:c);m.rotation.set(ag?sin(uT.value*1.3+b.id)*.13:0,uT.value*.6,ag?cos(uT.value*1.1+b.id)*.13:0)}}}
 
 /* ───────── som: o motor e a lista de sons estão em som.js. Aqui fica só quando cada um toca ───────── */
@@ -9226,6 +9246,8 @@ function batida(o,x,z,s,c,K_,i,F,v){
  // proa: uma folha de cada lado dela; lado: uma folha comprida
  const m=w=>(na&&K_.tipo>1?.86:1)*(K_.meia?K_.meia(w):l),fo_=(u,w,ry,la,f)=>lencol(x+u*c+w*s,z-u*s+w*c,ry,la,f,s*v*1.02,c*v*1.02),yw=atan2(s,c);
  if(i){const q=i>1?-1:1,w=(random()-.4)*L*.7;fo_(q*(m(w)+.12),w,yw+q*PI/2,L*(.34+.2*F),F)}else if(na&&K_.tipo>1)for(const q of LADO){const w=L*.72;fo_(q*(m(w)+.30),w,yw+q*.95,L*.24+.6*F,F*1.15)}else fo_(0,L+.42,yw,l*1.02,F);
+ // a espuma que fica na água
+ if(D<60){const q=i>1?-1:1,w=i?(random()-.4)*L*.5:L*.92,u=i?q*(m(w)+.55):0;manchaE(x+u*c+w*s+s*v*.3,z-u*s+w*c+c*v*.3,yw,i?.8+.7*F:(na?m(w):l)*1.15+.5*F,i?L*(.30+.25*F):1.2+1.0*F,min(1.2,.45+.6*F));}
  for(let j=0;j<n;j++){const t=random()*2-1,w=i?t*L*.6:L*(.95-t*t*.30),u=i?(i>1?-1:1)*(m(w)+.15):t<0?-m(w)-.3:m(w)+.3,uu=na||i?u:t*l,X=x+uu*c+w*s,Z=z-uu*s+w*c,al=.7+random()*.6,fo=(i?.9:1.2)*F,o=i?(i>1?-1:1):Math.sign(uu)*(na?.9:.3);
   solta(X,ondaR(X,Z)+.10,Z,random()<.6?gotaC():'#dff4fb',1,{e:.16,f:.55,vy:(2.1+2.5*F)*al,g:-8,s:random()<.25?.05:.028,v:.75,vx:(o*c+(i?0:.7*s))*fo+s*v*.85,vz:(-o*s+(i?0:.7*c))*fo+c*v*.85})}
  if(D<45){if(eu)SOM.casco?.(F,na?1:0);else sonoro('agua',x,z,45)}if(eu){B.v*=1-.07*F*(i?.4:1);if(PL.bordo&&!calmo&&F>.7)tremor=max(tremor,.10*F)}}
@@ -10588,7 +10610,7 @@ function cascosNaAgua(dt){let n=0;if(estado!='inicio'){const g=mCas.geometry.att
   for(const I of ISL)for(const q of I.pb||[])if(q.o.visible)bota(q.o,I.x+q.o.position.x,I.z+q.o.position.z,q.o.rotation.y,q.K,0)}
  mCas.visible=n>0;if(n){mCas.count=n;envia(mCas.instanceMatrix,n);envia(mCas.geometry.attributes.aC,n);envia(mCas.geometry.attributes.aD,n)}}
 /* lençol de água: a onda que bate no casco, um corpo que cai na água, a bala do canhão. Uma folha de água que sobe, abre para fora e se rasga em gotas. aL: hora, força, meia largura, sorte; aV: para onde vai junto. Até NLEN de uma vez, em uma chamada, e só enquanto tem algum no ar */
-const NLEN=8,mLen=(()=>{const p=[],ix=[],A=12,H=6;for(let j=0;j<=H;j++)for(let i=0;i<=A;i++)p.push(i/A*2-1,j/H,0);for(let j=0;j<H;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i;ix.push(a,a+1,a+A+1,a+1,a+A+2,a+A+1)}
+const NLEN=14,mLen=(()=>{const p=[],ix=[],A=12,H=6;for(let j=0;j<=H;j++)for(let i=0;i<=A;i++)p.push(i/A*2-1,j/H,0);for(let j=0;j<H;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i;ix.push(a,a+1,a+A+1,a+1,a+A+2,a+A+1)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aL',new T.InstancedBufferAttribute(new Float32Array(NLEN*4).fill(-99),4));g.setAttribute('aV',new T.InstancedBufferAttribute(new Float32Array(NLEN*3),3));g.setIndex(ix);
  const m=soAqui(new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:U,defines:{QV:QL},transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:MARV+`attribute vec4 aL;attribute vec3 aV;varying vec4 vL;varying float vD;uniform sampler2D uN;
 void main(){float T=.62+.42*aL.y,k=(uT-aL.x)/T;if(k<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}float u=position.x,v=position.y,s=aL.w;
@@ -10607,7 +10629,35 @@ void main(){float T=.62+.42*aL.y,k=(uT-aL.x)/T;if(k<0.||k>=1.){gl_Position=vec4(
  if(c<.01)discard;vec3 co=mix(vec3(.62,.86,.90),vec3(.97,1.,1.),smoothstep(.25,.75,n+v*.25));co=co*mix(vec3(.24,.32,.46),vec3(1.),uLuz)+uSolC*.05*uLuz;if(uBi>.01)co+=vec3(.03,.42,.85)*uBi*(.35+.65*(1.-v))*(1.-.5*k);gl_FragColor=vec4(co,c*mix(.80,.92,v)*(1.-smoothstep(70.,110.,vD)));
  #include <colorspace_fragment>
 }`}),NLEN));m.frustumCulled=false;m.renderOrder=8.4;m.visible=false;S.add(m);return m})();COMQV.push(mCas,mLen);let iLe=0,tLe=0;
-function lencol(x,z,yaw,larg,F,vx=0,vz=0,coroa=0){const a=mLen.geometry.attributes,i=iLe=(iLe+1)%NLEN;mLen.setMatrixAt(i,mat4(x,0,z,yaw,1));a.aL.setXYZW(i,uT.value,F,larg,random());a.aV.setXYZ(i,vx,vz,coroa);mLen.instanceMatrix.needsUpdate=a.aL.needsUpdate=a.aV.needsUpdate=true;tLe=1.3;mLen.visible=true}
+/* mancha de espuma que fica na água depois que a onda bate no casco, um corpo cai ou a crista quebra: abre, vira renda e some em uns 8 segundos, subindo e descendo com a onda. aE: hora, força, sorte, duração. Até NMA_ de uma vez, em uma chamada, e só enquanto tem alguma */
+const NMA_=[7,11,16],mMaE=(()=>{const p=[],ix=[],A=8;for(let j=0;j<=A;j++)for(let i=0;i<=A;i++)p.push(i/A*2-1,0,j/A*2-1);for(let j=0;j<A;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i;ix.push(a,a+1,a+A+1,a+1,a+A+2,a+A+1)}
+ const N=NMA_[2],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aE',new T.InstancedBufferAttribute(new Float32Array(N*4).fill(-99),4));g.setIndex(ix);
+ const m=soAqui(new T.InstancedMesh(g,new T.ShaderMaterial({uniforms:U,defines:{QV:QL},transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:MARV+`attribute vec4 aE;varying vec4 vE;varying vec2 vP;varying float vD;void main(){float k=(uT-aE.x)/aE.w;if(k<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+ vec4 w=instanceMatrix*vec4(position*(.62+.62*sqrt(k)),1.);vP=w.xz;w.y=marY(w.xz)+.045;vE=vec4(position.xz,k,aE.y);vP+=aE.z*7.;vec4 q=viewMatrix*w;vD=-q.z;q.xyz*=.996;gl_Position=projectionMatrix*q;}`,
+ fragmentShader:`uniform sampler2D uN;uniform float uT,uLuz,uBi;varying vec4 vE;varying vec2 vP;varying float vD;void main(){float k=vE.z;vec4 e=texture2D(uN,vP*.19+vec2(uT*.007,-uT*.005));
+#if QV>0
+ vec4 b=texture2D(uN,vP.yx*.43+e.rg*.06);float re=e.b*.52+b.b*.46+(e.a-.5)*.45;
+#else
+ float re=e.b*.80+(e.a-.5)*.75;
+#endif
+ // cheia no começo; depois os furos crescem até sobrar só a renda
+ float r=length(vE.xy)+(e.r-.5)*.42,c=(1.-smoothstep(.45,1.,r))*mix(1.05,.55,smoothstep(0.,.55,k))*min(1.,.45+vE.w*.6),a=smoothstep(.98-c*.95,1.28-c*.72,re+.26)*smoothstep(0.,.04,k)*(1.-smoothstep(.50,1.,k));a=max(a,c*.26*(1.-smoothstep(0.,.5,k)));
+ a*=1.-smoothstep(60.,100.,vD);if(a<.01)discard;vec3 co=mix(vec3(.21,.28,.40),vec3(.94,.985,.99),uLuz);if(uBi>.01)co+=vec3(.02,.36,.80)*uBi*a*(1.-k);gl_FragColor=vec4(co,min(a,.93));
+ #include <colorspace_fragment>
+}`}),N));m.frustumCulled=false;m.renderOrder=6.05;m.visible=false;S.add(m);return m})();COMQV.push(mMaE);let iMan=0,tMan=0;
+// x, z: meio; yaw: para onde ela é comprida; l, c: meia largura e meio comprimento; F: força
+function manchaE(x,z,yaw,l,c,F,d=7){const n=NMA_[QL],i=iMan=(iMan+1)%n,a=mMaE.geometry.attributes.aE,s=sin(yaw),k=cos(yaw);mMaE.setMatrixAt(i,mManM.set(k*l,0,s*c,x,0,1,0,0,-s*l,0,k*c,z,0,0,0,1));a.setXYZW(i,uT.value,F,random(),d*(.8+random()*.5));mMaE.count=n;mMaE.instanceMatrix.needsUpdate=a.needsUpdate=true;tMan=d*1.35;mMaE.visible=true}
+const mManM=new T.Matrix4();
+/* borrifo: o vento arranca água da crista das ondas altas do mar aberto. A cada tantas vezes por segundo sorteia um lugar na frente da câmera e, se ali for a crista de uma onda alta, solta uma folha de água rasgada e gotas a favor do vento (a direção da vaga). No mar calmo é raro; na tempestade, em toda crista */
+let tBoR=0;const vBo=V();
+function borrifa(dt){if(tMan>0&&(tMan-=dt)<=0)mMaE.visible=false;if(estado=='inicio'||(tBoR-=dt)>0)return;const fo=U.uMa.value.x,tp=clamp((fo-1)/1.0,0,1);tBoR=lerp(.40,.11,tp)*[2.2,1.4,1][QL]*(.6+.8*random());
+ cam.getWorldDirection(vBo);const a=atan2(vBo.x,vBo.z)+(random()-.5)*1.5,D=8+random()*random()*[30,42,54][QL];let x=cam.position.x+sin(a)*D,z=cam.position.z+cos(a)*D;if(alt(x,z)>-7)return;const ux=.707,uz=.707;
+ // sobe a onda até a crista dela
+ let y=ondaR(x,z),h=2.4;for(let i=0;i<9&&h>.5;i++){const p=ondaR(x+ux*h,z+uz*h),q=ondaR(x-ux*h,z-uz*h);if(p>y&&p>=q){x+=ux*h;z+=uz*h;y=p}else if(q>y){x-=ux*h;z-=uz*h;y=q}else h*=.5}
+ const cu=2*y-ondaR(x+ux*2,z+uz*2)-ondaR(x-ux*2,z-uz*2);if(y<1.15+.45*tp||cu<.10||hypot(x-B.x,z-B.z)<4)return;
+ const F=clamp(cu*1.1+(y-1.2)*.10+tp*.25,.3,1.3),v=1.8+4.5*tp,n=[3,7,12][QL],l=(1.2+2.4*F)*(.65+.45*tp);lencol(x,z,PI/4,l,(.24+.62*F)*(.60+.45*tp),ux*v,uz*v);for(let i=0;i<n;i++){const u=(random()*2-1)*l,X=x-uz*u,Z=z+ux*u;solta(X,ondaR(X,Z)+.15,Z,i%3?gotaC():'#f2fbff',1,{e:.3,f:.6,vy:(1.6+2.4*F)*(.5+.8*random()),g:-6.5,s:i%3?.026:.044,v:.8,vx:ux*v*1.15,vz:uz*v*1.15})}
+ if(cu>.30&&random()<.45)manchaE(x-ux*.8,z-uz*.8,-PI/4,1.2+1.3*F,l*1.25,.42+.35*tp,5)}
+function lencol(x,z,yaw,larg,F,vx=0,vz=0,coroa=0){const a=mLen.geometry.attributes,i=iLe=(iLe+1)%(mLen.count=[8,11,NLEN][QL]);mLen.setMatrixAt(i,mat4(x,0,z,yaw,1));a.aL.setXYZW(i,uT.value,F,larg,random());a.aV.setXYZ(i,vx,vz,coroa);mLen.instanceMatrix.needsUpdate=a.aL.needsUpdate=a.aV.needsUpdate=true;tLe=1.3;mLen.visible=true}
 /* anéis na água de verdade: até 8 lugares de onde saem ondinhas (mão, pé, queda, peixe). O mar dobra o brilho e o reflexo por cima deles (ANELA), então não é desenho em cima da água. xz: lugar, z: hora, w: força */
 /* ───────── aurora na ilha gelada: cortinas de luz verde e roxa que ondulam no céu, em mais ou menos 6 de cada 10 noites (a mesma noite para todos) ─────────
    Uma chamada só: 2 cortinas na Leve, 3 na Média e 4 na Alta (com mais raios). Aparece aos poucos perto de uma ilha gelada (uAu). A neve pega um pouco da cor (tingeAu, no fim de clima). Não mexe em CEUS */
@@ -10716,7 +10766,7 @@ function efeitos(dt){
  // a luz viva é uma só: ela apaga aos poucos em uma fogueira antes de acender na outra
  if(fogoA!==fogoP){fogoK-=dt*3;if(fogoK<=0||!fogoP||!fogoP.m.parent){fogoP=fogoA;fogoK=0}}else fogoK=min(1,fogoK+dt*3);
  for(const I of ISL)if(I.fs)for(const F of I.fs)if(F!==fogoP&&F.m.visible&&I.g.visible&&hypot(I.x+F.x-PL.x,I.z+F.z-PL.z)<60)chamaF(F);
- if(fogoP&&fogoP.I.m&&fogoP.m.parent){const O=fogoP.I;const cl=1.25-U.uLuz.value,tr=sin(uT.value*11)*.09+sin(uT.value*23)*.07+sin(uT.value*4.3+sin(uT.value*1.7)*2)*.10;const fk=fogoP.fk??1,fb=fogoP.fb??1;brasa.intensity=fogoK*(36*fk+3.5*fb*(1-fk))*(1+tr*(1+.8*(1-fk)))*cl;brasa.position.set(O.x+fogoP.x,fogoP.y+1.3-O.sink,O.z+fogoP.z);chamaF(fogoP)}else brasa.intensity=0;luzForja(dt);faroisVivos();brasaViva();if(NAC)luzCava();clarTi(dt);oficinas(dt);fumo();rastros(dt);chaoVivo(dt);aros(dt);gaivotas(dt);riscos(dt);efeArmas(dt);precipita(dt);vidas(dt);
+ if(fogoP&&fogoP.I.m&&fogoP.m.parent){const O=fogoP.I;const cl=1.25-U.uLuz.value,tr=sin(uT.value*11)*.09+sin(uT.value*23)*.07+sin(uT.value*4.3+sin(uT.value*1.7)*2)*.10;const fk=fogoP.fk??1,fb=fogoP.fb??1;brasa.intensity=fogoK*(36*fk+3.5*fb*(1-fk))*(1+tr*(1+.8*(1-fk)))*cl;brasa.position.set(O.x+fogoP.x,fogoP.y+1.3-O.sink,O.z+fogoP.z);chamaF(fogoP)}else brasa.intensity=0;luzForja(dt);faroisVivos();brasaViva();if(NAC)luzCava();clarTi(dt);oficinas(dt);fumo();rastros(dt);borrifa(dt);chaoVivo(dt);aros(dt);gaivotas(dt);riscos(dt);efeArmas(dt);precipita(dt);vidas(dt);
  if(jg.leme.visible){const v=lerp(jg.vl||0,clamp((B.inc||0)*4.6,-.62,.62),firme(6,dt));jg.vl=v;for(const m of jg.folhas)m.rotation.y=v}
  {const bt=jg.tampa,q=bt.userData,ab=!!(CXA&&CXA.m)&&estado=='base'&&!CAR&&jg.casco.visible;if(q.a===undefined)q.a=0;if(ab&&!q.ab){SOM.bau();const p=jg.bau.localToWorld(kcP.set(.1,.8,0));solta(p.x,p.y,p.z,'#ffd35c',8,{e:.5,f:.6,vy:2,g:-3.5,s:.03,v:.8})}else if(!ab&&q.ab)SOM.fechaBau();q.ab=ab;if(mola(q,ab?1.72:0,dt))bt.rotation.x=-q.a}jg.ossos();
  naJanela(dt);bau2Vivo(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=!BA2&&PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld();SPA.suja=true}}}
