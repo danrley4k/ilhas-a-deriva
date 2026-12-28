@@ -610,6 +610,14 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - Tudo fica na borda, fora dos lugares em que eles ficam (`CONVES`, em `servidor/piratas.js`), do canhão e do baú. É só desenho: não muda onde se pisa nem batida.
 - **Peso:** nenhuma chamada a mais. Triângulos do nível 5 (Leve, Média e Alta): 2,8 → 4,8 mil, 10,8 → 16,6 mil, 29,1 → 38,4 mil. De longe todos usam o da Leve.
 
+## Monstros: golem e gosma refeitos (28/12)
+- Em `public/monstros.js`. Os ossos, os nomes, os movimentos e a queda são os mesmos; só o corpo é novo. Continua uma chamada por bicho.
+- **`pedra(F, osso, c, r, s, [nu, na], o)`**: bloco de pedra talhado por planos, com a quina arredondada e gasta (`s` é a semente). Serve para qualquer bicho ou enfeite de pedra. A cor recebe também a quina, de 0 a 1.
+- **Golem:** blocos encaixados com brasa acesa por dentro, que aparece nos vãos e nas juntas e brilha de noite; musgo no que olha para cima, veio de ferro, dedos, e, na Média e na Alta, capim, cogumelos e um cipó.
+- **Gosma:** geleia pontuda que escorre e se espalha no chão, com olhos de tamanhos diferentes, boca com fios, bolhas e o que ela engoliu (caveira, osso e moedas).
+- **Peso** (triângulos na Leve, Média e Alta): golem de 0,4, 0,7 e 2,7 mil para 0,9, 4,2 e 12,0 mil; gosma de 0,2, 0,6 e 1,6 mil para 0,4, 2,0 e 6,5 mil (o lobo tem 1,0, 2,8 e 10,5). De longe todos usam o da Leve.
+- `MODELO_MONSTRO` agora recebe também `ruido`.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -797,5 +805,5 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
 - **Muralha da ilha (27/12):** `public/muralha.js`, nova e simples: trecho de toras, de pedra e de pedra nível 2 (escura, com cintas de ferro), três alturas (`a`), portão e as três fases de gasto (`st`). Funciona nas três versões. Falta o acabamento: pedras da Alta com mais variação, musgo, tocha ou bandeira nos pilares, e uma queda animada quando um trecho cai (hoje são só lascas e poeira). Manter o número de triângulos: 60 trechos aparecem de uma vez.
-- **Monstros (28/12):** `public/monstros.js`, novo: gosma, morcego, esqueleto, arqueiro, sapo, bruxo, golem e guardião, nas três versões, com andar, golpe e queda próprios. Falta o acabamento: roupa e rosto mais ricos na Alta, brilho nos olhos e no cajado à noite, e pele com mais variação.
+- **Monstros (28/12):** `public/monstros.js`, novo: gosma, morcego, esqueleto, arqueiro, sapo, bruxo, golem e guardião, nas três versões, com andar, golpe e queda próprios. O golem e a gosma já têm o acabamento (28/12). Falta nos outros: roupa e rosto mais ricos na Alta, brilho nos olhos e no cajado à noite, e pele com mais variação.
 - **Caverna (28/12):** `public/caverna.js`, novo: pedra, tochas, cogumelos que brilham, escada da saída e o portal na Ilha do Abismo, nas três versões. Falta o acabamento: uma sala do chefe com cara própria (trono, colunas, ossos), cristais grandes que iluminam, poças de água e pingos.

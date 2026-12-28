@@ -4927,7 +4927,7 @@ function*feraP(k,nv){const gg=k>60;if(gg)k-=60;return yield*carneP(OSSOF[k](),nv
 /* lobo alfa (molde 66): o lobo com pelo branco e as costas cinza, até o chat dos gráficos fazer o dele. Só a cor é nova; os outros pontos são os mesmos do lobo. Olho e boca continuam como são */
 function alfaG(m){const g=m.g,h=new T.BufferGeometry(),p=g.attributes.position,q=g.attributes.color.clone();for(const k in g.attributes)h.setAttribute(k,k=='color'?q:g.attributes[k]);h.setIndex(g.index);h.userData=g.userData;h.boundingSphere=g.boundingSphere;h.boundingBox=g.boundingBox;for(let i=0;i<q.count;i++){const r=q.getX(i),v=q.getY(i),b=q.getZ(i),mx=max(r,v,b),mn=min(r,v,b);if(mx<.03||mx-mn>.34)continue;const l=min(1,.30+pow((r+v+b)/3,.7)*1.15),k=ss(.55,.95,p.getY(i))*.45;q.setXYZ(i,l*(1-k),l*(1-k*.94),min(1,l*1.04)*(1-k*.86))}return{...m,g:h}}
 /* monstros novos (public/monstros.js): o desenho e o movimento */
-let MMON=null;const mMon=()=>MMON=MMON||MODELO_MONSTRO({carneP,miG,hash,P,ico3,PI,ss,lerp});
+let MMON=null;const mMon=()=>MMON=MMON||MODELO_MONSTRO({carneP,miG,hash,ruido,P,ico3,PI,ss,lerp});
 function*moldeBP(k,nv){if(k==66){const m=GBI[60+nv]||(yield*moldeBP(6,nv));yield;return GBI[660+nv]=alfaG(m)}if(k>14&&k<60)return GBI[k*10+nv]=yield*mMon().faz(k,nv);if(k>5&&k!=11)return GBI[k*10+nv]=yield*feraP(k,nv);const ch=k*10+nv;const[a,a2,bo,ba,pa,pi,po]=CB[k],rei=k==3,brs=k==2,gel=k==1,col=k==11;
  return GBI[ch]=yield*carneP(OSSOB,nv,({sup,tub,fio,folha,esf,duro,olho,Z})=>{
   const pw=(v,q)=>Math.sign(v)*pow(abs(v),q),gs=(x,z,cx,cz,rx,rz)=>Math.exp(-(((x-cx)/rx)**2)-(((z-cz)/rz)**2)),sal=(x,z)=>ruido(x*9+k*7,z*9+3),
