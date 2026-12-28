@@ -592,7 +592,7 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 
 ## Aurora na ilha gelada (27/12)
 - **`mAur`**: cortinas de luz verde e roxa que ondulam no céu, uma chamada só (2 cortinas na Leve, 3 na Média e 4 na Alta, com mais raios), 672 triângulos no máximo. Fica atrás das nuvens e na frente das estrelas.
-- **`aurora(dt)`** decide a força (`uAu`): só de noite, com o céu limpo, perto de uma ilha gelada (aparece inteira a menos de 70 m da margem e some aos 260 m), em mais ou menos 6 de cada 10 noites. A noite sai do relógio do servidor, então é a mesma para todos.
+- **`aurora(dt)`** decide a força (`uAu`): só de noite, com o céu limpo, perto de uma ilha gelada (inteira a menos de 25 m da margem e some aos 100 m; até 28/12 ia até 260 m e aparecia em cima de casas longe do gelo), em mais ou menos 6 de cada 10 noites. A noite sai do relógio do servidor, então é a mesma para todos.
 - **`tingeAu()`**, no fim de `clima`, deixa a neve um pouco verde. **`CEUS` não mudou.**
 - **Peso:** nada longe do gelo, de dia ou em noite sem aurora. Com ela, de 3% a 10% do tempo do quadro, medido sem placa de vídeo.
 
@@ -625,6 +625,8 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan`) logo depois dele. Malha opaca nova e grande que cobre o chão (parede, casco, telhado) deve ter `renderOrder` −1: assim o chão atrás dela não é pintado à toa. Quem desenha por cima do chão com mistura, sem ser transparente, precisa vir depois de −0,9.
 
 ## Falta fazer
+
+- **Seis ilhas novas (28/12), a pedido do dono:** `lua`, `atol`, `gemeas`, `canion`, `geleira` e `garra`, em `MOLDES`. O formato do chão está pronto (`talha`, em `mundo.js`) e as cores do cânion e do atol estão em `PAL`. Usam as plantas e o chão das ilhas de sempre. Falta, se couber: enfeite próprio de cada uma (arco de pedra no cânion, gelo azul na fenda da geleira, coral na lagoa do atol) e a parede do cânion mais bonita de perto, com faixas de rocha: hoje ela fica escura e lisa.
 
 - **Bigorna solta (28/12):** `MOVC.bigorna` usa o `ferreiroG` (cepo, bigorna, ferro em brasa e tenaz) nas três versões. Já serve; se quiser, faça um cepo próprio ou um martelo encostado nela.
 - **Ondas novas (27/12, à tarde), a pedido do dono, já nas três versões:** a forma da onda, a espuma da crista (`vCr`), os riscos do vento e a chegada na praia mudaram em `marO`, `orla` e no material do mar. Se mexer na altura da onda, mude `ondaR` junto e rode `igualonda.corpo`: as duas contas têm de dar igual. O soco não deixa mais o risco claro de lâmina (`riscos`, `mao`). Falta, se quiser melhorar: borrifo saindo da crista e a mancha de espuma que o casco deixa quando bate na onda.

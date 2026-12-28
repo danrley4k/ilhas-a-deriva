@@ -222,7 +222,7 @@ O mar inteiro é montado atrás dela (`entraMar`, `constroiMar` e `acalma`, em `
 
 **Lugar fixo (25/12):** cada conta tem o seu lugar no mar (`c.lg`, dado por `poeCasa`), igual em qualquer mar e para sempre. `completa` põe no mar as ilhas de quem está fora (jogou no último mês e tem pelo menos `JOGOU` de experiência), cada uma no seu lugar; `lugarLivre` só dá a alguém o lugar de outro com o mar cheio, e pega o de quem está há mais tempo sem jogar. Virar vizinho de um amigo troca as duas ilhas de lugar. No mapinha, até 400 m é em escala; dali para fora o mar é apertado na beirada (`pr`, em `mapa`), e as ilhas de jogadores viram bolinhas. Provas: `fixos.js`, `mar19.js`.
 
-A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mundo.js`) dizem o tesouro e a dificuldade de cada lugar, iguais em todo mar e para sempre. `DIFS`: fácil (nível 1), média (4), difícil (9) e muito difícil (15); evento é sempre `EV_NV` (8). `povoa` chama `fortalece(il, nvIlha)`, que aplica `forca`, `extras`, `feras` e `fartura`. Para acertar os números, `DIFS` e `forca` são os lugares. **Grupo:** `il.gente` é quantas pessoas já estiveram ali ao mesmo tempo desde que a maré começou (`genteNa`); cada uma a mais, até 4, põe um terço de bichos a mais (`maisGente`), 25% nas caixas em que ninguém mexeu e 60% na vida do chefe (`reune`, `reforca`). Vai na mensagem `m` (5º valor) e na receita (`e[3]`); no jogo é `I.gt`. No mapa, 1 a 4 pontos coloridos (`pontosD`). Prova: `ilhanv.js`.
+A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mundo.js`) dizem o tesouro e a dificuldade de cada lugar, iguais em todo mar quando ele abre (depois o sorteio troca: veja Maré). `DIFS`: fácil (nível 1), média (4), difícil (9) e muito difícil (15); evento é sempre `EV_NV` (8). `povoa` chama `fortalece(il, nvIlha)`, que aplica `forca`, `extras`, `feras` e `fartura`. Para acertar os números, `DIFS` e `forca` são os lugares. **Grupo:** `il.gente` é quantas pessoas já estiveram ali ao mesmo tempo desde que a maré começou (`genteNa`); cada uma a mais, até 4, põe um terço de bichos a mais (`maisGente`), 25% nas caixas em que ninguém mexeu e 60% na vida do chefe (`reune`, `reforca`). Vai na mensagem `m` (5º valor) e na receita (`e[3]`); no jogo é `I.gt`. No mapa, 1 a 4 pontos coloridos (`pontosD`). Prova: `ilhanv.js`.
 
 ### Minérios, forja e equipamento
 
@@ -801,10 +801,15 @@ A cerca da ilha é uma malha só, e refazer tudo a cada peça demorava segundos 
 
 `andaNau`, em `servidor/gado.js`. O animal na corda vai para o mesmo andar da pessoa: porão, convés ou alto da cabine (no leme, do 18 em diante). Ele só muda de andar pela escada, e no convés dá a volta no buraco do porão, na cabine e na escada (`caixas`). Preso no mastro, volta para o convés. A altura dos pés (`hb`) vai para a página no fim da lista `gd`. Provas: `cabranau.js` (7 tamanhos de navio) e `gadonavio.js`.
 
-## Maré: ilha que afunda e volta (27/12)
+## Maré: ilha que afunda dá lugar a outra (28/12)
 
-- Na tela, a ilha desce mais do que no servidor (`I.fu`, `pontaI`), até a ponta mais alta dela sumir. Antes, 3 a 4 metros das copas ficavam de fora.
-- Ela só volta com todo mundo a mais de 95 m da praia, por 14 segundos (`LONGE_IL`, em `mar.js`). Prova: `volta_ilha.js`.
+- **Sorteio (pedido do dono):** o lugar é fixo, a ilha não. Alguém pisou, a maré começa; quando ela cobre tudo e todos estão a mais de `LONGE_IL` (140 m) da praia por uns 20 segundos, `sorteia` (`mar.js`) troca a ilha por outra. Se todos vão embora antes, a maré corre quatro vezes mais rápido. Quem está a menos de 650 m recebe o aviso.
+- **Regras (`sorteiaIlha`, em `mundo.js`):** nunca volta a mesma nem uma igual às vizinhas. Os lugares fáceis (`DIF_T` 0, perto de cada casa) continuam fáceis; nos outros a dificuldade também é sorteada (40% média, 34% difícil, 26% muito difícil). De cada família de recursos (`famDe`: mata, naufrágio, gelo, vulcão) sempre há pelo menos 3 no mar.
+- `il.df` é a dificuldade sorteada (`df` na receita e na foto do mar; na tela, `I.df`, `difIl` e `nvIl`). Sem ela vale a de fábrica do lugar.
+- **Formatos (`fo`, em `MOLDES`; `RECORTE` e `talha`):** lua, atol, gemeas, canion, geleira e garra. Para criar outra ilha, ponha o molde no fim da lista, com `fam`.
+- Na tela, `trocaTes` faz o chão novo aos poucos, com a velha no fundo, e só então a nova sobe. O que chega nesse meio tempo (`det`) espera em `I.detT`.
+- Na tela, a ilha desce mais do que no servidor (`I.fu`, `pontaI`), até a ponta mais alta dela sumir.
+- Prova: `sorteio.js`, `ilhasn.corpo` (fotos do alto) e `ilhasg2.corpo` (no chão).
 
 ## Teclado do celular (27/12)
 
