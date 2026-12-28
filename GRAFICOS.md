@@ -629,6 +629,19 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Peças que servem para outros:** `rasgo` (borda rasgada), `pano` (pano gasto), `barra` (friso nítido mesmo com poucas fileiras), `capuz` e `manto`.
 - **Peso** (mil triângulos na Leve, Média e Alta): esqueleto 1,1, 3,9 e 10,4; arqueiro 1,2, 4,6 e 11,3; bruxo 1,0, 4,4 e 11,3; guardião 1,3, 5,4 e 14,8; morcego 0,3, 1,3 e 3,5. Antes, perto de 0,7, 2,0 e 4,3. De longe todos usam o da Leve, e continua uma chamada por bicho.
 
+## As seis ilhas novas, cada uma com o seu enfeite (28/12)
+- Uma peça por ilha, uma chamada só, no mesmo esquema do iglu e do navio naufragado: `DEQ[nome](q)`, `DEC` e `vesteDec`. A diferença é que ela já nasce no lugar (`Y:0`: origem no meio da ilha, na altura do mar) e entra na fila de montagem se a ilha chegar no meio do jogo.
+- **Cânion:** paredões em camadas de rocha (`CAMR`: altura, cores e quanto cada camada salta), um arco de pedra por cima do vale, blocos caídos e chaminés no raso. `canE.volta` anda pela encosta e devolve as colunas do paredão; `paredaoE` faz as camadas. Nas duas rampas a pedra entra no chão.
+- **Geleira:** paredes e chão de gelo azul na fenda, neve dobrada na beirada, pingentes e cachos de cristal.
+- **Atol:** doze grupos de coral no raso da lagoa, três ostras gigantes com pérola e estrelas-do-mar.
+- **Meia-Lua:** uma rocha em forma de lua crescente no meio da baía, com cristais que acendem de noite.
+- **Gêmeas:** dois gigantes de pedra, um em cada morro, olhando um para o outro, ligados por um varal de bandeirinhas.
+- **Garra:** em cada ponta, três garras de rocha preta que saem do mar, com rachaduras em brasa.
+- **O chão desenhado e o chão de andar são diferentes nas paredes do cânion e da geleira** (`rebaixaE`, usado em `terrenoP`): só o desenho passa por trás da pedra. Quem anda continua usando `altM`.
+- **Se mudar `talha` ou `RECORTE` do cânion ou da geleira em `mundo.js`, mude também `canE` e `rebaixaE`** em `jogo.js`: são as mesmas contas.
+- **Sólido:** `colE` tem o que não se atravessa em cada ilha ([x, z, raio]) e entra em `I.col` junto com a peça. É só no aparelho de quem anda: os bichos do servidor ainda passam por dentro. Se quiser que eles desviem, ponha os mesmos pontos em `m.obst`.
+- **Peso** (mil triângulos na Leve, Média e Alta): cânion 3,7, 10,1 e 29,5; geleira 1,5, 4,7 e 16,5; atol 3,3, 10,7 e 33,6; lua 0,5, 1,7 e 6,1; gêmeas 1,6, 4,1 e 14,4; garra 1,6, 4,2 e 15,9. De longe vale a da Leve. O quadro inteiro ficou de 0 a 6% mais lento na Leve, e até 10% colado na parede de gelo.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -639,13 +652,14 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Aurora:** nada a montar. `mAur` já nasce na cena, e o material é aquecido com os outros por `aqueceP`.
 - **Barcos dos piratas:** a balsa (`CODP`) e o navio (`CODN`), na versão de longe, estão em `MONTA`. **Se mudar `COD` em `servidor/corsario.js`, mude `CODN` junto.**
 - As seis peças desse pedido estão no ar.
+- **Ilhas novas (28/12):** a versão Leve do enfeite é feita junto com o chão da ilha (`solo` em `constroiMar`). A da Média e a da Alta entram quando a pessoa chega perto.
 
 ## Ordem de desenho (27/12)
 O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan`) logo depois dele. Malha opaca nova e grande que cobre o chão (parede, casco, telhado) deve ter `renderOrder` −1: assim o chão atrás dela não é pintado à toa. Quem desenha por cima do chão com mistura, sem ser transparente, precisa vir depois de −0,9.
 
 ## Falta fazer
 
-- **Seis ilhas novas (28/12), a pedido do dono:** `lua`, `atol`, `gemeas`, `canion`, `geleira` e `garra`, em `MOLDES`. O formato do chão está pronto (`talha`, em `mundo.js`) e as cores do cânion e do atol estão em `PAL`. Usam as plantas e o chão das ilhas de sempre. Falta, se couber: enfeite próprio de cada uma (arco de pedra no cânion, gelo azul na fenda da geleira, coral na lagoa do atol) e a parede do cânion mais bonita de perto, com faixas de rocha: hoje ela fica escura e lisa.
+- **Seis ilhas novas (28/12), a pedido do dono:** `lua`, `atol`, `gemeas`, `canion`, `geleira` e `garra`, em `MOLDES`. O formato do chão está pronto (`talha`, em `mundo.js`) e as cores do cânion e do atol estão em `PAL`. Usam as plantas das ilhas de sempre. O enfeite próprio de cada uma ficou pronto em 28/12 (seção "As seis ilhas novas, cada uma com o seu enfeite").
 
 - **Bigorna solta (28/12):** `MOVC.bigorna` usa o `ferreiroG` (cepo, bigorna, ferro em brasa e tenaz) nas três versões. Já serve; se quiser, faça um cepo próprio ou um martelo encostado nela.
 - **Ondas novas (27/12, à tarde), a pedido do dono, já nas três versões:** a forma da onda, a espuma da crista (`vCr`), os riscos do vento e a chegada na praia mudaram em `marO`, `orla` e no material do mar. Se mexer na altura da onda, mude `ondaR` junto e rode `igualonda.corpo`: as duas contas têm de dar igual. O soco não deixa mais o risco claro de lâmina (`riscos`, `mao`). Falta, se quiser melhorar: borrifo saindo da crista e a mancha de espuma que o casco deixa quando bate na onda.
