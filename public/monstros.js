@@ -1,5 +1,5 @@
 'use strict';
-/* Monstros novos (28/12, pedido do dono): gosma, morcego, esqueleto, arqueiro, aranha, bruxo, golem e guardião. As regras estão em BICHOS (mundo.js) e servidor/golpes.js; aqui é só o desenho e o movimento.
+/* Monstros novos (28/12, pedido do dono): gosma, morcego, esqueleto, arqueiro, sapo, bruxo, golem e guardião. As regras estão em BICHOS (mundo.js) e servidor/golpes.js; aqui é só o desenho e o movimento.
    Cada um é uma malha com ossos, uma chamada de desenho, em três versões (nv: 0 Leve e de longe, 1 Média, 2 Alta), feita com as peças de carneP (jogo.js): sup, tub, fio, folha, esf, duro e olho.
    faz(k, nv): o modelo. pose(e, dt, d): o movimento. cai(e, t): a queda. k: a ordem em BICHOS. */
 window.MODELO_MONSTRO = ({ carneP, miG, hash, P, ico3, PI, ss, lerp }) => {
@@ -10,9 +10,8 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, P, ico3, PI, ss, lerp }) => {
   const PEDRA = { raiz: [0, 0, 0], corpo: [0, .80, 0, 'raiz'], pei: [0, .95, 0, 'corpo'], cab: [0, 1.62, .16, 'pei'], bE: [.56, 1.44, 0, 'pei'], aE: [.68, 1.00, 0, 'bE'], bD: [-.56, 1.44, 0, 'pei'], aD: [-.68, 1.00, 0, 'bD'], pE: [.24, .78, 0, 'corpo'], cE: [.26, .42, 0, 'pE'], pD: [-.24, .78, 0, 'corpo'], cD: [-.26, .42, 0, 'pD'] };
   const ASA = { raiz: [0, 0, 0], corpo: [0, 1.45, 0, 'raiz'], cab: [0, 1.52, .13, 'corpo'], bE: [.07, 1.50, 0, 'corpo'], aE: [.40, 1.56, 0, 'bE'], bD: [-.07, 1.50, 0, 'corpo'], aD: [-.40, 1.56, 0, 'bD'] };
   const GOSMA = { raiz: [0, 0, 0], corpo: [0, 0, 0, 'raiz'] };
-  const PAT = [[.20, .95], [.08, .32], [-.06, -.32], [-.18, -.95]], TEIA = { raiz: [0, 0, 0], corpo: [0, .42, 0, 'raiz'], abd: [0, .46, -.20, 'corpo'], qE: [.07, .38, .34, 'corpo'], qD: [-.07, .38, .34, 'corpo'] };      // PAT: [onde nasce, para que lado abre]
-  for (const s of LADO) PAT.forEach(([z, g], i) => { const l = (s > 0 ? 'E' : 'D') + i; TEIA['l' + l] = [s * .15, .42, z, 'corpo']; TEIA['m' + l] = [s * (.15 + cos(g) * .42), .80, z + sin(g) * .42, 'l' + l]; });
-  const OSSOS = { 15: GOSMA, 16: ASA, 17: DEPE, 18: DEPE, 19: TEIA, 20: DEPE, 21: PEDRA, 22: DEPE };
+  const SAPO = { raiz: [0, 0, 0], corpo: [0, .20, 0, 'raiz'], pap: [0, .17, .28, 'corpo'], bE: [.25, .22, .24, 'corpo'], aE: [.38, .13, .34, 'bE'], bD: [-.25, .22, .24, 'corpo'], aD: [-.38, .13, .34, 'bD'], pE: [.24, .20, -.24, 'corpo'], cE: [.50, .25, -.02, 'pE'], pD: [-.24, .20, -.24, 'corpo'], cD: [-.50, .25, -.02, 'pD'] };
+  const OSSOS = { 15: GOSMA, 16: ASA, 17: DEPE, 18: DEPE, 19: SAPO, 20: DEPE, 21: PEDRA, 22: DEPE };
 
   /* ── desenho ── */
   const OSSO = '#e9dfc4', OSSO2 = '#b9a986';
@@ -66,13 +65,23 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, P, ico3, PI, ss, lerp }) => {
     // o coração aceso no peito e o musgo por cima
     esf([0, 1.25, .375], [.085, .105, .045], [0, 0, 1], Z(2, 3, 6), Z(5, 7, 14), PI, { osso: 'pei', cor: '#ff8a2a', g: 1.2 }); if (nv) for (const [b, x, y, z, a] of [['pei', .24, 1.68, 0, .20], ['pei', -.28, 1.66, -.02, .19], ['bE', .62, 1.62, 0, .15], ['cab', 0, 1.86, .10, .13], ['pei', 0, 1.60, -.24, .17]]) esf([x, y - .02, z], [a, a * .30, a * .9], [0, 1, 0], Z(1, 2, 5), Z(6, 8, 16), PI * .5, { osso: b, tipo: 4, cor: (X, Y, Z_) => miG('#4d6b2e', '#83a046', hash(Math.round(X * 30), Math.round(Z_ * 30))) });
   }
-  function aranha({ fio, esf, olho, folha, Z }, nv) {
-    const A = '#3a2c34', B = '#5a4450', V = '#c2452f'; esf([0, .44, .10], [.17, .12, .19], [0, 0, 1], Z(4, 6, 12), Z(7, 10, 20), PI, { osso: 'corpo', tipo: 3, cor: (x, y) => miG(A, B, cl((y - .38) * 6, 0, 1)) });
-    esf([0, .56, -.48], [.27, .235, .33], [0, 0, 1], Z(5, 8, 18), Z(9, 13, 30), PI, { osso: 'abd', tipo: 3, cor: (x, y, z) => { const c = miG(A, B, cl((y - .45) * 3, 0, 1)), m = abs(x) < .055 + .035 * sin(z * 24) && y > .62; return m ? miG(V, '#ff8a4a', .3) : c; } }); fio([[0, .50, -.78, .035], [0, .53, -.90, .010]], 2, Z(4, 5, 8), { osso: 'abd', tipo: 3, cor: A });
+  function sapo({ sup, fio, esf, olho, Z }, nv) {
+    const A = '#1d3f9a', B = '#3f8fe0', Q = '#101a3a', V = '#ffd23f', BA = '#ffe9a0', zz = u => lerp(-.50, .50, u), cy = u => .20 + .10 * u + .03 * sin(PI * u), wu = u => .43 * Math.pow(max(0, 1 - Math.pow(abs(u * 2 - 1), 2.6)), .5) * lerp(.80, 1, ss(0, .5, u)), hu = u => .235 * Math.pow(max(0, 1 - Math.pow(abs(u * 2 - 1), 3)), .5) * lerp(1.12, .86, u);
+    // manchas pretas e listras amarelas nas costas, barriga clara: as cores de quem tem veneno
+    const pele = (x, y, z) => { const u = z + .5, k = cl((y - cy(u)) * 7 + .55, 0, 1), m = !nv ? 0 : sin(x * 17 + sin(z * 9) * 1.7) * sin(z * 15 + sin(x * 11) * 1.4), l = abs(abs(x) - .15 - .04 * sin(z * 6)) < .024; return k < .12 ? BA : l && k > .75 ? V : miG(miG(BA, miG(A, B, cl((y - .23) * 3.2, 0, 1)), cl(k * 1.6 - .2, 0, 1)), Q, m > .42 && k > .5 ? .85 : 0); };
+    sup((u, a) => { const q = a * 2 * PI, c = cos(q); return [sin(q) * wu(u), cy(u) + c * hu(u) * (c < 0 ? .80 : 1), zz(u)]; }, Z(7, 12, 26), Z(10, 16, 34), { osso: 'corpo', eixo: u => [0, cy(u), zz(u)], tipo: 7, cor: pele });
+    // papo que enche, boca larga e as bolhas de veneno
+    esf([0, .155, .30], [.23, .105, .19], [0, 0, 1], Z(3, 5, 10), Z(7, 10, 20), PI, { osso: 'pap', tipo: 7, cor: BA }); sup((v, a) => { const x = (a - .5) * 2, u = 1 - .004 - .27 * x * x, c = -.02 - .14 * v * (1 - x * x) - .10 * x * x; return [Math.sign(x) * wu(u) * 1.03, cy(u) + c * hu(u) + .004, zz(u) + .010]; }, Z(1, 1, 3), Z(8, 12, 22), { osso: 'corpo', cor: Q, cen: [0, .25, 0], duas: 1 });
+    for (let i = 0; i < Z(3, 7, 14); i++) { const a = (hash(i, 7) - .5) * 1.5, u = .18 + .5 * hash(i, 3), r = .022 + .026 * hash(i, 5); esf([sin(a) * wu(u), cy(u) + cos(a) * hu(u), zz(u)], [r, r * .8, r], [0, 1, 0], 2, Z(4, 5, 9), PI, { osso: 'corpo', tipo: 7, cor: '#c8ff5a', g: .45 }); }
     for (const s of LADO) {
-      const l = s > 0 ? 'E' : 'D'; fio([[s * .065, .41, .27, .038], [s * .075, .36, .36, .034], [s * .07, .29, .40, .026]], Z(2, 4, 8), Z(5, 6, 10), { osso: 'q' + l, tipo: 3, cor: B }); fio([[s * .07, .30, .40, .020], [s * .055, .22, .42, .013], [s * .035, .165, .395, .002]], Z(2, 4, 8), Z(4, 5, 8), { osso: 'q' + l, tipo: 5, cor: (x, y, z, u) => miG('#1a1012', '#8fe04a', u * .8), g: .15 });
-      esf([s * .040, .505, .265], [.030, .030, .024], [0, .25, 1], Z(2, 3, 6), Z(5, 7, 12), PI, { osso: 'corpo', cor: '#ff4a36', g: .9, tipo: 7 }); if (nv) for (const [x, y, z, r] of [[.092, .485, .235, .017], [.030, .545, .215, .015], [.105, .525, .180, .013]]) esf([s * x, y, z], [r, r, r], [s * .3, .4, 1], 2, Z(4, 5, 8), PI, { osso: 'corpo', cor: '#ff6a4a', g: .7, tipo: 7 });
-      PAT.forEach(([z, g], i) => { const h = TEIA['l' + l + i], j = TEIA['m' + l + i], dx = s * cos(g), dz = sin(g), q = i === 3 || !i ? 1.12 : 1, p = [j[0] + dx * .44 * q, 0, j[2] + dz * .44 * q], list = (x, y, z_, u) => miG(A, u > .80 ? V : B, u > .80 ? .55 : .4 + .3 * abs(sin(u * 9))); fio([[h[0], h[1], h[2], .034], [h[0] + dx * .20, h[1] + .26, h[2] + dz * .20, .040], [j[0], j[1], j[2], .029]], Z(3, 5, 10), Z(4, 6, 10), { osso: 'l' + l + i, tipo: 3, cor: list }); fio([[j[0], j[1], j[2], .031], [j[0] + dx * .20 * q, .50, j[2] + dz * .20 * q, .027], [j[0] + dx * .37 * q, .18, j[2] + dz * .37 * q, .017], [...p, .004]], Z(3, 5, 10), Z(4, 6, 10), { osso: 'm' + l + i, tipo: 3, cor: list }); });
+      const l = s > 0 ? 'E' : 'D', o = SAPO, pn = (x, y, z, u) => miG(miG(A, B, cl(y * 2.4, 0, 1)), Q, sin(u * 21) > .45 ? .75 : 0), T = { tipo: 7, cor: pn }; esf([s * .185, .485, .235], [.098, .088, .098], [0, 1, 0], Z(3, 5, 10), Z(6, 9, 16), PI, { osso: 'corpo', tipo: 7, cor: B }); olho('corpo', [s * .210, .505, .300], .064, [s * .45, .20, 1], { iris: '#ff8a1e', palp: [B, .15] });
+      // pata da frente
+      for (const [b, r] of [['a', .046], ['c', .058]]) esf(o[b + l].slice(0, 3), [r, r, r], [0, 1, 0], Z(2, 4, 7), Z(5, 7, 12), PI, { osso: b + l, ...T });
+      fio([[s * .25, .22, .24, .070], [s * .33, .18, .29, .055], [o['a' + l][0], o['a' + l][1], o['a' + l][2], .042]], Z(2, 4, 8), Z(5, 7, 12), { osso: 'b' + l, ...T }); fio([[o['a' + l][0], o['a' + l][1], o['a' + l][2], .042], [s * .37, .07, .37, .034], [s * .38, .025, .42, .030]], Z(2, 4, 8), Z(5, 7, 12), { osso: 'a' + l, ...T });
+      // pata de trás, dobrada: coxa grossa, canela e pé comprido
+      fio([[s * .22, .20, -.26, .100], [s * .37, .24, -.14, .098], [o['c' + l][0], o['c' + l][1], o['c' + l][2], .055]], Z(3, 5, 10), Z(5, 8, 14), { osso: 'p' + l, ...T }); fio([[o['c' + l][0], o['c' + l][1], o['c' + l][2], .055], [s * .49, .15, -.18, .046], [s * .44, .045, -.34, .034]], Z(3, 5, 10), Z(5, 7, 12), { osso: 'c' + l, ...T }); fio([[s * .44, .045, -.34, .034], [s * .50, .028, -.16, .030], [s * .53, .022, -.04, .026]], Z(2, 3, 6), Z(4, 6, 10), { osso: 'c' + l, ...T });
+      // dedos, com a ponta redonda
+      for (const [b, x, z, n] of [['a', .38, .42, 3], ['c', .53, -.04, 3]]) if (!nv) esf([s * x, .02, z + .05], [.075, .018, .075], [0, 1, 0], 2, 6, PI, { osso: b + l, tipo: 7, cor: V }); else for (let i = 0; i < n; i++) { const g = (i - 1) * .55 + s * .22, X = s * x + sin(g) * .115, Z_ = z + cos(g) * .115; fio([[s * x, .024, z, .022], [(s * x + X) / 2, .022, (z + Z_) / 2, .013], [X, .016, Z_, .013]], 2, Z(3, 4, 7), { osso: b + l, tipo: 7, cor: A }); esf([X, .018, Z_], [.027, .014, .027], [0, 1, 0], 2, Z(4, 5, 9), PI, { osso: b + l, tipo: 7, cor: V }); }
     }
   }
   function morcego({ sup, esf, folha, fio, Z }, nv) {
@@ -90,7 +99,7 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, P, ico3, PI, ss, lerp }) => {
     if (nv) for (let i = 0; i < Z(0, 5, 11); i++) { const a = hash(i, 4) * 6.28, u = .25 + .55 * hash(i, 9), p = forma(u, a / (2 * PI), 1.0), r = .016 + .020 * hash(i, 2); esf(p, [r, r, r], [0, 1, 0], 2, Z(4, 5, 8), PI, { osso: 'corpo', tipo: 7, cor: '#d9ffb0', g: .2 }); }
     sup((u, a) => { const t = a * 2 * PI, x = (a - .5) * .19, y = .225 - .035 * (1 - Math.pow(a * 2 - 1, 2)) - u * .030 * sin(PI * a); return [x, y, .432 - x * x * .9]; }, Z(1, 1, 3), Z(4, 6, 12), { osso: 'corpo', cor: '#123a22', cen: [0, .2, 0] });
   }
-  function* faz(k, nv) { return yield* carneP(OSSOS[k], nv, F => k === 15 ? gosma(F, nv) : k === 16 ? morcego(F, nv) : k === 19 ? aranha(F, nv) : k === 20 ? bruxo(F, nv) : k === 21 ? golem(F, nv) : esqueleto(F, k, nv)); }
+  function* faz(k, nv) { return yield* carneP(OSSOS[k], nv, F => k === 15 ? gosma(F, nv) : k === 16 ? morcego(F, nv) : k === 19 ? sapo(F, nv) : k === 20 ? bruxo(F, nv) : k === 21 ? golem(F, nv) : esqueleto(F, k, nv)); }
 
   /* ── movimento. e.golpe: 0 a .85, com a pancada (ou o tiro) no meio, em .5 ── */
   function pose(e, dt, d, t) {
@@ -101,9 +110,10 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, P, ico3, PI, ss, lerp }) => {
     if (k === 16) {      // voa: bate as asas sem parar e mergulha no ataque
       const f = T * 15, a = sin(f), y = .16 * sin(T * 2.3) - .08 * a; b.corpo.position.set(.10 * sin(T * 1.7), 1.45 + y - .55 * k2 + .20 * k1, -.12 * k1 + .55 * k2); b.corpo.rotation.set(.25 * w + .5 * k2 - .5 * k1 - .4 * h, 0, .12 * sin(T * 1.7)); for (const s of LADO) { b[s > 0 ? 'bE' : 'bD'].rotation.set(0, s * .1, s * (.12 + .75 * a)); b[s > 0 ? 'aE' : 'aD'].rotation.set(0, s * .15, s * (-.15 + .65 * sin(f - 1.0))); } b.cab.rotation.set(-.2 * w - .3 * k1 + .3 * k2, .25 * sin(T * .9) * (1 - w), 0); return;
     }
-    if (k === 19) {      // oito patas em dois grupos, que se alternam
-      e.fp = ((e.fp || 0) + dt * v * .95) % 1; const f = e.fp * 2 * PI; b.corpo.position.set(0, .42 + .015 * sin(T * 2) * (1 - w) - .08 * h - .10 * k1 + .05 * k2, .22 * k2 - .10 * k1); b.corpo.rotation.set(-.22 * k1 + .25 * k2 - .1 * h, 0, .03 * sin(f)); b.abd.rotation.set(.10 * sin(T * 1.6) + .35 * k1, 0, .05 * sin(f)); const ab = .15 * abs(sin(T * 3)) + .6 * k1; b.qE.rotation.set(-.3 * k1 + .2 * k2, .3 * ab, 0); b.qD.rotation.set(-.3 * k1 + .2 * k2, -.3 * ab, 0);
-      for (const s of LADO) PAT.forEach((_, i) => { const l = (s > 0 ? 'E' : 'D') + i, p = f + (i % 2 ? PI : 0) + (s > 0 ? 0 : PI) + i * .15, lev = max(0, cos(p)) * w, fr = i === 0 ? k1 * .9 - k2 * .3 : 0; b['l' + l].rotation.set(0, -s * sin(p) * .36 * w, s * (.28 * lev + fr + .03 * sin(T * 2 + i))); b['m' + l].rotation.set(0, 0, s * (-.20 * lev + fr * .3)); }); return;
+    if (k === 19) {      // sapo: anda aos pulos, com as patas de trás esticando no ar; parado, o papo enche e esvazia
+      e.fp = ((e.fp || 0) + dt * (.35 + v * .34)) % 1; const f = e.fp, ar = w > .1 ? max(0, sin((f - .22) / .78 * PI)) * (f > .22 ? 1 : 0) : 0, ag = w > .1 && f <= .22 ? sin(f / .22 * PI) : 0, est = max(ss(.22, .42, f) * (1 - ss(.55, .85, f)) * (w > .1 ? 1 : 0), k2 * .8), so = .5 + .5 * sin(T * 3.1);
+      b.corpo.position.set(0, .20 + .40 * ar - .07 * ag - .06 * k1 + .16 * k2 - .05 * h + .008 * sin(T * 3.1), .26 * k2 - .10 * k1); b.corpo.rotation.set(-.30 * est + .16 * ag - .22 * k1 + .10 * k2 + .1 * h, 0, .03 * sin(T * .9) * (1 - w)); const p = 1 + .16 * so * (1 - w) + .75 * k1 - .15 * k2; b.pap.scale.set(p, p, p);
+      for (const [l, s] of [['E', 1], ['D', -1]]) { b['p' + l].rotation.set(1.25 * est, s * .45 * est, 0); b['c' + l].rotation.set(-.55 * est, s * .20 * est, 0); b['b' + l].rotation.set(-.55 * est + .25 * ag - .35 * k1, 0, s * .12 * ag); b['a' + l].rotation.set(-.30 * est, 0, 0); } return;
     }
     // os que andam em pé
     const pes = k === 21, voa = k === 20, arq = k === 18, pas = pes ? 1.35 : 1.15; e.fp = ((e.fp || 0) + dt * v / pas) % 1; const f = e.fp * 2 * PI, am = (pes ? .38 : .58) * w, S = OSSOS[k], cx = -.10 * h, base = voa ? .06 * sin(T * 1.9) + .06 : 0;
@@ -115,11 +125,11 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, P, ico3, PI, ss, lerp }) => {
     else if (arq) { const m = min(1, k1 * 1.1 + k2 * .8); bE.set(-.20 + sw - 1.38 * m, 0, .10 + .75 * m); aE.set(-.15 * (1 - m), 0, 0); bD.set(-.20 - sw - 1.25 * m, 0, -.12 - .55 * m); aD.set(-.35 - 1.55 * k1 - .4 * k2, 0, 0); }
     else { bD.set(-.30 - sw * .6 - 2.35 * k1 - .75 * k2, 0, -.10 - .25 * k1 + .15 * k2); aD.set(-.45 - .55 * k1 + .35 * k2, 0, 0); bE.set(-.55 + sw * .4 - .35 * k1 + .3 * k2, 0, .10); aE.set(-.85, 0, 0); }
   }
-  // caiu: quem anda em pé tomba para trás e desmonta; a gosma se espalha; o morcego despenca; a aranha vira e encolhe as patas
+  // caiu: quem anda em pé tomba para trás e desmonta; a gosma se espalha; o morcego despenca; o sapo vira de barriga para cima
   function cai(e, t, y, gg) {
     const b = e.b, k = e.k, q = ss(0, .55, t), af = max(0, t - 1.6) * 1.1 * e.f.e; if (k === 15) { b.corpo.scale.set(1 + .7 * q, max(.05, 1 - .92 * q), 1 + .7 * q); b.corpo.position.set(0, 0, 0); gg.position.y = y - af * .4; return; }
     if (k === 16) { b.corpo.position.y = 1.45 - 1.36 * min(1, t * t * 5); b.corpo.rotation.set(1.2 * q, 0, t < .4 ? t * 9 : 3.4); for (const s of LADO) b[s > 0 ? 'bE' : 'bD'].rotation.set(0, 0, -s * .5 * q); gg.position.y = y - af; return; }
-    if (k === 19) { gg.rotation.set(0, gg.rotation.y, PI * q); gg.position.y = y + (.55 * q + .4 * sin(PI * min(1, t / .55))) * e.f.e - af; for (const s of LADO) PAT.forEach((_, i) => { const l = (s > 0 ? 'E' : 'D') + i, u = .15 * sin(t * 24 + i) * max(0, 1 - t); b['l' + l].rotation.z = s * (.7 * q + u); b['m' + l].rotation.z = -s * (1.1 * q + u); }); return; }
+    if (k === 19) { gg.rotation.set(0, gg.rotation.y, PI * q); gg.position.y = y + (.46 * q + .5 * sin(PI * min(1, t / .55))) * e.f.e - af; b.pap.scale.setScalar(1 + .5 * q * max(0, 1 - t)); for (const l of ['E', 'D']) { const s = l === 'E' ? 1 : -1, u = .22 * sin(t * 26) * max(0, 1 - t); b['p' + l].rotation.set(.5 * q + u, -s * .3 * q, 0); b['c' + l].rotation.set(-.4 * q - u, 0, 0); b['b' + l].rotation.set(-.4 * q, 0, s * .5 * q + u); } return; }
     const o = k === 21 ? .9 : 1.5; gg.rotation.set(-o * q, gg.rotation.y, .15 * q * e.la); gg.position.y = y + .10 * q * e.f.e - af; for (const l of ['E', 'D']) { const s = l === 'E' ? 1 : -1; b['b' + l].rotation.set(-1.2 * q, 0, s * 1.1 * q); b['p' + l].rotation.set(-.3 * q, 0, s * .25 * q); b['c' + l].rotation.x = .6 * q; } b.cab.rotation.set(-.5 * q, .6 * q * e.la, 0); if (k !== 21 && k !== 20) { const s = ss(.35, .9, t); b.cab.position.y = OSSOS[k].cab[1] - OSSOS[k].pei[1] + .25 * s; b.pei.scale.setScalar(1 - .12 * s); }
   }
   return { faz, pose, cai };

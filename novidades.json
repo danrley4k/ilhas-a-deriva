@@ -1,10 +1,9 @@
 {
-  "id": "2026-12-28-monstros",
+  "id": "2026-12-28-sapo",
   "t": [
-    "Monstros novos nas ilhas: gosma, morcego, esqueleto, aranha, arqueiro, bruxo e golem",
+    "A aranha saiu do jogo. No lugar dela entrou o sapo venenoso gigante",
+    "Monstros novos nas ilhas: gosma, morcego, esqueleto, arqueiro, bruxo e golem",
     "Arqueiro e bruxo atiram de longe: ande de lado para desviar",
-    "Botão Auto, ao lado da barra de itens: luta, coleta, bebe e come sozinho",
-    "Andar com o direcional pausa o Auto. No computador, tecla L",
-    "Dois toques rápidos nos botões não dão mais zoom na tela"
+    "Botão Auto, ao lado da barra: luta, coleta, bebe e come. No computador, tecla L"
   ]
 }

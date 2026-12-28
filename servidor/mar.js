@@ -94,7 +94,7 @@ class Mar {
       else { if (i >= EVENTOS && !this.ev) return; if (i < EVENTOS) { const m = M.MOLDES[s.m]; if (!m || !m.T || m.ev) return; if (s.df >= 0) il.df = s.df; } il.m = M.MOLDES[s.m]; this.poeSolo(il); }      // a ilha sorteada continua a mesma depois de uma atualização
       if (s.hp.length !== il.m.plantas.length) { if (i >= CASAS) this.povoa(il); return; }      // a ilha mudou de forma na versão nova
       il.hp = s.hp; il.volta = new Map(s.v); if (i < CASAS) return;
-      il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k]; il.gente = s.gente || 0; if (s.cv) { il.solo = new M.Solo(s.cv[0]); il.solo.raso(); }
+      il.cxs = s.cxs; il.nv = s.nv || 0; il.ini = []; for (const e of s.ini) { if (!M.BICHOS[e.tipo]) e.tipo = 'sapo'; this.bicho(il, e.tipo, e.x, e.z); Object.assign(il.ini[il.ini.length - 1], e); } for (const k of ['est', 't', 'sink', 'fora', 'fim']) il[k] = s[k]; il.gente = s.gente || 0; if (s.cv) { il.solo = new M.Solo(s.cv[0]); il.solo.raso(); }
       if (il.nv !== this.nvDe(il)) { if (il.est) this.fortalece(il, this.nvDe(il)); else return this.povoa(il); } if (il.gente > 1) this.reforca(il);
     });
     this.bolsas = f.bolsas.map(b => ({ ...b, ...(b.ate ? { ate: max(b.ate, Date.now() + 300e3) } : {}), itens: { ...vazio(), ...b.itens } })); this.prox = f.prox; this.restauraGado(f.gado || []); this.restauraSoltas(f.sol);

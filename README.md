@@ -241,7 +241,7 @@ A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mun
 
 ### Monstros (28/12)
 
-- Oito bichos novos em `BICHOS` (`mon: 1`), com o desenho em `public/monstros.js`. Fracos: gosma e morcego. De luta: esqueleto e aranha, que também cospe veneno. De longe: arqueiro e bruxo. Fortes: golem e o guardião (chefe, guardado para a caverna).
+- Oito bichos novos em `BICHOS` (`mon: 1`), com o desenho em `public/monstros.js`. Fracos: gosma e morcego. De luta: esqueleto e sapo gigante, que também cospe veneno (28/12: entrou no lugar da aranha, que o dono pediu para tirar; `restaura` troca as que estavam guardadas). De longe: arqueiro e bruxo. Fortes: golem e o guardião (chefe, guardado para a caverna).
 - `MISTURA` (`mundo.js`) diz quais aparecem em cada família de ilha, por dificuldade; entram junto com os caranguejos em `povoa` e `reune`.
 - `longe`: quem atira recua até essa distância. Os que atiram se revezam (`il.uT`, em `golpes.js`: 0,8 s entre um tiro e outro na mesma ilha), para dar tempo de desviar. Andando de lado, a flecha erra quase sempre.
 - Prova: `monstros.js`.
