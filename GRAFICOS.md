@@ -676,6 +676,14 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Peso medido** (tempo do quadro com o vulcão na tela, sem placa de vídeo): Leve 1 a 3% a mais, Média 2 a 4%.
 - A lava que queima (`lavaM`) e os rios não mudaram. As fendas em brasa são só desenho.
 
+## Neve: ondas do vento, fundo azul e montes (28/12)
+- Vale para a Ilha Gelada e a Geleira Partida (`matChao(1)`). De dia a neve estourava no branco e nenhum desenho aparecia; agora o fundo das ondas é azulado e só o alto fica quase branco.
+- **`tomNeve(c,x,z,f)`:** a cor das ondas compridas que o vento faz, usada no terreno e nos montes. A sombra embaixo das árvores também ficou azul, em vez de cinza.
+- **No material:** Leve usa a mesma leitura de textura de antes, com mais contraste. Na Média e na Alta, `gr` é lido esticado no rumo do vento. Na Alta as ondas também pegam luz de lado (até 34 m) e o brilho dos cristais ficou mais vivo.
+- **Montes (`montesN`, `montinG`, `poeMontes`, tipo `monte`):** neve juntada no pé de cada árvore e pedra, inclinada como o chão (`inclina`), só da Média para cima. Usam o próprio material do chão (que agora aceita peças repetidas), então a onda do vento continua por cima deles sem emenda. Não ficam onde há coisa para pegar do chão (`cabe`). São só desenho: ninguém bate neles.
+- Na Média e na Alta eles entram no lugar dos montinhos antigos (`neve`), então a conta de chamadas é a mesma. Na Leve ficam os antigos.
+- **Peso medido** (tempo do quadro, sem placa de vídeo): Leve igual; Média de 0 a 5% a mais, de perto; Alta até 3%.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -692,6 +700,7 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Lobo alfa (28/12):** o da Leve está em `MONTA`, porque ele aparece no meio do jogo. O da Média e o da Alta entram na fila (`preparaB`) quando ele nasce; até lá aparece o da Leve.
 - **Elmo e pé de placas (28/12):** nada a mudar. Ficam no molde do equipamento (`eq` 1), que já é montado em passos como o resto da armadura.
 - **Chão do vulcão (28/12):** nada a mudar. É o mesmo material `mChs[2]`, e as cores saem no mesmo passo do terreno.
+- **Neve (28/12):** os montes entram com o resto do enfeite da ilha (`enfeita`), que já é feito na tela de carregamento, e o material deles é aquecido junto.
 
 ## Ordem de desenho (27/12)
 O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan`) logo depois dele. Malha opaca nova e grande que cobre o chão (parede, casco, telhado) deve ter `renderOrder` −1: assim o chão atrás dela não é pintado à toa. Quem desenha por cima do chão com mistura, sem ser transparente, precisa vir depois de −0,9.
