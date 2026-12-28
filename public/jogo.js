@@ -10703,7 +10703,7 @@ setInterval(()=>{if(ligado&&!document.hidden)manda({q:performance.now()})},2000)
 const CHEGA={
  conta:d=>{if(d.o&&conta)grava('ilhas-outra',conta);conta=d.c;grava('ilhas-conta',conta)},
  semconta:()=>{conta=null;grava('ilhas-conta',null);meuNome='';grava('ilhas-nome-ok',null);grava('ilhas-g',null);if(VIS&&VIS.ini)largaVis();pintaEntrada();volta0('A ilha guardada neste navegador não existe mais. Comece outra ou entre com o Google.')},
- gr:chegaGrupo,chg:chamado,gv:d=>{const a=GR.get(d.id);if(a){a.h=d.h;if(a.el)barra(a.el,d.h/100)}},v:d=>{const P=PAR.get(d.id);if(P){P.h=d.h;if(SEL===P)pintaAlvo()}},ams:chegaAmigos,amp:d=>ondeAmigos(d.l),pa:()=>SOM.pega(),
+ gr:chegaGrupo,chg:chamado,gv:d=>{const a=GR.get(d.id);if(a){a.h=d.h;if(a.el)barra(a.el,d.h/100)}},v:d=>{const P=PAR.get(d.id);if(P){P.h=d.h;if(SEL===P)pintaAlvo()}},ams:chegaAmigos,amp:d=>ondeAmigos(d.l),nvp:d=>{NPIR=d.l},pa:()=>SOM.pega(),
  amigo:d=>{const t=(AMIGO[d.m]||AMIGO.nao)(limpaNome(d.n));if(estado!='inicio'){amigo='';volta0(t);return}if(VIS&&VIS.ini){largaVis();pintaEntrada()}volta0(t);if(d.m=='vencido'||d.m=='voce'){amigo='';semConvite()}pintaAmigo(true)},
  semnome:d=>{volta0('');gPasso=!!gTok;if(estado!='inicio'){abre(null);estado='inicio';$('inicio').hidden=false;hud.classList.remove('on')}const abriu=VIS&&VIS.ini;if(!abriu)abreCriar(gTok?'google':conta?'muda':'novo');if(d.m=='existe'||abriu&&nome.length<2||!gTok)pedeNome(d)},
  // o Google já tem uma ilha: mostra o personagem dela antes de entrar
@@ -10852,6 +10852,8 @@ const CARIMB=new Map();let mapaU='',mapaV=0;
 function carimboMapa(I){const k=I.m.i+(I.d?corDono(I):'');let q=CARIMB.get(k);if(!q){if(CARIMB.size>80)CARIMB.clear();const e=122/410,l=ceil(I.m.r*1.5*e)+8;q=document.createElement('canvas');q.width=q.height=l*2;desenhaIlha(q.getContext('2d'),{m:I.m,d:I.d,sink:0},l,l,e,0);CARIMB.set(k,q)}return q}
 /* o que o farol da ilha conta ao dono, uma vez por segundo. l: inimigos [id, x, z, nome, nível, com saque]; b: bichos [tipo (9 é tubarão), x, z]; m: outros mares [número, quantos, o mais forte, nível dele] */
 let VG={em:-1e9,nv:0,l:[],b:[],m:[]};const vigia=()=>performance.now()-VG.em<4200?VG:null;
+// navios piratas no mar inteiro (mapaCors, em servidor/corsario.js), com o lugar mais novo que se conhece. c: caçando alguém
+let NPIR=[];const piratasM=()=>NPIR.map(([id,x,z,c])=>{const N=NAV.get(-id);return N&&N.f!=5?{x:N.x,z:N.z,c,N}:{x,z,c}});
 // inimigos à vista, com a posição mais nova. am: está perto da minha ilha
 const inimigos=()=>{const v=vigia();return v?v.l.map(([id,x,z,n,nv,s])=>{const P=PAR.get(id),q=P&&P.on?P:null;if(q){x=q.x;z=q.z}return{id,x,z,n,nv,s,am:!!MINHA&&hypot(x-MINHA.x,z-MINHA.z)<MINHA.m.r+75}}):[]};
 function mapa(){const mu=[round(PL.x),round(PL.z),round(cy*40),round(PL.yaw*20),BOL.size,DEST?DEST.x:'',J.feitos.vela?round(vento*20):''].join();if(mu===mapaU&&++mapaV%4&&!(VG.l.length&&vigia()))return;mapaU=mu;const s=300,c=s/2,Q=122,ALC=400,QA_=Q*.76,e=QA_/ALC,C=cos(cy)*e,D=sin(cy)*e,reto=(x,z)=>{const dx=x-PL.x,dz=z-PL.z;return[c-dx*C+dz*D,c-dx*D-dz*C]},
@@ -10875,6 +10877,7 @@ function mapa(){const mu=[round(PL.x),round(PL.z),round(cy*40),round(PL.yaw*20),
  for(const E of ini){const[a,b,f]=beira(E.x,E.z,13);if(f&&!E.am&&!PAR.has(E.id))continue;if(E.am){mc.strokeStyle='#ff3b30';mc.lineWidth=3;mc.globalAlpha=.35+.65*abs(sin(uT.value*3));mc.beginPath();mc.arc(a,b,13,0,7);mc.stroke();mc.globalAlpha=1}mc.fillStyle='#ff3b30';mc.strokeStyle='#fff';mc.lineWidth=2.5;mc.beginPath();mc.arc(a,b,8,0,7);mc.fill();mc.stroke()}
  // balsa dos piratas: a vela preta, na borda quando está longe. Só aparece depois que o farol avisa ou de perto
  for(const N of NAV.values()){if(N.so){if(hypot(N.x-PL.x,N.z-PL.z)<260){const[a,b]=beira(N.x,N.z,12);mc.fillStyle='#b07a45';mc.strokeStyle='#fff1d2';mc.lineWidth=2.5;mc.beginPath();mc.roundRect?mc.roundRect(a-7,b-7,14,14,4):mc.rect(a-7,b-7,14,14);mc.fill();mc.stroke()}continue}if(N.co?N.f==5||hypot(N.x-PL.x,N.z-PL.z)>400:N.f==5||LUG[N.i]===MINHA?N.f==5||N.f==1&&N.s<0&&hypot(N.x-PL.x,N.z-PL.z)>120:hypot(N.x-PL.x,N.z-PL.z)>120)continue;const[a,b]=beira(N.x,N.z,14);velaPreta(mc,a,b,1,N.f==7)}
+ for(const q of piratasM()){if(q.N&&hypot(q.x-PL.x,q.z-PL.z)<=400)continue;const[a,b]=beira(q.x,q.z,15);mc.globalAlpha=.85;velaPreta(mc,a,b,.9,!q.c);mc.globalAlpha=1}
  // amigos (amarelo) e grupo (azul): bolinha com o nome; longe, uma seta na borda apontando para onde ele está
  for(const A of conhecidos()){
   const[a,b,f]=beira(A.x,A.z,16);mc.fillStyle=GR.has(A.id)?'#7cc4ff':'#ffe14d';mc.strokeStyle='#2a180c';mc.lineWidth=3;mc.beginPath();if(f){const g=atan2(b-c,a-c);mc.moveTo(a+cos(g)*14,b+sin(g)*14);mc.lineTo(a+cos(g+2.4)*13,b+sin(g+2.4)*13);mc.lineTo(a+cos(g-2.4)*13,b+sin(g-2.4)*13);mc.closePath()}else mc.arc(a,b,9,0,7);mc.fill();mc.stroke();
@@ -10912,6 +10915,8 @@ function pintaCarta(){
  for(const o of BOL.values()){if(o.it)continue;const[a,b]=pr(o.x,o.z);cc.fillStyle='#ffd35c';cc.fillRect(a-3.5*k,b-3.5*k,7*k,7*k)}
  for(const E of ini){const[a,b]=pr(E.x,E.z);cc.fillStyle='#ff3b30';cc.strokeStyle='#fff';cc.lineWidth=1.5*k;if(E.am){cc.beginPath();cc.arc(a,b,8*k,0,7);cc.globalAlpha=.5;cc.fill();cc.globalAlpha=1}cc.beginPath();cc.arc(a,b,5*k,0,7);cc.fill();cc.stroke();if(E.s){cc.fillStyle='#ffd35c';cc.beginPath();cc.arc(a+5*k,b-5*k,3*k,0,7);cc.fill();cc.strokeStyle='#2a180c';cc.lineWidth=k;cc.stroke()}if(E.n)txt(E.n+' '+E.nv,a,b-12*k,11,'#ffc2b3')}
  for(const P of PAR.values()){if(!P.on||amNome(P.n)||grNome(P.n)||dele.has(P.id))continue;const[a,b]=pr(P.x,P.z);cc.fillStyle=CORES[max(0,P.slot)].h;cc.strokeStyle='#fff';cc.lineWidth=1.5*k;cc.beginPath();cc.arc(a,b,4.5*k,0,7);cc.fill();cc.stroke()}
+ // piratas: os navios que rondam o mar e a balsa que está atacando a minha ilha
+ for(const q of piratasM()){const[a,b]=pr(q.x,q.z);velaPreta(cc,a,b,.85*k,!q.c);txt(q.c?'Pirata!':'Pirata',a,b+16*k,10,q.c?'#ff9c8a':'#e8e2d6')}for(const N of NAV.values())if(!N.co&&!N.so&&N.f<5&&LUG[N.i]===MINHA&&!(N.f==1&&N.s<0)){const[a,b]=pr(N.x,N.z);velaPreta(cc,a,b,.7*k)}
  for(const A of conhecidos()){const[a,b]=pr(A.x,A.z),q=GR.has(A.id)?'#7cc4ff':'#ffe14d';cc.fillStyle=q;cc.strokeStyle='#2a180c';cc.lineWidth=1.5*k;cc.beginPath();cc.arc(a,b,5.5*k,0,7);cc.fill();cc.stroke();txt(A.n,a,b-12*k,12,q)}
  if(pronta()&&!PL.bordo){const[a,b]=pr(B.x,B.z);cc.fillStyle='#ff6b4a';cc.strokeStyle='#fff';cc.lineWidth=1.5*k;cc.fillRect(a-3.5*k,b-3.5*k,7*k,7*k);cc.strokeRect(a-3.5*k,b-3.5*k,7*k,7*k)}
  {const L=lugEv();if(L){const[a,b]=pr(L.x,L.z),s=max(0,ceil((EV.em-performance.now())/1000));estrela(cc,a,b-(EV.f==2?16*k:0),9*k);if(EV.f<2)txt(MOLDES[EV.k].n+' em '+s+' s',a,b+17*k,11.5,'#ffe08a')}}
