@@ -642,6 +642,14 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Sólido:** `colE` tem o que não se atravessa em cada ilha ([x, z, raio]) e entra em `I.col` junto com a peça. É só no aparelho de quem anda: os bichos do servidor ainda passam por dentro. Se quiser que eles desviem, ponha os mesmos pontos em `m.obst`.
 - **Peso** (mil triângulos na Leve, Média e Alta): cânion 3,7, 10,1 e 29,5; geleira 1,5, 4,7 e 16,5; atol 3,3, 10,7 e 33,6; lua 0,5, 1,7 e 6,1; gêmeas 1,6, 4,1 e 14,4; garra 1,6, 4,2 e 15,9. De longe vale a da Leve. O quadro inteiro ficou de 0 a 6% mais lento na Leve, e até 10% colado na parede de gelo.
 
+## Muralha: pedra de verdade, tocha, bandeira e o trecho que desaba (28/12)
+- Em `public/muralha.js`. Medidas, portão, alturas e fases de gasto são os mesmos.
+- **Leve:** a parede agora são fiadas desencontradas de pedra, só a face, com a junta pintada no pé de cada uma. Continua perto de 130 triângulos por trecho, porque as faces que ninguém vê saíram.
+- **Musgo:** `musgo()` mistura verde na cor da pedra, embaixo, em cima e em manchas. Na Média e na Alta há também tufos e cipós (`mato`).
+- **Pilares** (`enfeite`): tocha quando o número do trecho dá resto 0 por 4, bandeira quando dá 2. O clarão da tocha é pintado em `aG` nas pedras em volta e só aparece de noite: não é uma luz a mais.
+- **Quando cai:** `tombaMuro` (jogo.js) usa `pedacos` (muralha.js): blocos fechados de pedra, ou as toras inteiras, tombam para dentro da ilha e somem no chão depois de uns 10 segundos, pelo mesmo caminho da parede da casa (`CAI`, `caiPar`). É só cena.
+- **Peso** (mil triângulos por 10 trechos na Leve, Média e Alta): madeira 1,3, 4,4 e 7,7; pedra 1,3, 5,4 e 10,9; pedra nível 2 1,6, 5,1 e 9,4. Na Leve não aumentou.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -653,6 +661,7 @@ O dono pediu que o que é novo já fique pronto na tela de carregamento, para n�
 - **Barcos dos piratas:** a balsa (`CODP`) e o navio (`CODN`), na versão de longe, estão em `MONTA`. **Se mudar `COD` em `servidor/corsario.js`, mude `CODN` junto.**
 - As seis peças desse pedido estão no ar.
 - **Ilhas novas (28/12):** a versão Leve do enfeite é feita junto com o chão da ilha (`solo` em `constroiMar`). A da Média e a da Alta entram quando a pessoa chega perto.
+- **Muralha (28/12):** nada a acrescentar. O desenho novo é feito em `fazMuro`, que já roda na tela de carregamento. Os pedaços da queda são feitos na hora em que um trecho cai.
 
 ## Ordem de desenho (27/12)
 O chão das ilhas (`I.chao`) sai depois da casa e das copas, e as manchas (`mMan`) logo depois dele. Malha opaca nova e grande que cobre o chão (parede, casco, telhado) deve ter `renderOrder` −1: assim o chão atrás dela não é pintado à toa. Quem desenha por cima do chão com mistura, sem ser transparente, precisa vir depois de −0,9.
@@ -829,5 +838,4 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
-- **Muralha da ilha (27/12):** `public/muralha.js`, nova e simples: trecho de toras, de pedra e de pedra nível 2 (escura, com cintas de ferro), três alturas (`a`), portão e as três fases de gasto (`st`). Funciona nas três versões. Falta o acabamento: pedras da Alta com mais variação, musgo, tocha ou bandeira nos pilares, e uma queda animada quando um trecho cai (hoje são só lascas e poeira). Manter o número de triângulos: 60 trechos aparecem de uma vez.
 - **Caverna (28/12):** `public/caverna.js`, novo: pedra, tochas, cogumelos que brilham, escada da saída e o portal na Ilha do Abismo, nas três versões. Falta o acabamento: uma sala do chefe com cara própria (trono, colunas, ossos), cristais grandes que iluminam, poças de água e pingos.
