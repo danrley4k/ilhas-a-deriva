@@ -618,6 +618,17 @@ Tudo mora em um bloco só, antes de `let tFum=0`. `maisPose(p, e, dt)` roda dent
 - **Peso** (triângulos na Leve, Média e Alta): golem de 0,4, 0,7 e 2,7 mil para 0,9, 4,2 e 12,0 mil; gosma de 0,2, 0,6 e 1,6 mil para 0,4, 2,0 e 6,5 mil (o lobo tem 1,0, 2,8 e 10,5). De longe todos usam o da Leve.
 - `MODELO_MONSTRO` agora recebe também `ruido`.
 
+## Monstros: esqueletos, guardião, bruxo e morcego refeitos (28/12)
+- Em `public/monstros.js`. Os ossos e os golpes são os mesmos. Entrou só o osso `capa` (em `DEPE`), que balança com o passo; hoje quem usa é a capa do guardião.
+- **Esqueleto:** pirata de lenço, colete, faixa vermelha, calça rasgada, perna de pau, alfanje e escudo de tábuas quebrado. A coluna agora entra na caveira (antes havia um vão no pescoço).
+- **Arqueiro:** capuz, gola rasgada, colete de couro, aljava cheia, braçadeira e arco recurvo.
+- **Guardião:** armadura com a rachadura verde acesa no peito, ombreiras de três placas com espinho, gola de pelo, saiote, capa rasgada, coroa com joia e espada de runas acesas.
+- **Bruxo:** rosto verde, barba, capuz de ponta, túnica com pregas de verdade, runas acesas na barra, frascos no cinto e cajado torcido com cristal.
+- **Morcego:** peito fofo, presas, dedos e veias na asa, patinhas com garra.
+- Os olhos, as runas, os cristais e a rachadura usam `g` (brilho), então acendem de noite. Acima de 1,6 a cor vira branco: use cor forte e `g` perto de 1.
+- **Peças que servem para outros:** `rasgo` (borda rasgada), `pano` (pano gasto), `barra` (friso nítido mesmo com poucas fileiras), `capuz` e `manto`.
+- **Peso** (mil triângulos na Leve, Média e Alta): esqueleto 1,1, 3,9 e 10,4; arqueiro 1,2, 4,6 e 11,3; bruxo 1,0, 4,4 e 11,3; guardião 1,3, 5,4 e 14,8; morcego 0,3, 1,3 e 3,5. Antes, perto de 0,7, 2,0 e 4,3. De longe todos usam o da Leve, e continua uma chamada por bicho.
+
 ## Tela de carregamento: peças novas (27/12, pedido do dono do jogo)
 O dono pediu que o que é novo já fique pronto na tela de carregamento, para não travar quando aparecer. O que depende só dos gráficos eu já ponho em `MONTA`. Peço ao outro chat para conferir se a tela espera por elas e para incluir o que faltar:
 - **Barco afundando:** `mDes` (em `MONTA`). O material é o de `mTor`, que já é aquecido.
@@ -805,5 +816,4 @@ Origem na ponta do cais, na altura do deque; +z vai para a terra. O deque de sem
 - A travessa do portal fica a 4,4 de altura ou mais, senão ela tapa a câmera de quem passa.
 - As luzes da noite estão em `LAMP` (`cais2`, `cais3`, `cais4`: x, y, z, alcance, brilho). Se mudar a lanterna de lugar, mude lá.
 - **Muralha da ilha (27/12):** `public/muralha.js`, nova e simples: trecho de toras, de pedra e de pedra nível 2 (escura, com cintas de ferro), três alturas (`a`), portão e as três fases de gasto (`st`). Funciona nas três versões. Falta o acabamento: pedras da Alta com mais variação, musgo, tocha ou bandeira nos pilares, e uma queda animada quando um trecho cai (hoje são só lascas e poeira). Manter o número de triângulos: 60 trechos aparecem de uma vez.
-- **Monstros (28/12):** `public/monstros.js`, novo: gosma, morcego, esqueleto, arqueiro, sapo, bruxo, golem e guardião, nas três versões, com andar, golpe e queda próprios. O golem e a gosma já têm o acabamento (28/12). Falta nos outros: roupa e rosto mais ricos na Alta, brilho nos olhos e no cajado à noite, e pele com mais variação.
 - **Caverna (28/12):** `public/caverna.js`, novo: pedra, tochas, cogumelos que brilham, escada da saída e o portal na Ilha do Abismo, nas três versões. Falta o acabamento: uma sala do chefe com cara própria (trono, colunas, ossos), cristais grandes que iluminam, poças de água e pingos.
