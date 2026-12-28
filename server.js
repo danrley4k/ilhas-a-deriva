@@ -11,7 +11,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 70;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 71;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -34,7 +34,7 @@ function guarda(f, b) {
 }
 arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arquivos.get('/privacidade.html'));
 // PAGINA: muda quando a página muda; quem ficou com a antiga aberta é convidado a recarregar
-const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/muralha.js', '/som.js', '/mundo.js', '/ajuda.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
+const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/muralha.js', '/monstros.js', '/som.js', '/mundo.js', '/ajuda.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
 guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';window.PAGINA=' + JSON.stringify(PAGINA) + ';'));
 /* novidades.json: { id, t: [frases curtas] }. Quem publica troca o id e as frases; cada jogador vê uma vez. É lido do disco também na hora de desligar, quando os arquivos novos já chegaram */
 const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)), r: n.r ? 1 : undefined }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();

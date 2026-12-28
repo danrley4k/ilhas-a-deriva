@@ -239,6 +239,20 @@ A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mun
 - **Dano no barco (26/12, `M.POLVO`):** ao agarrar ele arranca 6% da vida do barco (nunca afunda só com isso) e cada golpe tira pelo menos 2%. Sem tentáculos ou sem cabeça ele morre (antes o aviso dizia que fugiu). Prova: `polvodano.js`.
 - Para testar o polvo: `POLVO=3` faz ele aparecer depois de 3 segundos no mar aberto.
 
+### Monstros (28/12)
+
+- Oito bichos novos em `BICHOS` (`mon: 1`), com o desenho em `public/monstros.js`. Fracos: gosma e morcego. De luta: esqueleto e aranha, que também cospe veneno. De longe: arqueiro e bruxo. Fortes: golem e o guardião (chefe, guardado para a caverna).
+- `MISTURA` (`mundo.js`) diz quais aparecem em cada família de ilha, por dificuldade; entram junto com os caranguejos em `povoa` e `reune`.
+- `longe`: quem atira recua até essa distância. Os que atiram se revezam (`il.uT`, em `golpes.js`: 0,8 s entre um tiro e outro na mesma ilha), para dar tempo de desviar. Andando de lado, a flecha erra quase sempre.
+- Prova: `monstros.js`.
+
+### Botão Auto (28/12)
+
+- `roboL` e `robo` (`jogo.js`), tecla L. É só o navegador apertando os botões pela pessoa, com as mesmas funções (`come`, `bebeCantil`, `golpe`, `usa`); o servidor confere tudo igual.
+- Ordem: beber e comer, bicho perto (9 m; quem atira, 15 m), e coletar: o que está no chão, caixa, colheita, arbusto, árvore e pedra. Procura até 24 m e, sem nada, até 70 m, só por onde dá para ir a pé em linha reta (`passaR`).
+- Nunca ataca gente. Na ilha de outro jogador só luta e pega mochila caída. O que a pessoa largou da mochila ele não pega de volta (`eu`).
+- Direcional pausa por 1,4 s. Desliga ao cair, no leme e 45 s antes de a maré cobrir a ilha. Mochila cheia: só luta.
+
 ### Ilhas de evento (servidor/eventos.js)
 
 - A cada 18 a 28 minutos (o primeiro, 6 minutos depois que o mar abre), se há alguém no mar, todos recebem um aviso (`ev`) e um minuto depois surge uma ilha em um dos 4 lugares vazios (`LUGARES`, de `EVENTOS` = 44 em diante). Fica 10 minutos (`T`) e só começa a afundar nos últimos 3.

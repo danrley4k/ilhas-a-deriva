@@ -1,10 +1,10 @@
 {
-  "id": "2026-12-28-sorteio",
+  "id": "2026-12-28-monstros",
   "t": [
-    "Ilhas do tesouro sorteadas: a que afunda dá lugar a outra, diferente",
-    "6 ilhas novas: Meia-Lua, Atol das Pérolas, Gêmeas, Cânion Vermelho, Geleira e Garra",
-    "A ilha nova só surge quando todos estão longe dela",
-    "Conserto da jangada e do navio: agora só madeira e fibra",
-    "A aurora só aparece bem perto das ilhas geladas"
+    "Monstros novos nas ilhas: gosma, morcego, esqueleto, aranha, arqueiro, bruxo e golem",
+    "Arqueiro e bruxo atiram de longe: ande de lado para desviar",
+    "Botão Auto, ao lado da barra de itens: luta, coleta, bebe e come sozinho",
+    "Andar com o direcional pausa o Auto. No computador, tecla L",
+    "Dois toques rápidos nos botões não dão mais zoom na tela"
   ]
 }

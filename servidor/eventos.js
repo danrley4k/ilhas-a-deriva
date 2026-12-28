@@ -41,6 +41,6 @@ module.exports = {
   },
   caiChefe(j, il, e) {
     const q = e.q || new Set(); q.add(j); for (const o of q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; this.da(o, M.SOLTA[e.tipo]); this.colheu(o, M.SOLTA[e.tipo]); this.derrubou(o, e.tipo); this.xp(o.conta, e.f.xp); } const l = [...q].filter(o => o.mar === this).map(o => o.conta.n);
-    this.todos({ t: 'av', a: e.tipo === 'colosso' ? 'O colosso caiu!' : 'O almirante fantasma caiu!', b: l.length > 3 ? `${l.slice(0, 2).join(', ')} e mais ${l.length - 2} venceram.` : `${l.join(' e ')} ${l.length > 1 ? 'venceram' : 'venceu'}.` });
+    this.todos({ t: 'av', a: { colosso: 'O colosso caiu!', guardiao: 'O guardião da caverna caiu!' }[e.tipo] || 'O almirante fantasma caiu!', b: l.length > 3 ? `${l.slice(0, 2).join(', ')} e mais ${l.length - 2} venceram.` : `${l.join(' e ')} ${l.length > 1 ? 'venceram' : 'venceu'}.` });
   }
 };

@@ -38,7 +38,8 @@ module.exports = {
     if (f.salto && d < f.salto.r + 2.5 && random() < .5) { e.es = { k: 'salto', t: 0, T: .95 / ri }; this.aviso_(e, il, 'salto', e.es.T, e.x, e.z); }
     else if (serve(f.bote)) { e.es = { k: 'bote', t: 0, T: .38 / ri, y, n: min(d + .8, 8) / 13, ja: new Set() }; this.aviso_(e, il, 'bote', e.es.T, a.x, a.z); }
     else if (serve(f.inv)) { e.es = { k: 'inv', t: 0, T: .8 / ri, y, n: 1.15, ja: new Set() }; this.aviso_(e, il, 'inv', e.es.T, e.x + sin(y) * 13, e.z + cos(y) * 13); }
-    else if (serve(f.tiro)) { e.golpe = 0; e.bt = false; e.mira = a.id; e.ce = (3.2 + random() * 2.6) / ri; e.yaw = y; return true; }
+    else if (serve(f.tiro) && !(f.mon && il.t - il.uT < .8 && il.t > il.uT)) { if (f.mon) il.uT = il.t;      // os monstros que atiram se revezam: dá tempo de desviar de um tiro antes do próximo
+      e.golpe = 0; e.bt = false; e.mira = a.id; e.ce = (3.2 + random() * 2.6) / ri; e.yaw = y; return true; }
     else return false;
     e.golpe = -1; e.ce = (5.5 + random() * 3.5) / ri; e.yaw = y; return true;
   },
@@ -51,7 +52,7 @@ module.exports = {
   },
   // o tiro sai no meio do golpe e cai onde a pessoa estava. A bala do almirante é quase na hora
   atira(il, e) {
-    const j = this.js.get(e.mira), q = e.f.tiro; e.mira = 0; if (!j || !this.alvoDe(il, e, j)) return; const d = hypot(j.x - e.x, j.z - e.z), bala = q.k === 'bala', T = bala ? max(.18, d / 34) : min(1.7, max(.55, d / 11)), l = bala ? 0 : min(1, (il.nv || 1) / 14) * .55 * T, v = j.d ? min(j.d[5], 6) : 0, s = bala ? .5 + d * .03 : .25;
+    const j = this.js.get(e.mira), q = e.f.tiro; e.mira = 0; if (!j || !this.alvoDe(il, e, j)) return; const d = hypot(j.x - e.x, j.z - e.z), bala = q.k === 'bala', T = bala ? max(.18, d / 34) : q.k === 'flecha' ? max(.4, d / 19) : min(1.7, max(.55, d / 11)), l = bala ? 0 : min(1, (il.nv || 1) / 14) * .55 * T, v = j.d ? min(j.d[5], 6) : 0, s = bala ? .5 + d * .03 : .25;
     const X = j.x + (j.d ? sin(j.d[4]) * v * l : 0) + (random() - .5) * s * 2, Z = j.z + (j.d ? cos(j.d[4]) * v * l : 0) + (random() - .5) * s * 2; this.tiros.push({ x: X, z: Z, t: T, q, d: e.f.d * q.d, tipo: e.tipo, il, ex: e.x, ez: e.z });
     this.voaTiro(q.k, e.id, e.x, e.z, X, Z, T, q.a || 1.1);
   },

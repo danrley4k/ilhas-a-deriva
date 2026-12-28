@@ -56,7 +56,7 @@ class Mar {
     il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .75) { il.hp[p.idx] = 0; il.volta.set(p.idx, 900 + random() * 2700); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = 0;
     for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = max(0, ri(...il.m.loot[q])); if (random() < .06) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = 1; } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
     il.m.ini.forEach((tipo, k) => { const c = M.BICHOS[tipo].chefe ? { x: il.m.chefe[0], z: il.m.chefe[1] } : il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
-    this.povoaGado(il); this.fortalece(il, this.nvDe(il));
+    this.povoaGado(il); this.fortalece(il, this.nvDe(il)); this.poeBichos(il, M.mistura(il.m, il.nv).length, M.mistura(il.m, il.nv));
   }
   /* a ilha do tesouro tem a dificuldade dela (M.nvIlha), seja quem for que chegue: n é o nível dos bichos e das caixas. Quem já apanhou continua com a mesma parte da vida */
   fortalece(il, n) {
@@ -64,8 +64,8 @@ class Mar {
     this.poeBichos(il, M.extras(n) - M.extras(era)); this.poeFeras(il, M.feras(il.m.id, n) - M.feras(il.m.id, era)); this.poeAlfa(il); this.enche(il);
   }
   // mais n bichos dos que já são da ilha, longe de quem está nela
-  poeBichos(il, n) {
-    const tipos = il.m.ini.filter(q => q !== 'rei' && !M.BICHOS[q].chefe), js = [...this.js.values()];
+  poeBichos(il, n, quais) {
+    const tipos = quais || il.m.ini.filter(q => q !== 'rei' && !M.BICHOS[q].chefe), js = [...this.js.values()];
     for (let k = 0; k < n; k++) for (let v = 0; v < 24; v++) { const c = il.cxs[(k + v) % il.cxs.length], a = random() * 6.28, r = 3 + random() * 8, x = c.x + cos(a) * r, z = c.z + sin(a) * r; if (M.altI(il, il.x + x, il.z + z) - il.sink < .6 || M.lavaM(il.m, x, z) || js.some(j => hypot(j.x - il.x - x, j.z - il.z - z) < 13)) continue; this.bicho(il, tipos[(k + v) % tipos.length], il.x + x, il.z + z); break; }
   }
   // o que as caixas rendem, pela dificuldade da ilha e por quantos estão nela. Caixa em que alguém já mexeu não muda
@@ -75,7 +75,7 @@ class Mar {
   // chegou mais gente na ilha (g pessoas ao mesmo tempo, conta até 4): aparecem mais bichos, o chefe aguenta mais e as caixas rendem mais. Não volta atrás até a maré levar tudo
   reune(il, g) {
     const era = il.gente || 1; il.gente = max(g, il.gente || 0); if (g <= era) return; const nb = il.m.ini.filter(q => q !== 'rei' && !M.BICHOS[q].chefe).length + M.extras(il.nv), nf = M.feras(il.m.id, il.nv), mais = n => M.maisGente(n, g) - M.maisGente(n, era);
-    this.poeBichos(il, mais(nb)); this.poeFeras(il, mais(nf)); this.enche(il); this.reforca(il);
+    this.poeBichos(il, mais(nb)); this.poeFeras(il, mais(nf)); { const l = M.mistura(il.m, il.nv); if (l.length) this.poeBichos(il, mais(l.length), [...l].sort(() => random() - .5)); } this.enche(il); this.reforca(il);
   }
   // quantas pessoas estão em pé na ilha
   genteNa(il) { let n = 0; for (const j of this.js.values()) if (j.modo === 0 && hypot(j.x - il.x, j.z - il.z) < il.m.r * 1.2 && M.altI(il, j.x, j.z) - il.sink > 0) n++; return n; }
@@ -657,7 +657,7 @@ class Mar {
       else if (e.tonto > 0) { e.tonto -= dt; e.vs = 0; continue; }
       else if (e.golpe >= 0) { e.golpe += dt * (f.ritmo || 1); if (!e.bt && e.golpe > .5) { e.bt = true; if (e.mira) this.atira(il, e); else if (f.area) this.pancada(il, e); else if (a && d < f.al + .7) this.pega_(a, e); } if (e.golpe > .85) { e.golpe = -1; e.cd = (.55 + random() * .5) * (f.espera || 1) / (f.ritmo || 1); } }
       else if (ve && !naA && this.especial(il, e, a, d)) { e.vs = 0; continue; }
-      else if (ve) { gira(atan2(a.x - e.x, a.z - e.z), 9); if (!naA && f.roda && e.cd > .25 && d < 6) { const q = atan2(e.x - a.x, e.z - a.z) + (e.id & 1 ? .7 : -.7); v = f.v * .7; tx = a.x + sin(q) * 3.7; tz = a.z + cos(q) * 3.7; } else if (d < f.al && e.cd <= 0) { e.golpe = 0; e.bt = false; } else if (d > f.al * .85) { v = f.v; tx = a.x; tz = a.z; } }
+      else if (ve) { gira(atan2(a.x - e.x, a.z - e.z), 9); if (!naA && f.roda && e.cd > .25 && d < 6) { const q = atan2(e.x - a.x, e.z - a.z) + (e.id & 1 ? .7 : -.7); v = f.v * .7; tx = a.x + sin(q) * 3.7; tz = a.z + cos(q) * 3.7; } else if (!naA && f.longe && d < f.longe * 1.7 && !(d < f.al && e.cd <= 0)) { const q = atan2(e.x - a.x, e.z - a.z), lado = e.id & 1 ? 1 : -1; v = f.v * (d < f.longe ? .8 : .3); tx = e.x + sin(q + (d < f.longe ? .5 : 1.57) * lado) * 4; tz = e.z + cos(q + (d < f.longe ? .5 : 1.57) * lado) * 4; } else if (d < f.al && e.cd <= 0) { e.golpe = 0; e.bt = false; } else if (d > f.al * .85) { v = f.v; tx = a.x; tz = a.z; } }
       else if (naA) { v = f.v; tx = e.hx; tz = e.hz; gira(atan2(tx - e.x, tz - e.z), 5); }      // desistiu no meio da água: volta para a ilha
       else { e.esp -= dt; const q = hypot(e.dx - e.x, e.dz - e.z); if (q > 1 && e.esp < 6) { v = f.v * .38; tx = e.dx; tz = e.dz; gira(atan2(tx - e.x, tz - e.z), 5); } if (e.esp <= 0) { e.esp = 4 + random() * 6; const b = random() * 6.28, r = random() * 7; e.dx = e.hx + cos(b) * r; e.dz = e.hz + sin(b) * r; } }
       if (e.furia > 0) { e.furia -= dt; v *= 1.2; } if (naA) v *= f.nd || .5; if (v) {
