@@ -15,7 +15,7 @@ module.exports = {
   eventos(ag) {
     const e = this.ev; if (!e) {
       if (ag < this.evProx) return; if (!this.js.size) { this.evProx = ag + Math.min(60e3, M.EV_1); return; }      // sem ninguém no mar, espera
-      const l = M.EVENTO.filter(m => SO ? m.id === SO : m.i !== this.evUlt), m = l[floor(random() * l.length)], js = [...this.js.values()]; let i = -1, md = -1; for (let k = EVENTOS; k < this.ils.length; k++) { const il = this.ils[k], d = Math.min(...js.map(j => hypot(j.x - il.x, j.z - il.z))) > 90 ? random() : -.5 + random() * .1; if (d > md) { md = d; i = k; } }
+      const l = M.EVENTO.filter(m => SO ? m.id === SO : m.i !== this.evUlt), m = l[floor(random() * l.length)], js = [...this.js.values()]; let i = -1, md = -1; for (let k = EVENTOS; k < M.CAVAS; k++) { const il = this.ils[k], d = Math.min(...js.map(j => hypot(j.x - il.x, j.z - il.z))) > 90 ? random() : -.5 + random() * .1; if (d > md) { md = d; i = k; } }
       this.evUlt = m.i; this.ev = { k: m.i, i, f: 0, em: ag + M.EV_AVISO, fim: 0 }; return this.avisaEvento();
     }
     if (e.f === 0 && ag > e.em - 4000) { e.f = 1; this.avisaEvento(); }

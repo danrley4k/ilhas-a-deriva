@@ -13,7 +13,8 @@ const altura = (mar, j) => j.d ? j.d[2] - max(mar.alt(j.x, j.z), -.3) : 0;
 
 module.exports = {
   // quem o bicho pode pegar: em pé, nadando ou na jangada, desde que ele alcance
-  alvoDe(il, e, j) { if (j.tom || this.seguro(j.x, j.z) || altura(this, j) > 2.6 || altura(this, j) < -1.5) return false; return j.modo === 0 && this.alt(j.x, j.z) > -.5 || !!e.f.nd && hypot(j.x - il.x, j.z - il.z) < il.m.r + LONGE_M; },
+  alvoDe(il, e, j) { if (il.m && il.m.cava && (hypot(j.x - e.x, j.z - e.z) > 45 || !M.veCava(il.m, e.x - il.x, e.z - il.z, j.x - il.x, j.z - il.z))) return false;      // na caverna, parede tapa a vista
+    if (j.tom || this.seguro(j.x, j.z) || altura(this, j) > 2.6 || altura(this, j) < -1.5) return false; return j.modo === 0 && this.alt(j.x, j.z) > -.5 || !!e.f.nd && hypot(j.x - il.x, j.z - il.z) < il.m.r + LONGE_M; },
   // agachado de verdade: em pé no chão e devagar
   furtivo(j) { return !!j.fur && j.modo === 0 && !(j.d && j.d[5] > M.FURTA.limite); },
   // quanto da visão de e vale para a pessoa j. Quem já foi visto, ou já bateu nele, não se esconde só de agachar

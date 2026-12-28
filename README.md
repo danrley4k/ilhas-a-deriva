@@ -248,6 +248,17 @@ A dificuldade é da ilha, e não de quem chega (25/12): `TIPO_T` e `DIF_T` (`mun
 - `longe`: quem atira recua até essa distância. Os que atiram se revezam (`il.uT`, em `golpes.js`: 0,8 s entre um tiro e outro na mesma ilha), para dar tempo de desviar. Andando de lado, a flecha erra quase sempre.
 - Prova: `monstros.js`.
 
+### Ilha do Abismo e a caverna (28/12)
+
+- A Ilha do Abismo (`abismo`, em `MOLDES`) tem uma boca de pedra (`boca`). Sempre há uma no mar, e no máximo duas: `cuidaAbismo` e `talvezAbismo` (`servidor/caverna.js`). Ela é sempre muito difícil e a maré dela dura 20 minutos (`T_CAVA`).
+- A caverna é uma "ilha" à parte, nos lugares `CAVAS` em diante, nos cantos do mapa, fora do mar redondo. Nasce na primeira descida (`desceCava`) e acaba com a ilha de cima. Todos que descem pela mesma boca caem na mesma caverna.
+- `escava` (`mundo.js`) faz o miolo: 19 salas numa grade, ligadas por túneis que só descem. Há dois desenhos (`cava1`, `cava2`). `cavD` diz a distância até a parede: segura a pessoa, os bichos e a câmera; `veCava` diz se dá para ver de um ponto ao outro. O servidor recusa quem aparece dentro da pedra (`foraDaCava`).
+- Bichos: 45 para uma pessoa, e mais a cada pessoa que chega (`reuneCava`). Fracos na entrada, fortes no fundo. O Guardião fica na sala mais funda; os 3 baús de lá só abrem com ele vencido (`tr`).
+- A água sobe do fundo aos 74% da maré (`afunda`). No fim, quem ficou é levado para cima.
+- De fora, os amigos aparecem na ilha de cima (`vistaDe`). Quem volta ao jogo e não encontra mais a caverna acorda em casa.
+- Desenho: `public/caverna.js`, um material só, com a luz das tochas pintada na pedra. No jogo, `NAC` é a caverna em que a pessoa está: sem céu, mar, chuva ou sol.
+- Provas: `caverna.js` (regras) e `cavanda.corpo` (andar da entrada ao fundo).
+
 ### Botão Auto (28/12)
 
 - `roboL` e `robo` (`jogo.js`), tecla L. É só o navegador apertando os botões pela pessoa, com as mesmas funções (`come`, `bebeCantil`, `golpe`, `usa`); o servidor confere tudo igual.

@@ -1,9 +1,10 @@
 {
-  "id": "2026-12-28-piratas-mapa",
+  "id": "2026-12-28-caverna",
   "t": [
-    "Os navios piratas aparecem no mapa grande e no mapinha, em qualquer lugar do mar",
-    "Círculo vermelho no navio: ele está caçando alguém",
-    "A arma ou ferramenta que está na mão não ocupa mais lugar na mochila",
-    "Toda Ilha da Mata tem lobos agora, até as fáceis"
+    "Ilha do Abismo: tem a entrada de uma caverna. Procure no mapa (muito difícil)",
+    "Lá embaixo são 19 salas, cada vez mais fundas, com mais de 40 monstros. Vá em grupo",
+    "O Guardião mora no fundo e protege 3 baús com o melhor tesouro do jogo",
+    "A água sobe depois de 15 minutos: volte para a saída antes",
+    "Navios piratas aparecem no mapa, em qualquer lugar do mar"
   ]
 }

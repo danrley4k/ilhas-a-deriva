@@ -11,7 +11,7 @@ const PORTA = +process.env.PORT || 3000, HOST = process.env.HOST || '127.0.0.1';
 // onde as ilhas ficam gravadas; /dev/shm resiste a atualizações do jogo, mas não a desligar a máquina
 const PROVISORIO = '/dev/shm/ilhas', gravavel = d => { try { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); fs.accessSync(d, fs.constants.W_OK); return true; } catch (e) { return false; } };
 const DADOS = process.env.DADOS || process.env.STATE_DIRECTORY || [path.join(__dirname, 'dados'), PROVISORIO].find(gravavel) || PROVISORIO;
-const PROTOCOLO = 72;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
+const PROTOCOLO = 73;                                  // muda quando a página antiga deixa de funcionar com o servidor novo
 const POR_IP = +process.env.POR_IP || 24;             // conexões por endereço
 const NOVAS_POR_IP = +process.env.NOVAS_POR_IP || 12; // ilhas novas por endereço, por hora
 // número do jogo no Google; é público (aparece na página), não é senha. Vazio = botão do Google desligado
@@ -34,7 +34,7 @@ function guarda(f, b) {
 }
 arquivos.set('/', arquivos.get('/index.html')); arquivos.set('/privacidade', arquivos.get('/privacidade.html'));
 // PAGINA: muda quando a página muda; quem ficou com a antiga aberta é convidado a recarregar
-const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/muralha.js', '/monstros.js', '/som.js', '/mundo.js', '/ajuda.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
+const PAGINA = crypto.createHash('sha1').update(['/index.html', '/jogo.js', '/navio.js', '/horta.js', '/muralha.js', '/monstros.js', '/caverna.js', '/som.js', '/mundo.js', '/ajuda.js'].map(f => arquivos.get(f).tag).join()).digest('hex').slice(0, 10);
 guarda('config.js', Buffer.from('window.GOOGLE_ID=' + JSON.stringify(GOOGLE_ID || '') + ';window.PAGINA=' + JSON.stringify(PAGINA) + ';'));
 /* novidades.json: { id, t: [frases curtas] }. Quem publica troca o id e as frases; cada jogador vê uma vez. É lido do disco também na hora de desligar, quando os arquivos novos já chegaram */
 const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join(__dirname, 'novidades.json'), 'utf8')); return { id: String(n.id || ''), t: (Array.isArray(n.t) ? n.t : []).slice(0, 6).map(v => String(v).slice(0, 90)), r: n.r ? 1 : undefined }; } catch (e) { return { id: '', t: [] }; } }, NOV = leNovidades();
@@ -94,6 +94,7 @@ function posicao(j, d) {
   const troca = ((j.modo === 1) !== (p[6] === 1) || passa) && ag - (j.troca || 0) > 1500, salto = troca ? 15 : 0; if (troca) j.troca = ag;       // subir na jangada e descer dela são um pulo só
   if (!(car && !passa) && !junto && dist > j.folga + salto) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: j.modo === 1 ? 1 : 0 }); return; }   // andou mais do que dá: volta
   if (!car && !junto && !troca && p[6] !== 1 && j.modo !== 1 && dist > .01 && j.mar.barraMuro(j, p[1], p[3], p[2])) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: 0 }); return; }      // ninguém atravessa a muralha de uma ilha (servidor/muralha.js)
+  if (dist > .01 && j.mar.foraDaCava(p[1], p[3])) { manda(j, { t: 'tp', ep: ++j.ep, x: j.x, z: j.z, y: j.yaw, b: 0 }); return; }      // parede da caverna (servidor/caverna.js)
   if ((!car || passa) && !junto) j.folga = Math.max(0, j.folga - dist);
   if (tem && p[11] > -90 && (p[6] === 1 || !j.jg || Math.hypot(p[8] - j.jg[0], p[9] - j.jg[1]) < 6 || Math.hypot(p[8] - p[1], p[9] - p[3]) < 15)) { j.jg = [p[8], p[9]]; j.jgE = 0; }      // onde está a jangada da pessoa. A que está ao lado dela vale sempre, senão sumia na hora de pegar o leme
   else if (tem && p[11] > -90 && !j.pil) { if (!j.jgE) j.jgE = ag; else if (ag - j.jgE > 2500) { j.jgE = ag; manda(j, { t: 'ub', x: Math.round(j.jg[0] * 100) / 100, z: Math.round(j.jg[1] * 100) / 100, y: p[10], s: 1 }); } }      // a tela mostra o barco em um lugar e aqui ele está em outro: a tela passa a mostrar o certo
