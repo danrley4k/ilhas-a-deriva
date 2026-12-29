@@ -3,7 +3,9 @@ render_mode ambient_light_disabled,fog_disabled,specular_disabled;
 #include "comum.gdshaderinc"
 varying vec3 vC;varying float vH;varying float vD;varying vec3 vE;
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;varying vec3 vGr;varying float vTp;varying vec3 vA;
-void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vGr=CUSTOM0.xyz;vTp=CUSTOM0.w;}
+// a peça de cada ponto (pele, cabelo, camisa, calça, lenço, chapéu, boca, rosto) vem no alfa da cor, e as cores desta pessoa em pal
+uniform vec3 pal[9];
+void vertex(){int tg_=int(COLOR.a*15.9375+0.5);vC=tg_>0?min(pal[tg_]*(COLOR.r*1.5),vec3(1.0)):COLOR.rgb*COLOR.rgb*1.3;vGr=CUSTOM0.xyz;vTp=CUSTOM0.w;}
 void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vH=dot(NORMAL,VIEW_MATRIX[1].xyz);vD=-VERTEX.z;vec3 dc=vC;
  float dP=length(VERTEX),lP=1.0-smoothstep(7.0,30.0,dP),pP=1.0-smoothstep(1.3,4.2,dP);int tP=int(vTp+0.5);
  if(lP>0.01){float an=atan(vGr.x,vGr.z+0.004);

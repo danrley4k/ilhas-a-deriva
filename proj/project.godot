@@ -42,6 +42,17 @@ g_t={"type":"float","value":0.0}
 g_rj={"type":"vec4","value":Vector4(1,0,-10000,0)}
 g_pl={"type":"vec4","value":Vector4(0,-99,0,0)}
 g_vt={"type":"vec4","value":Vector4(-0.1035,-0.9946,0,1)}
+g_sol={"type":"vec3","value":Vector3(-0.2058135,0.8949895,-0.395771)}
+g_solc={"type":"vec3","value":Vector3(3.13176,2.71031,2.09942)}
+g_solu={"type":"vec3","value":Vector3(1,0.8654266,0.6703632)}
+g_ceuc={"type":"vec3","value":Vector3(0.858978,0.946452,1.144975)}
+g_chaoc={"type":"vec3","value":Vector3(0.778096,0.618336,0.334246)}
+g_hor={"type":"vec3","value":Vector3(0.5325021,0.8286604,0.9231376)}
+g_top={"type":"vec3","value":Vector3(0.0119934,0.2199714,0.6919765)}
+g_ast={"type":"vec3","value":Vector3(-0.2058135,0.8949895,-0.395771)}
+g_luz={"type":"vec4","value":Vector4(1,0,0,1.8666667)}
+g_poe={"type":"vec4","value":Vector4(-0.46,-0.88,0,1)}
+g_nev={"type":"vec4","value":Vector4(90,560,0.05,0.15)}
 
 [importer_defaults]
 texture={

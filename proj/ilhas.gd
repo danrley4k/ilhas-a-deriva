@@ -1,0 +1,83 @@
+class_name Ilhas extends Node3D
+# as ilhas na tela: cada uma tem o modelo de perto (árvore por árvore) e o de longe (grupo M, do meio, e F, do fundo)
+var jogo;var M:Mundo;var Q:=1;var pre:={}      # pre: cenas já lidas
+class No extends RefCounted:
+	var I;var raiz:Node3D;var longe:Node3D;var perto:Node3D;var fase:=-1;var mapa:={};var pede:=""
+var nos:={}
+static func cam(id:int,q:int,p:bool)->String:return "res://g/il/%d_%d%s.scn"%[id,q,"p" if p else "l"]
+func lista(perto_de:Vector3)->Array:
+	var r=[]
+	for I in M.L:
+		if I.m:
+			r.append(cam(I.id,Q,false));if dist(I,perto_de)<LON():r.append(cam(I.id,Q,true))
+	return r
+static func dist(I,p:Vector3)->float:return Vector2(p.x-I.x,p.z-I.z).length()-I.m.r
+func LON()->float:return 95.0 if Q==0 else 120.0
+func LON2()->float:return maxf(170.0,380.0*jogo.pxd())
+func some()->float:return 430.0 if Q==0 else 545.0
+func cena(c:String)->Node3D:
+	if not pre.has(c):pre[c]=load(c)
+	return pre[c].instantiate()
+func tira(i:int)->void:
+	if nos.has(i):nos[i].raiz.queue_free();nos.erase(i)
+func limpa()->void:
+	for i in nos.keys():tira(i)
+	pre.clear()
+func poe(I)->void:
+	tira(I.i)
+	if I.m==null:return
+	var n=No.new();n.I=I;n.raiz=Node3D.new();n.raiz.position=Vector3(I.x,-I.sink,I.z);n.longe=cena(cam(I.id,Q,false));n.raiz.add_child(n.longe);add_child(n.raiz);nos[I.i]=n
+	# o píer e o baú fazem parte da ilha de quem mora nela
+func aproxima(n:No)->void:
+	if n.perto:return
+	n.perto=cena(cam(n.I.id,Q,true));n.raiz.add_child(n.perto);n.mapa={}
+	for k in n.perto.get_children():
+		if k.has_meta("ix"):
+			var x=k.get_meta("ix");for j in x.size():
+				if x[j]>=0:
+					if not n.mapa.has(x[j]):n.mapa[x[j]]=[]
+					n.mapa[x[j]].append([k,j])
+	bau(n);jogo.lod_de(n.perto);sombras(n.perto)
+	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
+# o baú da ilha: quem acabou de chegar ainda não tem (u 0), e o dono pode mudar ele de lugar (u: x, z, giro, andar)
+func bau(n:No)->void:
+	var b=n.perto.get_node_or_null("bau");var t=n.perto.get_node_or_null("tampa");if b==null or t==null:return
+	var u=n.I.d.get("u") if n.I.d!=null else null;var on=not(u is float and u==0);b.visible=on;t.visible=on
+	if on and u is Array and u.size()>2:
+		var G=Transform3D(Basis(Vector3.UP,float(u[2])).scaled(Vector3.ONE*1.12),Vector3(u[0],n.I.altura(n.I.x+float(u[0]),n.I.z+float(u[1])),u[1]));b.transform=G;t.transform=G*Transform3D(Basis.IDENTITY,Vector3(0,.66,-.4))
+func sombras(r:Node3D)->void:
+	for k in r.get_children():
+		if k is GeometryInstance3D and k.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or k.name.begins_with("manchasS"):k.visible=jogo.sombra
+		elif k.name.begins_with("manchasL"):k.visible=not jogo.sombra
+# uma planta cortada some, e volta quando nasce de novo. A lista de cada ilha é separada na primeira mudança, porque ilhas iguais usam a mesma
+func mostra(n:No,p:int,viva:bool)->void:
+	for e in n.mapa.get(p,[]):
+		var k=e[0];var j=e[1]
+		if not k.has_meta("t0"):var b=k.multimesh.duplicate();k.set_meta("t0",k.multimesh);k.multimesh=b
+		k.multimesh.set_instance_transform(j,k.get_meta("t0").get_instance_transform(j) if viva else Transform3D(Basis.from_scale(Vector3.ONE*1e-4),Vector3(0,-60,0)))
+func planta(I,p:int,viva:bool)->void:
+	if p<0 or p>=I.vivo.size() or bool(I.vivo[p])==viva:return
+	I.vivo[p]=1 if viva else 0;I.junta()
+	if nos.has(I.i) and nos[I.i].perto:mostra(nos[I.i],p,viva)
+# qual modelo cada ilha mostra, pela distância de quem joga
+var tq:=0.0
+func quadro(p:Vector3,dt:float,ja:=false)->void:
+	for n in nos.values():
+		if n.I.sink!=-n.raiz.position.y:n.raiz.position.y=-n.I.sink
+	tq-=dt;if tq>0 and not ja:return
+	tq=.2;var a=LON();var b=LON2();var c=some()
+	for n in nos.values():
+		var d=dist(n.I,p);var f=3 if d>=c else 0 if d<=a+(8.0 if n.fase==0 else 0.0) else 1 if d<=b+(10.0 if n.fase==1 else 0.0) else 2
+		if f==0 and not n.perto:
+			if ja:aproxima(n)
+			else:
+				var k=cam(n.I.id,Q,true)
+				if pre.has(k):aproxima(n)
+				elif n.pede!=k:n.pede=k;ResourceLoader.load_threaded_request(k);f=1
+				elif ResourceLoader.load_threaded_get_status(k)==ResourceLoader.THREAD_LOAD_LOADED:pre[k]=ResourceLoader.load_threaded_get(k);aproxima(n)
+				else:f=1
+		if f!=n.fase:
+			n.fase=f;n.raiz.visible=f<3;n.longe.visible=f>0
+			if n.perto:n.perto.visible=f==0
+			for g in["M","F"]:var k=n.longe.get_node_or_null(g);if k:k.visible=(f==1) if g=="M" else f==2
+		if n.perto and d>260:n.perto.queue_free();n.perto=null;n.mapa={}

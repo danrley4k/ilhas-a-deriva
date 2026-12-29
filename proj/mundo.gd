@@ -1,24 +1,92 @@
 class_name Mundo extends RefCounted
-# chão, água e obstáculos: as mesmas contas do jogo no navegador
-var N:int;var x0:float;var CEL:float;var H:PackedFloat32Array;var X:float;var Z:float;var R:float
-var pier;var nos:Array=[];var isl:Array=[];var uma:=0.82;var MH:=115.2;var c:=Vector2.ZERO
+# as ilhas do mar, o chão, a água e os obstáculos: as mesmas contas do jogo no navegador
+const CEL=1.5;const W=1550.0;const TX=2480;const NEBLINA=1475.0
+static var ML:={};static var LG:=[]       # moldes de ilha (o número do servidor; de 100 em diante, os das ilhas onde mora mais gente) e os lugares do mar
+class Ilha extends RefCounted:
+	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null
+	func altura(px:float,pz:float)->float:
+		var gx=(px-x-m.x0)/CEL;var gz=(pz-z-m.x0)/CEL;var a=int(floor(gx));var b=int(floor(gz));var N:int=m.N
+		if a<0 or b<0 or a>=N-1 or b>=N-1:return -12.0
+		var u=gx-a;var v=gz-b;var q=b*N+a;var H:PackedFloat32Array=m.H;var A=H[q];var B=H[q+1];var C=H[q+N];var D=H[q+N+1]
+		return A+(B-A)*u+(C-A)*v if u+v<1.0 else D+(C-D)*(1.0-u)+(B-D)*(1.0-v)
+	# o que não deixa passar: árvores e pedras de pé, e os obstáculos do molde
+	func junta()->void:
+		nos.clear()
+		for k in m.pl.size():
+			var p=m.pl[k];if vivo[k] and not p[0] in SOLTO:nos.append(Vector3(x+p[1],p[6]*.85+.38,z+p[3]))
+		for o in m.obst:nos.append(Vector3(x+o[0],o[2]+.38,z+o[1]))
+const SOLTO=["arbusto","graveto","pedrinha","cenouraM","batataM"]
+static func le()->void:
+	if ML.size():return
+	var f=FileAccess.open_compressed("res://g/mundo.bin",FileAccess.READ,FileAccess.COMPRESSION_ZSTD);var B=f.get_buffer(f.get_length())
+	for m in JSON.parse_string(FileAccess.get_file_as_string("res://g/ilhas.json")):
+		m.N=int(m.N);m.H=B.slice(int(m.H),int(m.H)+m.N*m.N*4).to_float32_array();m.ml=int(m.ml);m.mn=int(m.mn);m.D=B.slice(int(m.D),int(m.D)+m.ml*m.ml*2);m.i=int(m.i);m.casa=str(m.id).begins_with("casa");ML[m.i]=m
+	LG=JSON.parse_string(FileAccess.get_file_as_string("res://g/lugares.json"))
 static func ss(a:float,b:float,v:float)->float:
 	var t=clampf((v-a)/(b-a),0.0,1.0);return t*t*(3.0-2.0*t)
-func dados(m:String)->Dictionary:
-	var d=JSON.parse_string(FileAccess.get_file_as_string("res://g/%s.json"%m));N=int(d.N);x0=d.x0;CEL=d.CEL;H=PackedFloat32Array(d.H);X=d.x;Z=d.z;R=d.r;pier=d.pier
-	for n in d.nos:
-		if n.t!="arbusto" and not n.mao:nos.append(Vector3(n.x,n.r*0.85+0.38,n.z))
-	for i in d.isl:isl.append(i)
-	return d
+# hora do dia, de 0 a 1, pelo relógio do servidor em segundos (a noite começa em .67)
+static func dia(s:float)->float:
+	var k=fposmod(s/3600.0,1.0);return k/.75*.67 if k<.75 else .67+(k-.75)/.25*.33
+var L:Array=[];var viz:Array=[];var isl:Array=[];var uma:=0.82;var MH:=115.2;var c:=Vector2.ZERO;var vx:=1e9;var vz:=1e9
+func _init()->void:
+	le()
+	for i in LG.size():var I=Ilha.new();I.i=i;I.x=LG[i][0];I.z=LG[i][1];L.append(I)
+# o molde da receita que o servidor manda. As cavernas ficam para a parte 6
+static func molde(r)->int:
+	var m=int(r.m);if m<0:return -1
+	var g=mini(3,int(r.get("g",0)));if g>0 and ML.has(m) and ML[m].casa:m=100+m*4+g
+	return m if ML.has(m) else -1
+func poe(r)->Ilha:
+	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta()
+	I.d=r.get("d");I.df=r.get("df");I.est=int(r.e[0]);I.t=r.e[1];I.sink=r.e[2];vx=1e9;return I
+# as ilhas que importam para quem está em (x, z)
+func perto(x:float,z:float)->void:
+	if absf(x-vx)+absf(z-vz)<8.0:return
+	vx=x;vz=z;viz=L.filter(func(I):return I.m and absf(I.x-x)<I.m.r*1.76+60 and absf(I.z-z)<I.m.r*1.76+60)
+# as quatro costas mais perto do meio da malha do mar, para as ondas
+func costas(x:float,z:float)->void:
+	var l=[]
+	for I in L:
+		if I.m:
+			var D=Vector2(I.x-x,I.z-z).length()-I.m.forma[0];if D<430:l.append([D,I])
+	l.sort_custom(func(a,b):return a[0]<b[0]);isl=[]
+	for k in mini(4,l.size()):var I=l[k][1];isl.append([I.x,I.z,I.m.forma,1.0-ss(.5,I.m.topo*.7+1.0,I.sink)])
 func alt(x:float,z:float)->float:
-	var gx=(x-X-x0)/CEL;var gz=(z-Z-x0)/CEL;var i=int(floor(gx));var j=int(floor(gz))
-	if i<0 or j<0 or i>=N-1 or j>=N-1:return -12.0
-	var u=gx-i;var v=gz-j;var q=j*N+i;var a=H[q];var b=H[q+1];var e=H[q+N];var d=H[q+N+1]
-	return a+(b-a)*u+(e-a)*v if u+v<1.0 else d+(e-d)*(1.0-u)+(b-d)*(1.0-v)
-func no_pier(x:float,z:float)->bool:
-	var a=z-Z;return pier!=null and absf(x-X)<pier.w+0.1 and a>pier.z0-0.1 and a<pier.z1+0.1
-func chao(x:float,z:float)->float:
-	var h=alt(x,z);return maxf(h,pier.y) if no_pier(x,z) else h
+	var h=-12.0
+	for I in viz:
+		var r=I.m.r*1.76
+		if absf(x-I.x)<r and absf(z-I.z)<r:h=maxf(h,I.altura(x,z)-I.sink)
+	return h
+func ilha(x:float,z:float,q:=1.15)->Ilha:
+	for I in viz:
+		if Vector2(x-I.x,z-I.z).length()<I.m.r*q:return I
+	return null
+func deque(x:float,z:float)->float:
+	for I in viz:
+		var p=I.m.pier
+		if p and absf(x-I.x)<p.w+.1 and z-I.z>p.z0-.1 and z-I.z<p.z1+.1:return p.y
+	return -99.0
+func no_pier(x:float,z:float)->bool:return deque(x,z)>-50.0
+func chao(x:float,z:float)->float:return maxf(alt(x,z),deque(x,z))
+# o fundo do mar em volta das ilhas, em uma imagem só: é dela que a água tira a profundidade
+var im:Image=null;var tx:ImageTexture=null
+func tile(I:Ilha)->Array:var n=I.m.mn;return [roundi((I.x/W*.5+.5)*TX)-n,roundi((I.z/W*.5+.5)*TX)-n,I.m.ml]
+func fundo()->ImageTexture:
+	if im==null:im=Image.create_empty(TX,TX,false,Image.FORMAT_RH)
+	im.fill(Color(-12,0,0));var F=[]
+	for I in L:
+		if I.m:
+			var t=tile(I);var b=Image.create_from_data(t[2],t[2],false,Image.FORMAT_RH,I.m.D);im.blit_rect(b,Rect2i(0,0,t[2],t[2]),Vector2i(t[0],t[1]))
+			for f in F:      # duas ilhas com as beiradas uma por cima da outra: vale a mais alta
+				var x0=maxi(t[0],f[0]);var x1=mini(t[0]+t[2],f[0]+f[2]);var z0=maxi(t[1],f[1]);var z1=mini(t[1]+t[2],f[1]+f[2])
+				if x0<x1 and z0<z1:
+					for z in range(z0,z1):
+						for x in range(x0,x1):
+							var v=f[3].get_pixel(x-f[0],z-f[1]);if v.r>im.get_pixel(x,z).r:im.set_pixel(x,z,v)
+			t.append(b);F.append(t)
+	if tx==null:tx=ImageTexture.create_from_image(im)
+	else:tx.update(im)
+	return tx
 func fasq(x:float,z:float)->float:return sin(x*.047+1.7*sin(z*.033))+sin(z*.053-x*.019)
 const OND=[[.30,.100,.046,1.04],[.19,-.052,.129,1.17],[.11,.205,.163,1.60],[.06,.36,-.33,2.19]]
 const TEM=[[.32,.45,.1333,.0679,1.211],[.17,.20,.0834,.2172,1.511],[.05,.08,.2912,.2276,1.904]]
@@ -29,7 +97,7 @@ func praia(x:float,z:float,d:float)->float:
 		var a=x-I[0];var b=z-I[1];var D=sqrt(a*a+b*b)+.01;var f=I[2]
 		if D>f[0]+215.0:continue
 		var u=a/D;var v=b/D;var cc=u*u-v*v;var e=2.0*u*v;var q=D-f[0]-f[1]*u-f[2]*v-f[3]*cc-f[4]*e-f[5]*(cc*u-e*v)-f[6]*(cc*v+e*u)
-		if q<s:s2=s;s=q;pox=u;poz=v;F=1.0
+		if q<s:s2=s;s=q;pox=u;poz=v;F=I[3]
 		elif q<s2:s2=q
 	F*=ss(170,95,s)*ss(0,26,s2-s);var k=ss(11.9,8.5,d)
 	if k>0.0:s=lerpf(minf(s,45.0),d/.3,k)

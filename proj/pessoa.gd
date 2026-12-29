@@ -1,29 +1,60 @@
 class_name Pessoa extends Node3D
-# o boneco: os mesmos ossos e as mesmas poses do jogo, guardadas quadro a quadro
-var sk:=Skeleton3D.new();var C={};var mex:PackedInt32Array;var qA:Array[Quaternion]=[];var hA:=Vector3.ZERO
-var cad:Array
-func _init()->void:
-	var d=JSON.parse_string(FileAccess.get_file_as_string("res://g/pose.json"));mex=PackedInt32Array(d.mex);cad=d.cad
-	for i in 37:sk.add_bone("o%d"%i)
-	var skin=Skin.new()
-	for i in 37:
-		var pa=int(d.pais[i])
-		if pa>=0:sk.set_bone_parent(i,pa)
-		sk.set_bone_pose_position(i,Vector3(d.pos[i*3],d.pos[i*3+1],d.pos[i*3+2]));sk.set_bone_pose_rotation(i,Quaternion(d.q0[i*4],d.q0[i*4+1],d.q0[i*4+2],d.q0[i*4+3]).normalized());sk.set_bone_pose_scale(i,Vector3.ONE*maxf(d.esc[i],.0001))
-		var m=d.inv[i];skin.add_bind(i,Transform3D(Vector3(m[0],m[1],m[2]),Vector3(m[4],m[5],m[6]),Vector3(m[8],m[9],m[10]),Vector3(m[12],m[13],m[14])))
-	for n in d.clipes:
-		var k=d.clipes[n];var q:Array[Quaternion]=[];var h=PackedVector3Array()
+# o boneco: os mesmos ossos e as mesmas poses do jogo, guardadas quadro a quadro. Cada corpo é a base (homem ou mulher) com a cabeça do corte e do chapéu escolhidos, e as cores vêm no material
+static var D={};static var C={};static var mex:PackedInt32Array;static var cad:Array;static var SK:Skin;static var V={};static var MC={};static var MT={}
+var sk:=Skeleton3D.new();var qA:Array[Quaternion]=[];var hA:=Vector3.ZERO;var ms:=[]
+var fem:=0;var vis:=[0,0,0,0,0,0];var slot:=0;var Q:=-1;var longe:=false;var ch:=""
+static func le()->void:
+	if D.size():return
+	D=JSON.parse_string(FileAccess.get_file_as_string("res://g/pose.json"));V=JSON.parse_string(FileAccess.get_file_as_string("res://g/gente.json"));mex=PackedInt32Array(D.mex);cad=D.cad;SK=Skin.new()
+	for i in 37:var m=D.inv[i];SK.add_bind(i,Transform3D(Vector3(m[0],m[1],m[2]),Vector3(m[4],m[5],m[6]),Vector3(m[8],m[9],m[10]),Vector3(m[12],m[13],m[14])))
+	for n in D.clipes:
+		var k=D.clipes[n];var q:Array[Quaternion]=[];var h=PackedVector3Array()
 		for f in k.q:
 			for i in mex.size():q.append(Quaternion(f[i*4],f[i*4+1],f[i*4+2],f[i*4+3]).normalized())
 		for f in k.h:h.append(Vector3(f[0],f[1],f[2]))
 		C[n]={"q":q,"h":h,"n":h.size(),"per":k.per}
+func _init()->void:
+	le();var d=D
+	for i in 37:sk.add_bone("o%d"%i)
+	for i in 37:
+		var pa=int(d.pais[i]);if pa>=0:sk.set_bone_parent(i,pa)
+		sk.set_bone_pose_position(i,Vector3(d.pos[i*3],d.pos[i*3+1],d.pos[i*3+2]));sk.set_bone_pose_rotation(i,Quaternion(d.q0[i*4],d.q0[i*4+1],d.q0[i*4+2],d.q0[i*4+3]).normalized());sk.set_bone_pose_scale(i,Vector3.ONE*maxf(d.esc[i],.0001))
 	for i in mex.size():qA.append(sk.get_bone_pose_rotation(mex[i]))
 	hA=sk.get_bone_pose_position(0);add_child(sk)
+	# o corpo que se vê e o que só faz sombra (o de longe, bem mais simples)
 	for j in 2:
-		var m=MeshInstance3D.new();m.skin=skin;sk.add_child(m);m.skeleton=NodePath("..");m.extra_cull_margin=1.0;m.layers=3;ms.append(m)
-var ms:=[]
-func veste(a:Mesh,b:Mesh,mt:Material)->void:
-	ms[0].mesh=a;ms[1].mesh=b;for m in ms:m.material_override=mt
+		var m=MeshInstance3D.new();m.skin=SK;sk.add_child(m);m.skeleton=NodePath("..");m.extra_cull_margin=1.0;m.layers=3 if j==0 else 1;m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if j else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;ms.append(m)
+# visual que veio do servidor: só entra se todos os números existem nas listas
+static func vis_ok(v,s:int)->Array:
+	le()
+	if v is Array and v.size()==6:
+		var r=[];for i in 6:
+			var n=int(v[i]);if n<0 or n>=int(V.lim[i]):return [s%4,s%4,0,s%4,s%4,s%4]
+			r.append(n)
+		var k=r[2]&31;var h=r[2]>>5;r[2]=(k if k<8 else 0)+32*(h if h<4 else 0);return r
+	return [s%4,s%4,0,s%4,s%4,s%4]
+static func arquivos(q:String,f:int,k:int)->Array:return ["res://g/gente/%s%d.res"%[q,f],"res://g/gente/%s%d_%d.res"%[q,f,k]]
+# a malha pronta: base e cabeça em uma só. Fica guardada para quem tiver o mesmo corte
+static func malha(q:String,f:int,k:int)->ArrayMesh:
+	var c="%s%d.%d"%[q,f,k]
+	if MC.has(c):return MC[c]
+	var ar=arquivos(q,f,k);var A=load(ar[0]).surface_get_arrays(0);var B=load(ar[1]).surface_get_arrays(0);var n=A[Mesh.ARRAY_VERTEX].size();var x:PackedInt32Array=B[Mesh.ARRAY_INDEX]
+	for i in x.size():x[i]+=n
+	B[Mesh.ARRAY_INDEX]=x
+	for i in A.size():
+		if A[i]!=null and B[i]!=null:A[i].append_array(B[i])
+	var m=ArrayMesh.new();m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if q=="2" else 0);MC[c]=m;return m
+static func tinta(q:int,v:Array,s:int)->ShaderMaterial:
+	var c="%d.%d.%s"%[q,s,str([v[0],v[1],v[3],v[4],v[5]])]
+	if MT.has(c):return MT[c]
+	var L=func(h):var o=Color(h).srgb_to_linear();return Vector3(o.r,o.g,o.b)
+	var pe=L.call(V.cor.pele[v[0]]);var ro=L.call("ef6f6a");var p=PackedVector3Array([Vector3.ONE,pe,L.call(V.cor.cab[v[1]]),L.call(V.cor.cam[v[3]]),L.call(V.cor.cal[v[4]]),L.call(V.cor.len[v[5]]),L.call(V.cha[s%4]),pe.lerp(ro,.38),pe.lerp(ro,.17)])
+	var m:ShaderMaterial=load("res://g/pessoa_%d.tres"%q).duplicate();m.set_shader_parameter("pal",p);MT[c]=m;return m
+func veste(f:int,v:Array,s:int,q:int,lg:=false)->void:
+	var c="%d%s%d%d%s"%[f,str(v),s,q,"L" if lg else ""]
+	if c==ch:return
+	ch=c;fem=f;vis=v;slot=s;Q=q;longe=lg;ms[0].mesh=malha("L" if lg else str(q),f,v[2]);ms[1].mesh=malha("L",f,v[2]);ms[0].material_override=tinta(1 if lg and q>1 else q,v,s);ms[1].material_override=load("res://g/sombra.tres")
+func sombra(on:bool)->void:ms[1].visible=on
 var _q:Array[Quaternion]=[];var _h:=Vector3.ZERO
 # lê o clipe n na fase f (0 a 1); cic: dá a volta
 func amostra(n:String,f:float,cic:=true)->void:
@@ -35,7 +66,7 @@ func mistura(n:String,f:float,w:float,cic:=true)->void:
 	var g=_q.duplicate();var h=_h;amostra(n,f,cic)
 	for i in _q.size():_q[i]=g[i].slerp(_q[i],w)
 	_h=h.lerp(_h,w)
-func cadencia(v:float)->float:
+static func cadencia(v:float)->float:
 	var i=0
 	while i<cad.size()-2 and v>cad[i+1][0]:i+=1
 	return lerpf(cad[i][1],cad[i+1][1],clampf((v-cad[i][0])/(cad[i+1][0]-cad[i][0]),0,1))
@@ -44,3 +75,14 @@ func poe(k:float)->void:
 	for i in mex.size():
 		qA[i]=qA[i].slerp(_q[i],k);sk.set_bone_pose_rotation(mex[i],qA[i])
 	hA=hA.lerp(_h,k);sk.set_bone_pose_position(0,hA)
+# o corpo na água: deitado para a frente, na altura da onda. Devolve o quanto o nado anda na fase
+func nado(M:Mundo,p:Vector3,yaw:float,vel:float,fn:float,t:float,k_:float)->void:
+	var ss=Mundo.ss;var k=ss.call(.3,1.2,vel);var c=ss.call(3,3.7,vel);amostra("boia",fn);mistura("nada",fn,k);mistura("crawl",fn,c)
+	var s=sin(yaw);var co=cos(yaw);var w=M.onda(p.x,p.z,t);var on=atan2(M.onda(p.x+s*.7,p.z+co*.7,t)-M.onda(p.x-s*.7,p.z-co*.7,t),1.4);var L=lerpf(.10,lerpf(1.33,1.45,c),k)-on*.85*k;var h=w+lerpf(-.455+.035*sin(fn*4*PI),lerpf(-.215+.075*sin(TAU*(fn-.18)),-.135,c),k)
+	basis=Basis.from_euler(Vector3(L,yaw,0),EULER_ORDER_YXZ);position=Vector3(p.x-s*.84*sin(L)*lerpf(.3,1,k),h-.84*cos(L),p.z-co*.84*sin(L)*lerpf(.3,1,k));poe(k_)
+static func ritmo(vel:float)->float:return lerpf(.52,lerpf(.60,.86,Mundo.ss(3,3.7,vel)),Mundo.ss(.3,1.2,vel))
+# em pé: parado, andando, correndo ou no ar
+func passada(vel:float,passo:float,t:float,vy:float,ar:bool)->void:
+	amostra("parado",t/17.0);var f=passo/TAU
+	if ar:amostra("salto",clampf((6.6-vy)/15.6,0,1),false)
+	elif vel>.05:mistura("devagar",f,Mundo.ss(.05,1.2,vel));mistura("anda",f,Mundo.ss(2.2,3.8,vel));mistura("corre",f,Mundo.ss(4.2,6.2,vel))

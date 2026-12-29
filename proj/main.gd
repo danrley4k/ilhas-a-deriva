@@ -1,13 +1,16 @@
 extends Node3D
 const ENT=Vector3(646.4279351342499,2.299999952316284,25.19057837428948);const AZ=2.188001306027475
 var cam:=Camera3D.new();var sol:=DirectionalLight3D.new();var P:=Pessoa.new();var mar:=MeshInstance3D.new();var ceu:=MeshInstance3D.new();var muro:=MeshInstance3D.new();var nuv:=MultiMeshInstance3D.new();var pe:=MultiMeshInstance3D.new()
-var cena={};var M:Mundo;var mundos={};var estado:="";var uT:=0.0
+var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
-var livre:=Rect2(0,300,360,156);var sn:Sons;var its:=[];var pePasso:=0;var emNada:=false
+var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
 var cfg={"q":1,"s":-1,"nit":1,"aa":true,"re":true,"fps":true,"lim":false,"som":true}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
+var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var dia:=Dia.new();var amb:Environment;var ambR:Environment
+# o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
+var J:={};var hp:=100.0;var fome:=100.0;var sede:=100.0;var minha:=-1;var marN:=0;var fila:=[];var marq=null;var area=null;var vis=null;var dor:=0.0;var tub:=[];var tTub:=0.0;var tD:=0.0;var hora:=-1.0
 func mi(n:MeshInstance3D,m:String)->void:
 	n.mesh=load("res://g/%s.res"%m);n.material_override=load("res://g/%s.tres"%m) if not m.begins_with("mar") else null;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(n)
 func _ready()->void:
@@ -19,38 +22,48 @@ func _ready()->void:
 		for k in cfg:if c_.has(k):cfg[k]=int(c_[k]) if cfg[k] is int else bool(c_[k])
 	for k in["q","s","nit"]:if args.has(k):cfg[k]=int(args[k])
 	for k in["aa","re","fps"]:if args.has(k):cfg[k]=args[k]=="1"
-	var we=WorldEnvironment.new();var e=Environment.new();e.background_mode=Environment.BG_COLOR;e.background_color=Color(.0800216,.3168721,.2726103).linear_to_srgb();e.ambient_light_source=Environment.AMBIENT_SOURCE_DISABLED;e.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED;e.tonemap_mode=Environment.TONE_MAPPER_LINEAR;we.environment=e;add_child(we)
+	if args.has("hora"):hora=float(args.hora)
+	var we=WorldEnvironment.new();var e=Environment.new();e.background_mode=Environment.BG_COLOR;e.ambient_light_source=Environment.AMBIENT_SOURCE_DISABLED;e.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED;e.tonemap_mode=Environment.TONE_MAPPER_LINEAR;we.environment=e;amb=e;add_child(we)
 	sol.layers=1;sol.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_fade_start=.92;sol.shadow_bias=.1;sol.shadow_normal_bias=1.4;sol.light_specular=0;add_child(sol)
-	sol.look_at_from_position(Vector3(-0.2058135257,0.8949894607,-0.3957709664)*100,Vector3.ZERO)
 	# o reflexo da Alta: a cena vista de baixo do nível do mar, em metade da resolução, com um sol que não refaz a sombra
-	solR.layers=2;solR.light_specular=0;solR.shadow_enabled=false;add_child(solR);solR.global_transform=sol.global_transform
-	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;var er:Environment=e.duplicate();er.background_color=Color(0,0,0);camR.environment=er
+	solR.layers=2;solR.light_specular=0;solR.shadow_enabled=false;add_child(solR)
+	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	mi(mar,"marM" if cel else "marP");mar.layers=1;mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);pe_novo()
-	add_child(P);sn=Sons.new();add_child(sn);add_child(ui_novo());await vai(args.get("modo","ini"))
-	if args.has("zoom"):cDz=float(args.zoom);cD=cDz
-	if args.has("cy"):cy=float(args.cy)
-	if args.has("x"):pos.x=float(args.x);pos.z=float(args.z);pos.y=M.chao(pos.x,pos.z);yaw=cy
-	if args.has("corre"):ui.joy=Vector2(0,1)
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);await vai("ini")
+	if args.has("entra"):
+		if args.has("nome"):rd.nome=args.nome
+		if args.has("fem"):rd.fem=int(args.fem)
+		if args.has("vi"):rd.vis=Array(args.vi.split(",")).map(func(v):return int(v))
+		entra()
+		while estado!="jogo" or carr:await get_tree().process_frame
+		if args.has("zoom"):cDz=float(args.zoom);cD=cDz
+		if args.has("cy"):cy=float(args.cy)
+		if args.has("x"):pos.x+=float(args.x);pos.z+=float(args.get("z","0"));M.perto(pos.x,pos.z);pos.y=M.chao(pos.x,pos.z);yaw=cy
+		if args.has("ir"):var a=args.ir.split(",");pos=Vector3(float(a[0]),0,float(a[1]));M.perto(pos.x,pos.z);pos.y=M.chao(pos.x,pos.z);alv=pos;il.quadro(pos,0,true)
+		if args.has("corre"):ui.joy=Vector2(0,1)
 	if args.has("seg"):SEG=float(args.seg)
 	if args.has("dedos"):dedos()
 	if args.has("gira"):gira()
 	if args.has("cpu"):mede_cpu()
-	if args.has("sem"):
-		match args.sem:
-			"nuv":nuv.visible=false
-			"ceu":ceu.visible=false
-			"muro":muro.visible=false
-			"mar":mar.visible=false
+	if args.has("robo"):robo()
 	if args.has("tela"):
 		match args.tela:
 			"carr":ui.cg.abre("Preparando a qualidade Média");ui.cg.poe(.62);ui.pai.visible=false;ui.med.visible=false;ui.cg.k=.62
 			"cfg":ui.pn.abre("cfg")
+			"criar":abre_visual()
+			"msg":fora("Conexão perdida","Tentando voltar ao mar. Sua ilha está guardada no servidor.","")
 			"res":ui.pn.res=[{"n":"Leve","m":120,"p":97,"x":14},{"n":"Média","m":118,"p":84,"x":19},{"n":"Alta","m":71,"p":52,"x":31}];ui.pn.rodape=sobre()+" Tela de 120 Hz: a média não passa disso.";ui.pn.abre("res")
 			"tst":tst={"t":4.0,"l":PackedFloat32Array(),"on":false,"q":1};ui.med.queue_redraw()
 	if args.has("foto"):foto()
+# a luz da hora: muda tão devagar que 8 vezes por segundo bastam. Os textos do jogo dizem a mesma hora para todos
+func luz(ja:=false)->void:
+	tD-=1;if tD>0 and not ja:return
+	tD=maxf(6,Engine.get_frames_per_second()/8.0);var nb=0.0 if estado!="jogo" else Mundo.ss(Mundo.NEBLINA-75,Mundo.NEBLINA+5,Vector2(pos.x,pos.z).length())
+	dia.poe(hora if hora>=0 else Mundo.dia(rd.agora()),vis!=null,nb);amb.background_color=dia.fundo;var d=dia.sol;sol.look_at_from_position(d*100,Vector3.ZERO,Vector3.UP if absf(d.y)<.99 else Vector3.RIGHT);solR.global_transform=sol.global_transform;nuv.visible=nb<.5
+	if ceu.material_override:ceu.material_override.set_shader_parameter("g_neb",nb)
 func pe_novo()->void:
-	var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.mesh=load("res://g/quad.res");mm.instance_count=1;mm.set_instance_transform(0,Transform3D.IDENTITY);mm.set_instance_color(0,Color(1,1,1,.42));pe.multimesh=mm;pe.material_override=load("res://g/mancha.tres");pe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(pe)
+	var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true;mm.mesh=load("res://g/quad.res");mm.instance_count=24;mm.visible_instance_count=0;pe.multimesh=mm;pe.material_override=load("res://g/mancha.tres");pe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;pe.custom_aabb=AABB(Vector3(-2000,-50,-2000),Vector3(4000,200,4000));add_child(pe)
 func ui_novo()->Interface:
 	ui=Interface.new();ui.jogo=self;return ui
 # ───────── ajustes: os mesmos do menu do jogo
@@ -68,24 +81,24 @@ func ajusta()->void:
 	Engine.max_fps=60 if cfg.lim else 0;AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
 	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if cel or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
 	sol.directional_shadow_max_distance=([46,46,56] if cel else[56,56,74])[s]
-	if cena.has(estado):
-		for n in cena[estado].get_children():
-			if n is GeometryInstance3D and n.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:n.visible=sombra
-			elif n.name.begins_with("manchasS"):n.visible=sombra
-			elif n.name.begins_with("manchasL"):n.visible=not sombra
-	for m in["alta","alta0","baixa","moita"]:pass
-	(mar.material_override as ShaderMaterial).set_shader_parameter("uRl",0.0);espN=0
+	if cena:il.sombras(cena)
+	for n in il.nos.values():if n.perto:il.sombras(n.perto)
+	P.sombra(sombra)
+	if mar.material_override:(mar.material_override as ShaderMaterial).set_shader_parameter("uRl",0.0);espN=0
 func sobre()->String:
 	var v=get_viewport().get_visible_rect().size*ui.esm;return "Desenhando em %d x %d. %s."%[roundi(v.x),roundi(v.y),RenderingServer.get_video_adapter_name()]
 # distâncias em que cada coisa troca de modelo e some: as contas de enquadra(), do jogo
 func pxd()->float:
 	var h=get_viewport().get_visible_rect().size.y*ui.esm;var f=70.0 if ui.LW<ui.LH else 58.0;return h/(2.0*tan(deg_to_rad(f/2)))/(1080.0/(2.0*tan(deg_to_rad(29.0))))
 func lod(todos:=false)->void:
-	if not cena.has(estado):return
+	if cena:lod_de(cena,todos)
+	for n in il.nos.values():if n.perto:lod_de(n.perto,todos)
+func gente_d()->float:return [7.0,10.0 if cel else 15.0,32.0][cfg.q]
+func lod_de(raiz:Node3D,todos:=false)->void:
 	var Q=cfg.q;var ec=Q>1 and(cel or junta);var px=pxd();var fQ=clampf(get_viewport().get_visible_rect().size.y*ui.esm/1060.0,.65,1.0) if Q>1 and not ec else 1.0;var fm=(clampf(px/.96,.6,1.0) if cel else clampf(px/.78,.6,1.35)) if ec else 1.0;var perto=[15.0,26.0 if cel else 38.0,70.0 if cel else 100.0][Q];var gd=[34.0,50.0 if cel else 70.0,70.0 if cel else 95.0][Q]
 	var D=minf(perto,38.0*maxf(.45,px)) if Q==1 else perto;var I=1e9;var fr=[[.592,.4556,.465],[.65,.5,.51]]
 	var T={"capim":[(8.0 if ec else 12.0*fQ) if Q>1 else 6.0 if cel else 9.0,20.0 if ec else 30.0*fQ,gd],"flor":[(10.0 if ec else 15.0*fQ) if Q>1 else I,I,gd],"enf":[(8.0 if ec else 12.0*fQ) if Q>1 else 6.0 if cel else 9.0,I,gd],"arbusto":[I if Q==0 else(18.0 if ec else 26.0*fQ) if Q>1 else minf(20,D*.7),38.0 if ec else 55.0*fQ,64.0 if Q==0 else 92.0],"mao":[(8.0 if ec else 14.0*fQ) if Q>1 else I,I,70.0 if Q==0 else 95.0],"pedra":[(14.0 if ec else 24.0*fQ) if Q>1 else I,I,170.0],"arv":[(12.0 if ec else 20.0*fQ) if Q>1 else D,I,I]}
-	for n in cena[estado].get_children():
+	for n in raiz.get_children():
 		if not n.has_meta("lo"):continue
 		var o=n.get_meta("lo");var t=T.get(o[0],T.enf);var a=t[0]*fm;var b=t[1]*fm;var c=t[2];var de=0.0;var ate=c
 		if o[1]==0:ate=minf(a,c)
@@ -103,59 +116,196 @@ func lod(todos:=false)->void:
 		for b in 3:(load("res://g/chao%d_2.tres"%b) as ShaderMaterial).set_shader_parameter("lr_",12.0 if cel else 20.0)
 # ───────── carregamento: tudo é lido e desenhado uma vez atrás da tela de carregar, para nada ser preparado no meio do jogo
 var UN=["Leve","Média","Alta"]
-func vai(m:String)->void:
+func quadros(n:int)->void:for i in n:await get_tree().process_frame
+func vai(m:String,txt:="")->void:
 	if carr:return
-	var Q=int(cfg.q);var ch=m+str(Q);var q=func(n):for i in n:await get_tree().process_frame
-	if pronto.has(ch):poe_cena(m);return
-	carr=true;ui.cg.abre("Preparando a qualidade "+UN[Q] if m!="ini" or estado!="" else "Abrindo o jogo");ui.pai.visible=false;ui.med.visible=false;await q.call(4)
-	if cena.has(estado):remove_child(cena[estado])
-	for k in cena.keys():
-		var e=pronto.get(k+"q",-1)
-		if e!=Q:cena[k].queue_free();cena.erase(k);pronto.erase(k+str(e))
-	var L=["res://g/%s%d.scn"%[m,Q],"res://g/uH_%s.res"%m,"res://g/mar_%d.tres"%Q,"res://g/pes%d0.res"%Q,"res://g/pes%d1.res"%Q,"res://g/pessoa_%d.tres"%Q]
+	var Q=int(cfg.q);var ini=m=="ini"
+	carr=true;ui.cg.abre(txt if txt!="" else "Preparando a qualidade "+UN[Q] if estado!="" else "Abrindo o jogo");ui.pai.visible=false;ui.med.visible=false;await quadros(3)
+	if cena:cena.queue_free();cena=null
+	if ini:il.limpa();gt.limpa()
+	elif il.Q!=Q:il.limpa()
+	il.Q=Q;var visu=Pessoa.vis_ok(rd.vis,rd.cor);var L=["res://g/mar_%d.tres"%Q,"res://g/ceu_%d.tres"%Q,"res://g/pessoa_%d.tres"%Q,"res://g/pessoa_%d.tres"%mini(Q,1)]
+	if not mundos.has(m):
+		var w=Mundo.new();w.MH=115.2 if cel else 135.2;mundos[m]=w
+		if ini:
+			for e in JSON.parse_string(FileAccess.get_file_as_string("res://g/ini.json")).isl:
+				for I in w.L:if I.x==e[0] and I.z==e[1]:w.poe({"i":I.i,"m":e[3],"e":[0,0,0,0]})
+	M=mundos[m];il.M=M;gt.M=M
+	if ini:L.append("res://g/ini%d.scn"%Q)
+	else:L.append_array(il.lista(pos))
+	for q in[str(Q),"L"]:L.append_array(Pessoa.arquivos(q,rd.fem,visu[2]))
 	for l in L:ResourceLoader.load_threaded_request(l)
 	var n=0.0
 	while n<L.size():
 		n=0
 		for l in L:
 			var pr=[];var st=ResourceLoader.load_threaded_get_status(l,pr);n+=1.0 if st!=ResourceLoader.THREAD_LOAD_IN_PROGRESS else pr[0]*.99
-		ui.cg.poe(.03+.5*n/L.size());await get_tree().process_frame
-	var G=[];for l in L:G.append(ResourceLoader.load_threaded_get(l))
-	cena[m]=G[0].instantiate();pronto[m+"q"]=Q;ui.cg.poe(.58);await q.call(1)
-	if not mundos.has(m):mundos[m]=Mundo.new();mundos[m].MH=115.2 if cel else 135.2;mundos[m].dados(m)
-	mar.material_override=G[2];G[2].set_shader_parameter("uMH",115.2 if cel else 135.2);P.veste(G[3],G[4],G[5]);nuv.multimesh.visible_instance_count=[18,34,46][Q]
-	ui.cg.poe(.62);await q.call(1);poe_cena(m);lod(true);ui.cg.poe(.66)
-	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora
-	var o=Vector3(640,5,27.5) if m=="jogo" else ENT+Vector3(0,1.5,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance
-	for i in 8:
-		var a=i*PI/4;cam.position=o+(Vector3(0,5,0) if i%2 else Vector3.ZERO);cam.look_at(cam.position+Vector3(sin(a),-.18,cos(a)));reflexo(true);ui.cg.poe(.68+.03*i);await q.call(1)
-	if ui.pn.modo=="teste" or ui.pn.modo=="cfg":ui.pn.visible=true
-	lod();pronto[ch]=true;sol.directional_shadow_max_distance=smd;poe_cena(m);carr=false;ui.cg.poe(1.0);await q.call(12);ui.pai.visible=true;ui.med.visible=true;ui.zera();ui.cg.fecha()
-func poe_cena(m:String)->void:
-	if cena.has(estado) and cena[estado].is_inside_tree():remove_child(cena[estado])
-	estado=m;add_child(cena[m]);M=mundos[m];ajusta();if not carr:lod()
-	var mt:ShaderMaterial=mar.material_override;mt.set_shader_parameter("uH",load("res://g/uH_%s.res"%m));mt.set_shader_parameter("uMa",Vector4(.82,0,0,1))
-	var l=M.isl.duplicate();l.sort_custom(func(a,b):return Vector2(a[0]-640,a[1]-25).length()<Vector2(b[0]-640,b[1]-25).length());var A=PackedVector4Array();var B=PackedVector4Array();var C=PackedVector4Array()
-	for i in 4:
-		if i<l.size():
-			var f=l[i][2];A.append(Vector4(l[i][0],l[i][1],f[0],1));B.append(Vector4(f[1],f[2],f[3],f[4]));C.append(Vector4(f[5],f[6],0,0))
-		else:A.append(Vector4(1e5,1e5,0,0));B.append(Vector4.ZERO);C.append(Vector4.ZERO)
-	mt.set_shader_parameter("uIA",A);mt.set_shader_parameter("uIB",B);mt.set_shader_parameter("uIC",C);mar.position.x=-9999
-	if m=="ini":P.position=ENT;P.rotation=Vector3(0,AZ-.12,0);pe.visible=false
+		ui.cg.poe(.03+.47*n/L.size());await get_tree().process_frame
+	var G={};for l in L:G[l]=ResourceLoader.load_threaded_get(l)
+	mar.material_override=G[L[0]];mar.material_override.set_shader_parameter("uMH",M.MH);ceu.material_override=G[L[1]];P.veste(rd.fem,visu,rd.cor,Q);nuv.multimesh.visible_instance_count=[18,34,46][Q]
+	if ini:cena=G["res://g/ini%d.scn"%Q].instantiate();add_child(cena)
 	else:
-		pos=Vector3(640,2.29,27.5);yaw=3.14;cy=3.14;cp=.42;cDz=10.5;cD=10.5;vel=0;vy=0;chao=true;nada=false;alv=pos+Vector3(0,1.45,0);pe.visible=true
-	its=[];ui.gr=0
-	if m=="jogo":
-		var g={}
-		for n in cena[m].get_children():
-			if n.name.begins_with("graveto_")or n.name.begins_with("pedrinha_"):
-				var mm=(n as MultiMeshInstance3D).multimesh
-				if not n.has_meta("b"):n.set_meta("b",mm.buffer)
-				mm.buffer=n.get_meta("b");var k=n.name.get_slice("_n",0)
-				if not g.has(k):g[k]=[];for i in mm.instance_count:g[k].append([[],n.position+mm.get_instance_transform(i).origin,n.name.begins_with("graveto"),i,true])
-				for i in g[k]:i[0].append(mm)
-		for k in g:its.append_array(g[k])
-	ui.tela(m)
+		for l in L:if l.begins_with("res://g/il/"):il.pre[l]=G[l]
+		var k=0;for I in M.L:
+			il.poe(I);k+=1
+			if k%6==0:ui.cg.poe(.50+.10*k/M.L.size());await get_tree().process_frame
+		il.quadro(pos,0,true)
+	estado=m;await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
+	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora. Um segundo boneco e a jangada passam por aqui também, por causa de quem ainda vai chegar
+	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);luz(true)
+	for i in 8:
+		var a=i*PI/4;cam.position=o+(Vector3(0,5,0) if i%2 else Vector3.ZERO);cam.look_at(cam.position+Vector3(sin(a),-.18,cos(a)));ex.position=cam.position+Vector3(sin(a)*6,-1,cos(a)*6);jg.position=cam.position+Vector3(sin(a)*9,-1.5,cos(a)*9);il.quadro(cam.position,0,true);mar_ceu();reflexo(true);ui.cg.poe(.68+.03*i);await quadros(1)
+	ex.queue_free();jg.queue_free();lod();sol.directional_shadow_max_distance=smd;ajusta();poe_cena(m);carr=false
+	if marq!=null:var x=marq;marq=null;chega_mar.call_deferred(x)
+	else:solta_fila()
+	ui.cg.poe(1.0);await quadros(12);ui.pai.visible=true;ui.med.visible=true;ui.zera();ui.cg.fecha()
+	if ui.pn.modo in["teste","cfg"]:ui.pn.visible=true;ui.pn.monta()
+# as ilhas mudaram: o fundo do mar e as costas são refeitos
+func fundo_novo()->void:
+	var t=M.fundo();if mar.material_override:mar.material_override.set_shader_parameter("uH",t);mar.material_override.set_shader_parameter("uMa",Vector4(.82,0,0,1))
+	mar.position.x=-9999;await quadros(1)
+func costas()->void:
+	M.costas(mar.position.x,mar.position.z);var A=PackedVector4Array();var B=PackedVector4Array();var C=PackedVector4Array()
+	for i in 4:
+		if i<M.isl.size():var I=M.isl[i];var f=I[2];A.append(Vector4(I[0],I[1],f[0],I[3]));B.append(Vector4(f[1],f[2],f[3],f[4]));C.append(Vector4(f[5],f[6],0,0))
+		else:A.append(Vector4(1e5,1e5,0,0));B.append(Vector4.ZERO);C.append(Vector4.ZERO)
+	var mt:ShaderMaterial=mar.material_override;mt.set_shader_parameter("uIA",A);mt.set_shader_parameter("uIB",B);mt.set_shader_parameter("uIC",C)
+func poe_cena(m:String)->void:
+	mar.position.x=-9999;pe.multimesh.visible_instance_count=0;P.visible=true
+	if m=="ini":M.perto(640,25);P.position=ENT;P.rotation=Vector3(0,AZ-.12,0)
+	else:M.perto(pos.x,pos.z);pos.y=maxf(pos.y,M.chao(pos.x,pos.z));alv=pos+Vector3(0,1.45,0)
+	mar_ceu();ui.tela(m)
+# ───────── entrar no mar
+func entra()->void:
+	if carr or rd.ligado:return
+	if rd.nome.length()<2:abre_visual();return
+	ui.trava=true;ui.recado("Entrando no mar…");rd.liga()
+func recusou(t:String)->void:
+	ui.trava=false;ui.recado(t)
+	if estado=="jogo":vai("ini")
+func sem_nome(d:Dictionary)->void:
+	ui.trava=false
+	if estado=="jogo":await vai("ini")
+	if vis==null:abre_visual()
+	ui.recado("");ui.pn.livre={"n":rd.nome,"livre":false,"s":d.get("s",[])} if d.get("m")=="existe" else null;ui.pn.falta=d.get("m")!="existe";ui.pn.monta()
+# fora do mar por um motivo que a pessoa precisa saber. b: o botão que tenta de novo
+func fora(t:String,p:String,b:String)->void:
+	ui.trava=false;ui.recado("");ui.pn.msg={"t":t,"p":p,"b":b,"f":func():ui.pn.abre("");rd.liga()};ui.pn.abre("msg")
+func sem_rede(atu:bool)->void:
+	if estado!="jogo":
+		if ui.trava:ui.recado("Sem conexão com o servidor. Tentando de novo…")
+		return
+	fora("Atualizando o jogo" if atu else "Conexão perdida","Já volta, do mesmo lugar." if atu else "Tentando voltar ao mar. Sua ilha está guardada no servidor.","")
+func sair()->void:rd.desliga();ui.trava=false;await vai("ini")
+var conta_={}
+func chega(t:String,d:Dictionary)->void:
+	if args.has("foto"):conta_[t]=conta_.get(t,0)+1
+	if t=="mar":
+		fila=[];if carr:marq=d
+		else:chega_mar(d)
+		return
+	if carr or fila.size():fila.append(d);return
+	recebe(t,d)
+func chega_mar(d:Dictionary)->void:
+	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
+	if W==null:W=Mundo.new();W.MH=115.2 if cel else 135.2;mundos.jogo=W
+	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);gt.limpa();tub=[]
+	var tem={};var muda=[];for r in d.ils:
+		tem[int(r.i)]=true;var I=W.L[int(r.i)];var era=I.id;W.poe(r);if era!=I.id:muda.append(I)
+	for I in W.L:if I.m and not tem.has(I.i):I.m=null;I.id=-1;I.d=null;muda.append(I)
+	W.vx=1e9;var p=d.pos;pos=Vector3(p.x,0,p.z);W.perto(pos.x,pos.z);var h=W.chao(pos.x,pos.z);pos.y=maxf(h,float(p.h)) if p.get("h")!=null and h>-1 and absf(float(p.h)-h)<6 else maxf(h,0.0);yaw=float(p.y);cy=yaw;cp=.42;vel=0;vy=0;chao=true;nada=false;golpe=-1;rd.ngolpe=0
+	if ui.pn.modo in["msg","criar"]:ui.pn.abre("")
+	vis=null;ui.trava=false;ui.recado("")
+	if novo or muda.size()>3:
+		await vai("jogo","Criando as ilhas")
+	else:
+		for I in muda:il.poe(I)
+		il.quadro(pos,0,true);if muda.size():await fundo_novo()
+		poe_cena("jogo");solta_fila()
+	if not J.is_empty() and float(J.get("xp",0))==0 and novo:ui.avisa("Você naufragou","Não sobrou nada. Olhe em volta: esta ilha é sua.",4.6)
+func solta_fila()->void:
+	var f=fila;fila=[];for d in f:recebe(str(d.t),d)
+func recebe(t:String,d:Dictionary)->void:
+	match t:
+		"s":gt.lugares(d.l)
+		"q":gt.quem(d)
+		"x":gt.sai(int(d.id))
+		"v":if gt.l.has(int(d.id)):gt.l[int(d.id)].h=int(d.h)
+		"fu":if gt.l.has(int(d.id)):gt.l[int(d.id)].fu=int(d.v)
+		"eu":
+			var era=int(J.get("xp",0));J=d
+			if str(d.n)!=rd.nome:rd.nome=str(d.n);rd.guarda()
+		"co":hp=float(d.v);fome=float(d.f);sede=float(d.s)
+		"d":hp=float(d.h);dor=1.0;som("cai")
+		"mo":morreu(d)
+		"tp":volta(d)
+		"mc":minha=int(d.i) if d.get("i")!=null else -1
+		"ilha":ilha(d.r)
+		"det":
+			var I=M.L[int(d.i)];if I.m==null:return
+			var h={};for e in d.h:h[int(e[0])]=float(e[1])
+			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
+		"n":il.planta(M.L[int(d.i)],int(d.n),true if d.get("v") else float(d.get("h",0))>0)
+		"m":
+			for e in d.l:
+				var I=M.L[int(e[0])];if I.m:I.est=int(e[1]);I.t=float(e[2]);I.set_meta("alvo",float(e[3]))
+		"i":tub=d.get("u",[])
+		"av","avg":ui.avisa(str(d.get("a",d.get("x",""))),str(d.get("b","")),5.2 if d.get("al") else 3.6)
+		"atu":ui.avisa("Atualização em %d s"%int(d.s),"O jogo pausa e continua sozinho, do mesmo lugar.",5)
+func ilha(r)->void:
+	var I=M.L[int(r.i)];var era=I.id;var d0=I.d;M.poe(r);var d=I.d
+	if era!=I.id:il.poe(I);il.quadro(pos,0,true);fundo_novo()
+	elif il.nos.has(I.i) and il.nos[I.i].perto:il.bau(il.nos[I.i])
+	if I.i==minha:return
+	var mesmo=d0!=null and d!=null and d0.n==d.n
+	if d!=null and d.get("o") and not(mesmo and d0.get("o")):ui.avisa(str(d.n)+" entrou no mar","Nível %d"%int(d.get("v",1))+(", iniciante" if d.get("c") else ""),2.6)
+	elif d0!=null and d0.get("o") and not(mesmo and d.get("o")):ui.avisa(str(d0.n)+" saiu do jogo","",2.2)
+const MORTE={"tubarao":"Um tubarão pegou você no mar aberto.","fome":"Você ficou sem comer.","sede":"Você ficou sem beber.","raio":"Um raio caiu em você.","pirata":"Um pirata derrubou você.","lava":"A lava queimou você.","veneno":"O veneno venceu você."}
+func morreu(d:Dictionary)->void:
+	hp=100;fome=maxf(fome,60);sede=maxf(sede,60);golpe=-1;var q=str(d.get("q",""));ui.pn.msg={"t":"Você não voltou","p":Rede.limpa(str(d.get("n","")))+" venceu a luta." if q=="jogador" else MORTE.get(q,"Você caiu."),"b":"Acordar na sua ilha","f":func():ui.pn.abre("")};ui.pn.abre("msg")
+# o servidor manda a pessoa para outro lugar: voltou para casa, ou andou mais do que podia
+func volta(d:Dictionary)->void:
+	rd.ep=int(d.ep);rd.ult="";vy=0;vel=0
+	if d.get("casa") and minha>=0:
+		var I=M.L[minha];var h=d.get("h");pos=Vector3(d.x if h!=null else I.x,0,d.z if h!=null else I.z+2.5);yaw=float(d.y) if h!=null else PI;cy=yaw
+	else:pos.x=float(d.x);pos.z=float(d.z)
+	M.perto(pos.x,pos.z);nada=false;pos.y=M.chao(pos.x,pos.z);if d.get("h")!=null:pos.y=maxf(pos.y,float(d.h)) if float(d.h)-pos.y<6 else pos.y
+	if pos.y<-1:pos.y=0
+	alv=pos+Vector3(0,1.45,0);il.quadro(pos,0,true)
+# ───────── criar ou mudar o personagem: ele fica na frente da câmera enquanto a pessoa escolhe
+func abre_visual()->void:
+	var ini=estado=="ini";var v=Pessoa.vis_ok(rd.vis,rd.cor).duplicate();var p=pos
+	if ini:
+		var r=34.0;while r>8 and M.alt(658,25-r)<.7:r-=.4
+		p=Vector3(658,0,25-r);p.y=M.chao(p.x,p.z)
+	var s=atan2(dia.sol.x,dia.sol.z);var az=s+.5
+	for k in[.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1]:
+		var a=s+k;var ok=true
+		for I in M.viz:
+			for n in I.nos:
+				for t in range(1,6):if Vector2(p.x+sin(a)*t-n.x,p.z+cos(a)*t-n.z).length()<n.y+.3:ok=false
+		if ok:az=a;break
+	vis={"ini":ini,"f":rd.fem,"v":v,"p":p,"az":az,"g":0.0 if ini else .35,"b":0.0,"y":yaw,"n":rd.nome};ui.pn.abre("criar");veste_vis();luz(true)
+func veste_vis()->void:P.veste(vis.f,vis.v,rd.cor,cfg.q)
+func fecha_visual(ok:bool)->void:
+	if vis==null:return
+	var v=vis
+	if v.ini:
+		if ok:
+			if v.n.length()<2:ui.pn.falta=true;ui.pn.monta();return
+			if ui.pn.livre!=null and not ui.pn.livre.livre and ui.pn.livre.n==v.n:ui.pn.monta();return
+			rd.nome=v.n;rd.fem=v.f;rd.vis=v.v;rd.muda=true;rd.guarda();ui.trava=true;ui.pn.monta();ui.recado("Entrando no mar…");rd.liga();return
+		rd.desliga();ui.trava=false;ui.recado("")
+	elif ok:rd.fem=v.f;rd.vis=v.v;rd.guarda();rd.manda({"a":"pf","v":v.f,"vi":v.v})
+	vis=null;ui.pn.abre("");P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);luz(true)
+	if v.ini:P.position=ENT
+func cam_visual(dt:float)->void:
+	var v=vis;var W=ui.LW;var H=ui.LH;var x=ui.pn.cx;var de=W>H*1.05;var w=W-x.size.x-24 if de else W;var h=H if de else H-x.size.y-20;var F=34.0;var k=2*tan(deg_to_rad(F/2));var D=maxf(2.5/(k*maxf(h,60)/H),1.55/(k*maxf(w,60)/H));var p:Vector3=v.p
+	if not ui.arr:
+		if v.ini:v.b+=dt
+		else:v.g+=dt*.55
+	P.position=p;P.rotation=Vector3(0,v.az+v.g+(sin(v.b*.75)*.75 if v.ini else 0.0),0);tid+=dt;P.amostra("parado",tid/17.0);P.poe(firme(30,dt));var y=p.y+1.02;var X=p.x+sin(v.az)*D;var Z=p.z+cos(v.az)*D
+	cam.position=Vector3(X,maxf(y+.22*D/4,M.alt(X,Z)+.5),Z);cam.look_at(Vector3(p.x,y,p.z));var s=2*cam.near*tan(deg_to_rad(F/2));var cx=w/2 if de else W/2;var c=H/2 if de else h/2;cam.set_frustum(s,Vector2((W/2-cx)/H*s,(c-H/2)/H*s),.2,1800)
 # ───────── reflexo da Alta
 func reflexo(ja:=false)->void:
 	var mt:ShaderMaterial=mar.material_override;var on=cfg.q==2 and cfg.re
@@ -176,13 +326,13 @@ var SEG:=10.0
 var tst=null
 func teste_fps()->void:
 	if tst!=null or carr:return
-	var era=cfg.duplicate();var de=estado;var R_=[];tst={"t":0.0,"l":PackedFloat32Array(),"on":false,"q":0};ui.pn.abre("");Engine.max_fps=0;ui.pn.res=[]
+	if estado!="jogo" or area==null or nada:ui.avisa("Vá para o meio da ilha","O teste corre em volta dela.",3);return
+	var era=cfg.duplicate();var R_=[];tst={"t":0.0,"l":PackedFloat32Array(),"on":false,"q":0};ui.pn.abre("");Engine.max_fps=0;ui.pn.res=[]
 	for q in 3:
 		if tst==null:break
-		tst.q=q;tst.on=false;cfg.q=q;cfg.s=-1;cfg.re=true;cfg.lim=false;if estado!="jogo" or not pronto.has("jogo%d"%q):await vai("jogo")
-		else:poe_cena("jogo")
+		tst.q=q;tst.on=false;cfg.q=q;cfg.s=-1;cfg.re=true;cfg.lim=false;await vai("jogo")
 		if tst==null:break
-		pos=Vector3(640,M.chao(640,37),37);tst.t=0.0;tst.l=PackedFloat32Array();await get_tree().create_timer(1.6).timeout
+		tst.t=0.0;tst.l=PackedFloat32Array();await get_tree().create_timer(1.6).timeout
 		if tst==null:break
 		tst.on=true
 		while tst!=null and tst.t<SEG:await get_tree().process_frame
@@ -192,27 +342,39 @@ func teste_fps()->void:
 		R_.append({"n":UN[q],"m":roundi(l.size()/s),"p":roundi(n/p),"x":roundi(l[l.size()-1]*1000)})
 	var ok=tst!=null;tst=null;cfg=era;ui.joy=Vector2.ZERO;var h=DisplayServer.screen_get_refresh_rate()
 	if ok:ui.pn.res=R_;ui.pn.rodape=sobre()+(" Tela de %d Hz: a média não passa disso."%roundi(h) if h>0 and(cel or OS.has_feature("mobile")) else "")
-	await vai(de)
+	await vai("jogo")
 	if ok:ui.pn.abre("res")
 func roda_teste(dt:float)->void:
-	if tst==null or estado!="jogo":return
+	if tst==null or estado!="jogo" or area==null:return
 	if tst.on:tst.t+=dt;tst.l.append(dt)
-	var a=atan2(pos.x-640,pos.z-25);var r=Vector2(pos.x-640,pos.z-25).length();var d=a+PI/2+clampf((23.0-r)*-.06,-.7,.7);cy+=dif(cy,d+sin(tst.t*1.1)*1.5)*(1-exp(-dt*2.2));var e=dif(cy,d);ui.joy=Vector2(-sin(e),cos(e));cp=.32+.14*sin(tst.t*.8);olhou=1
+	var a=atan2(pos.x-area.x,pos.z-area.z);var r=Vector2(pos.x-area.x,pos.z-area.z).length();var d=a+PI/2+clampf((23.0-r)*-.06,-.7,.7);cy+=dif(cy,d+sin(tst.t*1.1)*1.5)*(1-exp(-dt*2.2));var e=dif(cy,d);ui.joy=Vector2(-sin(e),cos(e));cp=.32+.14*sin(tst.t*.8);olhou=1
 	ui.med.queue_redraw()
 func _process(dt:float)->void:
-	uT=fmod(uT+dt,3600.0);RenderingServer.global_shader_parameter_set("g_t",uT);if M==null:return
+	uT=fmod(uT+dt,4000.0);RenderingServer.global_shader_parameter_set("g_t",uT);if M==null:return
 	if carr:mar_ceu();return
-	roda_teste(dt);dt=minf(dt,.05)
-	if estado=="ini":cam_ini(dt);sn.ambiente(.45,dt)
+	roda_teste(dt);var dr=dt;dt=minf(dt,.05);luz()
+	if vis!=null:cam_visual(dt);sn.ambiente(.45,dt)
+	elif estado=="ini":cam_ini(dt);sn.ambiente(.45,dt)
 	else:
-		anda(dt);pose(dt);camera(dt)
-	mar_ceu();reflexo()
+		M.perto(pos.x,pos.z);mares(dt);anda(dt);pose(dt);camera(dt)
+	if estado=="jogo":
+		il.quadro(pos,dt);gt.quadro(minf(dr,.25));manchas();rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt)
+	mar_ceu();reflexo();if dor>0:dor-=dt*1.8
 	venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(-.1035,-.9946,sin(yaw),cos(yaw)))
+# a ilha do tesouro que está afundando desce aos poucos até onde o servidor disse
+func mares(dt:float)->void:
+	for I in M.viz:
+		if I.has_meta("alvo"):I.sink=move_toward(I.sink,I.get_meta("alvo"),dt*.6)
+# os bichos ainda não aparecem (parte 6), mas o servidor já manda onde estão os tubarões: avisa quem está nadando
+func perigo(dt:float)->void:
+	tTub-=dt;if not nada or tTub>0:return
+	for t in tub:if Vector2(float(t[1])-pos.x,float(t[2])-pos.z).length()<48:tTub=6.0;ui.avisa("Tubarão por perto!","Volte para a praia.",2.6);som("meta");return
 func mar_ceu()->void:
 	var c=cam.position;var q=7.2 if cel else 5.2;var cx=roundf(c.x/q)*q;var cz=roundf(c.z/q)*q
 	if mar.position.x!=cx or mar.position.z!=cz:
-		mar.position=Vector3(cx,0,cz);(mar.material_override as ShaderMaterial).set_shader_parameter("uC",Vector2(cx,cz));M.c=Vector2(cx,cz)
+		mar.position=Vector3(cx,0,cz);(mar.material_override as ShaderMaterial).set_shader_parameter("uC",Vector2(cx,cz));M.c=Vector2(cx,cz);costas()
 	ceu.position=c;(nuv.material_override as ShaderMaterial).set_shader_parameter("pos",Vector3(c.x*.8+sin(uT*.004)*90,0,c.z*.8))
+# de tempos em tempos passa uma rajada de vento, que mexe o capim, as copas e a água
 # de tempos em tempos passa uma rajada de vento, que mexe o capim, as copas e a água
 var rk:=-1;var ro:=0.0
 func venta()->void:
@@ -230,9 +392,10 @@ func cam_ini(dt:float)->void:
 static func dif(a:float,b:float)->float:return wrapf(b-a,-PI,PI)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 func anda(dt:float)->void:
-	var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
+	var tx=ui.pn.modo!="";var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
 	cy-=((1.0 if Input.is_physical_key_pressed(KEY_RIGHT)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_LEFT)else 0.0))*dt*2.2
 	var f=kf+j.y;var s=ks+j.x;if args.has("anda"):f=1.0
+	if tx:f=0.0;s=0.0
 	var l=sqrt(f*f+s*s);var fx=sin(cy);var fz=cos(cy);var mx=fx*f-fz*s;var mz=fz*f+fx*s;var cor=Input.is_physical_key_pressed(KEY_SHIFT)or j.length()>.86
 	var v=((4.3 if cor else 2.6) if nada else(6.3 if cor else 4.0))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
 	if l>.1:
@@ -241,15 +404,15 @@ func anda(dt:float)->void:
 		if pode.call(pos.x+ux*st,pos.z+uz*st):pos.x+=ux*st;pos.z+=uz*st
 		elif pode.call(pos.x+ux*st,pos.z):pos.x+=ux*st*.8
 		elif pode.call(pos.x,pos.z+uz*st):pos.z+=uz*st*.8
-	for n in M.nos:
-		var dx=pos.x-n.x;var dz=pos.z-n.z;var d=dx*dx+dz*dz
-		if d<n.y*n.y and d>1e-6:d=sqrt(d);pos.x=n.x+dx/d*n.y;pos.z=n.z+dz/d*n.y
-	var b=Vector2(pos.x-M.X,pos.z-M.Z)
-	if b.length()>120:b=b.normalized()*120;pos.x=M.X+b.x;pos.z=M.Z+b.y
+	for I in M.viz:
+		if Vector2(pos.x-I.x,pos.z-I.z).length()>I.m.r*1.4:continue
+		for n in I.nos:
+			var dx=pos.x-n.x;var dz=pos.z-n.z;var d=dx*dx+dz*dz
+			if d<n.y*n.y and d>1e-6:d=sqrt(d);pos.x=n.x+dx/d*n.y;pos.z=n.z+dz/d*n.y
 	var h=M.chao(pos.x,pos.z);var fundo=h<-.4;var ag=M.onda(pos.x,pos.z,uT,true) if fundo else -99.0;var era=nada;nada=h<ag-1.15 and pos.y<ag+(.8 if era else -.6)
 	if nada:pos.y=lerpf(pos.y,M.onda(pos.x,pos.z,uT)-1.12,1-exp(-dt*9));vy=0;chao=false
 	else:
-		if chao and(Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):vy=6.6;chao=false;som("pula")
+		if chao and(not tx and Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):vy=6.6;chao=false;som("pula")
 		vy-=17*dt;pos.y+=vy*dt
 		if pos.y<=h or chao and pos.y-h<.5 and vy<=0:
 			if not chao and vy<-3:pouso=.3;som("cai")
@@ -260,32 +423,26 @@ func pose(dt:float)->void:
 	var pn=int(floor(passo/PI));passo+=dt*P.cadencia(vel);if chao and vel>.8 and int(floor(passo/PI))!=pn:som("passo_"+piso(),.7+vel*.08)
 	if nada!=emNada:emNada=nada;if nada:som("agua")
 	sn.ambiente(1.0-.8*Mundo.ss(.7,4.2,M.alt(pos.x,pos.z)),dt);tid+=dt;ar=0.0 if chao or nada else ar+dt
-	P.rotation=Vector3(0,yaw,0);P.position=pos;pe.visible=chao
-	if nada:
-		var k=Mundo.ss(.3,1.2,vel);var c=Mundo.ss(3,3.7,vel);fn=fposmod(fn+dt*lerpf(.52,lerpf(.60,.86,c),k),1.0);P.amostra("boia",fn);P.mistura("nada",fn,k);P.mistura("crawl",fn,c)
-		var s=sin(yaw);var C=cos(yaw);var w=M.onda(pos.x,pos.z,uT);var on=atan2(M.onda(pos.x+s*.7,pos.z+C*.7,uT)-M.onda(pos.x-s*.7,pos.z-C*.7,uT),1.4);var L=lerpf(.10,lerpf(1.33,1.45,c),k)-on*.85*k;var h=w+lerpf(-.455+.035*sin(fn*4*PI),lerpf(-.215+.075*sin(TAU*(fn-.18)),-.135,c),k)
-		P.basis=Basis.from_euler(Vector3(L,yaw,0),EULER_ORDER_YXZ);P.position=Vector3(pos.x-s*.84*sin(L)*lerpf(.3,1,k),h-.84*cos(L),pos.z-C*.84*sin(L)*lerpf(.3,1,k));P.poe(firme(30,dt));return
-	var f=passo/TAU;P.amostra("parado",tid/17.0)
-	if ar>.05:P.amostra("salto",clampf((6.6-vy)/15.6,0,1),false)
-	elif vel>.05:
-		P.mistura("devagar",f,Mundo.ss(.05,1.2,vel));P.mistura("anda",f,Mundo.ss(2.2,3.8,vel));P.mistura("corre",f,Mundo.ss(4.2,6.2,vel))
+	P.rotation=Vector3(0,yaw,0);P.position=pos
+	if nada:fn=fposmod(fn+dt*Pessoa.ritmo(vel),1.0);P.nado(M,pos,yaw,vel,fn,uT,firme(30,dt));return
+	P.passada(vel,passo,tid,vy,ar>.05)
 	if golpe>=0:
 		golpe+=dt/.45;P.mistura("soco",golpe,1.0-Mundo.ss(1.0,3.5,vel)*.5,false);if golpe>=1:golpe=-1
 	if pega>=0:
 		pega+=dt/.7;P.mistura("pega",pega,1.0,false);if pega>=1:pega=-1
 	if pouso>0:pouso=maxf(0,pouso-dt);P._h.y-=sin(PI*pow(pouso/.3,.6))*.12
 	P.poe(firme(52.0 if golpe>=0 else lerpf(44,78,Mundo.ss(2,8,vel)) if vel>1 else 30.0,dt))
-	if sombra:pe.transform=encosto(pos.x,pos.z,.42);pe.multimesh.set_instance_color(0,Color(1,1,1,.42))
-	else:mancha_leve()
-func mancha_leve()->void:
-	# a sombra simples da Leve: puxada para o lado contrário do sol e mais fraca no pulo
-	var al=maxf(0,pos.y-M.chao(pos.x,pos.z));var r=.52+al*.1;var d=.22*.415;var a=1+.22*.415*.3/r;var U=Vector2(.4614,.8872);var X=pos.x+U.x*d;var Z=pos.z+U.y*d;var y=M.chao(pos.x,pos.z);var gx=(M.alt(pos.x+.7,pos.z)-M.alt(pos.x-.7,pos.z))/1.4;var gz=(M.alt(pos.x,pos.z+.7)-M.alt(pos.x,pos.z-.7))/1.4
-	if M.no_pier(pos.x,pos.z):gx=0;gz=0
-	pe.visible=not nada;pe.multimesh.set_instance_color(0,Color(1,1,1,.62/(1+al*1.2)));pe.transform=Transform3D(Vector3(U.x*r*a,(gx*U.x+gz*U.y)*r*a,U.y*r*a),Vector3(0,1,0),Vector3(-U.y*r,(-gx*U.y+gz*U.x)*r,U.x*r),Vector3(X,y+gx*(X-pos.x)+gz*(Z-pos.z)+.045,Z))
-func encosto(x:float,z:float,r:float)->Transform3D:
-	var gx=(M.alt(x+.7,z)-M.alt(x-.7,z))/1.4;var gz=(M.alt(x,z+.7)-M.alt(x,z-.7))/1.4
-	if M.no_pier(x,z):gx=0;gz=0
-	return Transform3D(Vector3(r,gx*r,0),Vector3(0,1,0),Vector3(0,gz*r,r),Vector3(x,pos.y+.045,z))
+# a mancha escura embaixo de cada pessoa: com sombra de verdade é só o encosto dos pés; na Leve ela é a sombra
+func manchas()->void:
+	var mm=pe.multimesh;var n=0;var l=[]
+	if not nada and vis==null:l.append(pos)
+	for p in gt.l.values():if p.p and p.p.visible and p.modo==0 and not p.jv and p.dc<(26 if sombra else 44):l.append(p.p.position)
+	for p in l:
+		if n>=mm.instance_count:break
+		var c=M.chao(p.x,p.z);var al=maxf(0,p.y-c);if c<-1 or sombra and al>.12:continue
+		var gx=0.0;var gz=0.0;if not M.no_pier(p.x,p.z):gx=(M.alt(p.x+.7,p.z)-M.alt(p.x-.7,p.z))/1.4;gz=(M.alt(p.x,p.z+.7)-M.alt(p.x,p.z-.7))/1.4
+		mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,Vector3(p.x,c,p.z)));mm.set_instance_color(n,Color(1,1,1,.42 if sombra else .62/(1+al*1.2)));mm.set_instance_custom_data(n,Color(.42 if sombra else .52+al*.1,0 if sombra else .22,gx,gz));n+=1
+	mm.visible_instance_count=n;pe.visible=n>0
 func olha(d:Vector2,q:float)->void:cy-=d.x*.0027*q;cp=clampf(cp+d.y*.0022*q,-.12,1.25);olhou=1.6
 func camera(dt:float)->void:
 	if ui.toque:
@@ -306,56 +463,49 @@ func piso()->String:
 	var h=M.alt(pos.x,pos.z);return "agua" if h<.12 else "areia" if h<1.3 else "grama"
 func bate()->void:
 	if estado!="jogo" or golpe>=0 or nada:return
-	golpe=0;pega=-1;som("golpe_leve")
-func item_perto():
-	if nada or pega>=0:return null
-	var m=null;var d=1.75
-	for i in its:
-		if i[4]:
-			var q=Vector2(i[1].x-pos.x,i[1].z-pos.z).length();if q<d:d=q;m=i
-	return m
-func pega_item()->void:
-	if estado!="jogo":return
-	var i=item_perto();if i==null or golpe>=0:return
-	pega=0;yaw=atan2(i[1].x-pos.x,i[1].z-pos.z);await get_tree().create_timer(.32).timeout
-	if estado!="jogo":return
-	i[4]=false;for mm in i[0]:mm.set_instance_transform(i[3],Transform3D(Basis.from_scale(Vector3.ONE*1e-4),Vector3(0,-50,0)));som("pega")
-	if i[2]and ui.gr<6:
-		ui.gr+=1;ui.pai.queue_redraw()
-		if ui.gr==6:som("meta");ui.avisa("Passo feito! O teste termina aqui")
+	golpe=0;pega=-1;rd.ngolpe+=1;som("golpe_leve")
 func mede_cpu()->void:
 	await get_tree().create_timer(1.0).timeout
 	var a=Time.get_ticks_usec();for i in 300:_process(.0166)
 	var b=Time.get_ticks_usec();for i in 300:pose(.0166)
 	var c=Time.get_ticks_usec();for i in 300:M.onda(700,25,uT)
-	var d=Time.get_ticks_usec();print("quadro ",(b-a)/300.0," us; pose ",(c-b)/300.0," onda ",(d-c)/300.0);get_tree().quit()
+	var d=Time.get_ticks_usec();var g0=Time.get_ticks_usec();for i in 200:gt.quadro(.0166)
+	var g1=Time.get_ticks_usec();for i in 200:ui._pinta_nomes.call() if false else il.quadro(pos,.0166)
+	var g2=Time.get_ticks_usec();print("gente ",gt.l.size()," ",(g1-g0)/200.0," ilhas ",(g2-g1)/200.0);print("quadro ",(b-a)/300.0," us; pose ",(c-b)/300.0," onda ",(d-c)/300.0);get_tree().quit()
+# robô de teste: anda em círculos e bate de vez em quando (args: robo, seg)
+func robo()->void:
+	var t=0.0
+	while true:
+		await get_tree().process_frame;Engine.max_fps=20
+		if estado=="jogo" and not carr:
+			t+=get_process_delta_time();var k=fmod(t+rd.eu*1.7,9.0);var c=Vector3(640,0,26);var a=atan2(pos.x-c.x,pos.z-c.z);var r=Vector2(pos.x-c.x,pos.z-c.z).length();cy=a+PI/2+clampf((7.0+rd.eu%4-r)*-.12,-.9,.9);ui.joy=Vector2(0,.6 if rd.eu%2 else 1.0) if k<6.0 else Vector2.ZERO
+			if k>7.0 and golpe<0:bate()
+			if args.has("fala") and int(t*.2)!=int((t-get_process_delta_time())*.2):print("robô ",rd.nome," ",pos," ep ",rd.ep," fps ",Engine.get_frames_per_second()," vê ",gt.l.size())
+			if k>6.5 and k<6.6:ui.pula=true
+		if args.has("ate") and t>float(args.ate):get_tree().quit();return
 func dedos()->void:
 	var T=func(id,p,on):var e=InputEventScreenTouch.new();e.index=id;e.position=p*ui.esc;e.pressed=on;Input.parse_input_event(e)
 	var A=func(id,p,r):var e=InputEventScreenDrag.new();e.index=id;e.position=p*ui.esc;e.relative=r*ui.esc;Input.parse_input_event(e)
 	var q=func(n):for i in n:await get_tree().process_frame
-	await q.call(5);var c=ui.E.jogar.r.get_center();T.call(0,c,true);await q.call(3);T.call(0,c,false);await q.call(3);print("carregando ",carr);while carr:await get_tree().process_frame
-	await q.call(5);print("estado ",estado," tela ",ui.tl," itens ",its.size())
-	var j=ui.E.joy.r.get_center();var p0=pos;T.call(0,j,true);A.call(0,j+Vector2(0,-60),Vector2(0,-60));await q.call(20);T.call(1,Vector2(ui.LW*.55,ui.LH*.5),true);A.call(1,Vector2(ui.LW*.55-60,ui.LH*.5),Vector2(-60,0));var c0=cy;await q.call(3);print("andou ",pos.distance_to(p0)," vel ",vel," camera girou ",cy-c0)
-	var b=ui.E.bPula.r.get_center();T.call(2,b,true);await q.call(4);print("pulo y ",pos.y-M.chao(pos.x,pos.z)," chao ",chao," joy ",ui.joy);T.call(2,b,false);T.call(1,Vector2(0,0),false);T.call(0,j,false);await q.call(60);print("parou ",vel," joy ",ui.joy)
-	b=ui.E.bBate.r.get_center();T.call(0,b,true);await q.call(3);print("golpe ",golpe);T.call(0,b,false);await q.call(60)
-	for k in its:
-		if k[2]and k[4]:
-			pos=k[1]+Vector3(0,0,.8);pos.y=M.chao(pos.x,pos.z);await q.call(3);b=ui.E.bInt.r.get_center();var pe_=ui.perto;T.call(0,b,true);await q.call(2);T.call(0,b,false);await q.call(70);print("perto ",pe_," gravetos ",ui.gr)
-			if ui.gr>=6:break
+	var bt=func(k):var c=ui.E[k].r.get_center();T.call(0,c,true);await q.call(3);T.call(0,c,false);await q.call(3)
 	var toca=func(t):
 		for o in ui.pn.its:
-			if o.get("t","")==t and o.has("f"):
-				var p=o.r.get_center()+ui.pn.corpo.position/ui.esc-Vector2(0,ui.pn.rol);T.call(0,p,true);await q.call(2);T.call(0,p,false);await q.call(2);return
+			if str(o.get("t",""))==t and o.has("f"):
+				if o.k!="x":ui.pn.rol=clampf(o.r.position.y-40,0,ui.pn.lim)
+				var p=o.r.get_center() if o.k=="x" else o.r.get_center()+ui.pn.corpo.position/ui.esc-Vector2(0,ui.pn.rol);T.call(0,p,true);await q.call(2);T.call(0,p,false);await q.call(2);return
 		print("não achei ",t)
-	var g=ui.E.menuB.r.get_center();T.call(0,g,true);await q.call(2);T.call(0,g,false);await q.call(2);print("menu ",ui.pn.modo," rolagem ",ui.pn.lim)
-	await toca.call("Alta");print("troca ",carr," q ",cfg.q);while carr:await get_tree().process_frame
-	await q.call(3);print("alta ",pronto.keys()," menu ",ui.pn.modo," sombra ",nsom()," gravetos ",ui.gr);await toca.call("Máxima");print("nit ",cfg.nit," esc ",ui.esm)
-	ui.pn.rol=ui.pn.lim;await toca.call("Bordas lisas");print("aa ",cfg.aa," msaa ",get_viewport().msaa_3d);await toca.call("Reflexo na água");await q.call(3);print("reflexo ",cfg.re," ",esp.render_target_update_mode);await toca.call("Limite de 60 fps");print("lim ",Engine.max_fps);await toca.call("Limite de 60 fps");await toca.call("Reflexo na água")
-	ui.pn.rol=0;var t0=Time.get_ticks_msec();await toca.call("Fazer o teste de FPS");await q.call(3);print("teste ",tst!=null)
-	while tst!=null or carr:await get_tree().process_frame
-	await q.call(5);print("fim ",(Time.get_ticks_msec()-t0)/1000.0," s ",ui.pn.modo," ",ui.pn.res," q ",cfg.q," ",estado," ",ui.pn.rodape);await toca.call("Copiar resultado");print(DisplayServer.clipboard_get());await toca.call("Fechar");print("menu [",ui.pn.modo,"]")
-	g=ui.E.menuB.r.get_center();T.call(0,g,true);await q.call(2);T.call(0,g,false);await q.call(2);ui.pn.rol=ui.pn.lim;await toca.call("Tela inicial");while carr:await get_tree().process_frame
-	await q.call(3);print("estado ",estado);get_tree().quit()
+	await q.call(5);print("início ",estado," conta ",rd.conta!="");await bt.call("jogar");print("personagem ",vis!=null," ",ui.pn.modo);await toca.call("Mulher");await toca.call("Cabelo");await toca.call("Coque");await toca.call("Chapéu");await toca.call("Boné");print("escolha ",vis.f," ",vis.v);await toca.call("Criar minha ilha");print("sem nome ",ui.pn.falta)
+	ui.pn.campo.text="Teste%d"%(randi()%9999);ui.pn.campo.text_changed.emit(ui.pn.campo.text);await get_tree().create_timer(4.0).timeout;print("livre ",ui.pn.livre);await toca.call("Criar minha ilha")
+	var t0=Time.get_ticks_msec();while estado!="jogo" or carr:
+		await get_tree().process_frame;if Time.get_ticks_msec()-t0>90000:print("não entrou ",ui.rec);get_tree().quit();return
+	print("entrou em ",(Time.get_ticks_msec()-t0)/1000.0," s; casa ",minha," pos ",pos," conta ",rd.conta!=""," nome ",J.get("n"));await q.call(5)
+	var j=ui.E.joy.r.get_center();var p0=pos;T.call(0,j,true);A.call(0,j+Vector2(0,-60),Vector2(0,-60));await q.call(20);T.call(1,Vector2(ui.LW*.55,ui.LH*.5),true);A.call(1,Vector2(ui.LW*.55-60,ui.LH*.5),Vector2(-60,0));var c0=cy;await q.call(3);print("andou ",pos.distance_to(p0)," vel ",vel," camera girou ",cy-c0)
+	var b=ui.E.bPula.r.get_center();T.call(2,b,true);await q.call(4);print("pulo y ",pos.y-M.chao(pos.x,pos.z)," chao ",chao);T.call(2,b,false);T.call(1,Vector2(0,0),false);T.call(0,j,false);await q.call(60);print("parou ",vel)
+	await bt.call("bBate");print("golpe ",golpe," ",rd.ngolpe);await bt.call("menuB");print("menu ",ui.pn.modo);await toca.call("Alta");while carr:await get_tree().process_frame
+	await q.call(3);print("alta q ",cfg.q," ligado ",rd.ligado," menu ",ui.pn.modo);await toca.call("Personagem");print("visual ",vis!=null);await toca.call("Homem");await toca.call("Pronto");print("mudou ",rd.fem," ",vis==null);await get_tree().create_timer(6.0).timeout;print("ping ",rd.ping()," ep ",rd.ep," vida ",hp)
+	await bt.call("menuB");await toca.call("Fazer o teste de FPS");while ui.pn.modo!="res":await get_tree().process_frame
+	await q.call(5);print("teste ",ui.pn.res);await toca.call("Fechar");await bt.call("menuB");await toca.call("Tela inicial");while carr:await get_tree().process_frame
+	await q.call(3);print("fim ",estado," conta ",rd.conta!="");get_tree().quit()
 func gira()->void:
 	for k in 60:await get_tree().process_frame
 	for v in 3:
@@ -364,10 +514,12 @@ func gira()->void:
 		var o=l.duplicate();o.sort();print("volta ",v+1," mediana ",snappedf(o[20],.1)," maior ",snappedf(o[39],.1)," segundo ",snappedf(o[38],.1))
 	get_tree().quit()
 func foto()->void:
+	if args.has("espera"):await get_tree().create_timer(float(args.espera)).timeout
 	RenderingServer.render_loop_enabled=false
 	if args.has("tela"):ui.cg.visible=args.tela=="carr"
 	for i in int(args.get("n","60")):await get_tree().process_frame
 	RenderingServer.render_loop_enabled=true
 	for i in 4:await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(args.foto);print("PP ",pos," ",P.position," ",P.rotation," vel ",vel," nada ",nada," ag ",M.onda(pos.x,pos.z,uT));print("draws ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," tris ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," fps ",Engine.get_frames_per_second());get_tree().quit()
+	get_viewport().get_texture().get_image().save_png(args.foto);print(conta_," ep ",rd.ep," lig ",rd.ligado," carr ",carr," fila ",fila.size());print("PP ",pos," ",P.position," ",P.rotation," vel ",vel," nada ",nada," ag ",M.onda(pos.x,pos.z,uT));print("draws ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," tris ",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," fps ",Engine.get_frames_per_second());for G in gt.l.values():print("par ",G.n," ",snappedf(G.x,.1)," ",snappedf(G.y,.1)," ",snappedf(G.z,.1)," modo ",G.modo," dc ",snappedf(G.dc,.1)," vê ",G.p!=null and G.p.visible," buf ",G.buf.size())
+	get_tree().quit()

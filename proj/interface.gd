@@ -1,16 +1,16 @@
 class_name Interface extends CanvasLayer
-# os botões e painéis: recortes da tela do jogo no navegador, no mesmo lugar e no mesmo tamanho
+# os botões e painéis, no mesmo lugar e no mesmo tamanho do jogo no navegador. O que muda (nomes, barras, hora) é desenhado aqui; os botões fixos ainda são recortes
 var jogo;var LW:=360.0;var LH:=658.0;var arr:=false;var joy:=Vector2.ZERO;var pula:=false;var toque:=true
 var D:Dictionary;var fmt:="";var tl:="ini";var E:Dictionary={};var esc:=1.0;var tex:Texture2D;var fundo:Texture2D
 var cg:=Carregando.new();var pn:=Painel.new();var fr:FontFile;var fb:FontFile;var pai:=Control.new();var med:=Control.new();var fn:FontFile;var ft:FontFile
-var ded:={};var aperta:="";var perto:=false;var gr:=0;var mostra_int:=false
-var av:="";var avT:=0.0;var esm:=1.0
+var ded:={};var aperta:="";
+var av:="";var avP:="";var avT:=0.0;var esm:=1.0;var trava:=false;var rec:="";var nomes:=Control.new();var IC={};var TI={};var tHud:=0.0;var hud:=""
 const FIXO=["bolsa","auB","onJ","bInt"]
 # medidor: guarda o tempo dos quadros dos últimos segundos
 var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=0;var fP:=0;var tP:=0.0
 func _ready()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
-	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(pai);add_child(med);add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(med);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
 	tl=m;ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
@@ -23,7 +23,7 @@ func mede()->void:
 	var pe=s.x<s.y*1.05;fmt="pe" if pe else("deitado" if toque else "pc");var f=D[fmt]
 	esc=minf(s.x/360.0,s.y/600.0) if pe else(minf(s.y/360.0,s.x/640.0) if toque else minf(s.y/720.0,s.x/1100.0));LW=s.x/esc;LH=s.y/esc
 	tex=load("res://ui/%s_%s.png"%[fmt,tl]);fundo=load("res://ui/%s_fundo.png"%fmt);E={}
-	for k in f[tl]:
+	E={};for k in f[tl]:
 		var e=f[tl][k];var c=e.c;var r=e.r if e.r else e.c;var cx=r[0]+r[2]/2;var cyy=r[1]+r[3]/2;var dx=0.0;var dy=0.0
 		if tl=="ini" and pe or k in FIXO or fmt=="pc" and k in["fazB","obA","mocB0","mocB1"]:dx=(LW-f.W)/2
 		elif cx>f.W*.6 and tl=="jogo":dx=LW-f.W
@@ -37,11 +37,12 @@ func mede()->void:
 		var b=E.beta.r;var j=E.jogar.r;jogo.livre=Rect2(0,b.end.y+6,LW,maxf(40,j.position.y-10-b.end.y-6)) if pe else Rect2(j.end.x,0,LW-j.end.x,LH)
 	var ng=minf(1.0,1.5/dpr()) if toque else 1.0;var res=[minf(.6,1.0/dpr()) if toque else .75,ng,1.0][jogo.cfg.nit] if jogo.cfg.nit<3 else ng;var mudou=esm!=res;get_viewport().scaling_3d_scale=res;esm=res
 	pai.queue_redraw();med.queue_redraw();cg.queue_redraw();pn.monta();if jogo.M and not jogo.carr:jogo.lod()
+	TI={} if TI.size()>60 else TI
 func caixa(c:Control,r:Rect2,cor:Color,raio:float,borda:=Color(0,0,0,0),lb:=1.0)->void:
 	var s=StyleBoxFlat.new();s.bg_color=cor;s.set_corner_radius_all(int(raio*esc));if borda.a>0:s.border_color=borda;s.set_border_width_all(maxi(1,int(lb*esc)))
 	c.draw_style_box(s,Rect2(r.position*esc,r.size*esc))
-func larg(f:Font,t:String,s:float)->float:return f.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,int(s*esc)).x/esc
-func texto(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:c.draw_string(f,p*esc,t,HORIZONTAL_ALIGNMENT_LEFT,-1,int(s*esc),cor)
+func larg(f:Font,t:String,s:float)->float:return f.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(1,int(s*esc))).x/esc
+func texto(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:c.draw_string(f,p*esc,t,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(1,int(s*esc)),cor)
 func quebra(f:Font,t:String,s:float,w:float)->Array:
 	var l=[];var a=""
 	for q in t.split(" "):
@@ -53,17 +54,110 @@ func _quad(k:String,f:=1.0)->void:
 	if not E.has(k):return
 	var e=E[k];var c=e.c;if f!=1.0:var m=e.r.get_center();c=Rect2(m+(c.position-m)*f,c.size*f)
 	pai.draw_texture_rect_region(tex,Rect2(c.position*esc,c.size*esc),e.a)
+func recado(t:String)->void:
+	rec=t;pai.queue_redraw();if pn.visible:pn.monta()
+# ícone do jogo no tamanho pedido: o desenho é o mesmo do navegador, pintado na hora no tamanho da tela
+func ico(k:String,px:float)->Texture2D:
+	var n=maxi(8,int(ceilf(px*esc)));var c=k+str(n)
+	if not TI.has(c):
+		var v=IC.i.get(k,"");if v=="":return null
+		if not v.begins_with("<svg"):v=IC.a.replace("aria-hidden=\"true\"","xmlns=\"http://www.w3.org/2000/svg\"")+v+("</g></svg>" if IC.a.contains("<g") else "</svg>")
+		elif not v.contains("xmlns"):v=v.replace("<svg","<svg xmlns=\"http://www.w3.org/2000/svg\"")
+		TI[c]=svg(v.replace("currentColor","#fdf3e0"),n,24.0)
+	return TI[c]
+func svg(t:String,n:int,vb:float)->Texture2D:
+	var im=Image.new();if im.load_svg_from_string(t,n/vb)!=OK:return null
+	return ImageTexture.create_from_image(im)
+func poe_ico(c:Control,k:String,r:Rect2)->void:
+	var t=ico(k,r.size.x);if t:c.draw_texture_rect(t,Rect2(r.position*esc,r.size*esc),false)
+# o retrato redondo, com as cores que a pessoa escolheu
+func retrato(f:int,v:Array,sl:int,px:float)->Texture2D:
+	var n=int(ceilf(px*esc));var c="r%d%d%s%d"%[f,sl,str(v),n];if TI.has(c):return TI[c]
+	var C=Pessoa.V.cor;var p=C.pele[v[0]];var h=C.cab[v[1]];var k=int(v[2])&31;var ch=int(v[2])>>5;var ca=f==0 and k==1;var le=C.len[v[5]];var t='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" fill="#7fc4d6"/><path fill="#e9d29a" d="M0 78q50-14 100 0v22H0z"/>'
+	if (k<3 if f else k==2 or k==7):t+='<path fill="%s" d="M27 42q-6 34 4 44h38q10-10 4-44z"/>'%h
+	elif k==6:t+='<ellipse cx="50" cy="41" rx="31" ry="27" fill="%s"/>'%h
+	elif f and k==5:t+='<path fill="%s" d="M29 48q-20 4-14 34q12-6 16-28zM71 48q20 4 14 34q-12-6-16-28z"/>'%h
+	t+='<path fill="%s" d="M16 100q2-24 24-27h20q22 3 24 27z"/><path fill="#f6eedc" d="M42 73h16l-8 15z"/><path fill="%s" d="M43 62h14v13q-7 6-14 0z"/><path fill="%s" d="M37 71q13 9 26 0l2 7q-15 9-30 0z"/><rect x="30" y="34" width="40" height="33" rx="16" fill="%s"/>'%[C.cam[v[3]],p,le,p]
+	if not ca:t+='<path fill="%s" d="M29 48q-1-16 6-18h30q7 2 6 18l-5-9H34z"/>'%h
+	t+='<circle cx="42" cy="52" r="2.7" fill="#2a1a14"/><circle cx="58" cy="52" r="2.7" fill="#2a1a14"/><path d="M44 60q6 4 12 0" stroke="#7a3b2c" stroke-width="2" fill="none" stroke-linecap="round"/>'
+	if ch==1:t+=('<path fill="%s" d="M43 30l1-20 5 7 4-9 3 10 4-3-3 17z"/>'%h if f==0 and k==4 else "")+'<path fill="%s" d="M30 %dq-1-24 20-24t20 24q-20-9-40 0z"/>'%[p if ca else h,46 if ca else 42]
+	elif ch==2:t+='<path fill="%s" d="M27 41q0-26 23-26t23 26q-23-7-46 0z"/><path fill="%s" d="M71 38l12 6-3 5 2 8-12-14z"/>'%[le,le]
+	elif ch==3:t+='<path fill="%s" d="M29 38q0-23 21-23t21 23q-21-5-42 0z"/><path fill="%s" d="M32 36q26-6 50 4q-2 5-6 4-20-8-42-2z"/>'%[le,le]
+	else:t+='<ellipse cx="50" cy="35" rx="37" ry="7.5" fill="#dcbd78"/><path fill="%s" d="M31 34q1-20 19-20t19 20q-19 5-38 0z"/><path fill="%s" d="M31 33q19 6 38 0l-.6-5q-18 5-36.8 0z"/>'%[Pessoa.V.cha[sl%4],le]
+	TI[c]=svg(t+"</svg>",n,100.0);return TI[c]
+func _sombreado(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:texto(c,f,p+Vector2(0,1.2),t,s,Color(0,.08,.12,.55));texto(c,f,p,t,s,cor)
 func _pinta()->void:
 	if tl=="ini":
+		if jogo.vis!=null:return
 		pai.draw_texture_rect(fundo,Rect2(0,0,LW*esc,LH*esc),false)
-		for k in["logo","frase","beta","jogar","pers","ajuda","rank","priv"]:_quad(k,.96 if aperta==k else 1.0)
+		for k in["logo","frase","beta"]:_quad(k)
+		var tem=jogo.rd.conta!="";var r:Rect2=E.jogar.r;var ap=aperta=="jogar" and not trava;var q=Rect2(r.position+Vector2(0,4 if ap else 0),r.size-Vector2(0,5));caixa(pai,Rect2(r.position+Vector2(0,5),r.size-Vector2(0,5)),Color("4a2a1a") if trava else Color("9c3514"),20);caixa(pai,q,Color("7d5a4a") if trava else Color("f4744a"),20);caixa(pai,Rect2(q.position,Vector2(q.size.x,q.size.y*.5)),Color(1,.75,.6,.12),20)
+		var a=q.size.y-12;var cor=Color("ffe9d6") if trava else Color("2a0a02")
+		if tem:
+			var c=(q.position+Vector2(8+a/2,q.size.y/2))*esc;pai.draw_circle(c,a/2*esc,Color("fff1d2"));var im=retrato(jogo.rd.fem,Pessoa.vis_ok(jogo.rd.vis,jogo.rd.cor),jogo.rd.cor,a-5);if im:disco(pai,im,c,(a/2-2.5)*esc)
+			texto(pai,ft,q.position+Vector2(a+24,q.size.y*.46),"Jogar",24,cor);texto(pai,fb,q.position+Vector2(a+24,q.size.y*.76),jogo.rd.nome if jogo.rd.nome!="" else "Náufrago",16,cor)
+			var z=q.end+Vector2(-26,-q.size.y/2);pai.draw_polyline(PackedVector2Array([(z+Vector2(-4,-8))*esc,(z+Vector2(4,0))*esc,(z+Vector2(-4,8))*esc]),cor,2.6*esc,true)
+			_quad("pers",.96 if aperta=="pers" else 1.0)
+		else:texto(pai,ft,q.get_center()+Vector2(-larg(ft,"Jogar",28)/2,10),"Jogar",28,cor)
+		var on=jogo.rd.on;var tx=rec if rec!="" else("" if on<0 else "Ninguém jogando agora" if on==0 else "%d jogando agora"%on);var y=(E.pers.r.end.y if tem else r.end.y)+20
+		if tx!="":
+			var l=quebra(fb,tx,14,r.size.x);for i in l.size():
+				var w=larg(fb,l[i],14);var x=r.position.x+(r.size.x-w)/2;_sombreado(pai,fb,Vector2(x,y+i*18),l[i],14,Color("fff1d2"))
+				if i==0 and rec=="":pai.draw_circle(Vector2(x-11,y-5)*esc,4*esc,Color("6fe09b") if on>0 else Color("b9c9cf"))
 		return
-	for k in["vida","tempo","mapaB","onJ","menuB","chatB","atzH","misB","cht","meta0","mb%d"%gr,"bolsa","auB","mocB1" if gr else "mocB0","obA","fazB","joy","bBate","bPula","bFur"]:_quad(k,.92 if aperta==k else 1.0)
+	if jogo.vis!=null:return
+	_vida();_tempo()
+	var n=maxi(jogo.rd.on,1);var t="%d jogando"%n;var o=E.onJ.r;var w=larg(fb,t,13)+34;var b=Rect2(LW/2-w/2,o.position.y,w,22);caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
+	for k in["menuB","joy","bBate","bPula"]:_quad(k,.92 if aperta==k else 1.0)
 	if E.has("bola"):
 		var e=E.bola;pai.draw_texture_rect_region(tex,Rect2((e.c.position+Vector2(joy.x,-joy.y)*36.0)*esc,e.c.size*esc),e.a)
-	if perto:_quad("bInt",.92 if aperta=="bInt" else 1.0)
+	if jogo.dor>0:pai.draw_rect(Rect2(0,0,LW*esc,LH*esc),Color(.75,.05,.02,clampf(jogo.dor,0,1)*.28))
+func disco(c:Control,im:Texture2D,m:Vector2,r:float)->void:
+	var p=PackedVector2Array();var u=PackedVector2Array()
+	for i in 40:var a=i*TAU/40;p.append(m+Vector2(cos(a),sin(a))*r);u.append(Vector2(.5+cos(a)*.5,.5+sin(a)*.5))
+	c.draw_colored_polygon(p,Color.WHITE,u,im)
+func _vida()->void:
+	var r=E.vida.r;caixa(pai,r,Color("04202c",.58),13,Color(1,1,1,.12));var pd=8.0 if fmt!="pc" else 11.0;var x=r.position.x+pd;var y=r.position.y+pd-1;var h=(r.size.y-pd*2+2)/4.0;var it=13.0 if fmt!="pc" else 15.0;var s=11.0 if fmt!="pc" else 13.0;var wn=24.0 if fmt!="pc" else 30.0;var mx=140.0 if J("lar") else 100.0
+	for o in[["vida",jogo.hp,mx,"e8402c"],["fome",jogo.fome,100.0,"ee8b26"],["sede",jogo.sede,100.0,"3a9be0"]]:
+		var m=y+h/2;poe_ico(pai,o[0],Rect2(x,m-it/2,it,it));var bx=x+it+6;var bw=r.end.x-pd-wn-bx;var hb=7.0 if fmt!="pc" else 9.0;caixa(pai,Rect2(bx,m-hb/2,bw,hb),Color("00161f",.62),hb/2);var k=clampf(o[1]/o[2],0,1);if k>.02:caixa(pai,Rect2(bx,m-hb/2,maxf(hb,bw*k),hb),Color(o[3]),hb/2);caixa(pai,Rect2(bx+1,m-hb/2+1,maxf(hb,bw*k)-2,hb*.3),Color(1,1,1,.22),hb*.15)
+		var t=str(roundi(o[1]));texto(pai,fb,Vector2(r.end.x-pd-larg(fb,t,s),m+s*.36),t,s,Color("fdf3e0"));y+=h
+	var n=nivel(float(jogo.J.get("xp",0)));var t="Nível %d"%n[0];var m=y+h/2;texto(pai,fb,Vector2(x,m+s*.36),t,s,Color("fdf3e0"));var bx=x+larg(fb,t,s)+7;var bw=r.end.x-pd-bx;caixa(pai,Rect2(bx,m-2,bw,4),Color("00161f",.62),2);if n[1]>.02:caixa(pai,Rect2(bx,m-2,maxf(4,bw*n[1]),4),Color("ffcf6b"),2)
+func J(k:String)->bool:var f=jogo.J.get("f");return f is Dictionary and bool(f.get(k,0))
+# nível e quanto falta para o próximo, pela experiência (a conta de NIV, em mundo.js)
+static func nivel(x:float)->Array:
+	var n=1
+	while n<200 and x>=base(n+1):n+=1
+	return [n,clampf((x-base(n))/maxf(1,base(n+1)-base(n)),0,1)]
+static func base(n:int)->float:return 50.0*(n-1)*(n-1)
+func _tempo()->void:
+	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu="Mar aberto" if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(LW-w-6,a.position.y,w,38);caixa(pai,r,Color("04202c",.45),11)
+	var x=r.get_center().x-wh/2;poe_ico(pai,"solz" if jogo.dia.d<.67 else "lua",Rect2(x,r.position.y+4,15,15));texto(pai,ft,Vector2(x+19,r.position.y+17),h,16,Color("ffe3ae"));texto(pai,fb,Vector2(r.get_center().x-wl/2,r.position.y+31),lu,12,Color("fdf3e0"))
+const NOMES={"mata":"Mata Fechada","naufragio":"Naufrágio","gelo":"Ilha Gelada","vulcao":"Vulcão Negro","meteoro":"Ilha do Meteoro","fantasma":"Navio Fantasma","colosso":"Ilha do Colosso","lua":"Meia-Lua","atol":"Atol","gemeas":"Ilhas Gêmeas","canion":"Cânion","geleira":"Geleira","garra":"A Garra","abismo":"Abismo"}
+# ───────── nomes em cima de cada pessoa e de cada ilha: desenhados por cima da imagem, no tamanho da tela
+const CORES=["ff7f61","62b0ff","c9a2ff","6fe09b"]
+func _pinta_nomes()->void:
+	if tl!="jogo" or jogo.carr or jogo.vis!=null:return
+	var cam:Camera3D=jogo.cam;var c=cam.position;var alt=18.0 if toque else 21.5;var ag=Time.get_unix_time_from_system()
+	for I in jogo.M.L:
+		if I.m==null or I.d==null or I.i==jogo.minha:continue
+		var d=Vector2(c.x-I.x,c.z-I.z).length();if d<30 or d>470:continue
+		var p=Vector3(I.x,minf(I.m.topo,8)+13-I.sink,I.z);if cam.is_position_behind(p):continue
+		var o=clampf((470-d)/90.0,0,1);var q=cam.unproject_position(p)/esc;var n=Rede.limpa(str(I.d.get("n","")));var s="iniciante" if I.d.get("c") else "escudo de "+("%d h"%ceili(I.d.s/60.0) if I.d.s>=60 else "%d min"%int(I.d.s)) if float(I.d.get("s",0))>0 else "online" if I.d.get("o") else "fora do mar";var nv=str(int(I.d.get("v",1)));var w=maxf(larg(fb,n,11)+26,larg(fb,s,8))+14;var r=Rect2(q.x-w/2,q.y-28,w,28);caixa(nomes,r,Color("2a180c",.88*o),7);var wn=larg(fb,n,11);var x=q.x-(wn+18)/2;texto(nomes,fb,Vector2(x,r.position.y+12.5),n,11,Color(Color("ffe9bf"),o));var m=Vector2(x+wn+11,r.position.y+9)
+		nomes.draw_circle(m*esc,6.5*esc,Color(Color("ff6b4a"),o));texto(nomes,fb,m+Vector2(-larg(fb,nv,7.5)/2,2.8),nv,7.5,Color(Color("2a0a02"),o));texto(nomes,fb,Vector2(q.x-larg(fb,s,8)/2,r.position.y+23.5),s,8,Color(Color("6fe09b") if I.d.get("o") else Color("c9d8dd"),o))
+	var l=[]
+	for P in jogo.gt.l.values():
+		if P.p and P.p.visible and P.n!="" and P.fu==0 and P.dc>4.5 and P.dc<45:l.append(P)
+	l.sort_custom(func(a,b):return a.dc>b.dc)
+	for P in l:placa(P.n,P.slot,P.alto,alt-4.0*Mundo.ss(20,90,P.dc),P.rub>ag,P.imu>ag,P.st,P.lv,.5 if P.f&4 else 1.0)
+	if jogo.J.get("n"):placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
+func placa(n:String,sl:int,p:Vector3,h:float,rub:bool,imu:bool,st:bool,lv:bool,o:float)->void:
+	var cam:Camera3D=jogo.cam;if cam.is_position_behind(p):return
+	var q=cam.unproject_position(p)/esc;var k=h/56.0;var s=36*k;var w=larg(fb,n,s)+34*k;var r=Rect2(q.x-w/2,q.y-h+4*k,w,48*k);caixa(nomes,r,Color("3a0606",.9*o) if rub else Color("2a180c",.85*o),16*k,Color("ff4a35",o) if rub else Color("86e2ff",o) if imu else Color(0,0,0,0),3*k);texto(nomes,fb,Vector2(q.x-larg(fb,n,s)/2,r.get_center().y+s*.35),n,s,Color(Color("ff6a55") if rub else Color("d5f6ff") if imu else Color(CORES[sl]),o));var y=r.position.y
+	if st:var a=h*.72;texto(nomes,ft,Vector2(q.x-larg(ft,"Staff",a)/2,y-2),"Staff",a,Color("ffd23f"));y-=a+2
+	if lv:var a=h*.62;var b=larg(fb,"LIVE",a)+10;caixa(nomes,Rect2(q.x-b/2,y-a-5,b,a+3),Color("ec1622"),4);texto(nomes,fb,Vector2(q.x-larg(fb,"LIVE",a)/2,y-5.5),"LIVE",a,Color.WHITE)
 func _txt(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:c.draw_string(f,p*esc,t,HORIZONTAL_ALIGNMENT_LEFT,-1,int(s*esc),cor)
 func _pinta_med()->void:
+	if jogo.vis!=null:pinta_av();return
 	var g=jogo.tst;var r=ret_med()
 	if g!=null:
 		var t="Teste de FPS: %s"%jogo.UN[g.q];var w=maxf(230,larg(fb,t,15)+36);var q=Rect2(LW/2-w/2,LH*.16,w,52);caixa(med,q,Color("04202c",.86),14);texto(med,fb,Vector2(LW/2-larg(fb,t,15)/2,q.position.y+21),t,15,Color("ffe27a"));var k=clampf((g.q+g.t/jogo.SEG)/3.0,0,1);caixa(med,Rect2(q.position.x+16,q.position.y+32,w-32,8),Color(1,1,1,.18),4);caixa(med,Rect2(q.position.x+16,q.position.y+32,maxf(8,(w-32)*k),8),Color("f5b861"),4)
@@ -77,20 +171,23 @@ func linha2(p:Vector2)->void:
 	else:
 		_txt(med,fn,p+Vector2(9,42),"Configurações",12.5,Color("fff6e2"));_txt(med,fn,p+Vector2(104,42),jogo.UN[jogo.cfg.q]+"  >",11.5,Color("9fd8e6"))
 func pinta_av()->void:
-	if avT>0:
-		var w=fn.get_string_size(av,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x;var q=Rect2(LW/2-w/2-14,LH*.40,w+28,34);var s=cx.duplicate();s.bg_color.a=.9;med.draw_style_box(s,Rect2(q.position*esc,q.size*esc));_txt(med,fn,q.position+Vector2(14,22),av,13,Color.WHITE)
+	if avT<=0 or av=="":return
+	var L=quebra(fb,avP,13.5,minf(LW-60,380)) if avP!="" else [];var w=larg(ft,av,19);for l in L:w=maxf(w,larg(fb,l,13.5))
+	var o=clampf(avT/.35,0,1);var q=Rect2(LW/2-w/2-18,LH*(.20 if fmt=="pe" else .17),w+36,34+L.size()*18.0);caixa(med,q,Color("04202c",.82*o),14,Color(1,1,1,.14*o));texto(med,ft,Vector2(LW/2-larg(ft,av,19)/2,q.position.y+23),av,19,Color(Color("ffe3ae"),o))
+	for i in L.size():texto(med,fb,Vector2(LW/2-larg(fb,L[i],13.5)/2,q.position.y+41+i*18),L[i],13.5,Color(Color("fdf3e0"),o))
 var cx:=StyleBoxFlat.new()
 func ret_med()->Rect2:
 	cx.bg_color=Color("04202c",.72);cx.set_corner_radius_all(int(10*esc))
 	if tl=="ini":return Rect2(LW-176,E.priv.r.position.y-12,160,50) if fmt=="pe" else Rect2(LW-170,10,160,50)
 	if fmt=="deitado":return Rect2(LW-166,128,160,50)
 	var b=E.cht.r if fmt!="pc" else E.meta0.r;return Rect2(b.position.x,b.end.y+6,160,50)
-func avisa(t:String)->void:av=t;avT=2.2;med.queue_redraw()
+func avisa(t:String,p:="",s:=2.6)->void:av=t;avP=p;avT=s;med.queue_redraw()
 func _process(dt:float)->void:
 	tP-=dt
 	if ign>0:ign-=minf(dt,.1)      # os primeiros 2 segundos, ainda carregando, não contam
 	else:tq[iq]=dt;iq=(iq+1)%tq.size();nq=mini(nq+1,tq.size())
-	if avT>0:avT-=dt;if avT<=0:med.queue_redraw()
+	if avT>0:avT-=dt;if avT<.4:med.queue_redraw()
+	nomes.queue_redraw()
 	if tP<=0:
 		tP=.5;var n=mini(nq,tq.size());if n<3:return
 		var s=0.0;var l=PackedFloat32Array();var i=iq;var u=0.0;var c=0
@@ -98,12 +195,13 @@ func _process(dt:float)->void:
 			i=(i-1+tq.size())%tq.size();var v=tq[i];if s+v>8.0:break
 			s+=v;l.append(v);if u<.5:u+=v;c+=1
 		l.sort();fA=roundi(c/maxf(u,1e-5));fM=roundi(l.size()/maxf(s,1e-5));fP=roundi(1.0/maxf(l[int((l.size()-1)*.99)],1e-5));med.queue_redraw()
-	if tl=="jogo":
-		var p=jogo.item_perto();if (p!=null)!=perto:perto=p!=null;pai.queue_redraw()
+	tHud-=dt
+	if tl=="jogo" and tHud<=0:
+		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
 func _acha(p:Vector2)->String:
-	if jogo.cfg.fps and ret_med().has_point(p):return "med"
-	for k in(["jogar","pers","ajuda","rank","priv"] if tl=="ini" else["bInt","bBate","bPula","bFur","menuB","chatB","atzH","misB","mapaB","fazB","obA","auB","mocB0","bolsa","cht","onJ"]):
-		if k=="bInt" and not perto or not E.has(k):continue
+	if jogo.cfg.fps and jogo.vis==null and ret_med().has_point(p):return "med"
+	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB"]):
+		if not E.has(k) or k=="pers" and jogo.rd.conta=="":continue
 		var r=E[k].r
 		if k in["bBate","bPula","bFur","bInt"]:
 			if p.distance_to(r.get_center())<r.size.x/2+6:return k
@@ -121,7 +219,6 @@ func _abaixa(id:int,q:Vector2)->void:
 	if k=="joy":_joy(p)
 	elif k=="bPula":pula=true
 	elif k=="bBate":jogo.bate()
-	elif k=="bInt":jogo.pega_item()
 	elif k==""and tl=="ini":arr=true
 func _solta(id:int)->void:
 	if not ded.has(id):return
@@ -132,15 +229,18 @@ func _solta(id:int)->void:
 		aperta="";pai.queue_redraw()
 		match d.k:
 			"med":jogo.som("clique");pn.abre("cfg")
-			"jogar":jogo.som("clique");jogo.vai("jogo")
+			"jogar":
+				if not trava:jogo.som("clique");jogo.entra()
+			"pers":
+				if not trava:jogo.som("clique");jogo.abre_visual()
 			"menuB":jogo.som("clique");pn.abre("cfg")
-			"bBate","bPula","bInt":pass
-			_:jogo.som("clique");avisa("Este botão não faz parte do teste")
 	elif d.k=="" and tl=="jogo" and not toque and d.m<5:jogo.bate()
 func _move(id:int,q:Vector2)->void:
 	if not ded.has(id):return
 	var p=q/esc;var d=ded[id];var v=p-d.p;d.p=p;d.m+=absf(v.x)+absf(v.y)
-	if d.k=="pn":pn.move(p);return
+	if d.k=="pn":
+		if pn.solto(p,v):return
+		pn.move(p);return
 	if d.k=="joy":_joy(p);return
 	if d.k!="":return
 	if tl=="ini":jogo.gir+=v.x*.012;return
@@ -168,17 +268,17 @@ func _input(e:InputEvent)->void:
 		if jogo.tst!=null:
 			if e.physical_keycode==KEY_ESCAPE:jogo.tst=null
 			return
-		if pn.modo!="" and e.physical_keycode==KEY_ESCAPE:pn.abre("");return
-		if e.physical_keycode==KEY_E:jogo.pega_item()
-		elif e.physical_keycode==KEY_F:jogo.bate()
+		if pn.modo!="" and e.physical_keycode==KEY_ESCAPE:pn.volta();return
+		if pn.modo!="":return
+		if e.physical_keycode==KEY_F:jogo.bate()
 		elif e.physical_keycode==KEY_ESCAPE:pn.abre("cfg")
 		elif e.physical_keycode==KEY_F11:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
-		elif e.physical_keycode in[KEY_ENTER,KEY_KP_ENTER] and tl=="ini":jogo.vai("jogo")
+		elif e.physical_keycode in[KEY_ENTER,KEY_KP_ENTER] and tl=="ini" and not trava:jogo.entra()
 func _notification(w:int)->void:
 	if w==NOTIFICATION_WM_GO_BACK_REQUEST:
 		if jogo.carr:return
 		if jogo.tst!=null:jogo.tst=null
-		elif pn.modo!="":pn.abre("")
+		elif pn.modo!="":pn.volta()
 		elif tl=="jogo":pn.abre("cfg")
 		else:get_tree().quit()
 	elif w==NOTIFICATION_APPLICATION_FOCUS_OUT:ded.clear();joy=Vector2.ZERO;aperta="";if is_node_ready():pai.queue_redraw()

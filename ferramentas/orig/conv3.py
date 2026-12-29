@@ -94,9 +94,8 @@ def faz(E,I,Q,E0,I0):
         if ti in TAM_C:
             for i in viv:
                 m=M[i*16:i*16+16];x,y,z=map(float,m[12:15]);sc=math.hypot(m[0],m[1],m[2]);gx=(alt(x+.7,z)-alt(x-.7,z))/1.4;gz=(alt(x,z+.7)-alt(x,z-.7))/1.4
-                r=TAM_C[ti][0]*sc;MA.append(([r,0,0,x, gx*r,1,gz*r,y+.05+.045, 0,0,r,z, 1,1,1,TAM_C[ti][1], 0,0,0,0],so_id[i] if so_id else -1))
-                r=TAM_M[ti][0]*sc;a_=TAM_M[ti][1]*sc;d=a_*PU;a=1+a_*PU*.3/r;X=x+UX*d;Zz=z+UZ*d;sx=gx*UX+gz*UZ;sz=-gx*UZ+gz*UX
-                ML.append(([UX*r*a,0,-UZ*r,X, sx*r*a,1,sz*r,y+.05+gx*(X-x)+gz*(Zz-z)+.045, UZ*r*a,0,UX*r,Zz, 1,1,1,TAM_M[ti][2], 0,0,0,0],so_id[i] if so_id else -1))
+                ix_=so_id[i] if so_id else -1;linha=lambda t,al:([1,0,0,x, 0,1,0,y+.05, 0,0,1,z, 1,1,1,t[-1], t[0]*sc,al,gx,gz],ix_)
+                MA.append(linha(TAM_C[ti],0));ML.append(linha(TAM_M[ti],TAM_M[ti][1]*sc))
         if ti in ARV:
             for i in viv:
                 b=dict(t='mm',b=poe(inst(M,C,[i],cu)),q=1,som=0,lo='arv',ix=[so_id[i]]);PO.append({**b,'m':pg,'mat':mat,'nv':0})

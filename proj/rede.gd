@@ -1,0 +1,94 @@
+class_name Rede extends Node
+# a conversa com o servidor: entrar, voltar quando cai, a conta guardada neste aparelho e o relógio
+const PROTOCOLO=73;const CASA="216-128-172-27.sslip.io"
+var jogo;var url:="wss://"+CASA+"/ws";var site:="https://"+CASA
+var ws:WebSocketPeer=null;var ligado:=false;var parou:=true;var esp:=.8;var tR:=0.0;var foi:=false;var t0:=0.0
+var conta:="";var nome:="";var fem:=0;var vis=null;var cor:=0;var muda:=false       # muda: a pessoa mexeu no personagem e o servidor ainda não sabe
+var difH:=0.0;var ep:=0;var eu:=0;var pausa:=0.0;var tP:=0.0;var rtt:=[];var tEnv:=0.0;var ult:="";var quieto:=0;var ngolpe:=0;var on:=-1;var tOn:=0.0
+func _ready()->void:
+	if jogo.args.has("serv"):var s=jogo.args.serv;url="ws://%s/ws"%s;site="http://%s"%s
+	le()
+# ───────── a conta: o código abre a ilha da pessoa. Fica só na pasta do aplicativo, que os outros aplicativos não leem, e nunca aparece na tela
+func arq()->String:return "user://conta%s.json"%jogo.args.get("conta","")
+func le()->void:
+	if not FileAccess.file_exists(arq()):return
+	var d=JSON.parse_string(FileAccess.get_file_as_string(arq()))
+	if d is Dictionary:conta=str(d.get("c",""));nome=str(d.get("n",""));fem=int(d.get("f",0));vis=d.get("v");cor=int(d.get("s",0))
+func guarda()->void:
+	var a=arq();var f=FileAccess.open(a+".novo",FileAccess.WRITE);if f==null:return
+	f.store_string(JSON.stringify({"c":conta,"n":nome,"f":fem,"v":vis,"s":cor}));f.close();DirAccess.rename_absolute(a+".novo",a)
+func agora()->float:return Time.get_unix_time_from_system()+difH      # segundos, no relógio do servidor
+func ms()->float:return Time.get_ticks_usec()/1000.0
+# ───────── ligar e cair
+func liga()->void:
+	parou=false;ligado=false;tR=0;ws=WebSocketPeer.new();ws.inbound_buffer_size=1<<22;ws.outbound_buffer_size=1<<18;ws.max_queued_packets=4096;foi=false;t0=ms()
+	if ws.connect_to_url(url)!=OK:ws=null;caiu(-1)
+func desliga()->void:
+	parou=true;ligado=false;if ws:ws.close();ws=null
+func manda(o:Dictionary)->void:if ws and ws.get_ready_state()==WebSocketPeer.STATE_OPEN:ws.send_text(JSON.stringify(o))
+func _process(dt:float)->void:
+	if tR>0:
+		tR-=dt;if tR<=0 and not parou:liga()
+	tOn-=dt;if tOn<=0:tOn=20.0;quantos()
+	if ws==null:return
+	ws.poll();var s=ws.get_ready_state()
+	if s==WebSocketPeer.STATE_OPEN:
+		if not foi:
+			foi=true;var o={"a":"oi","v":PROTOCOLO,"fn":fem};if conta!="":o.c=conta
+			if nome!="":o.n=nome
+			if vis:o.vi=vis
+			if muda:o.f=fem
+			manda(o)
+		while ws and ws.get_available_packet_count()>0:
+			var b=ws.get_packet();if not ws.was_string_packet():continue
+			var d=JSON.parse_string(b.get_string_from_utf8());if d is Dictionary:recebe(d)
+		tP-=dt;if ligado and tP<=0:tP=5.0;manda({"q":ms()})
+	elif s==WebSocketPeer.STATE_CLOSED:var c=ws.get_close_code();ws=null;caiu(c)
+	elif s==WebSocketPeer.STATE_CONNECTING and ms()-t0>12000:ws=null;caiu(-1)
+func caiu(c:int)->void:
+	var era=ligado;ligado=false;if parou:return
+	match c:
+		4003:parou=true;jogo.fora("O jogo foi atualizado","Este aplicativo é de uma versão anterior. Instale o APK mais novo para entrar.","");return
+		4005:parou=true;jogo.fora("O jogo está fechado","O jogo está fechado por enquanto. Sua ilha e seus itens estão guardados. Volte mais tarde.","Tentar de novo");return
+		4001:parou=true;jogo.fora("Você ficou parado","Para dar lugar a quem está jogando, você saiu do mar depois de alguns minutos sem se mexer. Está tudo guardado.","Voltar ao jogo");return
+		4002:parou=true;jogo.fora("Ilha aberta em outro lugar","Alguém entrou na sua ilha em outro aparelho.","Jogar aqui");return
+	jogo.sem_rede(c==1012);tR=esp*(.8+randf()*.4) if c!=1012 and pausa<=0 else .5;esp=minf(12.0,esp*1.7)
+# recusas na entrada: param a tentativa e dizem por quê
+func recusa(t:String)->void:desliga();jogo.recusou(t)
+func recebe(d:Dictionary)->void:
+	var t=str(d.get("t",""))
+	match t:
+		"conta":conta=str(d.c);muda=false;guarda()
+		"semconta":conta="";nome="";guarda();recusa("A ilha guardada neste aparelho não existe mais. Comece outra.")
+		"semnome":desliga();jogo.sem_nome(d)
+		"cheio":recusa("Os mares estão cheios agora. Tente de novo em instantes.")
+		"espera":recusa("Muitas ilhas novas saíram desta internet. Tente de novo mais tarde.")
+		"fechado","versao","eis","semgoogle","amigo":pass
+		"pg":
+			var x=ms()-float(d.q);if x>=0 and x<5000:rtt.append(x);if rtt.size()>30:rtt.pop_front()
+		"mar":
+			difH=float(d.s)/1000.0-Time.get_unix_time_from_system();ep=int(d.ep);eu=int(d.eu);esp=.8;ligado=true;pausa=0;muda=false;cor=int(d.get("cor",0));fem=int(d.get("fe",0));var v=d.get("vi");vis=v if v is Array else null;guarda();ult="";jogo.chega("mar",d)
+		_:jogo.chega(t,d)
+func ping()->int:
+	if rtt.is_empty():return -1
+	var o=rtt.duplicate();o.sort();return roundi(o[o.size()/2])
+# ───────── onde estou: 12 vezes por segundo, e só quando algo mudou
+static func r2(v:float)->float:return roundf(v*100.0)/100.0
+func transmite(dt:float,pos:Vector3,yaw:float,vel:float,nada:bool,menu:bool)->void:
+	if not ligado:return
+	tEnv-=dt;if tEnv>0:return
+	tEnv=1.0/12.0;var a=[0,r2(pos.x),r2(pos.y),r2(pos.z),r2(wrapf(yaw,-PI,PI)),r2(vel),2 if nada else 0,ngolpe,r2(pos.x),r2(pos.z),0,-99];var h=1 if menu else 0;var k=str(a)+str(h)+str(ep)
+	if k==ult:
+		quieto+=1;if quieto>4:return
+	else:quieto=0
+	ult=k;a[0]=roundf(ms());manda({"p":a,"h":h,"e":ep,"w":5})
+# ───────── pedidos soltos ao site: quantos estão jogando e se o apelido está livre
+func pede(cam:String,f:Callable)->void:
+	var r=HTTPRequest.new();r.timeout=8;add_child(r);r.request_completed.connect(func(_a,c,_h,b):
+		r.queue_free();var d=JSON.parse_string(b.get_string_from_utf8()) if c==200 else null;f.call(d))
+	if r.request(site+cam)!=OK:r.queue_free();f.call(null)
+func quantos()->void:pede("/saude",func(d):if d is Dictionary:on=int(d.get("jogadores",0));jogo.ui.pai.queue_redraw())
+static func limpa(t:String)->String:
+	var r="";for ch in t:
+		if ch in " _.-" or ch.to_upper()!=ch.to_lower() or ch in "0123456789":r+=ch
+	return r.strip_edges().substr(0,14)
