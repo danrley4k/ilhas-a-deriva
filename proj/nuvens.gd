@@ -1,7 +1,7 @@
 class_name Nuvens extends Node
 # as nuvens da Ultra: de volume, com a luz atravessando, andando com o vento. O céu inteiro é um mapa redondo (sh/nuvemV.gdshader), feito um quadradinho por vez, sem parar o jogo.
 # São três mapas: dois prontos, que se misturam aos poucos na tela, e um sendo feito. No meio, cada um é empurrado pelo vento, e por isso elas andam sem salto (sh/nuvens.gdshaderinc)
-const LADO=2048;const QD=128;const VEL=24.0;const REP=17000.0;const POR_S=45.0      # lado do mapa e do quadradinho em pontos; vento lá em cima em m/s; de quanto em quanto o desenho se repete; quadradinhos por segundo
+const LADO=2048;const QD=128;const VEL=13.0;const REP=17000.0;const POR_S=45.0      # lado do mapa e do quadradinho em pontos; vento lá em cima em m/s; de quanto em quanto o desenho se repete; quadradinhos por segundo
 var jogo;var V:=[];var R:=[];var mt:ShaderMaterial=null;var on:=false
 var qds:=[];var of:=[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO];var A:=0;var B:=1;var C:=2;var k:=0;var ac:=0.0;var rod:=false
 var pq:=SubViewport.new();var mr:ShaderMaterial=null;var ps:=SubViewport.new();var ms:ShaderMaterial=null;var tR:=0;var ceu:ShaderMaterial=null;var parado:=false;var chaos:=[]

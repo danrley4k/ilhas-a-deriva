@@ -163,6 +163,13 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Nuvens mais naturais (0.8.11, 29/12/2026, "As nuvens parece artificial ainda").** `sh/nuvemV.gdshader` e `sh/nuvens.gdshaderinc`. O que denunciava: a base era um corte reto e escuro, a beirada era dura igual em toda a volta, e as do horizonte tinham o mesmo contraste das de perto.
+- A base ondula e emenda com o lado em curva; perto dela a nuvem é rala e se desfaz em fiapos (`bx`).
+- A luz de dentro cai devagar (`1/(1+0.12*o)`), e por isso a parte de baixo é cinza-clara e manchada, não um bloco. De noite ela desce para 0,27.
+- As longe se perdem na névoa, e são um pouco menos.
+- O vento caiu de 24 para 13 m/s: mais natural, e as nuvens de um mapa velho esticam menos.
+- Peso: a luz é medida uma amostra sim, outra não (`i&1`, igual para todos os pontos, para a placa aproveitar). Ficou 4% acima da versão antiga; sem isso eram 66%.
+
 **Coqueiro que piscava e a Ultra em 50 (0.8.10, 29/12/2026, vídeo do dono na 0.8.9).**
 - **Piscava:** a distância de troca de modelo é medida do meio da caixa da malha. Os três modelos tinham caixas diferentes (17 cm entre os meios), e nesse vão nenhum aparecia: sobravam os cocos. `Ilhas.arv_m()` agora põe a mesma `custom_aabb` em todas as malhas do mesmo tipo. **Regra: modelos que se trocam por distância têm de ter a mesma caixa.** Prova: `ferramentas/teste/ensaios/troca_de_modelo.gd`.
 - **50 fps:** três suspeitos, todos da 0.8.9, tratados juntos. (1) O limite do Godot dorme depois de desenhar e antes de entregar, e a hora marcada segurava o quadro mais ainda: faltava folha para a placa. Agora `ritmo.gd` dorme no começo do quadro e a folga da hora marcada caiu de 36,7 para 25 ms. (2) A hora marcada se prova sozinha: 4 s com, 4 s sem, e sai se estiver pior. (3) `directional_shadow_blend_splits` fazia cada ponto até 17 m ler a sombra duas vezes: desligado.
