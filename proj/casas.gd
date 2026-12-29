@@ -1,10 +1,10 @@
 class_name Casas extends Node
 # as casas na tela: pede a malha para a oficina, põe em blocos (só o que aparece vai para a placa), abre as portas e deixa pontilhado o que fica entre a câmera e a pessoa
-var jogo;var of:=Oficina.new();var fol:={}      # fol: a folha da porta de cada nível
+var jogo;var of:=Oficina.new();var ob_:=Obras.new();var fol:={}      # fol: a folha da porta de cada nível
 class Obra extends RefCounted:
 	var I;var raiz:Node3D;var no:Node3D;var bl:=[];var som:MeshInstance3D=null;var pts:={};var ptS:="";var pede:=0;var poe:=[];var q:=-1;var velho:Node3D=null
 var ob:={}
-func _ready()->void:add_child(of)
+func _ready()->void:add_child(of);ob_.of=of;ob_.jogo=jogo;add_child(ob_)
 # guardados aqui: sem ninguém usando o material, o Godot o solta e load() lê o arquivo de novo a cada quadro (foi a queda de 120 para 50 perto da casa na 0.4.0)
 static var MT={}
 static func mt(q:int,f:=false)->ShaderMaterial:
@@ -19,21 +19,25 @@ func pecas(I,l,dn)->void:
 		if l==null or l.is_empty():return
 		I.lar=Lar.new()
 	var m=I.lar.poe(l if l!=null else [],dn if dn is Dictionary else {});if m:monta(I)
+func remonta(I)->void:
+	if I.lar:monta(I)
+	ob_.pede(I);ob_.pede_muro(I)
 func monta(I)->void:
 	if not jogo.il.nos.has(I.i) or I.lar==null:return
 	var o=ob.get(I.i);if o and not is_instance_valid(o.raiz):o=null
 	if I.lar.l.is_empty():
 		if o:tira(I.i)
-		of.pede("larga%d"%I.i,"larga",str(I.i),Callable());capim(I);return
+		of.pede("larga%d"%I.i,"app_larga",str(I.i),Callable());capim(I);return
 	if o==null or o.raiz!=jogo.il.nos[I.i].raiz:o=Obra.new();o.I=I;o.raiz=jogo.il.nos[I.i].raiz;ob[I.i]=o
 	o.pede+=1;var v=o.pede;var l=[];for p in I.lar.l:l.append(p.slice(0,7))
-	capim(I);of.pede("casa%d"%I.i,"casa",{"i":I.i,"c":1 if I.i==jogo.minha else 0,"q":int(jogo.cfg.q),"m":I.rm,"g":I.rg,"l":l,"dn":I.lar.dn},func(r):if r is Dictionary and ob.get(I.i)==o and o.pede==v:chegou(o,r))
+	capim(I);of.pede("casa%d"%I.i,"app_casa",{"i":I.i,"c":1 if I.i==jogo.minha else 0,"q":int(jogo.cfg.q),"m":I.rm,"g":I.rg,"l":l,"dn":I.lar.dn},func(r):if r is Dictionary and ob.get(I.i)==o and o.pede==v:chegou(o,r))
 func tira(i:int)->void:
+	ob_.tira(i)
 	var o=ob.get(i);if o==null:return
 	ob.erase(i);if o.no and is_instance_valid(o.no):o.no.queue_free()
 	if o.velho and is_instance_valid(o.velho):o.velho.queue_free()
 func limpa()->void:
-	of.esquece();for i in ob.keys():tira(i)
+	of.esquece();ob_.limpa();for i in ob.keys():tira(i)
 	fol.clear()
 # a malha ficou pronta: vai para a placa aos poucos, e a casa velha só sai quando a nova está inteira
 func chegou(o:Obra,r:Dictionary)->void:
@@ -67,18 +71,23 @@ func poe_um(o:Obra)->void:
 func alcance(o:Obra)->void:
 	var k=kd();for b in o.bl:
 		if is_instance_valid(b.n):b.n.visibility_range_begin=b.de*k;b.n.visibility_range_end=b.ate*k
-func lod()->void:for o in ob.values():alcance(o)
-func sombras()->void:for o in ob.values():if o.som and is_instance_valid(o.som):o.som.visible=jogo.sombra
+func lod()->void:
+	for o in ob.values():alcance(o)
+	ob_.lod()
+func sombras()->void:
+	for o in ob.values():if o.som and is_instance_valid(o.som):o.som.visible=jogo.sombra
+	ob_.sombras()
 func pronta()->bool:
 	if of.ocupada():return false
 	for o in ob.values():if o.poe.size():return false
-	return true
+	return ob_.pronta()
 func quadro(pos:Vector3,dt:float)->void:
 	var t0=Time.get_ticks_usec()
 	for i in ob.keys():
 		var o=ob[i];if not is_instance_valid(o.raiz):ob.erase(i);continue
 		while o.poe.size() and Time.get_ticks_usec()-t0<2500:poe_um(o)
 		portas(o,pos,dt)
+	ob_.quadro(pos,dt,t0)
 # ───────── o que fica entre a câmera e a pessoa: só esses blocos usam o material que pontilha, porque ele custa mais para a placa. uDe: 1 tudo; 2 só as paredes
 func fura(o:Obra,cam:Vector3,alvo:Vector3,uCD:float,uDe:float)->void:
 	var a=cam-o.raiz.position;var b=alvo-o.raiz.position;var F=mt(o.q,true);var M=mt(o.q);F.set_shader_parameter("uCD",uCD);F.set_shader_parameter("uDe",uDe)
@@ -93,7 +102,7 @@ func dono(I)->bool:return I.i==jogo.minha or I.d==null or I.d.get("n")==null
 func abre(I,pos:Vector3)->bool:return dono(I) or I.lar.no_comodo(pos.x-I.x,pos.z-I.z)
 func folha(nv:int):
 	var q=int(jogo.cfg.q);if fol.has(nv):return fol[nv]
-	fol[nv]=null;of.pede("folha%d"%nv,"folha",{"q":q,"nv":nv},func(r):if r is Dictionary and int(jogo.cfg.q)==q:fol[nv]=Oficina.malha(r.arr))
+	fol[nv]=null;of.pede("folha%d"%nv,"app_folha",{"q":q,"nv":nv},func(r):if r is Dictionary and int(jogo.cfg.q)==q:fol[nv]=Oficina.malha(r.arr))
 	return null
 func portas(o:Obra,pos:Vector3,dt:float)->void:
 	var I=o.I;var L:Lar=I.lar;var D=Vector2(pos.x-I.x,pos.z-I.z).length();var on=D<130 and o.no!=null and o.no.visible
@@ -144,14 +153,16 @@ static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 # ───────── o capim e as flores embaixo do piso somem: não é visto e a placa não desenha
 func capim(I)->void:
 	var n=jogo.il.nos.get(I.i);if n==null or n.perto==null:return
-	var L:Lar=I.lar;var vazio=L==null or L.P.is_empty()
+	var L:Lar=I.lar;var G=I.cap;var vazio=(L==null or L.P.is_empty()) and G.is_empty()
 	for k in n.perto.get_children():
 		if not(k is MultiMeshInstance3D and k.has_meta("lo")) or not k.get_meta("lo")[0] in["capim","flor","enf"]:continue
 		if vazio and not k.has_meta("mm0"):continue
 		var mm:MultiMesh=k.get_meta("mm0") if k.has_meta("mm0") else k.multimesh;var bf=mm.buffer;var w=bf.size()/maxi(1,mm.instance_count);var f=PackedFloat32Array();var c=0;var fora=0
 		for i in(0 if vazio else jogo.quantas(k.get_meta("lo"),mm.instance_count)):
 			var x=bf[i*w+3];var z=bf[i*w+11]
-			if x>L.x0-.2 and x<L.x1+.2 and z>L.z0-.2 and z<L.z1+.2 and L.P.has(Lar.ch(L.cel(x),L.cel(z),0)):fora+=1;continue
+			if L and x>L.x0-.2 and x<L.x1+.2 and z>L.z0-.2 and z<L.z1+.2 and L.P.has(Lar.ch(L.cel(x),L.cel(z),0)):fora+=1;continue
+			var cb=false;for g in G.get(Vector2i(floori(x),floori(z)),[]):if (x-g[0])*(x-g[0])+(z-g[1])*(z-g[1])<g[2]*g[2]:cb=true;break
+			if cb:fora+=1;continue
 			f.append_array(bf.slice(i*w,i*w+w));c+=1
 		if fora==0:
 			if k.has_meta("mm0"):k.multimesh=mm;k.remove_meta("mm0")

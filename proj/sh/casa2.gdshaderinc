@@ -1,5 +1,9 @@
 // casa montada por peças na Alta e na Ultra: o material das pedras (relevo por tipo de superfície) com a luz dos lampiões
+#ifdef HORTA
+render_mode ambient_light_disabled,fog_disabled,specular_disabled,cull_disabled;
+#else
 render_mode ambient_light_disabled,fog_disabled,specular_disabled;
+#endif
 #include "comum.gdshaderinc"
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;uniform float lr_=24.0;varying vec3 vSu;varying vec3 vC;varying vec3 vA;varying float vH;varying float vD;varying float vBr;varying mediump float vG;varying float vNy;global uniform float g_ace;
 #ifdef FURA
@@ -24,13 +28,25 @@ uniform float uCD=5.0;uniform float uDe=0.0;
   if(t==14){vec4 n=texture(uN,u*0.17),m=texture(uN,vec2(u.x*0.85,u.y*1.5)+0.3);float r=smoothstep(0.55,0.98,n.b)*smoothstep(0.55,0.70,n.a);return vec4(0.36*n.a+0.46*m.a+0.26*m.r-0.50*r,r,m.a,m.r);}
   if(t==7){vec4 n=texture(uN,u*0.30);return vec4(0.45*n.r+0.75*n.a,0.0,0.0,0.0);}
   return vec4(0.10*texture(uN,u*0.8).r,0.0,0.0,0.0);}
-void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;vG=COLOR.a*2.0;vNy=NORMAL.y;}
+#ifdef HORTA
+varying mediump float vPl;
+#endif
+void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;vG=COLOR.a*2.0;vNy=NORMAL.y;
+#ifdef HORTA
+	// UV.x: luz, ou, abaixo de 0, quanto o vento leva a folha
+	{float aG=UV.x;vG=max(aG,0.0);vPl=min(1.0,-aG*40.0);if(aG<0.0){vec3 m=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;float w=sin(g_t*1.5+m.x*1.3+m.z*0.9)*0.7+sin(g_t*3.7+m.x*3.1-m.z*2.3+m.y*2.0)*0.3;VERTEX.x-=aG*(w+0.35);VERTEX.z-=aG*(w*0.6+0.25*sin(g_t*2.3+m.x*2.0));VERTEX.y+=aG*abs(w)*0.25;}}
+#endif
+}
 void fragment(){
 #ifdef FURA
 	// entre a câmera e a pessoa a casa fica pontilhada, para não tapar. uDe: 1 tudo; 0 nada; 2 só as paredes
 	{float v=1.0-max(smoothstep(1.2,2.3,length(VERTEX.xy)),smoothstep(uCD-1.1,uCD-0.2,-VERTEX.z));v*=uDe>1.5?1.0-step(0.35,abs(vNy)):uDe;if(v>0.01){vec2 q=mod(floor(FRAGCOORD.xy),4.0);float t=mod(q.x*2.0+q.y*3.0+mod(q.x,2.0)*mod(q.y,2.0)*5.0+floor(q.y*0.5)*6.0,16.0)/16.0;if(t<v*0.92)discard;}}
 #endif
-ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vec3 dc=vC,normal=NORMAL;
+ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;
+#ifdef HORTA
+	if(!FRONT_FACING)NORMAL=-NORMAL;
+#endif
+	vec3 dc=vC,normal=NORMAL;
  vec2 des_=vec2(0.0);int tS=int(vSu.z+0.5);vec2 uS=vSu.xy;float dS=length(VERTEX),pS=max(1.0-smoothstep(16.0,46.0,dS),tS==1?0.5:0.0),hS=0.0,brS=0.0;vec3 a3=dc;
  if(tS==0&&pS>0.01){vec4 g1=texture(uN,uS*0.21),g2=texture(uN,uS*0.693+0.4);dc*=1.0+((g1.a-0.5)*0.9+(g2.r-0.5)*0.5-g1.b*g2.b*0.35)*0.42*pS;}
  else if(tS!=5&&pS>0.01){vec4 nz=texture(uN,uS*0.12);des_=(nz.rg-0.5)*0.03+(nz.a-0.5)*0.09;vec4 hh=relevo(des_,tS,uS);hS=hh.x;
@@ -55,4 +71,8 @@ void light(){int tS=int(vSu.z+0.5);vec3 e=vec3(0.0);float n=dot(NORMAL,LIGHT);
 	if(tS==4||tS==5||tS==6||(tS>10&&tS<14)){float b=max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),so=ATTENUATION*step(0.0,n);
 		if(tS==5){float fr=0.12+0.75*pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0);vec3 rf=reflect(-VIEW,NORMAL),up=VIEW_MATRIX[1].xyz;e=mix(HOR,TOP,clamp(dot(rf,up)*1.4,0.0,1.0))*fr*0.75+SOLC*pow(b,90.0)*0.5*so;}
 		else e=SOLC*vec3(1.0,0.97,0.9)*pow(b,tS==4?26.0:tS==13?46.0:tS==11?20.0:14.0)*vBr*0.16*so;}
+	
+#ifdef HORTA
+	e+=vA*vec3(1.05,1.1,0.7)*SOLC*max(-n,0.0)*0.15*max(vPl,0.0);
+#endif
 	e+=g_ace*(vA*vec3(1.7,0.98,0.42)*min(vG,1.0)+vec3(1.0,0.62,0.22)*max(vG-1.0,0.0));DIFFUSE_LIGHT=fecha(vA,e,n,ATTENUATION,vH,vD);}

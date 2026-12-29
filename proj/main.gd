@@ -212,7 +212,7 @@ func vai(m:String,txt:="")->void:
 	else:
 		for l in L:if l.begins_with("res://g/il/"):il.pre[l]=G[l]
 		var k=0;for I in M.L:
-			il.poe(I);if I.lar:cs.monta(I)
+			il.poe(I);cs.remonta(I)
 			k+=1
 			if k%6==0:ui.cg.poe(.50+.10*k/M.L.size());await get_tree().process_frame
 		il.quadro(pos,0,true)
@@ -226,7 +226,7 @@ func vai(m:String,txt:="")->void:
 		await acha_nit()
 		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar. No máximo 12 segundos: o resto aparece depois
 		if marq==null:
-			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:cs.pecas(M.L[int(d.i)],d.get("p"),d.get("dn"))
+			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:(func():var I=M.L[int(d.i)];cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"))).call()
 		var t0=Time.get_ticks_msec();while not cs.pronta() and Time.get_ticks_msec()-t0<12000:ui.cg.poe(.94+.05*minf(1,(Time.get_ticks_msec()-t0)/8000.0));cs.quadro(pos,.016);await get_tree().process_frame
 	poe_cena(m);carr=false
 	if marq!=null:var x=marq;marq=null;chega_mar.call_deferred(x)
@@ -367,7 +367,7 @@ func chega_mar(d:Dictionary)->void:
 		await vai("jogo","Criando as ilhas")
 	else:
 		for I in muda:
-			il.poe(I);if I.lar:cs.monta(I)
+			il.poe(I);cs.remonta(I)
 		il.quadro(pos,0,true);if muda.size():await fundo_novo()
 		poe_cena("jogo");solta_fila()
 	if not J.is_empty() and float(J.get("xp",0))==0 and novo:ui.avisa("Você naufragou","Não sobrou nada. Olhe em volta: esta ilha é sua.",4.6)
@@ -391,13 +391,23 @@ func recebe(t:String,d:Dictionary)->void:
 		"ilha":ilha(d.r)
 		"det":
 			var I=M.L[int(d.i)];if I.m==null:return
-			cs.pecas(I,d.get("p"),d.get("dn"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
+			cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
 			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
 		"ch":ui.ch.chega(d)
 		"chh":ui.ch.historico(d)
 		"chd":ui.ch.apagou(d)
 		"ams":ui.ch.amigos(d)
-		"pc":cs.pecas(M.L[int(d.i)],d.get("l"),d.get("dn"))
+		"pc":cs.pecas(M.L[int(d.i)],d.get("l"),d.get("dn"));cs.ob_.pede(M.L[int(d.i)])
+		"hr":cs.ob_.coisas(M.L[int(d.i)],d.get("l"))
+		"mw":cs.ob_.muro(M.L[int(d.i)],d,null)
+		"mh":
+			var I=M.L[int(d.i)];var k=int(d.s);if I.mu.has(k):
+				if float(d.h)>0:I.mu[k].h=float(d.h)
+				else:I.mu.erase(k)
+				cs.ob_.pede_muro(I)
+		"mg":
+			var I=M.L[int(d.i)];if int(d.o):I.mua[int(d.s)]=1
+			else:I.mua.erase(int(d.s))
 		"n":il.planta(M.L[int(d.i)],int(d.n),true if d.get("v") else float(d.get("h",0))>0)
 		"m":
 			for e in d.l:
@@ -409,9 +419,11 @@ func ilha(r)->void:
 	var I=M.L[int(r.i)];var era=I.id;var d0=I.d;M.poe(r);var d=I.d
 	if era!=I.id:
 		il.poe(I);if I.m:rd.manda({"a":"dt","i":I.i})
-		if I.lar:cs.monta(I)
+		cs.remonta(I)
 		il.quadro(pos,0,true);fundo_novo()
-	elif il.nos.has(I.i) and il.nos[I.i].perto:il.bau(il.nos[I.i])
+	else:
+		if il.nos.has(I.i) and il.nos[I.i].perto:il.bau(il.nos[I.i])
+		cs.ob_.pede(I)
 	if I.i==minha:return
 	var mesmo=d0!=null and d!=null and d0.n==d.n
 	if d!=null and d.get("o") and not(mesmo and d0.get("o")):ui.avisa(str(d.n)+" entrou no mar","Nível %d"%int(d.get("v",1))+(", iniciante" if d.get("c") else ""),2.6)
@@ -663,6 +675,7 @@ func anda(dt:float)->void:
 			if d<n.y*n.y and d>1e-6:d=sqrt(d);pos.x=n.x+dx/d*n.y;pos.z=n.z+dz/d*n.y
 	for I in M.viz:
 		if I.lar and absf(pos.x-I.x)<62 and absf(pos.z-I.z)<62:var D_=Vector3(I.x,-I.sink,I.z);pos=I.lar.anda(pos-D_,o_-D_,cs.abre(I,pos),chao)+D_
+		if (I.sol.size() or I.mur.size()) and absf(pos.x-I.x)<110 and absf(pos.z-I.z)<110:var D_=Vector3(I.x,-I.sink,I.z);pos=cs.ob_.anda(I,pos-D_,o_-D_,I.altura(pos.x,pos.z),pos)+D_
 	bateu_p-=dt;var h=M.chao_de(pos.x,pos.z,pos.y,yc);var fundo=h<-.4;var ag=M.onda(pos.x,pos.z,uT,true) if fundo else -99.0;var era=nada;nada=h<ag-1.15 and pos.y<ag+(.8 if era else -.6)
 	if nada:
 		# a onda subiu com a pessoa embaixo do píer: a madeira segura a cabeça dela, e ela afunda um pouco
@@ -734,6 +747,9 @@ func casa_teste(Q:int)->Node3D:
 		var n;if i==1:n=MultiMeshInstance3D.new();var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=m;mm.instance_count=1;n.multimesh=mm
 		else:n=MeshInstance3D.new();n.mesh=m
 		n.material_override=load("res://g/casaS.tres") if i==3 else Casas.mt(Q,i==2);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i==1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position.x=i*.4;n.layers=3;r.add_child(n)
+	# as plantas da horta (com a folha que balança), o brilho das luzes e a chama
+	a[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2(.1,0),Vector2.ZERO]);var c=a.duplicate();c[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,1,0,.5,0,1,0,0,.5,1,0])
+	for i in 3:var n=MeshInstance3D.new();n.mesh=m if i==2 else Oficina.malha(a) if i==0 else Oficina.malha(c,null,true);n.material_override=[Obras.ht(Q),Obras.claro(),Obras.fogo()][i];n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(i*.4,-1.1,0);r.add_child(n)
 	return r
 func som(k:String,v:=1.0)->void:sn.toca(k,v)
 func piso()->String:

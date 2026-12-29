@@ -13,48 +13,53 @@ func ocupada()->bool:mu.lock();var n=fila.size()+prontos.size();mu.unlock();retu
 var fazendo:=false
 func liga():
 	var m=ClassDB.instantiate("Motor");var t0=Time.get_ticks_msec()
-	for f in["base","three","mundo","jogo","app"]:
+	for f in["base","three","mundo","horta","jogo","app"]:
 		var r:String=m.call("roda",FileAccess.get_file_as_string("res://js/%s.js"%f))
 		if r.begins_with("\u0001"):falha=f+": "+r.substr(1);printerr("motor: ",falha);break
 	ok=falha=="";msI=Time.get_ticks_msec()-t0;return m
-# a casa pronta fica guardada no aparelho: enquanto as peças não mudarem, a próxima vez é só ler o arquivo, sem fazer a conta de novo. Guarda as 12 últimas
+# a casa pronta fica guardada no aparelho: enquanto as peças não mudarem, a próxima vez é só ler o arquivo, sem fazer a conta de novo. Guarda as 30 últimas
 const PASTA="user://casas/"
 var marca:=""
 func chave(j:Dictionary)->String:
-	if marca=="":for f in["jogo","mundo","app"]:marca+=FileAccess.get_md5("res://js/%s.js"%f)
+	if marca=="":for f in["jogo","mundo","horta","app"]:marca+=FileAccess.get_md5("res://js/%s.js"%f)
 	var a:Dictionary=j.a.duplicate();a.erase("i");a.erase("c");return PASTA+(j.fn+JSON.stringify(a)+marca).sha1_text()+".z"
 func le(c:String):
 	if not FileAccess.file_exists(c):return null
 	var f=FileAccess.open_compressed(c,FileAccess.READ,FileAccess.COMPRESSION_ZSTD);var o=f.get_var() if f else null;return o if o is Dictionary and(o.has("p") or o.has("arr")) else null
 func grava(c:String,o:Dictionary)->void:
 	DirAccess.make_dir_recursive_absolute(PASTA);var f=FileAccess.open_compressed(c+"n",FileAccess.WRITE,FileAccess.COMPRESSION_ZSTD);if f==null:return
-	f.store_var(o);f.close();DirAccess.rename_absolute(c+"n",c);var l=Array(DirAccess.get_files_at(PASTA));if l.size()<=12:return
-	l=l.map(func(n):return [FileAccess.get_modified_time(PASTA+n),n]);l.sort();for i in l.size()-12:DirAccess.remove_absolute(PASTA+l[i][1])
+	f.store_var(o);f.close();DirAccess.rename_absolute(c+"n",c);var l=Array(DirAccess.get_files_at(PASTA));if l.size()<=30:return
+	l=l.map(func(n):return [FileAccess.get_modified_time(PASTA+n),n]);l.sort();for i in l.size()-30:DirAccess.remove_absolute(PASTA+l[i][1])
 func roda()->void:
 	var m=null
 	while true:
 		sem.wait();if fim:break
 		mu.lock();var j=fila.pop_front();fazendo=j!=null;mu.unlock();if j==null:continue
 		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary else "";var o=le(c) if c!="" else null
-		if o==null and(m!=null or c!=""):
+		if o==null and(m!=null or j.a is Dictionary):
 			if m==null:m=liga()
-			var r:String=m.call("chama",j.fn,JSON.stringify(j.a) if c!="" else str(j.a)) if ok else "\u0001desligado"
+			var r:String=m.call("chama",j.fn,JSON.stringify(j.a) if j.a is Dictionary else str(j.a)) if ok else "\u0001desligado"
 			if r.begins_with("\u0001"):printerr("motor: ",j.id," ",r.substr(1).left(300))
 			elif r!="":
 				o=JSON.parse_string(r)
 				for p in(o.p if o.has("p") else [o]):if p.has("i"):p.arr=listas(m,p)
-				if o.has("so") and int(o.so)>=0:var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.so)));o.sa=a
-				m.call("roda","SAI=[];''");grava(c,o)
+				if o.get("so") is Array:
+					o.soa=o.so.map(func(i):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(i)));return a)
+					if o.has("cl"):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.cl)));a[Mesh.ARRAY_CUSTOM0]=m.call("pega",int(o.cl)+1);a[Mesh.ARRAY_INDEX]=m.call("pega",int(o.cl)+2).to_byte_array().to_int32_array();o.cla=a
+				elif o.has("so") and int(o.so)>=0:var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.so)));o.sa=a
+				m.call("roda","SAI=[];''");if c!="":grava(c,o)
 		msU=Time.get_ticks_msec()-t0;mu.lock();prontos.append([j,o]);fazendo=false;mu.unlock()
 	if m:m.call("para");m.free()
 static func v3(f:PackedFloat32Array)->PackedVector3Array:return f.to_byte_array().to_vector3_array()
 static func listas(m,p:Dictionary)->Array:
-	var a=[];a.resize(Mesh.ARRAY_MAX);var i=int(p.i);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",i));a[Mesh.ARRAY_NORMAL]=v3(m.call("pega",i+1));a[Mesh.ARRAY_COLOR]=m.call("pega",i+2).to_byte_array().to_color_array();a[Mesh.ARRAY_INDEX]=m.call("pega",i+4).to_byte_array().to_int32_array()
+	var a=[];a.resize(Mesh.ARRAY_MAX);var i=int(p.i);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",i));if int(p.get("t",0))==5:return a
+	if p.has("w"):a[Mesh.ARRAY_TEX_UV]=m.call("pega",int(p.w)).to_byte_array().to_vector2_array()
+	a[Mesh.ARRAY_NORMAL]=v3(m.call("pega",i+1));a[Mesh.ARRAY_COLOR]=m.call("pega",i+2).to_byte_array().to_color_array();a[Mesh.ARRAY_INDEX]=m.call("pega",i+4).to_byte_array().to_int32_array()
 	if int(p.s):a[Mesh.ARRAY_CUSTOM0]=m.call("pega",i+3)
 	return a
-static func malha(a:Array,m:ArrayMesh=null)->ArrayMesh:
+static func malha(a:Array,m:ArrayMesh=null,c4:=false)->ArrayMesh:
 	if m==null:m=ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},Mesh.ARRAY_CUSTOM_RGB_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if a[Mesh.ARRAY_CUSTOM0]!=null else 0);return m
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},(Mesh.ARRAY_CUSTOM_RGBA_FLOAT if c4 else Mesh.ARRAY_CUSTOM_RGB_FLOAT)<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if a[Mesh.ARRAY_CUSTOM0]!=null else 0);return m
 func _process(_dt:float)->void:
 	if th==null:return
 	mu.lock();var l=prontos;prontos=[];mu.unlock();for e in l:if e[0].v.is_valid():e[0].v.call(e[1])

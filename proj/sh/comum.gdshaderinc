@@ -25,6 +25,9 @@ const float RPI=0.31830988618;
 mediump vec3 paraS(mediump vec3 c){return mix(pow(max(c,vec3(0.0)),vec3(0.41666))*1.055-vec3(0.055),c*12.92,vec3(lessThanEqual(c,vec3(0.0031308))));}
 mediump vec3 paraL(mediump vec3 c){return mix(pow(c*0.9478672986+vec3(0.0521327014),vec3(2.4)),c*0.0773993808,vec3(lessThanEqual(c,vec3(0.04045))));}
 mediump vec3 aces(mediump vec3 c){
+	// de noite o verde e o vermelho no escuro perdem cor e puxam para o azul; o que é quente fica como está (CustomToneMapping do navegador)
+	mediump float noi=clamp((g_luz.w*0.6-1.12)*8.0,0.0,1.0);
+	if(noi>0.001)c=mix(c,dot(c,vec3(0.3,0.59,0.11))*vec3(0.62,0.95,1.75),noi*0.5*(1.0-smoothstep(-0.02,0.3,c.r-c.b)));
 	c*=g_luz.w;
 	c=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777))*c;
 	c=(c*(c+0.0245786)-0.000090537)/(c*(0.983729*c+0.4329510)+0.238081);

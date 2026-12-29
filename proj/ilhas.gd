@@ -74,16 +74,18 @@ func aproxima(n:No)->void:
 					n.mapa[x[j]].append([k,j])
 	bau(n);jogo.lod_de(n.perto);sombras(n.perto)
 	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
-	if n.I.lar:jogo.cs.capim(n.I)
+	if n.I.lar or n.I.cap.size():jogo.cs.capim(n.I)
+	if jogo.cs.ob_.ob.has(n.I.i):jogo.cs.ob_.fabrica(jogo.cs.ob_.ob[n.I.i])
 # o baú da ilha: quem acabou de chegar ainda não tem (u 0), e o dono pode mudar ele de lugar (u: x, z, giro, andar)
 func bau(n:No)->void:
 	var b=n.perto.get_node_or_null("bau");var t=n.perto.get_node_or_null("tampa");if b==null or t==null:return
 	var u=n.I.d.get("u") if n.I.d!=null else null;var on=not(u is float and u==0);b.visible=on;t.visible=on
 	if on and u is Array and u.size()>2:
-		var G=Transform3D(Basis(Vector3.UP,float(u[2])).scaled(Vector3.ONE*1.12),Vector3(u[0],n.I.altura(n.I.x+float(u[0]),n.I.z+float(u[1])),u[1]));b.transform=G;t.transform=G*Transform3D(Basis.IDENTITY,Vector3(0,.66,-.4))
+		if n.I.bauL:u=[n.I.bauL[0],n.I.bauL[2],n.I.bauL[3]]
+		var G=Transform3D(Basis(Vector3.UP,float(u[2])).scaled(Vector3.ONE*1.12),Vector3(u[0],(float(n.I.bauL[1]) if n.I.bauL else n.I.altura(n.I.x+float(u[0]),n.I.z+float(u[1]))),u[1]));b.transform=G;t.transform=G*Transform3D(Basis.IDENTITY,Vector3(0,.66,-.4))
 func sombras(r:Node3D)->void:
 	for k in r.get_children():
-		if k is GeometryInstance3D and k.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or k.name.begins_with("manchasS"):k.visible=jogo.sombra
+		if k is GeometryInstance3D and k.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or k.name.begins_with("manchasS"):k.visible=jogo.sombra and not k.get_meta("fora",false)
 		elif k.name.begins_with("manchasL"):k.visible=not jogo.sombra
 # uma planta cortada some, e volta quando nasce de novo. A lista de cada ilha é separada na primeira mudança, porque ilhas iguais usam a mesma
 func mostra(n:No,p:int,viva:bool)->void:

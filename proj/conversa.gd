@@ -47,6 +47,11 @@ func abre()->void:
 	if nao_lidas()>0:
 		canal="a";for k in nle:if nle[k]>0:parc=k
 	aberta=true;rol=0;env=false;muda();if not ui.toque:campo.grab_focus()
+# o toque no campo. No celular o Godot não passa o toque para ele (emulate_mouse_from_touch fica desligado por causa dos dois dedos), então quem abre o teclado é daqui. unedit: o teclado pode ter sido fechado com o campo ainda em uso
+func digita()->void:
+	if not campo.editable:return
+	if ui.toque and campo.has_focus():campo.unedit()
+	campo.grab_focus();campo.edit()
 func fecha()->void:
 	if not aberta:return
 	aberta=false;campo.release_focus();campo.visible=false;cala="";muda()
@@ -105,7 +110,7 @@ func mede()->void:
 				hits.append({"k":"am","t":t,"on":a.id==parc,"ol":a.m>0,"r":Rect2(cx,yy,cw,30),"f":func():parc=a.id;rol=0;muda()});cx+=cw+6
 			if am.size():yy+=37
 		if mudos.size() and canal!="a":hits.append({"k":"mu","t":"%d silenciado%s. Ouvir de novo"%[mudos.size(),"s" if mudos.size()>1 else ""],"r":Rect2(x,yy,L,20),"f":func():mudos={};grava();muda()});yy+=24
-		cr=Rect2(x,yy,L,r_.end.y-9-hf-7-yy);corpo.position=cr.position*e;corpo.size=cr.size*e;campo.position=Vector2(x,r_.end.y-9-hf)*e;campo.size=Vector2(L-46-7,hf)*e;hits.append({"k":"env","r":Rect2(x+L-46,r_.end.y-9-hf,46,hf),"f":envia});estilo(e)
+		cr=Rect2(x,yy,L,r_.end.y-9-hf-7-yy);corpo.position=cr.position*e;corpo.size=cr.size*e;campo.position=Vector2(x,r_.end.y-9-hf)*e;campo.size=Vector2(L-46-7,hf)*e;hits.append({"k":"env","r":Rect2(x+L-46,r_.end.y-9-hf,46,hf),"f":envia});hits.append({"k":"cp","r":Rect2(x,r_.end.y-9-hf,L-46-7,hf),"f":digita});estilo(e)
 		var a=amigo();var fora=canal=="a" and not vivo();campo.editable=not fora;campo.placeholder_text="Sem amigos ainda" if canal=="a" and a==null else a.n+" está fora do jogo" if fora else "Falar com este mar" if canal=="l" else "Falar com todo mundo" if canal=="g" else "Mensagem para "+a.n
 		linhas=[];var yl=0.0
 		for m in fila():

@@ -2,14 +2,14 @@
 const CASA_={},LADO_B=9;      // lado de cada bloco da casa, em metros: só o bloco que aparece na tela vai para a placa
 // três listas para o Godot: posição e lado da face (triângulos no sentido dele), e a cor já no formato dos materiais (raiz da cor linear / 1,3), com a luz do lampião / 2 no alfa.
 // x: a ordem dos pontos. O mesmo ponto usado duas vezes (as duas metades de um quadrado) é guardado e calculado uma vez só
-function solta_(p,n,c,l,s,ini,qt,o){for(let i=ini;i<ini+qt;i+=3)for(const j of[i,i+2,i+1]){const a=j*3,N=o.v.length;let k=-1;
+function solta_(p,n,c,l,s,ini,qt,o,ix){for(let i=ini;i<ini+qt;i+=3)for(const e_ of[i,i+2,i+1]){const j=ix?ix[e_]:e_,a=j*3,N=o.v.length;let k=-1;
   for(let e=N-1;e>=N-8&&e>=0;e--){const b=o.v[e]*3;if(p[a]==p[b]&&p[a+1]==p[b+1]&&p[a+2]==p[b+2]&&n[a]==n[b]&&n[a+1]==n[b+1]&&n[a+2]==n[b+2]&&c[a]==c[b]&&c[a+1]==c[b+1]&&c[a+2]==c[b+2]&&l[j]==l[o.v[e]]&&(!s||s[a]==s[b]&&s[a+1]==s[b+1]&&s[a+2]==s[b+2])){k=e;break}}
   if(k>=0){o.x.push(k);continue}
   o.x.push(N);o.v.push(j);o.p.push(p[a],p[a+1],p[a+2]);o.n.push(n[a],n[a+1],n[a+2]);for(let e=0;e<3;e++)o.c.push(Math.sqrt(Math.min(1,Math.max(0,c[a+e])/1.3)));o.c.push(Math.min(1,l[j]/2));if(s)o.s.push(s[a],s[a+1],s[a+2])}}
 const novo_=()=>({p:[],n:[],c:[],s:[],x:[],v:[]});
-function poe_(o,x){x.i=SAI.length;x.n=o.x.length/3;x.s=o.s.length?1:0;SAI.push(Float32Array.from(o.p),Float32Array.from(o.n),Float32Array.from(o.c),Float32Array.from(o.s),new Float32Array(Int32Array.from(o.x).buffer));return x}
+function poe_(o,x){x.i=SAI.length;x.n=o.x.length/3;x.s=o.s.length?1:0;SAI.push(Float32Array.from(o.p),Float32Array.from(o.n),Float32Array.from(o.c),Float32Array.from(o.s),new Float32Array(Int32Array.from(o.x).buffer));if(o.w){x.w=SAI.length;SAI.push(Float32Array.from(o.w))}return x}
 // {i ilha, c guardar as peças prontas para a próxima mudança (só na ilha da pessoa), q qualidade, m molde, g tamanho, l peças, dn estragos}
-function casa(t){const d=JSON.parse(t);QL=d.q;SAI=[];const m=d.m<0?null:Mundo.grande(d.m,d.g|0),l=d.l,S=[];let K=CASA_[d.i];if(!K||K.q!==QL)K={q:QL,k:[],t:new Map()};if(d.c)CASA_[d.i]=K;
+function app_casa(t){const d=JSON.parse(t);QL=d.q;SAI=[];const m=d.m<0?null:Mundo.grande(d.m,d.g|0),l=d.l,S=[];let K=CASA_[d.i];if(!K||K.q!==QL)K={q:QL,k:[],t:new Map()};if(d.c)CASA_[d.i]=K;
  for(let a=0;a<Mundo.ANDARES;a++){const r=doAndar(l,a);if(!r.length)continue;const k=K.k[a]||(K.k[a]=novoK());k.alto=a;const g=larGeo(r,a?null:m,d.dn||{},k);if(!g)continue;const A=g.attributes,p=A.position.array,n=A.normal.array,c=A.color.array,u=A.aG.array,s=A.aS&&A.aS.array,G=new Map();
   for(const[o,q,x,y,z,,ate]of g.userData.ft){const h=Math.floor(x/LADO_B)+','+Math.floor(z/LADO_B)+','+ate;let e=G.get(h);if(!e)G.set(h,e=novo_());solta_(p,n,c,u,s,o,q,e)}
   for(const[h,e]of G)S.push(poe_(e,{a,ate:+h.split(',')[2]>1e6?0:+h.split(',')[2],t:0}))}
@@ -20,7 +20,53 @@ function casa(t){const d=JSON.parse(t);QL=d.q;SAI=[];const m=d.m<0?null:Mundo.gr
   for(const[h,e]of G)S.push(poe_(e,{a:9,ate:X&&X.has(h)?60:0,t:1,k:h}));if(X)for(const[h,e]of X)S.push(poe_(e,{a:9,de:G.has(h)?60:0,ate:0,t:1,k:h}))}
  let so=-1;{const h=sombraCasa(l,te);if(h){const p=h.attributes.position.array,o=new Float32Array(p.length);for(let i=0;i<p.length;i+=9){o.set(p.subarray(i,i+3),i);o.set(p.subarray(i+6,i+9),i+3);o.set(p.subarray(i+3,i+6),i+6)}so=SAI.length;SAI.push(o)}}
  return JSON.stringify({p:S,so})}
-function larga(t){delete CASA_[t];return''}
+function app_larga(t){delete CASA_[t];return''}
 // a folha da porta, com a dobradiça em x 0. {q, nv}
-function folha(t){const d=JSON.parse(t);QL=d.q;SAI=[];const g=folhaG(d.q,d.nv),A=g.attributes,e=novo_();solta_(A.position.array,A.normal.array,A.color.array,A.aG.array,A.aS&&A.aS.array,0,A.position.count,e);return JSON.stringify(poe_(e,{}))}
+function app_folha(t){const d=JSON.parse(t);QL=d.q;SAI=[];const g=folhaG(d.q,d.nv),A=g.attributes,e=novo_();solta_(A.position.array,A.normal.array,A.color.array,A.aG.array,A.aS&&A.aS.array,0,A.position.count,e);return JSON.stringify(poe_(e,{}))}
+/* ───────── obras (píer por nível, bancada, forja, fogueira, farol…) e coisas (baús, camas, luzes, plantação, cercas) de uma ilha ─────────
+   {i, q, cel, pt (1 as obras, 2 as coisas, sem: tudo), m, g, f (o que está feito), mv (o que saiu do lugar), l peças da casa, co coisas, u baú da ilha}
+   volta: p blocos { t: 1 obra · 2 coisa (material da horta) · 3 cerca · 4 folha de porteira, a andar, v versão, de, ate }, so e sc sombras, re reflexo, cl clarões, fo chamas, col o que segura [x, z, raio, de que altura, até que altura], seg cercas, deq o que se pisa no píer, po porteiras, cap onde o capim some, bau */
+const gira_=(g,x,y,z,r)=>{const A=g.attributes,p=A.position.array,n=A.normal.array,P=new Float32Array(p.length),N=new Float32Array(p.length),C=Math.cos(r),S=Math.sin(r);for(let i=0;i<p.length;i+=3){P[i]=x+p[i]*C+p[i+2]*S;P[i+1]=y+p[i+1];P[i+2]=z+p[i+2]*C-p[i]*S;N[i]=n[i]*C+n[i+2]*S;N[i+1]=n[i+1];N[i+2]=n[i+2]*C-n[i]*S}return{p:P,n:N,c:A.color.array,u:A.aG.array,s:A.aS&&A.aS.array,x:g.index&&g.index.array}};
+const so_=(p,ix,ini,qt)=>{const o=new Float32Array(qt*3);for(let i=0;i<qt;i++){const j=(ix?ix[ini+i]:ini+i)*3;o[i*3]=p[j];o[i*3+1]=p[j+1];o[i*3+2]=p[j+2]}SAI.push(o);return SAI.length-1};
+const grade_=(x,z,l)=>Math.floor(x/l)+','+Math.floor(z/l);
+function app_obra(t){const d=JSON.parse(t);QL=d.q;MOVEL=!!d.cel;SAI=[];const m=Mundo.grande(d.m,d.g|0),pc=Mundo.mapaCasa(d.l||[]),O_=d.pt!=2,f=O_?Math.max(0,d.f|0):0,nv=Mundo.nvFarol(f),nc=Mundo.nvCerca(f),lg=lugares(m,d.mv||undefined,pc,nv,nc),C_=Mundo.COISAS,T0=performance.now();
+ const co=(d.co||[]).map(([id,k,x,z,r,p,g,w,a])=>({id,k,x,z,r,p:p||0,g,w:!!w,a:a|0,em:T0-(d.dt||0)*1000})).filter(o=>C_[o.k]),I={i:d.i,m,f,lg,pc,co,x:0,z:0,g:{add(){},remove(){}}},V={p:[],so:[],fo:[],col:[],seg:[],deq:[],po:[],cap:[],troca:0};
+ if(O_&&(f||lg.ch)){V.troca=1;const g=casaGeo(m,f,false,lg),D=gira_(g,0,0,0,0),mg=g.userData.mg,sb=g.userData.sb,G=new Map(),L=new Map(),bl=(M,h)=>{let e=M.get(h);if(!e)M.set(h,e=novo_());return e};
+  for(const q of g.userData.ft||fatiaG(g)){const h=grade_(q[2],q[4],LADO_B);solta_(D.p,D.n,D.c,D.u,D.s,q[0],q[1],bl(G,h),D.x);if(mg&&q[9])solta_(D.p,D.n,D.c,D.u,D.s,q[8],q[9],bl(L,h),D.x)}
+  for(const[h,e]of G)V.p.push(poe_(e,{t:1,k:'o'+h,ate:L.has(h)?mg[2]:0}));for(const[h,e]of L)V.p.push(poe_(e,{t:1,k:'o'+h,de:mg[2]}));
+  if(sb){V.so.push(so_(D.p,D.x,sb[0],sb[1]));const e=novo_();solta_(D.p,D.n,D.c,D.u,D.s,sb[0],sb[1],e,D.x);V.p.push(poe_(e,{t:1,re:1}))}
+  if(nv>1){const[x,z,r,y]=lg.farol,F=gira_(torre(nv,QL).fora,x,y,z,r),e=novo_(),s=gira_(torre(nv,0).fora,x,y,z,r);solta_(F.p,F.n,F.c,F.u,F.s,0,F.x?F.x.length:F.p.length/3,e,F.x);V.p.push(poe_(e,{t:1}));V.so.push(so_(s.p,s.x,0,s.x?s.x.length:s.p.length/3));V.col.push([x,z,Mundo.FAROL[nv].Re,-99,99])}
+  const R={forja:[16384,.55],fogueira:[1,.8],chuva:[4,1.1],farol:[8,2.6],carp:[32768,.95],pedr:[65536,.95],cocho:[33554432,.8],mesa:[16,.85]},cp={fogueira:1,chuva:.75,carp:1.1,pedr:1.1,forja:.8,mesa:1};
+  for(const k in R)if(f&R[k][0]&&!(k=='farol'&&nv>1)){const v=lg[k],h=k=='carp'||k=='pedr';V.col.push([v[0],v[1],R[k][1],h?v[3]-1.6:-99,h?v[3]+1.3:99]);if(cp[k])V.cap.push([v[0],v[1],cp[k]])}
+  if(f&1)V.fo.push([lg.fogueira[0],lg.fogueira[3],lg.fogueira[1]]);
+  for(const k in CASAS)delete CASAS[k]}
+ {const nC=Mundo.nvCais(f),P=O_&&m.pier;if(P){const c=Mundo.CAIS[nC].plat;V.deq.push([-P.w,P.w,P.z0,P.z1,P.y]);if(c)V.deq.push([-c[0],c[0],P.z0+c[1],P.z0+c[2],P.y]);for(const r of Mundo.ala(Mundo.bracos(m,nC)))V.deq.push([r[0],r[1],P.z0+r[2],P.z0+r[3],P.y]);
+  // o que é duro no píer: postes, estacas, caixas e grades de corda. A folga do corpo aqui é .30, e a de quem segura é .38
+  DUROC.length=0;const D=duroCais(nC),C=(x,z,r,a,b)=>V.col.push([x,P.z0+z,r-.08,P.y+a-1.6,P.y+b]);for(const q of D.r)C(...q);const nA=Mundo.bracos(m,nC);if(nA)for(const[x,z,l]of ALAPO(nA))C(x,z,.12,-5,l?2.4:.6);
+  V.qd=D.q.map(([a,b,c,d,e,f])=>[a-.28,P.z0+b-.28,c+.28,P.z0+d+.28,P.y+e-1.6,P.y+f]);V.gr=D.g.map(([a,b,c,d])=>[a,P.z0+b,c,P.z0+d,P.y])}}
+ // as coisas, em blocos de 6 m por andar
+ const B=new Map();for(const o of co){if(Mundo.ehCerca(o))continue;const y=yCo(I,o),K=C_[o.k];let ex=0;if(K.par){const w=Mundo.paredeDe(pc,o);if(!w)continue;ex=[.085,.08,.1,.08][(w.p[5]||1)-1]-.085}const de_=Mundo.pisoDe(pc,o.x,o.z,o.a)!==null?1:0,h=grade_(o.x,o.z,6)+','+o.a+','+de_;let e=B.get(h);if(!e)B.set(h,e=[]);const X=o.x+Math.sin(o.r)*ex,Z=o.z+Math.cos(o.r)*ex;
+  e.push([MOVC[o.k]?'m.'+o.k:(o.k=='arado'?'a.':o.k=='cova'?'v.':'c.')+(o.w?1:0),X,y,Z,o.r]);if(o.p&&Mundo.PLANTA[o.p])e.push([o.p+'.'+faseC(o),o.x,y,o.z,o.r]);
+  const q=(r,a,b,x=o.x,z=o.z)=>V.col.push([x,z,r,a,b]);if(K.col)q(K.col,-99,99);else if(o.k=='bau2'||K.de||K.big||K.luz&&!K.par)q(o.k=='bau2'?.68:K.big?.36:K.de?RAIO_[K.de]||.85:.24,y-1.5,y+.9);else if(o.k=='moradores')for(const w of[-.74,0,.74])q(.2,-99,y+1.9,o.x+Math.cos(o.r)*w,o.z-Math.sin(o.r)*w);else if(o.k=='cama')for(const w of[-.62,0,.62])q(.5,y-1,y+.5,o.x+Math.sin(o.r)*w,o.z+Math.cos(o.r)*w);
+  if(!K.par&&!o.a)V.cap.push([o.x,o.z,Math.hypot(K.l,Math.max(K.f,K.t))*(K.horta?.95:.8)+.1]);if(o.k=='fogueira2')V.fo.push([o.x,y,o.z])}
+ for(const[h,l]of B){const[,,a,dn]=h.split(',').map(Number);for(let v=QL;v>=0;v--){const o=novo_();o.w=[];for(const[k,x,y,z,r]of l){const g=tudo(hortaP(k,v)),i0=o.p.length/3,C=Math.cos(r),S=Math.sin(r);for(let i=0;i<g.n;i++){const j=i*3;o.p.push(x+g.p[j]*C+g.p[j+2]*S,y+g.p[j+1],z+g.p[j+2]*C-g.p[j]*S);o.n.push(g.o[j]*C+g.o[j+2]*S,g.o[j+1],g.o[j+2]*C-g.o[j]*S);for(let e=0;e<3;e++)o.c.push(Math.sqrt(Math.min(1,Math.max(0,g.c[j+e])/1.3)));o.c.push(1);o.w.push(g.w[i],0);if(QL>1)g.s.length?o.s.push(g.s[j],g.s[j+1],g.s[j+2]):o.s.push(0,0,0)}for(let i=0;i<g.x.length;i+=3)o.x.push(i0+g.x[i],i0+g.x[i+2],i0+g.x[i+1])}
+   if(o.x.length)V.p.push(poe_(o,{t:2,a,v,dn}))}
+  let n=0;const J=l.map(([k,x,y,z,r])=>{const g=tudo(hortaP(k,0)),X=meiosH(g);n+=X.length;return[g,X,x,y,z,r]}),P=new Float32Array(n*3);let j=0;for(const[g,X,x,y,z,r]of J){const C=Math.cos(r),S=Math.sin(r);for(const i of X){const e=i*3;P[j++]=x+g.p[e]*C+g.p[e+2]*S;P[j++]=y+g.p[e+1];P[j++]=z+g.p[e+2]*C-g.p[e]*S}}SAI.push(P);V.p.push({t:5,i:SAI.length-1,a,dn})}
+ // cercas e porteiras
+ {const l=co.filter(Mundo.ehCerca);if(l.length){const g=tudo(cercaP3(m,l,QL)),D=gira_(g,0,0,0,0),c=g.userData.cer;for(const[a,b,ate]of[[0,c[0],0],[c[0],c[1]-c[0],85]]){const G=new Map();for(let i=a;i<a+b;i+=3){const j=(D.x?D.x[i]:i)*3,h=grade_(D.p[j],D.p[j+2],LADO_B);let e=G.get(h);if(!e)G.set(h,e=novo_());solta_(D.p,D.n,D.c,D.u,D.s,i,3,e,D.x)}for(const e of G.values())V.p.push(poe_(e,{t:3,ate}))}
+   if(c[3])V.so.push(so_(D.p,D.x,c[2],c[3]));const W=new Map();for(const o of l)if(C_[o.k].cerca>1){const[A,Z]=Mundo.pontas(o),L=Math.hypot(Z[0]-A[0],Z[1]-A[1]),x=A[0]+(Z[0]-A[0])*.15/L,z=A[1]+(Z[1]-A[1])*.15/L,w=Math.round((L-.3)*20)/20;let n=W.get(w);if(n===undefined){const F=gira_(porteiraN(QL,w),0,0,0,0),e=novo_();solta_(F.p,F.n,F.c,F.u,F.s,0,F.x?F.x.length:F.p.length/3,e,F.x);W.set(w,n=V.p.length);V.p.push(poe_(e,{t:4}))}V.po.push([o.id,x,Mundo.altM(m,x,z),z,o.r,n,o.x,o.z])}
+   V.seg=Mundo.currais(l).s}}
+ // clarões das lâmpadas e das luzes
+ {const G=O_?[clarao(m,f,lg)]:[];luzCo(I);if(I.luzC)G.push(I.luzC.geometry);const p=[],c=[],x=[];for(const g of G){const n=p.length/3,P=g.attributes.position.array,A=g.attributes.aC.array;for(const v of P)p.push(v);for(const v of A)c.push(v);for(const v of g.index.array)x.push(n+v)}for(const k in CLAROS)delete CLAROS[k];if(x.length){V.cl=SAI.length;SAI.push(Float32Array.from(p),Float32Array.from(c),new Float32Array(Int32Array.from(x).buffer))}}
+ {const b=!O_||d.u===0?null:Array.isArray(d.u)?d.u:Mundo.BAU;if(b){const y=Math.max(Mundo.altM(m,b[0],b[1]),Mundo.pisoDe(pc,b[0],b[1],b[3])??Mundo.pisoDe(pc,b[0],b[1])??-99);V.bau=[b[0],y,b[1],b[2],b[3]|0];V.col.push([b[0],b[1],.75,y-1.6,y+.95])}}
+ // daqui a quantos segundos alguma planta muda de tamanho
+ V.prox=0;for(const o of co)if(o.p&&Mundo.PLANTA[o.p]){const T_=Mundo.PLANTA[o.p].T,v=(o.w?1:.5)*C_[o.k].rap,g=Math.min(T_,o.g+(d.dt||0)*v);for(const k of[.12,.5,1])if(g<T_*k){const s=(T_*k-g)/v+1;if(!V.prox||s<V.prox)V.prox=s;break}}
+ return JSON.stringify(V)}
+const RAIO_={forja:.55,chuva:1.1,fogueira:.8,carp:.95,pedr:.95,cocho:.8};
+// a muralha: {i, q, m, g, l: [trecho, nível, portão, estrago (0 a 2), altura]}. Volta p blocos de 5 trechos (perto e longe), po folhas dos portões, mur os trechos para segurar a pessoa
+let MMU_=null;function app_muro(t){const d=JSON.parse(t);QL=d.q;SAI=[];const m=Mundo.grande(d.m,d.g|0),W=Mundo.MURO,M=MMU_||(MMU_=MODELO_MURALHA({forja,qN,MURO:W,ruido})),mu=new Map(d.l.map(p=>[p[0],p])),y=(x,z)=>Mundo.altM(m,x,z),V={p:[],so:[],po:[],mur:[]},fl=new Map();
+ for(let k=0;k<W.N/5;k++){const S=[];for(let i=k*5;i<k*5+5;i++)if(mu.has(i))S.push(i);if(!S.length)continue;for(const v of QL?[QL,0]:[0]){const F=forja(v>1,1300+k);for(const i of S){const[,nv,g,st,a]=mu.get(i),q=mu.get((i+W.N-1)%W.N);M.trecho(F,v,Mundo.trecho(m,i),y,nv,g,st,i,!mu.has((i+1)%W.N),a,q?q[4]:0)}const D=gira_(F.fecha(),0,0,0,0),e=novo_(),n=D.x?D.x.length:D.p.length/3;solta_(D.p,D.n,D.c,D.u,D.s,0,n,e,D.x);V.p.push(poe_(e,{t:1,k:'m'+k,[v==QL?'ate':'de']:QL?40:0,...(v<QL?{q0:1}:{})}));if(!v)V.so.push(so_(D.p,D.x,0,n))}
+  for(const i of S){const[,nv,g,,a]=mu.get(i),t=Mundo.trecho(m,i),L=Math.hypot(t[2]-t[0],t[3]-t[1]),ux=(t[2]-t[0])/L,uz=(t[3]-t[1])/L,X=(t[0]+t[2])/2,Z=(t[1]+t[3])/2;V.mur.push({s:i,t,nv,g,a,x:X,z:Z});if(!g)continue;let n=fl.get(nv);if(n===undefined){const D=gira_(M.folha(QL,nv),0,0,0,0),e=novo_();solta_(D.p,D.n,D.c,D.u,D.s,0,D.x?D.x.length:D.p.length/3,e,D.x);fl.set(nv,n=V.p.length);V.p.push(poe_(e,{t:4}))}
+   const h=Math.max(y(X-ux*W.VAO,Z-uz*W.VAO),y(X+ux*W.VAO,Z+uz*W.VAO)),ry=Math.atan2(-uz,ux);LADO.forEach((e,j)=>V.po.push([i,X-ux*W.VAO*e,h,Z-uz*W.VAO*e,ry,n,X,Z,j?1:-1]))}}
+ return JSON.stringify(V)}
 'pronto'
