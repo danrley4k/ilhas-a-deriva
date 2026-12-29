@@ -1,12 +1,12 @@
 {
- "n": 522,
- "nome": "0.8.10",
+ "n": 523,
+ "nome": "0.8.11",
  "base": 5,
- "arq": "pacotes/522.pck",
- "tam": 3940000,
- "sha": "63c7eb138f588a278b0f82435cce30136531b2966d30ee7fc45a324b02ea7ee0",
- "ass": "oHiGqw47U67OnajcfCTMD5CLf/yMRXtnpcrch2ARcX16h0a7cHPacHQnFDfFRC2/DsZiCtLiKxjKI16PF0LDHEd1pszyMFS9biKNnCJuITM2KiXpAfB4il5+BXPuPioLzx8+4VSw8KsAwk+lpp1Ed+w5f/fdM4VYXmC6SylkXHcEtKfu5RhX4bIRYF2OSFd0uJYH1WJdYOIcIij3Q97EGCMSCrp5ccM1UdEIeb3+DCPNrq4yPR+ql2QmAExe9/GyAk4MVtvYbJc6cDR3r84+iHUSAq6GDWBLWNcVK6IOWFZhlRJxmCXRiBFpuLmiwgYSwanshLlDV4YQu9IaqgtKAw==",
+ "arq": "pacotes/523.pck",
+ "tam": 3940352,
+ "sha": "b708fbeed2cbdfbe30f686cf98ae0802478091e55e22635dc4534abd67340497",
+ "ass": "XPmxE4iymvGhpj2gaqMS1iVkxZyFfE5ZVZn21tkiDev0tZwtbG/TwO8l0sVotwkSUHM630L6N2dP2cC0Bg8y6VeRq1dMjo97Lyggk6ddiN/0NCCoB47wr5JBmBltFkWmDqIsPpIYag9leR77Q7/97s8a6j5MvKzY/Tcb0/Qa9CyOwdWR0WKIFNgyHqQAZHGAp/S6rUO2fcraFF3v0uEcTOcDkkKJ+ZKpuEkySVcrhUPCKXrGS5iaycJH4HRItJNmzXqvSmfzTHPKkNdduEq6amuTEhA7rbEdITqEiW/vG1/ErGGBPSzwHPhEUFfCACAJX/inAb0jJvPx6BbgZllbEg==",
  "p": 74,
  "livre": true,
- "txt": "Corrigido o coqueiro que piscava quando você se afastava. Ultra mais leve e com resposta mais rápida ao dedo."
+ "txt": "Nuvens da Ultra mais naturais: base macia, bordas que se desfazem e as de longe na névoa. Vento mais calmo."
 }
