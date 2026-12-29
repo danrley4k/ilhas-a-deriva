@@ -5,7 +5,11 @@ class Obra extends RefCounted:
 	var I;var raiz:Node3D;var no:Node3D;var bl:=[];var som:MeshInstance3D=null;var pts:={};var ptS:="";var pede:=0;var poe:=[];var q:=-1;var velho:Node3D=null
 var ob:={}
 func _ready()->void:add_child(of)
-static func mt(q:int,f:=false)->ShaderMaterial:return load("res://g/casa%s_%d.tres"%["F" if f else "",q])
+# guardados aqui: sem ninguém usando o material, o Godot o solta e load() lê o arquivo de novo a cada quadro (foi a queda de 120 para 50 perto da casa na 0.4.0)
+static var MT={}
+static func mt(q:int,f:=false)->ShaderMaterial:
+	var k=q*2+int(f);if not MT.has(k):MT[k]=load("res://g/casa%s_%d.tres"%["F" if f else "",q])
+	return MT[k]
 # até onde vão os detalhes (110 e 60 m no navegador). A Ultra não perde nada de perto
 func kd()->float:return maxf(.5,jogo.kD())*(1.7 if jogo.ultra() else 1.0)
 # as peças chegaram ou mudaram

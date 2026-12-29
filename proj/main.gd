@@ -150,7 +150,7 @@ func lod_de(raiz:Node3D,todos:=false)->void:
 	if ul:
 		var u=50.0;fm=minf(kd,1.0);T={"capim":[u,105.0,gd],"flor":[u,I,gd],"enf":[u,I,gd],"arbusto":[65.0,I,gd],"mao":[65.0,I,gd],"pedra":[65.0,I,220.0],"arv":[u,I,I]}
 		if baix.is_empty():for i in 3:baix.append(load("res://g/baixa_2.tres").duplicate())
-		for i in 3:baix[i].set_shader_parameter("mz",[Vector4(40*fm,50*fm,0,0),Vector4(32*fm,42*fm,1,100*fm),Vector4(90*fm,102*fm,1,0)][i])
+		for i in 3:baix[i].set_shader_parameter("mz",[Vector4(34*fm,44*fm,0,0),Vector4(27*fm,37*fm,1,82*fm),Vector4(72*fm,84*fm,1,0)][i])
 	for n in raiz.get_children():
 		if not n.has_meta("lo"):continue
 		var o=n.get_meta("lo");var t=T.get(o[0],T.enf);var a=t[0]*fm;var b=t[1]*fm;var c=t[2] if t[2]==gd else t[2]*kd;var de=0.0;var ate=c
@@ -162,7 +162,7 @@ func lod_de(raiz:Node3D,todos:=false)->void:
 		elif de<ate:n.visible=true
 		else:n.visible=false
 		if ul and o[0]=="capim" and o[1]>=0:
-			var rb=n.multimesh.get_aabb().size;var rr=Vector2(rb.x,rb.z).length()/2+1;n.material_override=baix[o[1]];de=[0.0,32*fm-rr,90*fm-rr][o[1]];ate=[50*fm+rr,112*fm+rr,gd+rr][o[1]]
+			var rb=n.multimesh.get_aabb().size;var rr=Vector2(rb.x,rb.z).length()/2+1;n.material_override=baix[o[1]];de=[0.0,27*fm-rr,72*fm-rr][o[1]];ate=[44*fm+rr,94*fm+rr,gd+rr][o[1]]
 		n.visibility_range_begin=0.0 if todos else de;n.visibility_range_end=0.0 if todos or ate>=1e8 else ate
 		if o[2]>0 and cel and not n.has_meta("mm0"):n.multimesh.visible_instance_count=quantas(o,n.multimesh.instance_count)
 	gdA=-1.0;poe_gd(gd,-1.0 if ul else T.arbusto[2]*kd)
@@ -341,7 +341,7 @@ func sem_rede(atu:bool)->void:
 		if ui.trava:ui.recado("Sem conexão com o servidor. Tentando de novo…")
 		return
 	fora("Atualizando o jogo" if atu else "Conexão perdida","Já volta, do mesmo lugar." if atu else "Tentando voltar ao mar. Sua ilha está guardada no servidor.","")
-func sair()->void:rd.desliga();ui.trava=false;await vai("ini")
+func sair()->void:rd.desliga();ui.ch.limpa();ui.trava=false;await vai("ini")
 var conta_={}
 func chega(t:String,d:Dictionary)->void:
 	if args.has("foto"):conta_[t]=conta_.get(t,0)+1
@@ -391,6 +391,10 @@ func recebe(t:String,d:Dictionary)->void:
 			var I=M.L[int(d.i)];if I.m==null:return
 			cs.pecas(I,d.get("p"),d.get("dn"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
 			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
+		"ch":ui.ch.chega(d)
+		"chh":ui.ch.historico(d)
+		"chd":ui.ch.apagou(d)
+		"ams":ui.ch.amigos(d)
 		"pc":cs.pecas(M.L[int(d.i)],d.get("l"),d.get("dn"))
 		"n":il.planta(M.L[int(d.i)],int(d.n),true if d.get("v") else float(d.get("h",0))>0)
 		"m":
@@ -628,11 +632,12 @@ static func dif(a:float,b:float)->float:return wrapf(b-a,-PI,PI)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 const CABECA=.40;var bateu_p:=0.0      # CABECA: quanto da cabeça de quem nada fica fora da água
 func anda(dt:float)->void:
-	var tx=ui.pn.modo!="";var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
-	cy-=((1.0 if Input.is_physical_key_pressed(KEY_RIGHT)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_LEFT)else 0.0))*dt*2.2
+	var tx=ui.pn.modo!="";var ec=ui.ch.escreve();var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
+	if ec:kf=0.0;ks=0.0      # escrevendo, as teclas são do texto
+	if not ec:cy-=((1.0 if Input.is_physical_key_pressed(KEY_RIGHT)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_LEFT)else 0.0))*dt*2.2
 	var f=kf+j.y;var s=ks+j.x;if args.has("anda"):f=1.0
 	if tx:f=0.0;s=0.0
-	var l=sqrt(f*f+s*s);var fx=sin(cy);var fz=cos(cy);var mx=fx*f-fz*s;var mz=fz*f+fx*s;var cor=Input.is_physical_key_pressed(KEY_SHIFT)or j.length()>.86
+	var l=sqrt(f*f+s*s);var fx=sin(cy);var fz=cos(cy);var mx=fx*f-fz*s;var mz=fz*f+fx*s;var cor=not ec and Input.is_physical_key_pressed(KEY_SHIFT)or j.length()>.86
 	var v=((4.3 if cor else 2.6) if nada else(6.3 if cor else 4.0))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
 	if chao:yc=pos.y
 	var o_=pos
@@ -663,7 +668,7 @@ func anda(dt:float)->void:
 		# a onda subiu com a pessoa embaixo do píer: a madeira segura a cabeça dela, e ela afunda um pouco
 		pos.y=minf(lerpf(pos.y,M.onda(pos.x,pos.z,uT)-1.12,1-exp(-dt*9)),M.teto(pos.x,pos.z,pos.y)-CABECA-1.12);vy=0;chao=false
 	else:
-		if chao and(not tx and Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):vy=6.6;chao=false;som("pula")
+		if chao and(not tx and not ec and Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):vy=6.6;chao=false;som("pula")
 		if vy>0 and pos.y+1.72>M.forro(pos.x,pos.z,minf(pos.y,yc)):vy=0
 		vy-=17*dt;pos.y+=vy*dt
 		if pos.y<=h or chao and pos.y-h<.5 and vy<=0:

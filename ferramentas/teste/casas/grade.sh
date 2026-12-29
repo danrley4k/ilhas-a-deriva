@@ -1,0 +1,1 @@
+cd /home/claude/godot/proj;cp main.gd /tmp/m_ok.gd;python3 /tmp/grade.py;timeout 170 xvfb-run -a -s "-screen 0 360x802x24" ../godot --path . --rendering-driver opengl3 --resolution 360x802 --audio-driver Dummy --windowed -- serv=127.0.0.1:$1 conta=$2 entra toque cel q=3 forte dpr=2 grade "${@:3}" 2>&1 | grep "^z\|^\[\[\|SCRIPT"; cp /tmp/m_ok.gd main.gd

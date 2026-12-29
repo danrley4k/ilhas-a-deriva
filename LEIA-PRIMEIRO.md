@@ -101,7 +101,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **O que a parte 1 ainda não mostra** (e o jogador percebe): móveis e obras das ilhas (parte 4), jangada própria (5; a dos outros aparece simples), bichos (6; há só um aviso de tubarão por perto), ferramenta, roupa e armadura na mão dos outros (3 e 6), pegar coisas do chão (3), chuva e farrapos de neblina (2). Sem pegar nada, a fome chega a zero: a pessoa cai e acorda em casa com 60.
 
-**Entrada com o Google: pronta (0.3.6, 29/12/2026).** A rota está na `main` desde `9b18dad` (`servidor/aplicativo.js`, `public/app.html`; explicação no README de lá). No aplicativo: `rede.gd google()`, `espera_g()`, `retoma_g()`; telas em `main.gd com_google()` e `pede_codigo()`; botão em `interface.gd pinta_g()`, que só aparece se `/saude` disser `app: 1`. Testes: `ferramentas/teste/app-google.js` (servidor) e `app-google-godot.js` (os dois juntos, com um Google de mentira; precisa do `gteste()` que está no fim do arquivo). Falta ver com um Google de verdade em celular.
+**Entrada com o Google: pronta (0.3.6, 29/12/2026).** A rota está na `main` desde `9b18dad` (`servidor/aplicativo.js`, `public/app.html`; explicação no README de lá). No aplicativo: `rede.gd google()`, `espera_g()`, `retoma_g()`; telas em `main.gd com_google()` e `pede_codigo()`; botão em `interface.gd pinta_g()`, que só aparece se `/saude` disser `app: 1`. **Confirmada pelo dono em 29/12 com a conta de verdade.** Testes: `ferramentas/teste/app-google.js` (servidor) e `app-google-godot.js` (os dois juntos, com um Google de mentira; precisa do `gteste()` que está no fim do arquivo). Falta ver com um Google de verdade em celular.
 
 **O aplicativo se atualiza sozinho (0.3.1, 28/12/2026).** Pedido do dono: "ele mostra que a versão é desatualizada e depois faz um download da nova versão e entra sozinho". Ver o item 5b. Conferido no computador; a troca dentro do Android ainda não foi vista em aparelho.
 
@@ -118,7 +118,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **Queda de 120 para 95 no Adreno 825 (Alta, nitidez máxima, distância 200%):** era a ilha vizinha inteira, completa, a 185 m (107 mil triângulos). `Ilhas.LON()` agora só passa de 120 m até onde o capim aparece. `Ilhas.pica()` divide os grupos de plantas pesados em pedaços, para a placa receber só o da tela. O aplicativo aberto procura versão nova a cada 5 minutos e só avisa (`olha_nova()`).
 
-**Casas: prontas (0.4.0, 29/12/2026; APK novo, base 5).** Conferido no computador, em servidor local, foto contra foto com o navegador; **falta ver no celular**.
+**Casas: prontas (0.4.0, 29/12/2026; APK novo, base 5).** Conferido no computador, em servidor local, foto contra foto com o navegador; visto no celular do dono (Adreno 825).
 
 - A malha é feita pelo código do próprio jogo (`larPassos`, `telhaPassos`, `folhaG`, `sombraCasa`), dentro do motor. **Mudou desenho de casa na `main`? Rodar `ferramentas/js.sh` e publicar**; não há nada para copiar à mão.
 - `js/app.js casa()` junta as peças em blocos de 9 m por andar e por distância (sempre, 110 m, 60 m): só o bloco que aparece vai para a placa. O Godot põe os blocos aos poucos (2,5 ms por quadro) e a casa velha só sai quando a nova está inteira.
@@ -127,7 +127,11 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Conferir as regras: `ferramentas/teste/casas/` compara 4 mil pontos do `lar.gd` com o jogo original.
 - **Falta das casas:** móveis, baús, bancadas e obras (`d.co`, `d.f`, `d.cq`, `d.mw`), construir, quebrar e consertar. Nos móveis, seguir a regra dos andares abaixo.
 
-**Mato, arbusto e pedra na Ultra (0.4.0, pedido do dono: "deixar igual as árvores"):** o arbusto encolhia a partir de 73 m por causa de um valor fixo (`gd` da `moita`), e o mato, de 99 m. Agora vão até 190 m, e o mato troca de modelo sem salto (`mz` em `veg.gdshaderinc`).
+**Mato, arbusto e pedra na Ultra (0.4.0, pedido do dono: "deixar igual as árvores"):** o arbusto encolhia a partir de 73 m por causa de um valor fixo (`gd` da `moita`), e o mato, de 99 m. Agora vão até 190 m, e o mato troca de modelo sem salto, entre 34 e 44 m (`mz` em `veg.gdshaderinc`).
+
+**Conversa: pronta (0.4.1, 29/12/2026).** `conversa.gd`: local, global e amigos, histórico de 24 horas, balão em cima de quem fala (`interface.gd balao()`), `/local` e `/global`, silenciar com dois toques no nome (`user://mudos.json`), painel sobe com o teclado do celular (não visto em aparelho). Falta: adicionar amigos, grupo, perfil, e os gestos de quem fala.
+
+**Queda de 120 para 50 perto da casa (0.4.0, corrigida na 0.4.1):** `load()` de um material que ninguém usava, chamado em todo quadro: o Godot solta o recurso e lê o arquivo de novo. **Regra: nada de `load()` em código que roda todo quadro; guardar em variável.** Achado com `ferramentas/teste/casas/grade.sh`, que mede o tempo do código em cada ponto da ilha: rodar antes de publicar coisa nova.
 
 **Regra do dono (28/12): "a placa não gastar nada à toa".** Combinado para a parte 4: casa em pedaços; móveis e baús de cada andar juntos com o andar, e só desenhados quando dá para ver (dentro, perto da escada, ou de fora e perto); piso desenhado antes da terra; capim embaixo do piso removido. Ainda à toa hoje: 10% do chão fica tão fundo que a água esconde.
 

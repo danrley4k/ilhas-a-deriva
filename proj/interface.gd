@@ -2,18 +2,18 @@ class_name Interface extends CanvasLayer
 # os botões e painéis, no mesmo lugar e no mesmo tamanho do jogo no navegador. O que muda (nomes, barras, hora) é desenhado aqui; os botões fixos ainda são recortes
 var jogo;var LW:=360.0;var LH:=658.0;var arr:=false;var joy:=Vector2.ZERO;var pula:=false;var toque:=true
 var D:Dictionary;var fmt:="";var tl:="ini";var E:Dictionary={};var esc:=1.0;var tex:Texture2D;var fundo:Texture2D
-var mc:=Medidor.new();var cg:=Carregando.new();var pn:=Painel.new();var fr:FontFile;var fb:FontFile;var pai:=Control.new();var med:=Control.new();var fn:FontFile;var ft:FontFile
+var mc:=Medidor.new();var cg:=Carregando.new();var pn:=Painel.new();var ch:=Conversa.new();var fr:FontFile;var fb:FontFile;var pai:=Control.new();var med:=Control.new();var fn:FontFile;var ft:FontFile
 var ded:={};var aperta:="";
 var av:="";var avP:="";var avT:=0.0;var esm:=1.0;var trava:=false;var rec:="";var nomes:=Control.new();var IC={};var TI={};var tHud:=0.0;var hud:=""
 const FIXO=["bolsa","auB","onJ","bInt"]
 # medidor: guarda o tempo dos quadros dos últimos segundos
 var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=0;var fP:=0;var tP:=0.0
 func _ready()->void:
-	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
-	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(med);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;ch.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
+	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(med);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
-	tl=m;ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
+	tl=m;falas=[];ch.fecha();ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
 func zera()->void:nq=0;iq=0;tP=0;ign=2.0
 func dpr()->float:
 	if jogo.args.has("dpr"):return float(jogo.args.dpr)
@@ -49,7 +49,7 @@ func mede()->void:
 	if tl=="ini":
 		var b=E.beta.r;var j=E.jogar.r;jogo.livre=Rect2(0,b.end.y+6,LW,maxf(40,j.position.y-10-b.end.y-6)) if pe else Rect2(j.end.x,0,LW-j.end.x,LH)
 	nitidez()
-	pai.queue_redraw();med.queue_redraw();cg.queue_redraw();pn.monta();if jogo.M and not jogo.carr:jogo.lod()
+	pai.queue_redraw();med.queue_redraw();cg.queue_redraw();pn.monta();ch.muda();if jogo.M and not jogo.carr:jogo.lod()
 	TI={} if TI.size()>60 else TI
 func caixa(c:Control,r:Rect2,cor:Color,raio:float,borda:=Color(0,0,0,0),lb:=1.0)->void:
 	var s=StyleBoxFlat.new();s.bg_color=cor;s.set_corner_radius_all(int(raio*esc));if borda.a>0:s.border_color=borda;s.set_border_width_all(maxi(1,int(lb*esc)))
@@ -180,8 +180,28 @@ func _pinta_nomes()->void:
 	for P in jogo.gt.l.values():
 		if P.p and P.p.visible and P.n!="" and P.fu==0 and P.dc>4.5 and P.dc<45:l.append(P)
 	l.sort_custom(func(a,b):return a.dc>b.dc)
+	baloes(get_process_delta_time())
 	for P in l:placa(P.n,P.slot,P.alto,alt-4.0*Mundo.ss(20,90,P.dc),P.rub>ag,P.imu>ag,P.st,P.lv,.5 if P.f&4 else 1.0)
 	if jogo.J.get("n"):placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
+# ───────── o balão de quem falou no chat local. id 0: eu
+var falas:=[]
+func balao(id:int,t:String)->void:
+	falas=falas.filter(func(f):return f.id!=id);var l=ch.largo(t,17.0,225.0,fb);if l.size()>3:l=l.slice(0,3);l[2]+="…"
+	var w=0.0;for x in l:w=maxf(w,larg(fb,x,17.0)*2)
+	falas.append({"id":id,"l":l,"w":minf(500,w+44),"t":minf(8,3.5+t.length()*.05)})
+func baloes(dt:float)->void:
+	var cam:Camera3D=jogo.cam
+	for f in falas:
+		f.t-=dt;var P=jogo.gt.l.get(f.id) if f.id else null
+		if f.id and(P==null or P.p==null):f.t=-1
+		if f.t<=0 or P and not P.p.visible:continue
+		var g=P.p.position if P else jogo.P.position;var d=cam.position.distance_to(g);if d>70:continue
+		# no tamanho do navegador: 4,16 m de largura a 11 m, e igual na tela entre 8 e 44 m
+		var k=clampf(d/11.0,.7,4.0);var p=g+Vector3(0,3.1+k*.95,0);if cam.is_position_behind(p):continue
+		var pz=maxf(.5,-(cam.global_transform.affine_inverse()*p).z);var s=5.2*k*.8/512.0*(LH/2.0/tan(deg_to_rad(cam.fov/2)))/pz;var q=cam.unproject_position(p)/esc;var h=f.l.size()*42+18;var o=clampf(f.t*2,0,1);var r=Rect2(q.x-f.w/2*s,q.y+(70-h)*s,f.w*s,h*s)
+		caixa(nomes,r,Color(Color("fff6e2"),.95*o),18*s)
+		for i in f.l.size():texto(nomes,fb,Vector2(q.x-larg(fb,f.l[i],34*s)/2,r.position.y+(42+i*42)*s),f.l[i],34*s,Color(Color("2b1606"),o))
+	falas=falas.filter(func(f):return f.t>0)
 func placa(n:String,sl:int,p:Vector3,h:float,rub:bool,imu:bool,st:bool,lv:bool,o:float)->void:
 	var cam:Camera3D=jogo.cam;if cam.is_position_behind(p):return
 	var q=cam.unproject_position(p)/esc;var k=h/56.0;var s=36*k;var w=larg(fb,n,s)+34*k;var r=Rect2(q.x-w/2,q.y-h+4*k,w,48*k);caixa(nomes,r,Color("3a0606",.9*o) if rub else Color("2a180c",.85*o),16*k,Color("ff4a35",o) if rub else Color("86e2ff",o) if imu else Color(0,0,0,0),3*k);texto(nomes,fb,Vector2(q.x-larg(fb,n,s)/2,r.get_center().y+s*.35),n,s,Color(Color("ff6a55") if rub else Color("d5f6ff") if imu else Color(CORES[sl]),o));var y=r.position.y
@@ -215,7 +235,7 @@ func ret_med()->Rect2:
 	var cm=mc.liga() and jogo.tst==null;var aw=206.0 if cm else 160.0;var ah=132.0 if cm else 50.0
 	if cm:return Rect2(E.vida.r.position.x,E.vida.r.end.y+6,aw,ah)
 	if fmt=="deitado":return Rect2(LW-166,128,160,50)
-	var b=E.cht.r if fmt!="pc" else E.meta0.r;return Rect2(b.position.x,b.end.y+6,160,50)
+	var b=ch.ret() if fmt!="pc" and ch.visible else E.cht.r if fmt!="pc" else E.meta0.r;return Rect2(b.position.x,b.end.y+6,160,50)
 func avisa(t:String,p:="",s:=2.6)->void:av=t;avP=p;avT=s;med.queue_redraw()
 func _process(dt:float)->void:
 	tP-=dt
@@ -251,15 +271,20 @@ func _abaixa(id:int,q:Vector2)->void:
 	var p=q/esc
 	if jogo.carr or jogo.tst!=null:return
 	if pn.modo!="":ded[id]={"p":p,"k":"pn","m":0.0};pn.desce(p);return
+	if ch.dentro(p):ded[id]={"p":p,"k":"ch","m":0.0};return
 	var k=_acha(p);ded[id]={"p":p,"k":k,"m":0.0};if k!="" and k!="joy":aperta=k;pai.queue_redraw()
 	if k=="joy":_joy(p)
 	elif k=="bPula":pula=true
 	elif k=="bBate":jogo.bate()
 	elif k==""and tl=="ini":arr=true
+	elif k=="" and ch.aberta:ch.fecha()
 func _solta(id:int)->void:
 	if not ded.has(id):return
 	var d=ded[id];ded.erase(id);arr=false
 	if d.k=="pn":pn.sobe(d.p);return
+	if d.k=="ch":
+		if d.m<8:ch.toca(d.p)
+		return
 	if d.k=="joy":joy=Vector2.ZERO;pai.queue_redraw()
 	if d.k!="" and d.k==aperta:
 		aperta="";pai.queue_redraw()
@@ -280,6 +305,7 @@ func _move(id:int,q:Vector2)->void:
 		if pn.solto(p,v):return
 		pn.move(p);return
 	if d.k=="joy":_joy(p);return
+	if d.k=="ch":ch.arrasta(v);return
 	if d.k!="":return
 	if tl=="ini":jogo.gir+=v.x*.012;return
 	var o=null
@@ -295,6 +321,7 @@ func _input(e:InputEvent)->void:
 	elif e is InputEventScreenDrag:_move(e.index,e.position)
 	elif e is InputEventMouseButton and e.device!=InputEvent.DEVICE_ID_EMULATION:
 		if pn.modo!="" and e.button_index in[MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:pn.roda(-24.0 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 24.0)
+		elif ch.aberta and ch.dentro(e.position/esc) and e.button_index in[MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:ch.arrasta(Vector2(0,24.0 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -24.0))
 		elif e.button_index==MOUSE_BUTTON_WHEEL_UP and e.pressed:jogo.cDz=clampf(jogo.cDz*.92,4,16)
 		elif e.button_index==MOUSE_BUTTON_WHEEL_DOWN and e.pressed:jogo.cDz=clampf(jogo.cDz*1.08,4,16)
 		elif e.button_index in[MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
@@ -308,6 +335,13 @@ func _input(e:InputEvent)->void:
 			return
 		if pn.modo!="" and e.physical_keycode==KEY_ESCAPE:pn.volta();return
 		if pn.modo!="":return
+		if ch.aberta:
+			if e.physical_keycode==KEY_ESCAPE:ch.fecha();return
+			if ch.escreve():return
+		if tl=="jogo" and e.physical_keycode in[KEY_ENTER,KEY_KP_ENTER]:
+			if ch.aberta:ch.campo.grab_focus()
+			else:ch.abre()
+			get_viewport().set_input_as_handled();return
 		if e.physical_keycode==KEY_F:jogo.bate()
 		elif e.physical_keycode==KEY_ESCAPE:pn.abre("cfg")
 		elif e.physical_keycode==KEY_F11:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -317,6 +351,7 @@ func _notification(w:int)->void:
 		if jogo.carr:return
 		if jogo.tst!=null:jogo.tst=null
 		elif pn.modo!="":pn.volta()
+		elif ch.aberta:ch.fecha()
 		elif tl=="jogo":pn.abre("cfg")
 		else:get_tree().quit()
 	elif w==NOTIFICATION_APPLICATION_FOCUS_OUT:ded.clear();joy=Vector2.ZERO;aperta="";if is_node_ready():pai.queue_redraw()
