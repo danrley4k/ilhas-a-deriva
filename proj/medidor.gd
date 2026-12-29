@@ -47,9 +47,10 @@ func fecha()->void:
 	if q.cai and q.x>28:c.append("pior quadro %d ms"%roundi(q.x))
 	var mv=PackedStringArray();if m.gi>.5:mv.append("girando")
 	if m.v>.6:mv.append("andando")
-	c.append(" e ".join(mv) if mv.size() else "parado");c.append(("ilha" if jogo.area==jogo.M.L[jogo.minha] else "ilha %d"%jogo.area.id) if jogo.area else "mar")
+	c.append(" e ".join(mv) if mv.size() else "parado");c.append(jogo.onde())
 	c.append("tri %d>%d mil"%[roundi(e.tr/1000),roundi(m.tr/1000)]);c.append("peças %d>%d"%[roundi(e.pc),roundi(m.pc)]);c.append("jogo %s>%s, desenho %s>%s, placa %s>%s ms"%[n1(e.J),n1(m.J),n1(e.D),n1(m.D),n1(e.P),n1(m.P)])
 	if Time.get_ticks_msec()-jogo.fezT<2500:c.append(jogo.fez)
+	if jogo.cs.of.trabalha():c.append("montando "+jogo.cs.of.oque)
 	quedas.append("; ".join(c));if quedas.size()>40:quedas.remove_at(0)
 	ultima=("%d para %d"%[roundi(q.nor),roundi(m.f)] if q.cai else "travou %d ms"%roundi(q.x))+(", "+" e ".join(mv) if mv.size() else ", parado");q=null
 func texto()->String:

@@ -118,6 +118,20 @@ func txt_dist()->String:
 	return "Capim até %d m, pedras até %d m e ilha completa até %d m. 100%% é igual ao navegador. Os outros jogadores aparecem sempre."%[roundi(capim_ate()),roundi((220 if ultra() else 170)*kD()),roundi(il.LON())]
 func muda_med(i:int)->void:cfg.fps=i>0;cfg.cmp=i==2;guarda();ui.zera();ui.med.queue_redraw();ui.mc.queue_redraw();ui.pn.monta()
 # o que o jogo acabou de fazer: o medidor junta com a queda, se foi na mesma hora
+# na própria ilha: do meio dela até a ponta do píer (e as passarelas dos barcos)
+var casaA:=false
+func em_casa(p:Vector3)->bool:
+	if minha<0 or M==null or M.L[minha].m==null:casaA=false;return false
+	var I=M.L[minha];casaA=Vector2(p.x-I.x,p.z-I.z).length()<(100.0 if casaA else 88.0)+maxf(0,I.rg-1)*8.0;return casaA
+# o nome de um lugar para o medidor: nunca o apelido de ninguém
+func lugar(I)->String:
+	if I.i==minha:return "minha ilha"
+	return "ilha vizinha "+("de jogador" if I.m.casa else str(Interface.NOMES.get(str(I.m.id),"deserta")))+" (a %d m)"%roundi(Vector2(pos.x-I.x,pos.z-I.z).length())
+func onde()->String:
+	if M.no_pier(pos.x,pos.z):return "no píer" if area==null or area.i==minha or em_casa(pos) else "no píer da "+lugar(area)
+	if area and (not nada or M.alt(pos.x,pos.z)>-1.5):return lugar(area)
+	if minha>=0:return "no mar, a %d m da minha ilha"%roundi(Vector2(pos.x-M.L[minha].x,pos.z-M.L[minha].z).length())
+	return "no mar"
 var dtR:=.016;var fez:="";var fezT:=-99999
 func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
 func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
@@ -228,7 +242,7 @@ func vai(m:String,txt:="")->void:
 		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar, por até três linhas ao mesmo tempo. Na primeira vez isso demora; depois fica guardado no aparelho e é só ler. As ilhas de longe são montadas quando a pessoa chega perto delas
 		if marq==null:
 			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:(func():var I=M.L[int(d.i)];I.det=true;I.cq=d.get("cq");cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"))).call()
-		cs.of.turbo(true);cs.orc=30000;var t0=Time.get_ticks_msec();var f0=cs.of.fez;var tot=maxi(1,cs.of.falta(PERTO_C))
+		cs.of.limite(100.0 if em_casa(pos) else PERTO_C);cs.of.turbo(true);cs.orc=30000;var t0=Time.get_ticks_msec();var f0=cs.of.fez;var tot=maxi(1,cs.of.falta(PERTO_C))
 		while not cs.pronta(PERTO_C) and Time.get_ticks_msec()-t0<ESPERA_C:
 			if Time.get_ticks_msec()-t0>1500:ui.cg.diz("Montando as casas","Isto só demora na primeira vez. Depois fica guardado no aparelho.")
 			ui.cg.poe(.92+.07*minf(1,float(cs.of.fez-f0)/tot));cs.quadro(pos,.016);await get_tree().process_frame
@@ -255,7 +269,8 @@ func abre_teste()->void:
 		if v-u>120000:
 			var g=lista.call();var nv=g.keys().filter(func(k):return not ja.has(k));print("[abre] quadro de ",(v-u)/1000," ms aos ",Time.get_ticks_msec()," ",fez," ",Time.get_ticks_msec()-fezT," novos ",nv.map(func(k):return k.replace("user://shader_cache/","").left(60)));ja=g;v=Time.get_ticks_usec();lento+=1
 		u=v;if not cs.pronta():fim=Time.get_ticks_msec()
-	var g=lista.call();print("[abre] acabou de montar aos ",fim," quadros ",n," lentos ",lento," novos ",g.keys().filter(func(k):return not ja.has(k)));get_tree().quit()
+	var g=lista.call();print("[abre] acabou de montar aos ",fim," quadros ",n," lentos ",lento," novos ",g.keys().filter(func(k):return not ja.has(k)));if cfg.cmp:print(ui.mc.texto())
+	get_tree().quit()
 const PERTO_C=Oficina.LONGE;const ESPERA_C=45000      # até que distância as ilhas têm que estar prontas para abrir o jogo, e quanto esperar no máximo
 # as ilhas mudaram: o fundo do mar e as costas são refeitos
 func fundo_novo()->void:
@@ -638,6 +653,7 @@ func _process(dt:float)->void:
 	else:
 		M.perto(pos.x,pos.z);mares(dt);anda(dt);pose(dt);camera(dt)
 	if estado=="jogo":
+		cs.of.limite(100.0 if em_casa(pos) else PERTO_C)
 		il.quadro(pos,dt);capim_agora();cs.quadro(pos,dt);gt.quadro(minf(dr,.25));gd.quadro(pos,dt);manchas();rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt)
 	mar_ceu();reflexo();if dor>0:dor-=dt*1.8
 	venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(-.1035,-.9946,sin(yaw),cos(yaw)))

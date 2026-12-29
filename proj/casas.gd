@@ -65,7 +65,7 @@ func poe_um(o:Obra)->void:
 		var s=MeshInstance3D.new();s.mesh=o.poe[2];s.material_override=load("res://g/sombra.tres");s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;s.visible=jogo.sombra;o.no.add_child(s);o.som=s
 	else:o.som=null
 	o.poe=[];o.no.visible=true;alcance(o);if o.velho and is_instance_valid(o.velho):o.velho.queue_free()
-	o.velho=null;jogo.fiz("casa pronta")
+	o.velho=null;jogo.fiz("casa pronta: "+jogo.lugar(o.I))
 func alcance(o:Obra)->void:
 	var k=kd();for b in o.bl:
 		if is_instance_valid(b.n):b.n.visibility_range_begin=b.de*k;b.n.visibility_range_end=b.ate*k

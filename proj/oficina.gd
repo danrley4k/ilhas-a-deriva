@@ -1,12 +1,12 @@
 class_name Oficina extends Node
 # roda, em uma linha separada, o código do jogo do navegador que monta as casas (js/), com o motor de JavaScript (motor/). Assim elas saem iguais e nada trava na tela
 var ths:=[];var sem:=Semaphore.new();var mu:=Mutex.new();var fila:=[];var prontos:=[];var fim:=false;var ok:=true;var falha:="";var msI:=0;var msU:=0;static var fala:=false      # fala: diz no registro quanto cada pedido demorou (teste)
-const LONGE=440.0;var quer:=1;var fez:=0;var fazendo:=[]      # quer: quantas linhas trabalham juntas (mais, atrás da tela de carregar). fazendo: o que cada uma está montando agora (o quão longe é, ou -1)
+const LONGE=440.0;const LARGOS=["app_casa","app_obra","app_muro"];var quer:=1;var fez:=0;var fazendo:=[];var novo_ate:=1e9;var espera:=[];var oque:=""      # quer: quantas linhas trabalham juntas (mais, atrás da tela de carregar). fazendo: o que cada uma está montando agora (o quão longe é, ou -1). novo_ate: até que distância pode fazer a conta do que ainda não está guardado; o resto fica em espera
 static func tem()->bool:return ClassDB.class_exists("Motor")
 # volta(r): r é o que a função devolveu, já com os pedaços em listas do Godot. Outro pedido com o mesmo id toma o lugar do que ainda não começou. pr: a quantos metros está; o de menor número vem primeiro. so_guar: só se já estiver guardado no aparelho; senão devolve nulo, sem fazer a conta
 func pede(id:String,fn:String,arg,volta:Callable,pr:=0.0,so_guar:=false)->void:
 	if not tem():return
-	mu.lock();for i in range(fila.size()-1,-1,-1):if fila[i].id==id:fila.remove_at(i)
+	mu.lock();for L in[fila,espera]:for i in range(L.size()-1,-1,-1):if L[i].id==id:L.remove_at(i)
 	fila.append({"id":id,"fn":fn,"a":arg,"v":volta,"pr":pr,"g":so_guar});mu.unlock();sem.post();abre_linhas()
 func abre_linhas()->void:
 	for i in quer:
@@ -20,7 +20,16 @@ func turbo(on:bool)->void:
 	quer=(3 if OS.get_processor_count()>7 else 2 if OS.get_processor_count()>4 or fala else 1) if on else 1
 	if on and fila.size():abre_linhas()
 	for i in ths.size():sem.post()
-func esquece()->void:mu.lock();fila.clear();prontos.clear();mu.unlock()
+# quem está na própria ilha não paga a conta da casa dos vizinhos: ela só é montada quando a pessoa sai para o mar (pedido do dono, 29/12). O que já está guardado no aparelho entra sempre
+func limite(d:float)->void:
+	if d==novo_ate:return
+	mu.lock();novo_ate=d;var n=0
+	for i in range(espera.size()-1,-1,-1):if espera[i].pr<=d:fila.append(espera[i]);espera.remove_at(i);n+=1
+	mu.unlock();if n:abre_linhas();for i in n:sem.post()
+func trabalha()->bool:
+	if oque!="":return true
+	return false
+func esquece()->void:mu.lock();espera.clear();fila.clear();prontos.clear();mu.unlock()
 func ocupada()->bool:return falta(1e9)>0
 # quantos pedidos até essa distância ainda não chegaram
 func falta(ate:float)->int:
@@ -75,7 +84,9 @@ func roda(k:int)->void:
 		var j=null;if i>=0:j=fila[i];fila.remove_at(i);fazendo[k]=j.pr
 		mu.unlock();if j==null:continue
 		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary else "";var o=le(c) if c!="" else null;var guar=o!=null;if guar:mede(o)
+		if o==null and not j.g and j.fn in LARGOS and j.pr>novo_ate:mu.lock();espera.append(j);fazendo[k]=-1.0;mu.unlock();continue
 		if o==null and not j.g and(m!=null or j.a is Dictionary):
+			oque={"app_casa":"uma casa","app_obra":"obras","app_muro":"muralha","app_barco":"um barco","app_bicho":"um animal"}.get(j.fn,"uma peça")+(" a %d m"%int(j.pr) if j.pr>60 else "")
 			if m==null:m=liga()
 			var r:String=m.call("chama",j.fn,JSON.stringify(j.a) if j.a is Dictionary else str(j.a)) if ok else "\u0001desligado"
 			if r.begins_with("\u0001"):printerr("motor: ",j.id," ",r.substr(1).left(300))
@@ -88,9 +99,9 @@ func roda(k:int)->void:
 				elif o.has("so") and int(o.so)>=0:var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.so)));o.sa=a
 				if o.has("cl"):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.cl)));a[Mesh.ARRAY_CUSTOM0]=m.call("pega",int(o.cl)+1);a[Mesh.ARRAY_INDEX]=m.call("pega",int(o.cl)+2).to_byte_array().to_int32_array();o.cla=a
 				m.call("roda","SAI=[];''");mede(o);if c!="":grava(c,o)
-		if o is Dictionary:monta(o,j.fn=="app_bicho")
+		if o is Dictionary:monta(o,j.fn=="app_bicho",1 if quer==1 else 0)
 		msU=Time.get_ticks_msec()-t0;if fala:print("[of%d] %d %s %d ms%s"%[k,Time.get_ticks_msec(),j.id,msU," guardado" if guar else ""])
-		mu.lock();prontos.append([j,o]);fazendo[k]=-1.0;fez+=1;mu.unlock()
+		mu.lock();prontos.append([j,o]);fazendo[k]=-1.0;fez+=1;oque="";mu.unlock()
 	if m:m.call("para");m.free()
 # corpo com ossos (app_bicho)
 static func corpo(m)->Array:
@@ -119,9 +130,20 @@ static func mede(o:Dictionary)->void:
 			elif w[i]>2.5 and ab.size.x<200:ab=ab.grow(140)
 		o.clab=ab
 # as malhas prontas para desenhar, feitas nesta linha: na do jogo só resta pendurar na cena
-static func monta(o:Dictionary,c4:bool)->void:
-	for p in(o.p if o.has("p") else [o]):if p.has("arr"):p.malha=malha(p.arr,null,c4);p.erase("arr")
-	if o.has("soa"):o.som=o.soa.map(func(a):return malha(a));o.erase("soa")
+# aos: com o jogo andando, manda para a placa um pouco por quadro. De uma vez, a casa de um vizinho travava a tela por mais de um décimo de segundo
+static func pesa(a:Array)->int:return a[Mesh.ARRAY_VERTEX].size()*(44 if a[Mesh.ARRAY_CUSTOM0]!=null else 32 if a[Mesh.ARRAY_NORMAL]!=null else 12)+(a[Mesh.ARRAY_INDEX].size()*4 if a[Mesh.ARRAY_INDEX]!=null else 0)
+static func monta(o:Dictionary,c4:bool,aos:=0)->void:
+	var n=0
+	for p in(o.p if o.has("p") else [o]):if p.has("arr"):
+		if aos:
+			n+=pesa(p.arr);if n>250000:OS.delay_usec(mini(60000,9000*(n/250000)));n=0
+		p.malha=malha(p.arr,null,c4);p.erase("arr")
+	if o.has("soa"):
+		o.som=[]
+		for a in o.soa:
+			if aos:OS.delay_usec(3000)
+			o.som.append(malha(a))
+		o.erase("soa")
 	if o.has("sa"):o.sam=malha(o.sa);o.erase("sa")
 	if o.has("cla"):o.clm=malha(o.cla,null,true);o.erase("cla")
 static func malha(a:Array,m:ArrayMesh=null,c4:=false)->ArrayMesh:

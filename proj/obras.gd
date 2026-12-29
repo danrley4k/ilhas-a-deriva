@@ -134,7 +134,7 @@ func poe(c:Coisas)->void:
 	c.viva=false
 	if r.has("clm"):c.viva=bool(r.clv);c.cl=mi(c,r.clm,claro(),r.clab)
 	c.r={};c.no.visible=true;alcance(c);if c.velho and is_instance_valid(c.velho):c.velho.queue_free()
-	c.velho=null;jogo.fiz("muralha pronta" if c.muro else "obras prontas" if c.obra else "coisas prontas");if c.obra:fabrica(c)
+	c.velho=null;jogo.fiz(("muralha pronta: " if c.muro else "obras prontas: " if c.obra else "coisas prontas: ")+jogo.lugar(c.I));if c.obra:fabrica(c)
 # o píer simples e a sombra dele, que vêm com a ilha, somem quando há obras feitas
 func fabrica(c:Coisas)->void:
 	var n=jogo.il.nos.get(c.I.i);if n==null or n.perto==null:return

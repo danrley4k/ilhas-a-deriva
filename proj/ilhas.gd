@@ -9,8 +9,10 @@ func lista(perto_de:Vector3)->Array:
 	var r=[]
 	for I in M.L:
 		if I.m:
-			r.append(cam(I.id,Q,false));if dist(I,perto_de)<LON():r.append(cam(I.id,Q,true))
+			r.append(cam(I.id,Q,false));if dist(I,perto_de)<LON() and(I.i==jogo.minha or not jogo.em_casa(perto_de)):r.append(cam(I.id,Q,true))
 	return r
+# a ilha completa começa a ser montada esses metros antes de aparecer, por partes. Quem está na própria ilha (até a ponta do píer) vê as vizinhas no modelo de longe: elas só carregam quando a pessoa sai para o mar (pedido do dono, 29/12: no píer, na Ultra, a vizinha entrava de uma vez e a tela caía para 46)
+const ANTES=75.0
 static func dist(I,p:Vector3)->float:return Vector2(p.x-I.x,p.z-I.z).length()-I.m.r
 # até onde a ilha é a completa, com cada planta. Com a barra de distância acima de 100% só cresce até onde o capim aparece: além disso, a de longe é igual aos olhos e tem 20 vezes menos triângulos
 func LON()->float:
@@ -92,11 +94,11 @@ func passo(e:Dictionary)->bool:
 		3:
 			var k=int(e.get("k",0));jogo.lod_de(e.p,false,k,k+90);e.k=k+90;if e.k<e.p.get_child_count():e.e=2
 			return false
-	jogo.fiz("ilha %d entrou de perto"%n.I.id);n.perto=e.p;n.mapa=e.m;n.vindo=false;bau(n);sombras(n.perto)
+	jogo.fiz("%s entrou completa"%jogo.lugar(n.I));n.perto=e.p;n.mapa=e.m;n.vindo=false;bau(n);sombras(n.perto)
 	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
 	if n.I.lar or n.I.cap.size():jogo.cs.capim(n.I)
 	if jogo.cs.ob_.ob.has(n.I.i):jogo.cs.ob_.fabrica(jogo.cs.ob_.ob[n.I.i])
-	n.perto.visible=true;tq=0;return true
+	n.perto.visible=false;tq=0;return true
 # o baú da ilha: quem acabou de chegar ainda não tem (u 0), e o dono pode mudar ele de lugar (u: x, z, giro, andar)
 func bau(n:No)->void:
 	var b=n.perto.get_node_or_null("bau");var t=n.perto.get_node_or_null("tampa");if b==null or t==null:return
@@ -127,17 +129,18 @@ func quadro(p:Vector3,dt:float,ja:=false)->void:
 	while vem.size() and Time.get_ticks_usec()-t0<1200:
 		if passo(vem[0]):vem.pop_front()
 	tq-=dt;if tq>0 and not ja:return
-	tq=.2;var a=LON();var b=LON2();var c=some()
+	tq=.2;var a=LON();var b=LON2();var c=some();var casa=jogo.em_casa(p)
 	for n in nos.values():
 		var d=dist(n.I,p);var f=3 if d>=c else 0 if d<=a+(8.0 if n.fase==0 else 0.0) else 1 if d<=b+(10.0 if n.fase==1 else 0.0) else 2
-		if f==0 and not n.perto:
+		var pode=not casa or n.I.i==jogo.minha;if f==0 and not pode:f=1
+		if pode and(f==0 or d<=a+ANTES) and not n.perto:
 			if ja:aproxima(n,true)
 			else:
 				var k=cam(n.I.id,Q,true)
 				if pre.has(k):aproxima(n)
-				elif n.pede!=k:n.pede=k;ResourceLoader.load_threaded_request(k);f=1
+				elif n.pede!=k:n.pede=k;ResourceLoader.load_threaded_request(k)
 				elif ResourceLoader.load_threaded_get_status(k)==ResourceLoader.THREAD_LOAD_LOADED:pre[k]=ResourceLoader.load_threaded_get(k);aproxima(n)
-				if n.perto==null:f=1
+				if n.perto==null and f==0:f=1
 		if f!=n.fase:
 			n.fase=f;n.raiz.visible=f<3;n.longe.visible=f>0
 			if n.perto:n.perto.visible=f==0
