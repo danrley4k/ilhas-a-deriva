@@ -145,8 +145,8 @@ func ovos(pos:Vector3,dt:float)->void:
 func anda(a:Bicho,M:Mundo,t:float,dt:float)->void:
 	var vai=a.ty
 	if a.jan:
-		var J=jogo.gt.l.get(a.jan);var p=Vector3.INF;var ry=0.0
-		if J and J.jang and J.jang.visible:p=J.jang.position;ry=J.jang.rotation.y
+		var J=jogo.gt.l.get(a.jan);var p=Vector3.INF;var ry=0.0;var bc=jogo.br.meu if a.jan==jogo.rd.eu else J.bar if J else null
+		if bc and bc.on and bc.raiz.visible:p=Vector3(bc.x,bc.y,bc.z);ry=bc.yaw
 		if p!=Vector3.INF:
 			var f=firme(7,dt);a.gu=lerpf(a.gu,a.u,f);a.gw=lerpf(a.gw,a.w,f);var s=sin(ry);var c=cos(ry);var x=p.x+a.gu*c+a.gw*s;var z=p.z-a.gu*s+a.gw*c;a.sub=minf(1,a.sub+dt*2.5);a.x=lerpf(a.x,x,a.sub);a.z=lerpf(a.z,z,a.sub);a.y=lerpf(a.y,p.y+(float(a.hb) if a.hb!=null else .2),a.sub);a.na=false
 			if a.mas and a.hb==null:vai=ry+(.5 if a.gu>0 else -.5)

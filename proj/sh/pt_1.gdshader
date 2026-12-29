@@ -4,7 +4,7 @@ render_mode unshaded,cull_disabled,depth_draw_never,blend_premul_alpha,shadows_d
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;
 varying vec2 vL;varying vec3 vC;varying vec4 vP;varying vec2 vR;varying float vN;
 void vertex(){vec4 A=vec4(MODEL_MATRIX[0].xyz,MODEL_MATRIX[3].x),B=vec4(MODEL_MATRIX[1].xyz,MODEL_MATRIX[3].y),C=vec4(MODEL_MATRIX[2].xyz,MODEL_MATRIX[3].z);vL=VERTEX.xy;vC=COLOR.rgb;vP=vec4(B.w,C.y,C.x,C.w);vR=vec2(1.0);vN=0.0;float s=A.w,t=B.w;
- if(s<=0.0){VERTEX=vec3(0.0,0.0,9.0);POSITION=vec4(2.0,2.0,2.0,1.0);return;}
+ if(s<=0.0){VERTEX=vec3(0.0,0.0,9.0);POSITION=vec4(2.0,2.0,2.0,1.0);}else{
  vec4 v=VIEW_MATRIX*vec4(A.xyz,1.0);vec2 q=VERTEX.xy;float fr=0.0;
  if(t<0.5||t>2.5&&t<3.5){float g=C.y*6.28+C.w*0.12,c=cos(g),n=sin(g);vR=vec2(c,n);v.xy+=vec2(q.x,q.y*mix(1.0,C.z,0.6))*s*2.3;fr=s*1.7;vN=smoothstep(0.45,1.7,-v.z);}
  else if(t<2.5){vec2 w=(VIEW_MATRIX*vec4(B.xyz,0.0)).xyz.xy;float l=length(w);vec2 d=l>0.02?w/l:vec2(0.0,1.0);float W=s*(t<1.5?0.60+0.35*fract(C.y*5.0):1.2),L=W*(t<1.5?C.z:1.0)+(t<1.5?min(l*0.016,s*2.2):min(l*0.026,s*9.0));vR=vec2(L/W,1.0);v.xy+=d*q.x*L+vec2(-d.y,d.x)*q.y*W;}
@@ -12,7 +12,7 @@ void vertex(){vec4 A=vec4(MODEL_MATRIX[0].xyz,MODEL_MATRIX[3].x),B=vec4(MODEL_MA
  vec4 gp_=PROJECTION_MATRIX*v;
  // o tufo chega um pouco para a frente, para o chão não cortar a borda dele
  if(fr>0.0){vec4 z=PROJECTION_MATRIX*vec4(v.xyz*(1.0-min(0.5,fr/max(0.1,-v.z))),1.0);gp_.z=z.z/z.w*gp_.w;}VERTEX=v.xyz;POSITION=gp_;
-}
+}}
 void fragment(){float t=vP.x,k=vP.z,r=length(vL),a=1.0,ad=0.0;vec3 c=vC,lz=mix(vec3(0.16,0.19,0.27),vec3(1.0),g_luz.x);
  if(t<0.5||t>2.5&&t<3.5){if(r>1.0)discard;vec2 u=vec2(vL.x*vR.x-vL.y*vR.y,vL.x*vR.y+vL.y*vR.x);
   vec4 n=texture(uN,u*0.105+vec2(fract(vP.y*7.3),fract(vP.y*3.1))+(1.0-k)*0.03);float e=smoothstep(1.0,0.12,r+(0.5-n.a)*(0.75+0.5*(1.0-k)));

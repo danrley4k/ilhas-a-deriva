@@ -3,7 +3,7 @@ render_mode unshaded,cull_disabled,depth_draw_never,blend_mix,shadows_disabled,f
 #include "comum.gdshaderinc"
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;
 #include "mar_onda.gdshaderinc"
-varying vec3 vL;varying vec2 vP;varying float vF,vD,vV;
+varying vec3 vL;varying vec2 vP;varying float vF;varying float vD;varying float vV;
 vec2 bei(float a,vec4 aC){float w=-cos(a),s=sin(a);if(aC.z>1.5)return vec2(s*aC.x,w*aC.y);if(aC.z<0.5){float k=1.0/max(abs(w)/aC.y,abs(s)/aC.x);return vec2(s,w)*k;}
  float z=w*aC.y,q=w,l=q<-0.5?1.0-0.24*pow(min(1.0,(-0.5-q)/0.5),1.6):q<0.28?1.0:sqrt(max(0.0,1.0-pow(min(1.0,(q-0.28)/0.72),2.0)));if(q<-0.94)l*=abs(s)/0.34;return vec2(sign(s)*l*aC.x*0.82,z*(q>0.0?0.97:1.0));}
 void vertex(){vec4 aC=vec4(MODEL_MATRIX[1].xyz,MODEL_MATRIX[2].x);vec2 aD=vec2(0.0,MODEL_MATRIX[2].y);float yw_=MODEL_MATRIX[0].z,s_=sin(yw_),c_=cos(yw_);mat4 MM_=mat4(vec4(c_,0.0,-s_,0.0),vec4(0.0,1.0,0.0,0.0),vec4(s_,0.0,c_,0.0),vec4(MODEL_MATRIX[0].x,0.0,MODEL_MATRIX[0].y,1.0));float a=VERTEX.x*6.28318,r=VERTEX.z;vec2 b=bei(a,aC),b2=bei(a+0.05,aC),t=normalize(b2-b+vec2(1e-4,0.0)),n=vec2(t.y,-t.x);if(dot(n,b)<0.0)n=-n;float pr=smoothstep(0.2,0.95,b.y/aC.y),v=min(aC.w/6.0,1.0);

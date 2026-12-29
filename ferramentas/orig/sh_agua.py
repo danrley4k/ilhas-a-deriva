@@ -48,3 +48,12 @@ for q in(0,1,2):
     open(D+'pt_%d.gdshader'%q,'w').write(CAB%'blend_premul_alpha'+v+'\n'+f+'\n')
     for n,p in(('espuma',4),('lencol',8),('manchaE',5),('pt',9)):
         open(D+'../g/%s_%d.tres'%(n,q),'w').write('[gd_resource type="ShaderMaterial" format=3]\n\n[ext_resource type="Shader" path="res://sh/%s_%d.gdshader" id="1"]\n[ext_resource type="Texture2D" path="res://g/uN.res" id="2"]\n\n[resource]\nrender_priority = %d\nshader = ExtResource("1")\nshader_parameter/uN = ExtResource("2")\n'%(n,q,p))
+# o Godot não aceita "return" em vertex() nem mais de um varying por linha
+def acerta(s):
+    s=re.sub(r'varying (\w+) ([\w,]+);',lambda m:''.join('varying %s %s;'%(m[1],n) for n in m[2].split(',')),s)
+    a=s.index('void vertex(){');b=s.index('void fragment(){');v=s[a:b].rstrip();n=v.count('return;}')
+    if n:v=v.replace('return;}','}else{');v=v+'}'*n
+    return s[:a]+v+'\n'+s[b:]
+for q in(0,1,2):
+    for n in('espuma','lencol','manchaE','pt'):
+        p=D+'%s_%d.gdshader'%(n,q);t=acerta(open(p).read());open(p,'w').write(t)

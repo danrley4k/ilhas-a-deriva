@@ -148,6 +148,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
   2. As costas do mar eram refeitas em todo quadro: `mar.position` tem menos casas decimais que a conta e nunca dava igual.
   3. Andar percorria todos os obstáculos, cercas e trechos de muralha da ilha; agora só os que estão perto (`Ilha.pega_perto`, `obras_perto`). Telhado, portas, portões, nomes na tela, manchas no chão e animais de longe também fazem menos contas, com o mesmo resultado (conferido em 5600 passos e 6000 pontos da casa).
   No computador, por quadro na Alta: 1,48 ms na 0.3.7, 2,45 na 0.6.4, 1,66 agora.
+- **Para o próximo APK (só valem com APK novo, são lidas antes da atualização entrar):** em `project.godot`, `rendering/limits/spatial_indexer/threaded_cull_minimum_instances=100000` (o Godot nunca divide a procura entre as linhas) e `accessibility/general/accessibility_support=2` com `accessibility_driver="dummy"` (o Godot 4.8 pergunta ao Android, duas vezes por quadro, se há leitor de tela; com um serviço de acessibilidade ligado no aparelho, isso é uma conversa com o sistema em todo quadro).
 - **Metas do dono (29/12/2026):** Alta cravada em 120. Ultra com 60 no mínimo, sem travar, e muito mais bonita e diferente da Alta: primeiro o céu, com nuvens realistas se mexendo; depois a água; depois árvores e o resto.
 - A malha do Godot também é feita na linha separada (`Oficina.monta`), com a caixa de cada pedaço; na do jogo só resta pendurar na cena.
 - A ilha de perto entra aos poucos (`Ilhas.vem`, `passo()`) e o capim de dentro das casas some aos poucos (`Casas.corta()`): chegar em outra ilha tomava 22 ms de uma vez no computador, e agora no máximo 2.
@@ -161,6 +162,15 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Poses: **o código do navegador** (`poseG`, `humorG`…), tirado para `js/pose.js` e rodado por `poses.gd` em **outro motor e outra linha**, com `js/bichos.js` por cima. Sai uma imagem com as matrizes dos ossos (uma linha por animal, até 48) e quem dobra o corpo é a placa (`sh/bicho.gdshaderinc`, `instance uniform linha`). Custo na linha principal: 0,1 a 0,2 ms com 14 animais no computador. **Os bichos selvagens, tubarão e piratas devem usar o mesmo caminho**: falta só pôr as poses deles no `pose.js` e a malha no `app_bicho`.
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
+
+**Barcos: ver, remar, navegar e andar a bordo (0.7.0, 29/12/2026).** Conferido no computador: foto contra foto com o navegador (navio 14 no píer), e por roteiro contra o servidor da `main`, sem nenhuma correção de lugar (`ep` parado). **Ainda não visto num celular.**
+
+- `barcos.gd` (classe Barcos, `main.br`): modelo da jangada (0 a 4) e do navio (5 a 20) feito pelo motor (`js/app.js`), guardado no aparelho como as casas; boia nas ondas (`flutua`), água no casco (`agua.gd`: folha, mancha, espuma e respingos), vela e vento iguais em todos, colisão com ilha, píer e outros barcos, convés, escada, cabine, porão, subir e descer pela borda, carona no barco dos outros, leme do amigo, barcos parados nas vagas do píer, trocar de barco pelo leme do parado, chamar, consertar, montar a primeira jangada (com o fantasma no lugar) e montar longe de casa.
+- O botão de ação (`br.acao()`) aparece em cima do Pular, com o ícone e o nome curto; no computador é a tecla E.
+- **Falta nos barcos:** atirar com os canhões, o casco quebrado e o naufrágio, ir sozinho até um lugar, a tela de evoluir, o baú de bordo, animais presos no navio, as jangadas soltas no mar, piratas e o Navio Mercante.
+- **Custo:** a boia faz cinco contas de onda por barco. Só o barco em que se está é feito em todo quadro; os outros, um a cada 2 (até 25 m), 3 (90 m), 6 ou 10, e no meio seguem com a velocidade que tinham (`boia()`). O convés seco fica guardado no barco (`b.sc`), senão a água piscaria por cima dele nos quadros pulados. No computador: 0,37 ms por quadro antes, 0,17 agora, com um navio e uma jangada perto.
+- `g/plantas.json` ganhou `cais` (o bit de cada nível do píer em `I.d.f`), feito pelo `ferramentas/js.sh`. Sem isso todo píer era nível 1 e os barcos paravam no lugar errado.
+- Teste por roteiro: um script que entra no jogo e joga sozinho (teleporta, anda, aperta o botão, tira foto). O roteiro e o jeito de rodar estão em `ferramentas/teste/ensaio.sh` e `ferramentas/teste/ensaios/`. Rodar com `GALLIUM_NOOP=true` confere as regras em segundos; sem ele, tira as fotos. O servidor de teste precisa de `TESTE_VEL=40` para aceitar o teleporte.
 
 **Diferenças da 0.5.0 acertadas na 0.6.0:** luz da fogueira no chão, nas paredes e nas pessoas (`g_bra`, `fogo_()` em `comum.gdshaderinc`, feita por ponto da malha; `Obras.brasa()`), nomes na placa dos moradores, comida e água do cocho, porteira do cercado antigo, e as falhas na sombra da casa. **Malha só de sombra tem de usar `g/sombra.tres`:** com um material comum o Godot desenha só um lado das faces e a luz atravessa a parede.
 
@@ -186,7 +196,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, minimapa e mapa grande. Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
 3. **Sobreviver.** Vida, fome, sede, árvores e pedras, itens no chão, mochila, equipar, criar, bancadas, forja, fogueira, baú.
 4. **A ilha da pessoa.** ~~Casa com andares, portas, móveis, cerca, plantação, farol, cais, muralha, animais~~ (ver, ouvir e andar; construir e mexer ainda não), cavar.
-5. **Barcos.** Jangada e navio do nível 1 ao 20, leme, canhões, cabine e porão, ir sozinho, vagas do píer, leme do amigo.
+5. **Barcos.** ~~Jangada e navio do nível 1 ao 20, leme, cabine e porão, vagas do píer, leme do amigo~~ (0.7.0). Faltam canhões, ir sozinho, evoluir e o que está em "Falta nos barcos".
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
 7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.
 8. **Fechar.** Todos os sons, vida pequena e partículas, revisão das três qualidades.
@@ -268,5 +278,5 @@ Rodar o teste de FPS do menu no fim de cada parte e comparar com a tabela do ite
 ## 9. Cuidado com dois chats
 
 - Este ramo é de um chat só por vez. Antes de começar: `git fetch` e conferir se está em dia.
-- A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` (conferido até `9b18dad`, 29/12/2026: nada que mude a parte 1; mudaram as regras de chão e parede da casa em `mundo.js`, que entram na parte 4) e trazer para o Godot.
+- A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` (conferido até `92024b2`, 29/12/2026, que transforma os móveis em itens da mochila (`m_` + a chave, `servidor/moveis.js`), deixa o móvel perto da pessoa ao mudar de lugar e permite roubar animais: nada disso mexe no que o aplicativo já tem, mas entra nas partes 3 e 4, e então é preciso rodar o `ferramentas/js.sh` de novo. Até `9b18dad`: nada que mude a parte 1; mudaram as regras de chão e parede da casa em `mundo.js`, que entram na parte 4) e trazer para o Godot.
 - No fim de cada parte, atualizar o item 5 destas notas, com data. Se o chat acabar, o próximo continua daqui.

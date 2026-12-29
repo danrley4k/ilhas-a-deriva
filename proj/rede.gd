@@ -116,11 +116,11 @@ static func r2(v:float)->float:return roundf(v*100.0)/100.0
 func transmite(dt:float,pos:Vector3,yaw:float,vel:float,nada:bool,menu:bool)->void:
 	if not ligado:return
 	tEnv-=dt;if tEnv>0:return
-	tEnv=1.0/12.0;var a=[0,r2(pos.x),r2(pos.y),r2(pos.z),r2(wrapf(yaw,-PI,PI)),r2(vel),2 if nada else 0,ngolpe,r2(pos.x),r2(pos.z),0,-99];var h=1 if menu else 0;var k=str(a)+str(h)+str(ep)
+	tEnv=1.0/12.0;var a=[0,r2(pos.x),r2(pos.y),r2(pos.z),r2(wrapf(yaw,-PI,PI)),r2(vel),2 if nada else 0,ngolpe,r2(pos.x),r2(pos.z),0,-99];var h=1 if menu else 0;var o={"h":h,"e":ep,"w":5};jogo.br.manda_pos(a,o);var k=str(a)+str(o)
 	if k==ult:
 		quieto+=1;if quieto>4:return
 	else:quieto=0
-	ult=k;a[0]=roundf(ms());manda({"p":a,"h":h,"e":ep,"w":5})
+	ult=k;a[0]=roundf(ms());o.p=a;manda(o)
 # espera a resposta de um endereço; null quando não deu
 func busca(u:String,seg:=8.0):
 	var r=HTTPRequest.new();r.timeout=seg;r.use_threads=true;add_child(r);if r.request(u)!=OK:r.queue_free();return null

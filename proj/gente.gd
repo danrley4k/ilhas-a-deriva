@@ -4,13 +4,14 @@ const ATRASO=190.0;const LNOME=45.0
 var jogo;var M:Mundo;var l:={};var vq:=0
 class Par extends RefCounted:
 	var id:=0;var p:Pessoa=null;var buf:=[];var clk:=0.0;var n:="";var slot:=0;var fem:=0;var vis:=[];var sabe:=false;var nv:=1;var h:=100;var fu:=0;var f:=0;var rub:=0.0;var imu:=0.0;var st:=false;var lv:=false
-	var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vel:=0.0;var modo:=0;var passo:=0.0;var fn:=0.0;var golpe:=-1.0;var gc:=-1;var vy:=0.0;var yA:=0.0;var tem:=false;var on:=false;var dc:=0.0;var rk:=0;var jang:MeshInstance3D=null;var jv:=false;var cr=null;var acum:=0.0
+	var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vel:=0.0;var modo:=0;var passo:=0.0;var fn:=0.0;var golpe:=-1.0;var gc:=-1;var vy:=0.0;var yA:=0.0;var tem:=false;var on:=false;var dc:=0.0;var rk:=0;var bar=null;var na:=0;var vj:=0.0;var pl=null;var em:={};var jv:=false;var cr=null;var bh=null;var sb=null;var pul:={};var mA:=-1;var cu=null;var cg:=0.0;var ch:=0.0;var vy_:=0.0;var po:=true;var k:=0.0;var acum:=0.0
 	var nado:=false;var alto:=Vector3.ZERO
 func limpa()->void:for id in l.keys():sai(id)
 func sai(id:int)->void:
 	if l.has(id):
 		var P=l[id];if P.p:P.p.queue_free()
-		if P.jang:P.jang.queue_free()
+		if P.bar:jogo.br.tira(P.bar)
+		if jogo.br.car==P:jogo.br.car=null
 		l.erase(id)
 func de(id:int)->Par:
 	if not l.has(id):var P=Par.new();P.id=id;P.vis=Pessoa.vis_ok(null,0);l[id]=P
@@ -27,7 +28,12 @@ func lugares(v:Array)->void:
 		var a=e[1];var bom=true
 		for k in 12:if not(a[k] is float or a[k] is int):bom=false
 		if not bom:continue
-		var P=de(int(e[0]));P.f=int(e[2]);var u=P.buf[-1] if P.buf.size() else null
+		var P=de(int(e[0]));P.f=int(e[2]);P.na=int(e[4]) if e.size()>4 and e[4]!=null else 0;var pl=e[8] if e.size()>8 else null
+		if pl is Array and pl.size()==6:
+			if P.pl==null or P.pl.id!=int(pl[5]):P.pl=Barcos.novo_tr(int(pl[5]))
+			jogo.br.poe_tr(P.pl,pl)
+		else:P.pl=null
+		var u=P.buf[-1] if P.buf.size() else null
 		if u==null or a[0]>u.a[0] or a[0]<u.a[0]-4000:
 			if u and a[0]<u.a[0]:P.buf=[]
 			var bh=e[5] if e.size()>5 else null;P.buf.append({"a":a,"r":ag,"c":e[3] if e[3] is Array and e[3].size()==4 else null,"h":bh if bh is Array and bh.size()>0 else null})
@@ -55,40 +61,72 @@ func quadro(dt:float)->void:
 		elif b.size()>1:
 			var v=b[b.size()-2].a;var q=u.a[0]-v[0];if q<400:a=mist(v,u.a,1.0+minf(220,P.clk-u.a[0])/maxf(40,q))
 		var bh=b[0].h;var cr=b[0].c;for e in b:if e.a[0]<=P.clk+60:bh=e.h;cr=e.c
-		P.x=a[1];P.z=a[3];P.y=a[2];P.yaw=a[4];P.vel=a[5];P.modo=int(a[6]);P.on=true;var dc=Vector2(P.x-cam.x,P.z-cam.z).length();P.dc=dc;P.jv=a[11]>-90
-		var longe=dc>330.0;if longe:
+		# o barco: quem conduz pode ser o dono, eu ou outra pessoa
+		var br:Barcos=jogo.br;var pi=br.pil!=null and br.pil.P==P;var ql=2 if pi else 1 if P.pl and P.pl.l.size() else 0;var bq=[br.pil.b.x,br.pil.b.z,br.pil.b.yaw,br.pil.b.v] if pi else br.le_tr(P.pl,dt) if ql else [a[8],a[9],a[10],a[11]]
+		P.jv=a[11]>-90;if P.jv:var e=Barcos.emenda(P.em,ql,bq[0],bq[1],bq[2],dt);bq[0]=e[0];bq[1]=e[1];bq[2]=e[2]
+		else:P.em={}
+		if bh!=null and cr==null and P.jv and int(a[6])==0:var q=Casco.em(a[8],a[9],a[10],a[1],a[3]);cr=[P.id,q.x,q.y,dif(a[10],a[4])]
+		P.vj=bq[3] if P.jv else 0.0;P.cr=cr;P.bh=bh
+		P.x=a[1];P.z=a[3];P.y=a[2];P.yaw=a[4];P.vel=a[5];P.modo=int(a[6]);P.on=true;var dc=Vector2(P.x-cam.x,P.z-cam.z).length();P.dc=dc
+		var db=Vector2(bq[0]-cam.x,bq[1]-cam.z).length() if P.jv else 1e9;var longe=br.car!=P and dc>330.0
+		if P.jv and(db<330 or br.car==P):br.outro(P,P.na,(1 if P.f&1 else 0)|(2 if P.f&16 else 0)|(4 if P.f&32 else 0),4 if P.f&32768 else P.slot,bq[0],bq[1],bq[2],bq[3],dt,P.modo==1 or ql>0,pi)
+		elif P.bar:P.bar.on=false;P.bar.raiz.visible=false
+		if longe:
 			if P.p:P.p.visible=false
-			if P.jang:P.jang.visible=false
 			continue
 		if P.p==null:P.p=Pessoa.new();add_child(P.p);veste(P)
 		elif vq%12==P.id%12:veste(P)
 		P.p.visible=true;P.acum+=dt
+		if P.modo!=P.mA:
+			if P.modo==1 and P.mA==0 and P.tem and P.jv:P.pul=Barcos.comeca_pul(P.p,1 if P.cu!=null else 0)
+			else:P.pul={}
+			P.mA=P.modo
 		if P.gc>=0 and int(a[7])!=P.gc:P.golpe=0.0
 		P.gc=int(a[7]);if P.golpe>=0:P.golpe+=dt/.48;if P.golpe>=1:P.golpe=-1.0
 		P.passo+=dt*Pessoa.cadencia(P.vel);var vy=(P.y-P.yA)/maxf(dt,.004) if P.tem else 0.0;P.yA=P.y;P.tem=true;P.vy=lerpf(P.vy,vy,1-exp(-dt*14))
-		# o barco dela (a forma simples; os navios vêm na parte 5)
-		var by=0.0
-		if P.jv:
-			if P.jang==null:P.jang=MeshInstance3D.new();P.jang.material_override=load("res://g/lambert_%d.tres"%jogo.cfg.q);P.jang.layers=3;add_child(P.jang)
-			var m="res://g/jang_%d_%d.res"%[4 if P.f&32768 else P.slot,P.f&1];if P.jang.get_meta("m","")!=m:P.jang.set_meta("m",m);P.jang.mesh=load(m)
-			P.jang.visible=true;var bx=a[8];var bz=a[9];var s=sin(a[10]);var c=cos(a[10]);var f=M.onda(bx+s*2,bz+c*2,t);var r=M.onda(bx-s*2,bz-c*2,t);var e=M.onda(bx+c*1.4,bz-s*1.4,t);var d=M.onda(bx-c*1.4,bz+s*1.4,t);by=(f+r+e+d)/4.0+.2;P.jang.position=Vector3(bx,by,bz);P.jang.basis=Basis.from_euler(Vector3(clampf(-atan2(f-r,4.0),-.5,.5),a[10],clamp(atan2(e-d,2.8),-.45,.45)),EULER_ORDER_YXZ)
-		elif P.jang:P.jang.visible=false
-		var po=P.rk<RP[1] or(vq+P.id)%2==0 or dc>60 and(vq+P.id)%4==0;var k=P.acum;if po:P.acum=0.0
-		P.nado=P.modo==2
-		if P.modo==1 and P.jv:
-			var v=P.jang.basis*Vector3(0,.2,-1.38);P.p.position=P.jang.position+v;P.p.basis=P.jang.basis;if po:P.p.amostra("rema",t*4.0/TAU);P.p.poe(1.0-exp(-k*20))
+		P.po=P.rk<RP[1] or(vq+P.id)%2==0 or dc>60 and(vq+P.id)%4==0;P.k=P.acum;if P.po:P.acum=0.0
+		P.nado=P.modo==2;if P.sb:
+			var s=P.sb;s.t+=dt/s.T;if s.e>0:s.e-=dt
+			elif s.a==null:s.a=Vector3(P.x,P.y,P.z);s.t=0.0
+			if s.a!=null:
+				if s.t<1:
+					var o=Barcos.cam_sb(s.t,s.a,s.b);P.p.position=Vector3(o[0],o[1],o[2]);P.p.basis=Basis(Vector3.UP,atan2(s.b.x-s.a.x,s.b.z-s.a.z));if P.po:Barcos.pose_sobe(P.p,s.b.y-s.a.y,s.t,firme(40,P.k))
+					P.alto=P.p.position+Vector3(0,2.32,0);continue
+				P.sb=null
+		if P.modo==1 and P.jv and P.bar.mod:no_barco(P,P.bar,P.vel>.1,dt)
 		elif P.modo==2:
-			P.fn=fposmod(P.fn+dt*Pessoa.ritmo(P.vel),1.0);if po:P.p.nado(M,Vector3(P.x,0,P.z),P.yaw,P.vel,P.fn,t,k*30/(1+k*30))
+			P.fn=fposmod(P.fn+dt*Pessoa.ritmo(P.vel),1.0);if P.po:P.p.nado(M,Vector3(P.x,0,P.z),P.yaw,P.vel,P.fn,t,P.k*30/(1+P.k*30))
 			else:P.p.position.x=P.x;P.p.position.z=P.z
 		else:
 			var y=P.y
-			if bh!=null and P.jv:y=by+float(bh[0])
-			elif cr!=null or bh!=null:y=M.onda(P.x,P.z,t)+(float(bh[0]) if bh!=null else .5)
+			if cr!=null or bh!=null:y=M.onda(P.x,P.z,t)+(float(bh[0]) if bh!=null else .5)
 			else:y=maxf(P.y,M.chao_de(P.x,P.z,P.y+.3)-.4) if M.viz.size() else P.y
 			P.p.position=Vector3(P.x,y,P.z);P.p.basis=Basis(Vector3.UP,P.yaw)
-			if po:
+			if P.po and leme_de(P)==null:
 				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao_de(P.x,P.z,P.y+.3)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
 				if P.golpe>=0:P.p.mistura("soco",P.golpe,1.0-Mundo.ss(1.0,3.5,P.vel)*.5,false)
-				P.p.poe(firme(40.0,k))
+				P.p.poe(firme(40.0,P.k))
 		P.alto=P.p.position+Vector3(0,2.32,0) if P.modo!=2 else Vector3(P.x,M.onda(P.x,P.z,t)-1.45+2.32,P.z)
+	jogo.br.leva();carona(dt)
+# no leme ou no remo do barco b
+func no_barco(P:Par,b,rema:bool,dt:float)->void:
+	if P.pul.size():
+		Barcos.no_leme(P.p,b,rema,false,jogo.uT,0,false);if Barcos.pula(P.pul,P.p,dt,firme(40,dt)):return
+	Barcos.no_leme(P.p,b,rema,false,jogo.uT,1.0-exp(-P.k*20),P.po)
+# o barco que esta pessoa, de carona, está conduzindo: o meu ou o de outra
+func leme_de(P:Par):
+	if P.cr==null:return null
+	var i=int(P.cr[0]);if i==jogo.rd.eu:return jogo.br.meu if jogo.br.pilm and jogo.br.pilm.id==P.id else null
+	var o=l.get(i);return o.bar if o and o.pl and o.pl.id==P.id else null
+# quem está em pé em um barco é desenhado a partir do barco que aparece aqui, não da posição que chegou: assim não escorrega
+func carona(dt:float)->void:
+	var f=firme(12,dt)
+	for P in l.values():
+		if P.p==null or not P.p.visible or P.sb or P.modo!=0:P.cu=null;continue
+		var c=P.cr;var b=null;if c!=null:b=jogo.br.meu if int(c[0])==jogo.rd.eu else l[int(c[0])].bar if l.has(int(c[0])) else null
+		if b==null or not b.on or not b.raiz.visible:P.cu=null;continue
+		if leme_de(P)==b:P.cu=null;no_barco(P,b,P.vel>.1,dt);P.x=P.p.position.x;P.z=P.p.position.z;P.alto=P.p.position+Vector3(0,2.32,0);continue
+		if P.cu==null:var q=b.u(P.p.position.x,P.p.position.z);P.cu=Vector2(clampf(q.x,-14,14),clampf(q.y,-14,14));P.cg=float(c[3]);P.ch=float(P.bh[0]) if P.bh!=null else 0.0
+		P.cu.x=lerpf(P.cu.x,float(c[1]),f);P.cu.y=lerpf(P.cu.y,float(c[2]),f);P.cg+=dif(P.cg,float(c[3]))*f;var p=b.ponto(P.cu.x,P.cu.y);var inc=-P.cu.y*sin(b.rx)+P.cu.x*sin(b.rz);var y=b.y+b.K.a+inc;if P.bh!=null:P.ch=lerpf(P.ch,float(P.bh[0]),firme(20,dt))
+		P.x=p.x;P.z=p.y;P.p.position=Vector3(p.x,b.y+P.ch+inc if P.bh!=null else P.y if P.y-y>.45 else y,p.y);P.p.basis=Basis(Vector3.UP,b.yaw+P.cg);P.alto=P.p.position+Vector3(0,2.32,0)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)

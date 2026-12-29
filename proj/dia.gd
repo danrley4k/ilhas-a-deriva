@@ -5,6 +5,7 @@ const POR=.672;const NASCE=.935
 const CEUS=[[0,"3f9fe0","ffdca6","ffc98a",2.1,1,.9],[.05,"2c92de","e6e6cc","ffdca8",3,1.12,1],[.12,"1f86dc","c9eef7","ffeccb",3.05,1.25,1],[.42,"1c80d8","bfeaf6","fff0d8",3.15,1.28,1],[.56,"4568bd","ffb070","ffa45c",3,.95,.86],[.64,"3a3685","f0787a","ff7f50",1.1,.8,.5],[.67,"182468","75609f","9db0ff",.3,.75,.22],[.74,"081a4c","254a86","a8c4ff",1.3,1.25,.1],[.88,"0b1f58","2f5894","a8c4ff",1.2,1.25,.12],[.935,"1f3a80","80699c","d8a8b0",.55,1.02,.27],[.965,"3560ac","e39a92","ffb47c",1.15,.92,.56],[1,"3f9fe0","ffdca6","ffc98a",2.1,1,.9]]
 static var C:=[]
 var d:=.3;var luz:=1.0;var sol:=Vector3(0,1,0);var fundo:=Color.BLACK;var noite:=false
+var aceso:=false
 static func ss(a:float,b:float,v:float)->float:
 	var t=clampf((v-a)/(b-a),0.0,1.0);return t*t*(3.0-2.0*t)
 static func lin(h:String)->Vector3:
@@ -23,7 +24,7 @@ func poe(h:float,visual:=false,nb:=0.0)->void:
 	var po=ss(NASCE-1,NASCE-.955,dn)*(1.0-ss(.02,.11,dn)) if dn<.2 else ss(.47,.60,dn)*(1.0-ss(.655,.70,dn));var pe=Vector2(-.895 if d<.8 else .894,-.447) if noite else Vector2(A.x,A.z).normalized()
 	var mn=ss(.920,.962,d)+(1.0-ss(.028,.105,d) if d<.5 else 0.0);var n0=lerpf(lerpf(90,26,mn),3,nb);var n1=lerpf(lerpf(560,450,mn),48,sqrt(nb));var uPe=lerpf(.6,.16,ss(.1,.7,luz)) if visual else lerpf(.2,.05,luz)
 	var g=RenderingServer.global_shader_parameter_set
-	g.call("g_sol",sol);g.call("g_ace",1.0-ss(.3,.84,luz));g.call("g_solc",cor*fo);g.call("g_solu",solu);g.call("g_ceuc",ceu);g.call("g_chaoc",chao);g.call("g_hor",hor);g.call("g_top",top);g.call("g_ast",A);g.call("g_luz",Vector4(luz,po,mn,(1.12 if visual else 1.12+.125*ss(.6,.15,luz))/.6));g.call("g_poe",Vector4(pe.x,pe.y,lua,0.0 if noite else 1.0));g.call("g_nev",Vector4(n0,n1,uPe,lerpf(.55,.15,luz)))
+	g.call("g_sol",sol);g.call("g_ace",1.0-ss(.3,.84,luz));aceso=ss(.3,.84,luz)<.98;g.call("g_solc",cor*fo);g.call("g_solu",solu);g.call("g_ceuc",ceu);g.call("g_chaoc",chao);g.call("g_hor",hor);g.call("g_top",top);g.call("g_ast",A);g.call("g_luz",Vector4(luz,po,mn,(1.12 if visual else 1.12+.125*ss(.6,.15,luz))/.6));g.call("g_poe",Vector4(pe.x,pe.y,lua,0.0 if noite else 1.0));g.call("g_nev",Vector4(n0,n1,uPe,lerpf(.55,.15,luz)))
 	var f=lin("58a79c")*(.10+.72*luz);fundo=Color(f.x,f.y,f.z).linear_to_srgb()
 # a hora em palavras: 06:00 quando clareia, 19:00 quando escurece
 func relogio()->String:

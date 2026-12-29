@@ -38,7 +38,8 @@ func mede()->void:
 	tex=load("res://ui/%s_%s.png"%[fmt,tl]);fundo=load("res://ui/%s_fundo.png"%fmt);E={}
 	E={};for k in f[tl]:
 		var e=f[tl][k];var c=e.c;var r=e.r if e.r else e.c;var cx=r[0]+r[2]/2;var cyy=r[1]+r[3]/2;var dx=0.0;var dy=0.0
-		if tl=="ini" and pe or k in FIXO or fmt=="pc" and k in["fazB","obA","mocB0","mocB1"]:dx=(LW-f.W)/2
+		if k=="bInt" and fmt!="pc":dx=LW-f.W
+		elif tl=="ini" and pe or k in FIXO or fmt=="pc" and k in["fazB","obA","mocB0","mocB1"]:dx=(LW-f.W)/2
 		elif cx>f.W*.6 and tl=="jogo":dx=LW-f.W
 		elif cx>f.W*.4 and tl=="jogo":dx=(LW-f.W)/2
 		if cyy>f.H*.5 and(pe or tl=="jogo"):dy=LH-f.H
@@ -152,9 +153,19 @@ func _pinta()->void:
 	var b=Rect2(clampf(LW/2-w/2,x0,maxf(x0,x1-w)),o.position.y,w,22);caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
 	for k in["menuB","joy","bBate","bPula"]:_quad(k,.92 if aperta==k else 1.0)
 	if jogo.nova!="":var z=(E.menuB.r.position+Vector2(E.menuB.r.size.x-5,5))*esc;pai.draw_circle(z,6.5*esc,Color.WHITE);pai.draw_circle(z,5*esc,Color("f0693f"))
+	pinta_ac()
 	if E.has("bola"):
 		var e=E.bola;pai.draw_texture_rect_region(tex,Rect2((e.c.position+Vector2(joy.x,-joy.y)*36.0)*esc,e.c.size*esc),e.a)
 	if jogo.dor>0:pai.draw_rect(Rect2(0,0,LW*esc,LH*esc),Color(.75,.05,.02,clampf(jogo.dor,0,1)*.28))
+# o botão da ação que dá para fazer aqui (subir, remar, descer…)
+var ac=null;var acS:="";var tAc:=0.0
+func pinta_ac()->void:
+	if ac==null or not E.has("bInt"):return
+	var r=E.bInt.r;var on=ac.get("f")!=null;var m=r.get_center();var R=r.size.x/2*(.92 if aperta=="bInt" else 1.0);var o=1.0 if on else .72
+	pai.draw_circle(m*esc,R*esc,Color(Color("6b4413") if on else Color("04202c"),(.85 if on else .72)*o),true,-1,true);pai.draw_circle(m*esc,(R-1.25)*esc,Color(Color("ffcf6b") if on else Color("ead9b6",.42),(1.0 if on else .42)*o),false,2.5*esc,true)
+	var k=32.0 if fmt!="deitado" else 30.0;var s=11.5 if fmt!="deitado" else 11.0;var w=larg(fb,ac.r,s);if w>R*2-8:s*=(R*2-8)/w;w=larg(fb,ac.r,s)
+	poe_ico(pai,ac.i,Rect2(m.x-k/2,m.y-k/2-6.5,k,k));texto(pai,fb,Vector2(m.x-w/2,m.y+k/2+4),ac.r,s,Color("fdf3e0",o))
+	if fmt=="pc":caixa(pai,Rect2(r.end.x-13,r.position.y-3,18,18),Color("04202c",.9),5,Color(1,1,1,.25));texto(pai,fb,Vector2(r.end.x-7.5,r.position.y+10),"E",11,Color("fdf3e0"))
 func disco(c:Control,im:Texture2D,m:Vector2,r:float)->void:
 	var p=PackedVector2Array();var u=PackedVector2Array()
 	for i in 40:var a=i*TAU/40;p.append(m+Vector2(cos(a),sin(a))*r);u.append(Vector2(.5+cos(a)*.5,.5+sin(a)*.5))
@@ -164,6 +175,9 @@ func _vida()->void:
 	for o in[["vida",jogo.hp,mx,"e8402c"],["fome",jogo.fome,100.0,"ee8b26"],["sede",jogo.sede,100.0,"3a9be0"]]:
 		var m=y+h/2;poe_ico(pai,o[0],Rect2(x,m-it/2,it,it));var bx=x+it+6;var bw=r.end.x-pd-wn-bx;var hb=7.0 if fmt!="pc" else 9.0;caixa(pai,Rect2(bx,m-hb/2,bw,hb),Color("00161f",.62),hb/2);var k=clampf(o[1]/o[2],0,1);if k>.02:caixa(pai,Rect2(bx,m-hb/2,maxf(hb,bw*k),hb),Color(o[3]),hb/2);caixa(pai,Rect2(bx+1,m-hb/2+1,maxf(hb,bw*k)-2,hb*.3),Color(1,1,1,.22),hb*.15)
 		var t=str(roundi(o[1]));texto(pai,fb,Vector2(r.end.x-pd-larg(fb,t,s),m+s*.36),t,s,Color("fdf3e0"));y+=h
+	var bv=jogo.br.barra();if bv!=null:
+		var m=y+h/2;poe_ico(pai,"barco",Rect2(x,m-it/2,it,it));var bx=x+it+6;var bw=r.end.x-pd-wn-bx;var hb=7.0 if fmt!="pc" else 9.0;var k=clampf(bv[0]/bv[1],0,1);caixa(pai,Rect2(bx,m-hb/2,bw,hb),Color("00161f",.62),hb/2);if k>.02:caixa(pai,Rect2(bx,m-hb/2,maxf(hb,bw*k),hb),Color("e0281f") if k<.35 else Color("b57a45"),hb/2)
+		var t=str(ceili(bv[0]));texto(pai,fb,Vector2(r.end.x-pd-larg(fb,t,s),m+s*.36),t,s,Color("fdf3e0"));return
 	var n=nivel(float(jogo.J.get("xp",0)));var t="Nível %d"%n[0];var m=y+h/2;texto(pai,fb,Vector2(x,m+s*.36),t,s,Color("fdf3e0"));var bx=x+larg(fb,t,s)+7;var bw=r.end.x-pd-bx;caixa(pai,Rect2(bx,m-2,bw,4),Color("00161f",.62),2);if n[1]>.02:caixa(pai,Rect2(bx,m-2,maxf(4,bw*n[1]),4),Color("ffcf6b"),2)
 func J(k:String)->bool:var f=jogo.J.get("f");return f is Dictionary and bool(f.get(k,0))
 # nível e quanto falta para o próximo, pela experiência (a conta de NIV, em mundo.js)
@@ -267,14 +281,17 @@ func _process(dt:float)->void:
 			i=(i-1+tq.size())%tq.size();var v=tq[i];if s+v>8.0:break
 			s+=v;l.append(v);if u<.5:u+=v;c+=1
 		l.sort();fA=roundi(c/maxf(u,1e-5));fM=roundi(l.size()/maxf(s,1e-5));fP=roundi(1.0/maxf(l[int((l.size()-1)*.99)],1e-5));med.queue_redraw()
-	tHud-=dt
+	tHud-=dt;tAc-=dt
+	if tl=="jogo" and tAc<=0 and not jogo.carr:
+		tAc=.16;ac=jogo.br.acao() if jogo.vis==null else null;var k=str(ac.r,ac.i,ac.get("f")!=null) if ac else "";if k!=acS:acS=k;pai.queue_redraw()
 	if tl=="jogo" and tHud<=0:
-		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
+		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on,jogo.br.barra()]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
 	jogo.pa("botões e textos")
 func _acha(p:Vector2)->String:
 	if jogo.cfg.fps and jogo.vis==null and ret_med().has_point(p):return "med"
 	if tl=="ini" and jogo.rd.gOn and ret_g().grow(3).has_point(p):return "google"
-	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB"]):
+	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB","bInt"]):
+		if k=="bInt" and ac==null:continue
 		if not E.has(k) or k=="pers" and jogo.rd.conta=="":continue
 		var r=E[k].r
 		if k in["bBate","bPula","bFur","bInt"]:
@@ -294,6 +311,7 @@ func _abaixa(id:int,q:Vector2)->void:
 	if k=="joy":_joy(p)
 	elif k=="bPula":pula=true
 	elif k=="bBate":jogo.bate()
+	elif k=="bInt":jogo.br.usa();tAc=0
 	elif k==""and tl=="ini":arr=true
 	elif k=="" and ch.aberta:ch.fecha()
 func _solta(id:int)->void:
@@ -361,6 +379,7 @@ func _input(e:InputEvent)->void:
 			else:ch.abre()
 			get_viewport().set_input_as_handled();return
 		if e.physical_keycode==KEY_F:jogo.bate()
+		elif e.physical_keycode==KEY_E and tl=="jogo":jogo.br.usa();tAc=0
 		elif e.physical_keycode==KEY_ESCAPE:pn.abre("cfg")
 		elif e.physical_keycode==KEY_F11:DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif e.physical_keycode in[KEY_ENTER,KEY_KP_ENTER] and tl=="ini" and not trava:jogo.entra()
