@@ -3,7 +3,7 @@ render_mode unshaded,blend_disabled;
 // nuvens de volume da Ultra, vistas do chão: o céu inteiro em um mapa redondo (o centro é o alto, a borda é o horizonte), feito um quadradinho por vez. nuvens.gd
 // sai: r luz direta do sol, g luz que se espalhou por dentro, b luz do céu, a quanto tapa
 uniform highp sampler3D uF:repeat_enable,filter_linear;uniform highp sampler3D uM:repeat_enable,filter_linear;uniform sampler2D uTp:repeat_enable,filter_linear;
-uniform vec3 uL;uniform highp vec4 uV;uniform float uCob=0.32;uniform highp vec2 uTm;uniform float uMi=0.0;
+uniform vec3 uL;uniform highp vec4 uV;uniform float uCob=0.32;uniform highp vec2 uTm;uniform float uMi=0.0;uniform float uSt=14.0;uniform float uNm=190.0;
 varying highp vec2 vP;
 const highp float RT=420000.0;const highp float B0=850.0;const highp float T0=2650.0;const float SG=0.034;
 void vertex(){vP=(MODEL_MATRIX*vec4(VERTEX,0.0,1.0)).xy/uTm;}
@@ -16,14 +16,15 @@ float forma(highp vec2 q,float h){
 // quanto de nuvem há entre o ponto e o sol
 float luzT(highp vec3 p){float s=0.0,a=0.0,l=45.0;for(int i=0;i<5;i++){highp vec3 q=p+uL*(a+l*0.5);a+=l;float h=(q.y-B0)/(T0-B0);if(h>1.0)break;s+=forma(q.xz,h)*l;l*=1.75;}return s;}
 void fragment(){
-	highp vec2 p=(vP-0.5)*2.0/0.97;highp float r2=dot(p,p);COLOR=vec4(0.0);if(r2<1.09){
-	highp vec3 d=vec3(2.0*p.x,1.0-r2,2.0*p.y)/(1.0+r2);highp float dy=max(d.y,0.004),t0=dist(dy,B0),t1=dist(dy,T0),L=t1-t0,st=L/clamp(L/22.0,82.0,150.0);
-	highp float t=t0+st*0.5;float Tr=1.0,vz=9.0,o=0.0,no=0.0,md=smoothstep(200.0,60.0,st),lg=0.10*smoothstep(60.0,160.0,st);vec3 A=vec3(0.0);
-	for(int i=0;i<150;i++){if(t>t1||Tr<0.015)break;highp vec3 q=d*t;highp float al=dy*t+t*t*(1.0-dy*dy)/(2.0*RT);q.y=al;q.xz+=uV.xy;float h=(al-B0)/(T0-B0),f=max(0.0,forma(q.xz,h)-lg)/(1.0-lg);
-		// no ar limpo anda de três em três; ao achar nuvem, volta e segue devagar
-		if(vz>6.0){if(f>0.0){vz=0.0;no=0.0;t-=st*2.0;}else t+=st*3.0;continue;}
-		if(f>0.0){vz=0.0;float m=texture(uM,vec3(q.x,q.y+uMi,q.z)/772.727).r*mix(0.48,0.24,smoothstep(0.0,0.35,h))*md*(1.0-f);f=(f-m)/(1.0-m);
-			if(f>0.0){if(no<0.5){o=luzT(q)*SG;no=2.0;}no-=1.0;float Ts=exp(-f*SG*st),I=Tr*(1.0-Ts);
+	highp vec2 p=(vP-0.5)*2.0/0.97;highp float r=length(p);COLOR=vec4(0.0);if(r<1.03){
+	// o mapa: a distância do centro é o ângulo até o alto do céu
+	highp float an=min(r,1.0)*1.5707963,dy=max(cos(an),0.004);highp vec3 d=vec3(p.x/max(r,0.0001)*sin(an),cos(an),p.y/max(r,0.0001)*sin(an));
+	highp float t0=dist(dy,B0),t1=dist(dy,T0),L=t1-t0,st=L/clamp(L/uSt,1800.0/uSt,uNm),t=t0+st*0.5;float Tr=1.0,vz=9.0,o=0.0,no=0.0,md=smoothstep(200.0,60.0,st),lg=0.10*smoothstep(60.0,160.0,st),mi=smoothstep(34.0,16.0,st);vec3 A=vec3(0.0);
+	for(int i=0;i<280;i++){if(t>t1||Tr<0.015)break;highp vec3 q=d*t;highp float al=dy*t+t*t*(1.0-dy*dy)/(2.0*RT);q.y=al;q.xz+=uV.xy;float h=(al-B0)/(T0-B0),f=max(0.0,forma(q.xz,h)-lg)/(1.0-lg);
+		// no ar limpo anda de três em três. Ao achar nuvem, procura a beirada dela no meio do caminho e começa dali: sem isso a nuvem fica com degraus
+		if(vz>6.0){if(f>0.0){highp float a=max(t-st*3.0,t0),b=t;for(int k=0;k<5;k++){highp float m=(a+b)*0.5;highp vec3 u=d*m;u.y=dy*m+m*m*(1.0-dy*dy)/(2.0*RT);if(forma(u.xz+uV.xy,(u.y-B0)/(T0-B0))>lg)b=m;else a=m;}t=b+st*0.35;vz=0.0;no=0.0;}else t+=st*3.0;continue;}
+		if(f>0.0){vz=0.0;highp vec3 u=vec3(q.x,q.y+uMi,q.z)/772.727;float m=texture(uM,u).r;if(mi>0.01)m=mix(m,texture(uM,u*4.0+0.21).r,0.42*mi);m*=mix(0.62,0.34,smoothstep(0.0,0.35,h))*md*(1.0-f);f=(f-m)/(1.0-m);
+			if(f>0.0){o=luzT(q)*SG;float Ts=exp(-f*SG*st),I=Tr*(1.0-Ts);
 				A+=I*vec3(exp(-o)*(1.0-0.55*exp(-f*9.0)),0.62*exp(-0.30*o)+0.38*exp(-0.07*o),mix(0.55,1.0,smoothstep(0.0,0.7,h))*mix(1.0,0.78,f));Tr*=Ts;}}
 		else vz+=1.0;
 		t+=st;}

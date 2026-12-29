@@ -10,9 +10,11 @@ vec3 hs3(vec3 p){p=fract(p*vec3(0.1031,0.1030,0.0973));p+=dot(p,p.yxz+33.33);ret
 // estrelas: uma por casa, em parte das casas; tamanho, cor e piscar sorteados
 vec3 estrelas(vec3 d,float k,float q,float tam){vec3 g=floor(d*k),h=hs3(g+k);if(h.x>q)return vec3(0.0);vec3 h2=hs3(g*1.7+9.1),p=normalize(g+0.5+(h2-0.5)*0.7);float r=length(d-p)*k,b=h.y*h.y,z=tam*(0.55+0.9*b);
  return mix(vec3(0.72,0.82,1.0),vec3(1.0,0.86,0.66),h.z)*smoothstep(z,z*0.25,r)*(0.30+0.95*b)*(0.72+0.28*sin(g_t*(1.5+3.0*h2.x)+h2.y*40.0));}
+// a textura bem esticada, sem os riscos que a mistura simples deixa entre um ponto e outro
+vec4 liso(vec2 u){u=u*256.0+0.5;vec2 i=floor(u),f=u-i;f=f*f*f*(f*(f*6.0-15.0)+10.0);return textureLod(uN,(i+f-0.5)/256.0,0.0);}
 void fragment(){vec3 d=normalize(vD);float s=dot(d,g_ast),y=max(d.y,0.0),lim=1.0;vec3 c=ceuLimpo(d,s,y);
  // fiapos bem altos, em duas camadas que andam devagar
- if(g_luz.x>0.12&&d.y>0.02){vec2 q=d.xz/(d.y+0.12);vec4 e=texture(uN,q*vec2(0.030,0.085)+vec2(uFi.x,uFi.x*0.3)),f=texture(uN,q*vec2(0.11,0.17)+vec2(uFi.y,uFi.y*0.2)+e.rg*0.10);float k=smoothstep(0.50,0.95,e.a*0.72+f.a*0.36)*smoothstep(0.03,0.32,d.y)*smoothstep(0.12,0.6,g_luz.x);c=mix(c,mix(mix(HOR,vec3(1.0),0.55*g_luz.x),vec3(1.0,0.55,0.34),g_luz.y*0.7)+SOLU*0.12*g_luz.x,k*0.42);}
+ if(g_luz.x>0.12&&d.y>0.02){vec2 q=d.xz/(d.y+0.12);vec4 e=liso(q*vec2(0.030,0.085)+vec2(uFi.x,uFi.x*0.3)),f=liso(q*vec2(0.10,0.21)+vec2(uFi.y,uFi.y*0.2)+e.rg*0.12);float k=smoothstep(0.50,0.95,e.a*0.68+f.a*0.32+(texture(uN,q*vec2(0.33,0.9)+e.gb*0.2).a-0.5)*0.12)*smoothstep(0.03,0.32,d.y)*smoothstep(0.12,0.6,g_luz.x);c=mix(c,mix(mix(HOR,vec3(1.0),0.55*g_luz.x),vec3(1.0,0.55,0.34),g_luz.y*0.7)+SOLU*0.12*g_luz.x,k*0.42);}
  // sol: disco com clarão. Perto do mar fica maior e laranja
  if(g_poe.w>0.5&&s>0.9){float dk=smoothstep(mix(0.99958,0.99915,g_luz.y),mix(0.99974,0.99940,g_luz.y),s);c+=SOLU*(pow(s,900.0)*2.4+(pow(s,60.0)-0.0018)*0.3)*mix(1.0,0.55,g_luz.y);c=mix(c,max(c,mix(vec3(1.12,1.10,1.0),mix(vec3(1.05,0.52,0.14),vec3(1.12,0.95,0.58),smoothstep(-0.03,0.03,d.y-g_ast.y)),g_luz.y)),dk*lim);}
  if(g_luz.x<0.6){float no=smoothstep(0.6,0.12,g_luz.x)*smoothstep(0.0,0.26,d.y)*lim,perto=1.0-g_poe.z*smoothstep(0.975,0.998,s);vec3 e=estrelas(d,34.0,0.16,0.085)*1.25;

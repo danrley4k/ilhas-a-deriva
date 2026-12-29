@@ -163,6 +163,13 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Nuvens sem degraus e mais nítidas (0.8.5, 29/12/2026, fotos do dono).** Na tela do celular (40 pontos por grau) apareciam degraus dentro das nuvens, borrado quando se olha para cima e riscos deitados no azul.
+
+- O mapa passou a 2048 e a distância do centro é o ângulo até o alto do céu: a mesma nitidez em toda parte (antes o alto tinha metade da do horizonte).
+- O raio procura a beirada da nuvem no meio do caminho (5 meias) e começa dali, em passos de 14 m: é isso que tira os degraus. A luz é medida em todo passo. 45 quadradinhos por segundo.
+- Miúdo mais fino de perto e na borda; branco segurado perto do sol (o desenho de dentro não some); os fiapos altos usam a textura esticada sem riscos (`liso()`).
+- Para ver como o celular vê: tela de 560 x 560 com `fov=16`.
+
 **Quadrado branco embaixo do barco (0.8.4, 29/12/2026, foto do dono).** O Godot guarda em `proj/.godot/exported` os materiais já convertidos para o pacote e só refaz quando o **arquivo do material** muda. Os doze da água (`espuma`, `lencol`, `manchaE`, `pt`) foram convertidos uma vez com o shader quebrado, sem a textura `uN`, e saíram assim até a 0.8.3. No projeto, fora do pacote, tudo parecia certo.
 
 - `atualiza.sh` agora apaga essa pasta antes de exportar e roda `ferramentas/confere_mat.gd`, que compara todo material do pacote com o do projeto. Se faltar um valor, não publica.
