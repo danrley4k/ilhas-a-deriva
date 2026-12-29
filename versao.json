@@ -1,12 +1,12 @@
 {
- "n": 406,
- "nome": "0.3.7",
- "base": 4,
- "arq": "pacotes/406.pck",
- "tam": 329072,
- "sha": "edd6d253945c4bf51d23c9e8151ab42e6d7a425c9588fad1fce73fedd414c268",
- "ass": "jfE/ht+3fZd8tIVzSHBjD4mzAbEFdxVITCKZkWvjeJvSXXcyMFXUQ0aLt049U059hRW1bImnYJVNzb3dKVum443hgDnZcqUGskJrkzQ5r8cJfUZ3A2fPTxWGAIbgyKZxoZFl0m/xO9MroGaP0WiabN7hA4Vtj51/DNs0ULW44HSuR1qCbsLuEUqwywp+qcwL+eB7WxxHV2uoCYMVqvTekFW3CLpCZb4XaMwOrbWmhuha8zhtkqFkk4zxHTmgM+wXzgu34ly9cZXdUjx+h4sm6fA+cUTHuY0kXxOCNI3TDsX9asfPlFIER0vczao1ihhGF6hKJkbYgt26nluvBsCvqw==",
+ "n": 500,
+ "nome": "0.4.0",
+ "base": 5,
+ "arq": "pacotes/500.pck",
+ "tam": 0,
+ "sha": "",
+ "ass": "",
  "p": 74,
  "livre": true,
- "txt": "O píer agora tem lado de cima e lado de baixo: dá para nadar por baixo dele, e com onda alta a cabeça bate na madeira."
+ "txt": "Casas com andares, escadas e portas. Mato e arbusto aparecem de mais longe na Ultra."
 }
