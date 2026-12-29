@@ -2,7 +2,7 @@ extends RefCounted
 var J;var br;var nome="";var k=0;var t0=0
 func roda(j)->void:
 	J=j;br=J.br;nome=str(J.args.nome);while J.estado!="jogo" or J.carr:await J.get_tree().process_frame
-	print("[e] entrou ",J.pos," minha ",J.minha);t0=Time.get_ticks_msec();await s(2);await faz();print("[e] fim");J.get_tree().quit()
+	print("[e] entrou ",J.pos," minha ",J.minha);t0=Time.get_ticks_msec();await s(float(J.args.get("ini","2")));await faz();print("[e] fim");J.get_tree().quit()
 func faz()->void:pass
 func s(t:float)->void:await J.get_tree().create_timer(t).timeout
 func foto()->void:

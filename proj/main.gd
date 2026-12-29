@@ -6,7 +6,7 @@ var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var 
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true,"mig":0,"ref":false}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true,"mig":0}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var br:=Barcos.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -248,6 +248,12 @@ func vai(m:String,txt:="")->void:
 		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar, por até três linhas ao mesmo tempo. Na primeira vez isso demora; depois fica guardado no aparelho e é só ler. As ilhas de longe são montadas quando a pessoa chega perto delas
 		if marq==null:
 			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:(func():var I=M.L[int(d.i)];I.det=true;I.cq=d.get("cq");cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"))).call()
+		# e o barco da pessoa, com os que estão parados no píer dela
+		var c_=J;var vb=null;for d in fila:
+			if str(d.t)=="eu":c_=d
+			if minha>=0 and str(d.t) in["det","ilha"] and int(d.get("i",-1))==minha and d.has("vb"):vb=d.vb
+		if vb==null and minha>=0 and M.L[minha].d is Dictionary:vb=M.L[minha].d.get("vb")
+		var f_=c_.get("f");if f_ is Dictionary and(f_.get("nau") or int(c_.get("tr",0))>=20 and c_.get("am")):br.adianta(f_,vb)
 		cs.of.limite(100.0 if em_casa(pos) else PERTO_C);cs.of.turbo(true);cs.orc=30000;var t0=Time.get_ticks_msec();var f0=cs.of.fez;var tot=maxi(1,cs.of.falta(PERTO_C))
 		while not cs.pronta(PERTO_C) and Time.get_ticks_msec()-t0<ESPERA_C:
 			if Time.get_ticks_msec()-t0>1500:ui.cg.diz("Montando as casas","Isto só demora na primeira vez. Depois fica guardado no aparelho.")
@@ -575,10 +581,9 @@ func teste_fps()->void:
 	if ok:ui.pn.abre("res")
 # ───────── exame completo: parado onde a pessoa está, desliga uma parte do jogo de cada vez e mede o que muda. Entre uma e outra mede tudo ligado de novo, para o aparelho esquentando não enganar. Desenha um pouco maior que a tela, para o limite de 120 não esconder a diferença
 var exa=null
-var ab_:=""
 func exame()->void:
 	if exa!=null or tst!=null or carr or estado!="jogo":return
-	ui.pn.abre("");exa={"n":"tudo ligado","k":0.0};ab_="";var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
+	ui.pn.abre("");exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
 	var mede_=func(s:float,q:=.3)->Dictionary:
 		var t0=Time.get_ticks_msec();while Time.get_ticks_msec()-t0<q*1000:await get_tree().process_frame
 		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};var F=PackedFloat32Array();t0=Time.get_ticks_usec();var u=t0
@@ -588,19 +593,6 @@ func exame()->void:
 		F.sort();r.p1=1e6/maxf(1,F[int((F.size()-1)*.99)]);var nn=maxi(1,int(F.size()*.9));for i in nn:r.t+=F[i]/1000.0/nn
 		var n=float(maxi(1,r.n));r.J/=n;r.D/=n;r.p={};for k in pS:r.p[k]=pS[k]/1000.0/n
 		return r
-	# com e sem o reforço, duas vezes cada, uma depois da outra: assim o aparelho esquentando não engana
-	var rf=ui.mc.rf;var ab="";if rf.liga(ui.mc.hz):
-		var A=[[],[]]
-		# na ordem sem, com, com, sem
-		for v in [0,1,1,0]:
-			if exa.has("fim"):break
-			rf.on=v==1;exa.n="com o reforço do processador" if rf.on else "sem o reforço do processador";exa.k=(A[0].size()+A[1].size())/4.0;ui.med.queue_redraw();A[v].append(await mede_.call(3.5,2.0 if A[0] else 4.0));A[v][-1].no=ui.mc.lin.no
-		if A[0].size()==2:
-			var X=A.map(func(l):return [1000/((l[0].m+l[1].m)/2),(l[0].p1+l[1].p1)/2,l[1].no]);var aj=X[1][0]>X[0][0]*1.03 and minf(1/A[1][0].m,1/A[1][1].m)>maxf(1/A[0][0].m,1/A[0][1].m);if aj!=cfg.ref:cfg.ref=aj;guarda()
-			ab=" Sem o reforço do processador: %d fps, pior 1%% %d. Com ele: %d fps, pior 1%% %d. %s"%[roundi(X[0][0]),roundi(X[0][1]),roundi(X[1][0]),roundi(X[1][1]),"Ficou ligado; dá para desligar no menu." if aj else "Não ajudou, então ficou desligado."]
-			ab_="Sem o reforço: %s. Com: %s. "%[X[0][2],X[1][2]]
-		rf.on=cfg.ref
-	elif Reforco.pode():ab=" Reforço do processador: %s."%rf.diz
 	var nor=await mede_.call(3.0,2.0);var lin_=ui.mc.lin.texto(12)
 	exa.n="com menos pontos";vp.scaling_3d_scale=e0*.7071;var me=await mede_.call(2.5,1.5);vp.scaling_3d_scale=e0*(1.0 if 1000/nor.t<ui.mc.hz*.92 else 1.3 if cfg.q else 1.6)
 	var ch=[];var pl=[];for n in il.nos.values():
@@ -630,8 +622,8 @@ func exame()->void:
 	R_.sort_custom(func(a,b):return a.t+a.c+a.d>b.t+b.c+b.d);var f=func(v):return ("%.1f"%v).replace(".",",")
 	var P_=[];for k in nor.p:P_.append([nor.p[k],k])
 	P_.sort();P_.reverse();var so=0.0;for e in P_:so+=e[0]
-	ui.pn.res=R_;ui.pn.rodape="Qualidade %s. Lugar: %s. Tudo ligado: %s ms por quadro (%d fps), sendo jogo %s, desenho %s e placa %s ms. Com metade dos pontos na tela: %d fps."%[UN[qi()],onde(),f.call(nor.t),roundi(1000/nor.t),f.call(nor.J),f.call(nor.D),f.call(maxf(0,nor.t-nor.J-nor.D)),roundi(1000/me.t)]
-	ui.pn.rodape+=ab;ui.pn.raio="\nContas do jogo (ms por quadro): "+", ".join(P_.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+", resto %s.\nProcessador: %s.\nAnimais %d, pessoas %d, %s. "%[("%.2f"%maxf(0,nor.J-so)).replace(".",","),lin_ if lin_!="" else "não deu para ler neste aparelho",gd.l.size(),gt.l.size(),dia.relogio()]+ab_+sobre();ui.pn.abre("exa")
+	ui.pn.res=R_;ui.pn.rodape="Qualidade %s. Lugar: %s. Tudo ligado: %s ms por quadro (%d fps, pior 1%% %d), sendo jogo %s, desenho %s e placa %s ms. Com metade dos pontos na tela: %d fps."%[UN[qi()],onde(),f.call(nor.t),roundi(1000/nor.t),roundi(nor.p1),f.call(nor.J),f.call(nor.D),f.call(maxf(0,nor.t-nor.J-nor.D)),roundi(1000/me.t)]
+	ui.pn.raio="\nContas do jogo (ms por quadro): "+", ".join(P_.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+", resto %s.\nProcessador: %s.\nAnimais %d, pessoas %d, %s. "%[("%.2f"%maxf(0,nor.J-so)).replace(".",","),lin_ if lin_!="" else "não deu para ler neste aparelho",gd.l.size(),gt.l.size(),dia.relogio()]+sobre();ui.pn.abre("exa")
 # raio-x: quanto tempo cada parte toma da placa neste aparelho. Desenha maior que a tela, para passar do limite dela, e tira uma parte de cada vez. Fica atrás da tela de carregamento e vai só no texto copiado
 func raio_x()->String:
 	var sai="\nRaio-x (ms por quadro que cada parte toma):"
@@ -914,9 +906,14 @@ func casa_teste(Q:int)->Node3D:
 		var n;if i==1:n=MultiMeshInstance3D.new();var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=m;mm.instance_count=1;n.multimesh=mm
 		else:n=MeshInstance3D.new();n.mesh=m
 		n.material_override=load("res://g/sombra.tres") if i==3 else Casas.mt(Q,i==2);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i==1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position.x=i*.4;n.layers=3;r.add_child(n)
-	# o material simples, que a muralha de longe usa também na Alta, e as letras da placa dos moradores
-	if Q:var n=MeshInstance3D.new();n.mesh=m;n.material_override=Casas.mt(0);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON;n.position=Vector3(2.2,0,0);n.layers=3;r.add_child(n)
+	# os materiais simples, que a muralha de longe (0) e os barcos de longe (1) usam também na Alta, e as letras da placa dos moradores
+	for q_ in Q:var n=MeshInstance3D.new();n.mesh=m;n.material_override=Casas.mt(q_);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON;n.position=Vector3(2.2,0,0);n.layers=3;r.add_child(n)
 	for i in 2:var t=Label3D.new();t.text="Moradores";t.font=ui.ft if i==0 else ui.fb;t.font_size=60 if i==0 else 50;t.outline_size=0;t.shaded=false;t.pixel_size=.004;t.position=Vector3(0,1.4+i*.4,0);r.add_child(t)
+	# tudo o que as ilhas usam nesta qualidade: sem isto, a primeira ilha de neve ou de vulcão parava o jogo enquanto a placa preparava o chão dela (g/aquece.json)
+	var x_=0;for e in JSON.parse_string(FileAccess.get_file_as_string("res://g/aquece.json")).get(str(Q),[]):
+		var n;if e[1]:n=MultiMeshInstance3D.new();var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true;mm.mesh=m;mm.instance_count=1;n.multimesh=mm
+		else:n=MeshInstance3D.new();n.mesh=m
+		n.material_override=load("res://g/%s.tres"%e[0]);n.cast_shadow=int(e[3]);n.layers=int(e[2])|1;n.position=Vector3(x_%7*.4-1.2,.9+x_/7*.4,0);r.add_child(n);x_+=1
 	# os bichos e a sombra deles (dobrados pela placa)
 	var w=[];w.resize(Mesh.ARRAY_MAX);w[Mesh.ARRAY_VERTEX]=a[Mesh.ARRAY_VERTEX];w[Mesh.ARRAY_NORMAL]=a[Mesh.ARRAY_NORMAL];w[Mesh.ARRAY_COLOR]=a[Mesh.ARRAY_COLOR];w[Mesh.ARRAY_INDEX]=a[Mesh.ARRAY_INDEX];w[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2(.1,0),Vector2(0,.1)]);w[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,0,1,0,0,0,2,0,0,0,3]);var mw=Oficina.malha(w,null,true)
 	for i in 3:var n=MeshInstance3D.new();n.mesh=mw;n.material_override=Gado.mat([mini(Q,1),Q,-1][i]);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(i*.4,-2.2,0);r.add_child(n)
@@ -927,6 +924,8 @@ func casa_teste(Q:int)->Node3D:
 	# as plantas da horta (com a folha que balança), o brilho das luzes e a chama
 	a[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2(.1,0),Vector2.ZERO]);var c=a.duplicate();c[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,1,0,.5,0,1,0,0,.5,1,0])
 	for i in 3:var n=MeshInstance3D.new();n.mesh=m if i==2 else Oficina.malha(a) if i==0 else Oficina.malha(c,null,true);n.material_override=[Obras.ht(Q),Obras.claro(),Obras.fogo()][i];n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(i*.4,-1.1,0);r.add_child(n)
+	# desenhados mesmo fora da vista: o que conta é a placa preparar o programa deles
+	for n in r.get_children():if n is GeometryInstance3D:n.extra_cull_margin=60
 	return r
 func som(k:String,v:=1.0)->void:sn.toca(k,v)
 func piso()->String:

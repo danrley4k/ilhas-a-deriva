@@ -5,7 +5,7 @@ var ui;var jogo;var hz:=60.0
 var b:=PackedFloat32Array();var ib:=0;var bt:=0.0;var bm:=0.0      # barras: o pior quadro de cada 1/15 de segundo
 var t0:=0;var uJ:=0.0;var uD:=0.0;var aJ:=0.0;var aD:=0.0;var aP:=0.0;var tri:=0;var pc:=0;var mem:=0.0
 var j={"t":0.0,"n":0,"x":0.0,"tr":0,"pc":0,"J":0.0,"D":0.0,"gi":0.0};var hist=[];var cyA:=0.0;var acorda:=3.0
-var lin:=Linhas.new();var rf:=Reforco.new();var tP_:=1.0;var nP:=0;var pM:={};var q=null;var quedas:=PackedStringArray();var tT:=0.0;var tot:=0.0;var ultima:=""
+var lin:=Linhas.new();var tP_:=1.0;var nP:=0;var pM:={};var q=null;var quedas:=PackedStringArray();var tT:=0.0;var tot:=0.0;var ultima:=""
 func _ready()->void:
 	b.resize(90);mouse_filter=Control.MOUSE_FILTER_IGNORE;var h=DisplayServer.screen_get_refresh_rate();if h>20:hz=h
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),true)
@@ -16,9 +16,6 @@ func parado()->bool:return jogo.carr or jogo.estado!="jogo" or jogo.tst!=null or
 func n1(v:float)->String:return("%.1f"%v).replace(".",",")
 func _process(_d:float)->void:
 	var dt:float=jogo.dtR;tot+=dt;var R=RenderingServer;var vp=get_viewport().get_viewport_rid();uD=R.get_frame_setup_time_cpu()+R.viewport_get_measured_render_time_cpu(vp)
-	if jogo.estado=="jogo" and not jogo.carr:
-		if jogo.exa==null:rf.on=jogo.cfg.ref and rf.liga(hz)
-		rf.quadro((uJ+uD)*1.2)
 	if not liga() and jogo.exa==null:
 		if lin.tent:lin.desliga()
 		return
@@ -68,7 +65,7 @@ func texto()->String:
 	return "Medidor (Godot)\n%s Qualidade %s, distância %d%%, tela de %d Hz.\nAgora: jogo %s, desenho %s, placa %s ms, %d mil tri, %d peças, memória %d MB.\nQuedas: %d\n"%[jogo.sobre(),jogo.UN[jogo.qi()],jogo.cfg.dist,roundi(hz),n1(aJ),n1(aD),n1(aP),roundi(tri/1000.0),pc,roundi(mem),quedas.size()]+"\n".join(quedas)+contas()
 func contas()->String:
 	var l=[];for k in pM:l.append([pM[k],k])
-	l.sort();l.reverse();return "\nContas do jogo (ms por quadro): "+", ".join(l.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+"\nProcessador agora: "+lin.texto(12)+(". Reforço: "+(rf.diz if rf.on or not jogo.cfg.ref else "parado") if rf.diz!="" else "")
+	l.sort();l.reverse();return "\nContas do jogo (ms por quadro): "+", ".join(l.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+"\nProcessador agora: "+lin.texto(12)
 func _draw()->void:
 	if not liga() or jogo.vis!=null or jogo.tst!=null or jogo.exa!=null:return
 	var r:Rect2=ui.ret_med();var p=r.position;var e=ui.esc;var W=r.size.x-18;var y=p.y+34;var alvo=1000.0/minf(hz,60.0 if jogo.cfg.lim else hz);var teto=maxf(alvo*3.2,34.0);var gh=34.0

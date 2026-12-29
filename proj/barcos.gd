@@ -42,20 +42,32 @@ func modelo(a:Dictionary,pr:=0.0)->Variant:
 		,pr)
 	return null
 func kd()->float:return maxf(.5,jogo.kD())
+# os pedaços de que um barco é feito, do simples ao caprichado
+func partes(code:int,ve:int,cr:int,K:Casco)->Array:
+	var Q=int(jogo.cfg.q);var n=code&31;var L=[]
+	if code:
+		L=[{"t":"n","code":code,"s":cr,"q":0},{"t":"n","code":code,"s":cr,"q":Q}]
+		if K.cab:L.append({"t":"t","n":n,"q":Q})
+		if code>>5&7:
+			for q in([0,Q] if Q else [0]):L.append({"t":"c","q":q,"po":0});if n>=13 and(code>>5&7)>1:L.append({"t":"c","q":q,"po":1})
+		if code&256:L.append({"t":"l","n":n})
+	else:L=[{"t":"j","s":cr,"v":ve,"q":0},{"t":"j","s":cr,"v":ve,"q":Q}]
+	return L
+# pede o meu barco e os parados no meu píer antes de o jogo abrir, para nada ser montado na frente da pessoa
+func adianta(F:Dictionary,vb)->void:
+	var l=[[Casco.codN(F),(1 if F.get("vela") else 0)|(2 if F.get("casco") else 0)|(4 if F.get("leme") else 0),4 if F.get("pj") else jogo.rd.cor%4]] if F else []
+	if vb is Array:for e in vb:
+		var cod=int(e[2]);var nau=cod if cod<4096 else 0;l.append([nau,0 if nau else cod&7,4 if nau==0 and cod&8 else int(e[3] if e[3]!=null else 0)%4])
+	for e in l:
+		var code:int=e[0];var cr:int=e[2];if code&2048:code&=~2048;cr=4
+		for a in partes(code,e[1],cr,Casco.de(code&31) if code else Casco.de(e[1]&1)):modelo(a,0.0)
 # o que o barco é: code o navio em um número (0: jangada), ve as melhorias da jangada (1 vela, 2 casco, 4 leme), cr a cor da vela
 func veste(b:Barco,code:int,ve:int,cr:int)->void:
 	if code&2048:code&=~2048;cr=4
 	var s="%d.%d.%d.%d"%[code,ve,cr,int(jogo.cfg.q)]
 	if s!=b.sig:b.sig=s;b.code=code;b.ve=ve;b.cr=cr;b.K=Casco.de(code&31) if code else Casco.de(ve&1);b.tem=-1;b.intS=""
 	# o que já chegou da oficina
-	var Q=int(jogo.cfg.q);var pr=0.0 if b.meu else 5.0+b.D;var n=code&31;var L=[]
-	if code:
-		L=[{"t":"n","code":code,"s":cr,"q":0},{"t":"n","code":code,"s":cr,"q":Q}]
-		if b.K.cab:L.append({"t":"t","n":n,"q":Q})
-		if code>>5&7:
-			for q in([0,Q] if Q else [0]):L.append({"t":"c","q":q,"po":0});if n>=13 and(code>>5&7)>1:L.append({"t":"c","q":q,"po":1})
-		if code&256:L.append({"t":"l","n":n})
-	else:L=[{"t":"j","s":cr,"v":ve,"q":0},{"t":"j","s":cr,"v":ve,"q":Q}]
+	var pr=0.0 if b.meu else 5.0+b.D;var L=partes(code,ve,cr,b.K)
 	if b.tem==(1<<L.size())-1:return
 	var t=0;for i in L.size():
 		if i==1 and t==0:break      # primeiro o simples
