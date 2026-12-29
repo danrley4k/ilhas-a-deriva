@@ -1,12 +1,12 @@
 {
- "n": 506,
- "nome": "0.6.2",
+ "n": 507,
+ "nome": "0.6.3",
  "base": 5,
- "arq": "pacotes/506.pck",
- "tam": 1623412,
- "sha": "5d8ee80b0920db6eb38c76d6de9e90937947e666b5d89d98b29ae1a39abcc2e9",
- "ass": "C8JZguXyV4C+JcdsE+LbIUMu8iGwBnXz03lWWMcFJriJn6V5gMsbOE6xrztA+fFi5tzKcqfGd4J826xuVGepI2Y9kI/V4o3cjf9L+R4agpcsctMif1eSBz35Ke2ecRGHaBZv+2hejZjHOHNGd+IOrqkcDmssG1t/hRPLnxrIDBMpDbJdTJnjf7096Xx2YS980mcmQIqM716L6vZfF+xEy9yWlpa/dW+35zY5KEKqAvW70BT+sqmXXxPLeM+cWELW9zFPJRNjIEm6CQ9VA9UxF9LZ+zgdOWVQb1sj6hP1I8hGbLCcOrRNEuWyyXhU1EigYU9PbolgHyyl8+6rbqQIOQ==",
+ "arq": "pacotes/507.pck",
+ "tam": 1631528,
+ "sha": "24d141fa460fd46eb95aef1666a09d7a61406c7c639602b17f97ce80e7b187a1",
+ "ass": "o+P0wp7z6573Y0i0vsJ+Nz4Hd4fLrJKKW2YmTE7ey84oDW4cuRYU75IajCuN3N1op5B83YptdF18mmdq9uoLKSUAhT6U4ubB0bc0MC5qfT/V3jgrR4p8bfiviOUhjRETa0LU0U7ooTqwpg2ufnaH8Y1jIk9w3QN/IsueEcOwsHvRA+khomEoQx1ccbAy38r8QaeSJj1qUqJwcxYio8/yvcPjRZ8bg18NvF4215wWA/7+QAHw43mG8Aiq/1H8V7pxt/C9CSOt6Ah3KXVZJKOm83RHEx2dknrnCs/Srfb+dNrysQO3hMR8KGGalb7DiPq6IhYdmrcmj/6svgLn8IjVvQ==",
  "p": 74,
  "livre": true,
- "txt": "Menos quedas de FPS: as ilhas de longe só são montadas quando você chega perto, e entram aos poucos"
+ "txt": "Na sua ilha e no píer, a ilha vizinha não pesa mais: ela carrega por partes quando você sai para o mar. O medidor mostra o lugar certo de cada queda"
 }
