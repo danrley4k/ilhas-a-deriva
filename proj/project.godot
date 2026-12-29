@@ -40,6 +40,7 @@ environment/defaults/default_clear_color=Color(0.0392,0.3529,0.4706,1)
 [shader_globals]
 g_t={"type":"float","value":0.0}
 g_ace={"type":"float","value":0.0}
+g_bra={"type":"vec4","value":Vector4(0,0,0,0)}
 g_rj={"type":"vec4","value":Vector4(1,0,-10000,0)}
 g_pl={"type":"vec4","value":Vector4(0,-99,0,0)}
 g_vt={"type":"vec4","value":Vector4(-0.1035,-0.9946,0,1)}

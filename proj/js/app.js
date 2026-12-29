@@ -18,7 +18,9 @@ function app_casa(t){const d=JSON.parse(t);QL=d.q;SAI=[];const m=d.m<0?null:Mund
   for(let i=0;i<R;i+=3)bl(i,G);if(lg)for(let i=lg[0];i<lg[0]+lg[1];i+=3)bl(i,X);
   // o de longe entra na distância em que o de perto do mesmo bloco sai: k junta os dois
   for(const[h,e]of G)S.push(poe_(e,{a:9,ate:X&&X.has(h)?60:0,t:1,k:h}));if(X)for(const[h,e]of X)S.push(poe_(e,{a:9,de:G.has(h)?60:0,ate:0,t:1,k:h}))}
- let so=-1;{const h=sombraCasa(l,te);if(h){const p=h.attributes.position.array,o=new Float32Array(p.length);for(let i=0;i<p.length;i+=9){o.set(p.subarray(i,i+3),i);o.set(p.subarray(i+6,i+9),i+3);o.set(p.subarray(i+3,i+6),i+6)}so=SAI.length;SAI.push(o)}}
+ let so=-1;{const h=sombraCasa(l,te);if(h){// fecha a fresta de 10 cm entre a parede de um andar e a do outro: aqui a luz da lua passava por ela e fazia uma mancha clara na sombra da casa
+  const p=Array.from(h.attributes.position.array),mc=Mundo.mapaCasa(l);for(const q of l)if('wdj'.includes(q[0])){const x=q[1]*3,z=q[2]*3,y=q[4]+Mundo.topoPar(mc,q),A=[x,y-.08,z],B=q[3]?[x,y-.08,z+3]:[x+3,y-.08,z],C=[B[0],y+.10,B[2]],D=[x,y+.10,z];p.push(...A,...B,...C,...A,...C,...D)}
+  const o=new Float32Array(p.length);for(let i=0;i<p.length;i+=9)for(let e=0;e<3;e++){o[i+e]=p[i+e];o[i+3+e]=p[i+6+e];o[i+6+e]=p[i+3+e]}so=SAI.length;SAI.push(o)}}
  return JSON.stringify({p:S,so})}
 function app_larga(t){delete CASA_[t];return''}
 // a folha da porta, com a dobradiça em x 0. {q, nv}
@@ -59,6 +61,9 @@ function app_obra(t){const d=JSON.parse(t);QL=d.q;MOVEL=!!d.cel;SAI=[];const m=M
  // clarões das lâmpadas e das luzes
  {const G=O_?[clarao(m,f,lg)]:[];luzCo(I);if(I.luzC)G.push(I.luzC.geometry);const p=[],c=[],x=[];for(const g of G){const n=p.length/3,P=g.attributes.position.array,A=g.attributes.aC.array;for(const v of P)p.push(v);for(const v of A)c.push(v);for(const v of g.index.array)x.push(n+v)}for(const k in CLAROS)delete CLAROS[k];if(x.length){V.cl=SAI.length;SAI.push(Float32Array.from(p),Float32Array.from(c),new Float32Array(Int32Array.from(x).buffer))}}
  {const b=!O_||d.u===0?null:Array.isArray(d.u)?d.u:Mundo.BAU;if(b){const y=Math.max(Mundo.altM(m,b[0],b[1]),Mundo.pisoDe(pc,b[0],b[1],b[3])??Mundo.pisoDe(pc,b[0],b[1])??-99);V.bau=[b[0],y,b[1],b[2],b[3]|0];V.col.push([b[0],b[1],.75,y-1.6,y+.95])}}
+ // o cercado antigo: a porteira, e o que segura (paredeCerca). O lado que os piratas derrubaram (cq) deixa passar
+ if(O_&&nc){const L=lg.cercado,C=Mundo.CERCA[nc],q=(d.cq||[]).map(h=>!(h>0)),e=Mundo.PORTEIRA,s=(a,b,c,f,p)=>{const[x,z]=Mundo.doFarol(L,a,b),[u,w]=Mundo.doFarol(L,c,f);V.seg.push([x,z,u,w,p?1:0])};if(!q[0]){s(-C.l,C.f,-e,C.f);s(e,C.f,C.l,C.f);s(-e,C.f,e,C.f,1);const D=gira_(portaG(),0,0,0,0),n=novo_();solta_(D.p,D.n,D.c,D.u,D.s,0,D.x?D.x.length:D.p.length/3,n,D.x);const[x,z]=Mundo.doFarol(L,-e+.13,C.f),[u,w]=Mundo.doFarol(L,0,C.f);V.po.push([-1,x,Mundo.altM(m,x,z),z,L[2],V.p.length,u,w]);V.p.push(poe_(n,{t:4}))}if(!q[1])s(C.l,C.f,C.l,-C.t);if(!q[2])s(C.l,-C.t,-C.l,-C.t);if(!q[3])s(-C.l,-C.t,-C.l,C.f)}
+ if(O_&&lg.cocho)V.coc=[lg.cocho[0],lg.cocho[3]+.385,lg.cocho[1],lg.cocho[2]];
  // daqui a quantos segundos alguma planta muda de tamanho
  V.prox=0;for(const o of co)if(o.p&&Mundo.PLANTA[o.p]){const T_=Mundo.PLANTA[o.p].T,v=(o.w?1:.5)*C_[o.k].rap,g=Math.min(T_,o.g+(d.dt||0)*v);for(const k of[.12,.5,1])if(g<T_*k){const s=(T_*k-g)/v+1;if(!V.prox||s<V.prox)V.prox=s;break}}
  return JSON.stringify(V)}
@@ -69,4 +74,15 @@ let MMU_=null;function app_muro(t){const d=JSON.parse(t);QL=d.q;SAI=[];const m=M
   for(const i of S){const[,nv,g,,a]=mu.get(i),t=Mundo.trecho(m,i),L=Math.hypot(t[2]-t[0],t[3]-t[1]),ux=(t[2]-t[0])/L,uz=(t[3]-t[1])/L,X=(t[0]+t[2])/2,Z=(t[1]+t[3])/2;V.mur.push({s:i,t,nv,g,a,x:X,z:Z});if(!g)continue;let n=fl.get(nv);if(n===undefined){const D=gira_(M.folha(QL,nv),0,0,0,0),e=novo_();solta_(D.p,D.n,D.c,D.u,D.s,0,D.x?D.x.length:D.p.length/3,e,D.x);fl.set(nv,n=V.p.length);V.p.push(poe_(e,{t:4}))}
    const h=Math.max(y(X-ux*W.VAO,Z-uz*W.VAO),y(X+ux*W.VAO,Z+uz*W.VAO)),ry=Math.atan2(-uz,ux);LADO.forEach((e,j)=>V.po.push([i,X-ux*W.VAO*e,h,Z-uz*W.VAO*e,ry,n,X,Z,j?1:-1]))}}
  return JSON.stringify(V)}
+// uma coisa solta no chão, na mão ou no baú: {k qual, nv 0 a 2}. Ou o que tem dentro do cocho: {k:'cocho0' palha, 'cocho1' água}
+function app_item(t){const d=JSON.parse(t);QL=d.nv;SAI=[];const g=d.k.startsWith('cocho')?dentroCN(+d.k[5],d.nv):tudo(itemP(d.k,d.nv)),D=gira_(g,0,0,0,0),e=novo_();solta_(D.p,D.n,D.c,D.u,D.s,0,D.x?D.x.length:D.p.length/3,e,D.x);return JSON.stringify(poe_(e,{}))}
+/* corpo de um animal com ossos: {k, v cor, fi filhote, nv 0 a 2, co 1 com coleira}. Volta O (ossos, para js/bichos.js) e SAI: posição, lado, cor (raiz; o brilho / 2 no alfa), [osso, osso, peso do segundo, tipo da pele], volta e comprimento do desenho, ordem */
+function app_bicho(t){const d=JSON.parse(t);QL=d.nv;SAI=[];const{k,v,nv}=d,M=peleB(tudo((d.fi?filhoteP:moldeGP)(k,v,nv,0)),!k&&d.fi?4:k+1),g=M.g,A=g.attributes,N=A.position.count,P=Array.from(A.position.array),Nn=Array.from(A.normal.array),C=[],X=[],W=[],I=A.skinIndex.array,Q=A.skinWeight.array,c=A.color.array,ix=[],x=g.index?g.index.array:null,q=x?x.length:N;
+ for(let i=0;i<N;i++){for(let e=0;e<3;e++)C.push(Math.sqrt(Math.min(1,Math.max(0,c[i*3+e])/1.3)));C.push(A.aG?Math.min(1,A.aG.array[i]/2):0);let a=I[i*4],b=I[i*4+1],w=Q[i*4+1];if(w<.001)b=a;X.push(a,b,w,A.aPl.array[i]);W.push(A.aU?A.aU.array[i*2]:0,A.aU?A.aU.array[i*2+1]:0)}
+ for(let i=0;i<q;i+=3)for(const e of[i,i+2,i+1])ix.push(x?x[e]:e);
+ // a coleira: a volta de corda no pescoço, presa ao osso da cabeça
+ if(d.co){const K=COLEIRA[k],O=M.O.cab,te=TEG[k],n=FAMG[k]?9:7,b=M.N.indexOf('cab'),r=.021*K.e/te,cor=new T.Color('#b0482e'),A_=new T.Vector3(),q_=new T.Quaternion(),y=new T.Vector3(0,1,0),v_=new T.Vector3(),pt=i=>{const a=i/n*2*Math.PI,u=Math.cos(a),w=Math.sin(a);return[0,1,2].map(e=>O[e]+K.c[e]+K.u[e]*u+K.v[e]*w)};
+  for(let i=0;i<n;i++){const a=pt(i),e=pt(i+1);A_.set(e[0]-a[0],e[1]-a[1],e[2]-a[2]);const L=A_.length();q_.setFromUnitVectors(y,A_.divideScalar(L));const j0=P.length/3;for(let j=0;j<=6;j++)for(const h of[-.5,.5]){const w=j/6*2*Math.PI;v_.set(Math.sin(w),0,Math.cos(w)).applyQuaternion(q_);Nn.push(v_.x,v_.y,v_.z);v_.set(Math.sin(w)*r,h*L*1.05,Math.cos(w)*r).applyQuaternion(q_);P.push((a[0]+e[0])/2+v_.x,(a[1]+e[1])/2+v_.y,(a[2]+e[2])/2+v_.z);C.push(Math.sqrt(cor.r/1.3),Math.sqrt(cor.g/1.3),Math.sqrt(cor.b/1.3),0);X.push(b,b,0,13);W.push(j/6,(h+.5)*L*te)}
+   for(let j=0;j<6;j++){const a=j0+j*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}}
+ SAI.push(Float32Array.from(P),Float32Array.from(Nn),Float32Array.from(C),Float32Array.from(X),Float32Array.from(W),new Float32Array(Int32Array.from(ix).buffer));return JSON.stringify({O:M.O,te:TEG[k],n:ix.length/3,b:1})}
 'pronto'

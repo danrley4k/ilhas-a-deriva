@@ -8,7 +8,7 @@ var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
 var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true,"mig":0}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
-var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
+var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
 var J:={};var hp:=100.0;var fome:=100.0;var sede:=100.0;var minha:=-1;var marN:=0;var fila:=[];var marq=null;var area=null;var vis=null;var dor:=0.0;var tub:=[];var tTub:=0.0;var tD:=0.0;var hora:=-1.0
 func mi(n:MeshInstance3D,m:String)->void:
@@ -30,13 +30,13 @@ func _ready()->void:
 	if args.has("hora"):hora=float(args.hora)
 	if args.has("nova"):tNova=float(args.nova)
 	var we=WorldEnvironment.new();var e=Environment.new();e.background_mode=Environment.BG_COLOR;e.ambient_light_source=Environment.AMBIENT_SOURCE_DISABLED;e.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED;e.tonemap_mode=Environment.TONE_MAPPER_LINEAR;we.environment=e;amb=e;add_child(we)
-	sol.layers=1;sol.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_fade_start=.92;sol.shadow_bias=.1;sol.shadow_normal_bias=1.4;sol.light_specular=0;add_child(sol)
+	sol.layers=1;sol.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_fade_start=.92;sol.shadow_bias=.1;sol.shadow_normal_bias=1.4;sol.light_specular=0;sol.directional_shadow_pancake_size=0;add_child(sol)
 	# o reflexo da Alta: a cena vista de baixo do nível do mar, em metade da resolução, com um sol que não refaz a sombra
 	solR.layers=2;solR.light_specular=0;solR.shadow_enabled=false;add_child(solR)
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);pe_novo()
-	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
@@ -356,7 +356,7 @@ func chega(t:String,d:Dictionary)->void:
 func chega_mar(d:Dictionary)->void:
 	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
 	if W==null:W=Mundo.new();W.MH=mh();mundos.jogo=W
-	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);gt.limpa();tub=[]
+	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);gt.limpa();gd.limpa();tub=[]
 	var tem={};var muda=[];for r in d.ils:
 		tem[int(r.i)]=true;var I=W.L[int(r.i)];var era=I.id;W.poe(r);if era!=I.id:muda.append(I)
 	for I in W.L:if I.m and not tem.has(I.i):I.m=null;I.id=-1;I.d=null;muda.append(I)
@@ -381,9 +381,12 @@ func recebe(t:String,d:Dictionary)->void:
 		"v":if gt.l.has(int(d.id)):gt.l[int(d.id)].h=int(d.h)
 		"fu":if gt.l.has(int(d.id)):gt.l[int(d.id)].fu=int(d.v)
 		"eu":
-			var era=int(J.get("xp",0));J=d;if d.has("gg") and bool(d.gg)!=rd.gLig:rd.gLig=bool(d.gg);rd.guarda()
+			var era=int(J.get("xp",0));var rc0=J.get("rc");J=d;if str(rc0)!=str(d.get("rc")) and minha>=0:cs.ob_.cocho(M.L[minha])
+			if d.has("gg") and bool(d.gg)!=rd.gLig:rd.gLig=bool(d.gg);rd.guarda()
 			if str(d.n)!=rd.nome:rd.nome=str(d.n);rd.guarda()
 		"co":hp=float(d.v);fome=float(d.f);sede=float(d.s)
+		"gd":gd.chega(d)
+		"gm":gd.morre(d)
 		"d":hp=float(d.h);dor=1.0;som("cai")
 		"mo":morreu(d)
 		"tp":volta(d)
@@ -391,13 +394,15 @@ func recebe(t:String,d:Dictionary)->void:
 		"ilha":ilha(d.r)
 		"det":
 			var I=M.L[int(d.i)];if I.m==null:return
-			cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
+			I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
 			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
 		"ch":ui.ch.chega(d)
 		"chh":ui.ch.historico(d)
 		"chd":ui.ch.apagou(d)
 		"ams":ui.ch.amigos(d)
 		"pc":cs.pecas(M.L[int(d.i)],d.get("l"),d.get("dn"));cs.ob_.pede(M.L[int(d.i)])
+		"cg":var I=M.L[int(d.i)];I.chg=d.get("l") if d.get("l") else [];gd.tO=0
+		"cq":var I=M.L[int(d.i)];I.cq=d.get("l");cs.ob_.pede(I)
 		"hr":cs.ob_.coisas(M.L[int(d.i)],d.get("l"))
 		"mw":cs.ob_.muro(M.L[int(d.i)],d,null)
 		"mh":
@@ -609,7 +614,7 @@ func _process(dt:float)->void:
 	else:
 		M.perto(pos.x,pos.z);mares(dt);anda(dt);pose(dt);camera(dt)
 	if estado=="jogo":
-		il.quadro(pos,dt);capim_agora();cs.quadro(pos,dt);gt.quadro(minf(dr,.25));manchas();rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt)
+		il.quadro(pos,dt);capim_agora();cs.quadro(pos,dt);gt.quadro(minf(dr,.25));gd.quadro(pos,dt);manchas();rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt)
 	mar_ceu();reflexo();if dor>0:dor-=dt*1.8
 	venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(-.1035,-.9946,sin(yaw),cos(yaw)))
 # a ilha do tesouro que está afundando desce aos poucos até onde o servidor disse
@@ -707,6 +712,12 @@ func manchas()->void:
 	var mm=pe.multimesh;var n=0;var l=[]
 	if not nada and vis==null:l.append(pos)
 	for p in gt.l.values():if p.p and p.p.visible and p.modo==0 and not p.jv and p.dc<(26 if sombra else 44):l.append(p.p.position)
+	# os animais: só o encosto dos pés
+	for a in gd.l.values():
+		if n>=mm.instance_count-8:break
+		if a.no==null or not a.no.visible or a.jan or a.na or a.D>(26 if sombra else 40) or a.m>0:continue
+		var gx=(M.alt(a.x+.7,a.z)-M.alt(a.x-.7,a.z))/1.4;var gz=(M.alt(a.x,a.z+.7)-M.alt(a.x,a.z-.7))/1.4;var r=(.44 if a.k else .22)*a.te if sombra else(.52 if a.k else .27)
+		mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,Vector3(a.x,a.y,a.z)));mm.set_instance_color(n,Color(1,1,1,.42 if sombra else .5));mm.set_instance_custom_data(n,Color(r,0 if sombra else .12,gx,gz));n+=1
 	for p in l:
 		if n>=mm.instance_count:break
 		var c=M.chao_de(p.x,p.z,p.y+.3);var al=maxf(0,p.y-c);if c<-1 or sombra and al>.12:continue
@@ -746,7 +757,10 @@ func casa_teste(Q:int)->Node3D:
 	for i in 5:
 		var n;if i==1:n=MultiMeshInstance3D.new();var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=m;mm.instance_count=1;n.multimesh=mm
 		else:n=MeshInstance3D.new();n.mesh=m
-		n.material_override=load("res://g/casaS.tres") if i==3 else Casas.mt(Q,i==2);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i==1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position.x=i*.4;n.layers=3;r.add_child(n)
+		n.material_override=load("res://g/sombra.tres") if i==3 else Casas.mt(Q,i==2);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i==1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position.x=i*.4;n.layers=3;r.add_child(n)
+	# os bichos e a sombra deles (dobrados pela placa)
+	var w=[];w.resize(Mesh.ARRAY_MAX);w[Mesh.ARRAY_VERTEX]=a[Mesh.ARRAY_VERTEX];w[Mesh.ARRAY_NORMAL]=a[Mesh.ARRAY_NORMAL];w[Mesh.ARRAY_COLOR]=a[Mesh.ARRAY_COLOR];w[Mesh.ARRAY_INDEX]=a[Mesh.ARRAY_INDEX];w[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2(.1,0),Vector2(0,.1)]);w[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,0,1,0,0,0,2,0,0,0,3]);var mw=Oficina.malha(w,null,true)
+	for i in 3:var n=MeshInstance3D.new();n.mesh=mw;n.material_override=Gado.mat([mini(Q,1),Q,-1][i]);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(i*.4,-2.2,0);r.add_child(n)
 	# as plantas da horta (com a folha que balança), o brilho das luzes e a chama
 	a[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2(.1,0),Vector2.ZERO]);var c=a.duplicate();c[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,1,0,.5,0,1,0,0,.5,1,0])
 	for i in 3:var n=MeshInstance3D.new();n.mesh=m if i==2 else Oficina.malha(a) if i==0 else Oficina.malha(c,null,true);n.material_override=[Obras.ht(Q),Obras.claro(),Obras.fogo()][i];n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(i*.4,-1.1,0);r.add_child(n)

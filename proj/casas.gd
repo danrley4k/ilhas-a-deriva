@@ -64,7 +64,7 @@ func poe_um(o:Obra)->void:
 		if de>0:var e=MeshInstance3D.new();e.mesh=n.mesh;e.material_override=o.poe[0];e.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;e.layers=2;o.no.add_child(e)
 		o.bl.append({"n":n,"ab":p.ab,"de":de,"ate":float(p.get("ate",0)),"f":false,"a":int(p.a),"tri":int(p.n)});return
 	if o.poe[2]!=null:
-		var s=MeshInstance3D.new();s.mesh=Oficina.malha(o.poe[2]);s.material_override=load("res://g/casaS.tres");s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;s.visible=jogo.sombra;o.no.add_child(s);o.som=s
+		var s=MeshInstance3D.new();s.mesh=Oficina.malha(o.poe[2]);s.material_override=load("res://g/sombra.tres");s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;s.visible=jogo.sombra;o.no.add_child(s);o.som=s
 	else:o.som=null
 	o.poe=[];o.no.visible=true;alcance(o);if o.velho and is_instance_valid(o.velho):o.velho.queue_free()
 	o.velho=null;jogo.fiz("casa pronta")

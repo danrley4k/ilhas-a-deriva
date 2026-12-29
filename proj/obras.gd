@@ -16,7 +16,7 @@ static func fogo()->ShaderMaterial:
 	if FO==null:FO=load("res://g/fogo.tres")
 	return FO
 static func sombra()->Material:
-	if SO==null:SO=load("res://g/casaS.tres")
+	if SO==null:SO=load("res://g/sombra.tres")
 	return SO
 const SOMB=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 func tira(i:int)->void:
@@ -52,7 +52,7 @@ func pede(I)->void:
 	if I.m==null or not I.m.casa or not Oficina.tem() or not jogo.il.nos.has(I.i):return
 	var d=I.d if I.d is Dictionary else {};var f=int(d.get("f",0));var u=d.get("u")
 	if d.get("n")==null and f==0 and I.co.is_empty() and I.i!=jogo.minha:return
-	var a={"i":I.i,"q":int(jogo.cfg.q),"cel":1 if jogo.celq() else 0,"pt":1,"m":I.rm,"g":I.rg,"f":f,"mv":d.get("mv",{}),"l":I.lar.l.map(func(p):return p.slice(0,7)) if I.lar else [],"co":[],"u":0 if u is float and u==0 else u}
+	var a={"i":I.i,"q":int(jogo.cfg.q),"cel":1 if jogo.celq() else 0,"pt":1,"m":I.rm,"g":I.rg,"f":f,"mv":d.get("mv",{}),"cq":I.cq if I.cq is Array else [],"l":I.lar.l.map(func(p):return p.slice(0,7)) if I.lar else [],"co":[],"u":0 if u is float and u==0 else u}
 	manda(ob,I,"obra",a).obra=true
 	a=a.duplicate();a.pt=2;a.f=0;a.u=0;var F=fases(I);a.co=F[0]
 	if F[0].size():manda(co,I,"coisa",a).prox=F[1];return
@@ -93,6 +93,7 @@ func chegou(c:Coisas,r:Dictionary)->void:
 	c.poe=range(r.p.size()+r.get("soa",[]).size());c.poe.append(-1);var I=c.I
 	if c.muro:I.mur=r.mur;return
 	c.f=r;junta(I)
+	if c.obra:I.coc=r.get("coc");cocho(I)
 	if c.obra:I.bauL=r.get("bau");if jogo.il.nos.has(I.i) and jogo.il.nos[I.i].perto:jogo.il.bau(jogo.il.nos[I.i])
 # o que segura e o que se pisa: valem assim que a conta chega. Antes das obras, o píer de fábrica
 func junta(I)->void:
@@ -138,6 +139,37 @@ func poe(c:Coisas)->void:
 func fabrica(c:Coisas)->void:
 	var n=jogo.il.nos.get(c.I.i);if n==null or n.perto==null:return
 	for k in["casa","casaS"]:var x=n.perto.get_node_or_null(k);if x:x.set_meta("fora",c.troca);x.visible=not c.troca and(k=="casa" or jogo.sombra)
+# ───────── coisas soltas (js app_item): a malha de cada uma, uma vez só. Devolve nada enquanto não fica pronta
+static var IT={};var itP={}
+func item(k:String,nv:int):
+	var c="%s.%d"%[k,nv];if IT.has(c):return IT[c]
+	if not itP.has(c):itP[c]=1;of.pede("item"+c,"app_item",{"k":k,"nv":nv},func(r):
+		itP.erase(c);if r is Dictionary and r.has("arr"):IT[c]=Oficina.malha(r.arr);if k.begins_with("cocho") and jogo.minha>=0:cocho(jogo.M.L[jogo.minha]))
+	return null
+# o que tem no cocho da própria ilha (J.rc: comida e água, até 60). Nas dos outros ele aparece vazio
+func cocho(I)->void:
+	var c=ob.get(I.i);if c==null or c.no==null:return
+	var g=c.no.get_node_or_null("coc");var rc=jogo.J.get("rc")
+	if I.coc==null or I.i!=jogo.minha or not rc is Array:
+		if g:g.queue_free()
+		return
+	var q=int(jogo.cfg.q);if g==null:
+		g=Node3D.new();g.name="coc";c.no.add_child(g);for i in 2:var n=MeshInstance3D.new();n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.visibility_range_end=45;g.add_child(n)
+	g.position=Vector3(I.coc[0],I.coc[1],I.coc[2]);g.rotation.y=I.coc[3]
+	for i in 2:var n=g.get_child(i);var m=item("cocho%d"%i,q);n.visible=m!=null and float(rc[i])>0;n.mesh=m;n.material_override=Casas.mt(q);n.scale.y=.25+clampf(float(rc[i])/60.0,0,1)
+# a placa dos moradores: os nomes por cima das tábuas (TXM, em jogo.js)
+func nomes(I,D:float)->void:
+	var o=null;if I.d and D<60:for q in I.co:if q[1]=="moradores":o=q;break
+	var c=co.get(I.i);if c==null or c.no==null:return
+	var g=c.no.get_node_or_null("nomes");if o==null:
+		if g:g.queue_free()
+		return
+	var l=[str(I.d.get("n",""))]+(I.d.get("mo") if I.d.get("mo") else []);var s=str(l)
+	if g and g.get_meta("s")==s:return
+	if g:g.free()
+	g=Node3D.new();g.name="nomes";g.set_meta("s",s);c.no.add_child(g);g.position=Vector3(o[2],maxf(I.altura(I.x+o[2],I.z+o[3]),I.lar.piso(o[2],o[3],99.0,99.0,-99.0) if I.lar and I.lar.no_comodo(o[2],o[3]) else -99.0),o[3]);g.rotation.y=float(o[4])
+	for i in mini(5,l.size()+1):
+		var t=Label3D.new();t.text="Quem mora aqui" if i==0 else Rede.limpa(str(l[i-1]));t.font=jogo.ui.ft if i==0 else jogo.ui.fb;t.font_size=60 if i==0 else 50;t.outline_size=0;t.modulate=Color("24130a");t.shaded=false;t.pixel_size=(.20/96.0 if i==0 else .155/78.0);t.position=Vector3(0,1.655,.058) if i==0 else Vector3(0,1.375-(i-1)*.232,.046);t.visibility_range_end=40;g.add_child(t)
 # até onde vai cada versão das coisas, como na horta do navegador: 17 e 36 m. Na Ultra, 28 e 65: dali para longe os triângulos da versão melhor ficam menores que um ponto da tela (uma batata tem 9 mil), e a placa trabalha sem ninguém ver. O que está dentro de casa some a 70 m
 func alcance(c:Coisas)->void:
 	var k=jogo.cs.kd();var ul=jogo.ultra();var R=[65.0,28.0] if ul else [36.0,17.0];var kk=1.0 if ul else maxf(.5,jogo.kD())
@@ -147,9 +179,26 @@ func alcance(c:Coisas)->void:
 		elif b.t==2:b.n.visibility_range_begin=0.0 if b.v==c.q or b.v>1 else R[b.v]*kk;b.n.visibility_range_end=R[b.v-1]*kk if b.v>0 else(70.0 if b.dn else 200.0)*k
 		else:b.n.visibility_range_begin=b.de*k;b.n.visibility_range_end=b.ate*k
 var tA:=0.0
+# a luz viva é uma só: a da fogueira mais perto, que apaga aos poucos em uma antes de acender na outra
+var fg=null;var fgA=null;var fgK:=1.0;var fgs:=Vector4.ZERO
+func brasa(pos:Vector3,dt:float,ve:bool)->void:
+	if ve:
+		var md=70.0;var dP=99.0;var m=null
+		for c in ob.values()+co.values():
+			for p in c.f.get("fo",[]):
+				var q=Vector3(c.I.x+p[0],p[1]+1.3-c.I.sink,c.I.z+p[2]);var e=Vector2(pos.x-q.x,pos.z-q.z).length()
+				if fg!=null and Vector2(fg.x-q.x,fg.z-q.z).length()<.1:dP=e;fg=q
+				if e<md:md=e;m=q
+		fgA=fg if fg!=null and dP<md+1 else m
+	if (fgA==null)!=(fg==null) or fgA!=null and Vector2(fgA.x-fg.x,fgA.z-fg.z).length()>.1:
+		fgK-=dt*3;if fgK<=0 or fg==null:fg=fgA;fgK=0
+	else:fgK=minf(1,fgK+dt*3)
+	var v=Vector4.ZERO;var u=jogo.dia.luz;var k=clampf((.9-u)*12,0,1)
+	if fg!=null and k>0:var t=jogo.uT;v=Vector4(fg.x,fg.y,fg.z,fgK*36.0*(1.0+sin(t*11)*.09+sin(t*23)*.07+sin(t*4.3+sin(t*1.7)*2)*.10)*(1.25-u)*k)
+	if v!=fgs:fgs=v;RenderingServer.global_shader_parameter_set("g_bra",v)
 func quadro(pos:Vector3,dt:float,t0:int)->void:
 	tA-=dt;var ve=tA<=0;if ve:tA=.2
-	var ace=1.0-Mundo.ss(.3,.84,jogo.dia.luz)
+	var ace=1.0-Mundo.ss(.3,.84,jogo.dia.luz);brasa(pos,dt,ve)
 	for D in[ob,co,mu]:
 		for i in D.keys():
 			var c=D[i];if not is_instance_valid(c.raiz):D.erase(i);continue
@@ -159,6 +208,7 @@ func quadro(pos:Vector3,dt:float,t0:int)->void:
 			if ve:
 				if c.cl:c.cl.visible=c.viva or ace>.01
 				if not c.muro:andares(c,pos)
+				if D==co:nomes(c.I,Vector2(pos.x-c.I.x,pos.z-c.I.z).length())
 			if c.po.size():
 				if c.muro:portoes(c,pos,dt)
 				else:porteiras(c,pos,dt)

@@ -21,6 +21,10 @@ global uniform vec4 g_nev;      // x e y começo e fim da neblina, z brilho da p
 #define TOP g_top
 #define FOGD g_nev
 const float RPI=0.31830988618;
+global uniform vec4 g_bra;      // a luz viva do fogo mais perto: lugar e força (0: não há). obras.gd
+const vec3 CBRA=vec3(1.0,0.2051,0.0331);
+// a luz de ponto do navegador (brasa, #ff7d33, 24 m), feita por ponto da malha: n não precisa vir com tamanho 1
+float fogo_(vec3 p,vec3 n){vec3 v=g_bra.xyz-p;float d=length(v)+0.01;if(d>24.0)return 0.0;float k=d/24.0;k*=k;k=1.0-k*k;return g_bra.w*RPI*k*k/(d*sqrt(d))*max(dot(n,v),0.0)/(d*max(length(n),0.0001));}
 // mediump: conta de cor não precisa de 32 bits. No Mali e no Adreno ela roda até duas vezes mais rápido em 16. Posição, distância, hora e direção continuam em 32
 mediump vec3 paraS(mediump vec3 c){return mix(pow(max(c,vec3(0.0)),vec3(0.41666))*1.055-vec3(0.055),c*12.92,vec3(lessThanEqual(c,vec3(0.0031308))));}
 mediump vec3 paraL(mediump vec3 c){return mix(pow(c*0.9478672986+vec3(0.0521327014),vec3(2.4)),c*0.0773993808,vec3(lessThanEqual(c,vec3(0.04045))));}

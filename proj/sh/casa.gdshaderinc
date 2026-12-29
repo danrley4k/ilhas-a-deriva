@@ -12,12 +12,13 @@ uniform float uCD=5.0;uniform float uDe=0.0;
 #ifdef HORTA
 varying mediump float vPl;
 #endif
+varying mediump float vFg;
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vG=COLOR.a*2.0;vNy=NORMAL.y;
 #ifdef HORTA
 	// UV.x: luz, ou, abaixo de 0, quanto o vento leva a folha
 	{float aG=UV.x;vG=max(aG,0.0);vPl=min(1.0,-aG*40.0);if(aG<0.0){vec3 m=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;float w=sin(g_t*1.5+m.x*1.3+m.z*0.9)*0.7+sin(g_t*3.7+m.x*3.1-m.z*2.3+m.y*2.0)*0.3;VERTEX.x-=aG*(w+0.35);VERTEX.z-=aG*(w*0.6+0.25*sin(g_t*2.3+m.x*2.0));VERTEX.y+=aG*abs(w)*0.25;}}
 #endif
-}
+vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;
 #ifdef FURA
 	// entre a câmera e a pessoa a casa fica pontilhada, para não tapar. uDe: 1 tudo; 0 nada; 2 só as paredes
@@ -31,4 +32,4 @@ void light(){mediump vec3 e=g_ace*(vC*vec3(1.7,0.98,0.42)*min(vG,1.0)+vec3(1.0,0
 #ifdef HORTA
 	e+=vC*vec3(1.05,1.1,0.7)*SOLC*max(-dot(NORMAL,LIGHT),0.0)*0.15*max(vPl,0.0);
 #endif
-	DIFFUSE_LIGHT=fecha(vC,e,dot(NORMAL,LIGHT),ATTENUATION,vH,vD);}
+	DIFFUSE_LIGHT=fecha(vC,e+vC*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD);}

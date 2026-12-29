@@ -181,6 +181,11 @@ func _pinta_nomes()->void:
 		if P.p and P.p.visible and P.n!="" and P.fu==0 and P.dc>4.5 and P.dc<45:l.append(P)
 	l.sort_custom(func(a,b):return a.dc>b.dc)
 	baloes(get_process_delta_time())
+	# a vida dos animais feridos
+	for a in jogo.gd.l.values():
+		if a.hp>=100 or a.D>32 or a.no==null or not a.no.visible:continue
+		var p=Vector3(a.x,a.y+Gado.VIDA[a.k]*(.75 if a.fi else 1.0),a.z);if cam.is_position_behind(p):continue
+		var q=cam.unproject_position(p);var w=cam.unproject_position(p+cam.basis.x*.77).distance_to(q);nomes.draw_rect(Rect2(q.x-w/2,q.y-w*.09,w,w*.18),Color("1a1012"));nomes.draw_rect(Rect2(q.x-w*.455,q.y-w*.052,w*.91*a.hp/100.0,w*.104),Color("ff6b4a"))
 	for P in l:placa(P.n,P.slot,P.alto,alt-4.0*Mundo.ss(20,90,P.dc),P.rub>ag,P.imu>ag,P.st,P.lv,.5 if P.f&4 else 1.0)
 	if jogo.J.get("n"):placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
 # ───────── o balão de quem falou no chat local. id 0: eu

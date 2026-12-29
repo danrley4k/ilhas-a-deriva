@@ -21,6 +21,7 @@ varying vec3 vFo;
 vec3 tomba(vec3 v,vec2 d,float a){float c=cos(a),s=sin(a),h=dot(v.xz,d),g=h*c+v.y*s;v.y=v.y*c-h*s;v.xz+=d*(g-h);return v;}
 #endif
 float rajF(vec2 p){float q=dot(p,g_rj.xy)-g_rj.z;return g_rj.w*smoothstep(7.0,0.0,q)*smoothstep(-48.0,-5.0,q);}
+varying mediump float vFg;
 void vertex(){
 #if QL==2
 	vGr=VERTEX;
@@ -55,12 +56,13 @@ void vertex(){
 	if(mz.y>0.0){float d=distance(im.xz,CAMERA_POSITION_WORLD.xz),f=smoothstep(mz.x,mz.y,d);p*=mz.z>0.5?f*(mz.w>0.0?1.0-smoothstep(mz.w,mz.w+12.0,d):1.0):1.0-f;}
 #endif
 	if(gd>0.0){float f=clamp((gd-distance(im.xz,CAMERA_POSITION_WORLD.xz))/(gd*gf),0.0,1.0);p*=f*f*(3.0-2.0*f);}
+	vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(p,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
 	VERTEX=(VIEW_MATRIX*(MODEL_MATRIX*vec4(p,1.0))).xyz;NORMAL=normalize((VIEW_MATRIX*(MODEL_MATRIX*vec4(NORMAL,0.0))).xyz);
 #ifdef MOITA
 #if QL==2
 	vFo=CUSTOM2.xyz;
 #endif
-	vB=0.0;if(aB.z>0.0){vB=1.0;float k=dot(aB.xy,aB.xy);VERTEX+=vec3(aB.xy,1.0-k)*aB.z*es;NORMAL=normalize(vec3(aB.xy*1.02,1.0-k*0.86));}
+	vB=0.0;if(aB.z>0.0){vB=1.0;vFg*=0.25;float k=dot(aB.xy,aB.xy);VERTEX+=vec3(aB.xy,1.0-k)*aB.z*es;NORMAL=normalize(vec3(aB.xy*1.02,1.0-k*0.86));}
 #endif
 }
 void fragment(){
@@ -114,5 +116,5 @@ void light(){
 #endif
 	if(vB>0.5)e+=SOLC*(0.34*smoothstep(0.90,0.985,dot(NORMAL,normalize(LIGHT+vec3(-0.2,0.35,1.3)))));
 #endif
-	DIFFUSE_LIGHT=fecha(vA,e,nl,ATTENUATION,vH,vD);
+	DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,nl,ATTENUATION,vH,vD);
 }

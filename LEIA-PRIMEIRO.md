@@ -135,7 +135,16 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - O que segura: `Obras.anda()` (círculos `I.sol`, cercas `I.seg`, píer `I.qd` e `I.gr`, muralha `I.mur`). O píer tem os postes, as estacas, as caixas e as cordas do nível dele (`duroCais`). Por baixo dele ainda se passa nadando, como combinado.
 - Mensagens: `det` (`co`, `mw`, `mwa`), `hr`, `mw`, `mh`, `mg`. O servidor também não deixa atravessar a muralha (`barraMuro`): nos testes, teleportar para dentro volta a pessoa.
 - **Não mandar para a placa o que está atrás da muralha e da casa** (ideia do dono): medido em 48 ângulos com o recurso do Godot (`OccluderInstance3D`); economiza 1 a 2%, porque a câmera olha por cima e o que fica atrás quase sempre aparece em parte. Não entrou.
-- **Falta:** nomes na placa de moradores, comida do cocho, cercado velho, mudas plantadas (`pm`), interior do farol dos níveis 2 em diante, fogueira que apaga na chuva, a luz da fogueira no chão em volta (`brasa`, a luz de ponto do navegador), abrir baú, construir.
+- **Falta:** mudas plantadas (`pm`), interior do farol dos níveis 2 em diante, fogueira que apaga na chuva, abrir baú, construir.
+
+**Animais: prontos (0.6.0, 29/12/2026; ver e ouvir).** Conferido no computador, foto contra foto com o navegador, nas três versões.
+
+- Corpo: `js/app.js app_bicho` (`moldeGP`, `filhoteP`), já com a coleira. Fica em `user://bichos`. Cada animal troca de versão pela distância (na Ultra, a melhor até 28 m).
+- Poses: **o código do navegador** (`poseG`, `humorG`…), tirado para `js/pose.js` e rodado por `poses.gd` em **outro motor e outra linha**, com `js/bichos.js` por cima. Sai uma imagem com as matrizes dos ossos (uma linha por animal, até 48) e quem dobra o corpo é a placa (`sh/bicho.gdshaderinc`, `instance uniform linha`). Custo na linha principal: 0,1 a 0,2 ms com 14 animais no computador. **Os bichos selvagens, tubarão e piratas devem usar o mesmo caminho**: falta só pôr as poses deles no `pose.js` e a malha no `app_bicho`.
+- Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
+- `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
+
+**Diferenças da 0.5.0 acertadas na 0.6.0:** luz da fogueira no chão, nas paredes e nas pessoas (`g_bra`, `fogo_()` em `comum.gdshaderinc`, feita por ponto da malha; `Obras.brasa()`), nomes na placa dos moradores, comida e água do cocho, porteira do cercado antigo, e as falhas na sombra da casa. **Malha só de sombra tem de usar `g/sombra.tres`:** com um material comum o Godot desenha só um lado das faces e a luz atravessa a parede.
 
 **Noite (0.5.0):** `aces()` em `comum.gdshaderinc` agora puxa o verde escuro para o azul, como o `CustomToneMapping` do navegador. Antes o capim ficava verde forte à noite.
 
@@ -158,7 +167,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 1. ~~Entrar no servidor de verdade.~~
 2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, minimapa e mapa grande. Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
 3. **Sobreviver.** Vida, fome, sede, árvores e pedras, itens no chão, mochila, equipar, criar, bancadas, forja, fogueira, baú.
-4. **A ilha da pessoa.** ~~Casa com andares, portas, móveis, cerca, plantação, farol, cais, muralha~~ (ver e andar; construir ainda não), animais, cavar.
+4. **A ilha da pessoa.** ~~Casa com andares, portas, móveis, cerca, plantação, farol, cais, muralha, animais~~ (ver, ouvir e andar; construir e mexer ainda não), cavar.
 5. **Barcos.** Jangada e navio do nível 1 ao 20, leme, canhões, cabine e porão, ir sozinho, vagas do píer, leme do amigo.
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
 7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.

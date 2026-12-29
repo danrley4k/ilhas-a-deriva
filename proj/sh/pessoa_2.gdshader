@@ -5,7 +5,8 @@ varying mediump vec3 vC;varying mediump float vH;varying float vD;varying medium
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;varying vec3 vGr;varying float vTp;varying vec3 vA;
 // a peça de cada ponto (pele, cabelo, camisa, calça, lenço, chapéu, boca, rosto) vem no alfa da cor, e as cores desta pessoa em pal
 uniform vec3 pal[9];
-void vertex(){int tg_=int(COLOR.a*15.9375+0.5);vC=tg_>0?min(pal[tg_]*(COLOR.r*1.5),vec3(1.0)):COLOR.rgb*COLOR.rgb*1.3;vGr=CUSTOM0.xyz;vTp=CUSTOM0.w;}
+varying mediump float vFg;
+void vertex(){int tg_=int(COLOR.a*15.9375+0.5);vC=tg_>0?min(pal[tg_]*(COLOR.r*1.5),vec3(1.0)):COLOR.rgb*COLOR.rgb*1.3;vGr=CUSTOM0.xyz;vTp=CUSTOM0.w;vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vH=dot(NORMAL,VIEW_MATRIX[1].xyz);vD=-VERTEX.z;vec3 dc=vC;
  float dP=length(VERTEX),lP=1.0-smoothstep(7.0,30.0,dP),pP=1.0-smoothstep(1.3,4.2,dP);int tP=int(vTp+0.5);
  if(lP>0.01){float an=atan(vGr.x,vGr.z+0.004);
@@ -23,4 +24,4 @@ void light(){int tP=int(vTp+0.5);vec3 e=vE;float nl=dot(NORMAL,LIGHT);
 	if(tP==1||tP==7||tP==8)e+=vA*vec3(0.046,0.022,0.013)*SOLC*smoothstep(-0.35,0.02,nl)*smoothstep(0.42,0.04,nl);
 	else if(tP==9){vec3 h=normalize(LIGHT+VIEW);float s=max(dot(NORMAL,h),0.0),f=1.0-max(dot(NORMAL,VIEW),0.0);e+=SOLC*(pow(s,46.0)*0.85+pow(s,9.0)*0.10)*smoothstep(0.0,0.2,nl)*vA+SOLC*vec3(0.10,0.14,0.17)*(f*f*f+0.12*max(NORMAL.y,0.0));}
 	else if(tP==2){vec3 h=normalize(LIGHT+VIEW),t=normalize(VIEW_MATRIX[1].xyz+NORMAL*(texture(uN,vec2(atan(vGr.x,vGr.z)*2.1,0.3)).r-0.5)*0.7);float th=dot(t,h);e+=(vA*0.5+0.04)*SOLC*pow(max(0.0,1.0-th*th),26.0)*0.22*smoothstep(-0.1,0.4,nl)*(1.0-smoothstep(7.0,30.0,vD));}
-	DIFFUSE_LIGHT=fecha(vA,e,nl,ATTENUATION,vH,vD);}
+	DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,nl,ATTENUATION,vH,vD);}

@@ -7,3 +7,4 @@ const p=(k,x,z,r=0,o={})=>({id:id++,k,x,z,r,...o});c.co=[p('cama',-4.6,-4.4,0),p
 Object.assign(c.feitos,{mesa:1,forja:1,fogueira:1,chuva:1,carp:1,pedr:1,cais2:1,cais3:1});if(process.env.FAROL)c.feitos.farol=c.feitos.farol2=c.feitos.farol3=1;
 if(process.env.MURO!=='0'){c.mu={};for(let i=0;i<60;i++)c.mu[i]=[1+(i/20|0),i%15==0?1:0,99999,0,i%3]}
 fs.writeFileSync(arq,JSON.stringify(c));console.log(c.co.length,'coisas');
+{const c2=JSON.parse(fs.readFileSync(arq)),ag2=Date.now();c2.gado=[];const P=[[0,3,10],[0,5,11],[0,4,13],[1,-3,11],[2,8,12],[3,-6,13],[4,1,16],[5,-1,14],[6,6,9],[6,7,10]];P.forEach(([k,x,z],i)=>c2.gado.push({k,x,z,p:ag2-8e5,...(i==2||i==9?{n:ag2-1e5}:{})}));c2.chg=[[1,'ovo',2,12],[2,'ovo',2.5,12.4],[3,'trufa',-2,12]];if(process.env.GADO!=='0')fs.writeFileSync(arq,JSON.stringify(c2));}

@@ -5,3 +5,4 @@ Testes das casas (feitos para /tmp; ajustar os caminhos).
 - rota.sh "x,z;x,z": anda por dentro da casa e diz onde parou, a altura, a porta e a câmera.
 - mob.js ARQ: enche a ilha de uma conta de teste de móveis, obras, plantas e muralha (MURO=0 sem muralha). O servidor tem de estar parado.
 - pier.sh LxA: anda contra os postes, as cordas, a muralha, o portão e as cercas. teclado.sh LxA: abre a conversa e escreve com toque de dedo. vivo.sh LxA: muda coisas, muralha e qualidade com o jogo andando. peso.sh LxA: quanto cada parte custa em triângulos e chamadas (Q=0 a 3, PT=porta).
+- morre.sh LxA: sete animais andando, correndo, feridos e caindo. cpug.sh LxA: quanto os animais custam na linha principal. raio.py: quantas faces da sombra da casa a luz atravessa em cada ponto (para achar furo).

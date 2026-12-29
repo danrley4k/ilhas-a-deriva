@@ -21,7 +21,8 @@ uniform sampler2D uN:repeat_enable,filter_linear_mipmap;uniform float lr_=24.0;v
   if(t==14){vec4 n=texture(uN,u*0.17),m=texture(uN,vec2(u.x*0.85,u.y*1.5)+0.3);float r=smoothstep(0.55,0.98,n.b)*smoothstep(0.55,0.70,n.a);return vec4(0.36*n.a+0.46*m.a+0.26*m.r-0.50*r,r,m.a,m.r);}
   if(t==7){vec4 n=texture(uN,u*0.30);return vec4(0.45*n.r+0.75*n.a,0.0,0.0,0.0);}
   return vec4(0.10*texture(uN,u*0.8).r,0.0,0.0,0.0);}
-void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;}
+varying mediump float vFg;
+void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vec3 dc=vC,normal=NORMAL;
  vec2 des_=vec2(0.0);int tS=int(vSu.z+0.5);vec2 uS=vSu.xy;float dS=length(VERTEX),pS=max(1.0-smoothstep(16.0,46.0,dS),tS==1?0.5:0.0),hS=0.0,brS=0.0;vec3 a3=dc;
  if(tS==0&&pS>0.01){vec4 g1=texture(uN,uS*0.21),g2=texture(uN,uS*0.693+0.4);dc*=1.0+((g1.a-0.5)*0.9+(g2.r-0.5)*0.5-g1.b*g2.b*0.35)*0.42*pS;}
@@ -47,4 +48,4 @@ void light(){int tS=int(vSu.z+0.5);vec3 e=vec3(0.0);float n=dot(NORMAL,LIGHT);
 	if(tS==4||tS==5||tS==6||(tS>10&&tS<14)){float b=max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),so=ATTENUATION*step(0.0,n);
 		if(tS==5){float fr=0.12+0.75*pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0);vec3 rf=reflect(-VIEW,NORMAL),up=VIEW_MATRIX[1].xyz;e=mix(HOR,TOP,clamp(dot(rf,up)*1.4,0.0,1.0))*fr*0.75+SOLC*pow(b,90.0)*0.5*so;}
 		else e=SOLC*vec3(1.0,0.97,0.9)*pow(b,tS==4?26.0:tS==13?46.0:tS==11?20.0:14.0)*vBr*0.16*so;}
-	DIFFUSE_LIGHT=fecha(vA,e,n,ATTENUATION,vH,vD);}
+	DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,n,ATTENUATION,vH,vD);}

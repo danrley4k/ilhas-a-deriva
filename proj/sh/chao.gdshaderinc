@@ -3,7 +3,8 @@
 uniform float lr_=20.0;uniform sampler2D uN:repeat_enable,filter_linear_mipmap;uniform sampler2D uCh:repeat_enable,filter_linear_mipmap;
 varying mediump vec4 vV;varying mediump vec3 vC;varying float vQ;varying vec2 vG;varying float vY;varying float vFq;
 varying mediump vec3 vA;varying mediump vec3 vE;varying mediump float vH;varying float vD;
-void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vQ=COLOR.a*3.0;vV=CUSTOM0;vG=VERTEX.xz;vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;vY=w.y;vFq=fasQ(w.xz);}
+varying mediump float vFg;
+void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vQ=COLOR.a*3.0;vV=CUSTOM0;vG=VERTEX.xz;vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;vY=w.y;vFq=fasQ(w.xz);vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){
 #ifdef ESP
 	if(vY<-0.12)discard;
@@ -83,4 +84,4 @@ void fragment(){
 #endif
 	vA=dc;
 }
-void light(){DIFFUSE_LIGHT=fecha(vA,vE,dot(NORMAL,LIGHT),ATTENUATION,vH,vD);}
+void light(){DIFFUSE_LIGHT=fecha(vA,vE+vA*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD);}
