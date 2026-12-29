@@ -1,12 +1,12 @@
 {
- "n": 403,
- "nome": "0.3.4",
+ "n": 404,
+ "nome": "0.3.5",
  "base": 4,
- "arq": "pacotes/403.pck",
- "tam": 303756,
- "sha": "16c58b4aef5214ef048c8a65086c97dec6a1b2384fb661d334fac93399422c60",
- "ass": "N6Fl9EaKEzUZMGt9AyV4LExKqq97FBO8xvr5yDD5lQOuvyqjY1jy3XIlWtavD5gOHjn35zo/jFhgVGsP6UaY4Le8aBM4Zl7Exivb9wGcD8LYZsc2DG44HyCNA0RVG1wd0MMh20fx2jylrPIE2JdfiIA/TzIogeIFVJAxbZK+26Vzj79FaL5jZvnwRxCeGyac3MBRmqfc4uYBxo7y6VV9OxyBwAt/LxiRkPGm6cjT4hgSm7fwXjWt2GeSC4qgn286gAhoQh0rPxfzCUzMocF+mZEWEmAh7torcjO3biqvPIBnL08jc/0AY7Pc7WBp8l7oxp+IKjOFqYXISLgRX1EY3Q==",
+ "arq": "pacotes/404.pck",
+ "tam": 307980,
+ "sha": "baaed41b8c5796ae2b62f2a36defc12b30ab830441ef8cce1fea3b8b2c7a8661",
+ "ass": "HsyLUOIji5iEWbO9GyT0hqy0OZ+ua8x2uttfxQwAaWq7WPtNlwPSXQSWatnEBEWwczM43FYPKMxTDSslmZrfcxOQsDbF8oFqYCFdcpLslXLGGUVtFyQuVaBo90FeXJMH8nQy+kEFJ0OWHB552kdVOuSjaMaRsy3/s8BkQUEqPTdyWwleYLRyeWUo0uZNS5r/DmBXeKqFuAvjENxXhomh8SQ8OViVIsx23cONppLn98p56OlVJVVPMAlASkQTGxK9zTVxPTUkvneq+CxB7LdlcZL97wws6hHT7eOm/W3YWrns/4tBSVNWp8XHVsgOMT4j6B0ud8rm1Zpio6ixN9oMYA==",
  "p": 74,
  "livre": true,
- "txt": "Medidor completo, com a lista das quedas. Distância de renderização para regular no menu."
+ "txt": "Nova qualidade Ultra para celular forte. Menos trabalho para a placa ao girar a câmera. O jogo avisa quando sai versão nova."
 }
