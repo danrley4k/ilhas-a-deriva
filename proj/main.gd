@@ -158,10 +158,10 @@ var dtR:=.016;var fez:="";var fezT:=-99999
 func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
 func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
 func ajusta()->void:
-	Engine.max_fps=60 if lim60() else 0;rit.liga(ultra() and lim60());AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
+	rit.limita(lim60(),ultra());AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
 	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if celq() or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if s==2 and ultra() else RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
 	# na Ultra a sombra é feita em dois pedaços: até 17 m, com pontos de 2 cm, e o resto
-	var dois=s==2 and ultra();sol.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if dois else DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_split_1=.19;sol.directional_shadow_blend_splits=dois
+	var dois=s==2 and ultra();sol.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if dois else DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_split_1=.19;sol.directional_shadow_blend_splits=false
 	sol.directional_shadow_max_distance=90 if s==2 and ultra() else([46,46,56] if cel else[56,56,74])[s]
 	# com a sombra fina da Ultra, o encosto no chão fica só um toque
 	if mMan:mMan.set_shader_parameter("uF",.45 if dois else 1.0)
@@ -582,7 +582,7 @@ var tst=null
 func teste_fps()->void:
 	if tst!=null or carr:return
 	if estado!="jogo" or area==null or nada:ui.avisa("Vá para o meio da ilha","O teste corre em volta dela.",3);return
-	var era=cfg.duplicate();var R_=[];tst={"t":0.0,"l":PackedFloat32Array(),"on":false,"q":0,"de":4 if forte() else 3};ui.pn.abre("");Engine.max_fps=0;ui.pn.res=[]
+	var era=cfg.duplicate();var R_=[];tst={"t":0.0,"l":PackedFloat32Array(),"on":false,"q":0,"de":4 if forte() else 3};ui.pn.abre("");rit.limita(false,false);ui.pn.res=[]
 	for q in tst.de:
 		if tst==null:break
 		tst.q=q;tst.on=false;cfg.q=mini(q,2);cfg.ul=q==3;cfg.s=-1;cfg.re=true;cfg.lim=false;cfg.limU=false;await vai("jogo")
@@ -606,7 +606,7 @@ func teste_fps()->void:
 var exa=null
 func exame()->void:
 	if exa!=null or tst!=null or carr or estado!="jogo":return
-	ui.pn.abre("");Engine.max_fps=0;rit.liga(false);exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
+	ui.pn.abre("");rit.limita(false,false);exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
 	var mede_=func(s:float,q:=.3)->Dictionary:
 		var t0=Time.get_ticks_msec();while Time.get_ticks_msec()-t0<q*1000:await get_tree().process_frame
 		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};var F=PackedFloat32Array();t0=Time.get_ticks_usec();var u=t0
@@ -736,7 +736,7 @@ func pa(n:String)->void:
 	if mede_p:var t=Time.get_ticks_usec();pS[n]=pS.get(n,0)+t-pT;pT=t
 func pb()->void:if mede_p:pT=Time.get_ticks_usec()
 func _process(dt:float)->void:
-	rit.quadro()
+	if not carr:rit.quadro()
 	uT=fmod(uT+dt,4000.0);RenderingServer.global_shader_parameter_set("g_t",uT);if M==null:return
 	if carr:mar_ceu();return
 	mede_p=ui.mc.liga() or exa!=null;pb();olha_nova(dt)

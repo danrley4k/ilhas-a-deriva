@@ -74,7 +74,11 @@ func larga(n:No)->void:
 const ARV={"palma_6":["palma",0],"palma_7":["palma",1],"palmaS":["palma",3],"cocos":["cocos",0]}
 static var AM={}
 static func arv_m(n:String)->Mesh:
-	if not AM.has(n):AM[n]=load("res://g/arv/%s.res"%n)
+	if AM.has(n):return AM[n]
+	# a distância de troca de modelo é medida do meio da caixa da malha: todas do mesmo tipo levam a mesma caixa. Com caixas diferentes sobrava um lugar em que nenhuma aparecia, e o coqueiro piscava (0.8.9)
+	var f=n.get_slice("_",0);var L=[];var A=AABB();for i in 4:
+		var c="res://g/arv/%s_%d.res"%[f,i];if ResourceLoader.exists(c):var m:ArrayMesh=load(c);L.append(m);AM["%s_%d"%[f,i]]=m;var a=m.get_aabb();A=a if L.size()==1 else A.merge(a)
+	for m in L:m.custom_aabb=A
 	return AM[n]
 static func arv_mt()->ShaderMaterial:
 	if not AM.has("mt"):AM.mt=load("res://g/arv_3.tres");AM.mt.set_shader_parameter("uCa",Ondas.foto("casca"))
