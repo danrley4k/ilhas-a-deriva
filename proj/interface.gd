@@ -10,7 +10,7 @@ const FIXO=["bolsa","auB","onJ","bInt"]
 var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=0;var fP:=0;var tP:=0.0
 func _ready()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;ch.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
-	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(jogo.mo);add_child(med);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
 	tl=m;falas=[];ch.fecha();ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
@@ -48,6 +48,8 @@ func mede()->void:
 		elif not pe and tl=="ini":dy=(LH-f.H)/2
 		if tl=="ini" and pe and LH<f.H and cyy<=f.H*.5:pass
 		E[k]={"a":Rect2(e.a[0],e.a[1],e.a[2],e.a[3]),"c":Rect2(c[0]+dx,c[1]+dy,c[2],c[3]),"r":Rect2(r[0]+dx,r[1]+dy,r[2],r[3])}
+	# no computador, os botões de criar e construir não ficam em cima da conversa: ela sobe
+	if fmt=="pc" and E.has("cht") and E.has("fazB") and E.cht.r.end.x>E.fazB.r.position.x-4:var d_=E.cht.r.end.y-(E.fazB.r.position.y-8);E.cht.r.position.y-=d_;E.cht.c.position.y-=d_
 	if fmt=="deitado" and E.has("auB") and E.auB.r.grow(2).intersects(E.obA.r):E.erase("auB")      # tela mais quadrada: não cabe
 	if tl=="ini":
 		var b=E.beta.r;var j=E.jogar.r;jogo.livre=Rect2(0,b.end.y+6,LW,maxf(40,j.position.y-10-b.end.y-6)) if pe else Rect2(j.end.x,0,LW-j.end.x,LH)
@@ -85,6 +87,7 @@ func recado(t:String)->void:
 	rec=t;pai.queue_redraw();if pn.visible:pn.monta()
 # ícone do jogo no tamanho pedido: o desenho é o mesmo do navegador, pintado na hora no tamanho da tela
 func ico(k:String,px:float)->Texture2D:
+	if k.begins_with("m_"):k={"m_bau2":"bau","m_tanque":"chuva"}.get(k,k.substr(2).trim_suffix("2"))      # móvel na mochila: o desenho do próprio móvel
 	var n=maxi(8,int(ceilf(px*esc)));var c=k+str(n)
 	if not TI.has(c):
 		var v=IC.i.get(k,"");if v=="":return null
@@ -149,13 +152,14 @@ func _pinta()->void:
 				if i==0 and rec=="":pai.draw_circle(Vector2(x-11,y-5)*esc,4*esc,Color("6fe09b") if on>0 else Color("b9c9cf"))
 		var vn=str(jogo.VER.get("nome",""));if vn!="":_sombreado(pai,fb,Vector2(16,LH-16),"Versão "+vn,12,Color("fff1d2",.75))
 		return
-	if jogo.vis!=null or jogo.mo.ab:return
+	if jogo.vis!=null or jogo.mo.ab or jogo.cr.ab:return
 	_vida();var q=_tempo();var d=Vector2(q.position.x-8-E.menuB.r.size.x,q.position.y)-E.menuB.r.position;E.menuB.r.position+=d;E.menuB.c.position+=d
 	var n=maxi(jogo.rd.on,1);var t="%d jogando"%n;var o=E.onJ.r;var w=larg(fb,t,13)+34;var x0=E.vida.r.end.x+6;var x1=E.menuB.r.position.x-6;if w>x1-x0:t=str(n);w=larg(fb,t,13)+34
 	var b=Rect2(clampf(LW/2-w/2,x0,maxf(x0,x1-w)),o.position.y,w,22);caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
-	for k in["menuB","joy","bBate","bPula"]:_quad(k,.92 if aperta==k else 1.0)
+	var ob_:bool=jogo.ct.on();for k in(["menuB","joy"] if ob_ else["menuB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):_quad(k,.92 if aperta==k else 1.0)
 	if jogo.nova!="":var z=(E.menuB.r.position+Vector2(E.menuB.r.size.x-5,5))*esc;pai.draw_circle(z,6.5*esc,Color.WHITE);pai.draw_circle(z,5*esc,Color("f0693f"))
-	pinta_ac();pinta_barra(pai);pinta_ganhos()
+	if not ob_:pinta_ac();pinta_barra(pai)
+	pinta_ganhos()
 	if E.has("bola"):
 		var e=E.bola;pai.draw_texture_rect_region(tex,Rect2((e.c.position+Vector2(joy.x,-joy.y)*36.0)*esc,e.c.size*esc),e.a)
 	if jogo.dor>0:pai.draw_rect(Rect2(0,0,LW*esc,LH*esc),Color(.75,.05,.02,clampf(jogo.dor,0,1)*.28))
@@ -285,7 +289,7 @@ func placa(n:String,sl:int,p:Vector3,h:float,rub:bool,imu:bool,st:bool,lv:bool,o
 	if lv:var a=h*.62;var b=larg(fb,"LIVE",a)+10;caixa(nomes,Rect2(q.x-b/2,y-a-5,b,a+3),Color("ec1622"),4);texto(nomes,fb,Vector2(q.x-larg(fb,"LIVE",a)/2,y-5.5),"LIVE",a,Color.WHITE)
 func _txt(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:c.draw_string(f,p*esc,t,HORIZONTAL_ALIGNMENT_LEFT,-1,int(s*esc),cor)
 func _pinta_med()->void:
-	if jogo.vis!=null or jogo.mo.ab:pinta_av();return
+	if jogo.vis!=null or jogo.mo.ab or jogo.cr.ab:pinta_av();return
 	var g=jogo.tst;var r=ret_med();if jogo.exa!=null:
 		var t="Exame: "+jogo.exa.n;var w=maxf(230,larg(fb,t,15)+36);var q=Rect2(LW/2-w/2,LH*.16,w,70);caixa(med,q,Color("04202c",.86),14);texto(med,fb,Vector2(LW/2-larg(fb,t,15)/2,q.position.y+21),t,15,Color("ffe27a"));caixa(med,Rect2(q.position.x+16,q.position.y+32,w-32,8),Color(1,1,1,.18),4);caixa(med,Rect2(q.position.x+16,q.position.y+32,maxf(8,(w-32)*jogo.exa.k),8),Color("f5b861"),4);var u="Fique parado. As coisas somem e voltam.";texto(med,fr,Vector2(LW/2-larg(fr,u,12)/2,q.position.y+58),u,12,Color("fdf3e0"));return
 	if g!=null:
@@ -313,7 +317,9 @@ func ret_med()->Rect2:
 	if cm:return Rect2(E.vida.r.position.x,E.vida.r.end.y+6,aw,ah)
 	if fmt=="deitado":return Rect2(LW-166,128,160,50)
 	var b=ch.ret() if fmt!="pc" and ch.visible else E.cht.r if fmt!="pc" else E.meta0.r;return Rect2(b.position.x,b.end.y+6,160,50)
-func janela()->bool:return pn.modo!="" or jogo.mo.ab
+# o botão de construir só aparece na própria ilha
+func em_casa()->bool:return jogo.minha>=0 and jogo.area!=null and jogo.area.i==jogo.minha and not jogo.br.bordo and jogo.br.pil==null
+func janela()->bool:return pn.modo!="" or jogo.mo.ab or jogo.cr.ab
 func avisa(t:String,p:="",s:=2.6)->void:av=t;avP=p;avT=s;med.queue_redraw()
 func _process(dt:float)->void:
 	jogo.pb();tP-=dt
@@ -335,16 +341,20 @@ func _process(dt:float)->void:
 	if tl=="jogo" and tAc<=0 and not jogo.carr:
 		tAc=.16;ac=jogo.co.acao() if jogo.vis==null else null;var k=str(ac.r,ac.i,ac.get("f")!=null) if ac else "";if k!=acS:acS=k;pai.queue_redraw()
 	if tl=="jogo" and tHud<=0:
-		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on,jogo.br.barra()]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
+		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on,jogo.br.barra(),jogo.nada,em_casa()]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
 	jogo.pa("botões e textos")
 func _acha(p:Vector2)->String:
 	if jogo.cfg.fps and jogo.vis==null and ret_med().has_point(p):return "med"
 	if tl=="ini" and jogo.rd.gOn and ret_g().grow(3).has_point(p):return "google"
+	if tl=="jogo" and jogo.ct.on():
+		if E.menuB.r.grow(3).has_point(p):return "menuB"
+		var q=jogo.ct.acha(p);if q!="":return "ct"+q
+		return "joy" if E.has("joy") and p.distance_to(E.joy.r.get_center())<E.joy.r.size.x/2+16 else ""
 	if tl=="jogo" and jogo.vis==null:
 		for i in 5:if ret_sl(i).grow(2).has_point(p):return "s%d"%i
 		if ret_moc().grow(3).has_point(p):return "moc"
-	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB","bInt"]):
-		if k=="bInt" and ac==null:continue
+	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB","bInt","fazB","obA"]):
+		if k=="bInt" and ac==null or k=="fazB" and jogo.nada or k=="obA" and not em_casa():continue
 		if not E.has(k) or k=="pers" and jogo.rd.conta=="":continue
 		var r=E[k].r
 		if k in["bBate","bPula","bFur","bInt"]:
@@ -362,12 +372,18 @@ func _abaixa(id:int,q:Vector2)->void:
 	if jogo.mo.ab:
 		for i in ded:if ded[i].k=="mo":ded[id]={"p":p,"k":"nada","m":0.0};return
 		ded[id]={"p":p,"k":"mo","m":0.0};jogo.mo.desce(p);return
+	if jogo.cr.ab:
+		for i in ded:if ded[i].k=="cr":ded[id]={"p":p,"k":"nada","m":0.0};return
+		ded[id]={"p":p,"k":"cr","m":0.0};jogo.cr.desce(p);return
 	if ch.dentro(p):ded[id]={"p":p,"k":"ch","m":0.0};return
 	var k=_acha(p);ded[id]={"p":p,"k":k,"m":0.0};if k!="" and k!="joy":aperta=k;pai.queue_redraw()
 	if k=="joy":_joy(p)
 	elif k=="bPula":pula=true
 	elif k=="bBate":jogo.bate()
 	elif k=="moc":jogo.mo.abre()
+	elif k=="fazB":jogo.cr.abre("criar")
+	elif k=="obA":jogo.som("clique");jogo.rg.faz(["obra"])
+	elif k.begins_with("ct"):jogo.ct.toca(k.substr(2))
 	elif k.length()==2 and k[0]=="s" and tl=="jogo":jogo.co.usa_barra(int(k[1]))
 	elif k=="bInt":jogo.co.usa();tAc=0
 	elif k==""and tl=="ini":arr=true
@@ -377,6 +393,8 @@ func _solta(id:int)->void:
 	var d=ded[id];ded.erase(id);arr=false
 	if d.k=="pn":pn.sobe(d.p);return
 	if d.k=="mo":jogo.mo.sobe(d.p);return
+	if d.k=="cr":jogo.cr.sobe(d.p);return
+	if d.k.begins_with("ct"):jogo.ct.solta();aperta="";return
 	if d.k=="ch":
 		if d.m<8:ch.toca(d.p)
 		return
@@ -393,6 +411,10 @@ func _solta(id:int)->void:
 			"pers":
 				if not trava:jogo.som("clique");jogo.abre_visual()
 			"menuB":jogo.som("abreJ");pn.abre("cfg")
+	elif d.k=="" and tl=="jogo" and jogo.ct.on():
+		if d.m<8:
+			if toque:jogo.ct.chao(d.p)
+			else:jogo.rg.faz(["ok"])
 	elif d.k=="" and tl=="jogo" and not toque and d.m<5:jogo.bate()
 func _move(id:int,q:Vector2)->void:
 	if not ded.has(id):return
@@ -401,6 +423,7 @@ func _move(id:int,q:Vector2)->void:
 		if pn.solto(p,v):return
 		pn.move(p);return
 	if d.k=="mo":jogo.mo.move(p);return
+	if d.k=="cr":jogo.cr.move(p);return
 	if d.k=="joy":_joy(p);return
 	if d.k=="ch":ch.arrasta(v);return
 	if d.k!="":return
@@ -418,6 +441,10 @@ func _input(e:InputEvent)->void:
 	elif e is InputEventScreenDrag:_move(e.index,e.position)
 	elif e is InputEventMouseButton and e.device!=InputEvent.DEVICE_ID_EMULATION:
 		if pn.modo!="" and e.button_index in[MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:pn.roda(-24.0 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 24.0)
+		elif jogo.cr.ab and e.button_index in[MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			if e.pressed:jogo.cr.roda(46.0 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -46.0)
+		elif jogo.ct.on() and e.button_index==MOUSE_BUTTON_RIGHT:
+			if e.pressed:jogo.ct.sai()
 		elif ch.aberta and ch.dentro(e.position/esc) and e.button_index in[MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:ch.arrasta(Vector2(0,24.0 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -24.0))
 		elif e.button_index==MOUSE_BUTTON_WHEEL_UP and e.pressed:jogo.cDz=clampf(jogo.cDz*.92,4,16)
 		elif e.button_index==MOUSE_BUTTON_WHEEL_DOWN and e.pressed:jogo.cDz=clampf(jogo.cDz*1.08,4,16)
@@ -437,6 +464,11 @@ func _input(e:InputEvent)->void:
 			if e.physical_keycode in[KEY_ESCAPE,KEY_I,KEY_E]:jogo.mo.fecha()
 			elif e.physical_keycode>=KEY_1 and e.physical_keycode<=KEY_5:jogo.co.usa_barra(e.physical_keycode-KEY_1)
 			return
+		if jogo.cr.ab:
+			if e.physical_keycode in[KEY_ESCAPE,KEY_C,KEY_E]:
+				if jogo.cr.v.get("tela")=="aj" and e.physical_keycode==KEY_ESCAPE:jogo.cr.ac(["volta"])
+				else:jogo.cr.fecha()
+			return
 		if ch.aberta:
 			if e.physical_keycode==KEY_ESCAPE:ch.fecha();return
 			if ch.escreve():return
@@ -444,7 +476,10 @@ func _input(e:InputEvent)->void:
 			if ch.aberta:ch.campo.grab_focus()
 			else:ch.abre()
 			get_viewport().set_input_as_handled();return
+		if tl=="jogo" and jogo.ct.on() and jogo.ct.tecla(e.physical_keycode):return
 		if e.physical_keycode==KEY_F:jogo.bate()
+		elif e.physical_keycode==KEY_C and tl=="jogo":jogo.cr.abre("criar")
+		elif e.physical_keycode==KEY_B and tl=="jogo":jogo.rg.faz(["obra"])
 		elif e.physical_keycode==KEY_E and tl=="jogo":jogo.co.usa();tAc=0
 		elif e.physical_keycode==KEY_I and tl=="jogo":jogo.mo.abre()
 		elif e.physical_keycode>=KEY_1 and e.physical_keycode<=KEY_5 and tl=="jogo":jogo.co.usa_barra(e.physical_keycode-KEY_1)
@@ -458,6 +493,10 @@ func _notification(w:int)->void:
 		elif jogo.exa!=null:jogo.exa.fim=1
 		elif pn.modo!="":pn.volta()
 		elif jogo.mo.ab:jogo.mo.fecha()
+		elif jogo.cr.ab:
+			if jogo.cr.v.get("tela")=="aj" or jogo.cr.v.get("volta"):jogo.cr.ac(["volta"])
+			else:jogo.cr.fecha()
+		elif jogo.ct.on():jogo.ct.sai()
 		elif ch.aberta:ch.fecha()
 		elif tl=="jogo":pn.abre("cfg")
 		else:get_tree().quit()

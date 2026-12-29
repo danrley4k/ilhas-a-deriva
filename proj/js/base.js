@@ -3,4 +3,4 @@ var window=globalThis,self=globalThis,module=undefined,QL=1,SAI=[],MOVEL=false,J
 var console={log(){},error(){},warn(){}};
 if(typeof performance=='undefined')var performance={now:()=>Date.now()};
 // materiais e cena não existem aqui: só a forma interessa
-var mS={},mTo={},mD={},mSI={},mClaro={uniforms:{uFk:{}}},ESPL={on:false},U={uF:{},uN:{}},uT={value:0},uAce={value:1},soAqui=o=>o,$=()=>null,le=()=>null,cv=null,R=null;
+var G={},mS={},mTo={},mD={},mSI={},mClaro={uniforms:{uFk:{}}},ESPL={on:false},U={uF:{},uN:{}},uT={value:0},uAce={value:1},soAqui=o=>o,$=()=>null,le=()=>null,cv=null,R=null;

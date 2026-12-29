@@ -72,7 +72,7 @@ func manda(D:Dictionary,I,k:String,a:Dictionary)->Coisas:
 # a muralha: l = [trecho, nível, portão, vida, altura]; ab: portões abertos
 func muro(I,d,ab)->void:
 	if I.m==null or not I.m.casa:return
-	I.mu={};for p in(d.get("l",[]) if d is Dictionary else []):I.mu[int(p[0])]={"nv":int(p[1]),"g":int(p[2]),"h":float(p[3]),"a":int(p[4]) if p.size()>4 else 0}
+	I.mq=d.q if d is Dictionary and d.get("q") is Array else [];I.mu={};for p in(d.get("l",[]) if d is Dictionary else []):I.mu[int(p[0])]={"nv":int(p[1]),"g":int(p[2]),"h":float(p[3]),"a":int(p[4]) if p.size()>4 else 0}
 	if ab is Array or not d is Dictionary:I.mua={};for s in(ab if ab is Array else []):I.mua[int(s)]=1
 	pede_muro(I)
 func pede_muro(I)->void:

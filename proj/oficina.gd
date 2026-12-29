@@ -37,10 +37,15 @@ func falta(ate:float)->int:
 	for j in fila:if j.pr<=ate:n+=1
 	for v in fazendo:if v>=0 and v<=ate:n+=1
 	mu.unlock();return n
+# mundo.js calcula o relevo das 22 ilhas assim que é lido, e aqui só interessa a que está sendo montada: cada uma passa a ser calculada na primeira vez que alguém pede. Sai igual (conferido) e poupa mais de um segundo por linha
+static func codigo(f:String)->String:
+	var t=FileAccess.get_file_as_string("res://js/%s.js"%f);if f!="mundo":return t
+	var a="MOLDES.forEach(monta);";var b="function grande(i, g) { const b = MOLDES[i];";if not t.contains(a) or not t.contains(b):printerr("mundo.js mudou: o relevo das ilhas é calculado todo de uma vez");return t
+	return t.replace(a,"MOLDES.forEach((m, i) => { m.i = i; });").replace(b,b+" if (b && !b.H) monta(b, i);")
 func liga():
 	var m=ClassDB.instantiate("Motor");var t0=Time.get_ticks_msec();var err=""
 	for f in["base","three","mundo","horta","jogo","app"]:
-		var r:String=m.call("roda",FileAccess.get_file_as_string("res://js/%s.js"%f))
+		var r:String=m.call("roda",codigo(f))
 		if r.begins_with("\u0001"):err=f+": "+r.substr(1);printerr("motor: ",err);break
 	if err!="":ok=false;falha=err
 	msI=Time.get_ticks_msec()-t0;return m
@@ -59,7 +64,7 @@ func chave(j:Dictionary)->String:
 func le(c:String):
 	if not FileAccess.file_exists(c):return null
 	var f=FileAccess.open_compressed(c,FileAccess.READ,FileAccess.COMPRESSION_ZSTD);var o=f.get_var() if f else null
-	if not o is Dictionary or not(o.has("p") or o.has("arr")):return null
+	if not o is Dictionary or not(o.has("p") or o.has("arr") or o.has("sa")):return null
 	if f:f.close()
 	# usado: fica entre os novos (o arquivo é copiado de vez em quando só para mudar a data)
 	if Time.get_unix_time_from_system()-FileAccess.get_modified_time(c)>86400 and DirAccess.copy_absolute(c,c+"u")==OK:DirAccess.rename_absolute(c+"u",c)

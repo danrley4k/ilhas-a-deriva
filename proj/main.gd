@@ -12,7 +12,7 @@ var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
 var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
-var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
+var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rg:=Regras.new();var cr:=Oficio.new();var ct:=Construir.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
 var J:={};var hp:=100.0;var fome:=100.0;var sede:=100.0;var minha:=-1;var marN:=0;var fila:=[];var marq=null;var area=null;var vis=null;var dor:=0.0;var tub:=[];var tTub:=0.0;var tD:=0.0;var hora:=-1.0
 func mi(n:MeshInstance3D,m:String)->void:
@@ -45,7 +45,7 @@ func _ready()->void:
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
-	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
@@ -260,12 +260,12 @@ func vai(m:String,txt:="")->void:
 		il.quadro(pos,0,true)
 	if ultra():luz(true);await nvs.liga(ceu.material_override,mar.material_override);agt.liga(mar.material_override)
 	else:nvs.desliga();agt.desliga()
-	estado=m;an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
+	estado=m;rg.zera();cr.corta();ct.fecha();an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
 	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora. Um segundo boneco e a jangada passam por aqui também, por causa de quem ainda vai chegar
-	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);br.ag.aquece(true);luz(true)
+	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);br.ag.aquece(true);ct.aquece(o+Vector3(0,-.5,6));luz(true)
 	for i in 8:
 		var a=i*PI/4;cam.position=o+(Vector3(0,5,0) if i%2 else Vector3.ZERO);cam.look_at(cam.position+Vector3(sin(a),-.18,cos(a)));ex.position=cam.position+Vector3(sin(a)*6,-1,cos(a)*6);jg.position=cam.position+Vector3(sin(a)*9,-1.5,cos(a)*9);il.quadro(cam.position,0,true);mar_ceu();reflexo(true);ui.cg.poe(.68+.03*i);await quadros(1)
-	ex.queue_free();jg.queue_free();br.ag.aquece(false);lod();sol.directional_shadow_max_distance=smd;ajusta()
+	ex.queue_free();jg.queue_free();br.ag.aquece(false);ct.aquece(null);lod();sol.directional_shadow_max_distance=smd;ajusta()
 	if not ini:
 		await acha_nit()
 		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar, por até três linhas ao mesmo tempo. Na primeira vez isso demora; depois fica guardado no aparelho e é só ler. As ilhas de longe são montadas quando a pessoa chega perto delas
@@ -451,7 +451,9 @@ var onde_estava=null      # o lugar que o servidor mandou ao entrar: o barco é 
 func solta_fila()->void:
 	var f=fila;fila=[];for d in f:recebe(str(d.t),d)
 	if onde_estava!=null and not J.is_empty():var p=onde_estava;onde_estava=null;br.entrou(p)
+const MUDA_R=["eu","det","pc","hr","ilha","mw","mh","fn","ob","ams","gr","cq"]
 func recebe(t:String,d:Dictionary)->void:
+	if (cr.ab or rg.obra) and t in MUDA_R:rg.mudou()
 	match t:
 		"s":gt.lugares(d.l)
 		"q":gt.quem(d)
@@ -475,14 +477,14 @@ func recebe(t:String,d:Dictionary)->void:
 		"ilha":ilha(d.r)
 		"det":
 			var I=M.L[int(d.i)];if I.m==null:return
-			I.det=true;I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
+			I.det=true;I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];I.qb=d.qb if d.get("qb") is Array else [];co.oficinas(I,d);cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
 			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
 			I.cxs=[];for c in d.get("c",[]):I.cxs.append({"x":float(c[0]),"z":float(c[1]),"ry":float(c[2]),"ab":bool(c[3]),"i":I.cxs.size()})
 		"ch":ui.ch.chega(d)
 		"chh":ui.ch.historico(d)
 		"chd":ui.ch.apagou(d)
 		"ams":ui.ch.amigos(d)
-		"pc":cs.pecas(M.L[int(d.i)],d.get("l"),d.get("dn"));cs.ob_.pede(M.L[int(d.i)])
+		"pc":M.L[int(d.i)].qb=d.qb if d.get("qb") is Array else [];cs.pecas(M.L[int(d.i)],d.get("l"),d.get("dn"));cs.ob_.pede(M.L[int(d.i)])
 		"cg":var I=M.L[int(d.i)];I.chg=d.get("l") if d.get("l") else [];gd.tO=0
 		"cq":var I=M.L[int(d.i)];I.cq=d.get("l");cs.ob_.pede(I)
 		"hr":cs.ob_.coisas(M.L[int(d.i)],d.get("l"))
@@ -495,7 +497,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"mg":
 			var I=M.L[int(d.i)];if int(d.o):I.mua[int(d.s)]=1
 			else:I.mua.erase(int(d.s))
-		"n","g","cheia","sm","pa","eqg","qp","qb","bo","bx","c","rs":co.recebe(t,d)
+		"n","g","cheia","sm","pa","eqg","qp","qb","bo","bx","c","rs","fn","fg","ob":co.recebe(t,d)
 		"m":
 			for e in d.l:
 				var I=M.L[int(e[0])];if I.m:I.est=int(e[1]);I.t=float(e[2]);I.set_meta("alvo",float(e[3]))
@@ -521,6 +523,7 @@ func ilha(r)->void:
 const MORTE={"raio":"Um raio caiu em você.","canhaop":"O canhão dos piratas derrubou você.","pirata":"Um pirata derrubou você.","capitao":"O capitão pirata derrubou você.","caranguejo":"Um caranguejo gigante derrubou você.","gelado":"Um caranguejo de gelo derrubou você.","brasa":"Um caranguejo de brasa derrubou você.","rei":"O rei caranguejo venceu a luta.","tubarao":"Um tubarão pegou você no mar aberto.","lobo":"Os lobos pegaram você.","alfa":"O lobo alfa derrubou você.","colosso":"O colosso esmagou você.","fantasma":"Um pirata fantasma derrubou você.","almirante":"O almirante fantasma derrubou você.","urso":"O urso polar derrubou você.","cobra":"Uma cobra derrubou você.","gosma":"Uma gosma derrubou você.","morcego":"Um morcego derrubou você.","esqueleto":"Um esqueleto derrubou você.","arqueiro":"A flecha de um esqueleto derrubou você.","sapo":"Um sapo venenoso derrubou você.","bruxo":"O fogo de um bruxo derrubou você.","golem":"Um golem esmagou você.","guardiao":"O guardião da caverna derrubou você.","veneno":"O veneno da cobra venceu. Coma uma fruta para cortar.","polvo":"O polvo gigante esmagou você.","lava":"A lava do Vulcão Negro queimou você.","sede":"A sede venceu.","fome":"A fome venceu."}
 func morreu(d:Dictionary)->void:
 	if mo.ab:mo.fecha()
+	cr.corta();ct.fecha()
 	br.solta_leme(true);br.bordo=false;br.car=null;br.sb=null;hp=100;fome=maxf(fome,60);sede=maxf(sede,60);golpe=-1;var q=str(d.get("q",""));ui.pn.msg={"t":"Você não voltou","p":Rede.limpa(str(d.get("n","")))+" venceu a luta." if q=="jogador" else MORTE.get(q,"Você caiu."),"b":"Acordar na sua ilha","f":func():ui.pn.abre("")};ui.pn.abre("msg")
 # o servidor manda a pessoa para outro lugar: voltou para casa, ou andou mais do que podia
 func volta(d:Dictionary)->void:

@@ -200,6 +200,7 @@ func op(o:Dictionary)->Array:
 		else:l=[["sm","Desequipar",true,true]] if e.on and C.segura(f) else [["mo","Equipar",bom,true]]
 		return [Coleta.nome_e(e),Coleta.usos(e)+("" if bom else ": conserte na bigorna"),l+([] if v or not f in Coleta.T.FERRA else bar.call(f))+[["ed","Jogar fora",true,false]]]
 	var n=C.inv(o.k);if n<=0:return []
+	if o.k.begins_with("m_"):var k_=o.k;return [Coleta.maiusc(Coleta.T.nome.get(k_,k_)),"Você tem %d"%n+("" if jogo.ui.em_casa() else ". Coloque na sua ilha"),[["po","Colocar",jogo.ui.em_casa(),true]]+bar.call(k_)+[["j1","Jogar 1 fora" if n>1 else "Jogar fora",true,false]]+([["jt","Jogar tudo fora",true,false]] if n>1 else [])]
 	var c=Coleta.T.COME.get(o.k);var cru=Coleta.T.CRU.has(o.k);var t=Coleta.maiusc(Coleta.nome(o.k,n).get_slice(" ",1)+Coleta.nome(o.k,n).substr(str(n).length()+1+Coleta.nome(o.k,n).get_slice(" ",1).length()));var d="Você tem %d"%n;var l=[]
 	if cru:d+=". Asse antes de comer"
 	elif c:
@@ -225,6 +226,7 @@ func escolhe(a:String)->void:
 	elif a in["j1","jt","ed"] and raro(o):o.cf=a;jogo.som("alerta");queue_redraw();return
 	match a:
 		"co":C.come(k)
+		"po":fecha();jogo.rg.faz(["po",k]);return
 		"ba":
 			for i in 5:if C.BAR[i]==null or C.BAR[i]=="":C.BAR[i]=k;C.NAB[k]=1;C.guarda();jogo.som("pega");break
 			men=null

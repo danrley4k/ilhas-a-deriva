@@ -102,3 +102,5 @@ function app_barco(t){const d=JSON.parse(t);QL=d.q|0;SAI=[];const V={p:[]},bota=
  else if(d.t=='l'){const g=nauLuz(Mundo.casco(d.n)),x=g.index.array;V.cl=SAI.length;SAI.push(Float32Array.from(g.attributes.position.array),Float32Array.from(g.attributes.aC.array),new Float32Array(Int32Array.from(x).buffer))}
  return JSON.stringify(V)}
 'pronto'
+// a sombra colorida de uma peça no modo construir: só os lugares
+function app_fan(t){const d=JSON.parse(t);QL=0;SAI=[];let g=fanGeo(d.t,d.r|0);if(g.index)g=g.toNonIndexed();SAI.push(Float32Array.from(g.attributes.position.array));return JSON.stringify({so:0})}
