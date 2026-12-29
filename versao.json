@@ -1,12 +1,12 @@
 {
- "n": 504,
- "nome": "0.6.0",
+ "n": 505,
+ "nome": "0.6.1",
  "base": 5,
- "arq": "pacotes/504.pck",
- "tam": 948904,
- "sha": "287f4bc23eb465711a35e92c03fc6fbd82f553e23d77cbc5fb833d9bfc614f61",
- "ass": "Wv9CirbjXQObpfEOAHJSffqxDW2Tu2kEnEU2z8C3EKsDGTeEjYQ6raPFQcR7jbXZyv1CBdidbTbA4U62unLIbqLrWTL5MOd8iCyruYaT77AqzNqzD/P7EGHp3fqU9RSq/R1G4qtF2taKEjRdfiKIgxG/W8935+vwHZ4G3+hyiRexdiL3Erwy0f1GR7Mw9ixLNa6fMouGKwDF8hm45PGpGZ3RSvyLhgv1agKBdpEYSalD3qJO9J9QFvx+9aAGkxypBJkvY9YlshJ7q2K+5wSiAl5rM/ZPcB1TQ3rYXAJCkHmpjucV3MENVMUnEIIQOMSJmsVD11hqfSeNoAHav0nPng==",
+ "arq": "pacotes/505.pck",
+ "tam": 1076536,
+ "sha": "890e31552c9b5aaabda7df919d69c2b8679d8e63b8b3183d869fc9c96ed5a427",
+ "ass": "S6W93yPH86pE6SWqyQpXDJE7P+XK8KlUzBzAELvNBWGBgfDAgkLQRaAVfn6vCPD++Vr53QzWZRyVlhUBgMMtjfMWcAAFRMqbQPQ8AUl01tF2oUWFuPSzJTVjglMnlvHx0rLafU0vK9JOYIzPiSTpE+K+W9Tw5dS7DZFBGiaC1GPP40YoRgb5M5Uz7k+9h2tD5EH9cuqSHRXH88U8QESaKSx+S7bhJdetQ22WgblY87CF8cbP+KZI9YAubUyyYb81KRvwmWr8+4F7670Ma9Hk3g4MXV7nJmMm1a57ihzOUh1G9gBtHKICHQRziHZnFP4qburwkpSgrN2LTTQcHI18nw==",
  "p": 74,
  "livre": true,
- "txt": "Animais nas ilhas: galinha, porco, cabra, ovelha, vaca, pato e coelho, com filhotes, vozes e ovos no chão. A fogueira ilumina tudo em volta à noite."
+ "txt": "Entrar ficou mais rápido: casas e muralhas são montadas na tela de carregar e ficam guardadas no aparelho"
 }
