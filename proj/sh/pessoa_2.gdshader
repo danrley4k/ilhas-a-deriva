@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled,fog_disabled,specular_disabled;
 #include "comum.gdshaderinc"
-varying vec3 vC;varying float vH;varying float vD;varying vec3 vE;
+varying mediump vec3 vC;varying mediump float vH;varying float vD;varying mediump vec3 vE;
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;varying vec3 vGr;varying float vTp;varying vec3 vA;
 // a peça de cada ponto (pele, cabelo, camisa, calça, lenço, chapéu, boca, rosto) vem no alfa da cor, e as cores desta pessoa em pal
 uniform vec3 pal[9];

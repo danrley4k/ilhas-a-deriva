@@ -21,9 +21,10 @@ global uniform vec4 g_nev;      // x e y começo e fim da neblina, z brilho da p
 #define TOP g_top
 #define FOGD g_nev
 const float RPI=0.31830988618;
-vec3 paraS(vec3 c){return mix(pow(max(c,vec3(0.0)),vec3(0.41666))*1.055-vec3(0.055),c*12.92,vec3(lessThanEqual(c,vec3(0.0031308))));}
-vec3 paraL(vec3 c){return mix(pow(c*0.9478672986+vec3(0.0521327014),vec3(2.4)),c*0.0773993808,vec3(lessThanEqual(c,vec3(0.04045))));}
-vec3 aces(vec3 c){
+// mediump: conta de cor não precisa de 32 bits. No Mali e no Adreno ela roda até duas vezes mais rápido em 16. Posição, distância, hora e direção continuam em 32
+mediump vec3 paraS(mediump vec3 c){return mix(pow(max(c,vec3(0.0)),vec3(0.41666))*1.055-vec3(0.055),c*12.92,vec3(lessThanEqual(c,vec3(0.0031308))));}
+mediump vec3 paraL(mediump vec3 c){return mix(pow(c*0.9478672986+vec3(0.0521327014),vec3(2.4)),c*0.0773993808,vec3(lessThanEqual(c,vec3(0.04045))));}
+mediump vec3 aces(mediump vec3 c){
 	c*=g_luz.w;
 	c=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777))*c;
 	c=(c*(c+0.0245786)-0.000090537)/(c*(0.983729*c+0.4329510)+0.238081);
@@ -31,11 +32,11 @@ vec3 aces(vec3 c){
 	return clamp(c,0.0,1.0);
 }
 // alb: cor; emi: luz própria; n: para onde a face olha; l: sol (os dois na câmera); so: 1 no sol e 0 na sombra; h: o quanto olha para cima; d: distância
-vec3 fecha(vec3 alb,vec3 emi,float nl,float so,float h,float d){
+mediump vec3 fecha(mediump vec3 alb,mediump vec3 emi,mediump float nl,mediump float so,mediump float h,float d){
 	// na sombra a luz do céu também cai, como no jogo
-	vec3 am=mix(CHAOC,CEUC,0.5*h+0.5)*mix(vec3(0.47,0.53,0.63),vec3(1.0),so*smoothstep(-0.45,0.40,nl));
-	vec3 c=aces(alb*RPI*(SOLC*(max(nl,0.0)*so)+am)+emi);
-	float f=smoothstep(FOGD.x,FOGD.y,d);
+	mediump vec3 lc=CHAOC,lu=CEUC,ls=SOLC;mediump vec3 am=mix(lc,lu,0.5*h+0.5)*mix(vec3(0.47,0.53,0.63),vec3(1.0),so*smoothstep(-0.45,0.40,nl));
+	mediump vec3 c=aces(alb*RPI*(ls*(max(nl,0.0)*so)+am)+emi);
+	mediump float f=smoothstep(FOGD.x,FOGD.y,d);
 	if(f>0.0)c=paraL(mix(paraS(c),paraS(HOR),f));
 	return c;
 }

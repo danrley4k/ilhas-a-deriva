@@ -2,7 +2,7 @@ class_name Interface extends CanvasLayer
 # os botões e painéis, no mesmo lugar e no mesmo tamanho do jogo no navegador. O que muda (nomes, barras, hora) é desenhado aqui; os botões fixos ainda são recortes
 var jogo;var LW:=360.0;var LH:=658.0;var arr:=false;var joy:=Vector2.ZERO;var pula:=false;var toque:=true
 var D:Dictionary;var fmt:="";var tl:="ini";var E:Dictionary={};var esc:=1.0;var tex:Texture2D;var fundo:Texture2D
-var cg:=Carregando.new();var pn:=Painel.new();var fr:FontFile;var fb:FontFile;var pai:=Control.new();var med:=Control.new();var fn:FontFile;var ft:FontFile
+var mc:=Medidor.new();var cg:=Carregando.new();var pn:=Painel.new();var fr:FontFile;var fb:FontFile;var pai:=Control.new();var med:=Control.new();var fn:FontFile;var ft:FontFile
 var ded:={};var aperta:="";
 var av:="";var avP:="";var avT:=0.0;var esm:=1.0;var trava:=false;var rec:="";var nomes:=Control.new();var IC={};var TI={};var tHud:=0.0;var hud:=""
 const FIXO=["bolsa","auB","onJ","bInt"]
@@ -10,14 +10,27 @@ const FIXO=["bolsa","auB","onJ","bInt"]
 var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=0;var fP:=0;var tP:=0.0
 func _ready()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
-	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(med);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(med);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
 	tl=m;ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
 func zera()->void:nq=0;iq=0;tP=0;ign=2.0
 func dpr()->float:
+	if jogo.args.has("dpr"):return float(jogo.args.dpr)
 	if not toque:return 1.0
 	var d=DisplayServer.screen_get_dpi()/160.0;return clampf(d,1.0,4.0)
+# as resoluções de cada qualidade, como no jogo do navegador (AJ.res, em jogo.js): pontos desenhados para cada ponto da página. A automática começa na primeira e desce se a placa não der conta
+const NIVC=[[1.5,1.3,1.15,1.0,.85,.72],[1.5,1.3,1.15,1.0],[2.0,1.75,1.5,1.3]]
+const NIVP=[[1.3,1.0,.8],[2.0,1.6,1.3,1.0,.8],[2.0,1.6,1.3,1.0,.8]]
+func nivs(q:int)->Array:
+	var d=dpr();var r=[]
+	for v in(NIVC if toque else NIVP)[q]:
+		var e=minf(1.0,v/d);if r.is_empty() or e<r[-1]-.01:r.append(e)
+	return r
+func nitidez()->void:
+	var q=int(jogo.cfg.q);var N=nivs(q);var e=1.0 if jogo.cfg.nit==2 else N[-1] if jogo.cfg.nit==0 else N[clampi(int(jogo.cfg["nv%d"%q]),0,N.size()-1)]
+	if absf(get_viewport().scaling_3d_scale-e)>.001:get_viewport().scaling_3d_scale=e
+	esm=e
 func mede()->void:
 	var s=Vector2(get_viewport().get_visible_rect().size);if s.x<8:return
 	var pe=s.x<s.y*1.05;fmt="pe" if pe else("deitado" if toque else "pc");var f=D[fmt]
@@ -35,7 +48,7 @@ func mede()->void:
 	if fmt=="deitado" and E.has("auB") and E.auB.r.grow(2).intersects(E.obA.r):E.erase("auB")      # tela mais quadrada: não cabe
 	if tl=="ini":
 		var b=E.beta.r;var j=E.jogar.r;jogo.livre=Rect2(0,b.end.y+6,LW,maxf(40,j.position.y-10-b.end.y-6)) if pe else Rect2(j.end.x,0,LW-j.end.x,LH)
-	var ng=minf(1.0,1.5/dpr()) if toque else 1.0;var res=[minf(.6,1.0/dpr()) if toque else .75,ng,1.0][jogo.cfg.nit] if jogo.cfg.nit<3 else ng;var mudou=esm!=res;get_viewport().scaling_3d_scale=res;esm=res
+	nitidez()
 	pai.queue_redraw();med.queue_redraw();cg.queue_redraw();pn.monta();if jogo.M and not jogo.carr:jogo.lod()
 	TI={} if TI.size()>60 else TI
 func caixa(c:Control,r:Rect2,cor:Color,raio:float,borda:=Color(0,0,0,0),lb:=1.0)->void:
@@ -99,7 +112,7 @@ func _pinta()->void:
 			var z=q.end+Vector2(-26,-q.size.y/2);pai.draw_polyline(PackedVector2Array([(z+Vector2(-4,-8))*esc,(z+Vector2(4,0))*esc,(z+Vector2(-4,8))*esc]),cor,2.6*esc,true)
 			_quad("pers",.96 if aperta=="pers" else 1.0)
 		else:texto(pai,ft,q.get_center()+Vector2(-larg(ft,"Jogar",28)/2,10),"Jogar",28,cor)
-		var on=jogo.rd.on;var tx=rec if rec!="" else("" if on<0 else "Ninguém jogando agora" if on==0 else "%d jogando agora"%on);var y=(E.pers.r.end.y if tem else r.end.y)+20
+		var on=jogo.rd.on;var tx=rec if rec!="" else("" if on<0 else "Ninguém jogando agora" if on==0 else "%d jogando agora"%on);var y=(E.pers.r.end.y if tem or LW<LH else r.end.y)+20
 		if tx!="":
 			var l=quebra(fb,tx,14,r.size.x);for i in l.size():
 				var w=larg(fb,l[i],14);var x=r.position.x+(r.size.x-w)/2;_sombreado(pai,fb,Vector2(x,y+i*18),l[i],14,Color("fff1d2"))
@@ -167,7 +180,8 @@ func _pinta_med()->void:
 	med.draw_style_box(cx,Rect2(r.position*esc,r.size*esc));var p=r.position;if ign>0:_txt(med,fn,p+Vector2(9,21),"Medindo...",13,Color("ffe27a"));linha2(p);pinta_av();return
 	_txt(med,ft,p+Vector2(9,21),str(fA),19,Color("ffe27a"));var x=9+ft.get_string_size(str(fA),HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+4
 	_txt(med,fn,p+Vector2(x,21),"fps",12,Color("ffe27a"));_txt(med,fn,p+Vector2(82,14),"média %d"%fM,11.5,Color("fff6e2"));_txt(med,fn,p+Vector2(82,27),"pior %d"%fP,11.5,Color("fff6e2"))
-	linha2(p);pinta_av()
+	if not(mc.liga() and tl!="ini"):linha2(p)
+	pinta_av()
 func linha2(p:Vector2)->void:
 	if tl!="ini":_txt(med,fn,p+Vector2(9,42),"Qualidade: "+jogo.UN[jogo.cfg.q],11.5,Color("9fd8e6"))
 	else:
@@ -181,13 +195,15 @@ var cx:=StyleBoxFlat.new()
 func ret_med()->Rect2:
 	cx.bg_color=Color("04202c",.72);cx.set_corner_radius_all(int(10*esc))
 	if tl=="ini":return Rect2(LW-176,E.pers.r.position.y+6,160,50) if fmt=="pe" else Rect2(LW-170,10,160,50)
+	var cm=mc.liga() and jogo.tst==null;var aw=206.0 if cm else 160.0;var ah=132.0 if cm else 50.0
+	if cm:return Rect2(E.vida.r.position.x,E.vida.r.end.y+6,aw,ah)
 	if fmt=="deitado":return Rect2(LW-166,128,160,50)
 	var b=E.cht.r if fmt!="pc" else E.meta0.r;return Rect2(b.position.x,b.end.y+6,160,50)
 func avisa(t:String,p:="",s:=2.6)->void:av=t;avP=p;avT=s;med.queue_redraw()
 func _process(dt:float)->void:
 	tP-=dt
 	if ign>0:ign-=minf(dt,.1)      # os primeiros 2 segundos, ainda carregando, não contam
-	else:tq[iq]=dt;iq=(iq+1)%tq.size();nq=mini(nq+1,tq.size())
+	else:tq[iq]=jogo.dtR;iq=(iq+1)%tq.size();nq=mini(nq+1,tq.size())
 	if avT>0:avT-=dt;if avT<.4:med.queue_redraw()
 	nomes.queue_redraw()
 	if tP<=0:

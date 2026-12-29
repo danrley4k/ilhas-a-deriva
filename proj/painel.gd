@@ -1,6 +1,6 @@
 class_name Painel extends Control
 # o menu do jogo, o teste de FPS, a tela de criar o personagem e os recados que pedem resposta
-var ui:Interface;var modo:="";var Y:=0.0;var its:=[];var rol:=0.0;var lim:=0.0;var cx:=Rect2();var corpo:=Control.new();var dn=null;var res:=[];var rodape:="";var copiado:=0.0;var msg={};var atz:="";var aba:=1;var livre=null;var falta:=false;var campo:=LineEdit.new();var tN:=0.0;var tec:=0.0
+var ui:Interface;var modo:="";var Y:=0.0;var its:=[];var rol:=0.0;var lim:=0.0;var cx:=Rect2();var corpo:=Control.new();var dn=null;var res:=[];var rodape:="";var copiado:=0.0;var raio:="";var msg={};var atz:="";var aba:=1;var livre=null;var falta:=false;var campo:=LineEdit.new();var tN:=0.0;var tec:=0.0
 const AR=Color("ffe3ae");const TX=Color("fdf3e0");const ESC=Color("2b1606")
 const DQ=["Mais fluida: sombra simples embaixo de cada coisa, menos capim e água mais simples.","Sombras de verdade, árvores e capim completos e água com luz e espuma.","Sombras macias, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa."]
 func _init()->void:
@@ -39,9 +39,12 @@ func monta()->void:
 		tit.call("Qualidade do gráfico");seg.call(["Leve","Média","Alta"],c.q,func(i):g.muda("q",i));Y+=6;txt.call(DQ[c.q]);Y+=10
 		linha.call([{"k":"bt","t":"Fazer o teste de FPS","on":true,"f":func():g.teste_fps()}]);Y+=6
 		tit.call("Sombras");seg.call(["Baixa","Média","Alta"],g.nsom(),func(i):g.muda("s",i));Y+=12
-		tit.call("Nitidez");seg.call(["Menor","Igual ao navegador","Máxima"] if ui.toque and not pe else["Menor","Navegador","Máxima"] if ui.toque else["Menor","Normal"],c.nit,func(i):g.muda("nit",i));Y+=12
+		tit.call("Nitidez");seg.call(["Menor","Automática","Máxima"],c.nit,func(i):g.muda("nit",i));Y+=6;txt.call("Automática: igual à do navegador. Baixa sozinha se o jogo pesar e volta quando sobra." if c.nit==1 else "Máxima: todos os pontos da tela. É a que mais pesa." if c.nit==2 else "Menor: a mais leve, com a imagem menos nítida.");Y+=10
+		var vd=g.DIST.find(c.dist);tit.call("Distância de renderização: %d%%"%c.dist);its.append({"k":"sl","v":vd,"n":g.DIST.size(),"r":Rect2(0,Y,L,44),"f":func(i,fim):g.muda_dist(i,fim)});Y+=48;txt.call(g.txt_dist());Y+=10
 		linha.call([{"k":"ch","t":"Bordas lisas","s":"Tira o serrilhado (antialiasing)","on":c.aa,"f":func():g.muda("aa",not c.aa)},{"k":"ch","t":"Reflexo na água","s":"As ilhas aparecem no mar" if c.q==2 else "Só existe na qualidade Alta","on":c.re and c.q==2,"no":c.q!=2,"f":func():g.muda("re",not c.re)}])
-		linha.call([{"k":"ch","t":"Mostrar o fps na tela","s":"Quadros por segundo, no canto","on":c.fps,"f":func():g.muda("fps",not c.fps)},{"k":"ch","t":"Limite de 60 fps","s":"Gasta menos bateria e esquenta menos","on":c.lim,"f":func():g.muda("lim",not c.lim)}])
+		linha.call([{"k":"ch","t":"Limite de 60 fps","s":"Gasta menos bateria e esquenta menos","on":c.lim,"f":func():g.muda("lim",not c.lim)}])
+		Y+=4;tit.call("Medidor de fps");seg.call(["Desligado","Simples","Completo"],0 if not c.fps else 2 if c.cmp else 1,func(i):g.muda_med(i));Y+=8
+		if c.fps and c.cmp:txt.call("Mostra o gráfico dos quadros e guarda cada queda, com o que estava na tela.");Y+=6;linha.call([{"k":"bt","t":"Copiado!" if copiado>0 else "Copiar medidor e quedas (%d)"%ui.mc.quedas.size(),"on":false,"f":func():DisplayServer.clipboard_set(ui.mc.texto());copiado=2.0;monta()}])
 		linha.call([{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)},{"k":"ir","t":"Personagem","s":"Muda o corpo, o cabelo e as cores","f":func():abre("");g.abre_visual()}] if ui.tl=="jogo" else[{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)}])
 		if ui.tl=="jogo":linha.call([{"k":"ir","t":"Tela inicial","s":"Sai do mar. Fica tudo guardado","f":func():abre("");g.sair()}])
 		linha.call([{"k":"ir","t":"Procurar atualização","s":atz if atz!="" else "Versão %s. Baixa e entra sozinho"%g.VER.get("nome",""),"f":func():atz="Procurando…";monta();g.velho(true)}])
@@ -93,8 +96,8 @@ func monta()->void:
 	corpo.position=Vector2(cx.position.x+pd,cx.position.y+tp)*e;corpo.size=Vector2(L,ar)*e;campo.position.y-=rol*e;if modo!="msg":its.append({"k":"x","r":Rect2(cx.end.x-pd-40,cx.position.y+(5 if b else 9),40,34.0 if b else 40.0),"t":"Fechar janela","f":func():volta()})
 	queue_redraw();corpo.queue_redraw()
 func copia()->void:
-	var t="Teste de FPS (Godot)\n";for r in res:t+="%s: média %d, pior 1%% %d, travou %d ms\n"%[r.n,r.m,r.p,r.x]
-	DisplayServer.clipboard_set(t+rodape);copiado=2.0;monta()
+	var t="Teste de FPS (Godot)\n";for r in res:t+="%s: média %d, pior 1%% %d, travou %d ms%s\n"%[r.n,r.m,r.p,r.x,", em "+r.r if r.get("r") else ""]
+	DisplayServer.clipboard_set(t+rodape+raio);copiado=2.0;monta()
 # o campo do apelido com a cara dos outros
 func estilo(e:float,h:float)->void:
 	for k in["normal","focus"]:var s=StyleBoxFlat.new();s.bg_color=Color("00161f",.6);s.set_corner_radius_all(int(12*e));s.border_color=Color("ff8f7a") if falta or livre!=null and not livre.livre else Color("4fd8d0") if k=="focus" else Color(1,1,1,.25);s.set_border_width_all(maxi(1,int(2*e)));s.content_margin_left=12*e;s.content_margin_right=12*e;campo.add_theme_stylebox_override(k,s)
@@ -148,6 +151,10 @@ func _pinta()->void:
 					var q=Rect2(r.end.x-14-46,m-13,46,26);ui.caixa(corpo,q,Color("43b86a",a) if o.on else Color("00161f",.55*a),13,Color("8fe6a5",a) if o.on else Color(1,1,1,.3*a),2);corpo.draw_circle(Vector2(q.end.x-13 if o.on else q.position.x+13,m)*ui.esc,9*ui.esc,Color(1,1,1,a if o.on else .85*a))
 				else:
 					var p=Vector2(r.end.x-22,m)*ui.esc;var q=7.0*ui.esc;corpo.draw_polyline(PackedVector2Array([p+Vector2(-q*.5,-q),p+Vector2(q*.5,0),p+Vector2(-q*.5,q)]),TX,2.4*ui.esc,true)
+			"sl":
+				var x0=r.position.x+16;var lw=r.size.x-32;var X=x0+lw*o.v/(o.n-1.0);ui.caixa(corpo,Rect2(x0-6,m-5,lw+12,10),Color("00161f",.55),5);ui.caixa(corpo,Rect2(x0-6,m-5,X-x0+12,10),Color("f5b861"),5)
+				for i in o.n:corpo.draw_circle(Vector2(x0+lw*i/(o.n-1.0),m)*ui.esc,2.2*ui.esc,Color(1,1,1,.55) if i>o.v else Color("0b2a35",.5))
+				corpo.draw_circle(Vector2(X,m)*ui.esc,14*ui.esc,Color("0b2a35"));corpo.draw_circle(Vector2(X,m)*ui.esc,12*ui.esc,AR)
 			"bt":
 				var no=o.get("no",false);ui.caixa(corpo,r.grow_individual(0,-2,0,-2),Color(1,1,1,.10) if no else(Color("f0693f") if o.on else Color(1,1,1,.13)) if not ap else(Color("d9572f") if o.on else Color(1,1,1,.2)),14);var s=16.0;var tw=ui.larg(ui.fb,o.t,s);if tw>r.size.x-10:s*=(r.size.x-10)/tw;tw=ui.larg(ui.fb,o.t,s)
 				ui.texto(corpo,ui.fb,Vector2(r.get_center().x-tw/2,m+s*.35),o.t,s,Color(TX,.6) if no else Color.WHITE if o.on else TX)
@@ -176,10 +183,17 @@ func desce(p:Vector2)->void:
 	corpo.queue_redraw()
 func move(p:Vector2)->void:
 	if dn==null:return
+	if dn.has("o") and dn.o.k=="sl" and not dn.m and absf(p.x-dn.p.x)>5 and absf(p.x-dn.p.x)>absf(p.y-dn.y):dn.sl=dn.o;dn.erase("o")
+	if dn.has("sl"):
+		var i=val_sl(dn.sl,p);if i!=dn.get("i",dn.sl.v):dn.i=i;dn.sl.f.call(i,false);monta()
+		return
 	if absf(p.y-dn.y)>8 or dn.m:dn.m=true;dn.erase("o");rol=clampf(dn.r-(p.y-dn.y),0,lim);monta()
+func val_sl(o,p:Vector2)->int:return clampi(roundi((p.x-corpo.position.x/ui.esc-o.r.position.x-16)/(o.r.size.x-32)*(o.n-1)),0,o.n-1)
 func sobe(p:Vector2)->void:
 	if dn==null:return
 	var d=dn;dn=null;corpo.queue_redraw()
+	if d.has("sl"):d.sl.f.call(d.get("i",d.sl.v),true);monta();return
+	if d.has("o") and d.o.k=="sl" and not d.m:d.o.f.call(val_sl(d.o,p),true);monta();return
 	if d.m:return
 	if d.has("o"):
 		if not d.o.get("no",false):ui.jogo.som("clique");d.o.f.call()

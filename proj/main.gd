@@ -6,7 +6,7 @@ var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var 
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"aa":true,"re":true,"fps":true,"lim":false,"som":true}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"lim":false,"som":true}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var dia:=Dia.new();var amb:Environment;var ambR:Environment
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -20,8 +20,9 @@ func _ready()->void:
 	var c_=JSON.parse_string(FileAccess.get_file_as_string("user://ajustes.json")) if FileAccess.file_exists("user://ajustes.json") and not args.has("foto") and not args.has("dedos") else null
 	if c_ is Dictionary:
 		for k in cfg:if c_.has(k):cfg[k]=int(c_[k]) if cfg[k] is int else bool(c_[k])
-	for k in["q","s","nit"]:if args.has(k):cfg[k]=int(args[k])
-	for k in["aa","re","fps"]:if args.has(k):cfg[k]=args[k]=="1"
+	if not cfg.dist in DIST:cfg.dist=100
+	for k in["q","s","nit","nv0","nv1","nv2","dist"]:if args.has(k):cfg[k]=int(args[k])
+	for k in["aa","re","fps","cmp"]:if args.has(k):cfg[k]=args[k]=="1"
 	if args.has("hora"):hora=float(args.hora)
 	var we=WorldEnvironment.new();var e=Environment.new();e.background_mode=Environment.BG_COLOR;e.ambient_light_source=Environment.AMBIENT_SOURCE_DISABLED;e.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED;e.tonemap_mode=Environment.TONE_MAPPER_LINEAR;we.environment=e;amb=e;add_child(we)
 	sol.layers=1;sol.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_fade_start=.92;sol.shadow_bias=.1;sol.shadow_normal_bias=1.4;sol.light_specular=0;add_child(sol)
@@ -29,7 +30,7 @@ func _ready()->void:
 	solR.layers=2;solR.light_specular=0;solR.shadow_enabled=false;add_child(solR)
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
-	mi(mar,"marM" if cel else "marP");mar.layers=1;mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);pe_novo()
+	add_child(mar);mar.add_child(load("res://g/%s.scn"%("marM" if cel else "marP")).instantiate());mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);pe_novo()
 	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):deu_certo()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
@@ -77,6 +78,18 @@ func muda(k:String,v)->void:
 	if k=="s":cfg.s=-1 if v==cfg.q else v
 	else:cfg[k]=v
 	guarda();ajusta();ui.mede();ui.zera();ui.pn.monta()
+# distância de renderização: multiplica as distâncias em que cada coisa troca de modelo e some. As ilhas ao longe e as pessoas não dependem dela, para ninguém levar vantagem
+const DIST=[25,50,75,100,125,150,175,200]
+func kD()->float:return cfg.dist/100.0
+func muda_dist(i:int,fim:bool)->void:
+	cfg.dist=DIST[i];if fim:guarda();lod();il.quadro(pos,0) if estado=="jogo" else null
+func txt_dist()->String:
+	return "Capim até %d m, pedras até %d m e ilha completa até %d m. 100%% é igual ao navegador. Os outros jogadores aparecem sempre."%[roundi([34.0,50.0 if cel else 70.0,70.0 if cel else 95.0][cfg.q]*kD()),roundi(170*kD()),roundi(il.LON())]
+func muda_med(i:int)->void:cfg.fps=i>0;cfg.cmp=i==2;guarda();ui.zera();ui.med.queue_redraw();ui.mc.queue_redraw();ui.pn.monta()
+# o que o jogo acabou de fazer: o medidor junta com a queda, se foi na mesma hora
+var dtR:=.016;var fez:="";var fezT:=-99999
+func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
+func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
 func ajusta()->void:
 	Engine.max_fps=60 if cfg.lim else 0;AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
 	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if cel or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
@@ -86,7 +99,7 @@ func ajusta()->void:
 	P.sombra(sombra)
 	if mar.material_override:(mar.material_override as ShaderMaterial).set_shader_parameter("uRl",0.0);espN=0
 func sobre()->String:
-	var v=get_viewport().get_visible_rect().size*ui.esm;return "Versão %s. "%VER.get("nome","")+"Desenhando em %d x %d. %s."%[roundi(v.x),roundi(v.y),RenderingServer.get_video_adapter_name()]
+	var v=get_viewport().get_visible_rect().size*ui.esm;return "Versão %s. "%VER.get("nome","")+"Nitidez %s, %d x %d, densidade %.1f, distância %d%%. %s."%[["menor","automática","máxima"][cfg.nit],roundi(v.x),roundi(v.y),ui.dpr(),int(cfg.dist),RenderingServer.get_video_adapter_name()]
 # distâncias em que cada coisa troca de modelo e some: as contas de enquadra(), do jogo
 func pxd()->float:
 	var h=get_viewport().get_visible_rect().size.y*ui.esm;var f=70.0 if ui.LW<ui.LH else 58.0;return h/(2.0*tan(deg_to_rad(f/2)))/(1080.0/(2.0*tan(deg_to_rad(29.0))))
@@ -98,9 +111,10 @@ func lod_de(raiz:Node3D,todos:=false)->void:
 	var Q=cfg.q;var ec=Q>1 and(cel or junta);var px=pxd();var fQ=clampf(get_viewport().get_visible_rect().size.y*ui.esm/1060.0,.65,1.0) if Q>1 and not ec else 1.0;var fm=(clampf(px/.96,.6,1.0) if cel else clampf(px/.78,.6,1.35)) if ec else 1.0;var perto=[15.0,26.0 if cel else 38.0,70.0 if cel else 100.0][Q];var gd=[34.0,50.0 if cel else 70.0,70.0 if cel else 95.0][Q]
 	var D=minf(perto,38.0*maxf(.45,px)) if Q==1 else perto;var I=1e9;var fr=[[.592,.4556,.465],[.65,.5,.51]]
 	var T={"capim":[(8.0 if ec else 12.0*fQ) if Q>1 else 6.0 if cel else 9.0,20.0 if ec else 30.0*fQ,gd],"flor":[(10.0 if ec else 15.0*fQ) if Q>1 else I,I,gd],"enf":[(8.0 if ec else 12.0*fQ) if Q>1 else 6.0 if cel else 9.0,I,gd],"arbusto":[I if Q==0 else(18.0 if ec else 26.0*fQ) if Q>1 else minf(20,D*.7),38.0 if ec else 55.0*fQ,64.0 if Q==0 else 92.0],"mao":[(8.0 if ec else 14.0*fQ) if Q>1 else I,I,70.0 if Q==0 else 95.0],"pedra":[(14.0 if ec else 24.0*fQ) if Q>1 else I,I,170.0],"arv":[(12.0 if ec else 20.0*fQ) if Q>1 else D,I,I]}
+	var kd=kD();gd*=kd;fm*=kd
 	for n in raiz.get_children():
 		if not n.has_meta("lo"):continue
-		var o=n.get_meta("lo");var t=T.get(o[0],T.enf);var a=t[0]*fm;var b=t[1]*fm;var c=t[2];var de=0.0;var ate=c
+		var o=n.get_meta("lo");var t=T.get(o[0],T.enf);var a=t[0]*fm;var b=t[1]*fm;var c=t[2]*kd;var de=0.0;var ate=c
 		if o[1]==0:ate=minf(a,c)
 		elif o[1]==1:de=a;ate=minf(b,c)
 		elif o[1]==2:de=b
@@ -142,7 +156,8 @@ func vai(m:String,txt:="")->void:
 			var pr=[];var st=ResourceLoader.load_threaded_get_status(l,pr);n+=1.0 if st!=ResourceLoader.THREAD_LOAD_IN_PROGRESS else pr[0]*.99
 		ui.cg.poe(.03+.47*n/L.size());await get_tree().process_frame
 	var G={};for l in L:G[l]=ResourceLoader.load_threaded_get(l)
-	mar.material_override=G[L[0]];mar.material_override.set_shader_parameter("uMH",M.MH);ceu.material_override=G[L[1]];P.veste(rd.fem,visu,rd.cor,Q);nuv.multimesh.visible_instance_count=[18,34,46][Q]
+	mar.material_override=G[L[0]];for f in mar.get_child(0).get_children():f.material_override=G[L[0]]
+	mar.material_override.set_shader_parameter("uMH",M.MH);ceu.material_override=G[L[1]];P.veste(rd.fem,visu,rd.cor,Q);nuv.multimesh.visible_instance_count=[18,34,46][Q]
 	if ini:cena=G["res://g/ini%d.scn"%Q].instantiate();add_child(cena)
 	else:
 		for l in L:if l.begins_with("res://g/il/"):il.pre[l]=G[l]
@@ -150,12 +165,14 @@ func vai(m:String,txt:="")->void:
 			il.poe(I);k+=1
 			if k%6==0:ui.cg.poe(.50+.10*k/M.L.size());await get_tree().process_frame
 		il.quadro(pos,0,true)
-	estado=m;await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
+	estado=m;an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
 	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora. Um segundo boneco e a jangada passam por aqui também, por causa de quem ainda vai chegar
 	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);luz(true)
 	for i in 8:
 		var a=i*PI/4;cam.position=o+(Vector3(0,5,0) if i%2 else Vector3.ZERO);cam.look_at(cam.position+Vector3(sin(a),-.18,cos(a)));ex.position=cam.position+Vector3(sin(a)*6,-1,cos(a)*6);jg.position=cam.position+Vector3(sin(a)*9,-1.5,cos(a)*9);il.quadro(cam.position,0,true);mar_ceu();reflexo(true);ui.cg.poe(.68+.03*i);await quadros(1)
-	ex.queue_free();jg.queue_free();lod();sol.directional_shadow_max_distance=smd;ajusta();poe_cena(m);carr=false
+	ex.queue_free();jg.queue_free();lod();sol.directional_shadow_max_distance=smd;ajusta()
+	if not ini:await acha_nit()
+	poe_cena(m);carr=false
 	if marq!=null:var x=marq;marq=null;chega_mar.call_deferred(x)
 	else:solta_fila()
 	ui.cg.poe(1.0);await quadros(12);ui.pai.visible=true;ui.med.visible=true;ui.zera();ui.cg.fecha()
@@ -387,20 +404,104 @@ func teste_fps()->void:
 		if tst==null:break
 		var l:PackedFloat32Array=tst.l;l.sort();var s=0.0;for v in l:s+=v
 		var n=maxi(1,int(l.size()*.01));var p=0.0;for i in n:p+=l[l.size()-1-i]
-		R_.append({"n":UN[q],"m":roundi(l.size()/s),"p":roundi(n/p),"x":roundi(l[l.size()-1]*1000)})
-	var ok=tst!=null;tst=null;cfg=era;ui.joy=Vector2.ZERO;var h=DisplayServer.screen_get_refresh_rate()
-	if ok:ui.pn.res=R_;ui.pn.rodape=sobre()+(" Tela de %d Hz: a média não passa disso."%roundi(h) if h>0 and(cel or OS.has_feature("mobile")) else "")
+		var vt=get_viewport().get_visible_rect().size*ui.esm;R_.append({"n":UN[q],"m":roundi(l.size()/s),"p":roundi(n/p),"x":roundi(l[l.size()-1]*1000),"r":"%dx%d"%[roundi(vt.x),roundi(vt.y)]})
+	var ok=tst!=null;ui.pn.raio=""
+	if ok and(cel and mini(R_[1].m,R_[2].m)<57 or args.has("raio")):tst.on=false;ui.pn.raio=await raio_x()
+	var nn=[cfg.nv0,cfg.nv1,cfg.nv2];tst=null;cfg=era;for q in 3:cfg["nv%d"%q]=nn[q]
+	guarda();ui.joy=Vector2.ZERO;var h=DisplayServer.screen_get_refresh_rate()
+	if ok:ui.pn.res=R_;ui.pn.rodape=sobre()+(" Tela de %d Hz: a média não passa disso."%roundi(h) if h>0 and(cel or OS.has_feature("mobile")) else "")+(" Na nitidez Automática fica mais leve." if cfg.nit==2 and R_[1].m<57 else "")
 	await vai("jogo")
 	if ok:ui.pn.abre("res")
+# raio-x: quanto tempo cada parte toma da placa neste aparelho. Desenha maior que a tela, para passar do limite dela, e tira uma parte de cada vez. Fica atrás da tela de carregamento e vai só no texto copiado
+func raio_x()->String:
+	var sai="\nRaio-x (ms por quadro que cada parte toma):"
+	for q in[1,2]:
+		cfg.q=q;cfg.s=-1;await vai("jogo");carr=true;ui.pai.visible=false;ui.med.visible=false;ui.cg.abre("Medindo o que pesa na placa");await quadros(3)
+		var vp=get_viewport();vp.scaling_3d_scale=1.5 if q==1 else 1.2;var o=pos+Vector3(0,2.7,0);var a0=atan2(area.x-pos.x,area.z-pos.z) if area else 0.0;var ch=[];var pl=[]
+		for n in il.nos.values():
+			if n.perto:
+				for c in n.perto.get_children():
+					if c.has_meta("lo"):pl.append(c)
+					elif c is GeometryInstance3D and c.material_override and str(c.material_override.resource_path).contains("chao"):ch.append(c)
+		var mede_=func(refl:=true)->float:
+			var s=0.0;var n=0
+			for k in 2:
+				var a=a0+k*2.2;cam.set_perspective(70 if ui.LW<ui.LH else 58,.2,1800);cam.position=o;cam.look_at(o+Vector3(sin(a),-.22,cos(a)));await quadros(4)
+				var t0=Time.get_ticks_usec()
+				for i in 7:
+					if refl:reflexo()
+					await get_tree().process_frame
+				s+=(Time.get_ticks_usec()-t0)/1000.0;n+=7
+			return s/n
+		var vis_=func(l:Array,on:bool):for c in l:c.visible=on
+		var dd=[100];await mede_.call();var tudo=await mede_.call();var P_=[["sombra",func(on):sol.shadow_enabled=on],["bordas lisas",func(on):vp.msaa_3d=Viewport.MSAA_4X if on and cfg.aa else Viewport.MSAA_DISABLED],["mar",func(on):mar.visible=on],["céu",func(on):ceu.visible=on;nuv.visible=on],["chão",func(on):vis_.call(ch,on)],["plantas",func(on):vis_.call(pl,on)],["distância pela metade",func(on):dd[0]=cfg.dist if not on else dd[0];cfg.dist=dd[0] if on else 50;lod()]]
+		var r=[];var i=0
+		for p in P_:p[1].call(false);r.append("%s %.1f"%[p[0],tudo-await mede_.call()]);p[1].call(true);i+=1;ui.cg.poe(float(i)/(P_.size()+2))
+		if q==2:cfg.re=false;reflexo();r.append("reflexo %.1f"%(tudo-await mede_.call()));cfg.re=true
+		var e0=vp.scaling_3d_scale;vp.scaling_3d_scale=e0*.7071;r.append("metade dos pontos %.1f"%(tudo-await mede_.call()));var v=vp.get_visible_rect().size*e0
+		sai+="\n%s em %dx%d: tudo %.1f; "%[UN[q],roundi(v.x),roundi(v.y),tudo]+", ".join(r);ui.nitidez();ajusta();carr=false
+	return sai
+# ───────── nitidez automática: as mesmas regras de ajusta() e rendeR(), do jogo no navegador
+var an={}
+func poe_nit(n:int)->void:
+	cfg["nv%d"%int(cfg.q)]=n;guarda();ui.nitidez();lod();fiz("a nitidez mudou para %s"%pontos())
+	if args.has("fala"):print("nitidez ",n," = ",snappedf(ui.esm,.001)," aos ",an.seg)
+# atrás da tela de carregamento: mede poucos quadros e desce enquanto a placa não alcança 51 fps e descer ajudar
+func acha_nit()->void:
+	if cfg.nit!=1:return
+	var N=ui.nivs(cfg.q);var k="nv%d"%int(cfg.q);var antes=0.0;var h=DisplayServer.screen_get_refresh_rate();var lento=maxf(19.5,1180.0/h if h>20 else 0.0);cam.position=pos+Vector3(0,2.7,0);cam.set_perspective(70 if ui.LW<ui.LH else 58,.2,1800)
+	for v in N.size():
+		var a=yaw+v*1.3;cam.look_at(cam.position+Vector3(sin(a),-.2,cos(a)));mar_ceu();reflexo(true);await quadros(4);var t0=Time.get_ticks_usec()
+		for i in 10:reflexo();await get_tree().process_frame
+		var ms=(Time.get_ticks_usec()-t0)/10000.0
+		if antes>0 and ms>antes*.93:cfg[k]=maxi(0,int(cfg[k])-1);ui.nitidez();break
+		if ms<lento or int(cfg[k])>=N.size()-1:break
+		antes=ms;cfg[k]=int(cfg[k])+1;ui.nitidez()
+	guarda();lod();if args.has("fala"):print("abriu na nitidez ",cfg[k]," = ",snappedf(ui.esm,.001))
+func auto_nit(dt:float)->void:
+	if cfg.nit!=1 or tst!=null or ui.pn.modo!="" or not DisplayServer.window_is_focused():an.erase("t");return
+	if not an.has("bom"):an={"bom":0.0,"ruim":0.0,"teto":int(cfg["nv%d"%int(cfg.q)]),"pausa":70.0,"subiu":-99.0,"seg":0.0,"mv":{},"fixa":-1.0,"testa":null}
+	if not an.has("t"):an.t=0.0;an.n=0;an.x=0.0;an.l=0;an.acorda=3
+	an.t+=dt;an.n+=1;an.x=maxf(an.x,dt);if dt>.025:an.l+=1
+	if an.t<1.0:return
+	var f=an.n/an.t;var x=an.x*1000;var l=an.l;an.t=0.0;an.n=0;an.x=0.0;an.l=0;an.seg+=1.0
+	if an.acorda>0:an.acorda-=1;return
+	var N=ui.nivs(cfg.q);var nv=int(cfg["nv%d"%int(cfg.q)]);var h=DisplayServer.screen_get_refresh_rate();var alvo=minf(57.0,h-3.0) if h>20 else 57.0
+	# baixar várias vezes sem ganhar nada andando: o limite não é a placa. Volta para a mais nítida das iguais e espera 10 minutos
+	if an.fixa>=0 and an.seg-an.fixa>600:an.fixa=-1.0;an.mv={}
+	if cel and vel>.6:
+		var m=an.mv.get(nv,[0.0,0]);m[0]+=minf(60,f);m[1]+=1;an.mv[nv]=m
+		if an.fixa<0 and nv>=2 and m[1]>=4:
+			for k in nv-1:
+				var b=an.mv.get(k)
+				if b and b[1]>=3 and m[0]/m[1]-b[0]/b[1]<2.5:an.fixa=an.seg;an.testa=null;an.teto=k;an.ruim=0.0;poe_nit(k);return
+	if an.testa!=null:
+		an.testa.n+=1;if an.testa.n<3:return
+		if f-an.testa.f<2 and(an.testa.f<50 and nv>=N.size()-1 or an.testa.f>=57):an.fixa=an.seg;an.teto=an.testa.de;an.ruim=0.0;var de=an.testa.de;an.testa=null;poe_nit(de);return
+		an.testa=null
+	# uma travadinha sozinha não conta; muitos quadros lentos no mesmo segundo contam
+	if f<alvo and not(x>70 and l<=3) or l>=9:an.ruim+=1.0;an.bom=maxf(0,an.bom-12)
+	else:an.ruim=maxf(0,an.ruim-.5);an.bom+=1.0
+	# tela de 90 ou 120 Hz: para segurar o ritmo dela, pode descer só um degrau (dois na Alta), que quase não se nota. Abaixo disso, só se faltar para os 60
+	var qs=h>=85 and not cfg.lim and f<h*.93 and nv<[1,1,2][cfg.q] and nv<N.size()-1
+	an.qs=an.get("qs",0.0)+1.0 if qs else maxf(0,an.get("qs",0.0)-.34)
+	if an.ruim>=2 or an.qs>=3:
+		an.ruim=0.0;an.qs=0.0
+		if nv<N.size()-1 and an.fixa<0:
+			an.testa={"f":f,"n":0,"de":nv};an.teto=nv+1;an.bom=0.0;if an.seg-an.subiu<60:an.pausa=minf(900,an.pausa*2)
+			poe_nit(nv+1)
+	elif an.bom>25 and nv>an.teto:an.bom=0.0;an.subiu=an.seg;poe_nit(nv-1)
+	elif an.bom>an.pausa and nv>0:an.teto=nv-1
 func roda_teste(dt:float)->void:
 	if tst==null or estado!="jogo" or area==null:return
-	if tst.on:tst.t+=dt;tst.l.append(dt)
+	if tst.on:tst.t+=dtR;tst.l.append(dtR)
 	var a=atan2(pos.x-area.x,pos.z-area.z);var r=Vector2(pos.x-area.x,pos.z-area.z).length();var d=a+PI/2+clampf((23.0-r)*-.06,-.7,.7);cy+=dif(cy,d+sin(tst.t*1.1)*1.5)*(1-exp(-dt*2.2));var e=dif(cy,d);ui.joy=Vector2(-sin(e),cos(e));cp=.32+.14*sin(tst.t*.8);olhou=1
 	ui.med.queue_redraw()
 func _process(dt:float)->void:
 	uT=fmod(uT+dt,4000.0);RenderingServer.global_shader_parameter_set("g_t",uT);if M==null:return
 	if carr:mar_ceu();return
-	roda_teste(dt);var dr=dt;dt=minf(dt,.05);luz()
+	roda_teste(dt);if estado=="jogo":auto_nit(dt)
+	var dr=dt;dt=minf(dt,.05);luz()
 	if vis!=null:cam_visual(dt);sn.ambiente(.45,dt)
 	elif estado=="ini":cam_ini(dt);sn.ambiente(.45,dt)
 	else:

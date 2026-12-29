@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled,fog_disabled,specular_disabled;
 #include "comum.gdshaderinc"
-varying vec3 vC;varying float vH;varying float vD;varying vec3 vE;
+varying mediump vec3 vC;varying mediump float vH;varying float vD;varying mediump vec3 vE;
 // a peça de cada ponto (pele, cabelo, camisa, calça, lenço, chapéu, boca, rosto) vem no alfa da cor, e as cores desta pessoa em pal
 uniform vec3 pal[9];
 void vertex(){int tg_=int(COLOR.a*15.9375+0.5);vC=tg_>0?min(pal[tg_]*(COLOR.r*1.5),vec3(1.0)):COLOR.rgb*COLOR.rgb*1.3;}

@@ -12,7 +12,7 @@ func lista(perto_de:Vector3)->Array:
 			r.append(cam(I.id,Q,false));if dist(I,perto_de)<LON():r.append(cam(I.id,Q,true))
 	return r
 static func dist(I,p:Vector3)->float:return Vector2(p.x-I.x,p.z-I.z).length()-I.m.r
-func LON()->float:return 95.0 if Q==0 else 120.0
+func LON()->float:return(95.0 if Q==0 else 120.0)*maxf(jogo.kD(),.5)
 func LON2()->float:return maxf(170.0,380.0*jogo.pxd())
 func some()->float:return 430.0 if Q==0 else 545.0
 func cena(c:String)->Node3D:
@@ -30,7 +30,7 @@ func poe(I)->void:
 	# o píer e o baú fazem parte da ilha de quem mora nela
 func aproxima(n:No)->void:
 	if n.perto:return
-	n.perto=cena(cam(n.I.id,Q,true));n.raiz.add_child(n.perto);n.mapa={}
+	jogo.fiz("ilha %d entrou de perto"%n.I.id);n.perto=cena(cam(n.I.id,Q,true));n.raiz.add_child(n.perto);n.mapa={}
 	for k in n.perto.get_children():
 		if k.has_meta("ix"):
 			var x=k.get_meta("ix");for j in x.size():

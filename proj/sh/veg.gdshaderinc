@@ -1,7 +1,7 @@
 #include "comum.gdshaderinc"
 global uniform vec4 g_rj;global uniform vec4 g_pl;global uniform vec4 g_vt;
 uniform float gd=0.0;uniform float gf=0.24;
-varying vec3 vC;varying float vH;varying float vD;varying vec3 vA;
+varying mediump vec3 vC;varying mediump float vH;varying float vD;varying mediump vec3 vA;
 #if QL==2
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;varying vec3 vGr;
 #endif
@@ -94,10 +94,10 @@ vA=dc;}
 	vH=dot(NORMAL,VIEW_MATRIX[1].xyz);vD=-VERTEX.z;
 }
 void light(){
-	vec3 e=vec3(0.0);float nl=dot(NORMAL,LIGHT);
+	mediump vec3 e=vec3(0.0),sc=SOLC;mediump float nl=dot(NORMAL,LIGHT);
 #if QL>0
-	float cs=max(-dot(VIEW,LIGHT),0.0);cs*=cs;
-	e=vA*vec3(1.05,1.0,0.45)*SOLC*((0.05+0.30*cs)*max(smoothstep(1.05,1.5,vA.g/(vA.r+0.02)),smoothstep(0.30,0.45,vA.r-vA.b)));
+	mediump float cs=max(-dot(VIEW,LIGHT),0.0);cs*=cs;
+	e=vA*vec3(1.05,1.0,0.45)*sc*((0.05+0.30*cs)*max(smoothstep(1.05,1.5,vA.g/(vA.r+0.02)),smoothstep(0.30,0.45,vA.r-vA.b)));
 #endif
 #ifdef FOLHA
 	{int tF=int(vFl.z+0.5);if(tF==1||tF==2||tF==9)e+=SOLC*(tF==9?vec3(1.0,0.72,0.42):vec3(0.62,1.0,0.42))*pow(max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),22.0)*0.036*ATTENUATION*step(0.0,nl);}

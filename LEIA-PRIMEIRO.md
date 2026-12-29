@@ -102,6 +102,17 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **O aplicativo se atualiza sozinho (0.3.1, 28/12/2026).** Pedido do dono: "ele mostra que a versão é desatualizada e depois faz um download da nova versão e entra sozinho". Ver o item 5b. Conferido no computador; a troca dentro do Android ainda não foi vista em aparelho.
 
+**Desempenho no Mali (0.3.3 e 0.3.4, 28 e 29/12/2026).** Teste do dono no Mali-G57 (Realme, 720x1604) com a 0.3.2: Leve 60, Média 48, Alta 25, desenhando a tela inteira nas três. O navegador na Média desenha 540x987 e fica em 60. Por ponto desenhado, os dois custam o mesmo: a placa é o limite, não os triângulos. Mudou:
+
+- `interface.gd nivs()`/`nitidez()` e `main.gd auto_nit()`/`acha_nit()`: nitidez automática com os degraus e as regras do navegador (`AJ.res`, `ajusta`, `rendeR`). Em tela de 90 Hz ou mais, desce um degrau (dois na Alta) para segurar o ritmo dela.
+- `mediump` nas contas de cor (`comum.gdshaderinc`, chão, plantas, pessoas). Posição, distância, hora e direção continuam em 32 bits.
+- O mar em 25 fatias (`monta_mar.gd` gera `g/marM.scn` e `marP.scn`): só as da tela vão para a placa.
+- Distância de renderização (`cfg.dist`, 25 a 200%): multiplica as distâncias de `lod_de()` e `LON()`. Ilhas ao longe e pessoas não mudam, para ninguém levar vantagem.
+- `medidor.gd`: medidor completo com a lista das quedas, para copiar. Quem fizer algo pesado durante o jogo chama `jogo.fiz("o que foi")`, e o medidor junta com a queda.
+- `raio_x()`: no fim do teste de FPS, se a Média ou a Alta ficar abaixo de 57, mede quanto cada parte custa naquele aparelho. Vai só no texto copiado.
+
+**Regra do dono (28/12): "a placa não gastar nada à toa".** Combinado para a parte 4: casa em pedaços; móveis e baús de cada andar juntos com o andar, e só desenhados quando dá para ver (dentro, perto da escada, ou de fora e perto); piso desenhado antes da terra; capim embaixo do piso removido. Ainda à toa hoje: de 60 a 75% dos triângulos das plantas enviadas estão fora da tela (grupos de 10 a 20 m em `conv3.py`), e 10% do chão fica tão fundo que a água esconde.
+
 **Falta:** o resto do jogo, uma atualização por parte (APK novo só quando o item 5b pedir):
 
 1. ~~Entrar no servidor de verdade.~~
