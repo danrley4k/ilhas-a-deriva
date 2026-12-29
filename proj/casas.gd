@@ -153,7 +153,7 @@ static func empurra(p:Dictionary,dx:float,dy:float,dz:float,v:float,R:float)->fl
 	if n==0:n=.01
 	if p.ab<.04:p.la=1.0 if n>0 else -1.0
 	return Lar.alvo(n*p.la,u,v,.50,.80,p.ab)
-func som(k:String,x:float,z:float,pos:Vector3)->void:var d=maxf(absf(pos.x-x),absf(pos.z-z));if d<24:jogo.som(k,1.0-d/24.0)
+func som(k:String,x:float,z:float,_pos:Vector3)->void:jogo.sn.em(k,x,z,24)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 # ───────── o capim e as flores embaixo do piso somem: não é visto e a placa não desenha
 # some com o capim que ficaria dentro da casa e embaixo das coisas. Vai aos poucos (capF): numa ilha cheia, de uma vez só, travava ao chegar perto dela

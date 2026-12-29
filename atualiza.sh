@@ -8,6 +8,11 @@ import json,sys
 p='proj/versao.json';v=json.load(open(p));v['n']+=1;v['nome']=sys.argv[1];json.dump(v,open(p,'w'));print(v['n'])
 P
 );BASE=$(python3 -c "import json;print(json.load(open('proj/versao.json'))['base'])")
+[ -n "$3" ]||python3 - "$1" "$2" <<'P'
+# a lista que aparece no menu, em Atualizações
+import json,sys,time
+p='proj/g/novas.json';l=[x for x in json.load(open(p)) if x['n']!=sys.argv[1]]+[{'n':sys.argv[1],'d':time.strftime('%d/%m',time.gmtime(time.time()-10800)),'t':sys.argv[2]}];json.dump(l[-40:],open(p,'w'),ensure_ascii=False,indent=0)
+P
 rm -rf proj/.godot/exported      # o Godot guarda aqui os materiais já convertidos, e não refaz quando só o shader mudou: a espuma foi sem a textura até a 0.8.3
 (cd proj;timeout 300 ../godot --headless --path . --export-pack Android /tmp/novo.zip >/tmp/exporta.txt 2>&1);PROJ=$GD/proj ./godot --headless --main-pack /tmp/novo.zip --script $GD/ferramentas/confere_mat.gd 2>&1|grep "\[m\]"|tee /tmp/mat.txt;grep -q "tudo certo" /tmp/mat.txt
 python3 ferramentas/pacote.py monta /tmp/novo.zip /tmp/pacote;rm -f /tmp/$N.pck

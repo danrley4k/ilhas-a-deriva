@@ -50,7 +50,7 @@ func morre(d:Dictionary)->void:
 	var a=l.get(int(d.id));if a and a.m==0:a.m=.001;cai.append(a);a.dor=.22;voz(a,1.0)
 var tV:=0.0
 func voz(a:Bicho,f:float,longe:=30.0)->void:
-	var D=Vector2(a.x-jogo.pos.x,a.z-jogo.pos.z).length();if D<longe:jogo.som(VOZ[a.k],Mundo.ss(longe,3.0,D)*f)
+	jogo.sn.em(VOZ[a.k],a.x,a.z,longe,f,.93+(a.id%5)*.035)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 # até que distância cada versão vai: a de perto encolhe com o tamanho do bicho, como no navegador. Na Ultra, a melhor vai até 28 m
 func perto(a:Bicho)->float:return(28.0 if jogo.ultra() else jogo.gente_d())*clampf(ALT[a.k],.55,1.0)

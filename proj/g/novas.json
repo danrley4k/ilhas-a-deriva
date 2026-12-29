@@ -1,0 +1,162 @@
+[
+{
+"n": "0.3.2",
+"d": "28/12",
+"t": "O jogo agora se atualiza sozinho. O número da versão aparece na tela inicial."
+},
+{
+"n": "0.3.3",
+"d": "28/12",
+"t": "Mais leve no celular: a nitidez agora se ajusta sozinha, igual ao navegador."
+},
+{
+"n": "0.3.4",
+"d": "29/12",
+"t": "Medidor completo, com a lista das quedas. Distância de renderização para regular no menu."
+},
+{
+"n": "0.3.5",
+"d": "29/12",
+"t": "Nova qualidade Ultra para celular forte. Menos trabalho para a placa ao girar a câmera. O jogo avisa quando sai versão nova."
+},
+{
+"n": "0.3.6",
+"d": "29/12",
+"t": "Entrar com o Google: abra no aplicativo a mesma ilha do navegador."
+},
+{
+"n": "0.3.7",
+"d": "29/12",
+"t": "O píer agora tem lado de cima e lado de baixo: dá para nadar por baixo dele, e com onda alta a cabeça bate na madeira."
+},
+{
+"n": "0.4.0",
+"d": "29/12",
+"t": "Casas com andares, escadas e portas. Mato e arbusto aparecem de mais longe na Ultra."
+},
+{
+"n": "0.4.1",
+"d": "29/12",
+"t": "Corrigida a queda de FPS perto das casas. Chat local, global e de amigos."
+},
+{
+"n": "0.4.2",
+"d": "29/12",
+"t": "A tela não pisca mais: a nitidez automática se acerta na tela de carregar."
+},
+{
+"n": "0.5.0",
+"d": "29/12",
+"t": "Muralha, móveis, baús, plantação, cercas e o píer completo, agora com colisão. Dá para escrever na conversa pelo celular. Noite com as cores certas."
+},
+{
+"n": "0.6.0",
+"d": "29/12",
+"t": "Animais nas ilhas: galinha, porco, cabra, ovelha, vaca, pato e coelho, com filhotes, vozes e ovos no chão. A fogueira ilumina tudo em volta à noite."
+},
+{
+"n": "0.6.1",
+"d": "29/12",
+"t": "Entrar ficou mais rápido: casas e muralhas são montadas na tela de carregar e ficam guardadas no aparelho"
+},
+{
+"n": "0.6.2",
+"d": "29/12",
+"t": "Menos quedas de FPS: as ilhas de longe só são montadas quando você chega perto, e entram aos poucos"
+},
+{
+"n": "0.6.3",
+"d": "29/12",
+"t": "Na sua ilha e no píer, a ilha vizinha não pesa mais: ela carrega por partes quando você sai para o mar. O medidor mostra o lugar certo de cada queda"
+},
+{
+"n": "0.6.4",
+"d": "29/12",
+"t": "Novo no menu: Exame completo, que mostra o que pesa no seu aparelho. O medidor completo agora diz quanto cada parte gasta e como está o processador"
+},
+{
+"n": "0.6.5",
+"d": "29/12",
+"t": "Mais leve: a Alta deve voltar aos 120 quadros, com o mesmo visual. O exame completo ficou mais preciso"
+},
+{
+"n": "0.6.6",
+"d": "29/12",
+"t": "O Exame completo agora mede também o reforço do processador: com e sem, para ver se ajuda no seu aparelho. E diz em qual qualidade foi feito."
+},
+{
+"n": "0.7.0",
+"d": "29/12",
+"t": "Os barcos chegaram: jangada e navio, remar, navegar, andar no convés, subir pela borda e ir de carona. Falta atirar com os canhões e evoluir."
+},
+{
+"n": "0.8.0",
+"d": "29/12",
+"t": "Ultra: céu novo, com nuvens de verdade andando com o vento e refletindo no mar. As outras qualidades não mudam."
+},
+{
+"n": "0.8.1",
+"d": "29/12",
+"t": "Ultra: água nova, com ondas miúdas de verdade, luz dançando no fundo, renda de espuma na praia e a sombra das nuvens no mar e no chão."
+},
+{
+"n": "0.8.2",
+"d": "29/12",
+"t": "Acabou a parada de 2 segundos ao andar perto do barco. O seu barco já abre montado. Na primeira vez a tela de carregar demora um pouco mais."
+},
+{
+"n": "0.8.3",
+"d": "29/12",
+"t": "Ultra mais leve para girar, sem perder beleza. Nuvens mais lisas e mar mais real."
+},
+{
+"n": "0.8.4",
+"d": "29/12",
+"t": "Conserto da espuma do barco, que aparecia como um quadrado branco, e da borda da sombra na Ultra."
+},
+{
+"n": "0.8.5",
+"d": "29/12",
+"t": "Ultra: nuvens mais nítidas e sem degraus, também quando você olha para cima."
+},
+{
+"n": "0.8.6",
+"d": "29/12",
+"t": "Ultra: nuvens soltas e mais reais, e a sombra delas passa por cima da ilha, do mar, da casa e das pessoas. A Ultra agora vem travada em 60 fps (dá para soltar nas opções)."
+},
+{
+"n": "0.8.7",
+"d": "29/12",
+"t": "Ultra: a água reage no casco, no píer e em você, com espuma nova (sem teia) que nasce onde a onda quebra e some. No barco, a pessoa fica firme no convés e se equilibra. Gente chegando não trava mais o jogo."
+},
+{
+"n": "0.8.8",
+"d": "29/12",
+"t": "Ultra: nuvens muito mais reais, com o contorno aceso pelo sol e pela lua, sol e lua novos, noite mais bonita. A onda quebra, vira espuma, sobe na areia e se desfaz. Mais leve também."
+},
+{
+"n": "0.8.9",
+"d": "29/12",
+"t": "Coqueiros novos na Ultra, folha por folha, com a sombra da palma no chão. A onda agora vai até o fim da areia. Sombras mais firmes. A Ultra anda no ritmo da tela."
+},
+{
+"n": "0.8.10",
+"d": "29/12",
+"t": "Corrigido o coqueiro que piscava quando você se afastava. Ultra mais leve e com resposta mais rápida ao dedo."
+},
+{
+"n": "0.8.11",
+"d": "29/12",
+"t": "Nuvens da Ultra mais naturais: base macia, bordas que se desfazem e as de longe na névoa. Vento mais calmo."
+},
+{
+"n": "0.9.0",
+"d": "29/12",
+"t": "Ultra: todas as árvores novas, folha por folha. O brilho da lua no mar some quando a nuvem passa na frente. Corrigido o buraco no mar em volta da ilha que afunda."
+},
+{
+"n": "0.9.1",
+"d": "29/12",
+"t": "Menu novo com abas: Jogo, Gráfico, Som, Controles e Conta. Ranking, quem está jogando e a lista de atualizações. Todos os sons do jogo, com volume separado. Tamanho dos botões."
+}
+]

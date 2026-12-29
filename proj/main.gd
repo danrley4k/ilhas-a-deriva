@@ -10,7 +10,7 @@ var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var 
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"mig":0}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var br:=Barcos.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -158,7 +158,7 @@ var dtR:=.016;var fez:="";var fezT:=-99999
 func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
 func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
 func ajusta()->void:
-	rit.limita(lim60(),ultra());AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
+	rit.limita(lim60(),ultra());AudioServer.set_bus_mute(0,not cfg.som);volumes();get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
 	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if celq() or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if s==2 and ultra() else RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
 	# na Ultra a sombra é feita em dois pedaços: até 17 m, com pontos de 2 cm, e o resto
 	var dois=s==2 and ultra();sol.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if dois else DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_split_1=.19;sol.directional_shadow_blend_splits=false
@@ -742,8 +742,8 @@ func _process(dt:float)->void:
 	mede_p=ui.mc.liga() or exa!=null;pb();olha_nova(dt)
 	roda_teste(dt);if estado=="jogo" and exa==null:auto_nit(dt)
 	var dr=dt;dt=minf(dt,.05);luz();pa("luz e hora")
-	if vis!=null:cam_visual(dt);sn.ambiente(.45,dt)
-	elif estado=="ini":cam_ini(dt);sn.ambiente(.45,dt)
+	if vis!=null:cam_visual(dt);fundo_som(dt)
+	elif estado=="ini":cam_ini(dt);fundo_som(dt)
 	else:
 		M.perto(pos.x,pos.z);mares(dt);anda(dt);pa("andar e bater");br.quadro(dt,pos);agt.quadro(dt);pa("barcos e água");pose(dt);pa("meu corpo");camera(dt);pa("câmera")
 	if estado=="jogo":
@@ -863,7 +863,7 @@ func anda(dt:float)->void:
 func pose(dt:float)->void:
 	var pn=int(floor(passo/PI));passo+=dt*P.cadencia(vel);if chao and vel>.8 and not br.bordo and br.pil==null and int(floor(passo/PI))!=pn:som("passo_"+piso(),.7+vel*.08)
 	if nada!=emNada:emNada=nada;if nada:som("agua")
-	sn.ambiente(1.0-.8*Mundo.ss(.7,4.2,M.alt(pos.x,pos.z)),dt);tid+=dt;ar=0.0 if chao or nada else ar+dt
+	fundo_som(dt);tid+=dt;ar=0.0 if chao or nada else ar+dt
 	if br.minha_pose(dt):return
 	P.rotation=Vector3(0,yaw,0);P.position=pos
 	if nada:fn=fposmod(fn+dt*Pessoa.ritmo(vel),1.0);P.nado(M,pos,yaw,vel,fn,uT,firme(30,dt));return
@@ -961,9 +961,28 @@ func casa_teste(Q:int)->Node3D:
 	for n in r.get_children():if n is GeometryInstance3D:n.extra_cull_margin=60
 	return r
 func som(k:String,v:=1.0)->void:sn.toca(k,v)
+const VOLS=[["vE","fx"],["vB","ani"],["vA","amb"],["vU","ui"]]
+func volumes()->void:for a in VOLS:sn.volume(a[1],cfg[a[0]])
+# o som de fundo, 4 vezes por segundo, com as mesmas contas do navegador
+var ambS:=0.0
+func fundo_som(dt:float)->void:
+	ambS+=dt;sn.ouv=pos if estado=="jogo" else cam.position
+	if ambS<.25:return
+	var d=ambS;ambS=0
+	if estado!="jogo" or vis!=null:sn.ambiente({"praia":.45,"vento":.12},d);return
+	var I=M.ilha(pos.x,pos.z,1.75);var h=I.altura(pos.x,pos.z)-I.sink if I else -9.0;var b=str(I.m.get("b","")) if I else "";var mar_=I==null or h<-1.5
+	var vj=absf(br.meu.v) if br.bordo else 0.0;var vu=0.0
+	for i in M.viz:if str(i.m.get("b",""))=="vulcao":vu=maxf(vu,Mundo.ss(i.m.r+75,i.m.r+8,Vector2(i.x-pos.x,i.z-pos.z).length()))
+	var fo=Vector2(cs.ob_.fg.x-pos.x,cs.ob_.fg.z-pos.z).length() if cs.ob_.fg!=null and cs.ob_.fgK>.3 else 99.0
+	sn.ambiente({"praia":.25 if mar_ else Mundo.ss(4.2,.7,h),"aberto":1 if mar_ else 0,"vento":clampf(.12+(.45 if b=="gelo" else 0.0)+(.2 if mar_ else 0.0)+vj*.03,0,1),"alto":Mundo.ss(7,24,pos.y),"fogo":Mundo.ss(13,1.6,fo),"casco":minf(1,vj/13),"vulcao":vu,"noite":dia.luz<.45,"vivo":b=="tropical" or b=="mata","mata":2 if b=="mata" else 1 if b=="tropical" else 0,"vida":hp/(140.0 if J.get("lar") else 100.0)},d)
+# o tipo de chão em (x, z), para o som do passo
+func chao_som(x:float,z:float)->String:
+	var h=M.alt(x,z);if h<.12:return "agua"
+	var I=M.ilha(x,z,1.7);var b=str(I.m.get("b","")) if I else ""
+	return "neve" if b=="gelo" else "cinza" if b=="vulcao" else "areia" if h<1.3 else "grama"
 func piso()->String:
 	if br.aqui()!=null or M.no_pier(pos.x,pos.z)and pos.y>.9 or M.piso(pos.x,pos.z,pos.y,pos.y)>-50:return "madeira"
-	var h=M.alt(pos.x,pos.z);return "agua" if h<.12 else "areia" if h<1.3 else "grama"
+	return chao_som(pos.x,pos.z)
 func bate()->void:
 	if estado!="jogo" or golpe>=0 or nada:return
 	golpe=0;pega=-1;rd.ngolpe+=1;som("golpe_leve")

@@ -89,7 +89,9 @@ func quadro(dt:float)->void:
 			P.mA=P.modo
 		if P.gc>=0 and int(a[7])!=P.gc:P.golpe=0.0
 		P.gc=int(a[7]);if P.golpe>=0:P.golpe+=dt/.48;if P.golpe>=1:P.golpe=-1.0
-		P.passo+=dt*Pessoa.cadencia(P.vel);var vy=(P.y-P.yA)/maxf(dt,.004) if P.tem else 0.0;P.yA=P.y;P.tem=true;P.vy=lerpf(P.vy,vy,1-exp(-dt*14))
+		var pn_=floori(P.passo/PI);P.passo+=dt*Pessoa.cadencia(P.vel)
+		if P.on and P.modo==0 and P.vel>.6 and floori(P.passo/PI)!=pn_ and Vector2(P.x-jogo.pos.x,P.z-jogo.pos.z).length()<24:jogo.sn.em("passo_"+("madeira" if jogo.M.no_pier(P.x,P.z) and P.y>.9 or jogo.M.piso(P.x,P.z,P.y,P.y)>-50 else jogo.chao_som(P.x,P.z)),P.x,P.z,24,.9)
+		var vy=(P.y-P.yA)/maxf(dt,.004) if P.tem else 0.0;P.yA=P.y;P.tem=true;P.vy=lerpf(P.vy,vy,1-exp(-dt*14))
 		P.po=P.rk<RP[1] or(vq+P.id)%2==0 or dc>60 and(vq+P.id)%4==0;P.k=P.acum;if P.po:P.acum=0.0
 		P.nado=P.modo==2;if P.sb:
 			var s=P.sb;s.t+=dt/s.T;if s.e>0:s.e-=dt

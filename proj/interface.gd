@@ -31,10 +31,12 @@ func nitidez()->void:
 	var q=jogo.qi();var N=nivs(q);var e=1.0 if jogo.cfg.nit==2 else N[-1] if jogo.cfg.nit==0 else N[clampi(int(jogo.cfg["nv%d"%q]),0,N.size()-1)]
 	if absf(get_viewport().scaling_3d_scale-e)>.001:get_viewport().scaling_3d_scale=e
 	esm=e
+# o tamanho dos botões e menus que a pessoa escolheu, igual ao do navegador
+const TAMS={"p":.87,"a":1.0,"g":1.15}
 func mede()->void:
 	var s=Vector2(get_viewport().get_visible_rect().size);if s.x<8:return
 	var pe=s.x<s.y*1.05;fmt="pe" if pe else("deitado" if toque else "pc");var f=D[fmt]
-	esc=minf(s.x/360.0,s.y/600.0) if pe else(minf(s.y/360.0,s.x/640.0) if toque else minf(s.y/720.0,s.x/1100.0));LW=s.x/esc;LH=s.y/esc
+	esc=minf(s.x/360.0,s.y/600.0) if pe else(minf(s.y/360.0,s.x/640.0) if toque else minf(s.y/720.0,s.x/1100.0));esc*=TAMS.get(str(jogo.cfg.get("tam","a")),1.0);LW=s.x/esc;LH=s.y/esc
 	tex=load("res://ui/%s_%s.png"%[fmt,tl]);fundo=load("res://ui/%s_fundo.png"%fmt);E={}
 	E={};for k in f[tl]:
 		var e=f[tl][k];var c=e.c;var r=e.r if e.r else e.c;var cx=r[0]+r[2]/2;var cyy=r[1]+r[3]/2;var dx=0.0;var dy=0.0
@@ -332,7 +334,7 @@ func _solta(id:int)->void:
 				if not trava:jogo.som("clique");jogo.com_google()
 			"pers":
 				if not trava:jogo.som("clique");jogo.abre_visual()
-			"menuB":jogo.som("clique");pn.abre("cfg")
+			"menuB":jogo.som("abreJ");pn.abre("cfg")
 	elif d.k=="" and tl=="jogo" and not toque and d.m<5:jogo.bate()
 func _move(id:int,q:Vector2)->void:
 	if not ded.has(id):return
