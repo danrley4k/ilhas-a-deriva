@@ -1,12 +1,12 @@
 {
- "n": 511,
- "nome": "0.7.0",
+ "n": 512,
+ "nome": "0.8.0",
  "base": 5,
- "arq": "pacotes/511.pck",
- "tam": 1885816,
- "sha": "c44e152b64a06fa58d6cf4f3817e1f0c82c4b036f6606d8662ca58b4eeabb9ce",
- "ass": "CcmhsVWfqf7XNhe+KBNIv2jgWB6VkQuaq+uFFjbWx1Fv7v0En8G/pw6FsZ2yNRDl/rRkDtyDSXGlCpDWd7dP2X2JiMJJCT+p6q4UsICqLlO6zFv1rhhj7A69KPhw7bdSwt0VgGWJ78ZzWogLm7GLWaPwP6zW6dEslXVbdaUkfZ+Bc6emyxWXWivR1fiEurK16pkvaBZPH3O2bMCSvRE6JVzbP5BSN49lVcE5TVbL1iFbDDtW4llwoGVgaF8daigWdsWiHbmE/mFJCPv9V6hVSgjB6yf2ab7VPuWCB2BkW6M/WsHbTN88ADneWModiZnTUlLojQuNhlhJGcH0MjRmSQ==",
+ "arq": "pacotes/512.pck",
+ "tam": 2473188,
+ "sha": "00844c9477b2c9dfb738f3897f7ecff377911b84757421ee0e7c08581adf2f64",
+ "ass": "zmxNPb7zTaOlDBcOQMexgET28UwxkloeGqlCSlahj5h34ymX1Bozz9gNi1L8+/k3A3e1hWIN2/5Ghgdg0QTc/f+/SPx+papDgnZ22MP1vbHopph6aE0320/VTAVPBGl5jLmPY8mBavRbujtZy5cK3wGrh13YtyHywuBgFdXuVJ2CSpXsicz9PD5Sa4uuRyga+sIbMfTQy2iiQgVp1Dm+OFrq9JYdi5V7ZspzvRpvMhjmfmXoZU/ZjOeezCMUO9VuiKDVcqbPMjh8odTMtFneoFkjo1aZCRyOXukUOEcQwGr35SJ5+f1CZ96RC/I6obQvepfMfoBdKnBuwAL4DuYX1w==",
  "p": 74,
  "livre": true,
- "txt": "Os barcos chegaram: jangada e navio, remar, navegar, andar no convés, subir pela borda e ir de carona. Falta atirar com os canhões e evoluir."
+ "txt": "Ultra: céu novo, com nuvens de verdade andando com o vento e refletindo no mar. As outras qualidades não mudam."
 }
