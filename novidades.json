@@ -1,7 +1,7 @@
 {
-  "id": "2026-12-28-leme-lampiao",
+  "id": "2026-12-28-parede",
   "t": [
-    "Dá para pegar o leme da balsa dos piratas e da jangada solta também nadando",
-    "O lampião do teto não atravessa mais o piso do andar de cima"
+    "A parede de baixo não atravessa mais o piso do andar de cima",
+    "Se algo impede de tirar uma parede ou um piso, o jogo diz o que é: tocha, baú, cama"
   ]
 }

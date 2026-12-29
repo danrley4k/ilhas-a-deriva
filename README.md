@@ -115,6 +115,7 @@ A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa f
 - Provas: `casa2.js` (regras), `casasrv.js` (servidor) e `vercasa.js` (navegador; `MODO=niveis` mostra os quatro materiais).
 
 - **Lampião do teto (28/12):** a altura dele sai do teto que está em cima do quadro (`TET`, em `larPassos`), porque um piso mais alto que o do vizinho fica com o teto mais baixo. Com menos de 2,3 m livres não há lampião.
+- **Parede debaixo de piso baixo (28/12):** em morro, o piso de baixo pode ficar mais alto que o do vizinho, e a parede de 3,2 m furava o andar de cima. `topoPar` (em `mundo.js`) diz até onde a parede vai: o teto mais alto dos dois lados dela. A tela (`larPassos`), a sombra (`sombraCasa`), a batida do corpo (`paredes`) e o golpe (`cruzaParede` e `tapado`) usam a mesma conta; na porta e na janela só a parte de cima encolhe. `podePor` não deixa mais pôr piso no térreo com menos de 2,3 m até o piso que já está em cima. Tirar uma peça que segura piso com coisa em cima diz o nome da coisa (tocha, baú, cama).
 
 ## Mudar objetos de lugar
 
