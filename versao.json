@@ -1,12 +1,12 @@
 {
- "n": 512,
- "nome": "0.8.0",
+ "n": 513,
+ "nome": "0.8.1",
  "base": 5,
- "arq": "pacotes/512.pck",
- "tam": 2473188,
- "sha": "00844c9477b2c9dfb738f3897f7ecff377911b84757421ee0e7c08581adf2f64",
- "ass": "zmxNPb7zTaOlDBcOQMexgET28UwxkloeGqlCSlahj5h34ymX1Bozz9gNi1L8+/k3A3e1hWIN2/5Ghgdg0QTc/f+/SPx+papDgnZ22MP1vbHopph6aE0320/VTAVPBGl5jLmPY8mBavRbujtZy5cK3wGrh13YtyHywuBgFdXuVJ2CSpXsicz9PD5Sa4uuRyga+sIbMfTQy2iiQgVp1Dm+OFrq9JYdi5V7ZspzvRpvMhjmfmXoZU/ZjOeezCMUO9VuiKDVcqbPMjh8odTMtFneoFkjo1aZCRyOXukUOEcQwGr35SJ5+f1CZ96RC/I6obQvepfMfoBdKnBuwAL4DuYX1w==",
+ "arq": "pacotes/513.pck",
+ "tam": 2480268,
+ "sha": "40f05c1ca797b680e2d16e360785edc6f0bf098cdb42dc4cabf095cd0a82dc48",
+ "ass": "gp5Rrfs5TuhEPPNVy2qvxxNgTwBZodOYIVpmpEKSWDlwlrHUZD6tVQBaj+yTC2Yxgc5dlZSZmj5ptDyT6DOJWI75PLch+vCuAJoXBkaJcT6mv+dn2AXgoWwAmTMPZdXIaz1QGWeXPpzHCKo0peSMwih6MGL03GpZmM4v/+qjUqSw/9eq9tb9+5XeU2QOApdr6OfqWFFnk+BIE4F3pqFV6Kp4Aac55T01Tph47KEHq19Z/xXSFtowwbwpqmRH8YKURlC8h+754nEQEea2f7ROZwzhdHmFo4G7FpcRNmY7T69f9UVw9XKSYNkiY5zJq4G0dpA85GRN+UnkhetkEmTpfw==",
  "p": 74,
  "livre": true,
- "txt": "Ultra: céu novo, com nuvens de verdade andando com o vento e refletindo no mar. As outras qualidades não mudam."
+ "txt": "Ultra: água nova, com ondas miúdas de verdade, luz dançando no fundo, renda de espuma na praia e a sombra das nuvens no mar e no chão."
 }
