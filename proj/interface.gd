@@ -368,7 +368,7 @@ func _notification(w:int)->void:
 	if w==NOTIFICATION_WM_GO_BACK_REQUEST:
 		if jogo.carr:return
 		if jogo.tst!=null:jogo.tst=null
-		elif jogo.exa!=null:jogo.exa=null
+		elif jogo.exa!=null:jogo.exa.fim=1
 		elif pn.modo!="":pn.volta()
 		elif ch.aberta:ch.fecha()
 		elif tl=="jogo":pn.abre("cfg")

@@ -6,7 +6,7 @@ var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var 
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true,"mig":0}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true,"mig":0,"ref":false}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -565,17 +565,32 @@ func teste_fps()->void:
 	if ok:ui.pn.abre("res")
 # ───────── exame completo: parado onde a pessoa está, desliga uma parte do jogo de cada vez e mede o que muda. Entre uma e outra mede tudo ligado de novo, para o aparelho esquentando não enganar. Desenha um pouco maior que a tela, para o limite de 120 não esconder a diferença
 var exa=null
+var ab_:=""
 func exame()->void:
 	if exa!=null or tst!=null or carr or estado!="jogo":return
-	ui.pn.abre("");exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
+	ui.pn.abre("");exa={"n":"tudo ligado","k":0.0};ab_="";var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
 	var mede_=func(s:float,q:=.3)->Dictionary:
 		var t0=Time.get_ticks_msec();while Time.get_ticks_msec()-t0<q*1000:await get_tree().process_frame
 		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};var F=PackedFloat32Array();t0=Time.get_ticks_usec();var u=t0
 		while Time.get_ticks_usec()-t0<s*1e6:await get_tree().process_frame;var v=Time.get_ticks_usec();F.append(v-u);u=v;r.n+=1;r.J+=ui.mc.uJ;r.D+=ui.mc.uD
+		r.m=(u-t0)/1000.0/maxi(1,r.n)
 		# sem os 10% mais lentos: um engasgo solto não conta para nenhuma parte
-		F.sort();var nn=maxi(1,int(F.size()*.9));for i in nn:r.t+=F[i]/1000.0/nn
+		F.sort();r.p1=1e6/maxf(1,F[int((F.size()-1)*.99)]);var nn=maxi(1,int(F.size()*.9));for i in nn:r.t+=F[i]/1000.0/nn
 		var n=float(maxi(1,r.n));r.J/=n;r.D/=n;r.p={};for k in pS:r.p[k]=pS[k]/1000.0/n
 		return r
+	# com e sem o reforço, duas vezes cada, uma depois da outra: assim o aparelho esquentando não engana
+	var rf=ui.mc.rf;var ab="";if rf.liga(ui.mc.hz):
+		var A=[[],[]]
+		# na ordem sem, com, com, sem
+		for v in [0,1,1,0]:
+			if exa.has("fim"):break
+			rf.on=v==1;exa.n="com o reforço do processador" if rf.on else "sem o reforço do processador";exa.k=(A[0].size()+A[1].size())/4.0;ui.med.queue_redraw();A[v].append(await mede_.call(3.5,2.0 if A[0] else 4.0));A[v][-1].no=ui.mc.lin.no
+		if A[0].size()==2:
+			var X=A.map(func(l):return [1000/((l[0].m+l[1].m)/2),(l[0].p1+l[1].p1)/2,l[1].no]);var aj=X[1][0]>X[0][0]*1.03 and minf(1/A[1][0].m,1/A[1][1].m)>maxf(1/A[0][0].m,1/A[0][1].m);if aj!=cfg.ref:cfg.ref=aj;guarda()
+			ab=" Sem o reforço do processador: %d fps, pior 1%% %d. Com ele: %d fps, pior 1%% %d. %s"%[roundi(X[0][0]),roundi(X[0][1]),roundi(X[1][0]),roundi(X[1][1]),"Ficou ligado; dá para desligar no menu." if aj else "Não ajudou, então ficou desligado."]
+			ab_="Sem o reforço: %s. Com: %s. "%[X[0][2],X[1][2]]
+		rf.on=cfg.ref
+	elif Reforco.pode():ab=" Reforço do processador: %s."%rf.diz
 	var nor=await mede_.call(3.0,2.0);var lin_=ui.mc.lin.texto(12)
 	exa.n="com menos pontos";vp.scaling_3d_scale=e0*.7071;var me=await mede_.call(2.5,1.5);vp.scaling_3d_scale=e0*(1.0 if 1000/nor.t<ui.mc.hz*.92 else 1.3 if cfg.q else 1.6)
 	var ch=[];var pl=[];for n in il.nos.values():
@@ -597,16 +612,16 @@ func exame()->void:
 	var A=[["a sombra",func(on):sol.shadow_enabled=on and sombra],["as bordas lisas",func(on):vp.msaa_3d=Viewport.MSAA_4X if on and cfg.aa else Viewport.MSAA_DISABLED],["o reflexo no mar",func(on):cfg.re=er and on;reflexo(true)],["o mar",func(on):mar.visible=on],["o céu e as nuvens",func(on):ceu.visible=on;nuv.visible=on],["o chão",func(on):vis_.call(ch,on)],["o capim, as plantas e as árvores",func(on):vis_.call(pl,on)],["as casas",func(on):vis_.call(nos_.call(cs.ob),on)],["as obras",func(on):vis_.call(nos_.call(cs.ob_.ob),on)],["as coisas da casa",func(on):vis_.call(nos_.call(cs.ob_.co),on)],["a muralha",func(on):vis_.call(nos_.call(cs.ob_.mu),on)],["as ilhas vizinhas",func(on):vis_.call(viz,on)],["os animais",bi_],["as outras pessoas",func(on):gt.visible=on],["os nomes",func(on):ui.nomes.visible=on],["os botões",func(on):ui.pai.visible=on],["o medidor",func(on):ui.mc.visible=on]]
 	var R_=[];var bas=await mede_.call(1.2,.6);var b0=bas;var i=0
 	for x in A:
-		if exa==null:break
+		if exa.has("fim"):break
 		i+=1;exa.n="sem "+x[0];exa.k=float(i)/A.size();ui.med.queue_redraw();x[1].call(false);var m=await mede_.call(1.2);x[1].call(true);var b1=await mede_.call(.9)
 		R_.append({"n":x[0].split(" ",true,1)[1],"t":(b0.t+b1.t)/2-m.t,"c":(b0.J+b1.J)/2-m.J,"d":(b0.D+b1.D)/2-m.D});b0=b1
-	vp.scaling_3d_scale=e0;ajusta();ui.nitidez();des={};var ok=exa!=null;exa=null;if not lig and not ui.mc.liga():ui.mc.lin.desliga()
+	vp.scaling_3d_scale=e0;ajusta();ui.nitidez();des={};var ok=not exa.has("fim");exa=null;if not lig and not ui.mc.liga():ui.mc.lin.desliga()
 	ui.med.queue_redraw();if not ok:return
 	R_.sort_custom(func(a,b):return a.t+a.c+a.d>b.t+b.c+b.d);var f=func(v):return ("%.1f"%v).replace(".",",")
 	var P_=[];for k in nor.p:P_.append([nor.p[k],k])
 	P_.sort();P_.reverse();var so=0.0;for e in P_:so+=e[0]
-	ui.pn.res=R_;ui.pn.rodape="Lugar: %s. Tudo ligado: %s ms por quadro (%d fps), sendo jogo %s, desenho %s e placa %s ms. Com metade dos pontos na tela: %d fps."%[onde(),f.call(nor.t),roundi(1000/nor.t),f.call(nor.J),f.call(nor.D),f.call(maxf(0,nor.t-nor.J-nor.D)),roundi(1000/me.t)]
-	ui.pn.raio="\nContas do jogo (ms por quadro): "+", ".join(P_.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+", resto %s.\nProcessador: %s.\nAnimais %d, pessoas %d, %s. "%[("%.2f"%maxf(0,nor.J-so)).replace(".",","),lin_ if lin_!="" else "não deu para ler neste aparelho",gd.l.size(),gt.l.size(),dia.relogio()]+sobre();ui.pn.abre("exa")
+	ui.pn.res=R_;ui.pn.rodape="Qualidade %s. Lugar: %s. Tudo ligado: %s ms por quadro (%d fps), sendo jogo %s, desenho %s e placa %s ms. Com metade dos pontos na tela: %d fps."%[UN[qi()],onde(),f.call(nor.t),roundi(1000/nor.t),f.call(nor.J),f.call(nor.D),f.call(maxf(0,nor.t-nor.J-nor.D)),roundi(1000/me.t)]
+	ui.pn.rodape+=ab;ui.pn.raio="\nContas do jogo (ms por quadro): "+", ".join(P_.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+", resto %s.\nProcessador: %s.\nAnimais %d, pessoas %d, %s. "%[("%.2f"%maxf(0,nor.J-so)).replace(".",","),lin_ if lin_!="" else "não deu para ler neste aparelho",gd.l.size(),gt.l.size(),dia.relogio()]+ab_+sobre();ui.pn.abre("exa")
 # raio-x: quanto tempo cada parte toma da placa neste aparelho. Desenha maior que a tela, para passar do limite dela, e tira uma parte de cada vez. Fica atrás da tela de carregamento e vai só no texto copiado
 func raio_x()->String:
 	var sai="\nRaio-x (ms por quadro que cada parte toma):"
