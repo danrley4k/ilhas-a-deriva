@@ -7,7 +7,9 @@ shader_type spatial;
     uniform sampler2D uH:repeat_disable,filter_linear;uniform sampler2D uN:repeat_enable,filter_linear_mipmap;
     uniform vec2 uC;uniform vec4 uMa;uniform vec4 uIA[4];uniform vec4 uIB[4];uniform vec4 uIC[4];
     uniform float uMH=115.2;varying vec3 vW;varying vec3 vO;varying float vQ;
-float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
+// uAf: a ilha que está afundando ou subindo: x, z, o raio e quanto já desceu. O mapa do fundo (uH) é o dela inteira
+uniform highp vec4 uAf=vec4(0.0);
+float alt(vec2 p){float h=textureLod(uH,p/1550.0*0.5+0.5,0.0).r;if(uAf.w>0.001){vec2 q=p-uAf.xy;if(dot(q,q)<uAf.z*uAf.z)h-=uAf.w;}return h;}
 float marX(vec2 p){return uMa.x*mix(1.0,smoothstep(45.0,110.0,distance(p,uMa.yz)),uMa.w);}
 float marF(float D){return 1.0-smoothstep((uMH*1.4),(uMH*1.9),D);}
 float marK(vec2 p,float d){return clamp(d/4.0,0.12,1.0)*mix(0.35,1.0,smoothstep(-0.2,1.6,d))*marF(distance(p,uC));}

@@ -51,7 +51,9 @@ static func molde(r)->int:
 func poe(r)->Ilha:
 	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.co=[];I.sol=[];I.seg=[];I.deq=null;I.qd=[];I.gr=[];I.coc=null;I.cq=null;I.chg=[];I.cap={};I.capS="[]";I.bauL=null;I.mu={};I.mua={};I.mur=[];I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta();if I.m.pier:I.sol=Obras.postes(I.m.pier)
 	I.rm=int(r.m);I.rg=int(r.get("g",0));if I.m==null:I.lar=null
-	I.d=r.get("d");I.df=r.get("df");I.est=int(r.e[0]);I.t=r.e[1];I.sink=r.e[2];vx=1e9;return I
+	# lugar vazio vem sem o "e"
+	var e=r.get("e");if e==null:e=[0,0,0]
+	I.d=r.get("d");I.df=r.get("df");I.est=int(e[0]);I.t=e[1];I.sink=e[2];vx=1e9;return I
 # as ilhas que importam para quem está em (x, z)
 func perto(x:float,z:float)->void:
 	if absf(x-vx)+absf(z-vz)<8.0:return

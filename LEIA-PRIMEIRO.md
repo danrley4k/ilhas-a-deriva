@@ -163,6 +163,13 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Todas as árvores novas, brilho da lua de verdade e o mar na ilha que afunda (0.9.0, 29/12/2026).**
+- **Árvores da Ultra:** `folhosa.py` (arvore e bordo: a copa é feita de tufos, folhas soltas com nervura; a do bordo tem cinco pontas), `pinheiro.py` (andares de galhos, agulhas em dente de serra, neve em montinhos à parte), `seca.py` (tronco torcido de topo quebrado) e `casca2.py`, em `ferramentas/orig/arv/`. Triângulos perto / meio / longe / sombra: arvore 18,8 mil / 3,6 mil / 822 / 636; bordo 19,4 / 3,8 / 522 / 366; pinheiro 22,9 / 4,9 / 653 / 471; seca 10,7 / 1,0 / 159 / 153. Os modelos de longe usam as mesmas folhas, menos e maiores. `Ilhas.ARM` guarda o que muda de um tipo para outro (meio da copa, balanço, cera, casca); o programa da placa é um só (`arv_3`).
+- `corta()` divide as malhas de `g/arv/` sempre do mesmo jeito nos três modelos (`tr=20000`), senão os grupos não batem e a árvore some na troca.
+- **Brilho do sol e da lua no mar (`mar_3`):** usa a mesma conta da sombra das nuvens, mas some de vez onde a nuvem tapa, e não só enfraquece (`ve`). De noite ficou mais fraco, porque estourava em branco.
+- **Ilha que afunda:** o mapa do fundo (`uH`) é o da ilha inteira, e o mar não era desenhado em cima do que já tinha descido: ficava um buraco da cor do céu, em todas as qualidades. `uAf` leva à água a ilha que está descendo (`mares()`).
+- `Mundo.poe`: lugar vazio chega sem o `e` e dava erro no meio da função.
+
 **Nuvens mais naturais (0.8.11, 29/12/2026, "As nuvens parece artificial ainda").** `sh/nuvemV.gdshader` e `sh/nuvens.gdshaderinc`. O que denunciava: a base era um corte reto e escuro, a beirada era dura igual em toda a volta, e as do horizonte tinham o mesmo contraste das de perto.
 - A base ondula e emenda com o lado em curva; perto dela a nuvem é rala e se desfaz em fiapos (`bx`).
 - A luz de dentro cai devagar (`1/(1+0.12*o)`), e por isso a parte de baixo é cinza-clara e manchada, não um bloco. De noite ela desce para 0,27.

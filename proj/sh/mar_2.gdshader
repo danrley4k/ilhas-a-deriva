@@ -10,7 +10,9 @@ uniform mat4 uRM;uniform sampler2D uO:repeat_enable,filter_linear_mipmap_anisotr
 vec3 ceuEm(vec3 r){float h=max(r.y,0.0);vec3 c=mix(HOR,TOP,pow(smoothstep(0.0,0.5,h),0.62))+SOLU*pow(max(dot(r,g_ast),0.0),7.0)*0.1;if(g_luz.y>0.01){float q=dot(normalize(r.xz+0.0001),g_poe.xy)*0.5+0.5;q*=q;c=mix(c,mix(vec3(0.50,0.36,0.58),vec3(1.0,0.44,0.13),q),g_luz.y*exp(-h*6.0)*(0.16+0.62*q*q));}
  if(g_luz.x>0.3&&h>0.02){vec2 q=r.xz/(h+0.16);vec4 e=texture(uN,q*vec2(0.038,0.1)+g_t*0.0007);c=mix(c,mix(HOR,vec3(1.0),0.35*g_luz.x)+SOLU*0.12*g_luz.x,smoothstep(0.5,0.9,e.a*0.8+e.r*0.28)*smoothstep(0.02,0.3,h)*smoothstep(0.3,1.0,g_luz.x)*0.4);}return c;}
 vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}
-float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
+// uAf: a ilha que está afundando ou subindo: x, z, o raio e quanto já desceu. O mapa do fundo (uH) é o dela inteira
+uniform highp vec4 uAf=vec4(0.0);
+float alt(vec2 p){float h=textureLod(uH,p/1550.0*0.5+0.5,0.0).r;if(uAf.w>0.001){vec2 q=p-uAf.xy;if(dot(q,q)<uAf.z*uAf.z)h-=uAf.w;}return h;}
 float marX(vec2 p){return uMa.x*mix(1.0,smoothstep(45.0,110.0,distance(p,uMa.yz)),uMa.w);}
 float marF(float D){return 1.0-smoothstep((uMH*1.4),(uMH*1.9),D);}
 float marK(vec2 p,float d){return clamp(d/4.0,0.12,1.0)*mix(0.35,1.0,smoothstep(-0.2,1.6,d))*marF(distance(p,uC));}

@@ -46,6 +46,7 @@ func pica(r:Node3D,k:Node)->void:
 	r.remove_child(k);k.queue_free()
 func corta(mm:MultiMesh,lo:Array,ix):
 	var n=jogo.quantas(lo,mm.instance_count);var tr=mm.mesh.surface_get_array_index_len(0)/3
+	if mm.mesh.resource_path.begins_with("res://g/arv/"):tr=20000      # os três modelos têm de ser divididos do mesmo jeito
 	var lim=2400 if jogo.ultra() else 900      # na Ultra há tanta planta que pedaço pequeno viraria peça demais para o processador
 	if n*tr<lim*1.5 or n<4:return null
 	var bf=mm.buffer;var w=bf.size()/mm.instance_count;var P=[];var pilha=[range(n)]
@@ -71,7 +72,9 @@ func larga(n:No)->void:
 	for i in range(vem.size()-1,-1,-1):if vem[i].n==n:vem[i].p.free();vem.remove_at(i)
 	n.vindo=false
 # ───────── as árvores da Ultra: as da ilha pronta saem, e entram as novas no mesmo lugar (ferramentas/orig/arv: palma.py e os outros). São três tamanhos, de perto, do meio e de longe, e uma para a sombra
-const ARV={"palma_6":["palma",0],"palma_7":["palma",1],"palmaS":["palma",3],"cocos":["cocos",0]}
+const ARV={"palma_6":["palma",0],"palma_7":["palma",1],"palmaS":["palma",3],"cocos":["cocos",0],"arvore_8":["arvore",0],"arvore_9":["arvore",1],"arvoreS":["arvore",3],"bordo_8":["bordo",0],"bordo_9":["bordo",1],"bordoS":["bordo",3],"pinheiro_8":["pinheiro",0],"pinheiro_9":["pinheiro",1],"pinheiroS":["pinheiro",3],"seca_4":["seca",0],"seca_5":["seca",1],"secaS":["seca",3]}
+# de cada tipo: o meio da copa, quanto ela balança, a cera da folha e a casca
+const ARM={"palma":[Vector3(1.24,5.6,0),1.0,1.0,"casca"],"cocos":[Vector3(1.24,5.6,0),1.0,1.0,"casca"],"arvore":[Vector3(0,3.8,0),.45,.30,"casca2"],"bordo":[Vector3(0,3.86,0),.45,.35,"casca2"],"pinheiro":[Vector3(0,3,0),.30,.25,"casca2"],"seca":[Vector3(0,2.6,0),.14,0.0,"casca2"]}
 static var AM={}
 static func arv_m(n:String)->Mesh:
 	if AM.has(n):return AM[n]
@@ -80,15 +83,17 @@ static func arv_m(n:String)->Mesh:
 		var c="res://g/arv/%s_%d.res"%[f,i];if ResourceLoader.exists(c):var m:ArrayMesh=load(c);L.append(m);AM["%s_%d"%[f,i]]=m;var a=m.get_aabb();A=a if L.size()==1 else A.merge(a)
 	for m in L:m.custom_aabb=A
 	return AM[n]
-static func arv_mt()->ShaderMaterial:
-	if not AM.has("mt"):AM.mt=load("res://g/arv_3.tres");AM.mt.set_shader_parameter("uCa",Ondas.foto("casca"))
-	return AM.mt
+static func arv_mt(f:String)->ShaderMaterial:
+	var k="mt "+f
+	if not AM.has(k):
+		var m:ShaderMaterial=load("res://g/arv_3.tres").duplicate();var a=ARM[f];m.set_shader_parameter("cen",a[0]);m.set_shader_parameter("mole",a[1]);m.set_shader_parameter("brilho",a[2]);m.set_shader_parameter("uCa",Ondas.foto(a[3]));AM[k]=m
+	return AM[k]
 func arvores(p:Node3D)->void:
 	if not jogo.ultra():return
 	for k in p.get_children():
 		if not k is MultiMeshInstance3D or k.multimesh==null or k.multimesh.mesh==null:continue
 		var a=ARV.get(k.multimesh.mesh.resource_path.get_file().get_basename());if a==null:continue
-		var b:MultiMesh=k.multimesh.duplicate();b.mesh=arv_m("%s_%d"%a);k.multimesh=b;k.material_override=arv_mt()
+		var b:MultiMesh=k.multimesh.duplicate();b.mesh=arv_m("%s_%d"%a);k.multimesh=b;k.material_override=arv_mt(a[0])
 		if a[0]=="cocos":k.set_meta("lo",["coco",0,0])
 		if a[1]==1:
 			var o:MultiMeshInstance3D=k.duplicate();o.multimesh=b.duplicate();o.multimesh.mesh=arv_m(a[0]+"_2");o.set_meta("lo",["arv",2,0]);k.add_sibling(o)

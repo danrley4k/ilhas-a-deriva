@@ -754,9 +754,17 @@ func _process(dt:float)->void:
 	mar_ceu();pa("mar e céu");nvs.quadro(dt);pa("nuvens");reflexo();pa("reflexo");if dor>0:dor-=dt*1.8
 	ve=Vector2(sin(br.vento),cos(br.vento)) if estado=="jogo" else Vector2(-.1035,-.9946);venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(ve.x,ve.y,sin(yaw),cos(yaw)));pa("vento")
 # a ilha do tesouro que está afundando desce aos poucos até onde o servidor disse
+var tAf:=0.0;var afA:=Vector4.ZERO
 func mares(dt:float)->void:
 	for I in M.viz:
 		if I.has_meta("alvo"):I.sink=move_toward(I.sink,I.get_meta("alvo"),dt*.6)
+	# e a água precisa saber: sem isso o mar não era desenhado em cima do que já afundou, e ficava um buraco da cor do céu
+	tAf-=dt;if tAf>0:return
+	tAf=.1;var b:Mundo.Ilha=null;var bd=1e9
+	for I in M.L:
+		if I.m and I.sink>.01:var d=Vector2(I.x-pos.x,I.z-pos.z).length();if d<bd:bd=d;b=I
+	var v=Vector4(b.x,b.z,b.m.r*1.76,b.sink) if b else Vector4.ZERO
+	if v.distance_to(afA)>.004:afA=v;for m in aguas():m.set_shader_parameter("uAf",v)
 # os bichos ainda não aparecem (parte 6), mas o servidor já manda onde estão os tubarões: avisa quem está nadando
 func perigo(dt:float)->void:
 	tTub-=dt;if not nada or tTub>0:return

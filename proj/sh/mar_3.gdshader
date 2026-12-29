@@ -14,7 +14,9 @@ uniform highp sampler2D uAg:repeat_disable,filter_linear;uniform highp vec4 uAg0
 #include "espuma.gdshaderinc"
 vec3 ceuEm(vec3 r){r.y=max(r.y,0.0);vec3 c=texture(g_ceu,0.5+0.485*r.xz/(1.0+r.y)).rgb;return c*c*1.6667;}
 vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}
-float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
+// uAf: a ilha que está afundando ou subindo: x, z, o raio e quanto já desceu. O mapa do fundo (uH) é o dela inteira
+uniform highp vec4 uAf=vec4(0.0);
+float alt(vec2 p){float h=textureLod(uH,p/1550.0*0.5+0.5,0.0).r;if(uAf.w>0.001){vec2 q=p-uAf.xy;if(dot(q,q)<uAf.z*uAf.z)h-=uAf.w;}return h;}
 float marX(vec2 p){return uMa.x*mix(1.0,smoothstep(45.0,110.0,distance(p,uMa.yz)),uMa.w);}
 float marF(float D){return 1.0-smoothstep((uMH*1.4),(uMH*1.9),D);}
 float marK(vec2 p,float d){return clamp(d/4.0,0.12,1.0)*mix(0.35,1.0,smoothstep(-0.2,1.6,d))*marF(distance(p,uC));}
@@ -76,8 +78,10 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
  // onde houve espuma a água fica cheia de ar: mais clara e leitosa
  c=mix(c,vec3(0.14,0.56,0.55),ae*0.42);ab=max(ab,ae*0.55);c*=(0.88+0.24*q)*(1.0-0.17*rj);
  c*=(0.46+0.62*max(dot(n,SOL),0.0))*(0.52+0.48*som)*mix(0.16,1.0,g_luz.x);c+=vec3(0.015,0.34,0.27)*sss*g_luz.x*(0.5+1.1*o1.b)*mix(1.0,0.45,smoothstep(3.0,9.0,d))+vec3(0.0,0.17,0.14)*qh*g_luz.x;
- vec3 hf=normalize(g_ast+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,5.0)*(1.0-0.45*0.0);
- vec3 lu=SOLU*sp*mix(2.5,1.0,g_luz.x)*(1.0+0.5*g_luz.y)*som*som;float a=mix(ab,1.0,fr);
+ vec3 hf=normalize(g_ast+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,mix(1.9,5.0,g_luz.x));
+ // o caminho de luz é o reflexo do próprio sol ou da lua: só existe no pedaço de mar de onde eles são vistos. Com nuvem na frente some de vez, e não só enfraquece como a sombra
+ float ve=g_nu.z>0.01?clamp(som-(1.0-som)*(1.0-g_nu.z)/g_nu.z,0.0,1.0):1.0;ve*=ve*(g_poe.w>0.5?1.0:g_poe.z);
+ vec3 lu=SOLU*sp*mix(1.7,1.0,g_luz.x)*(1.0+0.5*g_luz.y)*ve;float a=mix(ab,1.0,fr);
  c=(c*ab*(1.0-fr)+re*fr)/max(a,0.02);c=mix(c,mix(vec3(0.19,0.26,0.38),vec3(0.95,0.99,1.0),g_luz.x)*(0.8+0.2*n.y)*(0.74+0.32*es.y)*(0.66+0.34*som),f);a=max(a,f*0.96);c+=lu*(1.0-f*0.7);a=min(1.0,a+dot(lu,vec3(0.33)));
 
  c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*g_luz.x;
