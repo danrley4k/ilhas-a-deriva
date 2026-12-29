@@ -8,11 +8,83 @@ static func le()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://g/pose.json"));V=JSON.parse_string(FileAccess.get_file_as_string("res://g/gente.json"));mex=PackedInt32Array(D.mex);cad=D.cad;SK=Skin.new()
 	for i in 37:var m=D.inv[i];SK.add_bind(i,Transform3D(Vector3(m[0],m[1],m[2]),Vector3(m[4],m[5],m[6]),Vector3(m[8],m[9],m[10]),Vector3(m[12],m[13],m[14])))
 	for n in D.clipes:
-		var k=D.clipes[n];var q:Array[Quaternion]=[];var h=PackedVector3Array()
+		var k=D.clipes[n];var q:Array[Quaternion]=[];var h=PackedVector3Array();var m=k.so.size() if k.has("so") else mex.size()
 		for f in k.q:
-			for i in mex.size():q.append(Quaternion(f[i*4],f[i*4+1],f[i*4+2],f[i*4+3]).normalized())
+			for i in m:q.append(Quaternion(f[i*4],f[i*4+1],f[i*4+2],f[i*4+3]).normalized())
 		for f in k.h:h.append(Vector3(f[0],f[1],f[2]))
 		C[n]={"q":q,"h":h,"n":h.size(),"per":k.per}
+		if k.has("fer"):
+			var l:Array[Quaternion]=[];for f in k.fer[1]:l.append(q4(f))
+			C[n].fo=int(k.fer[0]);C[n].fer=l
+		if k.has("it"):
+			# onde está o que a pessoa come ou bebe, contado do tronco: assim acompanha quem come andando
+			var l=[];var P1=Vector3(D.pos[3],D.pos[4],D.pos[5])
+			for i in h.size():
+				var e=k.it[i];var G=Transform3D(Basis(q[i*m]),h[i])*Transform3D(Basis(q[i*m+1]),P1);l.append([G.affine_inverse()*Transform3D(Basis(Quaternion(e[3],e[4],e[5],e[6]).normalized()),Vector3(e[0],e[1],e[2])),float(e[7])])
+			C[n].it=l
+	for i in 2:DP.append(q4(D.fer.dp[i]))
+	for k in D.fer.desc:DESC[int(k)]=q4(D.fer.desc[k])
+	for e in D.fer.arco:ARC.append(q4(e[1]))
+static func q4(f)->Quaternion:return Quaternion(f[0],f[1],f[2],f[3]).normalized()
+# ───────── o que vai na mão. DP: quanto o braço direito muda quando ela segura algo; DESC: como cada ferramenta descansa; ARC: o braço do arco. OF: em que osso mora cada uma
+static var DP:Array[Quaternion]=[];static var DESC={};static var ARC:Array[Quaternion]=[];static var MF={}
+const OF={"machado":13,"machado2":13,"espada":13,"espada2":13,"picareta":14,"picareta2":14,"picareta3":14,"enxada":14,"pa":14,"lanca":15,"martelo":16,"arco":17}
+var fer:="";var fo:=-1;var fq:=Quaternion.IDENTITY;var mf:MeshInstance3D=null;var fA:=Quaternion.IDENTITY;var esc:=false;var me_:MeshInstance3D=null
+static func ferr(n:String,q:int)->Mesh:
+	var c="%s_%d"%[n,q];if not MF.has(c):MF[c]=load("res://g/fer/%s.res"%c)
+	return MF[c]
+func peca_()->MeshInstance3D:var m=MeshInstance3D.new();m.skin=SK;sk.add_child(m);m.skeleton=NodePath("..");m.extra_cull_margin=1.0;m.layers=ms[0].layers;return m
+func mao(n:String,com:=false)->void:
+	if n==fer and com==esc:return
+	if n!=fer:
+		var o=int(OF.get(n,-1))
+		if o!=fo:
+			if fo>=0:sk.set_bone_pose_scale(fo,Vector3.ONE*.0001)
+			if o>=0:sk.set_bone_pose_scale(o,Vector3.ONE);fA=DESC[o];sk.set_bone_pose_rotation(o,fA)
+		fer=n;fo=o
+	esc=com;poe_fer()
+# a malha e a cor do que está na mão, na qualidade do corpo
+func poe_fer()->void:
+	if Q<0:return
+	var q=0 if longe else mini(Q,2)
+	if fer!="" and mf==null:mf=peca_()
+	if mf:
+		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if esc and me_==null:me_=peca_()
+	if me_:
+		me_.visible=esc;if esc:me_.mesh=ferr("escudo",q);me_.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);me_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+# quem leva algo balança menos esse braço e fecha a mão
+func braco(vel:float,f:float)->void:
+	if fo<0:return
+	fq=DESC[fo];var w=Mundo.ss(.05,1.2,vel);var id=Quaternion.IDENTITY
+	if fo==17:
+		if w<1:for i in 2:_q[3+i]=_q[3+i].slerp(ARC[i],1-w)
+		_q[18]=ARC[2];return
+	_q[19]=id;if w<1:for i in 2:_q[5+i]=_q[5+i]*id.slerp(DP[i],1-w)
+	if w>0:
+		var a="correF" if vel>=6.2 else "andaF" if vel>=3.8 else "devagarF";var b="correF" if vel>=3.8 else "andaF";var k=Mundo.ss(4.2,6.2,vel) if vel>=3.8 else Mundo.ss(2.2,3.8,vel);if vel>=6.2:k=0.0
+		for i in 2:
+			var q=doi(a,f,i);if k>.002:q=q.slerp(doi(b,f,i),k)
+			_q[5+i]=_q[5+i].slerp(q,w)
+static func doi(n:String,f:float,i:int)->Quaternion:var k=C[n];var t=fposmod(f,1.0)*k.n;var a=int(t);return k.q[a*2+i].slerp(k.q[((a+1)%k.n)*2+i],t-a)
+# um gesto (cortar, minerar, colher, lutar): a parte de cima inteira; as pernas só acompanham em quem está parado
+func gesto(n:String,f:float,vel:float)->void:
+	var k=C.get(n);if k==null:return
+	var w=Mundo.ss(0,.08,f)*(1-Mundo.ss(.9,1,f));var pe=w*(1-Mundo.ss(.4,2.5,vel));var g=_q.duplicate();var h=_h;amostra(n,f,false)
+	for i in _q.size():_q[i]=g[i].slerp(_q[i],pe if i==0 or i>6 and i<13 else w)
+	_h=h.lerp(_h,pe)
+	if k.has("fer") and k.fo==fo:var t=clampf(f,0,.9999)*(k.n-1);var a=int(t);fq=fq.slerp(k.fer[a].slerp(k.fer[mini(a+1,k.n-1)],t-a),w)
+# comer e beber: só o braço direito e a cabeça. it: a malha do que ela segura
+var itm:MeshInstance3D=null
+func boca(n:String,f:float,m:Mesh,mt:Material,raio:float)->void:
+	var k=C[n];var g=_q.duplicate();var h=_h;amostra(n,f,false);var w=Mundo.ss(0,.10,f)*(1-Mundo.ss(.9,1,f));_h=h
+	for i in _q.size():_q[i]=g[i].slerp(_q[i],w) if i in[2,5,6] else g[i]
+	_q[19]=Quaternion.IDENTITY;if itm==null:itm=MeshInstance3D.new();itm.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(itm)
+	itm.visible=m!=null;if m==null:return
+	var t=clampf(f,0,.9999)*(k.n-1);var a=int(t);var A=k.it[a];var B=k.it[mini(a+1,k.n-1)];var ab=m.get_aabb();var R=ab.size[ab.get_longest_axis_index()]*.53;var s=(B[1] if absf(B[1]-A[1])>.15 else lerpf(A[1],B[1],t-a))*raio/maxf(R,.001);itm.visible=s>.01;if s<=.01:return
+	itm.mesh=m;itm.material_override=mt;itm.transform=sk.get_bone_global_pose(1)*(A[0] as Transform3D).interpolate_with(B[0],t-a)*Transform3D(Basis.from_scale(Vector3.ONE*s),-ab.get_center()*s)
+func larga_boca()->void:
+	if itm:itm.visible=false
 func _init()->void:
 	le();var d=D
 	for i in 37:sk.add_bone("o%d"%i)
@@ -71,8 +143,9 @@ static func tinta(q:int,v:Array,s:int)->ShaderMaterial:
 func veste(f:int,v:Array,s:int,q:int,lg:=false)->void:
 	var c="%d%s%d%d%s"%[f,str(v),s,q,"L" if lg else ""]
 	if c==ch:return
-	ch=c;fem=f;vis=v;slot=s;Q=q;longe=lg;ms[0].mesh=malha("L" if lg else str(q),f,v[2]);ms[1].mesh=malha("L",f,v[2]);ms[0].material_override=tinta(1 if lg and q>1 else q,v,s);ms[1].material_override=load("res://g/sombra.tres")
-func sombra(on:bool)->void:ms[1].visible=on
+	ch=c;fem=f;vis=v;slot=s;Q=q;longe=lg;ms[0].mesh=malha("L" if lg else str(q),f,v[2]);ms[1].mesh=malha("L",f,v[2]);ms[0].material_override=tinta(1 if lg and q>1 else q,v,s);ms[1].material_override=load("res://g/sombra.tres");poe_fer()
+func sombra(on:bool)->void:
+	if ms[1].visible!=on:ms[1].visible=on;poe_fer()
 var _q:Array[Quaternion]=[];var _h:=Vector3.ZERO
 # lê o clipe n na fase f (0 a 1); cic: dá a volta
 func amostra(n:String,f:float,cic:=true)->void:
@@ -117,6 +190,7 @@ static func cadencia(v:float)->float:
 func poe(k:float)->void:
 	for i in mex.size():
 		qA[i]=qA[i].slerp(_q[i],k);sk.set_bone_pose_rotation(mex[i],qA[i])
+	if fo>=0 and not fA.is_equal_approx(fq):fA=fA.slerp(fq,k);sk.set_bone_pose_rotation(fo,fA)
 	hA=hA.lerp(_h,k);sk.set_bone_pose_position(0,hA)
 # o corpo na água: deitado para a frente, na altura da onda. Devolve o quanto o nado anda na fase
 func nado(M:Mundo,p:Vector3,yaw:float,vel:float,fn:float,t:float,k_:float)->void:
@@ -132,3 +206,4 @@ func passada(vel:float,passo:float,t:float,vy:float,ar:bool)->void:
 	elif vel>=3.8:amostra("anda",f);mistura("corre",f,Mundo.ss(4.2,6.2,vel))
 	elif vel>=1.2:amostra("devagar",f);mistura("anda",f,Mundo.ss(2.2,3.8,vel))
 	else:amostra("parado",t/17.0);mistura("devagar",f,Mundo.ss(.05,1.2,vel))
+	braco(vel,f)

@@ -18,4 +18,4 @@ func faz()->void:
 	J.cy=b.yaw+2.5;await s(.5);await foto()
 	# anda até a proa enquanto ele navega
 	J.cy=b.yaw;J.ui.joy=Vector2(0,1);await s(.5);J.ui.joy=Vector2.ZERO;await s(1);var e=b.u(J.pos.x,J.pos.z);print("[e] andou: local ",e)
-	br.usa();await s(2);print("[e] usou, pil ",br.pil!=null)
+	J.co.usa();await s(2);print("[e] usou, pil ",br.pil!=null)

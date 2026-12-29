@@ -40,7 +40,7 @@ function app_obra(t){const d=JSON.parse(t);QL=d.q;MOVEL=!!d.cel;SAI=[];const m=M
   if(nv>1){const[x,z,r,y]=lg.farol,F=gira_(torre(nv,QL).fora,x,y,z,r),e=novo_(),s=gira_(torre(nv,0).fora,x,y,z,r);solta_(F.p,F.n,F.c,F.u,F.s,0,F.x?F.x.length:F.p.length/3,e,F.x);V.p.push(poe_(e,{t:1}));V.so.push(so_(s.p,s.x,0,s.x?s.x.length:s.p.length/3));V.col.push([x,z,Mundo.FAROL[nv].Re,-99,99])}
   const R={forja:[16384,.55],fogueira:[1,.8],chuva:[4,1.1],farol:[8,2.6],carp:[32768,.95],pedr:[65536,.95],cocho:[33554432,.8],mesa:[16,.85]},cp={fogueira:1,chuva:.75,carp:1.1,pedr:1.1,forja:.8,mesa:1};
   for(const k in R)if(f&R[k][0]&&!(k=='farol'&&nv>1)){const v=lg[k],h=k=='carp'||k=='pedr';V.col.push([v[0],v[1],R[k][1],h?v[3]-1.6:-99,h?v[3]+1.3:99]);if(cp[k])V.cap.push([v[0],v[1],cp[k]])}
-  if(f&1)V.fo.push([lg.fogueira[0],lg.fogueira[3],lg.fogueira[1]]);
+  V.lg={};for(const k in R)if(f&R[k][0]&&lg[k])V.lg[k]=lg[k].slice(0,4);if(f&1)V.fo.push([lg.fogueira[0],lg.fogueira[3],lg.fogueira[1]]);
   for(const k in CASAS)delete CASAS[k]}
  {const nC=Mundo.nvCais(f),P=O_&&m.pier;if(P){const c=Mundo.CAIS[nC].plat;V.deq.push([-P.w,P.w,P.z0,P.z1,P.y]);if(c)V.deq.push([-c[0],c[0],P.z0+c[1],P.z0+c[2],P.y]);for(const r of Mundo.ala(Mundo.bracos(m,nC)))V.deq.push([r[0],r[1],P.z0+r[2],P.z0+r[3],P.y]);
   // o que é duro no píer: postes, estacas, caixas e grades de corda. A folga do corpo aqui é .30, e a de quem segura é .38

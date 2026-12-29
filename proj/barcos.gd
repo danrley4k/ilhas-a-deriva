@@ -802,6 +802,11 @@ func acao()->Variant:
 		elif not(car.modo==1 or car.pl) and perto_grupo(car.n):var id=car.id;nav.f=func():jogo.rd.manda({"a":"lp","id":id});poe_.call(D*(.95 if na else .8),1.6 if na else 3.2,nav)
 		if na and y>K.a-.4 and y<K.a+.9:
 			for s in[-1.0,1.0]:var q=desce_n(aq,s);if q and q.D<1:poe_.call(q.D*.8+.35,1.7,{"r":"Descer","i":"botas","a":.4,"f":func():comeca_ds(aq,q)})
+		# o baú do barco: o meu, ou o de quem é do grupo
+		var tb=bool(F.get("casco") or F.get("nau")) if aq.meu else car!=null and(car.f&16 or na) and perto_grupo(car.n)
+		if tb and not alto:
+			var bu=K.bau.x;var bw=K.bau.y;var po=na and K.por!=null and y<K.a-.7;if po:poe_.call(.6,9.0,{"r":"Carga","i":"bau","f":func():jogo.rd.manda({"a":"wj"})})
+			elif not na or y<K.a+1.2:poe_.call(d.call(aq.ponto(bu-(.75 if bu>0 else -.75),bw)),1.6 if na else 2.4,{"r":"Abrir","i":"bau","a":1.1,"p":em.call(bu,bw),"f":func():jogo.rd.manda({"a":"wj"})})
 		if aq.meu and vida()<vida_max(F)*.98:
 			var wc=K.c*.33 if na else 1.2*K.e;var v=maxf(120,vida_max(F)*.1) if F.get("nau") else 80.0 if F.get("leme") else 60.0 if F.get("casco") else 35.0;var c={"madeira":roundi(v/9),"fibra":roundi(v/25)};var fa=falta(c)
 			poe_.call(d.call(aq.ponto(0,wc))*.8+(1.0 if na else 0.0),9.0,{"r":"Consertar","i":"martelo","a":.5,"p":em.call(0.0,wc),"fa":"Falta material","fb":"São %d de madeira e %d de fibra."%[c.madeira,c.fibra],"f":(func():jogo.rd.manda({"a":"jc"});jogo.som("obra")) if fa=="" else null})
@@ -816,8 +821,8 @@ func acao()->Variant:
 	var m=null;for o in L:if m==null or o.q<m.q:m=o
 	return m
 # tocou no botão (ou tecla E). Longe do lugar, a pessoa vai até lá sozinha
-func usa()->void:
-	var o=acao();if o==null:return
+func usa(o=null)->void:
+	if o==null:return
 	if o.get("f")==null:
 		if o.has("fa"):jogo.ui.avisa(o.fa,o.fb,2.6)
 		return
@@ -897,7 +902,9 @@ func espera(c:Array,hb,ms:int)->void:if c.size()>2:esp_={"id":int(c[0]),"u":floa
 # voltou para casa, ou foi posto em outro lugar
 func voltou(d:Dictionary)->void:
 	solta_leme();car=null;esp_=null;sb=null;dN=null;ir=null
-	if d.get("casa"):bordo=false;poe_vaga();if vaga!=null:meu.x=vaga.x;meu.z=vaga.y;meu.yaw=vaga.z;meu.v=0
+	if d.get("casa"):
+		bordo=false;poe_vaga()
+		if vaga!=null:meu.x=vaga.x;meu.z=vaga.y;meu.yaw=vaga.z;meu.v=0
 	elif d.get("lm") and pronto():
 		meu.x=float(d.x);meu.z=float(d.z);meu.yaw=float(d.y);meu.v=0;if not bordo:pega_remo();desv=Vector3.ZERO
 	elif bordo:meu.x=float(d.x);meu.z=float(d.z);meu.v=0

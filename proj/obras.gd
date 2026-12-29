@@ -131,6 +131,7 @@ func poe(c:Coisas)->void:
 		var x=r.p[int(p[5])];var n=mi(c,x.malha,Casas.mt(c.q),x.ab,GeometryInstance3D.SHADOW_CASTING_SETTING_ON);n.position=Vector3(p[1],p[2],p[3])
 		var o={"id":int(p[0]),"n":n,"r":float(p[4]),"x":float(p[6]),"z":float(p[7]),"ab":era.get(int(p[0]),0.0),"la":1.0,"so":false,"e":int(p[8]) if p.size()>8 else 0};c.po.append(o);gira(o)
 	for p in r.get("fo",[]):var n=mi(c,load("res://g/quad.res"),fogo(),AABB(Vector3(-2,-1,-2),Vector3(4,4,4)));n.position=Vector3(p[0],p[1],p[2])
+	if r.has("lg"):c.I.lg=r.lg
 	c.viva=false
 	if r.has("clm"):c.viva=bool(r.clv);c.cl=mi(c,r.clm,claro(),r.clab)
 	c.r={};c.no.visible=true;alcance(c);if c.velho and is_instance_valid(c.velho):c.velho.queue_free()

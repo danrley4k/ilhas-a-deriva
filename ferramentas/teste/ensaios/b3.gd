@@ -8,7 +8,7 @@ func ate(p:Vector2,q:=.5,mx:=8.0)->bool:
 func faz()->void:
 	# nada até a própria jangada e sobe da água
 	var b=br.meu;vai(Vector3(b.x+6,0,b.z-3));await s(1.5);st("na água")
-	print("[e] chegou ",await ate(Vector2(b.x+3.2,b.z)));st("ao lado");br.usa();for i in 6:await s(.4);st("sobe")
+	print("[e] chegou ",await ate(Vector2(b.x+3.2,b.z)));st("ao lado");J.co.usa();for i in 6:await s(.4);st("sobe")
 	print("[e] chegou ",await ate(b.ponto(0,1.0)));st("frente do convés")
 	# pula do convés para o píer
 	var I=J.M.L[J.minha];var P=I.m.pier;print("[e] chegou ",await ate(b.ponto(0,-1.8)));st("popa");J.cy=0.0;J.ui.joy=Vector2(0,1);J.pula=true if "pula" in J else false;await s(1.5);J.ui.joy=Vector2.ZERO;await s(.5);st("para o píer")

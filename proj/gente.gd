@@ -4,7 +4,7 @@ const ATRASO=190.0;const LNOME=45.0
 var jogo;var M:Mundo;var l:={};var vq:=0
 class Par extends RefCounted:
 	var id:=0;var p:Pessoa=null;var buf:=[];var clk:=0.0;var n:="";var slot:=0;var fem:=0;var vis:=[];var sabe:=false;var nv:=1;var h:=100;var fu:=0;var f:=0;var rub:=0.0;var imu:=0.0;var st:=false;var lv:=false
-	var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vel:=0.0;var modo:=0;var passo:=0.0;var fn:=0.0;var golpe:=-1.0;var gc:=-1;var vy:=0.0;var yA:=0.0;var tem:=false;var on:=false;var dc:=0.0;var rk:=0;var bar=null;var na:=0;var vj:=0.0;var pl=null;var em:={};var jv:=false;var cr=null;var bh=null;var sb=null;var pul:={};var mA:=-1;var cu=null;var cg:=0.0;var ch:=0.0;var vy_:=0.0;var po:=true;var k:=0.0;var acum:=0.0
+	var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vel:=0.0;var modo:=0;var passo:=0.0;var fn:=0.0;var golpe:=-1.0;var gc:=-1;var gn:="soco";var gT:=.48;var gu:=-1.0;var gf:="";var no=null;var comb:=0;var tG:=-9.0;var ini:=false;var vy:=0.0;var yA:=0.0;var tem:=false;var on:=false;var dc:=0.0;var rk:=0;var bar=null;var na:=0;var vj:=0.0;var pl=null;var em:={};var jv:=false;var cr=null;var bh=null;var sb=null;var pul:={};var mA:=-1;var cu=null;var cg:=0.0;var ch:=0.0;var vy_:=0.0;var po:=true;var k:=0.0;var acum:=0.0
 	var nado:=false;var alto:=Vector3.ZERO
 func limpa()->void:for id in l.keys():sai(id)
 func sai(id:int)->void:
@@ -19,7 +19,7 @@ func de(id:int)->Par:
 # quem é: nome, cor, homem ou mulher, visual
 func quem(d:Dictionary)->void:
 	var P=de(int(d.id));P.n=Rede.limpa(str(d.get("n","")));if P.n=="":P.n="Náufrago"
-	P.slot=clampi(int(d.get("s",0)),0,3);P.fem=1 if int(d.get("fe",0)) else 0;P.vis=Pessoa.vis_ok(d.get("vi"),P.slot);P.nv=int(d.get("v",1));P.h=int(d.get("h",100));P.fu=int(d.get("fu",0));P.st=d.get("st")!=null;P.lv=d.get("lv")!=null;var t=Time.get_unix_time_from_system();P.rub=t+float(d.rb) if d.get("rb") else 0.0;P.imu=t+float(d.im) if d.get("im") else 0.0;P.sabe=true
+	P.slot=clampi(int(d.get("s",0)),0,3);P.fem=1 if int(d.get("fe",0)) else 0;P.vis=Pessoa.vis_ok(d.get("vi"),P.slot);P.nv=int(d.get("v",1));P.h=int(d.get("h",100));P.fu=int(d.get("fu",0));P.st=d.get("st")!=null;P.lv=d.get("lv")!=null;var t=Time.get_unix_time_from_system();P.rub=t+float(d.rb) if d.get("rb") else 0.0;P.imu=t+float(d.im) if d.get("im") else 0.0;P.ini=bool(d.get("c"));P.sabe=true
 	if P.p:veste(P)
 	else:pronto(P)
 func lugares(v:Array)->void:
@@ -87,8 +87,9 @@ func quadro(dt:float)->void:
 			if P.modo==1 and P.mA==0 and P.tem and P.jv:P.pul=Barcos.comeca_pul(P.p,1 if P.cu!=null else 0)
 			else:P.pul={}
 			P.mA=P.modo
-		if P.gc>=0 and int(a[7])!=P.gc:P.golpe=0.0
-		P.gc=int(a[7]);if P.golpe>=0:P.golpe+=dt/.48;if P.golpe>=1:P.golpe=-1.0
+		if P.gc>=0 and int(a[7])!=P.gc:bateu(P)
+		P.gc=int(a[7]);P.gu-=dt;if P.golpe>=0:
+			P.golpe+=dt/P.gT;if P.golpe>=1:P.golpe=-1.0
 		var pn_=floori(P.passo/PI);P.passo+=dt*Pessoa.cadencia(P.vel)
 		if P.on and P.modo==0 and P.vel>.6 and floori(P.passo/PI)!=pn_ and Vector2(P.x-jogo.pos.x,P.z-jogo.pos.z).length()<24:jogo.sn.em("passo_"+("madeira" if jogo.M.no_pier(P.x,P.z) and P.y>.9 or jogo.M.piso(P.x,P.z,P.y,P.y)>-50 else jogo.chao_som(P.x,P.z)),P.x,P.z,24,.9)
 		var vy=(P.y-P.yA)/maxf(dt,.004) if P.tem else 0.0;P.yA=P.y;P.tem=true;P.vy=lerpf(P.vy,vy,1-exp(-dt*14))
@@ -101,6 +102,7 @@ func quadro(dt:float)->void:
 					var o=Barcos.cam_sb(s.t,s.a,s.b);P.p.position=Vector3(o[0],o[1],o[2]);P.p.basis=Basis(Vector3.UP,atan2(s.b.x-s.a.x,s.b.z-s.a.z));if P.po:Barcos.pose_sobe(P.p,s.b.y-s.a.y,s.t,firme(40,P.k))
 					P.alto=P.p.position+Vector3(0,2.32,0);continue
 				P.sb=null
+		if P.modo!=0 and P.p.fer!="":P.p.mao("")
 		if P.modo==1 and P.jv and P.bar.mod:no_barco(P,P.bar,P.vel>.1,dt)
 		elif P.modo==2:
 			P.fn=fposmod(P.fn+dt*Pessoa.ritmo(P.vel),1.0);if P.po:P.p.nado(M,Vector3(P.x,0,P.z),P.yaw,P.vel,P.fn,t,P.k*30/(1+P.k*30))
@@ -109,13 +111,35 @@ func quadro(dt:float)->void:
 			var y=P.y
 			if cr!=null or bh!=null:y=M.onda(P.x,P.z,t)+(float(bh[0]) if bh!=null else .5)
 			else:y=maxf(P.y,M.chao_de(P.x,P.z,P.y+.3)-.4) if M.viz.size() else P.y
-			P.p.position=Vector3(P.x,y,P.z);P.p.basis=Basis(Vector3.UP,P.yaw)
+			var av=0.0;if P.golpe>=0 and P.no:av=clampf(Vector2(P.no.x-P.x,P.no.z-P.z).length()-(.98+P.no.r*.4 if P.gn=="lenha" else P.no.r*.84+1.2 if P.gn=="pedra" else P.no.r*.75+.62),-.3,.95)*Mundo.ss(.04,.42,P.golpe)*(1-Mundo.ss(.68,1,P.golpe))
+			P.p.position=Vector3(P.x+sin(P.yaw)*av,y,P.z+cos(P.yaw)*av);P.p.basis=Basis(Vector3.UP,P.yaw);P.p.mao((P.gf if P.gu>0 else na_mao(P)) if P.dc<70 else "",P.f&1024>0 and P.dc<70)
 			if P.po and leme_de(P)==null:
 				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao_de(P.x,P.z,P.y+.3)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
-				if P.golpe>=0:P.p.mistura("soco",P.golpe,1.0-Mundo.ss(1.0,3.5,P.vel)*.5,false)
+				if P.golpe>=0:P.p.gesto(P.gn,P.golpe,P.vel)
 				P.p.poe(firme(40.0,P.k))
 		P.alto=P.p.position+Vector3(0,2.32,0) if P.modo!=2 else Vector3(P.x,M.onda(P.x,P.z,t)-1.45+2.32,P.z)
 	jogo.br.leva();carona(dt)
+# ───────── o que a pessoa leva na mão, pelo que o servidor conta dela (os mesmos números do navegador)
+const ESPK=["espada2","machado2","espada2","lanca","espada2","machado2","lanca","espada2"]      # as armas dos chefes, na ordem de Mundo.ESPK, com o desenho mais parecido até a parte 6
+func na_mao(P:Par)->String:
+	var f=P.f;if f&8:return "arco"
+	if f&16777216:return ""
+	var e=(f>>16)&255;if e>0 and e<=ESPK.size():return ESPK[e-1]
+	return "enxada" if f&8192 else "pa" if f&16384 else("espada2" if f&512 else "espada") if f&256 else "machado" if f&64 else ""
+# bateu: em uma planta ou pedra que está na frente dela, ou no ar
+func bateu(P:Par)->void:
+	P.golpe=0.0;P.no=null;var q=1e9;var fx=sin(P.yaw);var fz=cos(P.yaw);if P.dc<60:
+		for I in M.viz:
+			if Vector2(P.x-I.x,P.z-I.z).length()>I.m.r*1.5:continue
+			for k in I.m.pl.size():
+				var p=I.m.pl[k];var dx=I.x+p[1]-P.x;var dz=I.z+p[3]-P.z;if absf(dx)>5 or absf(dz)>5 or Coleta.T.TIPOS[p[0]].get("mao"):continue
+				var d=sqrt(dx*dx+dz*dz);if d>p[6]+2.1 or not I.vivo[k] and not jogo.co.indo(I,k):continue
+				var s=d-(dx*fx+dz*fz)/maxf(d,.01)*1.8;if s<q:q=s;P.no=jogo.co.de(I,k)
+	if P.no:P.gn=Coleta.GOL[Coleta.T.TIPOS[P.no.t].item];P.gT=.85;P.gf="machado" if P.gn=="lenha" else "picareta" if P.gn=="pedra" else ""
+	else:
+		P.gT=.48;P.gf=na_mao(P);var o=Pessoa.OF.get(P.gf,-1);P.comb=(P.comb+1)%3 if jogo.uT-P.tG<1.7 else 0;P.tG=jogo.uT;P.gn="estoca" if o==15 else "cava" if P.gf=="pa" else "pedra" if P.gf=="enxada" else "lutaM%d"%P.comb if P.gf.begins_with("machado") else "lutaE%d"%P.comb if o>=0 else["soco","soco1","soco2"][P.comb]
+		if P.dc<28:jogo.sn.em("golpe_espada" if P.gf.begins_with("espada") else "golpe_pesado" if o>=0 else "golpe_leve",P.x,P.z,28)
+	P.gu=2.2
 # no leme ou no remo do barco b
 func no_barco(P:Par,b,rema:bool,dt:float)->void:
 	if P.pul.size():

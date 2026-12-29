@@ -34,7 +34,8 @@ func le()->void:
 			var c=l.substr(b+2).split(" ");if c.size()<13:continue
 			var n=l.substr(a+1,b-a-1);for q in NOME:if n.begins_with(q):n=NOME[q];break
 			novo[l.substr(0,a)]=[n,int(c[11])+int(c[12])];nu[l.substr(0,a)]=int(c[36]) if c.size()>36 else 0
-		elif fase==1 or fase==-1:if l.is_valid_int():fr.append(int(l)/1e6)
+		elif fase==1 or fase==-1:
+			if l.is_valid_int():fr.append(int(l)/1e6)
 		else:gp.append(l.strip_edges())
 # em palavras. n: quantas linhas do programa mostrar
 func texto(n:=8)->String:

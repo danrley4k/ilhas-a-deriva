@@ -85,7 +85,7 @@ func largo(t:String,s:float,w:float,f:Font)->Array:
 	return l
 func ret()->Rect2:return r_
 func mede()->void:
-	visible=ui.tl=="jogo" and ui.E.has("cht") and not ui.jogo.carr and ui.jogo.vis==null and ui.pn.modo=="" and ui.jogo.tst==null
+	visible=ui.tl=="jogo" and ui.E.has("cht") and not ui.jogo.carr and ui.jogo.vis==null and not ui.janela() and ui.jogo.tst==null
 	if not visible:
 		campo.visible=false;return
 	var W=ui.LW;var H=ui.LH;var pc=ui.fmt=="pc";var pe=ui.fmt=="pe";var v=ui.E.vida.r;var mt=ui.mc.liga();var y0=146.0 if pe else 117.0;var x0=6.0 if pe else 5.0 if not pc else 12.0
@@ -156,7 +156,7 @@ func alto()->float:
 	return linhas[-1].r.end.y if linhas[-1].has("m") else 20.0*linhas[0].p.size()
 var ve_:=""
 func _process(dt:float)->void:
-	var k="%s%s%s%s%s%s"%[ui.tl,ui.jogo.carr,ui.jogo.vis==null,ui.pn.modo,ui.jogo.tst==null,ui.mc.liga()];if k!=ve_:ve_=k;mede();queue_redraw();corpo.queue_redraw()
+	var k="%s%s%s%s%s%s"%[ui.tl,ui.jogo.carr,ui.jogo.vis==null,ui.janela(),ui.jogo.tst==null,ui.mc.liga()];if k!=ve_:ve_=k;mede();queue_redraw();corpo.queue_redraw()
 	if not visible:return
 	if tCala>0:tCala-=dt;if tCala<=0:cala="";muda()
 	if calma>0 and not aberta:calma-=dt;if calma<=0:queue_redraw()

@@ -39,7 +39,7 @@ func faz()->void:
 			for i in 26:J.get_viewport().disable_3d=i<22;J.cy=.25;await q(1);var b=J.pos;ve=[b+Vector3(3.0,1.9,-2.0),b+Vector3(-.2,.1,-.3)]
 			await foto();await q(8);await foto()
 		if m=="barco":
-			var b=br.meu;var a=b.ponto(0,1.2 if not b.K.nau else 0.0);J.pos=Vector3(a.x,b.y+b.K.a+.1,a.y);J.nada=false;await q(70);print("[e] ac ",ac());br.usa();for i in 400:if not br.bordo:await q(1)
+			var b=br.meu;var a=b.ponto(0,1.2 if not b.K.nau else 0.0);J.pos=Vector3(a.x,b.y+b.K.a+.1,a.y);J.nada=false;await q(70);print("[e] ac ",ac());J.co.usa();for i in 400:if not br.bordo:await q(1)
 			J.ui.joy=Vector2(0,1)
 			for i in ns:
 				J.get_viewport().disable_3d=i<ns-4;await q(1);var c=Vector3(b.x,0,b.z);var f=Vector3(sin(b.yaw),0,cos(b.yaw));var l=Vector3(f.z,0,-f.x);var e=b.K.c if b.K.nau else 2.5;ve=[c+f*e*float(J.args.get("vf","1.6"))+l*(e*1.5+2.5)+Vector3(0,e*.5+1.2,0),c-f*e*.6]

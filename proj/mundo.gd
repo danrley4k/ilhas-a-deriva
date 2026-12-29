@@ -3,7 +3,7 @@ class_name Mundo extends RefCounted
 const CEL=1.5;const W=1550.0;const TX=2480;const NEBLINA=1475.0
 static var ML:={};static var LG:=[]       # moldes de ilha (o número do servidor; de 100 em diante, os das ilhas onde mora mais gente) e os lugares do mar
 class Ilha extends RefCounted:
-	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null;var lar:Lar=null;var co:=[];var coT:=0.0;var sol:=[];var seg:=[];var deq=null;var qd:=[];var coc=null;var cq=null;var chg:=[];var gr:=[];var cap:={};var capS:="[]";var bauL=null;var mu:={};var mua:={};var mur:=[];var rm:=0;var rg:=0      # lar: a casa montada por peças. rm e rg: molde e tamanho, como vêm do servidor
+	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null;var lar:Lar=null;var co:=[];var coT:=0.0;var sol:=[];var seg:=[];var deq=null;var qd:=[];var coc=null;var cq=null;var chg:=[];var cxs:=[];var lg:={};var gr:=[];var cap:={};var capS:="[]";var bauL=null;var mu:={};var mua:={};var mur:=[];var rm:=0;var rg:=0      # lar: a casa montada por peças. rm e rg: molde e tamanho, como vêm do servidor
 	func altura(px:float,pz:float)->float:
 		var gx=(px-x-m.x0)/CEL;var gz=(pz-z-m.x0)/CEL;var a=int(floor(gx));var b=int(floor(gz));var N:int=m.N
 		if a<0 or b<0 or a>=N-1 or b>=N-1:return -12.0
@@ -49,7 +49,7 @@ static func molde(r)->int:
 	var g=mini(3,int(r.get("g",0)));if g>0 and ML.has(m) and ML[m].casa:m=100+m*4+g
 	return m if ML.has(m) else -1
 func poe(r)->Ilha:
-	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.co=[];I.sol=[];I.seg=[];I.deq=null;I.qd=[];I.gr=[];I.coc=null;I.cq=null;I.chg=[];I.cap={};I.capS="[]";I.bauL=null;I.mu={};I.mua={};I.mur=[];I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta();if I.m.pier:I.sol=Obras.postes(I.m.pier)
+	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.co=[];I.sol=[];I.seg=[];I.deq=null;I.qd=[];I.gr=[];I.coc=null;I.cq=null;I.chg=[];I.cxs=[];I.lg={};I.cap={};I.capS="[]";I.bauL=null;I.mu={};I.mua={};I.mur=[];I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta();if I.m.pier:I.sol=Obras.postes(I.m.pier)
 	I.rm=int(r.m);I.rg=int(r.get("g",0));if I.m==null:I.lar=null
 	# lugar vazio vem sem o "e"
 	var e=r.get("e");if e==null:e=[0,0,0]

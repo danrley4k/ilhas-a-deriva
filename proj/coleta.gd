@@ -1,0 +1,545 @@
+class_name Coleta extends Node3D
+# coletar: cortar árvore, quebrar pedra, pegar do chão, bater, o que vai na mão, comer e beber, a barra de cinco lugares e as coisas soltas no chão. As mesmas contas do jogo no navegador; quem decide é o servidor
+static var T:={}      # nomes, comidas, ferramentas (ferramentas/itens.js)
+var jogo;var MAO:="";var BAR:=[null,null,null,null,null];var NAB:={};var eq:=[];var lido:="";var visto:=false
+static func le()->void:if T.is_empty():T=JSON.parse_string(FileAccess.get_file_as_string("res://g/itens.json"))
+func _init()->void:le()
+func F()->Dictionary:var f=jogo.J.get("f");return f if f is Dictionary else {}
+func inv(k:String)->int:var i=jogo.J.get("inv");return int(i.get(k,0)) if i is Dictionary else 0
+static func n1(v)->float:return float(v) if v is float or v is int else 0.0
+# "3 troncos", "1 comida"
+static func nome(k:String,n:int)->String:return "%d %s"%[n,T.plu[k] if n!=1 and T.plu.has(k) else T.nome.get(k,k)]
+static func maiusc(t:String)->String:return t.substr(0,1).to_upper()+t.substr(1)
+# ───────── equipamento: [id, qual, raridade, usos, em uso, melhoria]
+const FEMI=["Picareta","Espada","Lança","Lâmina","Adaga","Enxada","Pá","Vara","Armadura","Corda","Luvas","Calça","Botas"]
+static func femi(n:String)->bool:return n.get_slice(" ",0) in FEMI
+static func eqs(l)->Array:
+	var r=[];if l is Array:for e in l:if T.EQUIP.has(e[1]):r.append({"id":int(e[0]),"k":str(e[1]),"r":int(e[2]),"u":int(e[3]),"on":bool(e[4]),"m":int(n1(e[5])) if e.size()>5 else 0,"s":int(n1(e[6])) if e.size()>6 else 0,"b":int(n1(e[7])) if e.size()>7 else 0})
+	return r
+static func fam(e:Dictionary)->String:return T.EQUIP[e.k].f
+static func dur(k:String,r:int)->int:return roundi(float(T.EQUIP[k].get("u",0))*float(T.RARO[r].x))
+static func inteiro(e:Dictionary)->bool:return e.u<0 or e.u>1
+static func nome_k(k:String,r:int)->String:return T.NOMES_R[k][r] if T.NOMES_R.has(k) else T.OBRAS[k].n if T.OBRAS.has(k) else k
+static func raro_n(k:String,r:int)->String:return (["comum","incomum","rara"] if femi(T.OBRAS[k].n) else["comum","incomum","raro"])[r]
+static func nome_e(e:Dictionary)->String:return nome_k(e.k,e.r) if T.NOMES_R.has(e.k) else T.OBRAS[e.k].n+("" if e.u<0 else " "+raro_n(e.k,e.r))+(" +%d"%e.m if e.m else "")
+static func quebr(n:String)->String:return " quebrad"+("a" if femi(n) else "o")+("s" if n.begins_with("Luvas") or n.begins_with("Botas") else "")
+static func usos(e:Dictionary)->String:return "" if e.u<0 else "%d de %d usos"%[e.u,dur(e.k,e.r)] if inteiro(e) else quebr(T.OBRAS[e.k].n).substr(1)
+static func ico_e(e:Dictionary)->String:var k="%s_%d"%[e.k,e.r];return k if e.r and Interface.tem_ico(k) else e.k
+func em_uso(f:String):
+	for e in eq:if e.on and fam(e)==f:return e
+	for e in eq:if fam(e)==f:return e
+	return null
+func tem_fam(f:String)->bool:return bool(F().get(f,0)) or em_uso(f)!=null
+# a arma que vale agora: a escolhida, ou a melhor que houver
+func arma()->String:
+	var f=F();if MAO=="soco":return MAO
+	if MAO!="" and(T.DANO.has(MAO) or MAO=="especial") and f.get(MAO):return MAO
+	for k in["especial","espada","lanca","machado"]:if f.get(k):return k
+	return "soco"
+static func nv_pic(f:Dictionary)->int:return 3 if f.get("picareta3") else 2 if f.get("picareta2") else 1 if f.get("picareta") else 0
+const ESPV={"espfogo":"espada2","sabre":"espada2","adaga":"espada2","lamina":"espada2","martelof":"machado2","machadog":"machado2","arpao":"lanca","lancav":"lanca"}      # as armas dos chefes ainda não têm o próprio desenho (parte 6)
+func desenho(w:String)->String:
+	var f=F();match w:
+		"espada":return "espada2" if f.get("espada2") else "espada"
+		"machado":return "machado2" if f.get("machado2") else "machado"
+		"picareta":return["picareta","picareta","picareta2","picareta3"][nv_pic(f)]
+		"especial":return ESPV.get(str(f.get("especial")),"espada2")
+		"lanca","enxada","pa":return w
+	return ""
+func na_mao_e():
+	var w=arma();if w=="soco":return null
+	var e=em_uso(w);return e if e and e.on and inteiro(e) else null
+# ───────── a conta mudou: a barra, o que está na mão, o nível
+var ultNM:=-1;var tNM:=-9.0
+func eu(era)->void:
+	eq=eqs(jogo.J.get("eq"));var a="user://barra%s.json"%jogo.args.get("conta","")
+	if lido!=a:
+		lido=a;MAO="";BAR=[null,null,null,null,null];NAB={};var d=JSON.parse_string(FileAccess.get_file_as_string(a)) if FileAccess.file_exists(a) else null
+		if d is Dictionary and d.get("bar") is Array and d.bar.size()==5:BAR=d.bar;MAO=str(d.get("mao",""));for k in d.get("nab",[]):NAB[k]=1
+	var n0=Interface.nivel(era)[0] if era!=null else 0;var n=Interface.nivel(float(jogo.J.get("xp",0)))[0]
+	if n0 and n>n0:jogo.som("nivel");jogo.ui.avisa("Nível %d!"%n,"Você ficou mais forte.",2.6)
+	arruma()
+func arruma()->void:
+	var e=na_mao_e();var i=e.id if e else 0;var t=jogo.uT
+	if i!=int(n1(F().get("mao",0))) and(i!=ultNM or absf(t-tNM)>3):ultNM=i;tNM=t;jogo.rd.manda({"a":"nm","id":i})
+	var m=false
+	for f in T.FERRA:
+		if tem_fam(f):
+			if f in BAR or NAB.has(f):continue
+			var q=BAR.find(null);if q<0 and f in["arco","cantil"]:
+				q=BAR.find("");if q<0:for j in range(4,-1,-1):if not BAR[j] in T.FERRA:q=j;break
+			NAB[f]=1;if q>=0:BAR[q]=f
+			m=true
+		elif NAB.has(f) or f in BAR:
+			NAB.erase(f);if f in BAR:BAR[BAR.find(f)]=null
+			m=true
+	for k in T.ITENS:
+		if inv(k)>0 and not k in BAR:
+			var q=BAR.find(null);if q<0:break
+			BAR[q]=k;m=true
+	if m:guarda()
+	jogo.ui.pai.queue_redraw();if jogo.mo.ab:jogo.mo.monta()
+func guarda()->void:var f=FileAccess.open("user://barra%s.json"%jogo.args.get("conta",""),FileAccess.WRITE);if f:f.store_string(JSON.stringify({"mao":MAO,"bar":BAR,"nab":NAB.keys()}))
+func conta(k:String):
+	if k=="arco":return int(n1(jogo.J.get("fl",0)))
+	if k=="cantil":return maxi(0,int(n1(jogo.J.get("ag",0))))
+	return null if k in T.FERRA else inv(k)
+func precisa(k:String)->bool:
+	if k=="cantil":return conta(k)>0 and jogo.sede<60
+	if inv(k)<=0:return false
+	return jogo.sede<60 if k in["coco","melancia"] else T.COME.has(k) and jogo.fome<60
+func segura(k:String)->bool:return k in T.FERRA and k==arma()
+func usados()->int:
+	var s=int(n1(F().get("eqn",0)));for k in T.ITENS:s+=ceili(inv(k)/20.0)
+	return s
+func cabe()->int:return 30 if F().get("mochila") else 20
+func cabe_mais(k:String)->int:return maxi(0,cabe()-usados())*20+(20-inv(k)%20)%20
+func cheia()->bool:
+	if usados()<cabe():return false
+	jogo.ui.avisa("Mochila cheia","Volte e guarde o que já achou.",1.8);return true
+func usa_barra(i:int)->void:
+	var k=BAR[i];if jogo.estado!="jogo":return
+	if k==null or k=="":jogo.mo.abre();return
+	if k in T.FERRA:pega_fer(k)
+	elif T.COME.has(k) or T.CRU.has(k):come(k)
+	else:jogo.mo.abre()
+func pega_fer(k:String)->void:
+	if not F().get(k):
+		if tem_fam(k):var e=em_uso(k);var n=T.OBRAS[e.k].n;jogo.som("erro");jogo.ui.avisa(n+quebr(n),"Conserte na bigorna: na forja ou no Navio Mercante.",2.6)
+		return
+	if k=="cantil":bebe();return
+	if k in["arco","vara","corda"]:jogo.ui.avisa({"arco":"O arco","vara":"A vara","corda":"A corda"}[k]+" ainda não está no aplicativo","Chega em uma das próximas atualizações.",2.6);return
+	MAO=k;guarda();jogo.som("pega");arruma()
+func solta_mao()->void:MAO="soco";guarda();jogo.som("pega");arruma()
+# ───────── comer e beber
+var bo=null
+func vida_max()->float:return 140.0 if F().get("lar") else 100.0
+func come(k:String)->void:
+	if inv(k)<=0:return
+	if T.CRU.has(k):jogo.ui.avisa("Carne crua" if k=="carne" else "Peixe cru","Asse na fogueira antes de comer.",2.2);return
+	var c=T.COME.get(k);var mx=vida_max();if c==null or(jogo.sede if c.s>c.f else jogo.fome)>97 and not(c.v>=T.CURA and jogo.hp<mx):return
+	jogo.fome=minf(100,jogo.fome+c.f);jogo.sede=minf(100,jogo.sede+c.s)
+	if jogo.hp<mx:
+		var n=roundi(minf(mx-jogo.hp,c.v));jogo.hp=minf(mx,jogo.hp+c.v);if n>0:jogo.ui.ganha("vida","+%d vida"%n,1.7)
+	jogo.J.inv[k]=inv(k)-1;jogo.rd.manda({"a":"k","k":k});jogo.sn.toca("come_coco" if k=="coco" else "come",1,.8 if k=="assada" else 1.0);if k=="coco":jogo.som("bebe")
+	boca("come",k);arruma()
+func bebe()->void:
+	if conta("cantil")<=0:jogo.ui.avisa("Cantil vazio","Encha no coletor de chuva da sua ilha.",2.4);return
+	if jogo.sede>97:jogo.ui.avisa("Você está sem sede","",1.4);return
+	jogo.J.ag=conta("cantil")-1;jogo.sede=minf(100,jogo.sede+35);jogo.rd.manda({"a":"bk"});jogo.som("bebe");boca("bebe","cantil");arruma()
+func boca(n:String,k:String)->void:
+	if jogo.golpe>=0:return
+	bo={"n":n,"k":k,"t":0.0,"T":1.75 if n=="bebe" else 1.7,"b":0,"r":.128 if n=="bebe" else minf(.085,float(T.cit.get(k,["",.08])[1])*.95)}
+# a boca e o gesto, por cima da passada. Chamado por main.pose antes de P.poe
+func pose(P:Pessoa,dt:float)->void:
+	if bo!=null:
+		bo.t+=dt;var f=bo.t/bo.T;if f>=1 or jogo.golpe>=0 or jogo.pega>=0 or jogo.nada:bo=null;P.larga_boca()
+		else:
+			var q=int(jogo.cfg.q);P.boca(bo.n,f,jogo.cs.ob_.item(bo.k,q),Casas.mt(q),bo.r)
+			if bo.n=="come" and bo.b<3 and f>[.32,.53,.74][bo.b] and P.itm.visible:bo.b+=1;var o=P.itm.global_position;jogo.br.ag.solta(o.x,o.y,o.z,Color(T.cit.get(bo.k,["#c79458"])[0]),6 if q else 3,{"e":.04,"f":.45,"vy":.30,"g":-6,"s":.0085,"v":.45,"k":5})
+	if jogo.golpe>=0:P.gesto(gn,jogo.golpe,jogo.vel)
+# quanto o corpo dá um passo até o alvo, para a ferramenta encostar nele (só no desenho)
+func avanco()->float:
+	var t=jogo.golpe if jogo.golpe>=0 else jogo.pega;var a=alvo if jogo.golpe>=0 else pegaEm;if t<0 or a==null:return 0.0
+	var d=Vector2(a.x-jogo.pos.x,a.z-jogo.pos.z).length();var r=a.r;var D=.98+r*.4 if gn=="lenha" else r*.84+1.2 if gn=="pedra" else r*.75+.62 if gn=="fruta" else .98
+	if jogo.golpe<0:D=.98
+	return clampf(d-D,-.3,.95)*Mundo.ss(.04,.42,t)*(1-Mundo.ss(.68,1,t))
+var pegaEm=null
+# ───────── o que aparece na mão agora
+var guard:=-1.0;var ferG:=""
+func veste(P:Pessoa)->void:
+	var b=jogo.br;var livre=jogo.nada or b.bordo or b.pil!=null or b.sb!=null or b.aqui()!=null and b.pul.size()>0;var n=""
+	if not livre:
+		if bo!=null:pass
+		elif jogo.golpe>=0 or guard>0:n=ferG
+		elif jogo.pega<0:n=desenho(arma())
+	elif bo!=null:bo=null;P.larga_boca()
+	P.mao(n,bool(F().get("escudo",0)) and not jogo.nada)
+# ───────── bater
+var cd:=0.0;var alvo=null;var gn:="soco";var gT:=.48;var bateu:=true;var soou:=true;var comb:=0;var tG:=-9.0;var sg=null
+const GOL={"madeira":"lenha","bordo":"lenha","pedra":"pedra","ferro":"pedra","ouro":"pedra","obsidiana":"pedra","fibra":"fruta"}
+const SOMP={"madeira":"machada","bordo":"machada","pedra":"pedra","ferro":"ferro","ouro":"ouro","obsidiana":"obsidiana","fibra":"fibra"}
+func falta(t:String)->String:
+	var k=T.TIPOS[t];var f=F();var i=k.item
+	if k.get("mao"):return ""
+	if k.get("mac") and not f.get("machado2"):return "Precisa do machado de ferro"
+	if i=="madeira" and not f.get("machado"):return "Precisa de um machado"
+	if i=="pedra" and not f.get("picareta"):return "Precisa de uma picareta"
+	if int(k.get("pic",0))>nv_pic(f):return "Precisa da picareta de ouro" if int(k.pic)>2 else "Precisa da picareta de ferro"
+	return ""
+func bate(no=null)->void:
+	var b=jogo.br;if jogo.estado!="jogo" or jogo.golpe>=0 or jogo.nada or cd>0 or b.bordo or b.pil or b.sb:return
+	var w=arma()
+	if no:
+		var q=falta(no.t);if q!="":jogo.ui.avisa(q,"Faça em Criar.",2.2);return
+		var i=T.TIPOS[no.t].item;gn=GOL[i];gT=T.LIDA;cd=T.LIDA+.1;alvo=no;ferG=desenho("machado") if gn=="lenha" else desenho("picareta") if gn=="pedra" else ""
+	else:
+		alvo=escolhe();gT=.48;cd=.54;ferG=desenho(w);var o=Pessoa.OF.get(ferG,-1)
+		comb=(comb+1)%3 if jogo.uT-tG<1.7 else 0;tG=jogo.uT
+		gn="estoca" if o==15 else "pedra" if w=="enxada" else "cava" if w=="pa" else("lutaM%d"%comb if o==13 and ferG.begins_with("machado") else "lutaE%d"%comb if o>=0 else["soco","soco1","soco2"][comb])
+		if w=="pa":gT=1.0;cd=1.05
+		jogo.som("golpe_espada" if ferG.begins_with("espada") else "golpe_pesado" if w in["machado","picareta","enxada"] else "golpe_leve")
+	if alvo:jogo.yaw=atan2(alvo.x-jogo.pos.x,alvo.z-jogo.pos.z)
+	bateu=false;soou=no==null;guard=2.2;jogo.golpe=0.0;jogo.pega=-1;jogo.rd.ngolpe+=1
+# quem o golpe acerta: bicho ou pessoa que não é do grupo, na frente de quem bate
+func escolhe():
+	var p:Vector3=jogo.pos;var fx=sin(jogo.yaw);var fz=cos(jogo.yaw);var al=1.3 if arma()=="lanca" else .4;var m=null;var md=1e9;var ag=Time.get_unix_time_from_system()
+	for P in jogo.gt.l.values():
+		if not P.on or P.p==null or P.modo==1 or P.ini or P.n in jogo.grupo or P.imu>ag or float(jogo.J.get("xp",0))<T.INICIANTE:continue
+		var dx=P.x-p.x;var dz=P.z-p.z;var d=sqrt(dx*dx+dz*dz);if d>2.5+al:continue
+		var s=d-(dx*fx+dz*fz)/maxf(d,.01)*1.8-1.4;if s<md:md=s;m={"P":P,"x":P.x,"z":P.z,"r":.4}
+	if m:return m
+	for a in jogo.gd.l.values():
+		if a.m>0 or a.jp==jogo.rd.eu or a.mas:continue
+		var dx=a.x-p.x;var dz=a.z-p.z;var d=sqrt(dx*dx+dz*dz);if d>2.3+al:continue
+		var f=(dx*fx+dz*fz)/maxf(d,.01);if f<(.55 if a.dn==1 else 0.0) and d>.7:continue
+		if d-f*1.5<md:md=d-f*1.5;m={"g":a,"x":a.x,"z":a.z,"r":.4}
+	return m
+func acerta()->void:
+	var a=alvo;if a==null:return
+	var p:Vector3=jogo.pos;var ag=jogo.br.ag
+	if a.has("t"):
+		if not a.I.vivo[a.k]:return
+		jogo.rd.manda({"a":"b","i":a.I.i,"n":a.k});sacode(a.I,a.k);jogo.som(SOMP[T.TIPOS[a.t].item])
+		var x=a.x+(p.x-a.x)*.35;var z=a.z+(p.z-a.z)*.35;colhi=[Vector3(x,a.y+.7,z),a.y+.12,jogo.uT];lascas(a,x,a.y,z)
+	elif a.has("g"):
+		var g=a.g;if not jogo.gd.l.has(g.id) or Vector2(g.x-p.x,g.z-p.z).length()>3.8:return
+		jogo.rd.manda({"a":"gb","id":g.id,"w":arma()});jogo.som("acerto_carne");g.dor=.22;jogo.gd.voz(g,1.0);ag.solta(g.x,g.y+[.35,.55,.55,.6,.95,.3,.2][g.k],g.z,Color("fff1c9"),6,{"f":2.6,"s":.05});colhi=[Vector3(g.x,g.y+.5,g.z),g.y+.1,jogo.uT]
+	elif a.has("P"):
+		var P=a.P;if Vector2(P.x-p.x,P.z-p.z).length()>3.6:return
+		jogo.rd.manda({"a":"p","id":P.id,"w":arma()});jogo.som("acerto_carne");ag.solta(P.x,P.y+1.2,P.z,Color("fff1c9"),7)
+# ───────── lascas, folhas e poeira
+func folhas(x:float,y:float,z:float,n:int,e:float,f:float)->void:
+	for i in 3:jogo.br.ag.solta(x,y,z,Color(["6fb93c","86c944","5aa638"][i]),ceili(n/3.0),{"k":4,"e":e*2,"f":f*.9,"vy":f*1.1,"g":-2.4,"s":.075,"v":1.6})
+func bordo(x:float,y:float,z:float,n:int,e:float,f:float)->void:
+	for i in 2:jogo.br.ag.solta(x,y,z,Color(["c8402a","e2502c"][i]),ceili(n/2.0),{"k":4,"e":e*2,"f":f*.6,"vy":f*.5,"g":-1.4,"s":.08,"v":2.4})
+func lascas(a:Dictionary,x:float,y:float,z:float)->void:
+	var ag=jogo.br.ag;var i=T.TIPOS[a.t].item;var k=a.s;var t=a.t
+	if i in["madeira","bordo"]:
+		ag.solta(x,y+1.1,z,Color("d98a63" if i=="bordo" else "e2b87c"),9,{"s":.055,"f":3.4,"vy":2.6,"q":y+.08,"v":1})
+		var pa=1.2 if t=="palma" else 0.0;if t!="seca":ag.solta(a.x+pa*cos(a.ry),y+4.6*k,a.z-pa*sin(a.ry),Color("ffffff" if t=="pinheiro" else "e2502c" if t=="bordo" else "6fbb52"),2 if t=="bordo" else 5,{"e":1.8,"f":.9,"vy":-.2,"g":-2.2,"s":.07,"v":1.7})
+		if t=="bordo":bordo(a.x,y+3*k,a.z,4,1.6*k,.5)
+	elif i=="fibra":folhas(a.x,y+.55*k,a.z,6,.55*k,1.5);ag.solta(x,y+.7,z,Color("f0303f"),3,{"s":.05,"f":1.4,"vy":2.4,"g":-8,"q":y+.05})
+	else:
+		ag.solta(x,y+.6,z,Color(T.COR[t]),8,{"s":.07,"f":3.6,"vy":3,"q":y+.08,"v":1});ag.solta(x,y+.65,z,Color("ffe9a0"),7,{"s":.03,"f":5.5,"vy":2.4,"g":-7,"v":.3})
+# o que foi colhido pula do lugar
+var colhi=null
+func ganho(k:String,n:int)->void:
+	if colhi and jogo.uT-colhi[2]<1.5 and jogo.cfg.q>0:var c=T.cit.get(k,["#c79458",.08]);var o:Vector3=colhi[0];jogo.br.ag.solta(o.x,o.y,o.z,Color(c[0]),mini(n,4),{"e":.5,"f":1.2,"vy":3.4,"s":c[1],"fixo":1,"v":1,"q":colhi[1]})
+	jogo.ui.ganha(k,"+"+nome(k,n))
+# ───────── as plantas e pedras perto
+func de(I,k:int)->Dictionary:var p=I.m.pl[k];return {"I":I,"k":k,"t":str(p[0]),"x":I.x+p[1],"y":p[2]-I.sink,"z":I.z+p[3],"ry":float(p[4]),"s":float(p[5]),"r":float(p[6])}
+# solto: [o que se pega do chão mais perto, até 2 m]; preso: [árvore, pedra ou arbusto ao alcance]
+func perto()->Array:
+	var p:Vector3=jogo.pos;var a=null;var qa=2.0;var b=null;var qb=3.2
+	for I in jogo.M.viz:
+		if I.sink>4 or Vector2(p.x-I.x,p.z-I.z).length()>I.m.r*1.8:continue
+		var X=p.x-I.x;var Z=p.z-I.z;var P=I.m.pl
+		for k in P.size():
+			var q=P[k];var dx=q[1]-X;if dx>3.2 or dx<-3.2:continue
+			var dz=q[3]-Z;if dz>3.2 or dz<-3.2 or not I.vivo[k]:continue
+			var d=sqrt(dx*dx+dz*dz)
+			if T.TIPOS[q[0]].get("mao"):
+				if d<qa:qa=d;a=[d,I,k]
+			elif d<qb and d<q[6]+1.7:qb=d;b=[d,I,k]
+	return [a,b]
+func lugar(x:float,z:float)->Callable:return func():return Vector2(x,z)
+# o que dá para fazer aqui: o mais perto entre os barcos, o chão e as plantas. Árvore, pedra ou arbusto, só quando não há mais nada
+func acao()->Variant:
+	var br=jogo.br;var m=br.acao();if br.bordo or br.pil or br.sb or jogo.J.is_empty():return m
+	var L=[];if m:L.append(m)
+	var p:Vector3=jogo.pos;var no_b=br.aqui()!=null
+	var pt=perto() if not no_b else [null,null]
+	if pt[0] and absf(p.y-(pt[0][1].m.pl[pt[0][2]][2]-pt[0][1].sink))<2.2:
+		var o=de(pt[0][1],pt[0][2]);var i=T.TIPOS[o.t].item
+		L.append({"q":pt[0][0]*.8,"r":"Pegar","i":i,"a":1.0,"p":lugar(o.x,o.z),"f":func():if o.I.vivo[o.k]:pega(o.x,o.z);jogo.rd.manda({"a":"b","i":o.I.i,"n":o.k});jogo.som("pega")})
+	for q in coisas(p,no_b):L.append(q)
+	m=null;for o in L:if m==null or o.q<m.q:m=o
+	if (m==null or m.get("f")==null) and pt[1] and not jogo.nada:
+		var o=de(pt[1][1],pt[1][2]);var c=T.CORTE[T.TIPOS[o.t].item];var fa=falta(o.t)
+		if fa!="":return {"q":9.0,"r":c[0],"i":c[1],"fa":fa,"fb":"Faça em Criar."}
+		return {"q":9.0,"r":c[0],"i":c[1],"rep":o,"a":1.0 if o.t=="arbusto" else o.r*.85+.75,"p":lugar(o.x,o.z),"f":bate.bind(o)}
+	return m
+# o gesto de abaixar e pegar
+func pega(x:float,z:float)->void:
+	jogo.pega=0.0;jogo.golpe=-1.0;guard=.9;ferG="";pegaEm={"x":x,"z":z,"r":.3};jogo.yaw=atan2(x-jogo.pos.x,z-jogo.pos.z);var h=jogo.M.chao_de(x,z,jogo.pos.y+.3);colhi=[Vector3(x,h+.7,z),h+.1,jogo.uT]
+# as mochilas e os montes do chão, as caixas e a água
+func coisas(p:Vector3,no_b:bool)->Array:
+	var L=[]
+	for b in BOL.values():
+		var d=Vector2(b.x-p.x,b.z-p.z).length();if d>(3.1 if b.cx else 2.2) or absf(b.y-p.y)>2.8:continue
+		var l=b.l;var id=b.id;L.append({"q":d,"r":"Abrir" if b.cx else "Pegar","i":"bau" if b.cx else str(b.eq[-1][0]) if b.eq.size() and l.is_empty() else ico_(l[0]) if l.size()==1 else "mao" if b.it else "mochila","a":1.2 if b.cx else 1.0,"p":lugar(b.x,b.z),"f":func():
+			if not b.cx:pega(b.x,b.z)
+			else:jogo.som("abre")
+			jogo.rd.manda({"a":"m","id":id})})
+	if no_b:return L
+	# o baú da própria ilha, e os outros que a pessoa pôs
+	if jogo.minha>=0 and jogo.area and jogo.area.i==jogo.minha:
+		var I=jogo.area;var B=[[I.bauL[0],I.bauL[1],I.bauL[2],0]] if I.bauL else []
+		for o in I.co:if o[1]=="bau2":B.append([float(o[2]),I.lar.piso(o[2],o[3],99.0,99.0,-99.0) if I.lar and int(n1(o[8]) if o.size()>8 else 0)>0 else I.altura(I.x+o[2],I.z+o[3]),float(o[3]),int(o[0])])
+		for b in B:
+			var x=I.x+float(b[0]);var z=I.z+float(b[2]);var d=Vector2(x-p.x,z-p.z).length();var q=b[3];if d<2.1 and absf(p.y-float(b[1])+I.sink)<1.8:L.append({"q":d,"r":"Abrir","i":"bau","a":1.4,"p":lugar(x,z),"f":func():jogo.yaw=atan2(x-jogo.pos.x,z-jogo.pos.z);jogo.mo.abre_bau(q)})
+	for I in jogo.M.viz:
+		if I.m==null or Vector2(p.x-I.x,p.z-I.z).length()>I.m.r*1.9:continue
+		for c in I.cxs:
+			if c.ab:continue
+			var x=I.x+c.x;var z=I.z+c.z;var d=Vector2(x-p.x,z-p.z).length();if d<2.1 and I.sink<1.2:L.append({"q":d,"r":"Abrir","i":"bau","a":1.2,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"c","i":I.i,"c":c.i});jogo.som("abre");jogo.br.ag.solta(x,I.altura(x,z)-I.sink+.9,z,Color("ffd35c"),14,{"vy":4})})
+		var lg=I.lg.get("chuva");if lg:
+			var x=I.x+float(lg[0]);var z=I.z+float(lg[1]);var d=Vector2(x-p.x,z-p.z).length()
+			if d<2.6 and absf(float(lg[3])-I.sink-p.y)<2.6:L.append({"q":d,"r":"Beber","i":"sede","a":1.8,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"ag"});jogo.som("agua")})
+		if jogo.area==I:
+			for o in I.co:
+				if o[1]!="tanque":continue
+				var x=I.x+float(o[2]);var z=I.z+float(o[3]);var d=Vector2(x-p.x,z-p.z).length();if d>2.4:continue
+				var g=float(n1(o[6])) if o.size()>6 else 0.0
+				if g>=.05 and jogo.sede<97:L.append({"q":d,"r":"Beber","i":"sede","a":2.0,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"tq"});jogo.som("bebe")})
+				else:L.append({"q":d+50.6,"r":"Tanque","i":"chuva","fa":"Tanque vazio" if g<.05 else "Tanque com %d%% de água"%roundi(g*100),"fb":"Ele enche quando chove."})
+	return L
+static func ico_(k:String)->String:return "m"+k.substr(2) if k.begins_with("s:") and T.MUDA.has(k.substr(2)) else k.substr(2) if k.begins_with("s:") else k
+# tocou no botão (ou tecla E): segurar repete, em árvore e pedra
+func usa()->void:
+	var o=acao();sg=o.get("rep") if o else null;jogo.br.usa(o)
+# ───────── o que o servidor conta
+func recebe(t:String,d:Dictionary)->void:
+	match t:
+		"n":nat(d)
+		"g":
+			for k in d.g:ganho(k,int(d.g[k]))
+			if d.g.get("perola") or d.g.get("ouro") or d.g.get("obsidiana"):jogo.som("brilho")
+			elif d.g.get("metal") or d.g.get("ferro"):jogo.som("tilinta")
+			elif d.get("c"):jogo.som("pega")
+		"cheia":
+			if d.get("g"):for k in d.g:jogo.ui.ganha(k,nome(k,int(d.g[k]))+" no chão",1.9,"ffb84d")
+			if absf(jogo.uT-tCh)>25:tCh=jogo.uT;jogo.ui.avisa("Mochila cheia","O que não cabe cai no chão e some em 4 minutos." if d.get("g") else "Guarde os itens no baú da sua ilha.",2.6)
+		"sm":var mu=T.MUDA.has(d.k);var n=int(d.n);jogo.ui.ganha("m"+d.k if mu else d.k,"+%d %s de %s"%[n,("mudas" if n>1 else "muda") if mu else("sementes" if n>1 else "semente"),T.MUDA[d.k] if mu else str(T.PLANTA.get(d.k,d.k)).to_lower()])
+		"pa":jogo.som("pega")
+		"eqg":
+			var k=str(d.k);var r=int(n1(d.get("r",0)));if MAO=="soco" and T.EQUIP.has(k) and T.EQUIP[k].f in["espada","lanca","machado","especial"]:MAO="";guarda()
+			jogo.som("raro" if r else "pega");jogo.ui.ganha(ico_e({"k":k,"r":r}),"+"+nome_k(k,r));if r:jogo.ui.avisa(nome_e({"k":k,"r":r,"u":1,"m":0}),"Estava na caixa! Dura muito mais." if d.get("cx") else "",3.2)
+		"qp":var n=T.OBRAS[d.k].n;jogo.som("alerta");jogo.ui.avisa(n+" quase quebrando","%s: se acabar, quebra de vez. Conserte na bigorna ou faça %s."%["Ela é comum" if femi(n) else "Ele é comum","outra" if femi(n) else "outro"],3.6)
+		"qb":var n=nome_k(d.k,int(n1(d.get("r",0))));jogo.som("quebrou");jogo.ui.avisa(n+quebr(n),"O reserva da mochila já entrou no lugar." if d.get("o") else "Quebrou de vez. Faça %s."%("outra" if femi(n) else "outro") if d.get("s") else "Está na mochila. Conserte na bigorna: na forja ou no Navio Mercante.",4.2)
+		"bo":poe_bolsa(d.b)
+		"bx":tira_bolsa(int(d.id))
+		"c":
+			var I=jogo.M.L[int(d.i)];if int(d.c)<I.cxs.size():I.cxs[int(d.c)].ab=true
+		"rs":ressaca(int(d.get("s",0)),int(n1(d.get("n",0))))
+var tCh:=-99.0
+func ressaca(s:int,n:int)->void:
+	if s<0:return
+	if s==0:jogo.som("onda");jogo.ui.avisa("A ressaca passou","O mar levou %d %s do chão"%[n,"item" if n==1 else "itens"],4.0)
+	elif s>10:jogo.som("agua");jogo.ui.avisa("Ressaca a caminho","Em 1 minuto o mar leva o que está solto no chão.",6.0)
+	else:jogo.som("conta");jogo.ui.avisa(str(s),"Ressaca chegando: pegue do chão o que for seu.",1.1)
+# alguém bateu em uma planta ou pedra, ou ela cresceu de novo
+const ALTAS=["palma","arvore","bordo","pinheiro","seca"]
+func nat(d:Dictionary)->void:
+	var I=jogo.M.L[int(d.i)];if I.m==null:return
+	var k=int(d.n);if k>=I.vivo.size():return
+	var a=de(I,k);var D=Vector2(a.x-jogo.pos.x,a.z-jogo.pos.z).length();var i=T.TIPOS[a.t].item;var solto=T.TIPOS[a.t].get("mao")!=null;var ag=jogo.br.ag
+	if d.get("v"):
+		if not I.vivo[k]:jogo.il.planta(I,k,true);if D<120:an.append({"m":"nas","t":0.0,"a":a})
+		return
+	if int(n1(d.get("q",0)))!=jogo.rd.eu and D<70 and not solto:
+		sacode(I,k);if D<45:jogo.sn.em(SOMP[i],a.x,a.z,45)
+		if a.t!="arbusto":ag.solta(a.x,a.y+1,a.z,Color(T.COR[a.t]),7)
+	var alta=a.t in ALTAS
+	if float(d.get("h",0))>0:
+		if alta and D<60:corte(a.t)
+		return
+	if not I.vivo[k]:return
+	var cai_=alta and D<300 and desenhada(I)
+	if not solto:
+		if alta:jogo.sn.em("madeira" if cai_ else "arvore",a.x,a.z,95,.6 if cai_ else 1.0)
+		elif a.t!="arbusto":jogo.sn.em("quebra",a.x,a.z,55)
+	I.vivo[k]=0;I.junta();an=an.filter(func(e):return e.a.I!=I or e.a.k!=k)
+	if cai_:
+		cai(a,float(n1(d.get("y",0))));if a.t=="palma" and D<70:ag.solta(a.x+1.2*cos(a.ry)*a.s,a.y+5.3*a.s,a.z-1.2*sin(a.ry)*a.s,Color("7d5230"),5,{"e":.7,"f":1.2,"vy":.4,"s":.17*a.s,"fixo":1,"v":2.2,"q":a.y+.16})
+	elif D<70 and desenhada(I):
+		an.append({"m":"mur","t":0.0,"a":a})
+		if solto:ag.solta(a.x,a.y+.15,a.z,Color(T.COR[a.t]),4,{"s":.05,"f":1.6})
+		elif a.t=="arbusto":folhas(a.x,a.y+.5*a.s,a.z,13 if D<30 else 5,.8*a.s,2)
+		else:ag.solta(a.x,a.y+.5,a.z,Color(T.COR[a.t]),16,{"s":.15,"f":4})
+	else:some(I,k)
+# está caindo ou sumindo agora
+func indo(I,k:int)->bool:return an.any(func(e):return e.m in["cai","mur"] and e.a.I==I and e.a.k==k)
+func desenhada(I)->bool:var n=jogo.il.nos.get(I.i);return n!=null and n.perto!=null
+func some(I,k:int)->void:var n=jogo.il.nos.get(I.i);if n and n.perto:jogo.il.mostra(n,k,false)
+# ───────── movimentos: sac treme, mur some, nas cresce, cai tomba
+var an:=[]
+func sacode(I,k:int)->void:
+	for e in an:if e.m=="sac" and e.a.I==I and e.a.k==k:e.t=.35;return
+	an.append({"m":"sac","t":.35,"a":de(I,k)})
+func corte(t:String)->Mesh:
+	var c="res://g/corte/%s_%d.res"%[t,3 if jogo.ultra() else int(jogo.cfg.q)]
+	if ResourceLoader.has_cached(c):return load(c)
+	if CP.has(c):return CP[c]
+	if ResourceLoader.load_threaded_get_status(c)==ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:ResourceLoader.load_threaded_request(c)
+	elif ResourceLoader.load_threaded_get_status(c)==ResourceLoader.THREAD_LOAD_LOADED:CP[c]=ResourceLoader.load_threaded_get(c);return CP[c]
+	return null
+static var CP={}
+const HC=.30;const TQ0=.30;const TQC=1.22;const TQF=3.4
+func cai(a:Dictionary,dir:float)->void:
+	var I=a.I;var n=jogo.il.nos[I.i];var L=n.mapa.get(a.k,[]);var c=corte(a.t);var g=Node3D.new();n.raiz.add_child(g)
+	for e in L:
+		var o=e[0];var mm:MultiMesh=o.multimesh;if mm.mesh==null:continue
+		var nm=mm.mesh.resource_path.get_file();var so=o.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;var lo=o.get_meta("lo") if o.has_meta("lo") else null
+		if nm.begins_with("cocos") or not so and(lo==null or int(lo[1])!=0 or str(lo[0])!="arv"):continue
+		var b=MultiMesh.new();b.transform_format=MultiMesh.TRANSFORM_3D;b.use_colors=mm.use_colors;b.use_custom_data=mm.use_custom_data;b.mesh=mm.mesh if so or c==null else c;b.instance_count=1
+		var t0=o.get_meta("t0") if o.has_meta("t0") else mm;b.set_instance_transform(0,t0.get_instance_transform(e[1]));if b.use_colors:b.set_instance_color(0,t0.get_instance_color(e[1]))
+		if b.use_custom_data:b.set_instance_custom_data(0,t0.get_instance_custom_data(e[1]))
+		var x=MultiMeshInstance3D.new();x.multimesh=b;x.material_override=o.material_override;x.cast_shadow=o.cast_shadow;x.layers=o.layers;x.visible=not so or jogo.sombra;x.extra_cull_margin=2.0;g.add_child(x)
+	some(I,a.k);var h=HC*a.s;var R=float(T.RAIO[a.t][0]);var l=R*a.s*1.3;var rc={"palma":.35,"seca":.25}.get(a.t,.85);var gy=maxf(jogo.M.alt(a.x+sin(dir)*l,a.z+cos(dir)*l),-.25)
+	an.append({"m":"cai","t":.001,"a":a,"no":g,"d":dir,"R":R,"fa":clampf(PI/2-atan((gy+rc*a.s-(a.y+h))/l),1.05,1.95)})
+	var q=Color(T.CASCA[a.t]).srgb_to_linear();var b0=Color("8d7355").srgb_to_linear();var v=[q.r/b0.r,q.g/b0.g,q.b/b0.b];var me=(v[0]+v[1]+v[2])/3
+	if TOC.size()>=20:TOC.pop_front()
+	TOC.append({"a":a,"t":0.0,"k":1.0,"d":dir,"r":float(T.RC[a.t])/.265,"c":Color(sqrt(lerpf(me,v[0],.3)),sqrt(lerpf(me,v[1],.3)),sqrt(lerpf(me,v[2],.3)))});tTc=0
+func anima(dt:float)->void:
+	if an.is_empty():return
+	var fica=[]
+	for e in an:
+		var a=e.a;var n=jogo.il.nos.get(a.I.i);if n==null or n.perto==null or a.I.m==null:
+			if e.has("no") and is_instance_valid(e.no):e.no.queue_free()
+			continue
+		var B=Vector3(a.x-a.I.x,a.y+a.I.sink,a.z-a.I.z);var X=Transform3D(Basis.IDENTITY,B)
+		match e.m:
+			"sac":
+				e.t-=dt;var k=maxf(0,e.t)*.28;if a.I.vivo[a.k]:mexe(n,a.k,X*Transform3D(Basis.from_euler(Vector3(sin(e.t*48)*k,0,cos(e.t*40)*k)),-B))
+				if e.t>0:fica.append(e)
+			"mur":
+				e.t+=dt;var k=1-e.t/.28;if k<=0:some(a.I,a.k);continue
+				mexe(n,a.k,X*Transform3D(Basis.from_scale(Vector3.ONE*k),-B));fica.append(e)
+			"nas":
+				e.t+=dt;var k=minf(1,e.t/1.2);var u=k-1;var q=maxf(.02,1+2.4*u*u*u+1.4*u*u) if a.t=="arbusto" else maxf(.02,k);if a.I.vivo[a.k]:mexe(n,a.k,X*Transform3D(Basis.from_scale(Vector3.ONE*q),-B))
+				if k<1:fica.append(e)
+			"cai":
+				if tomba(e,dt,B):fica.append(e)
+				else:e.no.queue_free()
+	an=fica
+func mexe(n,p:int,X:Transform3D)->void:
+	for e in n.mapa.get(p,[]):
+		var k=e[0];if not k.has_meta("t0"):var b=k.multimesh.duplicate();k.set_meta("t0",k.multimesh);k.multimesh=b
+		k.multimesh.set_instance_transform(e[1],X*k.get_meta("t0").get_instance_transform(e[1]))
+# estala, tomba ganhando velocidade, bate, balança, fica deitada e vira lenha
+func tomba(e:Dictionary,dt:float,B:Vector3)->bool:
+	var a=e.a;var t0=e.t;e.t+=dt;var t=e.t;var d=e.d;var s=a.s;var sd=sin(d);var cdd=cos(d);var ag=jogo.br.ag;var M=jogo.M;var R=e.R;var D=Vector2(jogo.pos.x-a.x,jogo.pos.z-a.z).length();var ang=0.0;var es=0.0;var k=1.0;var ac=func(v):return t0<v and t>=v
+	if t<TQ0:ang=.075*Mundo.ss(0,TQ0,t)+.010*sin(t*85)*(1-t/TQ0)
+	elif t<TQC:ang=.075+(e.fa-.075)*pow((t-TQ0)/(TQC-TQ0),2.5)
+	else:var u=t-TQC;ang=e.fa-.10*absf(sin(PI*u/.36))*exp(-u*3.4);es=.30*Mundo.ss(0,.28,u)
+	if t>TQF:k=1-Mundo.ss(.04,.24,t-TQF)
+	if t<TQC+1.2 or t>TQF:
+		var h=HC*s;var u=Vector3(sd*sin(ang),cos(ang),cdd*sin(ang));var o=Vector3(sd*es*s-u.x*h,h*(1-es*1.6)-u.y*h,cdd*es*s-u.z*h)
+		e.no.transform=Transform3D(Basis(Vector3(cdd,0,-sd),ang)*Basis.from_scale(Vector3.ONE*maxf(1e-3,k)),B+o)*Transform3D(Basis.IDENTITY,-B)
+	if ac.call(TQC-.80):jogo.sn.em("arvore",a.x,a.z,95)
+	if D<70:
+		var fo=2 if a.t=="bordo" else 0 if a.t=="seca" else 3 if a.t=="pinheiro" else 1;var X=func(l):return a.x+sd*l*s
+		var Z=func(l):return a.z+cdd*l*s
+		var cx=X.call(sin(ang)*R*1.25);var cy=a.y+cos(ang)*R*s*1.25+.3;var cz=Z.call(sin(ang)*R*1.25);var pe=D<30
+		if ac.call(.05):ag.solta(a.x,a.y+HC*s+.05,a.z,Color("e2b87c"),8 if pe else 4,{"s":.06,"f":2.6,"vy":1.8,"v":.9})
+		if t>.1 and t<TQC and randf()<dt*(20 if pe else 8):
+			if fo==2:bordo(cx,cy,cz,1,1,1)
+			elif fo==1:folhas(cx,cy,cz,1,1.2*s,.8)
+			else:ag.solta(cx,cy,cz,Color(("ffffff" if randf()<.5 else "2f7a55") if fo else "5a4c47"),1,{"e":1.6 if fo else .4,"s":.05,"f":.8,"vy":.6,"g":-4,"v":1.2})
+		if ac.call(TQC):
+			var y=maxf(M.alt(X.call(R*1.2),Z.call(R*1.2)),-.1);var po=Color("eafcff") if y<M.onda(X.call(R*1.2),Z.call(R*1.2),jogo.uT) else Color("d9c48d")
+			for i in 4:var l=.8+i*R*.42;ag.solta(X.call(l),maxf(M.alt(X.call(l),Z.call(l)),-.1)+.12,Z.call(l),po,5 if pe else 2,{"e":.7,"f":1.9,"vy":.9,"g":-1.2,"s":.13,"c":1.8,"v":.8,"a":.75})
+			if fo==2:bordo(X.call(R*1.35),y+1,Z.call(R*1.35),22,1.7,2)
+			elif fo==3:ag.solta(X.call(R*1.1),y+1,Z.call(R*1.1),Color("2f7a55"),12 if pe else 5,{"e":2.6,"f":1.9,"vy":2,"g":-6,"s":.05,"v":1.1});ag.solta(X.call(R*1.3),y+.8,Z.call(R*1.3),Color.WHITE,10,{"e":2.4,"f":1.6,"vy":1.6,"g":-3,"s":.10,"c":1.2,"v":1})
+			elif fo:folhas(X.call(R*1.35),y+.9,Z.call(R*1.35),16 if pe else 7,1.5*s,1.9)
+			if D<16:jogo.br.tremor=maxf(jogo.br.tremor,.13*(1-D/16))
+		if ac.call(TQF):
+			var yy=func(l):return maxf(M.alt(X.call(l),Z.call(l)),-.1)+.45
+			for i in 6:var l=.4+i*R*.34;ag.solta(X.call(l),yy.call(l),Z.call(l),Color("d3a870") if i%2 else Color(T.COR[a.t]),5 if pe else 2,{"e":.7,"f":2.4,"vy":2.3,"s":.11,"v":.9});ag.solta(X.call(l),yy.call(l)-.2,Z.call(l),Color("cdbb98"),3 if pe else 1,{"e":.8,"f":1.2,"vy":1,"g":-.8,"s":.17,"c":1.6,"v":.7,"a":.7})
+			for l in[R*.95,R*1.35,R*1.7]:
+				if fo==2:bordo(X.call(l),yy.call(l)+.3,Z.call(l),9,1.3,1.8)
+				elif fo==3:ag.solta(X.call(l),yy.call(l)+.3,Z.call(l),Color("2f7a55") if l>R else Color.WHITE,9 if pe else 4,{"e":1.9,"f":1.8,"vy":2,"g":-6,"s":.07,"v":1})
+				elif fo:folhas(X.call(l),yy.call(l)+.3,Z.call(l),10 if pe else 4,1.3*s,1.9)
+	return t<TQF+.4
+# ───────── tocos: ficam dois minutos e meio, ou até a árvore crescer de novo
+var TOC:=[];var tTc:=0.0;var mt:MultiMeshInstance3D=null
+func tocos(dt:float)->void:
+	if TOC.is_empty():
+		if mt and mt.visible:mt.visible=false
+		return
+	var an_=false;for o in TOC:
+		o.t+=dt;if o.t>150 or o.a.I.m==null or o.a.k<o.a.I.vivo.size() and o.a.I.vivo[o.a.k]:o.k-=dt*1.4;an_=true
+	tTc-=dt;if tTc>0 and not an_:return
+	tTc=.4;TOC=TOC.filter(func(o):return o.k>0 and Vector2(o.a.x-jogo.pos.x,o.a.z-jogo.pos.z).length()<160 and not(o.t>3 and jogo.M.piso(o.a.x,o.a.z,o.a.y+1,o.a.y+1)>o.a.y+.12))
+	if mt==null:mt=MultiMeshInstance3D.new();mt.multimesh=MultiMesh.new();mt.multimesh.transform_format=MultiMesh.TRANSFORM_3D;mt.multimesh.use_colors=true;mt.multimesh.use_custom_data=true;mt.multimesh.instance_count=20;mt.custom_aabb=AABB(Vector3(-2000,-200,-2000),Vector3(4000,400,4000));add_child(mt)
+	var q=int(jogo.cfg.q);mt.multimesh.mesh=load("res://g/fer/toco_%d.res"%q);mt.material_override=load("res://g/lambert_%d.tres"%q);mt.visible=TOC.size()>0;mt.multimesh.visible_instance_count=TOC.size()
+	for i in TOC.size():
+		var o=TOC[i];var a=o.a;var k=Mundo.ss(0,1,o.k);var s=a.s*o.r*k+1e-4;mt.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3.UP,o.d).scaled_local(Vector3(s,a.s*k+1e-4,s)),Vector3(a.x,a.y-.4*(1-k),a.z)));mt.multimesh.set_instance_color(i,o.c);mt.multimesh.set_instance_custom_data(i,Color(0,0,0,0))
+# ───────── as mochilas de quem caiu e os montes de coisas no chão
+var BOL:={}
+func poe_bolsa(b:Array)->void:
+	var id=int(b[0]);tira_bolsa(id);var it=b[4] if b.size()>4 and b[4] is Dictionary else null;var l=[]
+	if it:for k in T.ITENS:if int(n1(it.get(k,0)))>0:l.append(k)
+	if it:for k in it:if k.begins_with("s:") and int(n1(it[k]))>0:l.append(k)
+	var eq_=b[6] if b.size()>6 and b[6] is Array else [];if l.is_empty() and eq_.size():l=[]
+	var x=float(b[1]);var z=float(b[2]);var h=float(b[5]) if b.size()>5 and b[5]!=null else null
+	BOL[id]={"id":id,"x":x,"z":z,"y":h if h!=null else 0.0,"h":h,"n":Rede.limpa(str(b[3])),"it":it,"l":l,"eq":eq_,"cx":b.size()>7 and bool(b[7]),"no":null,"q":-1,"c":0.0,"tc":-99.0}
+func tira_bolsa(id:int)->void:
+	if BOL.has(id):
+		if BOL[id].no:BOL[id].no.queue_free()
+		BOL.erase(id)
+func bolsas()->void:
+	var p:Vector3=jogo.pos;var M:Mundo=jogo.M;var t=jogo.uT
+	for b in BOL.values():
+		var D=Vector2(b.x-p.x,b.z-p.z).length();if D>120:
+			if b.no:b.no.visible=false
+			continue
+		if b.no==null:b.no=Node3D.new();add_child(b.no)
+		var q=int(jogo.cfg.q) if D<22 else 0;if b.q!=q:monta(b,q)
+		# o chão embaixo dele é medido a cada meio segundo; a onda, só para o que está na beira da água
+		b.no.visible=true;if absf(t-b.tc)>.5:b.tc=t;b.c=M.chao_de(b.x,b.z,(b.h+.4) if b.h!=null else 99.0)
+		var c=b.c;var a=M.onda(b.x,b.z,t)-.12 if c<1.1 else -99.0;var ag=a>c;b.y=a if ag else c;b.no.position=Vector3(b.x,b.y,b.z);b.no.rotation=Vector3(sin(t*1.3+b.id)*.13 if ag else 0.0,t*.6 if not b.cx else float(b.id),cos(t*1.1+b.id)*.13 if ag else 0.0)
+# até quatro coisas em volta, ou a mochila de quem caiu
+func monta(b:Dictionary,q:int)->void:
+	var l=["bau"] if b.cx else ["mochila"] if b.it==null else b.l.slice(maxi(0,b.l.size()-4));var ms=[]
+	for e in b.eq:if l.size()<5 and b.it!=null and not str(e[0]) in l:l.append(str(e[0]))
+	for k in l:
+		# ferramenta e arma: a mesma da mão, deitada. Móvel: um baú pequeno
+		var f="escudo" if k=="escudo" else ESPV.get(k,k);if Pessoa.OF.has(f) or k=="escudo":ms.append(Pessoa.ferr(f,mini(q,2)));continue
+		if k.begins_with("m_"):ms.append(load("res://g/il/bau.res"));continue
+		var n=ico_mo(k);var m=load("res://g/il/bau.res") if k=="bau" else jogo.cs.ob_.item(n,q);if m==null:return
+		ms.append(m)
+	for f in b.no.get_children():f.queue_free()
+	for i in ms.size():
+		var n=MeshInstance3D.new();n.mesh=ms[i];n.material_override=load("res://g/lambert_%d.tres"%q) if b.cx else Casas.mt(q);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if jogo.sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;b.no.add_child(n)
+		if b.cx:var tp=n.duplicate();tp.mesh=load("res://g/il/tampa.res");tp.position=Vector3(0,.66,-.4);b.no.add_child(tp)
+		var p=ms[i].resource_path;var mv=p.ends_with("/bau.res") and not b.cx;var fe=p.begins_with("res://g/fer/");if mv:n.material_override=load("res://g/lambert_%d.tres"%q);n.scale=Vector3.ONE*.5
+		if ms.size()>1:var a=i*TAU/ms.size();n.transform=Transform3D(Basis.from_scale(Vector3.ONE*(.5 if mv else .72)),Vector3(cos(a)*.27,0,sin(a)*.27))
+		if fe:var ab=ms[i].get_aabb();n.material_override=Pessoa.tinta(mini(q,2),[0,0,0,0,0,0],0);n.transform=Transform3D(Basis(Vector3.BACK,PI/2)*Basis(Vector3.UP,.6),n.position+Vector3(0,.07,0))*Transform3D(Basis.IDENTITY,-ab.get_center())
+	b.q=q
+# ───────── as caixas do tesouro das ilhas: a tampa levanta quando alguém pega tudo
+var CXN:=[];var tCx:=0.0
+func caixas(dt:float)->void:
+	tCx-=dt;if tCx<=0:
+		tCx=.35;var fica=[]
+		for e in CXN:
+			if e.I.m!=null and e.c in e.I.cxs and Vector2(e.no.position.x-jogo.pos.x,e.no.position.z-jogo.pos.z).length()<140:fica.append(e)
+			else:e.c.erase("no");e.no.queue_free()
+		CXN=fica
+		for I in jogo.M.viz:
+			for c in I.cxs:
+				if c.has("no") or Vector2(I.x+c.x-jogo.pos.x,I.z+c.z-jogo.pos.z).length()>125:continue
+				var g=Node3D.new();var mt_=load("res://g/lambert_%d.tres"%int(jogo.cfg.q));var l=[];for q in["bau","tampa"]:var n=MeshInstance3D.new();n.mesh=load("res://g/il/%s.res"%q);n.material_override=mt_;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if jogo.sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;g.add_child(n);l.append(n)
+				l[1].position=Vector3(0,.66,-.4);g.position=Vector3(I.x+c.x,I.altura(I.x+c.x,I.z+c.z)-.03-I.sink,I.z+c.z);g.rotation.y=c.ry;c.no=1;add_child(g);var k=1.0 if c.ab else 0.0;l[1].rotation.x=-k*1.9;CXN.append({"I":I,"c":c,"no":g,"t":l[1],"k":k})
+	for e in CXN:
+		if e.I.sink>0:e.no.position.y=e.I.altura(e.no.position.x,e.no.position.z)-.03-e.I.sink
+		if e.c.ab and e.k<1:e.k=minf(1,e.k+dt*2.4);e.t.rotation.x=-Mundo.ss(0,1,e.k)*1.9
+func ico_mo(k:String)->String:return "saquinho" if k.begins_with("s:") else k
+func limpa()->void:
+	for i in BOL.keys():tira_bolsa(i)
+	for e in CXN:e.no.queue_free()
+	CXN=[];an=[];TOC=[];bo=null;alvo=null;sg=null;colhi=null
+# ───────── cada quadro
+func quadro(dt:float)->void:
+	cd-=dt;guard-=dt
+	if jogo.golpe>=0:
+		var g0=jogo.golpe;jogo.golpe+=dt/gT
+		if not soou and g0<.3 and jogo.golpe>=.3:soou=true;jogo.som("golpe_pesado")
+		if not bateu and jogo.golpe>.5:bateu=true;acerta()
+		if jogo.golpe>=1:jogo.golpe=-1.0
+	if sg!=null:
+		var ac=jogo.ui.ac;if not sg.I.vivo[sg.k] or ac==null or ac.get("rep")==null or ac.rep.k!=sg.k or ac.rep.I!=sg.I:sg=null
+		elif cd<=0 and jogo.br.ir==null:usa()
+	anima(dt);tocos(dt);bolsas();caixas(dt)

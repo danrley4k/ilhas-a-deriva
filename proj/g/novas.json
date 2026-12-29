@@ -158,5 +158,10 @@
 "n": "0.9.1",
 "d": "29/12",
 "t": "Menu novo com abas: Jogo, Gráfico, Som, Controles e Conta. Ranking, quem está jogando e a lista de atualizações. Todos os sons do jogo, com volume separado. Tamanho dos botões."
+},
+{
+"n": "0.10.0",
+"d": "29/12",
+"t": "Agora dá para coletar: cortar árvores, quebrar pedras, pegar coisas do chão, abrir a mochila e os baús, comer e beber. As ferramentas aparecem na mão de todos."
 }
 ]

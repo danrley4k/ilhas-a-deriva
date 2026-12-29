@@ -12,13 +12,13 @@ func faz()->void:
 	for i in 3:
 		if ac()=="Subir":break
 		await s(.3)
-	br.usa();for i in 5:await s(.4);st("sobe")
+	J.co.usa();for i in 5:await s(.4);st("sobe")
 	print("[e] convés até perto do leme ",await ate(b.ponto(0,-1.0),.6,5));st("convés")
 	print("[e] leme ",await ate(b.ponto(K.ass.x,K.ass.z+1.0),.6,6));st("perto do leme")
-	br.usa();for i in 4:await s(.5);st("leme")
+	J.co.usa();for i in 4:await s(.5);st("leme")
 	J.ui.joy=Vector2(0,1);for i in 12:await s(1);st("navega")
 	J.ui.joy=Vector2(1,.8);for i in 5:await s(1);st("vira")
-	J.ui.joy=Vector2.ZERO;await s(4);st("solta");br.usa();await s(1);st("de pé")
+	J.ui.joy=Vector2.ZERO;await s(4);st("solta");J.co.usa();await s(1);st("de pé")
 	print("[e] proa ",await ate(b.ponto(0,K.c*.6),.6,8));st("proa")
 	print("[e] cabine ",K.cab," porao ",b.pora," poco ",b.poco," cabi ",b.cabi)
 	for w in[-.3,-.5,-.6,-.7,-.8]:print("[e] w ",w," ",await ate(b.ponto(0,K.c*w),.5,4));st("popa")
