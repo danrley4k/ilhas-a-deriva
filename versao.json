@@ -1,12 +1,12 @@
 {
- "n": 501,
- "nome": "0.4.1",
+ "n": 502,
+ "nome": "0.4.2",
  "base": 5,
- "arq": "pacotes/501.pck",
- "tam": 133924,
- "sha": "a347c92da6b3fd6315b376c97e6aa9f0191e6d5462d8257576433ca834819b15",
- "ass": "tNk/KpFU9cfUTRg2o98IONJSiH8bXnGxrEELx1n8/+4vjfUd6vRBiZcIILwG5kAsYnjK8eJx2QiKekfFnJO5nS37sVmKk4W0n7By2b6qnKqbNZpZE37h43U+sI7WZl5qev3KXVET7q0jwlBLPds50kp5ryh01WKggItI348ZwG8snLWnpv4GWGKsSaNsgFoP7hNJfpp8WhfHXlFIPlVR2W+U6qxusHDvYO8mSMRXo5mj90UYHEaZcTDqMybMpbty7S+9rbYP4hpxMpK0uZia55eCBfNi+rOPjp8lWvCfVH4VypxZtQXzgnrJU6wKwK+1ObzYqhSxanXQ3hH1iG2c4w==",
+ "arq": "pacotes/502.pck",
+ "tam": 133828,
+ "sha": "fe90453235bbbd93c89954fcf7f0e6794a802a8af54256b02704c9e84cc81a4a",
+ "ass": "hOw3eqTqsmZ1VMMyb2w0uqk9Q1uNiHRhyXJnVaZtniid93RTUndqWZcytJ93huRCXUceTDgxvBbZ9YSW8d5o+l0Rq122IJ0MiI3XZuWEa9yAu13R7EC6MlAfV/YgpW5DNvNj9H7RR+vP74pSuH/nL+Tf4CowdTbeYDOoMHWa9x5G4DJR/75qZlWo4/gzjEIwCtvPv5g8M2SWQGqhSt091i2uRP8EO7UtWCkKLEhUWqBH+7bvYrTtvlkJ7haMN5KRbEqdzP0il1EUH863QqCqhJzi3u54y3s2LkXK7icGvXV7mKERGJmQR7YDYjhIsElGm2YqVj42edgRQ9hP5D5TDQ==",
  "p": 74,
  "livre": true,
- "txt": "Corrigida a queda de FPS perto das casas. Chat local, global e de amigos."
+ "txt": "A tela não pisca mais: a nitidez automática se acerta na tela de carregar."
 }
