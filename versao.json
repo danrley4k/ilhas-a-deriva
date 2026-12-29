@@ -1,12 +1,12 @@
 {
- "n": 523,
- "nome": "0.8.11",
+ "n": 524,
+ "nome": "0.9.0",
  "base": 5,
- "arq": "pacotes/523.pck",
- "tam": 3940352,
- "sha": "b708fbeed2cbdfbe30f686cf98ae0802478091e55e22635dc4534abd67340497",
- "ass": "XPmxE4iymvGhpj2gaqMS1iVkxZyFfE5ZVZn21tkiDev0tZwtbG/TwO8l0sVotwkSUHM630L6N2dP2cC0Bg8y6VeRq1dMjo97Lyggk6ddiN/0NCCoB47wr5JBmBltFkWmDqIsPpIYag9leR77Q7/97s8a6j5MvKzY/Tcb0/Qa9CyOwdWR0WKIFNgyHqQAZHGAp/S6rUO2fcraFF3v0uEcTOcDkkKJ+ZKpuEkySVcrhUPCKXrGS5iaycJH4HRItJNmzXqvSmfzTHPKkNdduEq6amuTEhA7rbEdITqEiW/vG1/ErGGBPSzwHPhEUFfCACAJX/inAb0jJvPx6BbgZllbEg==",
+ "arq": "pacotes/524.pck",
+ "tam": 6602660,
+ "sha": "e677192ab022068a55d7c793b6c693c105ac2a27bbe20d20447188e9f18d4445",
+ "ass": "KQOo5e1h1uhT5PSVphNeEfg848h4prVbQkh2W7oL34062n/NFoU+tNR99tQ62AdbmP8ht8/vc5kgQGIPbWmhG0305v/84BGfSlYj9geRzDn3v1lySyaCdZvTO3MLZyfhW93OCSU5SbvqE4V6nYF2KL7faQM1zZlb4rf17he+YuFk7M1CF+gxsC6HGEpe94sDjT35jpKWSGvUZRs0x03gWYWLtZSgKmHuTar5EJ7CgFW9+Tpc9ofrjWF6pLJ07HzfW36eVxFRzlybJF9wGsAwo7RhYmD7wQ7TJ+1P/Mtgg+OYhWN7usaAWStbVaiy9x38WJARTRAA0B6i1CCCgBH38g==",
  "p": 74,
  "livre": true,
- "txt": "Nuvens da Ultra mais naturais: base macia, bordas que se desfazem e as de longe na névoa. Vento mais calmo."
+ "txt": "Ultra: todas as árvores novas, folha por folha. O brilho da lua no mar some quando a nuvem passa na frente. Corrigido o buraco no mar em volta da ilha que afunda."
 }
