@@ -1,6 +1,8 @@
 #include "comum.gdshaderinc"
 global uniform vec4 g_rj;global uniform vec4 g_pl;global uniform vec4 g_vt;
 uniform float gd=0.0;uniform float gf=0.24;
+// troca suave entre dois modelos: entre x e y metros este aparece (z 1) ou encolhe (z 0). w: onde o que apareceu começa a encolher, em 12 m (0: nunca)
+uniform vec4 mz=vec4(0.0);
 varying mediump vec3 vC;varying mediump float vH;varying float vD;varying mediump vec3 vA;
 #if QL==2
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;varying vec3 vGr;
@@ -48,6 +50,9 @@ void vertex(){
 	{vec2 lj=im.xz-CAMERA_POSITION_WORLD.xz;if(dot(lj,lj)<784.0){vec3 wb=(MODEL_MATRIX*vec4(ag>0.2?vec3(0.0,VERTEX.y,0.0):VERTEX,1.0)).xyz;vec2 d=wb.xz-g_pl.xz;float ab=max(0.0,1.0-dot(d,d)*0.95)*step(abs(wb.y-g_pl.y-0.4),1.5);
 		if(ab>0.002){vec2 em=d*ab;float al=clamp(p.y,0.0,1.3);if(ag>0.2){em+=vec2(0.09,0.05)*ab;al*=1.12;}vec2 e2=em/(length(em)+0.04)*ab*al*0.85;vec3 v=vec3(e2.x,0.0,e2.y);p.xz+=vec2(dot(m0,v),dot(m2,v))*im2;p.y-=al*ab*0.55;}}}
 #endif
+#endif
+#ifdef BAIXA
+	if(mz.y>0.0){float d=distance(im.xz,CAMERA_POSITION_WORLD.xz),f=smoothstep(mz.x,mz.y,d);p*=mz.z>0.5?f*(mz.w>0.0?1.0-smoothstep(mz.w,mz.w+12.0,d):1.0):1.0-f;}
 #endif
 	if(gd>0.0){float f=clamp((gd-distance(im.xz,CAMERA_POSITION_WORLD.xz))/(gd*gf),0.0,1.0);p*=f*f*(3.0-2.0*f);}
 	VERTEX=(VIEW_MATRIX*(MODEL_MATRIX*vec4(p,1.0))).xyz;NORMAL=normalize((VIEW_MATRIX*(MODEL_MATRIX*vec4(NORMAL,0.0))).xyz);

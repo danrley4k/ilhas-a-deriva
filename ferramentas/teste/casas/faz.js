@@ -1,0 +1,6 @@
+// faz.js ARQ W D N nv : põe uma casa de exemplo na conta
+const fs=require('fs'),M=require('/home/claude/ilhas-a-deriva/public/mundo.js');const [,,arq,W,D,N,nv]=process.argv;const c=JSON.parse(fs.readFileSync(arq));
+const w=+W,d=+D,n=+N,v=+nv,m=M.grande(c.molde,c.tam|0);const src=fs.readFileSync('/home/claude/motor/bench.js','utf8').split('\nfunction roda')[0].replace('const ALTU=3.2;function casa(','const ALTU=3.2;global.casa=function(').replace(/return l}$/,'return l}');eval(src);
+let b=null;for(let i0=-8;i0<=8-w;i0++)for(let j0=-8;j0<=4-d;j0++){let mi=99,ma=-99;for(let x=0;x<=w*2;x++)for(let z=0;z<=d*2;z++){const h=M.altM(m,(i0+x/2)*3,(j0+z/2)*3);mi=Math.min(mi,h);ma=Math.max(ma,h)}if(mi>1.2&&(!b||ma-mi<b[0]))b=[ma-mi,i0,j0,ma]}
+if(process.env.EM){const[a,z]=process.env.EM.split(',').map(Number);b[1]=a;b[2]=z;let ma=-99;for(let x=0;x<=w*2;x++)for(let q=0;q<=d*2;q++)ma=Math.max(ma,M.altM(m,(a+x/2)*3,(z+q/2)*3));b[3]=ma}
+const y0=Math.round((b[3]+.12)*100)/100,l=casa(w,d,n,v,b[1],b[2],y0);c.casa=l;c.alt=2;c.dn={};fs.writeFileSync(arq,JSON.stringify(c));console.log('molde',c.molde,'tam',c.tam|0,'canto',b[1],b[2],'desnivel',b[0].toFixed(2),'y',y0,'pecas',l.length,'meio',(b[1]+w/2)*3,(b[2]+d/2)*3);

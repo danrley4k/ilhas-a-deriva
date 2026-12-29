@@ -84,10 +84,10 @@ func quadro(dt:float)->void:
 			var y=P.y
 			if bh!=null and P.jv:y=by+float(bh[0])
 			elif cr!=null or bh!=null:y=M.onda(P.x,P.z,t)+(float(bh[0]) if bh!=null else .5)
-			else:y=maxf(P.y,M.chao(P.x,P.z)-.4) if M.viz.size() else P.y
+			else:y=maxf(P.y,M.chao_de(P.x,P.z,P.y+.3)-.4) if M.viz.size() else P.y
 			P.p.position=Vector3(P.x,y,P.z);P.p.basis=Basis(Vector3.UP,P.yaw)
 			if po:
-				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao(P.x,P.z)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
+				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao_de(P.x,P.z,P.y+.3)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
 				if P.golpe>=0:P.p.mistura("soco",P.golpe,1.0-Mundo.ss(1.0,3.5,P.vel)*.5,false)
 				P.p.poe(firme(40.0,k))
 		P.alto=P.p.position+Vector3(0,2.32,0) if P.modo!=2 else Vector3(P.x,M.onda(P.x,P.z,t)-1.45+2.32,P.z)

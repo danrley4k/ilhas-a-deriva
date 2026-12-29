@@ -47,6 +47,9 @@ Tudo do Godot fica no ramo `godot` deste repositório, separado da `main`. **Nã
 | `proj/gente.gd`, `pessoa.gd` | os outros jogadores; o boneco (base + cabeça + cores) |
 | `proj/dia.gd` | a luz de cada hora: põe os valores `g_*` que todos os materiais leem |
 | `proj/sons.gd` | sons |
+| `proj/oficina.gd`, `proj/js/`, `proj/motor/` | o motor de JavaScript dentro do aplicativo: roda, em linha separada, o próprio código do jogo do navegador. `js/three.js`, `mundo.js` e `jogo.js` são tirados da `main` por `ferramentas/js.sh`; `js/app.js` é a ponte. `motor/` (na raiz) tem o fonte em C |
+| `proj/lar.gd` | as regras da casa: onde se pisa, parede, escada, porta, teto. Contas iguais às de `mundo.js` e `jogo.js` |
+| `proj/casas.gd` | a casa na tela: blocos, distâncias, portas, parede pontilhada, capim embaixo do piso |
 | `proj/sh/` | materiais; os que terminam em `_0`, `_1`, `_2` são Leve, Média e Alta |
 | `proj/monta*.gd` | transformam o que saiu do jogo em malhas e cenas do Godot (`proj/g/`). `monta.gd` só serve hoje para a ilha da tela inicial |
 | `ferramentas/` | o que tira modelos, cores e poses do jogo do navegador |
@@ -96,7 +99,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Dia e noite com as cores do jogo: sol, lua, estrelas, via láctea, nascente, poente e neblina de manhã na água.
 - Vida, fome, sede e nível vêm do servidor. Quem cai volta para casa.
 
-**O que a parte 1 ainda não mostra** (e o jogador percebe): as construções das ilhas (parte 4), jangada própria (5; a dos outros aparece simples), bichos (6; há só um aviso de tubarão por perto), ferramenta, roupa e armadura na mão dos outros (3 e 6), pegar coisas do chão (3), chuva e farrapos de neblina (2). Sem pegar nada, a fome chega a zero: a pessoa cai e acorda em casa com 60.
+**O que a parte 1 ainda não mostra** (e o jogador percebe): móveis e obras das ilhas (parte 4), jangada própria (5; a dos outros aparece simples), bichos (6; há só um aviso de tubarão por perto), ferramenta, roupa e armadura na mão dos outros (3 e 6), pegar coisas do chão (3), chuva e farrapos de neblina (2). Sem pegar nada, a fome chega a zero: a pessoa cai e acorda em casa com 60.
 
 **Entrada com o Google: pronta (0.3.6, 29/12/2026).** A rota está na `main` desde `9b18dad` (`servidor/aplicativo.js`, `public/app.html`; explicação no README de lá). No aplicativo: `rede.gd google()`, `espera_g()`, `retoma_g()`; telas em `main.gd com_google()` e `pede_codigo()`; botão em `interface.gd pinta_g()`, que só aparece se `/saude` disser `app: 1`. Testes: `ferramentas/teste/app-google.js` (servidor) e `app-google-godot.js` (os dois juntos, com um Google de mentira; precisa do `gteste()` que está no fim do arquivo). Falta ver com um Google de verdade em celular.
 
@@ -115,7 +118,20 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **Queda de 120 para 95 no Adreno 825 (Alta, nitidez máxima, distância 200%):** era a ilha vizinha inteira, completa, a 185 m (107 mil triângulos). `Ilhas.LON()` agora só passa de 120 m até onde o capim aparece. `Ilhas.pica()` divide os grupos de plantas pesados em pedaços, para a placa receber só o da tela. O aplicativo aberto procura versão nova a cada 5 minutos e só avisa (`olha_nova()`).
 
+**Casas: prontas (0.4.0, 29/12/2026; APK novo, base 5).** Conferido no computador, em servidor local, foto contra foto com o navegador; **falta ver no celular**.
+
+- A malha é feita pelo código do próprio jogo (`larPassos`, `telhaPassos`, `folhaG`, `sombraCasa`), dentro do motor. **Mudou desenho de casa na `main`? Rodar `ferramentas/js.sh` e publicar**; não há nada para copiar à mão.
+- `js/app.js casa()` junta as peças em blocos de 9 m por andar e por distância (sempre, 110 m, 60 m): só o bloco que aparece vai para a placa. O Godot põe os blocos aos poucos (2,5 ms por quadro) e a casa velha só sai quando a nova está inteira.
+- O servidor manda as peças em `det` (`p`, `dn`) e as mudanças em `pc` (`l`, `dn`).
+- Material `casa_0/1/2` e `casaF_*` (o que pontilha entre a câmera e a pessoa; só nos blocos que estão no caminho, porque `discard` custa mais). `render_priority` -1: a casa vem antes da terra. `g_ace`: lampiões e janelas acesos à noite.
+- Conferir as regras: `ferramentas/teste/casas/` compara 4 mil pontos do `lar.gd` com o jogo original.
+- **Falta das casas:** móveis, baús, bancadas e obras (`d.co`, `d.f`, `d.cq`, `d.mw`), construir, quebrar e consertar. Nos móveis, seguir a regra dos andares abaixo.
+
+**Mato, arbusto e pedra na Ultra (0.4.0, pedido do dono: "deixar igual as árvores"):** o arbusto encolhia a partir de 73 m por causa de um valor fixo (`gd` da `moita`), e o mato, de 99 m. Agora vão até 190 m, e o mato troca de modelo sem salto (`mz` em `veg.gdshaderinc`).
+
 **Regra do dono (28/12): "a placa não gastar nada à toa".** Combinado para a parte 4: casa em pedaços; móveis e baús de cada andar juntos com o andar, e só desenhados quando dá para ver (dentro, perto da escada, ou de fora e perto); piso desenhado antes da terra; capim embaixo do piso removido. Ainda à toa hoje: 10% do chão fica tão fundo que a água esconde.
+
+**Mergulho (pedido do dono, 29/12, para depois dos barcos):** botão de mergulhar, barra de fôlego contada no servidor, câmera e cor de fundo do mar, algo para achar lá embaixo, tubarão pega quem mergulha. Vale para o navegador também.
 
 **Ordem nova, combinada em 29/12:** entrada com Google → casas grandes → animais → barcos, para testar cedo o jogo pesado nos dois celulares do dono. Depois, o que falta das partes 2, 3, 6, 7 e 8.
 
@@ -124,7 +140,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 1. ~~Entrar no servidor de verdade.~~
 2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, minimapa e mapa grande. Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
 3. **Sobreviver.** Vida, fome, sede, árvores e pedras, itens no chão, mochila, equipar, criar, bancadas, forja, fogueira, baú.
-4. **A ilha da pessoa.** Casa com andares, portas, móveis, cerca, plantação, animais, farol, cais, muralha, cavar.
+4. **A ilha da pessoa.** ~~Casa com andares, portas~~, móveis, cerca, plantação, animais, farol, cais, muralha, cavar.
 5. **Barcos.** Jangada e navio do nível 1 ao 20, leme, canhões, cabine e porão, ir sozinho, vagas do píer, leme do amigo.
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
 7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.
@@ -190,7 +206,7 @@ O mesmo caminho serve para fazer uma **biblioteca de modelos**: cada peça de ca
 - Esse motor não tem "alpha to coverage": a borda das folhas na Alta fica um pouco mais serrilhada que no navegador.
 - Função anônima do GDScript copia variável local; para somar dentro dela, usar variável do objeto.
 - Funcionar no computador não garante o celular: conferir também com `--rendering-driver opengl3_es`.
-- A permissão de internet do Android já está ligada em `proj/export_presets.cfg`. A cada APK, aumentar `version/code` (o da 0.3.1 é 4).
+- A permissão de internet do Android já está ligada em `proj/export_presets.cfg`. A cada APK, aumentar `version/code` (o da 0.4.0 é 5).
 - **A luz é uma lista de valores globais** (`g_sol`, `g_hor`, `g_luz`...), postos por `dia.gd` 8 vezes por segundo. Material novo usa `fecha()` e já acompanha a hora.
 - O mar da pessoa pode ser outro: com muita gente, o servidor abre mares novos. Dois robôs podem não se ver por isso.
 - Ilhas iguais usam a mesma cena e a mesma lista de plantas. Antes de esconder uma planta, `mostra()` separa a lista daquela ilha.

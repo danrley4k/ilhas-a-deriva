@@ -8,7 +8,7 @@ var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
 var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
-var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var dia:=Dia.new();var amb:Environment;var ambR:Environment
+var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
 var J:={};var hp:=100.0;var fome:=100.0;var sede:=100.0;var minha:=-1;var marN:=0;var fila:=[];var marq=null;var area=null;var vis=null;var dor:=0.0;var tub:=[];var tTub:=0.0;var tD:=0.0;var hora:=-1.0
 func mi(n:MeshInstance3D,m:String)->void:
@@ -34,7 +34,7 @@ func _ready()->void:
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);pe_novo()
-	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
@@ -98,9 +98,19 @@ func muda(k:String,v)->void:
 const DIST=[25,50,75,100,125,150,175,200]
 func kD()->float:return cfg.dist/100.0
 func muda_dist(i:int,fim:bool)->void:
-	cfg.dist=DIST[i];if fim:guarda();lod();il.quadro(pos,0) if estado=="jogo" else null
+	cfg.dist=DIST[i];if fim:guarda();lod();cs.lod();il.quadro(pos,0) if estado=="jogo" else null
 # até onde aparece o capim. Mais que 150 m não se vê
-func capim_ate()->float:return minf([34.0,50.0 if cel else 70.0,70.0 if cel else 95.0,130.0][qi()]*kD(),150.0)
+# Ultra: 190 m, para a outra ponta da ilha também ter mato (pedido do dono, 29/12). capim_agora: longe da terra volta a 135 m, e o mato da ilha vizinha não surge de uma vez quando ela troca de modelo
+func capim_ate()->float:return clampf(190.0*kD(),60.0,220.0) if ultra() else minf([34.0,50.0 if cel else 70.0,70.0 if cel else 95.0][qi()]*kD(),150.0)
+var gdA:=-1.0;var baix:=[]
+func capim_agora()->void:
+	if not ultra() or estado!="jogo":return
+	var d=1e9;for I in M.viz:d=minf(d,Ilhas.dist(I,pos))
+	var g=roundf(lerpf(capim_ate(),minf(capim_ate(),135.0),Mundo.ss(0,60,d)));if g==gdA:return
+	gdA=g;poe_gd(g)
+func poe_gd(g:float,moi:=-1.0)->void:
+	for m in baix+[load("res://g/baixa_%d.tres"%int(cfg.q))]:m.set_shader_parameter("gd",g)
+	load("res://g/moita_%d.tres"%int(cfg.q)).set_shader_parameter("gd",g if moi<0 else moi)
 func txt_dist()->String:
 	return "Capim até %d m, pedras até %d m e ilha completa até %d m. 100%% é igual ao navegador. Os outros jogadores aparecem sempre."%[roundi(capim_ate()),roundi((220 if ultra() else 170)*kD()),roundi(il.LON())]
 func muda_med(i:int)->void:cfg.fps=i>0;cfg.cmp=i==2;guarda();ui.zera();ui.med.queue_redraw();ui.mc.queue_redraw();ui.pn.monta()
@@ -114,7 +124,7 @@ func ajusta()->void:
 	sol.directional_shadow_max_distance=90 if s==2 and ultra() else([46,46,56] if cel else[56,56,74])[s]
 	if cena:il.sombras(cena)
 	for n in il.nos.values():if n.perto:il.sombras(n.perto)
-	P.sombra(sombra)
+	cs.sombras();P.sombra(sombra)
 	if mar.material_override:(mar.material_override as ShaderMaterial).set_shader_parameter("uRl",0.0);espN=0
 func sobre()->String:
 	var v=get_viewport().get_visible_rect().size*ui.esm;return "Versão %s. "%VER.get("nome","")+"Nitidez %s, %d x %d, densidade %.1f, distância %d%%. %s."%[["menor","automática","máxima"][cfg.nit],roundi(v.x),roundi(v.y),ui.dpr(),int(cfg.dist),RenderingServer.get_video_adapter_name()]
@@ -136,7 +146,11 @@ func lod_de(raiz:Node3D,todos:=false)->void:
 	var kd=kD();fm*=kd
 	var ul=ultra()
 	# Ultra: tudo caprichado até 50 m, e o capim cheio até o fim. É a qualidade do visual: aqui nada é tirado para ganhar fps (pedido do dono, 29/12)
-	if ul:var u=50.0;fm=minf(kd,1.0);T={"capim":[u,1e3,gd],"flor":[u,I,gd],"enf":[u,I,gd],"arbusto":[u,u*1.5,130.0],"mao":[u,I,130.0],"pedra":[u,I,220.0],"arv":[u,I,I]}
+	# o mato não troca de modelo de uma vez: o de longe cresce por dentro do de perto, que encolhe em seguida (mz). O resto fica com o modelo de perto até 65 m e nunca usa o mais simples
+	if ul:
+		var u=50.0;fm=minf(kd,1.0);T={"capim":[u,105.0,gd],"flor":[u,I,gd],"enf":[u,I,gd],"arbusto":[65.0,I,gd],"mao":[65.0,I,gd],"pedra":[65.0,I,220.0],"arv":[u,I,I]}
+		if baix.is_empty():for i in 3:baix.append(load("res://g/baixa_2.tres").duplicate())
+		for i in 3:baix[i].set_shader_parameter("mz",[Vector4(40*fm,50*fm,0,0),Vector4(32*fm,42*fm,1,100*fm),Vector4(90*fm,102*fm,1,0)][i])
 	for n in raiz.get_children():
 		if not n.has_meta("lo"):continue
 		var o=n.get_meta("lo");var t=T.get(o[0],T.enf);var a=t[0]*fm;var b=t[1]*fm;var c=t[2] if t[2]==gd else t[2]*kd;var de=0.0;var ate=c
@@ -147,11 +161,13 @@ func lod_de(raiz:Node3D,todos:=false)->void:
 		if n.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:de=0;ate=90.0 if ul else 45.0
 		elif de<ate:n.visible=true
 		else:n.visible=false
+		if ul and o[0]=="capim" and o[1]>=0:
+			var rb=n.multimesh.get_aabb().size;var rr=Vector2(rb.x,rb.z).length()/2+1;n.material_override=baix[o[1]];de=[0.0,32*fm-rr,90*fm-rr][o[1]];ate=[50*fm+rr,112*fm+rr,gd+rr][o[1]]
 		n.visibility_range_begin=0.0 if todos else de;n.visibility_range_end=0.0 if todos or ate>=1e8 else ate
-		if o[2]>0 and cel:n.multimesh.visible_instance_count=quantas(o,n.multimesh.instance_count)
-	(load("res://g/baixa_%d.tres"%Q) as ShaderMaterial).set_shader_parameter("gd",gd)
+		if o[2]>0 and cel and not n.has_meta("mm0"):n.multimesh.visible_instance_count=quantas(o,n.multimesh.instance_count)
+	gdA=-1.0;poe_gd(gd,-1.0 if ul else T.arbusto[2]*kd)
 	if Q==2:
-		(load("res://g/pedra_2.tres") as ShaderMaterial).set_shader_parameter("lr_",50.0 if ul else 14.0 if cel else 24.0)
+		for m in["pedra_2","casa_2","casaF_2"]:(load("res://g/%s.tres"%m) as ShaderMaterial).set_shader_parameter("lr_",50.0 if ul else 14.0 if cel else 24.0)
 		for b in 3:(load("res://g/chao%d_2.tres"%b) as ShaderMaterial).set_shader_parameter("lr_",40.0 if ul else 12.0 if cel else 20.0)
 # ───────── carregamento: tudo é lido e desenhado uma vez atrás da tela de carregar, para nada ser preparado no meio do jogo
 var UN=["Leve","Média","Alta","Ultra"];var marN_:=""
@@ -168,8 +184,8 @@ func vai(m:String,txt:="")->void:
 	var Q=int(cfg.q);var ini=m=="ini"
 	carr=true;ui.cg.abre(txt if txt!="" else "Preparando a qualidade "+UN[qi()] if estado!="" else "Abrindo o jogo");ui.pai.visible=false;ui.med.visible=false;await quadros(3)
 	if cena:cena.queue_free();cena=null
-	if ini:il.limpa();gt.limpa()
-	elif il.modo!=qi():il.limpa()
+	if ini:il.limpa();gt.limpa();cs.limpa()
+	elif il.modo!=qi():il.limpa();cs.limpa()
 	il.Q=Q;il.modo=qi();var visu=Pessoa.vis_ok(rd.vis,rd.cor);var L=["res://g/mar_%d.tres"%Q,"res://g/ceu_%d.tres"%Q,"res://g/pessoa_%d.tres"%Q,"res://g/pessoa_%d.tres"%mini(Q,1)]
 	if not mundos.has(m):
 		var w=Mundo.new();w.MH=mh();mundos[m]=w
@@ -194,16 +210,22 @@ func vai(m:String,txt:="")->void:
 	else:
 		for l in L:if l.begins_with("res://g/il/"):il.pre[l]=G[l]
 		var k=0;for I in M.L:
-			il.poe(I);k+=1
+			il.poe(I);if I.lar:cs.monta(I)
+			k+=1
 			if k%6==0:ui.cg.poe(.50+.10*k/M.L.size());await get_tree().process_frame
 		il.quadro(pos,0,true)
 	estado=m;an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
 	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora. Um segundo boneco e a jangada passam por aqui também, por causa de quem ainda vai chegar
-	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);luz(true)
+	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);luz(true)
 	for i in 8:
 		var a=i*PI/4;cam.position=o+(Vector3(0,5,0) if i%2 else Vector3.ZERO);cam.look_at(cam.position+Vector3(sin(a),-.18,cos(a)));ex.position=cam.position+Vector3(sin(a)*6,-1,cos(a)*6);jg.position=cam.position+Vector3(sin(a)*9,-1.5,cos(a)*9);il.quadro(cam.position,0,true);mar_ceu();reflexo(true);ui.cg.poe(.68+.03*i);await quadros(1)
 	ex.queue_free();jg.queue_free();lod();sol.directional_shadow_max_distance=smd;ajusta()
-	if not ini:await acha_nit()
+	if not ini:
+		await acha_nit()
+		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar. No máximo 12 segundos: o resto aparece depois
+		if marq==null:
+			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:cs.pecas(M.L[int(d.i)],d.get("p"),d.get("dn"))
+		var t0=Time.get_ticks_msec();while not cs.pronta() and Time.get_ticks_msec()-t0<12000:ui.cg.poe(.94+.05*minf(1,(Time.get_ticks_msec()-t0)/8000.0));cs.quadro(pos,.016);await get_tree().process_frame
 	poe_cena(m);carr=false
 	if marq!=null:var x=marq;marq=null;chega_mar.call_deferred(x)
 	else:solta_fila()
@@ -342,7 +364,8 @@ func chega_mar(d:Dictionary)->void:
 	if novo or muda.size()>3:
 		await vai("jogo","Criando as ilhas")
 	else:
-		for I in muda:il.poe(I)
+		for I in muda:
+			il.poe(I);if I.lar:cs.monta(I)
 		il.quadro(pos,0,true);if muda.size():await fundo_novo()
 		poe_cena("jogo");solta_fila()
 	if not J.is_empty() and float(J.get("xp",0))==0 and novo:ui.avisa("Você naufragou","Não sobrou nada. Olhe em volta: esta ilha é sua.",4.6)
@@ -366,8 +389,9 @@ func recebe(t:String,d:Dictionary)->void:
 		"ilha":ilha(d.r)
 		"det":
 			var I=M.L[int(d.i)];if I.m==null:return
-			var h={};for e in d.h:h[int(e[0])]=float(e[1])
+			cs.pecas(I,d.get("p"),d.get("dn"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
 			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
+		"pc":cs.pecas(M.L[int(d.i)],d.get("l"),d.get("dn"))
 		"n":il.planta(M.L[int(d.i)],int(d.n),true if d.get("v") else float(d.get("h",0))>0)
 		"m":
 			for e in d.l:
@@ -377,7 +401,10 @@ func recebe(t:String,d:Dictionary)->void:
 		"atu":ui.avisa("Atualização em %d s"%int(d.s),"O jogo pausa e continua sozinho, do mesmo lugar.",5)
 func ilha(r)->void:
 	var I=M.L[int(r.i)];var era=I.id;var d0=I.d;M.poe(r);var d=I.d
-	if era!=I.id:il.poe(I);il.quadro(pos,0,true);fundo_novo()
+	if era!=I.id:
+		il.poe(I);if I.m:rd.manda({"a":"dt","i":I.i})
+		if I.lar:cs.monta(I)
+		il.quadro(pos,0,true);fundo_novo()
 	elif il.nos.has(I.i) and il.nos[I.i].perto:il.bau(il.nos[I.i])
 	if I.i==minha:return
 	var mesmo=d0!=null and d!=null and d0.n==d.n
@@ -566,7 +593,7 @@ func _process(dt:float)->void:
 	else:
 		M.perto(pos.x,pos.z);mares(dt);anda(dt);pose(dt);camera(dt)
 	if estado=="jogo":
-		il.quadro(pos,dt);gt.quadro(minf(dr,.25));manchas();rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt)
+		il.quadro(pos,dt);capim_agora();cs.quadro(pos,dt);gt.quadro(minf(dr,.25));manchas();rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt)
 	mar_ceu();reflexo();if dor>0:dor-=dt*1.8
 	venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(-.1035,-.9946,sin(yaw),cos(yaw)))
 # a ilha do tesouro que está afundando desce aos poucos até onde o servidor disse
@@ -607,17 +634,20 @@ func anda(dt:float)->void:
 	if tx:f=0.0;s=0.0
 	var l=sqrt(f*f+s*s);var fx=sin(cy);var fz=cos(cy);var mx=fx*f-fz*s;var mz=fz*f+fx*s;var cor=Input.is_physical_key_pressed(KEY_SHIFT)or j.length()>.86
 	var v=((4.3 if cor else 2.6) if nada else(6.3 if cor else 4.0))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
+	if chao:yc=pos.y
+	var o_=pos
 	if l>.1:
 		yaw+=dif(yaw,atan2(mx,mz))*(1-exp(-dt*13));var st=vel*dt;var h=sqrt(mx*mx+mz*mz);var ux=mx/h;var uz=mz/h
 		# embaixo do píer: nadando, passa se a cabeça couber entre a água e a madeira; com onda alta, bate nela. De pé, no raso, não cabe
-		var pode=func(x,z):
+		var yq=minf(pos.y,yc);var pode=func(x,z):
 			var te=M.teto(x,z,pos.y)
 			if te<50 and M.teto(pos.x,pos.z,pos.y)>50:
 				if not nada or M.onda(x,z,uT)+CABECA>te:
 					if bateu_p<=0 and vel>1:bateu_p=.7;som("cai")
 					return false
 				return true
-			var q=M.chao_de(x,z,pos.y);return q-pos.y<.55+st*1.6
+			var q=M.chao_de(x,z,pos.y,yc);if M.forro(x,z,yq)-q<1.62:return false
+			return q-pos.y<(1.35 if M.piso(x,z,yq,pos.y)>-50 else .55+st*1.6)
 		if pode.call(pos.x+ux*st,pos.z+uz*st):pos.x+=ux*st;pos.z+=uz*st
 		elif pode.call(pos.x+ux*st,pos.z):pos.x+=ux*st*.8
 		elif pode.call(pos.x,pos.z+uz*st):pos.z+=uz*st*.8
@@ -626,12 +656,15 @@ func anda(dt:float)->void:
 		for n in I.nos:
 			var dx=pos.x-n.x;var dz=pos.z-n.z;var d=dx*dx+dz*dz
 			if d<n.y*n.y and d>1e-6:d=sqrt(d);pos.x=n.x+dx/d*n.y;pos.z=n.z+dz/d*n.y
-	bateu_p-=dt;var h=M.chao_de(pos.x,pos.z,pos.y);var fundo=h<-.4;var ag=M.onda(pos.x,pos.z,uT,true) if fundo else -99.0;var era=nada;nada=h<ag-1.15 and pos.y<ag+(.8 if era else -.6)
+	for I in M.viz:
+		if I.lar and absf(pos.x-I.x)<62 and absf(pos.z-I.z)<62:var D_=Vector3(I.x,-I.sink,I.z);pos=I.lar.anda(pos-D_,o_-D_,cs.abre(I,pos),chao)+D_
+	bateu_p-=dt;var h=M.chao_de(pos.x,pos.z,pos.y,yc);var fundo=h<-.4;var ag=M.onda(pos.x,pos.z,uT,true) if fundo else -99.0;var era=nada;nada=h<ag-1.15 and pos.y<ag+(.8 if era else -.6)
 	if nada:
 		# a onda subiu com a pessoa embaixo do píer: a madeira segura a cabeça dela, e ela afunda um pouco
 		pos.y=minf(lerpf(pos.y,M.onda(pos.x,pos.z,uT)-1.12,1-exp(-dt*9)),M.teto(pos.x,pos.z,pos.y)-CABECA-1.12);vy=0;chao=false
 	else:
 		if chao and(not tx and Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):vy=6.6;chao=false;som("pula")
+		if vy>0 and pos.y+1.72>M.forro(pos.x,pos.z,minf(pos.y,yc)):vy=0
 		vy-=17*dt;pos.y+=vy*dt
 		if pos.y<=h or chao and pos.y-h<.5 and vy<=0:
 			if not chao and vy<-3:pouso=.3;som("cai")
@@ -658,8 +691,8 @@ func manchas()->void:
 	for p in gt.l.values():if p.p and p.p.visible and p.modo==0 and not p.jv and p.dc<(26 if sombra else 44):l.append(p.p.position)
 	for p in l:
 		if n>=mm.instance_count:break
-		var c=M.chao(p.x,p.z);var al=maxf(0,p.y-c);if c<-1 or sombra and al>.12:continue
-		var gx=0.0;var gz=0.0;if not M.no_pier(p.x,p.z):gx=(M.alt(p.x+.7,p.z)-M.alt(p.x-.7,p.z))/1.4;gz=(M.alt(p.x,p.z+.7)-M.alt(p.x,p.z-.7))/1.4
+		var c=M.chao_de(p.x,p.z,p.y+.3);var al=maxf(0,p.y-c);if c<-1 or sombra and al>.12:continue
+		var gx=0.0;var gz=0.0;if not M.no_pier(p.x,p.z) and M.piso(p.x,p.z,p.y,p.y+.3)<-50:gx=(M.alt(p.x+.7,p.z)-M.alt(p.x-.7,p.z))/1.4;gz=(M.alt(p.x,p.z+.7)-M.alt(p.x,p.z-.7))/1.4
 		mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,Vector3(p.x,c,p.z)));mm.set_instance_color(n,Color(1,1,1,.42 if sombra else .62/(1+al*1.2)));mm.set_instance_custom_data(n,Color(.42 if sombra else .52+al*.1,0 if sombra else .22,gx,gz));n+=1
 	mm.visible_instance_count=n;pe.visible=n>0
 func olha(d:Vector2,q:float)->void:cy-=d.x*.0027*q;cp=clampf(cp+d.y*.0022*q,-.12,1.25);olhou=1.6
@@ -673,12 +706,33 @@ func camera(dt:float)->void:
 		var a=em.call(r)
 		if M.alt(a.x,a.z)>a.y-.35:d=maxf(1.6,r-.6);break
 		r+=.7
-	var p=em.call(d);p.y=maxf(p.y,maxf(M.alt(p.x,p.z)+.4,.55))
+	# dentro de casa a câmera não atravessa parede: num cômodo apertado ela passa um pouco, e a parede fica pontilhada
+	var te=M.forro(pos.x,pos.z,pos.y);naCasa=null;if te<90:for I in M.viz:if I.lar and absf(pos.x-I.x)<72 and absf(pos.z-I.z)<72:naCasa=I;break
+	var lv=d
+	if naCasa:var b=em.call(d);var k=naCasa.lar.cruza(pos.x-naCasa.x,pos.z-naCasa.z,b.x-naCasa.x,b.z-naCasa.z,pos.y+naCasa.sink+1.3);if k<=1:lv=maxf(2.1,k*d-.3)
+	cL=lv if lv<cL else lerpf(cL,lv,firme(5,dt));d=minf(d,cL)
+	var p=em.call(d);if te<90:p.y=minf(p.y,minf(te-.3,M.forro(p.x,p.z,pos.y)-.22))
+	p.y=maxf(p.y,maxf(M.alt(p.x,p.z)+.4,.55))
 	if nada:p.y=maxf(p.y,M.onda(p.x,p.z,uT)+.55)
+	var uDe=1.0;if naCasa:uDe=2.0 if naCasa.lar.cruza(pos.x-naCasa.x,pos.z-naCasa.z,p.x-naCasa.x,p.z-naCasa.z,pos.y+naCasa.sink+1.3,true)<=1 else 0.0
+	for o in cs.ob.values():
+		if o.no==null or not o.no.visible:continue
+		if uDe>0 and absf(pos.x-o.I.x)<62 and absf(pos.z-o.I.z)<62:cs.fura(o,p,alv,d-.9,uDe)
+		else:cs.solta_fura(o)
 	cam.position=p;cam.look_at(Vector3(alv.x,alv.y+.35*minf(1,d/2),alv.z));cam.set_perspective(70.0 if ui.LW<ui.LH else 58.0,.2,1800)
+# um pedaço de casa de cada material, só para a placa preparar tudo na tela de carregar
+func casa_teste(Q:int)->Node3D:
+	var r=Node3D.new();var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=PackedVector3Array([Vector3.ZERO,Vector3(0,1,0),Vector3(1,0,0)]);a[Mesh.ARRAY_NORMAL]=PackedVector3Array([Vector3.BACK,Vector3.BACK,Vector3.BACK]);a[Mesh.ARRAY_COLOR]=PackedColorArray([Color.WHITE,Color.WHITE,Color.WHITE]);a[Mesh.ARRAY_INDEX]=PackedInt32Array([0,1,2])
+	if Q==2:a[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,3,0,1,3,1,0,3])
+	var m=Oficina.malha(a)
+	for i in 5:
+		var n;if i==1:n=MultiMeshInstance3D.new();var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=m;mm.instance_count=1;n.multimesh=mm
+		else:n=MeshInstance3D.new();n.mesh=m
+		n.material_override=load("res://g/casaS.tres") if i==3 else Casas.mt(Q,i==2);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i==1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position.x=i*.4;n.layers=3;r.add_child(n)
+	return r
 func som(k:String,v:=1.0)->void:sn.toca(k,v)
 func piso()->String:
-	if M.no_pier(pos.x,pos.z)and pos.y>.9:return "madeira"
+	if M.no_pier(pos.x,pos.z)and pos.y>.9 or M.piso(pos.x,pos.z,pos.y,pos.y)>-50:return "madeira"
 	var h=M.alt(pos.x,pos.z);return "agua" if h<.12 else "areia" if h<1.3 else "grama"
 func bate()->void:
 	if estado!="jogo" or golpe>=0 or nada:return
@@ -687,6 +741,11 @@ func mede_cpu()->void:
 	await get_tree().create_timer(1.0).timeout
 	var a=Time.get_ticks_usec();for i in 300:_process(.0166)
 	var b=Time.get_ticks_usec();for i in 300:pose(.0166)
+	if args.cpu!="1":
+		for f in [["anda",anda.bind(.0166)],["camera",camera.bind(.0166)],["casas",cs.quadro.bind(pos,.0166)],["mares",mares.bind(.0166)],["manchas",manchas],["mar_ceu",mar_ceu],["luz",luz],["forro",M.forro.bind(pos.x,pos.z,pos.y)],["chao_de",M.chao_de.bind(pos.x,pos.z,pos.y)]]:
+			var t=Time.get_ticks_usec()
+			for i in 300:f[1].call()
+			print("  ",f[0]," ",(Time.get_ticks_usec()-t)/300.0)
 	var c=Time.get_ticks_usec();for i in 300:M.onda(700,25,uT)
 	var d=Time.get_ticks_usec();var g0=Time.get_ticks_usec();for i in 200:gt.quadro(.0166)
 	var g1=Time.get_ticks_usec();for i in 200:ui._pinta_nomes.call() if false else il.quadro(pos,.0166)

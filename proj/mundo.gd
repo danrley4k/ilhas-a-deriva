@@ -3,7 +3,7 @@ class_name Mundo extends RefCounted
 const CEL=1.5;const W=1550.0;const TX=2480;const NEBLINA=1475.0
 static var ML:={};static var LG:=[]       # moldes de ilha (o número do servidor; de 100 em diante, os das ilhas onde mora mais gente) e os lugares do mar
 class Ilha extends RefCounted:
-	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null
+	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null;var lar:Lar=null;var rm:=0;var rg:=0      # lar: a casa montada por peças. rm e rg: molde e tamanho, como vêm do servidor
 	func altura(px:float,pz:float)->float:
 		var gx=(px-x-m.x0)/CEL;var gz=(pz-z-m.x0)/CEL;var a=int(floor(gx));var b=int(floor(gz));var N:int=m.N
 		if a<0 or b<0 or a>=N-1 or b>=N-1:return -12.0
@@ -38,6 +38,7 @@ static func molde(r)->int:
 	return m if ML.has(m) else -1
 func poe(r)->Ilha:
 	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta()
+	I.rm=int(r.m);I.rg=int(r.get("g",0));if I.m==null:I.lar=null
 	I.d=r.get("d");I.df=r.get("df");I.est=int(r.e[0]);I.t=r.e[1];I.sink=r.e[2];vx=1e9;return I
 # as ilhas que importam para quem está em (x, z)
 func perto(x:float,z:float)->void:
@@ -71,7 +72,17 @@ func chao(x:float,z:float)->float:return maxf(alt(x,z),deque(x,z))
 # o píer tem dois lados. Quem está com os pés na altura dele (ou acima) pisa nele; quem está mais baixo está embaixo, e a madeira é o teto. GROSSA: do piso até a parte de baixo das vigas
 const GROSSA=.18;const SOBE_P=.62
 func em_cima(x:float,z:float,y:float)->bool:return y>deque(x,z)-SOBE_P
-func chao_de(x:float,z:float,y:float)->float:return chao(x,z) if em_cima(x,z,y) else alt(x,z)
+func chao_de(x:float,z:float,y:float,yc:=1e9)->float:return maxf(chao(x,z) if em_cima(x,z,y) else alt(x,z),piso(x,z,minf(y,yc),y))
+# as casas: o piso, a escada ou o telhado em que se pisa em (x, z), para quem está na altura y1 e pisou por último em y0; -99 fora delas
+func piso(x:float,z:float,y0:float,y1:float)->float:
+	var m=-99.0
+	for I in viz:if I.lar and absf(x-I.x)<56 and absf(z-I.z)<56:m=maxf(m,I.lar.piso(x-I.x,z-I.z,y0+I.sink,y1+I.sink,I.altura(x,z))-I.sink)
+	return m
+# o que está em cima da cabeça: piso de outro andar, escada ou telhado. 99: nada
+func forro(x:float,z:float,y0:float)->float:
+	var m=99.0
+	for I in viz:if I.lar and absf(x-I.x)<56 and absf(z-I.z)<56:m=minf(m,I.lar.teto(x-I.x,z-I.z,y0+I.sink,I.altura(x,z))-I.sink)
+	return m
 # a parte de baixo da madeira em cima deste ponto, para quem está embaixo. 99: não há nada
 func teto(x:float,z:float,y:float)->float:
 	var d=deque(x,z);return 99.0 if d<-50 or y>d-SOBE_P else d-GROSSA

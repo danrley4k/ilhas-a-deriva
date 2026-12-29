@@ -23,7 +23,7 @@ func poe(h:float,visual:=false,nb:=0.0)->void:
 	var po=ss(NASCE-1,NASCE-.955,dn)*(1.0-ss(.02,.11,dn)) if dn<.2 else ss(.47,.60,dn)*(1.0-ss(.655,.70,dn));var pe=Vector2(-.895 if d<.8 else .894,-.447) if noite else Vector2(A.x,A.z).normalized()
 	var mn=ss(.920,.962,d)+(1.0-ss(.028,.105,d) if d<.5 else 0.0);var n0=lerpf(lerpf(90,26,mn),3,nb);var n1=lerpf(lerpf(560,450,mn),48,sqrt(nb));var uPe=lerpf(.6,.16,ss(.1,.7,luz)) if visual else lerpf(.2,.05,luz)
 	var g=RenderingServer.global_shader_parameter_set
-	g.call("g_sol",sol);g.call("g_solc",cor*fo);g.call("g_solu",solu);g.call("g_ceuc",ceu);g.call("g_chaoc",chao);g.call("g_hor",hor);g.call("g_top",top);g.call("g_ast",A);g.call("g_luz",Vector4(luz,po,mn,(1.12 if visual else 1.12+.125*ss(.6,.15,luz))/.6));g.call("g_poe",Vector4(pe.x,pe.y,lua,0.0 if noite else 1.0));g.call("g_nev",Vector4(n0,n1,uPe,lerpf(.55,.15,luz)))
+	g.call("g_sol",sol);g.call("g_ace",1.0-ss(.3,.84,luz));g.call("g_solc",cor*fo);g.call("g_solu",solu);g.call("g_ceuc",ceu);g.call("g_chaoc",chao);g.call("g_hor",hor);g.call("g_top",top);g.call("g_ast",A);g.call("g_luz",Vector4(luz,po,mn,(1.12 if visual else 1.12+.125*ss(.6,.15,luz))/.6));g.call("g_poe",Vector4(pe.x,pe.y,lua,0.0 if noite else 1.0));g.call("g_nev",Vector4(n0,n1,uPe,lerpf(.55,.15,luz)))
 	var f=lin("58a79c")*(.10+.72*luz);fundo=Color(f.x,f.y,f.z).linear_to_srgb()
 # a hora em palavras: 06:00 quando clareia, 19:00 quando escurece
 func relogio()->String:

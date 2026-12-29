@@ -1,0 +1,10 @@
+[configuration]
+entry_symbol = "motor_comeca"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+android.arm64 = "res://motor/libmotor.android.arm64.so"
+android.arm32 = "res://motor/libmotor.android.arm32.so"
+linux.x86_64 = "res://motor/libmotor.linux.x86_64.so"
+windows.x86_64 = "res://motor/motor.windows.x86_64.dll"

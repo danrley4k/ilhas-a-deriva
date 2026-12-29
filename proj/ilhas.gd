@@ -14,7 +14,7 @@ func lista(perto_de:Vector3)->Array:
 static func dist(I,p:Vector3)->float:return Vector2(p.x-I.x,p.z-I.z).length()-I.m.r
 # até onde a ilha é a completa, com cada planta. Com a barra de distância acima de 100% só cresce até onde o capim aparece: além disso, a de longe é igual aos olhos e tem 20 vezes menos triângulos
 func LON()->float:
-	var b=95.0 if Q==0 else 120.0;var k=jogo.kD();return b*maxf(k,.5) if k<1 else maxf(b,jogo.capim_ate()+10.0)
+	var b=95.0 if Q==0 else 120.0;var k=jogo.kD();return b*maxf(k,.5) if k<1 else maxf(b,minf(jogo.capim_ate(),150.0)+10.0) if not jogo.ultra() else 150.0
 func LON2()->float:return maxf(170.0,380.0*jogo.pxd())
 func some()->float:return 430.0 if Q==0 else 545.0
 func cena(c:String)->Node3D:
@@ -74,6 +74,7 @@ func aproxima(n:No)->void:
 					n.mapa[x[j]].append([k,j])
 	bau(n);jogo.lod_de(n.perto);sombras(n.perto)
 	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
+	if n.I.lar:jogo.cs.capim(n.I)
 # o baú da ilha: quem acabou de chegar ainda não tem (u 0), e o dono pode mudar ele de lugar (u: x, z, giro, andar)
 func bau(n:No)->void:
 	var b=n.perto.get_node_or_null("bau");var t=n.perto.get_node_or_null("tampa");if b==null or t==null:return
