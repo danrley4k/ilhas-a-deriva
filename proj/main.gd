@@ -6,7 +6,7 @@ var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var 
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true,"mig":0}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -21,6 +21,8 @@ func _ready()->void:
 	if c_ is Dictionary:
 		for k in cfg:if c_.has(k):cfg[k]=int(c_[k]) if cfg[k] is int else bool(c_[k])
 	if not cfg.dist in DIST:cfg.dist=100
+	# 0.4.2: a automática não desce mais no meio do jogo para buscar 120. Quem ficou com a imagem baixa por causa disso recomeça da mais nítida
+	if int(cfg.mig)<1:cfg.mig=1;for k in 4:cfg["nv%d"%k]=0
 	for k in["q","s","nit","nv0","nv1","nv2","nv3","dist"]:if args.has(k):cfg[k]=int(args[k])
 	if args.has("q"):cfg.ul=int(args.q)==3
 	cfg.q=mini(int(cfg.q),2)
@@ -530,7 +532,7 @@ func raio_x()->String:
 		var e0=vp.scaling_3d_scale;vp.scaling_3d_scale=e0*.7071;r.append("metade dos pontos %.1f"%(tudo-await mede_.call()));var v=vp.get_visible_rect().size*e0
 		sai+="\n%s em %dx%d: tudo %.1f; "%[UN[q],roundi(v.x),roundi(v.y),tudo]+", ".join(r);ui.nitidez();ajusta();carr=false
 	return sai
-# ───────── nitidez automática: as mesmas regras de ajusta() e rendeR(), do jogo no navegador
+# ───────── nitidez automática. Trocar os pontos refaz a imagem inteira, e a tela pisca (visto no Adreno 825, 29/12). Por isso ela se acerta atrás da tela de carregar (acha_nit) e, com o jogo andando, só desce se faltar para os 60 por vários segundos: no máximo uma vez por minuto, e nunca na Ultra, que é a do visual. Subir de novo, só na próxima tela de carregar
 var an={}
 func poe_nit(n:int)->void:
 	cfg["nv%d"%qi()]=n;guarda();ui.nitidez();lod();fiz("a nitidez mudou para %s"%pontos())
@@ -571,16 +573,14 @@ func auto_nit(dt:float)->void:
 	# uma travadinha sozinha não conta; muitos quadros lentos no mesmo segundo contam
 	if f<alvo and not(x>70 and l<=3) or l>=9:an.ruim+=1.0;an.bom=maxf(0,an.bom-12)
 	else:an.ruim=maxf(0,an.ruim-.5);an.bom+=1.0
-	# tela de 90 ou 120 Hz: para segurar o ritmo dela, pode descer só um degrau (dois na Alta), que quase não se nota. Abaixo disso, só se faltar para os 60
-	var qs=h>=85 and not cfg.lim and f<h*.93 and nv<[1,1,2,3][qi()] and nv<N.size()-1
-	an.qs=an.get("qs",0.0)+1.0 if qs else maxf(0,an.get("qs",0.0)-.34)
-	if an.ruim>=2 or an.qs>=3:
-		an.ruim=0.0;an.qs=0.0
-		if nv<N.size()-1 and an.fixa<0:
-			an.testa={"f":f,"n":0,"de":nv};an.teto=nv+1;an.bom=0.0;if an.seg-an.subiu<60:an.pausa=minf(900,an.pausa*2)
+	if an.ruim>=(5 if qi()==3 else 4):
+		an.ruim=0.0
+		if nv<N.size()-1 and an.fixa<0 and an.seg-an.subiu>60 and(qi()<3 or f<45):
+			an.subiu=an.seg
+			an.testa={"f":f,"n":0,"de":nv};an.teto=nv+1;an.bom=0.0
 			poe_nit(nv+1)
-	elif an.bom>25 and nv>an.teto:an.bom=0.0;an.subiu=an.seg;poe_nit(nv-1)
-	elif an.bom>an.pausa and nv>0:an.teto=nv-1
+	# sobrou por bastante tempo: da próxima vez que carregar, começa um degrau mais nítida
+	elif an.bom>90 and nv>0 and not an.has("sobe"):an.sobe=1;cfg["nv%d"%qi()]=nv-1;guarda()
 func roda_teste(dt:float)->void:
 	if tst==null or estado!="jogo" or area==null:return
 	if tst.on:tst.t+=dtR;tst.l.append(dtR)

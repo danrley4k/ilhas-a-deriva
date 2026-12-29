@@ -107,7 +107,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **Desempenho no Mali (0.3.3 e 0.3.4, 28 e 29/12/2026).** Teste do dono no Mali-G57 (Realme, 720x1604) com a 0.3.2: Leve 60, Média 48, Alta 25, desenhando a tela inteira nas três. O navegador na Média desenha 540x987 e fica em 60. Por ponto desenhado, os dois custam o mesmo: a placa é o limite, não os triângulos. Mudou:
 
-- `interface.gd nivs()`/`nitidez()` e `main.gd auto_nit()`/`acha_nit()`: nitidez automática com os degraus e as regras do navegador (`AJ.res`, `ajusta`, `rendeR`). Em tela de 90 Hz ou mais, desce um degrau (dois na Alta) para segurar o ritmo dela.
+- `interface.gd nivs()`/`nitidez()` e `main.gd auto_nit()`/`acha_nit()`: nitidez automática. **Desde a 0.4.2 ela se acerta na tela de carregar**: trocar os pontos com o jogo andando faz a tela piscar (visto no Adreno 825). No meio do jogo só desce se faltar para os 60 por 4 segundos, no máximo uma vez por minuto.
 - `mediump` nas contas de cor (`comum.gdshaderinc`, chão, plantas, pessoas). Posição, distância, hora e direção continuam em 32 bits.
 - O mar em 25 fatias (`monta_mar.gd` gera `g/marM.scn` e `marP.scn`): só as da tela vão para a placa.
 - Distância de renderização (`cfg.dist`, 25 a 200%): multiplica as distâncias de `lod_de()` e `LON()`. Ilhas ao longe e pessoas não mudam, para ninguém levar vantagem.
