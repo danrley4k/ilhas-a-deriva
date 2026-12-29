@@ -103,7 +103,7 @@ func sorteia()->void:
 func _process(dt:float)->void:
 	if copiado>0:copiado-=dt;if copiado<=0:monta()
 	if modo!="criar":return
-	var t=DisplayServer.virtual_keyboard_get_height()/ui.esc if ui.toque and campo.has_focus() else 0.0;if absf(t-tec)>2:tec=t;monta()
+	var t=DisplayServer.virtual_keyboard_get_height()/ui.esc if ui.toque and campo.has_focus() and DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0.0;if absf(t-tec)>2:tec=t;monta()
 	if tN>0:
 		tN-=dt;if tN<=0 and ui.jogo.vis!=null and ui.jogo.vis.n.length()>1 and ui.jogo.vis.n!=ui.jogo.rd.nome:
 			var n=ui.jogo.vis.n;ui.jogo.rd.pede("/nome?n="+n.uri_encode(),func(d):if d is Dictionary and ui.jogo.vis!=null and ui.jogo.vis.n==n and d.get("vale"):livre=d;monta())
@@ -166,7 +166,9 @@ func _em(p:Vector2):
 	return null
 func desce(p:Vector2)->void:
 	if modo=="criar" and campo.visible:
-		if Rect2(campo.global_position,campo.size).grow(6).has_point(p*ui.esc):campo.grab_focus()
+		if Rect2(campo.global_position,campo.size).grow(6).has_point(p*ui.esc):
+			if campo.has_focus():campo.unedit()
+			campo.grab_focus();campo.edit()
 		else:campo.release_focus()
 	var o=_em(p);dn={"p":p,"y":p.y,"r":rol,"m":false,"fora":not cx.has_point(p)};if o!=null:dn.o=o
 	corpo.queue_redraw()

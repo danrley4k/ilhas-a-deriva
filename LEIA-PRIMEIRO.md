@@ -42,9 +42,13 @@ Tudo do Godot fica no ramo `godot` deste repositório, separado da `main`. **Nã
 | `proj/` | o projeto do Godot 4.8, já com modelos, telas e sons |
 | `proj/main.gd` | câmera, andar, pular, nadar, qualidades, carregamento, reflexo, teste de FPS |
 | `proj/interface.gd`, `painel.gd`, `carregando.gd` | tela do jogo, menu e tela de carregamento |
-| `proj/mundo.gd`, `pessoa.gd`, `sons.gd` | altura do chão e ondas, boneco com ossos, sons |
+| `proj/rede.gd` | a conversa com o servidor: entrar, cair e voltar, conta, relógio, posição |
+| `proj/mundo.gd`, `ilhas.gd` | lugares, moldes, altura do chão, ondas e fundo do mar; as ilhas na tela, de perto e de longe |
+| `proj/gente.gd`, `pessoa.gd` | os outros jogadores; o boneco (base + cabeça + cores) |
+| `proj/dia.gd` | a luz de cada hora: põe os valores `g_*` que todos os materiais leem |
+| `proj/sons.gd` | sons |
 | `proj/sh/` | materiais; os que terminam em `_0`, `_1`, `_2` são Leve, Média e Alta |
-| `proj/monta.gd` | transforma o que saiu do jogo em malhas e cenas do Godot (`proj/g/`) |
+| `proj/monta*.gd` | transformam o que saiu do jogo em malhas e cenas do Godot (`proj/g/`). `monta.gd` só serve hoje para a ilha da tela inicial |
 | `ferramentas/` | o que tira modelos, cores e poses do jogo do navegador |
 | `prepara.sh` | baixa e monta tudo que é preciso em uma máquina nova |
 | `exporta.sh` | gera o APK e o EXE em `saida/` (`exporta.sh so` faz só o APK) |
@@ -67,21 +71,35 @@ Usar esse caminho mesmo, `/home/claude/godot`: as ferramentas contam com ele. O 
 Fotos para conferir (sem placa de vídeo, em tela virtual):
 
 ```
-/tmp/gd/f.sh /tmp/foto.png 1280x720 modo=jogo q=2 n=60        # modo ini ou jogo, q 0 a 2
-/tmp/gd/f.sh /tmp/foto.png 540x1140 modo=jogo q=1 toque cel   # como celular em pé
-/tmp/gd/dedos.sh                                              # toca na tela sozinho e confere os botões
+/tmp/gd/serv.sh 3000                                          # servidor local novo (VEL=5000 deixa pular de ilha; 3000 .8 .81 escolhe a hora)
+FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x entra nome=Teste espera=4 hora=.3
+      # conta=x usa outra conta guardada; ir=640,30 leva até um ponto; hora=.8 fixa a noite; toque cel imita o celular; tela=criar|cfg|msg
+/tmp/gd/cena.sh 3 nome q=1                                    # com 3 robôs andando na ilha
+/tmp/gd/dedos.sh 540x1140 q=1                                 # toca na tela sozinho: cria personagem, entra, anda, muda a qualidade, testa o FPS
+/tmp/gd/par.sh nome .60 .605 2                                # a mesma hora no navegador e no Godot, uma foto em cima da outra
 ```
 
 ## 5. O que já está pronto e o que falta
 
 **Pronto (0.2):** tela de início, chegada na ilha, andar, correr, pular, nadar, soco, pegar graveto e pedra, câmera, colisão, mar com ondas, céu, nuvens, vento, sombras, reflexo da Alta, três qualidades, menu, teste de FPS, tela de carregamento, sons básicos, três formatos de tela.
 
-**É só cenário por enquanto:** a hora do dia é fixa, a ilha é uma só, a tela do jogo é uma foto recortada em pedaços (os números de vida, fome e nível não mudam) e **não há ligação com o servidor**.
+**Parte 1 pronta (0.3, 28/12/2026): entrar no servidor de verdade.** Conferido no computador, em servidor local com robôs e no servidor de verdade com um personagem de teste; **falta o dono jogar no celular**.
 
-**Falta:** todo o resto do jogo. Ordem sugerida, um APK por parte:
+- Conexão com o servidor, volta sozinha quando cai ou quando o jogo atualiza, conta guardada em `user://conta.json`, relógio do servidor.
+- Tela de criar e de mudar o personagem (corpo, corte, chapéu, cores, apelido livre ou ocupado), com botões de verdade.
+- A ilha da pessoa no lugar certo do mar, e **todas as outras ilhas** que o servidor manda, de perto e de longe, com o fundo do mar delas. Quem cortou árvore ou pegou graveto pelo navegador já some aqui.
+- Os outros jogadores andando, correndo, pulando, nadando, batendo e remando, com nome em cima, escudo, vermelho, Staff e LIVE. Placa em cima das ilhas dos outros.
+- Dia e noite com as cores do jogo: sol, lua, estrelas, via láctea, nascente, poente e neblina de manhã na água.
+- Vida, fome, sede e nível vêm do servidor. Quem cai volta para casa.
 
-1. **Entrar no servidor de verdade.** Conexão, conta, nome e personagem, posição, os outros jogadores andando, nomes em cima, relógio, dia e noite.
-2. **O mar inteiro.** Todas as ilhas, colisão de tudo, clima, minimapa e mapa grande.
+**O que a parte 1 ainda não mostra** (e o jogador percebe): as construções das ilhas (parte 4), jangada própria (5; a dos outros aparece simples), bichos (6; há só um aviso de tubarão por perto), ferramenta, roupa e armadura na mão dos outros (3 e 6), pegar coisas do chão (3), chuva e farrapos de neblina (2). Sem pegar nada, a fome chega a zero: a pessoa cai e acorda em casa com 60.
+
+**Entrar na ilha que a pessoa já tem no navegador** depende da entrada com Google, que pede uma rota nova na `main` (parte 8). Foi perguntado ao dono se quer adiantar.
+
+**Falta:** o resto do jogo, um APK por parte:
+
+1. ~~Entrar no servidor de verdade.~~
+2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, minimapa e mapa grande. Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
 3. **Sobreviver.** Vida, fome, sede, árvores e pedras, itens no chão, mochila, equipar, criar, bancadas, forja, fogueira, baú.
 4. **A ilha da pessoa.** Casa com andares, portas, móveis, cerca, plantação, animais, farol, cais, muralha, cavar.
 5. **Barcos.** Jangada e navio do nível 1 ao 20, leme, canhões, cabine e porão, ir sozinho, vagas do píer, leme do amigo.
@@ -108,8 +126,9 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 1. `node ferramentas/orig/orig2.js PORTA QUALIDADE LARGURA ALTURA ESCALA CELULAR(0/1) PORTA_DE_CONTROLE` abre o jogo original.
 2. `C=PORTA_DE_CONTROLE /tmp/gd/e.sh ev` executa código **dentro** do `jogo.js`: dá para chamar as próprias funções que montam casa, navio, bicho e roupa e tirar a geometria. `/tmp/gd/e.sh pg` controla a página; `/tmp/gd/e.sh shot arquivo.png` tira foto; `/tmp/gd/e.sh fim` fecha.
-3. `dump2.js` e `bin.js` tiram a cena; `pose.js`, os movimentos; `chao.js`, o terreno.
-4. `conv2.py` junta e enxuga; `monta.gd` grava no formato do Godot.
+3. Para refazer tudo que a parte 1 usa: `tira3.sh` (todas as ilhas) → `conv3.py` → `monta3.gd`; `gente.js` (corpos) → `monta_gente.gd`; `jang.js` → `monta_jang.gd`; `sh_mar_q.py` (água); `monta_mat.gd` (céu). `pose.js` tira os movimentos.
+4. Rodar um `monta*.gd`: `cd proj && ../godot --headless --path . --script monta3.gd`.
+5. O número de cada ilha é o do servidor (`m`); de 100 em diante são as ilhas onde mora mais gente (`100+m*4+g`).
 
 O mesmo caminho serve para fazer uma **biblioteca de modelos**: cada peça de casa, nível de barco, bicho, móvel, item e roupa, por qualidade, com nome fixo.
 
@@ -130,7 +149,10 @@ O mesmo caminho serve para fazer uma **biblioteca de modelos**: cada peça de ca
 - Esse motor não tem "alpha to coverage": a borda das folhas na Alta fica um pouco mais serrilhada que no navegador.
 - Função anônima do GDScript copia variável local; para somar dentro dela, usar variável do objeto.
 - Funcionar no computador não garante o celular: conferir também com `--rendering-driver opengl3_es`.
-- A permissão de internet do Android já está ligada em `proj/export_presets.cfg`. A cada APK, aumentar `version/code` (o da 0.2 é 2).
+- A permissão de internet do Android já está ligada em `proj/export_presets.cfg`. A cada APK, aumentar `version/code` (o da 0.3 é 3).
+- **A luz é uma lista de valores globais** (`g_sol`, `g_hor`, `g_luz`...), postos por `dia.gd` 8 vezes por segundo. Material novo usa `fecha()` e já acompanha a hora.
+- O mar da pessoa pode ser outro: com muita gente, o servidor abre mares novos. Dois robôs podem não se ver por isso.
+- Ilhas iguais usam a mesma cena e a mesma lista de plantas. Antes de esconder uma planta, `mostra()` separa a lista daquela ilha.
 - Som em MP3, tirado de `public/sons.pac`.
 
 ## 8. Metas de desempenho

@@ -3,7 +3,7 @@ class_name Carregando extends Control
 var ui:Interface;var k:=0.0;var alvo:=0.0;var txt:="Abrindo o jogo";var dica:="";var t:=0.0;var sai:=-1.0
 var il:Texture2D=load("res://ui/c_ilha.png");var ja:Texture2D=load("res://ui/c_jangada.png");var lg:Texture2D=load("res://ui/c_logo.png");var ll:Texture2D=load("res://ui/c_logo2.png")
 var gr:=GradientTexture2D.new();var br:=GradientTexture2D.new()
-const DICAS=["Tudo é preparado aqui, para a câmera não travar depois.","Arraste a tela para olhar em volta.","A engrenagem abre as qualidades e o teste de FPS."]
+const DICAS=["Tudo é preparado aqui, para a câmera não travar depois.","Arraste a tela para olhar em volta.","A engrenagem abre as qualidades, o personagem e o teste de FPS.","Tubarões só atacam quem está nadando longe da praia.","Quando escurece, a lua ilumina o caminho. A noite dura uns 15 minutos.","Sua ilha fica guardada no servidor, mesmo com o jogo fechado."]
 func _init()->void:
 	var g=Gradient.new();g.offsets=PackedFloat32Array([0,.32,.53]);g.colors=PackedColorArray([Color("22809e"),Color("7ccfd6"),Color("ffe3ae")]);gr.gradient=g;gr.fill_to=Vector2(0,1);gr.width=4;gr.height=512
 	g=Gradient.new();g.offsets=PackedFloat32Array([0,.45,1]);g.colors=PackedColorArray([Color("fff2c9",.62),Color("fff2c9",.30),Color("fff2c9",0)]);br.gradient=g;br.fill=GradientTexture2D.FILL_RADIAL;br.fill_from=Vector2(.5,.5);br.fill_to=Vector2(.5,0);br.width=128;br.height=128

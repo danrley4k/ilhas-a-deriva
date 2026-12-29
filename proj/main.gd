@@ -495,7 +495,9 @@ func dedos()->void:
 				var p=o.r.get_center() if o.k=="x" else o.r.get_center()+ui.pn.corpo.position/ui.esc-Vector2(0,ui.pn.rol);T.call(0,p,true);await q.call(2);T.call(0,p,false);await q.call(2);return
 		print("não achei ",t)
 	await q.call(5);print("início ",estado," conta ",rd.conta!="");await bt.call("jogar");print("personagem ",vis!=null," ",ui.pn.modo);await toca.call("Mulher");await toca.call("Cabelo");await toca.call("Coque");await toca.call("Chapéu");await toca.call("Boné");print("escolha ",vis.f," ",vis.v);await toca.call("Criar minha ilha");print("sem nome ",ui.pn.falta)
-	ui.pn.campo.text="Teste%d"%(randi()%9999);ui.pn.campo.text_changed.emit(ui.pn.campo.text);await get_tree().create_timer(4.0).timeout;print("livre ",ui.pn.livre);await toca.call("Criar minha ilha")
+	var cp_=(ui.pn.campo.global_position+ui.pn.campo.size/2)/ui.esc;T.call(0,cp_,true);await q.call(2);T.call(0,cp_,false);await q.call(2)
+	for ch in "Ana":var e=InputEventKey.new();e.unicode=ch.unicode_at(0);e.keycode=OS.find_keycode_from_string(ch.to_upper());e.physical_keycode=e.keycode;e.pressed=true;Input.parse_input_event(e);await q.call(2)
+	print("digitou ",ui.pn.campo.text," foco ",ui.pn.campo.has_focus()," nome ",vis.n if vis else "");ui.pn.campo.text="Teste%d"%(randi()%9999);ui.pn.campo.text_changed.emit(ui.pn.campo.text);await get_tree().create_timer(4.0).timeout;print("livre ",ui.pn.livre);await toca.call("Criar minha ilha")
 	var t0=Time.get_ticks_msec();while estado!="jogo" or carr:
 		await get_tree().process_frame;if Time.get_ticks_msec()-t0>90000:print("não entrou ",ui.rec);get_tree().quit();return
 	print("entrou em ",(Time.get_ticks_msec()-t0)/1000.0," s; casa ",minha," pos ",pos," conta ",rd.conta!=""," nome ",J.get("n"));await q.call(5)
