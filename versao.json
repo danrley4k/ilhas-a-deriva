@@ -1,12 +1,12 @@
 {
- "n": 521,
- "nome": "0.8.9",
+ "n": 522,
+ "nome": "0.8.10",
  "base": 5,
- "arq": "pacotes/521.pck",
- "tam": 3939040,
- "sha": "541d12ab75360032d6993eaec6ae6ac9f0478c23af2a1b1c5ed544d87f250d69",
- "ass": "g7v3em2k9nmPP+9flDw5Qsdb+FM2sQZwyBHGXBZt6H+MpJ4je5cyjGZ1iWrc7+LFYPnu6LbAqYdgnSo0zsEjM1T1rdWuoi6z8iFUvQpL2ir2MYBsMq0cJJPDn1QVbUAXmG5Ud7HBz+bWsj3gE32u0yysYekmAw2htmkQaLea49RotdN+t16wJVaOyPFJCQ4CwUCXeZyuQX9wKdl3vVB3un5kol6XyvQpxjg6RKr0kC6FCZlJ+Ai7x5611NklwyKQwcwrq9vCGpWsmexrHDa+GAqm6m97tNOKzUEFqzoorpC+AAxw7BFNLKDLmaPWJRW/C/PWzCHXA15yN98XXyWcRA==",
+ "arq": "pacotes/522.pck",
+ "tam": 3940000,
+ "sha": "63c7eb138f588a278b0f82435cce30136531b2966d30ee7fc45a324b02ea7ee0",
+ "ass": "oHiGqw47U67OnajcfCTMD5CLf/yMRXtnpcrch2ARcX16h0a7cHPacHQnFDfFRC2/DsZiCtLiKxjKI16PF0LDHEd1pszyMFS9biKNnCJuITM2KiXpAfB4il5+BXPuPioLzx8+4VSw8KsAwk+lpp1Ed+w5f/fdM4VYXmC6SylkXHcEtKfu5RhX4bIRYF2OSFd0uJYH1WJdYOIcIij3Q97EGCMSCrp5ccM1UdEIeb3+DCPNrq4yPR+ql2QmAExe9/GyAk4MVtvYbJc6cDR3r84+iHUSAq6GDWBLWNcVK6IOWFZhlRJxmCXRiBFpuLmiwgYSwanshLlDV4YQu9IaqgtKAw==",
  "p": 74,
  "livre": true,
- "txt": "Coqueiros novos na Ultra, folha por folha, com a sombra da palma no chão. A onda agora vai até o fim da areia. Sombras mais firmes. A Ultra anda no ritmo da tela."
+ "txt": "Corrigido o coqueiro que piscava quando você se afastava. Ultra mais leve e com resposta mais rápida ao dedo."
 }
