@@ -1,12 +1,12 @@
 {
- "n": 524,
- "nome": "0.9.0",
+ "n": 525,
+ "nome": "0.9.1",
  "base": 5,
- "arq": "pacotes/524.pck",
- "tam": 6602660,
- "sha": "e677192ab022068a55d7c793b6c693c105ac2a27bbe20d20447188e9f18d4445",
- "ass": "KQOo5e1h1uhT5PSVphNeEfg848h4prVbQkh2W7oL34062n/NFoU+tNR99tQ62AdbmP8ht8/vc5kgQGIPbWmhG0305v/84BGfSlYj9geRzDn3v1lySyaCdZvTO3MLZyfhW93OCSU5SbvqE4V6nYF2KL7faQM1zZlb4rf17he+YuFk7M1CF+gxsC6HGEpe94sDjT35jpKWSGvUZRs0x03gWYWLtZSgKmHuTar5EJ7CgFW9+Tpc9ofrjWF6pLJ07HzfW36eVxFRzlybJF9wGsAwo7RhYmD7wQ7TJ+1P/Mtgg+OYhWN7usaAWStbVaiy9x38WJARTRAA0B6i1CCCgBH38g==",
+ "arq": "pacotes/525.pck",
+ "tam": 8929220,
+ "sha": "9708dad860f6b8129c0765422cb05a4bb2583e8f56287bfb81c0718a16837a4c",
+ "ass": "mNzNMD63rKNCHPjuk4k9Gw1OjOnE1RsX0ANpXrXh40xQxKWifwLWZFuSFHXbptJBdL1GctToTWYxsxfu1LPbxFpIvAxKPiBP5p9K00TgyA+L1lFlKxawE5xcXb7CK0BUl7pRb9P499tTemGJHCp6muu3FgBzq3GBJzZecy4QYc5spy9XeUwIA7K4bn3VZlOFTBk4yjlqRgFvk/fkd/0k59susWPaLLkZEY8yOP86ADCRJQfIm8qsbE2DNM87obCPNaGerpWfPsFXOhiWswU0zdnYB+uNFtEqdG+VyGyZnWmxuirVKYs4YMlKSIH8BMwqYQO01+Fb+sfNpBdLX9nY7w==",
  "p": 74,
  "livre": true,
- "txt": "Ultra: todas as árvores novas, folha por folha. O brilho da lua no mar some quando a nuvem passa na frente. Corrigido o buraco no mar em volta da ilha que afunda."
+ "txt": "Menu novo com abas: Jogo, Gráfico, Som, Controles e Conta. Ranking, quem está jogando e a lista de atualizações. Todos os sons do jogo, com volume separado. Tamanho dos botões."
 }
