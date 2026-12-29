@@ -1,12 +1,12 @@
 {
- "n": 404,
- "nome": "0.3.5",
+ "n": 405,
+ "nome": "0.3.6",
  "base": 4,
- "arq": "pacotes/404.pck",
- "tam": 307980,
- "sha": "baaed41b8c5796ae2b62f2a36defc12b30ab830441ef8cce1fea3b8b2c7a8661",
- "ass": "HsyLUOIji5iEWbO9GyT0hqy0OZ+ua8x2uttfxQwAaWq7WPtNlwPSXQSWatnEBEWwczM43FYPKMxTDSslmZrfcxOQsDbF8oFqYCFdcpLslXLGGUVtFyQuVaBo90FeXJMH8nQy+kEFJ0OWHB552kdVOuSjaMaRsy3/s8BkQUEqPTdyWwleYLRyeWUo0uZNS5r/DmBXeKqFuAvjENxXhomh8SQ8OViVIsx23cONppLn98p56OlVJVVPMAlASkQTGxK9zTVxPTUkvneq+CxB7LdlcZL97wws6hHT7eOm/W3YWrns/4tBSVNWp8XHVsgOMT4j6B0ud8rm1Zpio6ixN9oMYA==",
+ "arq": "pacotes/405.pck",
+ "tam": 319868,
+ "sha": "d4a7ffc361732d2be629dd2c942ef18f831eb9813aef74ea23ea5fcec9b12aa5",
+ "ass": "EAoDCLdyG0VBv28Sm/U7ScycwByImHOO6undwX1PlN/TUJaetLsclw22qPThKtYiqs879yDvcBc1JWSqD6Lj7oNuR6P9qiCUD0wxZukoQC2RkWfM5XOKnLI5gGXfGsHIg7IUQPZj8Lb01rRuB92T8BuuiUpCgs7uMzhhTrXpC+8yYyle7ctEFXMnT6XDO/nKMCuAs6dtKCZR5VKPhat02b2rseeaj1+q75i1PUL6QFFqKgLJYbVgMy1iMTtQKnswRh/Ocb2VqouHx2XbAtAwl7806WFRZlBk6KFSg8Pgh+xEwSpdYqW/Gi/WQPVA/FoCZYM1mgbI1nSwt0pQO5v0dg==",
  "p": 74,
  "livre": true,
- "txt": "Nova qualidade Ultra para celular forte. Menos trabalho para a placa ao girar a câmera. O jogo avisa quando sai versão nova."
+ "txt": "Entrar com o Google: abra no aplicativo a mesma ilha do navegador."
 }
