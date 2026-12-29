@@ -22,9 +22,14 @@ func faz()->void:
 			vai(Vector3(I.x+3.5,.5,I.z+p.z0+5));ve=[Vector3(I.x+6.5,2.0,I.z+p.z0-3.5),Vector3(I.x+2.4,-.2,I.z+p.z0+.8)];await q(ns)
 			for i in 3:await foto();await q(14)
 		if m=="praia":
-			var z=I.z+p.z0+4;while J.M.alt(I.x+12,z)<.35:z+=.2
-			vai(Vector3(I.x+12,J.M.alt(I.x+12,z),z));ve=[Vector3(I.x+15,2.6,z+3.5),Vector3(I.x+9,-.3,z-6)]
-			for i in 6:await q(74);await foto()
+			var z=I.z+p.z0+4;while J.M.alt(I.x+7,z)<.35:z+=.2
+			vai(Vector3(I.x+7,J.M.alt(I.x+7,z),z+1));ve=[Vector3(I.x+9.5,4.6,z+2.5),Vector3(I.x+6.5,-.3,z-3.5)]
+			for i in 9:await q(50);await foto()
+		if m=="lua":
+			var z=I.z+p.z0+4;while J.M.alt(I.x+9,z)<.35:z+=.2
+			vai(Vector3(I.x+9,J.M.alt(I.x+9,z),z+1));J.yaw=PI
+			for h in str(J.args.get("hs",".8")).split(","):
+				J.hora=float(h);await q(6);await J.nvs.liga(J.nvs.ceu,J.mar.material_override);var d=J.dia.sol;var o=Vector3(I.x+10,2.4,z+5);var a=atan2(d.x,d.z);ve=[o,o+Vector3(sin(a)*10,float(J.args.get("sb","4")),cos(a)*10)];await q(12);await foto()
 		if m=="nada":
 			vai(Vector3(I.x+8,0,I.z+p.z0-6));J.nada=true;await q(4);J.cy=0;J.ui.joy=Vector2(0,1);J.get_viewport().disable_3d=true;for i in ns:J.get_viewport().disable_3d=i<ns-4;J.cy=0;await q(1);var b=J.pos;ve=[b+Vector3(2.6,2.6,-3.4),b+Vector3(0,0,-.4)]
 			await foto();J.ui.joy=Vector2.ZERO;await q(90);await foto()

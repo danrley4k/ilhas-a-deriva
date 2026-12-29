@@ -17,6 +17,10 @@ static var esp:ImageTexture=null
 static func espuma()->ImageTexture:
 	if esp==null:var im=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://g/espuma.bin"));im.generate_mipmaps();esp=ImageTexture.create_from_image(im)
 	return esp
+static var luaT:ImageTexture=null
+static func lua()->ImageTexture:
+	if luaT==null:var im=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://g/lua.bin"));im.generate_mipmaps();luaT=ImageTexture.create_from_image(im)
+	return luaT
 static func faz(pai:Node)->void:
 	if tex:return
 	var m=ShaderMaterial.new();m.shader=load("res://sh/ondasG.gdshader");var L=lista();var s=0.0;for o in L:s+=.5*pow(Vector2(o.x,o.y).length(),-.30)

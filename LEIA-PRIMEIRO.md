@@ -163,6 +163,15 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Nuvens de couve-flor, sol e lua de verdade, e a espuma da areia na mesma onda (0.8.8, 29/12/2026, pedidos do dono).** O alvo foi uma foto que ele escolheu: nuvem em gomos, contorno aceso pela lua, miolo escuro.
+
+- **Forma** (`sh/nuvemV.gdshader`): `forma()` agora devolve a distância em metros até a casca da nuvem. Cada torre é meio ovo (distância até a beirada e altura vêm do mapa do tempo, `ferramentas/orig/nuvens_tempo.py`), com base reta, e bolas de vários tamanhos por cima (`nuvens_ruido.py`: 530, 265 e 133 m na forma; 128, 64 e 32 m no miúdo). A borda é dura (42 m), e é isso que dá os gomos.
+- Como é distância de verdade, no ar limpo o passo é quase a distância até a nuvem: o mapa inteiro ficou 40% mais barato que o da 0.8.6 (2,5 contra 4,3 s no computador).
+- **Luz** (`nuvens.gdshaderinc`): contorno de prata perto do sol e da lua, vinco escuro, noite com miolo escuro e azul. `ceuLimpo` escurece o alto do céu de noite.
+- **Sol e lua** (`ceu_3`): clarão que fica na frente das nuvens e some com `ta` (o quanto elas tapam o astro). Sol de dia é estouro sem beirada; no fim da tarde é bola laranja, maior. A lua é `g/lua.bin` (`ferramentas/orig/lua.py`): os mares nos lugares certos, crateras e raios, feita por conta, sem foto de ninguém. As estrelas viraram pontos finos.
+- **Espuma da areia:** a renda que ainda aparecia na beirada era do chão (`chao.gdshaderinc`). Na Ultra ele usa a mesma conta do mar, `espuP()` em `espuma.gdshaderinc`: mar e areia mostram a mesma espuma, na mesma onda.
+- Se o relógio do servidor pular, os mapas das nuvens são refeitos em vez de esticar.
+
 **Espuma de verdade, e a pessoa firme no convés (0.8.7, 29/12/2026, pedidos do dono).** "Esse rastro de teia de aranha é muito feio", "existe espuma refazendo sem a onda chegar na borda da areia", "o barco tá parado com espumas do lado", "o barco inclina todo e o jogador parece flutuar".
 
 - **Desenho novo da espuma** (`ferramentas/orig/espuma.py` faz `g/espuma.bin`, uma foto webp de 512 que emenda nas bordas): r e b dizem em que ordem ela some, g são as bolhas. Com `m` de espuma aparece a fração `m` do desenho, e por isso ela se rasga em manchas e fiapos em vez de ficar transparente. `espu(p,m,dist)` em `mar_3`.

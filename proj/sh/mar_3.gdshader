@@ -11,11 +11,7 @@ uniform mat4 uRM;uniform sampler2D uR:repeat_disable,filter_linear;uniform float
 global uniform sampler2D g_ceu:repeat_disable,filter_linear;uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;
 // a água que reage em volta da pessoa (agito.gd): r altura, b espuma. uAg0: xy o meio, z um sobre o lado, w o tamanho do ponto (0: desligada)
 uniform highp sampler2D uAg:repeat_disable,filter_linear;uniform highp vec4 uAg0=vec4(0.0);
-// a espuma (ferramentas/orig/espuma.py): r e b em que ordem ela some, g as bolhas. m: quanto de espuma há ali, de 0 a 1. Sai: x quanto cobre, y o claro e escuro das bolhas
-uniform sampler2D uEs:repeat_enable,filter_linear_mipmap;
-vec2 espu(vec2 p,float m,float dist){if(m<0.01)return vec2(0.0);vec4 a=texture(uEs,p/7.0),b=texture(uEs,vec2(p.x*0.8-p.y*0.6,p.x*0.6+p.y*0.8)/5.3+0.31);float w=0.5+0.5*sin(g_t*0.55+(a.b+b.r)*2.0),g=texture(uEs,vec2(p.x*0.6+p.y*0.8,p.y*0.6-p.x*0.8)/2.3).g,l=smoothstep(12.0,110.0,dist);
- g=mix(g,0.45,smoothstep(8.0,40.0,dist));float r=clamp((mix(a.r,b.b,w)-0.5)/max(sqrt(w*w+(1.0-w)*(1.0-w)),0.7)*0.98+0.5+(g-0.45)*0.22,0.0,1.1),h=1.0-m;
- return vec2((0.30*smoothstep(h-0.30-0.2*l,h+0.05+0.2*l,r)+0.70*smoothstep(h-0.05-0.35*l,h+0.13+0.35*l,r))*min(1.0,m/0.15),g);}
+#include "espuma.gdshaderinc"
 vec3 ceuEm(vec3 r){r.y=max(r.y,0.0);vec3 c=texture(g_ceu,0.5+0.485*r.xz/(1.0+r.y)).rgb;return c*c*1.6667;}
 vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}
 float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
@@ -52,10 +48,8 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
  // a crista cresce ao chegar no raso, vira espuma e, depois que sobe na areia, deixa a renda se desfazendo
  if(d0<3.6&&d0>-0.6){float fo;vec4 qb=quebra(vQb.x,g_t,fo),nb=texture(uN,p*0.13+0.2);bd=smoothstep(-0.01,0.17,d*(1.0+0.5*nb.g)+(nb.a-0.5)*0.16+(nb.r-0.5)*0.05);float x=d0-qb.y+(nb.a-0.5)*0.22,vi=step(0.015,qb.y),br=smoothstep(1.55,0.65,qb.y),A=fo*smoothstep(2.3,1.7,qb.y)*vi;qh=exp(-x*x*(x<0.0?26.0:7.0))*A;
   n.xz+=vQb.yz*x*qh*(x<0.0?5.2:1.5)*(0.35+0.65*pt)*0.55;
-  // a espuma só nasce onde a crista quebrou, e envelhece dali: ta é há quantos segundos esta onda passou aqui, tb a de antes. Ela escorrega junto com a água
-  float c_=g_t*0.135+vQb.x*0.24,s_=fract(c_),fa=0.66+0.34*sin((c_-s_-1.0)*2.4+vQb.x*1.3),dj=d0+(nb.a-0.5)*0.24+(nb.r-0.5)*0.10,sb=0.42*(1.0-pow(clamp(dj/2.3,0.0,1.0),1.176)),h_=max(0.07-dj,0.0)/0.40;
-  float ta=(s_-(dj>0.0?sb:0.42+0.0955*asin(min(h_/fo,1.0))))/0.135,tb=(s_+1.0-(dj>0.0?sb:0.42+0.0955*asin(min(h_/fa,1.0))))/0.135,ba=smoothstep(1.7,0.75,dj);
-  qf=max(ta>0.0&&h_<fo?fo*max(0.80*exp(-ta*0.62),exp(-ta*ta*16.0)):0.0,h_<fa?fa*0.80*exp(-tb*0.62):0.0)*ba;pf+=vQb.yz*qb.x*5.0*smoothstep(1.6,0.0,d0);}
+  // a espuma só nasce onde a crista quebrou, e envelhece dali (espuma.gdshaderinc). Ela escorrega junto com a água
+  qf=espuP(vQb.x,fo,d0+(nb.a-0.5)*0.24+(nb.r-0.5)*0.10);pf+=vQb.yz*qb.x*5.0*smoothstep(1.6,0.0,d0);}
  vec4 h=texture(uN,(p*8.5+vec2(-g_t*0.9,g_t*0.7))/64.0),e=texture(uN,(p*2.4+vec2(sin(g_t*0.5),cos(g_t*0.4))*1.5-g_t*0.22)/64.0);
  // rajada: a água arrepia e escurece onde ela passa
  float rj=g_rj.w>0.01?rajF(p+(e.rg-0.5)*9.0):0.0;vec2 ar=vec2(0.0);if(rj>0.01)ar=(texture(uN,(p*19.0-g_rj.xy*g_t*11.0)/64.0).rg-0.5)*rj*pt;
