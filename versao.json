@@ -1,12 +1,12 @@
 {
- "n": 526,
- "nome": "0.10.0",
+ "n": 527,
+ "nome": "0.11.0",
  "base": 5,
- "arq": "pacotes/526.pck",
- "tam": 12779740,
- "sha": "ed0fb9af631b41e81015cf11fa1305f85dc3635d3b06639cd8ea7a546af47c9a",
- "ass": "Z602h07hVItr5Rjab8n5f7kwoX3na65rbFWot0xBu6Mf3+9xoWPhlMahAHuGPlEshdReChWvTCz7Glxkap2kPvbJB5FFU8Gk59QFVD4gV9idd8x+bNkOV+U89TGBptwYOs5Sw1xJhYpgv4MiZuawrn74Ps8dAa8iyZy1cJOjGlhXDWwoAFz83PIBp/q4J3RgodeNaGrUJNUxWMbqV181dSaE745Tvy2O3buKMjQsxzSbo7yHJM2ZsFoxTMpdzPjUP5ft/wFO/qR+zStQ3+92wgiq1EKk1x15RBHQsL7DlVbr5HwrgQzwS2LjHYhAgmDLQZHTt5VeAw5e23Nc/YE1uA==",
+ "arq": "pacotes/527.pck",
+ "tam": 14079336,
+ "sha": "89e4311b058520b010ebde64453ba30489a62f1b4069fd4eae149bc5fac0d789",
+ "ass": "SKgQ22H8z/1NVgnuE9rvO1js4/NtqooUkVW17bs9EhBAGJrN4ECmhyNwK7HF8WvBjBeXJ+u8FnsL9GHUycoOcA2SYlamplp8DSCgIFjk3s3BgLSTKtg87pzl68qFP75xER88e3ISR96YeQkxEGeyguasMRW34E/f+e5sm9zDnpJYJokvsH9Ok73cXXY/Hw/NY+2cJWqUE0bvEGoeFzfQaXxeAU6iWCziKzOwYzgqgqE9ALzVUcftnSLRynzKjtxscmylFEHm8WA7Hbt5hMo4YvYFJnzbExEgcFncXMgDagbCPMkC2GvEJthqiUt4DvhpdrM9200eX1L9yPVCqJPjmw==",
  "p": 74,
  "livre": true,
- "txt": "Agora dá para coletar: cortar árvores, quebrar pedras, pegar coisas do chão, abrir a mochila e os baús, comer e beber. As ferramentas aparecem na mão de todos."
+ "txt": "Agora dá para criar e construir no aplicativo: ferramentas, armas, roupas e móveis no botão do martelo; bancada, forja, carpinteiro, pedra, cozinha e bigorna; e o modo construir inteiro, com casa de até 3 andares, cercas, muralha e mudas. As ilhas também são montadas bem mais rápido ao entrar."
 }
