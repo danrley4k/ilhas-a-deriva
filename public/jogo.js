@@ -10847,7 +10847,7 @@ function efeitos(dt){
  naJanela(dt);bau2Vivo(dt);if(MINHA&&MINHA.tampa){const bt=MINHA.tampa,q=bt.userData,ab=!BA2&&PL.ab>.2&&PL.ab<=.85&&estado=='base'&&!CXA;if(q.a===undefined)q.a=0;if(ab&&!q.ab)solta(MINHA.bau.x,MINHA.bau.y+.8,MINHA.bau.z,'#ffd35c',9,{e:.7,f:.7,vy:2.4,g:-3.5,s:.035,v:.9});q.ab=ab;if(mola(q,ab?1.75:0,dt)){bt.rotation.x=-q.a;bt.updateMatrixWorld();SPA.suja=true}}}
 
 /* ───────── online ───────── */
-const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=73;
+const PAR=new Map(),ATRASO=190,MHUM=[],RTT=[],PROTOCOLO=74;
 let cor=0,marN=0,meuId=0,tEnv=0,quieto=0,ultEnv='';
 // quantos metros vale um ponto da tela a essa distância
 /* até quantos metros um corpo usa o modelo de perto. Na Alta a conta é pelo tamanho na tela: 32 m foram acertados numa imagem de 1080 linhas; numa menor, o mesmo bicho some em poucos pontos bem antes, e os 10 mil triângulos dele não aparecem */
