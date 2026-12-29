@@ -163,9 +163,14 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Quadrado branco embaixo do barco (0.8.4, 29/12/2026, foto do dono).** O Godot guarda em `proj/.godot/exported` os materiais já convertidos para o pacote e só refaz quando o **arquivo do material** muda. Os doze da água (`espuma`, `lencol`, `manchaE`, `pt`) foram convertidos uma vez com o shader quebrado, sem a textura `uN`, e saíram assim até a 0.8.3. No projeto, fora do pacote, tudo parecia certo.
+
+- `atualiza.sh` agora apaga essa pasta antes de exportar e roda `ferramentas/confere_mat.gd`, que compara todo material do pacote com o do projeto. Se faltar um valor, não publica.
+- **Regra nova:** coisa nova na tela se confere também exportada, não só no projeto.
+- A sombra da Ultra voltou para 13 amostras: com 5, a borda ficava serrilhada de perto, no chão.
+
 **Ultra mais leve, sem perder beleza (0.8.3, 29/12/2026).** Medidor do dono na 0.8.2: nenhuma travada, mas ao girar caía de 88 para 65 a 75, com a placa passando de 6 para 8 a 9 ms.
 
-- Sombra: 5 amostras por ponto em vez de 13 (`SOFT_LOW`), no mesmo mapa de 4096. Foto contra foto: diferença média de 0,5 em 255, e um pouco mais nítida.
 - Reflexo do mar: um quadro sim, outro não no celular, como a Alta já fazia. O quadradinho das nuvens vai no quadro que sobra, para os dois não pesarem juntos. Na beira da tela, onde o reflexo antigo ainda não chegou, entra o céu.
 - Nuvens: 30 quadradinhos por segundo em vez de 56 (o mapa inteiro em 4,4 s) e a luz de dentro medida um passo sim, outro não. O ponto de partida do raio não é mais sorteado: sumiu a trama que aparecia nas nuvens.
 - Mar: a face da onda que olha para longe é segurada aos poucos (no mar de verdade ela fica atrás da crista). Sumiram as manchas azuis com contorno branco.

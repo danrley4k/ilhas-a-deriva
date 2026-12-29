@@ -8,7 +8,9 @@ import json,sys
 p='proj/versao.json';v=json.load(open(p));v['n']+=1;v['nome']=sys.argv[1];json.dump(v,open(p,'w'));print(v['n'])
 P
 );BASE=$(python3 -c "import json;print(json.load(open('proj/versao.json'))['base'])")
-(cd proj;timeout 300 ../godot --headless --path . --export-pack Android /tmp/novo.zip >/tmp/exporta.txt 2>&1);python3 ferramentas/pacote.py monta /tmp/novo.zip /tmp/pacote;rm -f /tmp/$N.pck
+rm -rf proj/.godot/exported      # o Godot guarda aqui os materiais já convertidos, e não refaz quando só o shader mudou: a espuma foi sem a textura até a 0.8.3
+(cd proj;timeout 300 ../godot --headless --path . --export-pack Android /tmp/novo.zip >/tmp/exporta.txt 2>&1);PROJ=$GD/proj ./godot --headless --main-pack /tmp/novo.zip --script $GD/ferramentas/confere_mat.gd 2>&1|grep "\[m\]"|tee /tmp/mat.txt;grep -q "tudo certo" /tmp/mat.txt
+python3 ferramentas/pacote.py monta /tmp/novo.zip /tmp/pacote;rm -f /tmp/$N.pck
 ./godot --headless --path proj --script monta_pacote.gd -- /tmp/pacote /tmp/$N.pck 2>&1|grep pacote;[ -s /tmp/$N.pck ]
 SHA=$(sha256sum /tmp/$N.pck|cut -d' ' -f1);openssl pkcs12 -in chave.keystore -passin file:chave-senha -nocerts -nodes 2>/dev/null|openssl pkey 2>/dev/null >/dev/shm/ch.pem
 ASS=$(printf '%s|%s|%s' $N $BASE $SHA|openssl dgst -sha256 -sign /dev/shm/ch.pem|base64 -w0);rm -f /dev/shm/ch.pem
