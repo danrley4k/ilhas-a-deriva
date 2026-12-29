@@ -1,12 +1,12 @@
 {
- "n": 502,
- "nome": "0.4.2",
+ "n": 503,
+ "nome": "0.5.0",
  "base": 5,
- "arq": "pacotes/502.pck",
- "tam": 133828,
- "sha": "fe90453235bbbd93c89954fcf7f0e6794a802a8af54256b02704c9e84cc81a4a",
- "ass": "hOw3eqTqsmZ1VMMyb2w0uqk9Q1uNiHRhyXJnVaZtniid93RTUndqWZcytJ93huRCXUceTDgxvBbZ9YSW8d5o+l0Rq122IJ0MiI3XZuWEa9yAu13R7EC6MlAfV/YgpW5DNvNj9H7RR+vP74pSuH/nL+Tf4CowdTbeYDOoMHWa9x5G4DJR/75qZlWo4/gzjEIwCtvPv5g8M2SWQGqhSt091i2uRP8EO7UtWCkKLEhUWqBH+7bvYrTtvlkJ7haMN5KRbEqdzP0il1EUH863QqCqhJzi3u54y3s2LkXK7icGvXV7mKERGJmQR7YDYjhIsElGm2YqVj42edgRQ9hP5D5TDQ==",
+ "arq": "pacotes/503.pck",
+ "tam": 638116,
+ "sha": "50b1a0994cafcf8ea0a8809881a9d0dbead4c97da9f2bdaea8f4cfd1ac33d17b",
+ "ass": "CN+DIzZLbIooiVWb4LDUO5zPh0b8wIONN79fnmXOYUOp57ehTwD062jm66Iy3hqnmoIuzzPnozC0NdJrMBZLkoCmCtB3UhP/ePN5SPX3foAajJ55oHjWcs3PEBxXMALhzQeKmout8sW1ZWpLjahX1NU7DM0Tv8XbhGLif4v1H5Yia3E0NEUMqkYTHEa364IpTuin74Lsu1WTwpezc42sCDDFcxIqin0dNsGcxQ+TFyjiiFjef7Xopx2rMo1iZLHwalMbmecnXJEAdYlONZeCZJ23oAxNc3roZshrtQwwOsdB+iqCn7MW2/uDd8sq6h1RS/VxOeEhYRFN+uCY23eFNw==",
  "p": 74,
  "livre": true,
- "txt": "A tela não pisca mais: a nitidez automática se acerta na tela de carregar."
+ "txt": "Muralha, móveis, baús, plantação, cercas e o píer completo, agora com colisão. Dá para escrever na conversa pelo celular. Noite com as cores certas."
 }
