@@ -1,12 +1,12 @@
 {
- "n": 525,
- "nome": "0.9.1",
+ "n": 526,
+ "nome": "0.10.0",
  "base": 5,
- "arq": "pacotes/525.pck",
- "tam": 8929220,
- "sha": "9708dad860f6b8129c0765422cb05a4bb2583e8f56287bfb81c0718a16837a4c",
- "ass": "mNzNMD63rKNCHPjuk4k9Gw1OjOnE1RsX0ANpXrXh40xQxKWifwLWZFuSFHXbptJBdL1GctToTWYxsxfu1LPbxFpIvAxKPiBP5p9K00TgyA+L1lFlKxawE5xcXb7CK0BUl7pRb9P499tTemGJHCp6muu3FgBzq3GBJzZecy4QYc5spy9XeUwIA7K4bn3VZlOFTBk4yjlqRgFvk/fkd/0k59susWPaLLkZEY8yOP86ADCRJQfIm8qsbE2DNM87obCPNaGerpWfPsFXOhiWswU0zdnYB+uNFtEqdG+VyGyZnWmxuirVKYs4YMlKSIH8BMwqYQO01+Fb+sfNpBdLX9nY7w==",
+ "arq": "pacotes/526.pck",
+ "tam": 12779740,
+ "sha": "ed0fb9af631b41e81015cf11fa1305f85dc3635d3b06639cd8ea7a546af47c9a",
+ "ass": "Z602h07hVItr5Rjab8n5f7kwoX3na65rbFWot0xBu6Mf3+9xoWPhlMahAHuGPlEshdReChWvTCz7Glxkap2kPvbJB5FFU8Gk59QFVD4gV9idd8x+bNkOV+U89TGBptwYOs5Sw1xJhYpgv4MiZuawrn74Ps8dAa8iyZy1cJOjGlhXDWwoAFz83PIBp/q4J3RgodeNaGrUJNUxWMbqV181dSaE745Tvy2O3buKMjQsxzSbo7yHJM2ZsFoxTMpdzPjUP5ft/wFO/qR+zStQ3+92wgiq1EKk1x15RBHQsL7DlVbr5HwrgQzwS2LjHYhAgmDLQZHTt5VeAw5e23Nc/YE1uA==",
  "p": 74,
  "livre": true,
- "txt": "Menu novo com abas: Jogo, Gráfico, Som, Controles e Conta. Ranking, quem está jogando e a lista de atualizações. Todos os sons do jogo, com volume separado. Tamanho dos botões."
+ "txt": "Agora dá para coletar: cortar árvores, quebrar pedras, pegar coisas do chão, abrir a mochila e os baús, comer e beber. As ferramentas aparecem na mão de todos."
 }
