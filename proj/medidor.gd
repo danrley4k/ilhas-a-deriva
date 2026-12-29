@@ -62,7 +62,7 @@ func fecha()->void:
 	quedas.append("; ".join(c));if quedas.size()>40:quedas.remove_at(0)
 	ultima=("%d para %d"%[roundi(q.nor),roundi(m.f)] if q.cai else "travou %d ms"%roundi(q.x))+(", "+" e ".join(mv) if mv.size() else ", parado");q=null
 func texto()->String:
-	return "Medidor (Godot)\n%s Qualidade %s, distância %d%%, tela de %d Hz.\nAgora: jogo %s, desenho %s, placa %s ms, %d mil tri, %d peças, memória %d MB.\nQuedas: %d\n"%[jogo.sobre(),jogo.UN[jogo.qi()],jogo.cfg.dist,roundi(hz),n1(aJ),n1(aD),n1(aP),roundi(tri/1000.0),pc,roundi(mem),quedas.size()]+"\n".join(quedas)+contas()
+	return "Medidor (Godot)\n%s Qualidade %s, distância %d%%, tela de %d Hz.\nAgora: jogo %s, desenho %s, placa %s ms, %d mil tri, %d peças, memória %d MB.\nRitmo da tela: %s, %d fora do lugar em %d.\nQuedas: %d\n"%[jogo.sobre(),jogo.UN[jogo.qi()],jogo.cfg.dist,roundi(hz),n1(aJ),n1(aD),n1(aP),roundi(tri/1000.0),pc,roundi(mem),jogo.rit.diz,jogo.rit.pulos,jogo.rit.qs,quedas.size()]+"\n".join(quedas)+contas()
 func contas()->String:
 	var l=[];for k in pM:l.append([pM[k],k])
 	l.sort();l.reverse();return "\nContas do jogo (ms por quadro): "+", ".join(l.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+"\nProcessador agora: "+lin.texto(12)

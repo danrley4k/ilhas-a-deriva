@@ -10,12 +10,12 @@ varying mediump vec4 vV;varying mediump vec3 vC;varying float vQ;varying vec2 vG
 varying mediump vec3 vA;varying mediump vec3 vE;varying mediump float vH;varying float vD;
 varying mediump float vFg;VARNU 
 #if QL==2
-uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;varying vec2 vWx;
+uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;varying vec2 vWx;varying vec2 vSe;
 #include "espuma.gdshaderinc"
 #endif
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vQ=COLOR.a*3.0;vV=CUSTOM0;vG=VERTEX.xz;vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;vY=w.y;vFq=fasQ(w.xz);
 #if QL==2
-	vWx=w.xz;
+	vWx=w.xz;{vec2 n_=(MODEL_MATRIX*vec4(NORMAL,0.0)).xz;vSe=n_/max(length(n_),0.02);}
 #endif
 	vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){
@@ -69,6 +69,9 @@ void fragment(){
 #endif
 #endif
 	mediump float lam=0.0;if(vY<0.62&&vY>-0.5){float fo;vec4 qb=quebra(vFq,uT,fo);vec4 rn=texture(uN,vG*0.105);float ry=(rn.a-0.5)*0.13+(rn.r-0.5)*0.05,y=vY+ry,h=qb.x-y;
+#if QL==2
+		vec4 nb=vec4(0.5);if(g_nu.z>0.0){nb=texture(uN,vWx*0.13+0.2);y=vY+beira(nb);h=qb.x-y;}
+#endif
 #if BIO==1
 		mo=smoothstep(0.035,-0.035,y-qb.z)*FM;dc*=mix(vec3(1.0),vec3(0.80,0.88,0.94),mo);
 #else
@@ -77,7 +80,7 @@ void fragment(){
 		lam=smoothstep(0.0,0.035,h);float so=1.0-qb.w;
 		mediump float bA=step(-0.35,vY);
 #if QL==2
-		if(g_nu.z>0.0){lam*=smoothstep(-0.50,-0.20,vY);bA=smoothstep(-0.46,-0.16,vY);}      // Ultra: sem a linha onde esta parte acaba, que a água clara deixa ver
+		if(g_nu.z>0.0)lam=0.0;      // Ultra: a água vai até o fim da subida (mar_3), e a areia só fica molhada
 #endif
 #if QL==2
 		mediump float re=texture(uN,vG*0.42+vec2(0.0,uT*0.02)).b*0.62+texture(uN,vG*0.17).b*0.55;
@@ -90,8 +93,8 @@ void fragment(){
 		dc*=mix(vec3(1.0),vec3(0.74,0.96,0.97),lam);
 		mediump float es=clamp(bo*(0.50+0.75*re)*(0.35+0.65*so)+lam*smoothstep(0.50-0.22*so,0.84,re+0.10*so)*so*so*0.95+smoothstep(0.022,0.004,abs(y-qb.z+0.012))*step(0.2,qb.w)*smoothstep(0.34,0.60,re)*so*0.6,0.0,1.0)*bA;
 #if QL==2
-		// Ultra: a mesma espuma do mar, na mesma onda. Aqui só na lâmina fina e no que ficou na areia molhada: mais fundo quem desenha é a água
-		if(g_nu.z>0.0){vec4 nb=texture(uN,vWx*0.13+0.2);es=espu(vWx+0.37,espuP(vFq,fo,(nb.a-0.5)*0.24+(nb.r-0.5)*0.10-vY),ds).x*smoothstep(0.15,0.03,h)*0.92;}
+		// Ultra: a espuma que ficou na areia depois que a água voltou. É a mesma do mar, no mesmo desenho, parada onde a água deixou
+		if(g_nu.z>0.0)es=h<0.02?espu(vWx+vSe*qb.z*2.0,espuP(vFq,fo,-y),ds).x*smoothstep(0.02,-0.01,h)*0.92:0.0;
 #endif
 		dc=mix(dc,vec3(0.90,0.94,0.94),es);lam*=1.0-es;mo*=1.0-es;}
 #if QL==2

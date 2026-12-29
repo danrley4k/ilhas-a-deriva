@@ -36,7 +36,7 @@ float marY(vec2 p){vec2 g,o;float d=-alt(p),s,h,c,ws=praiaS(p,d,s,o),X=marX(p);r
 float rajF(vec2 p){float q=dot(p,g_rj.xy)-g_rj.z;return g_rj.w*smoothstep(7.0,0.0,q)*smoothstep(-48.0,-5.0,q);}
 varying vec3 vQb;varying float vCr;
 void vertex(){float cr_=0.0;vec4 w=MODEL_MATRIX*vec4(VERTEX,1.0);vec2 p=w.xz,g,O_;float d=-alt(p),S_,ws=praiaS(p,d,S_,O_),X_=marX(p),ab=X_*smoothstep(5.0,11.5,d)*sqrt(max(0.0,1.0-ws)),k=marK(p,d),o=marO(p,ab,ws,g,cr_);vCr=cr_*k;
- vQ=clamp(0.5+0.24*sin(p.x*0.31+sin(p.y*0.17)*2.0+g_t*0.21)+0.22*sin(p.y*0.27-p.x*0.12+g_t*0.17)+0.12*sin((p.x+p.y)*0.71-g_t*0.3),0.0,1.0);vQ=mix(vQ,0.5,smoothstep((uMH*0.5),(uMH*0.92),distance(p,uC)));g*=k*mix(1.7,1.15,min(ab,1.0));w.y=o*k;vQb=vec3(0.0);if(ws>=0.003&&d>-5.0){float ph=fasQ(p-O_*max(S_,0.0)),dh,cr;vec2 n_=O_;if(d<11.9){vec2 gd=-vec2(alt(p+vec2(2.2,0.0)),alt(p+vec2(0.0,2.2)))-d;n_=mix(n_,gd/max(length(gd),0.05),smoothstep(11.9,8.5,d));}w.y+=orla(ph,d,S_,ws,X_,distance(p,uC),dh,cr);vCr=max(vCr,cr);g+=n_*dh*mix(1.8,1.2,smoothstep(20.0,60.0,S_));vQb=vec3(ph,n_);}vO=vec3(-g.x,1.0,-g.y);vW=w.xyz;VERTEX.y=w.y-MODEL_MATRIX[3].y;
+ vQ=clamp(0.5+0.24*sin(p.x*0.31+sin(p.y*0.17)*2.0+g_t*0.21)+0.22*sin(p.y*0.27-p.x*0.12+g_t*0.17)+0.12*sin((p.x+p.y)*0.71-g_t*0.3),0.0,1.0);vQ=mix(vQ,0.5,smoothstep((uMH*0.5),(uMH*0.92),distance(p,uC)));g*=k*mix(1.7,1.15,min(ab,1.0));w.y=o*k;vQb=vec3(0.0);if(ws>=0.003&&d>-5.0){float ph=fasQ(p-O_*max(S_,0.0)),dh,cr;vec2 n_=O_;if(d<11.9){vec2 gd=-vec2(alt(p+vec2(2.2,0.0)),alt(p+vec2(0.0,2.2)))-d;n_=mix(n_,gd/max(length(gd),0.05),smoothstep(11.9,8.5,d));}w.y+=orla(ph,d,S_,ws,X_,distance(p,uC),dh,cr)+0.075*smoothstep(1.3,0.2,d);vCr=max(vCr,cr);g+=n_*dh*mix(1.8,1.2,smoothstep(20.0,60.0,S_));vQb=vec3(ph,n_);}vO=vec3(-g.x,1.0,-g.y);vW=w.xyz;VERTEX.y=w.y-MODEL_MATRIX[3].y;
  vR=uRM*vec4(w.x,0.0,w.z,1.0);
 }
 // convés seco: até 3 barcos com onda alta (barcos.gd). uSeA: x, z, seno e cosseno do rumo; uSeB: meia largura, meio comprimento, altura do convés, 1 se tem proa; uSeC: inclinação. uCas e uCaT: o porão em que a pessoa está
@@ -46,10 +46,13 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
  // dp: quanto de água a vista atravessa. De lado a água fica mais cheia, e o fundo não aparece cortado
  float dp=d*clamp(0.62/max(v.y,0.04),1.0,6.0),qf=0.0,qh=0.0,bd=1.0;vec2 pf=p;
  // a crista cresce ao chegar no raso, vira espuma e, depois que sobe na areia, deixa a renda se desfazendo
- if(d0<3.6&&d0>-0.6){float fo;vec4 qb=quebra(vQb.x,g_t,fo),nb=texture(uN,p*0.13+0.2);bd=smoothstep(-0.01,0.17,d*(1.0+0.5*nb.g)+(nb.a-0.5)*0.16+(nb.r-0.5)*0.05);float x=d0-qb.y+(nb.a-0.5)*0.22,vi=step(0.015,qb.y),br=smoothstep(1.55,0.65,qb.y),A=fo*smoothstep(2.3,1.7,qb.y)*vi;qh=exp(-x*x*(x<0.0?26.0:7.0))*A;
+ if(d0<3.6&&d0>-0.6){float fo;vec4 qb=quebra(vQb.x,g_t,fo),nb=texture(uN,p*0.13+0.2);
+  // na beirada a própria água vai até o fim da subida e volta: ali a fundura sai da conta da onda, ponto por ponto, e não da malha, que é larga. A areia não pinta mais água (chao.gdshaderinc)
+  float da=qb.x+d0-beira(nb);d=mix(da,d,smoothstep(0.12,0.50,d0));if(d<0.0)discard;dp=d*clamp(0.62/max(v.y,0.04),1.0,6.0);bd=mix(smoothstep(0.0,0.030,da),1.0,smoothstep(0.10,0.40,d0));
+  float x=d0-qb.y+(nb.a-0.5)*0.22,vi=step(0.015,qb.y),br=smoothstep(1.55,0.65,qb.y),A=fo*smoothstep(2.3,1.7,qb.y)*vi;qh=exp(-x*x*(x<0.0?26.0:7.0))*A;
   n.xz+=vQb.yz*x*qh*(x<0.0?5.2:1.5)*(0.35+0.65*pt)*0.55;
   // a espuma só nasce onde a crista quebrou, e envelhece dali (espuma.gdshaderinc). Ela escorrega junto com a água
-  qf=espuP(vQb.x,fo,d0+(nb.a-0.5)*0.24+(nb.r-0.5)*0.10);pf+=vQb.yz*qb.x*5.0*smoothstep(1.6,0.0,d0);}
+  qf=espuP(vQb.x,fo,d0-beira(nb));pf+=vQb.yz*qb.x*5.0*smoothstep(1.6,0.0,d0);}
  vec4 h=texture(uN,(p*8.5+vec2(-g_t*0.9,g_t*0.7))/64.0),e=texture(uN,(p*2.4+vec2(sin(g_t*0.5),cos(g_t*0.4))*1.5-g_t*0.22)/64.0);
  // rajada: a água arrepia e escurece onde ela passa
  float rj=g_rj.w>0.01?rajF(p+(e.rg-0.5)*9.0):0.0;vec2 ar=vec2(0.0);if(rj>0.01)ar=(texture(uN,(p*19.0-g_rj.xy*g_t*11.0)/64.0).rg-0.5)*rj*pt;

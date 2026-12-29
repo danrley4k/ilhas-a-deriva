@@ -70,9 +70,27 @@ func larga(n:No)->void:
 	pdV=true
 	for i in range(vem.size()-1,-1,-1):if vem[i].n==n:vem[i].p.free();vem.remove_at(i)
 	n.vindo=false
+# ───────── as árvores da Ultra: as da ilha pronta saem, e entram as novas no mesmo lugar (ferramentas/orig/arv: palma.py e os outros). São três tamanhos, de perto, do meio e de longe, e uma para a sombra
+const ARV={"palma_6":["palma",0],"palma_7":["palma",1],"palmaS":["palma",3],"cocos":["cocos",0]}
+static var AM={}
+static func arv_m(n:String)->Mesh:
+	if not AM.has(n):AM[n]=load("res://g/arv/%s.res"%n)
+	return AM[n]
+static func arv_mt()->ShaderMaterial:
+	if not AM.has("mt"):AM.mt=load("res://g/arv_3.tres");AM.mt.set_shader_parameter("uCa",Ondas.foto("casca"))
+	return AM.mt
+func arvores(p:Node3D)->void:
+	if not jogo.ultra():return
+	for k in p.get_children():
+		if not k is MultiMeshInstance3D or k.multimesh==null or k.multimesh.mesh==null:continue
+		var a=ARV.get(k.multimesh.mesh.resource_path.get_file().get_basename());if a==null:continue
+		var b:MultiMesh=k.multimesh.duplicate();b.mesh=arv_m("%s_%d"%a);k.multimesh=b;k.material_override=arv_mt()
+		if a[0]=="cocos":k.set_meta("lo",["coco",0,0])
+		if a[1]==1:
+			var o:MultiMeshInstance3D=k.duplicate();o.multimesh=b.duplicate();o.multimesh.mesh=arv_m(a[0]+"_2");o.set_meta("lo",["arv",2,0]);k.add_sibling(o)
 func aproxima(n:No,ja:=false)->void:
 	if n.perto or n.vindo and not ja:return
-	larga(n);var p=cena(cam(n.I.id,Q,true));p.visible=false;var e={"n":n,"p":p,"l":p.get_children(),"i":0,"e":0};n.vindo=true
+	larga(n);var p=cena(cam(n.I.id,Q,true));p.visible=false;arvores(p);var e={"n":n,"p":p,"l":p.get_children(),"i":0,"e":0};n.vindo=true
 	if ja:
 		while not passo(e):pass
 	else:vem.append(e)

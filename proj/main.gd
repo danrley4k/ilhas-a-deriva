@@ -30,6 +30,8 @@ func _ready()->void:
 	if int(cfg.mig)<1:cfg.mig=1;for k in 4:cfg["nv%d"%k]=0
 	# a trava de 60 passou a ser de cada um: a da Ultra vem ligada, e a das outras não herda a que foi ligada na Ultra
 	if int(cfg.mig)<2:cfg.mig=2;cfg.limU=true;if cfg.ul:cfg.lim=false
+	# a Ultra roda sempre a 60, no ritmo da tela (pedido do dono, 29/12)
+	if int(cfg.mig)<3:cfg.mig=3;cfg.limU=true
 	for k in["q","s","nit","nv0","nv1","nv2","nv3","dist"]:if args.has(k):cfg[k]=int(args[k])
 	if args.has("q"):cfg.ul=int(args.q)==3
 	cfg.q=mini(int(cfg.q),2)
@@ -74,13 +76,17 @@ func _ready()->void:
 		get_tree().quit()
 	if args.has("foto"):foto()
 # a luz da hora: muda tão devagar que 8 vezes por segundo bastam. Os textos do jogo dizem a mesma hora para todos
+var solA:=Vector3.ZERO
 func luz(ja:=false)->void:
 	tD-=1;if tD>0 and not ja:return
 	tD=maxf(6,Engine.get_frames_per_second()/8.0);var nb=0.0 if estado!="jogo" else Mundo.ss(Mundo.NEBLINA-75,Mundo.NEBLINA+5,Vector2(pos.x,pos.z).length())
-	dia.poe(hora if hora>=0 else Mundo.dia(rd.agora()),vis!=null,nb);amb.background_color=dia.fundo;var d=dia.sol;sol.look_at_from_position(d*100,Vector3.ZERO,Vector3.UP if absf(d.y)<.99 else Vector3.RIGHT);solR.global_transform=sol.global_transform;nuv.visible=nb<.5 and not nvs.on
+	dia.poe(hora if hora>=0 else Mundo.dia(rd.agora()),vis!=null,nb);amb.background_color=dia.fundo;var d=dia.sol
+	# a sombra só anda em passos de um quinto de grau (uns 3 s): a cada passo ela é refeita em outros quadradinhos, e oito vezes por segundo a borda ficava tremendo
+	if ja or solA.dot(d)<.999994:solA=d;sol.look_at_from_position(d*100,Vector3.ZERO,Vector3.UP if absf(d.y)<.99 else Vector3.RIGHT);solR.global_transform=sol.global_transform
+	nuv.visible=nb<.5 and not nvs.on
 	if ceu.material_override:ceu.material_override.set_shader_parameter("g_neb",nb)
 func pe_novo()->void:
-	var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true;mm.mesh=load("res://g/quad.res");mm.instance_count=24;mm.visible_instance_count=0;pe.multimesh=mm;pe.material_override=load("res://g/mancha.tres");pe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;pe.custom_aabb=AABB(Vector3(-2000,-50,-2000),Vector3(4000,200,4000));add_child(pe)
+	var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true;mm.mesh=load("res://g/quad.res");mm.instance_count=24;mm.visible_instance_count=0;pe.multimesh=mm;mMan=load("res://g/mancha.tres");pe.material_override=mMan;pe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;pe.custom_aabb=AABB(Vector3(-2000,-50,-2000),Vector3(4000,200,4000));add_child(pe)
 func ui_novo()->Interface:
 	ui=Interface.new();ui.jogo=self;return ui
 # ───────── ajustes: os mesmos do menu do jogo
@@ -147,13 +153,18 @@ func onde()->String:
 	if area and (not nada or M.alt(pos.x,pos.z)>-1.5):return lugar(area)
 	if minha>=0:return "no mar, a %d m da minha ilha"%roundi(Vector2(pos.x-M.L[minha].x,pos.z-M.L[minha].z).length())
 	return "no mar"
+var rit:=Ritmo.new();var mMan:ShaderMaterial
 var dtR:=.016;var fez:="";var fezT:=-99999
 func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
 func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
 func ajusta()->void:
-	Engine.max_fps=60 if lim60() else 0;AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
+	Engine.max_fps=60 if lim60() else 0;rit.liga(ultra() and lim60());AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
 	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if celq() or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if s==2 and ultra() else RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
+	# na Ultra a sombra é feita em dois pedaços: até 17 m, com pontos de 2 cm, e o resto
+	var dois=s==2 and ultra();sol.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if dois else DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_split_1=.19;sol.directional_shadow_blend_splits=dois
 	sol.directional_shadow_max_distance=90 if s==2 and ultra() else([46,46,56] if cel else[56,56,74])[s]
+	# com a sombra fina da Ultra, o encosto no chão fica só um toque
+	if mMan:mMan.set_shader_parameter("uF",.45 if dois else 1.0)
 	if cena:il.sombras(cena)
 	for n in il.nos.values():if n.perto:il.sombras(n.perto)
 	cs.sombras();P.sombra(sombra)
@@ -181,7 +192,7 @@ func lod_de(raiz:Node3D,todos:=false,de_:=0,ate_:=1<<30)->void:
 	# Ultra: tudo caprichado até 50 m, e o capim cheio até o fim. É a qualidade do visual: aqui nada é tirado para ganhar fps (pedido do dono, 29/12)
 	# o mato não troca de modelo de uma vez: o de longe cresce por dentro do de perto, que encolhe em seguida (mz). O resto fica com o modelo de perto até 65 m e nunca usa o mais simples
 	if ul:
-		var u=50.0;fm=minf(kd,1.0);T={"capim":[u,105.0,gd],"flor":[u,I,gd],"enf":[u,I,gd],"arbusto":[65.0,I,gd],"mao":[65.0,I,gd],"pedra":[65.0,I,220.0],"arv":[u,I,I]}
+		var u=50.0;fm=minf(kd,1.0);T={"capim":[u,105.0,gd],"flor":[u,I,gd],"enf":[u,I,gd],"arbusto":[65.0,I,gd],"mao":[65.0,I,gd],"pedra":[65.0,I,220.0],"arv":[21.0,55.0,I],"coco":[u,I,I]}
 		if baix.is_empty():for i in 3:baix.append(load("res://g/baixa_2.tres").duplicate())
 		for i in 3:baix[i].set_shader_parameter("mz",[Vector4(34*fm,44*fm,0,0),Vector4(27*fm,37*fm,1,82*fm),Vector4(72*fm,84*fm,1,0)][i])
 	for n in raiz.get_children().slice(de_,ate_):
@@ -190,7 +201,7 @@ func lod_de(raiz:Node3D,todos:=false,de_:=0,ate_:=1<<30)->void:
 		if o[1]==0:ate=minf(a,c)
 		elif o[1]==1:de=a;ate=minf(b,c)
 		elif o[1]==2:de=b
-		if o[0]!="arv" and ate>=c and c<I:ate=c+9.0
+		if o[0]!="arv" and o[0]!="coco" and ate>=c and c<I:ate=c+9.0
 		if n.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:de=0;ate=90.0 if ul else 45.0
 		elif de<ate:n.visible=true
 		else:n.visible=false
@@ -595,7 +606,7 @@ func teste_fps()->void:
 var exa=null
 func exame()->void:
 	if exa!=null or tst!=null or carr or estado!="jogo":return
-	ui.pn.abre("");Engine.max_fps=0;exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
+	ui.pn.abre("");Engine.max_fps=0;rit.liga(false);exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
 	var mede_=func(s:float,q:=.3)->Dictionary:
 		var t0=Time.get_ticks_msec();while Time.get_ticks_msec()-t0<q*1000:await get_tree().process_frame
 		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};var F=PackedFloat32Array();t0=Time.get_ticks_usec();var u=t0
@@ -725,6 +736,7 @@ func pa(n:String)->void:
 	if mede_p:var t=Time.get_ticks_usec();pS[n]=pS.get(n,0)+t-pT;pT=t
 func pb()->void:if mede_p:pT=Time.get_ticks_usec()
 func _process(dt:float)->void:
+	rit.quadro()
 	uT=fmod(uT+dt,4000.0);RenderingServer.global_shader_parameter_set("g_t",uT);if M==null:return
 	if carr:mar_ceu();return
 	mede_p=ui.mc.liga() or exa!=null;pb();olha_nova(dt)

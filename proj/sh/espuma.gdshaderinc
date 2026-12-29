@@ -7,3 +7,5 @@ vec2 espu(vec2 p,float m,float dist){if(m<0.01)return vec2(0.0);vec4 a=texture(u
 float espuP(float ph,float fo,float d){float c=g_t*0.135+ph*0.24,s=fract(c),fa=0.66+0.34*sin((c-s-1.0)*2.4+ph*1.3),sb=0.42*(1.0-pow(clamp(d/2.3,0.0,1.0),1.176)),h=max(0.07-d,0.0)/0.40;
  float ta=(s-(d>0.0?sb:0.42+0.0955*asin(min(h/fo,1.0))))/0.135,tb=(s+1.0-(d>0.0?sb:0.42+0.0955*asin(min(h/fa,1.0))))/0.135;
  return max(ta>0.0&&h<fo?fo*max(0.80*exp(-ta*0.62),exp(-ta*ta*mix(4.0,16.0,smoothstep(0.0,0.6,d)))):0.0,h<fa?fa*0.80*exp(-tb*0.62):0.0)*smoothstep(1.7,0.75,d);}
+// a beirada da água não é uma linha reta: quanto ela avança ou recua em cada ponto, em metros de altura. nb: uN em (lugar no mundo) * 0.13 + 0.2
+float beira(vec4 nb){return -((nb.a-0.5)*0.10+(nb.r-0.5)*0.04);}

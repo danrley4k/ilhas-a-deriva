@@ -12,15 +12,13 @@ static func lista()->PackedVector4Array:
 		us[c]=1;var K=Vector2(x,y).length();if K<.9:continue
 		L.append(Vector4(x,y,maxi(1,roundi(2.04*sqrt(K))),r.randf()))
 	return L
-# o desenho da espuma (ferramentas/orig/espuma.py): uma foto webp, com outra extensão para o Godot não mexer nela
-static var esp:ImageTexture=null
-static func espuma()->ImageTexture:
-	if esp==null:var im=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://g/espuma.bin"));im.generate_mipmaps();esp=ImageTexture.create_from_image(im)
-	return esp
-static var luaT:ImageTexture=null
-static func lua()->ImageTexture:
-	if luaT==null:var im=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://g/lua.bin"));im.generate_mipmaps();luaT=ImageTexture.create_from_image(im)
-	return luaT
+# fotos feitas por conta (ferramentas/orig: espuma.py, lua.py, casca.py), em webp com outra extensão, para o Godot não mexer nelas
+static var FT={}
+static func foto(n:String)->ImageTexture:
+	if not FT.has(n):var im=Image.new();im.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://g/%s.bin"%n));im.generate_mipmaps();FT[n]=ImageTexture.create_from_image(im)
+	return FT[n]
+static func espuma()->ImageTexture:return foto("espuma")
+static func lua()->ImageTexture:return foto("lua")
 static func faz(pai:Node)->void:
 	if tex:return
 	var m=ShaderMaterial.new();m.shader=load("res://sh/ondasG.gdshader");var L=lista();var s=0.0;for o in L:s+=.5*pow(Vector2(o.x,o.y).length(),-.30)
