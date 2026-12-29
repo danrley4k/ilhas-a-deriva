@@ -1,12 +1,12 @@
 {
- "n": 516,
- "nome": "0.8.4",
+ "n": 517,
+ "nome": "0.8.5",
  "base": 5,
- "arq": "pacotes/516.pck",
- "tam": 2500280,
- "sha": "1aaf4e9691c2e5e2598ba14be04d1bb4e26f7889707fd496da82c877fc0c159b",
- "ass": "CWLccbWeSfj6/D+Wa2YkCBezGcjcalk/FFInubeLi1X7sbk4qfCOJYBNWAACaw6KOWHpPLQELbMoMfN21YIAkvabGRNDvu1ZIY/Wenv15K4liD5/i62PZ1w/zKVpNe+r85kM+zM4IF0LpUmSe7y/mu+n+suvX9jdyEoFLBfpcxTIWuZo945PQPzCFqvREa9dm6twI6UFlPyRDbzm2MEauj6Jx7MNNBDYhyaeVe4uvzii+bKOoEJznLOo0eN4L6ROqGLG2HoXsB8UfPQAm62QdO/HbmSgiwEQOudp2xlU06ECFQA6XDTp3NLiR2DuMWWXQwLUVdCI4AYrhPFxzTRkYQ==",
+ "arq": "pacotes/517.pck",
+ "tam": 2501368,
+ "sha": "3b14a8a1aa97fd3efed1406d01219e782699322344fd86dbe8cf96b44d883bf4",
+ "ass": "XuKLATTNVUFWV1dn8efwkn1cGQTxGzTEx7u1VWj8kgMP1q0WfDFPlfvdJca+9oxcs26tj7vczYmK9rwL/RfgKC4u4eFzCv66hvpksnZr9acJF7bsna9P0ttXWPbFISAu22h+1w/n90nBXveHWDK0saPGhiGht1HtWThPOlvNioGzVxN/aPt0/y8lx+hhtkcmY2N/2NKtWANiUMMpSG/TMVUWLDs7sIjlVQ3TMkS4U03l79LjdWpLkLSKoSeze2Xn7qdOr3zdzDyAP73Al/MoHLN1yXDvRScKpvvxGWMZHXgEt0iRbjpHfNL45YL8upiwA2QaTZzocQqke4rm0fK3Hg==",
  "p": 74,
  "livre": true,
- "txt": "Conserto da espuma do barco, que aparecia como um quadrado branco, e da borda da sombra na Ultra."
+ "txt": "Ultra: nuvens mais nítidas e sem degraus, também quando você olha para cima."
 }
