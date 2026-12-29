@@ -1,12 +1,12 @@
 {
- "n": 505,
- "nome": "0.6.1",
+ "n": 506,
+ "nome": "0.6.2",
  "base": 5,
- "arq": "pacotes/505.pck",
- "tam": 1076536,
- "sha": "890e31552c9b5aaabda7df919d69c2b8679d8e63b8b3183d869fc9c96ed5a427",
- "ass": "S6W93yPH86pE6SWqyQpXDJE7P+XK8KlUzBzAELvNBWGBgfDAgkLQRaAVfn6vCPD++Vr53QzWZRyVlhUBgMMtjfMWcAAFRMqbQPQ8AUl01tF2oUWFuPSzJTVjglMnlvHx0rLafU0vK9JOYIzPiSTpE+K+W9Tw5dS7DZFBGiaC1GPP40YoRgb5M5Uz7k+9h2tD5EH9cuqSHRXH88U8QESaKSx+S7bhJdetQ22WgblY87CF8cbP+KZI9YAubUyyYb81KRvwmWr8+4F7670Ma9Hk3g4MXV7nJmMm1a57ihzOUh1G9gBtHKICHQRziHZnFP4qburwkpSgrN2LTTQcHI18nw==",
+ "arq": "pacotes/506.pck",
+ "tam": 1623412,
+ "sha": "5d8ee80b0920db6eb38c76d6de9e90937947e666b5d89d98b29ae1a39abcc2e9",
+ "ass": "C8JZguXyV4C+JcdsE+LbIUMu8iGwBnXz03lWWMcFJriJn6V5gMsbOE6xrztA+fFi5tzKcqfGd4J826xuVGepI2Y9kI/V4o3cjf9L+R4agpcsctMif1eSBz35Ke2ecRGHaBZv+2hejZjHOHNGd+IOrqkcDmssG1t/hRPLnxrIDBMpDbJdTJnjf7096Xx2YS980mcmQIqM716L6vZfF+xEy9yWlpa/dW+35zY5KEKqAvW70BT+sqmXXxPLeM+cWELW9zFPJRNjIEm6CQ9VA9UxF9LZ+zgdOWVQb1sj6hP1I8hGbLCcOrRNEuWyyXhU1EigYU9PbolgHyyl8+6rbqQIOQ==",
  "p": 74,
  "livre": true,
- "txt": "Entrar ficou mais rápido: casas e muralhas são montadas na tela de carregar e ficam guardadas no aparelho"
+ "txt": "Menos quedas de FPS: as ilhas de longe só são montadas quando você chega perto, e entram aos poucos"
 }
