@@ -2,7 +2,7 @@ class_name Casas extends Node
 # as casas na tela: pede a malha para a oficina, põe em blocos (só o que aparece vai para a placa), abre as portas e deixa pontilhado o que fica entre a câmera e a pessoa
 var jogo;var of:=Oficina.new();var ob_:=Obras.new();var fol:={}      # fol: a folha da porta de cada nível
 class Obra extends RefCounted:
-	var I;var raiz:Node3D;var no:Node3D;var bl:=[];var som:MeshInstance3D=null;var pts:={};var ptS:="";var pede:=0;var poe:=[];var q:=-1;var velho:Node3D=null
+	var I;var raiz:Node3D;var no:Node3D;var bl:=[];var som:MeshInstance3D=null;var pts:={};var ptS:="";var pede:=0;var poe:=[];var q:=-1;var velho:Node3D=null;var cx=null;var cn:=-1;var fu:=false;var tP:=0.0      # cx: a caixa da casa inteira. fu: algum bloco está pontilhado
 var ob:={}
 # a quantos metros a ilha está de quem joga: o que está perto é montado primeiro
 func longe(I)->float:return 0.0 if I.i==jogo.minha and Vector2(jogo.pos.x-I.x,jogo.pos.z-I.z).length()<400 else Vector2(jogo.pos.x-I.x,jogo.pos.z-I.z).length()
@@ -47,7 +47,7 @@ func chegou(o:Obra,r:Dictionary)->void:
 	if not is_instance_valid(o.raiz):return
 	if o.velho and is_instance_valid(o.velho):o.no.queue_free()      # a que estava entrando ficou velha antes de ficar pronta
 	else:o.velho=o.no
-	o.no=Node3D.new();o.no.visible=false;o.raiz.add_child(o.no);o.bl=[];o.pts={};o.ptS="";o.q=int(jogo.cfg.q);var M=mt(o.q);var K={}
+	o.no=Node3D.new();o.no.visible=false;o.raiz.add_child(o.no);o.bl=[];o.cn=-1;o.fu=false;o.pts={};o.ptS="";o.q=int(jogo.cfg.q);var M=mt(o.q);var K={}
 	for p in r.p:
 		if p.has("k"):K[p.k]=K.get(p.k,[]);K[p.k].append(p)
 	# o telhado de perto e o de longe do mesmo bloco usam a mesma caixa, para um sair no exato metro em que o outro entra
@@ -88,12 +88,17 @@ func quadro(pos:Vector3,dt:float)->void:
 	ob_.quadro(pos,dt,t0);corta(t0)
 # ───────── o que fica entre a câmera e a pessoa: só esses blocos usam o material que pontilha, porque ele custa mais para a placa. uDe: 1 tudo; 2 só as paredes
 func fura(o:Obra,cam:Vector3,alvo:Vector3,uCD:float,uDe:float)->void:
-	var a=cam-o.raiz.position;var b=alvo-o.raiz.position;var F=mt(o.q,true);var M=mt(o.q);F.set_shader_parameter("uCD",uCD);F.set_shader_parameter("uDe",uDe)
+	var a=cam-o.raiz.position;var b=alvo-o.raiz.position;var F=mt(o.q,true);var M=mt(o.q)
+	if o.cx==null or o.cn!=o.bl.size():
+		o.cn=o.bl.size();o.cx=null;for x in o.bl:x.g=x.ab.grow(2.3);o.cx=x.g if o.cx==null else o.cx.merge(x.g)
+	if o.cx==null or o.cx.intersects_segment(a,b)==null and not o.cx.has_point(a):solta_fura(o);return
+	o.fu=true;F.set_shader_parameter("uCD",uCD);F.set_shader_parameter("uDe",uDe)
 	for x in o.bl:
-		var f=x.ab.grow(2.3).intersects_segment(a,b)!=null or x.ab.grow(2.3).has_point(a)
+		var f=x.g.intersects_segment(a,b)!=null or x.g.has_point(a)
 		if f!=x.f:x.f=f;x.n.material_override=F if f else M
 func solta_fura(o:Obra)->void:
-	var M=mt(o.q);for x in o.bl:if x.f:x.f=false;x.n.material_override=M
+	if not o.fu:return
+	o.fu=false;var M=mt(o.q);for x in o.bl:if x.f:x.f=false;x.n.material_override=M
 # ───────── portas
 func mora(I)->Array:return [I.d.get("n")]+(I.d.get("mo") if I.d.get("mo") else []) if I.d else []
 func dono(I)->bool:return I.i==jogo.minha or I.d==null or I.d.get("n")==null
@@ -103,7 +108,8 @@ func folha(nv:int):
 	fol[nv]=null;of.pede("folha%d"%nv,"app_folha",{"q":q,"nv":nv},func(r):if r is Dictionary and int(jogo.cfg.q)==q:fol[nv]=r.get("malha"))
 	return null
 func portas(o:Obra,pos:Vector3,dt:float)->void:
-	var I=o.I;var L:Lar=I.lar;var D=Vector2(pos.x-I.x,pos.z-I.z).length();var on=D<130 and o.no!=null and o.no.visible
+	var I=o.I;var L:Lar=I.lar;o.tP-=dt;if o.tP>0 and not L.mexe and(pos.x-I.x<L.x0-4 or pos.x-I.x>L.x1+4 or pos.z-I.z<L.z0-4 or pos.z-I.z>L.z1+4):return
+	o.tP=.1;L.mexe=false;var D=Vector2(pos.x-I.x,pos.z-I.z).length();var on=D<130 and o.no!=null and o.no.visible
 	for k in o.pts:if is_instance_valid(o.pts[k]):o.pts[k].visible=on
 	if not on or L.prt.is_empty() and o.pts.is_empty():return
 	var qt={};for p in L.prt:qt[p.nv]=qt.get(p.nv,0)+1
@@ -120,6 +126,7 @@ func portas(o:Obra,pos:Vector3,dt:float)->void:
 	for p in L.prt:
 		var eu=perto and ab and absf(px-p.x)<2 and absf(pz-p.z)<2
 		if p.ab==0 and not eu and ge.is_empty():continue
+		L.mexe=true
 		var al=0.0
 		if perto and not p.q[8]:
 			if eu:al=empurra(p,px-p.x,pos.y+yo-p.y,pz-p.z,jogo.vel,1.9)

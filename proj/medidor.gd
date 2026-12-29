@@ -15,15 +15,15 @@ func liga()->bool:return jogo.cfg.fps and jogo.cfg.cmp
 func parado()->bool:return jogo.carr or jogo.estado!="jogo" or jogo.tst!=null or jogo.exa!=null or jogo.vis!=null or ui.pn.modo!="" or not DisplayServer.window_is_focused()
 func n1(v:float)->String:return("%.1f"%v).replace(".",",")
 func _process(_d:float)->void:
-	var dt:float=jogo.dtR;tot+=dt;if not liga() and jogo.exa==null:
+	var dt:float=jogo.dtR;tot+=dt;var R=RenderingServer;var vp=get_viewport().get_viewport_rid();uD=R.get_frame_setup_time_cpu()+R.viewport_get_measured_render_time_cpu(vp)
+	if not liga() and jogo.exa==null:
 		if lin.tent:lin.desliga()
 		return
 	lin.liga()
-	var R=RenderingServer;var vp=get_viewport().get_viewport_rid();uD=R.get_frame_setup_time_cpu()+R.viewport_get_measured_render_time_cpu(vp)
 	tri=0;pc=0
 	for k in 2:tri+=R.viewport_get_render_info(vp,k,R.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME);pc+=R.viewport_get_render_info(vp,k,R.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 	var ms=dt*1000.0;aJ=lerpf(aJ,uJ,.08);aD=lerpf(aD,uD,.08);aP=lerpf(aP,maxf(0,ms-uJ-uD),.08);bm=maxf(bm,ms);bt+=dt
-	if bt>=.0667:bt=0;b[ib]=bm;ib=(ib+1)%b.size();bm=0;queue_redraw()
+	if bt>=.1:bt=0;b[ib]=bm;ib=(ib+1)%b.size();bm=0;queue_redraw()
 	tT-=dt;if tT<=0:tT=1.0;mem=(Performance.get_monitor(Performance.MEMORY_STATIC)+Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))/1048576.0
 	if jogo.exa==null and tP_<=0:
 		tP_=1.0;var n=maxi(1,nP);for k in jogo.pS:pM[k]=lerpf(pM.get(k,jogo.pS[k]/1000.0/n),jogo.pS[k]/1000.0/n,.3)
@@ -70,10 +70,12 @@ func _draw()->void:
 	if not liga() or jogo.vis!=null or jogo.tst!=null or jogo.exa!=null:return
 	var r:Rect2=ui.ret_med();var p=r.position;var e=ui.esc;var W=r.size.x-18;var y=p.y+34;var alvo=1000.0/minf(hz,60.0 if jogo.cfg.lim else hz);var teto=maxf(alvo*3.2,34.0);var gh=34.0
 	# linha do quadro ideal e as barras: verde no ritmo da tela, amarela um pouco abaixo, vermelha na queda
-	draw_rect(Rect2(Vector2(p.x+9,y)*e,Vector2(W,gh)*e),Color(0,0,0,.35));var lw=W/b.size()
+	draw_rect(Rect2(Vector2(p.x+9,y)*e,Vector2(W,gh)*e),Color(0,0,0,.35));var lw=W/b.size();var pl=PackedVector2Array();var co=PackedColorArray()
+	# todas as barras em um desenho só: uma por uma, o medidor custava 1 ms por quadro
 	for i in b.size():
 		var v=b[(ib+i)%b.size()];if v<=0:continue
-		var h=clampf(v/teto,.03,1.0)*gh;draw_rect(Rect2(Vector2(p.x+9+i*lw,y+gh-h)*e,Vector2(maxf(lw-.3,.7),h)*e),Color("6fe09b") if v<alvo*1.45 else Color("ffd257") if v<alvo*2.3 else Color("ff6b4a"))
+		var h=clampf(v/teto,.03,1.0)*gh;var x_=p.x+9+(i+.5)*lw;pl.append(Vector2(x_,y+gh)*e);pl.append(Vector2(x_,y+gh-h)*e);co.append(Color("6fe09b") if v<alvo*1.45 else Color("ffd257") if v<alvo*2.3 else Color("ff6b4a"))
+	if pl.size():draw_multiline_colors(pl,co,maxf(lw-.3,.7)*e)
 	var yl=y+gh-alvo/teto*gh;draw_line(Vector2(p.x+9,yl)*e,Vector2(p.x+9+W,yl)*e,Color(1,1,1,.45),maxf(1,.8*e));y+=gh+13
 	for l in["jogo %s  desenho %s  placa %s ms"%[n1(aJ),n1(aD),n1(aP)],"%d mil triângulos em %d peças"%[roundi(tri/1000.0),pc],"%s, memória %d MB"%[jogo.pontos(),roundi(mem)],"Quedas: %d"%quedas.size()+(". "+ultima if ultima!="" else "")]:
 		var s=11.0;var w=ui.larg(ui.fn,l,s);if w>W:s*=W/w

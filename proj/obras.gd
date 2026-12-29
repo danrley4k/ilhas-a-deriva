@@ -253,7 +253,10 @@ func aberto(I,t:Dictionary,pos:Vector3)->bool:
 func portoes(c:Coisas,pos:Vector3,dt:float)->void:
 	var I=c.I;if Vector2(pos.x-I.x,pos.z-I.z).length()>150:return
 	for p in c.po:
-		var al=0.0;for t in I.mur:if int(t.s)==p.id:al=1.0 if aberto(I,t,pos) else 0.0;break
+		if p.ab==0.0 and absf(pos.x-I.x-p.x)>6 and not I.mua.has(int(p.id)):continue
+		if not is_same(p.get("mr"),I.mur):
+			p.mr=I.mur;p.t=null;for t in I.mur:if int(t.s)==p.id:p.t=t;break
+		var al=1.0 if p.t!=null and aberto(I,p.t,pos) else 0.0
 		if p.e<0:abre(p,al,6.0,I.x+p.x,I.z+p.z,pos,dt)
 		elif p.ab!=al:var v=lerpf(p.ab,al,Casas.firme(6.0,dt));p.ab=al if absf(v-al)<.002 else v;gira(p)
 # os postes e as estacas do píer de fábrica, para as ilhas em que ninguém fez nada (as outras vêm do app_obra)
@@ -262,7 +265,8 @@ static func postes(p)->Array:
 	return l
 # ───────── o que segura a pessoa. p e o: contados da ilha, com a altura dos pés
 func anda(I,p:Vector3,o:Vector3,chaoY:float,pos:Vector3)->Vector3:
-	for s in I.sol:
+	I.obras_perto(p)
+	for s in I.oS:
 		var dx=p.x-s[0];var dz=p.z-s[1];var m=s[2]+.38;var d=dx*dx+dz*dz
 		if d<m*m and d>1e-6 and p.y>s[3] and p.y<s[4]:d=sqrt(d);p.x=s[0]+dx/d*m;p.z=s[1]+dz/d*m
 	# o depósito e as caixas grandes do píer, e as grades de corda dele: seguram quem anda; pulando, passa por cima
@@ -279,16 +283,16 @@ func anda(I,p:Vector3,o:Vector3,chaoY:float,pos:Vector3)->Vector3:
 			var l=-1.0 if o.x<g[0] else 1.0;if p.z>minf(g[1],g[3])-.1 and p.z<maxf(g[1],g[3])+.1 and (p.x-g[0])*l<.24 and absf(o.x-g[0])<.9:p.x=g[0]+l*.24
 		else:
 			var l=-1.0 if o.z<g[1] else 1.0;if p.x>minf(g[0],g[2])-.1 and p.x<maxf(g[0],g[2])+.1 and (p.z-g[1])*l<.24 and absf(o.z-g[1])<.9:p.z=g[1]+l*.24
-	if I.seg.size() and p.y-chaoY<=.95:
-		for g in I.seg:
+	if I.oG.size() and p.y-chaoY<=.95:
+		for g in I.oG:
 			var L2=Vector2(g[2]-g[0],g[3]-g[1]);var L=L2.length();if L<.01:continue
 			var u=L2/L;var t=(p.x-g[0])*u.x+(p.z-g[1])*u.y;if t<-.3 or t>L+.3 or int(g[4]) and t>.42 and t<L-.42:continue
 			if int(g[4]):
 				var k=0.0 if t<=.42 else L;var c=Vector2(g[0]+u.x*k,g[1]+u.y*k);var e=Vector2(p.x,p.z)-c;var h=e.length();if h<.42 and h>.001:p.x=c.x+e.x/h*.42;p.z=c.y+e.y/h*.42
 				continue
 			p=empurra(p,o,g[0],g[1],u,L,t,.36,.36,1.0)
-	if I.mur.size() and p.y-chaoY<3.6:
-		for t in I.mur:
+	if I.oM.size() and p.y-chaoY<3.6:
+		for t in I.oM:
 			var g=t.t;var cx=(g[0]+g[2])/2;var cz=(g[1]+g[3])/2;if absf(p.x-cx)>9 or absf(p.z-cz)>9 or p.y-chaoY>2.6+t.a-.35:continue
 			var L2=Vector2(g[2]-g[0],g[3]-g[1]);var L=L2.length();var u=L2/L;var k=(p.x-g[0])*u.x+(p.z-g[1])*u.y;var R=.76 if t.nv>1 else .60
 			if int(t.g) and aberto(I,t,pos):

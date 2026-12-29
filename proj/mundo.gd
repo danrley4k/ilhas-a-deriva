@@ -9,9 +9,21 @@ class Ilha extends RefCounted:
 		if a<0 or b<0 or a>=N-1 or b>=N-1:return -12.0
 		var u=gx-a;var v=gz-b;var q=b*N+a;var H:PackedFloat32Array=m.H;var A=H[q];var B=H[q+1];var C=H[q+N];var D=H[q+N+1]
 		return A+(B-A)*u+(C-A)*v if u+v<1.0 else D+(C-D)*(1.0-u)+(B-D)*(1.0-v)
+	# o que está perto de quem anda: listas curtas, refeitas a cada 2 m. Percorrer a ilha inteira em todo quadro custava um décimo do tempo do jogo
+	var nV:=0;var pV:=-1;var pX:=1e9;var pZ:=1e9;var pN:=PackedVector3Array();var oR:=[null,null,null];var oX:=1e9;var oZ:=1e9;var oS:=[];var oG:=[];var oM:=[]
+	func pega_perto(p:Vector3)->void:
+		pV=nV;pX=p.x;pZ=p.z;pN.clear()
+		for n in nos:var d=n.y+3.0;if absf(n.x-p.x)<d and absf(n.z-p.z)<d:pN.append(n)
+	# as obras, cercas e muralha (contadas do meio da ilha)
+	func obras_perto(p:Vector3)->void:
+		if absf(p.x-oX)+absf(p.z-oZ)<2.0 and is_same(oR[0],sol) and is_same(oR[1],seg) and is_same(oR[2],mur):return
+		oX=p.x;oZ=p.z;oR=[sol,seg,mur];oS=[];oG=[];oM=[]
+		for s in sol:var d=s[2]+3.0;if absf(s[0]-p.x)<d and absf(s[1]-p.z)<d:oS.append(s)
+		for g in seg:if p.x>minf(g[0],g[2])-3.5 and p.x<maxf(g[0],g[2])+3.5 and p.z>minf(g[1],g[3])-3.5 and p.z<maxf(g[1],g[3])+3.5:oG.append(g)
+		for t in mur:var g=t.t;if absf(p.x-(g[0]+g[2])/2)<11.5 and absf(p.z-(g[1]+g[3])/2)<11.5:oM.append(t)
 	# o que não deixa passar: árvores e pedras de pé, e os obstáculos do molde
 	func junta()->void:
-		nos.clear()
+		nV+=1;nos.clear()
 		for k in m.pl.size():
 			var p=m.pl[k];if vivo[k] and not p[0] in SOLTO:nos.append(Vector3(x+p[1],p[6]*.85+.38,z+p[3]))
 		for o in m.obst:nos.append(Vector3(x+o[0],o[2]+.38,z+o[1]))

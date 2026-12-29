@@ -67,6 +67,7 @@ func corta(mm:MultiMesh,lo:Array,ix):
 # a ilha de perto entra aos poucos, um pedaço por quadro (vem), e só aparece quando está inteira; até lá fica a de longe. ja: tudo agora, atrás da tela de carregar
 var vem:=[]
 func larga(n:No)->void:
+	pdV=true
 	for i in range(vem.size()-1,-1,-1):if vem[i].n==n:vem[i].p.free();vem.remove_at(i)
 	n.vindo=false
 func aproxima(n:No,ja:=false)->void:
@@ -98,7 +99,7 @@ func passo(e:Dictionary)->bool:
 	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
 	if n.I.lar or n.I.cap.size():jogo.cs.capim(n.I)
 	if jogo.cs.ob_.ob.has(n.I.i):jogo.cs.ob_.fabrica(jogo.cs.ob_.ob[n.I.i])
-	n.perto.visible=false;tq=0;return true
+	n.perto.visible=false;tq=0;pdV=true;return true
 # o baú da ilha: quem acabou de chegar ainda não tem (u 0), e o dono pode mudar ele de lugar (u: x, z, giro, andar)
 func bau(n:No)->void:
 	var b=n.perto.get_node_or_null("bau");var t=n.perto.get_node_or_null("tampa");if b==null or t==null:return
@@ -120,17 +121,37 @@ func planta(I,p:int,viva:bool)->void:
 	if p<0 or p>=I.vivo.size() or bool(I.vivo[p])==viva:return
 	I.vivo[p]=1 if viva else 0;I.junta()
 	if nos.has(I.i) and nos[I.i].perto:mostra(nos[I.i],p,viva)
+# ───────── o que está fora do alcance sai da lista do Godot. Cada pedaço de capim, flor ou árvore só aparece entre duas distâncias, mas continuava na lista mesmo longe: com mais de 1000 coisas nela o Godot passa a dividir a procura por oito linhas em todo quadro, e o jogo fica esperando a do núcleo mais lento do celular (foi o que tirou a Alta dos 120 da 0.3.7, que tinha 873, para 108 na 0.6.4, com 1034; 29/12/2026)
+var pd:=[];var pdI:=0;var pdV:=true;var pdP:=Vector3(1e9,0,0);const FOLGA=9.0      # pdV: refazer a lista
+func poda(c:Vector3)->void:
+	var ja=pdV or absf(c.x-pdP.x)+absf(c.z-pdP.z)>FOLGA*.8
+	if pdV:
+		pdV=false;for e in pd:if not e[4] and is_instance_valid(e[5]) and e[5].is_visible_in_tree():RenderingServer.instance_set_visible(e[0],true)
+		pd=[];for n in nos.values():
+			if n.perto==null or n.fase!=0:continue
+			for k in n.perto.get_children():
+				if not(k is GeometryInstance3D) or not k.has_meta("lo") or not k.visible or k.visibility_range_end<=0 and k.visibility_range_begin<=0:continue
+				var ab=k.global_transform*k.get_aabb();pd.append([k.get_instance(),ab.get_center(),k.visibility_range_begin-FOLGA,(k.visibility_range_end if k.visibility_range_end>0 else 1e9)+FOLGA,true,k])
+		pdI=0
+	if pd.is_empty():return
+	var q=pd.size() if ja else pd.size()/20+1;if ja:pdP=c
+	for i in q:
+		if pdI>=pd.size():pdI=0;pdP=c
+		var e=pd[pdI];pdI+=1;var d=c.distance_to(e[1]);var v=d>e[2] and d<e[3]
+		if v!=e[4] and is_instance_valid(e[5]):
+			e[4]=v;if not v or e[5].visible:RenderingServer.instance_set_visible(e[0],v)
 # qual modelo cada ilha mostra, pela distância de quem joga
 var tq:=0.0
 func quadro(p:Vector3,dt:float,ja:=false)->void:
-	for n in nos.values():
-		if n.I.sink!=-n.raiz.position.y:n.raiz.position.y=-n.I.sink
+	for I in M.viz:
+		if I.has_meta("alvo"):var n=nos.get(I.i);if n and I.sink!=-n.raiz.position.y:n.raiz.position.y=-I.sink
 	var t0=Time.get_ticks_usec()
 	while vem.size() and Time.get_ticks_usec()-t0<1200:
 		if passo(vem[0]):vem.pop_front()
 	tq-=dt;if tq>0 and not ja:return
 	tq=.2;var a=LON();var b=LON2();var c=some();var casa=jogo.em_casa(p)
 	for n in nos.values():
+		if n.I.sink!=-n.raiz.position.y:n.raiz.position.y=-n.I.sink
 		var d=dist(n.I,p);var f=3 if d>=c else 0 if d<=a+(8.0 if n.fase==0 else 0.0) else 1 if d<=b+(10.0 if n.fase==1 else 0.0) else 2
 		var pode=not casa or n.I.i==jogo.minha;if f==0 and not pode:f=1
 		if pode and(f==0 or d<=a+ANTES) and not n.perto:
@@ -142,7 +163,7 @@ func quadro(p:Vector3,dt:float,ja:=false)->void:
 				elif ResourceLoader.load_threaded_get_status(k)==ResourceLoader.THREAD_LOAD_LOADED:pre[k]=ResourceLoader.load_threaded_get(k);aproxima(n)
 				if n.perto==null and f==0:f=1
 		if f!=n.fase:
-			n.fase=f;n.raiz.visible=f<3;n.longe.visible=f>0
+			pdV=true;n.fase=f;n.raiz.visible=f<3;n.longe.visible=f>0
 			if n.perto:n.perto.visible=f==0
 			for g in["M","F"]:var k=n.longe.get_node_or_null(g);if k:k.visible=(f==1) if g=="M" else f==2
-		if n.perto and d>260:n.perto.queue_free();n.perto=null;n.mapa={}
+		if n.perto and d>260:pdV=true;n.perto.queue_free();n.perto=null;n.mapa={}

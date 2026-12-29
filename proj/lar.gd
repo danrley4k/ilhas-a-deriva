@@ -1,7 +1,7 @@
 class_name Lar extends RefCounted
 # as regras da casa de uma ilha: onde se pisa, o que segura, o que tapa. As mesmas contas de mundo.js e jogo.js (paredes, pisoEm, tetoEm…), contadas do meio da ilha
 const LADO=3.0;const ALTURA=3.2;const ANDAR=3.22;const ANDARES=3;const MEIAE=.85;const CORRI=.84;const PASSA_E=1.94*3.0/ANDAR
-var l:=[];var dn:={};var P:={};var W:={};var E:={};var T:={};var tD:={};var cmd:={};var prt:=[];var ps:="";var es:="";var alto:=false
+var l:=[];var dn:={};var P:={};var W:={};var E:={};var T:={};var tD:={};var cmd:={};var prt:=[];var ps:="";var es:="";var alto:=false;var mexe:=false      # mexe: alguma porta está se mexendo, ou tem gente na casa
 var x0:=0.0;var x1:=0.0;var z0:=0.0;var z1:=0.0      # o retângulo que as peças ocupam
 static func ch(i:int,j:int,a:int,r:=0)->int:return((a*2+r)*256+i+128)*256+j+128
 static func txt(p:Array)->String:return("w%d,%d,%d"%[p[1],p[2],p[3]] if p[0] in["w","d","j"] else "%s%d,%d"%[p[0],p[1],p[2]])+("^%d"%p[6] if p[6]>0 else "")
@@ -96,7 +96,8 @@ func alto_em(x:float,z:float,y:float)->float:
 	for a in range(1,ANDARES):var q=P.get(ch(i,j,a));if q and q[4]<=y+.8 and q[4]>m:m=q[4]
 	for a in ANDARES-1:
 		var e=E.get(ch(i,j,a));if e:var h=alturaE(e,x,z);if h>-50 and h<=y+.8 and h>m:m=h
-	var t=alturaT(x,z);if t>-50 and t+.1<=y+.8 and t+.1>m:m=t+.1
+	# o telhado é a conta mais cara: só para quem está na altura dele
+	var Y=_tel(i,j);if Y>-50 and Y<=y+.7:var t=alturaT(x,z);if t>-50 and t+.1<=y+.8 and t+.1>m:m=t+.1
 	return m
 # ter: altura da terra ali. Bem embaixo de um piso em cima de estacas, o que conta é o chão
 func piso(x:float,z:float,y0:float,y1:float,ter:float)->float:
@@ -112,7 +113,7 @@ func teto(x:float,z:float,y0:float,ter:float)->float:
 		for a in range(1,ANDARES):var q=P.get(ch(i,j,a));if q and q[4]>y0+1.2:m=minf(m,q[4]-.2)
 		for a in ANDARES-1:
 			var e=E.get(ch(i,j,a));if e:var h=alturaE(e,x,z);if h>-50 and h>y0+1.2:m=minf(m,h-.22)
-		var t=alturaT(x,z);if t>-50 and t>y0+1.2:m=minf(m,t-.14)
+		var Y=_tel(i,j);if Y>-50 and Y-.14<m:var t=alturaT(x,z);if t>-50 and t>y0+1.2:m=minf(m,t-.14)
 	return m
 # ───────── o que segura
 func passa(q:Array,abre:bool,ox:float,oz:float)->bool:return abre or no_comodo(ox,oz) or q[8] or q.size()>9 and q[9].ab>.6

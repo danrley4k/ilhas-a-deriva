@@ -51,10 +51,21 @@ func mede()->void:
 	nitidez()
 	pai.queue_redraw();med.queue_redraw();cg.queue_redraw();pn.monta();ch.muda();if jogo.M and not jogo.carr:jogo.lod()
 	TI={} if TI.size()>60 else TI
+# as caixas e as larguras dos textos são as mesmas de um quadro para o outro: ficam guardadas
+var SB={};var LG={}
 func caixa(c:Control,r:Rect2,cor:Color,raio:float,borda:=Color(0,0,0,0),lb:=1.0)->void:
-	var s=StyleBoxFlat.new();s.bg_color=cor;s.set_corner_radius_all(int(raio*esc));if borda.a>0:s.border_color=borda;s.set_border_width_all(maxi(1,int(lb*esc)))
+	var ra=int(raio*esc);var bo=maxi(1,int(lb*esc)) if borda.a>0 else 0;var k=[cor.to_rgba32(),ra,borda.to_rgba32() if bo else 0,bo];var s=SB.get(k)
+	if s==null:
+		if SB.size()>300:SB={}
+		s=StyleBoxFlat.new();s.bg_color=cor;s.set_corner_radius_all(ra);if bo:s.border_color=borda;s.set_border_width_all(bo)
+		SB[k]=s
 	c.draw_style_box(s,Rect2(r.position*esc,r.size*esc))
-func larg(f:Font,t:String,s:float)->float:return f.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(1,int(s*esc))).x/esc
+func larg(f:Font,t:String,s:float)->float:
+	var n=maxi(1,int(s*esc));var k=[f.get_instance_id(),n,t];var w=LG.get(k)
+	if w==null:
+		if LG.size()>600:LG={}
+		w=f.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x;LG[k]=w
+	return w/esc
 func texto(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:c.draw_string(f,p*esc,t,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(1,int(s*esc)),cor)
 func quebra(f:Font,t:String,s:float,w:float)->Array:
 	var l=[];var a=""

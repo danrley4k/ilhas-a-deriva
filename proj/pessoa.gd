@@ -83,6 +83,9 @@ func nado(M:Mundo,p:Vector3,yaw:float,vel:float,fn:float,t:float,k_:float)->void
 static func ritmo(vel:float)->float:return lerpf(.52,lerpf(.60,.86,Mundo.ss(3,3.7,vel)),Mundo.ss(.3,1.2,vel))
 # em pé: parado, andando, correndo ou no ar
 func passada(vel:float,passo:float,t:float,vy:float,ar:bool)->void:
-	amostra("parado",t/17.0);var f=passo/TAU
-	if ar:amostra("salto",clampf((6.6-vy)/15.6,0,1),false)
-	elif vel>.05:mistura("devagar",f,Mundo.ss(.05,1.2,vel));mistura("anda",f,Mundo.ss(2.2,3.8,vel));mistura("corre",f,Mundo.ss(4.2,6.2,vel))
+	var f=passo/TAU;if ar:amostra("salto",clampf((6.6-vy)/15.6,0,1),false);return
+	# o movimento que cobre os outros por inteiro dispensa as contas deles
+	if vel>=6.2:amostra("corre",f)
+	elif vel>=3.8:amostra("anda",f);mistura("corre",f,Mundo.ss(4.2,6.2,vel))
+	elif vel>=1.2:amostra("devagar",f);mistura("anda",f,Mundo.ss(2.2,3.8,vel))
+	else:amostra("parado",t/17.0);mistura("devagar",f,Mundo.ss(.05,1.2,vel))

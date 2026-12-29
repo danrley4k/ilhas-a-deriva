@@ -154,6 +154,7 @@ func pxd()->float:
 func lod(todos:=false)->void:
 	if cena:lod_de(cena,todos)
 	for n in il.nos.values():if n.perto:lod_de(n.perto,todos)
+	il.pdV=true
 func gente_d()->float:return [7.0,10.0 if cel else 15.0,32.0,50.0][qi()]
 # no celular o jogo põe menos capim, flor e enfeite: quantos deste grupo aparecem
 const FR=[[.592,.4556,.465],[.65,.5,.51]]
@@ -569,12 +570,14 @@ func exame()->void:
 	ui.pn.abre("");exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
 	var mede_=func(s:float,q:=.3)->Dictionary:
 		var t0=Time.get_ticks_msec();while Time.get_ticks_msec()-t0<q*1000:await get_tree().process_frame
-		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};t0=Time.get_ticks_usec()
-		while Time.get_ticks_usec()-t0<s*1e6:await get_tree().process_frame;r.n+=1;r.J+=ui.mc.uJ;r.D+=ui.mc.uD
-		var n=float(maxi(1,r.n));r.t=(Time.get_ticks_usec()-t0)/1000.0/n;r.J/=n;r.D/=n;r.p={};for k in pS:r.p[k]=pS[k]/1000.0/n
+		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};var F=PackedFloat32Array();t0=Time.get_ticks_usec();var u=t0
+		while Time.get_ticks_usec()-t0<s*1e6:await get_tree().process_frame;var v=Time.get_ticks_usec();F.append(v-u);u=v;r.n+=1;r.J+=ui.mc.uJ;r.D+=ui.mc.uD
+		# sem os 10% mais lentos: um engasgo solto não conta para nenhuma parte
+		F.sort();var nn=maxi(1,int(F.size()*.9));for i in nn:r.t+=F[i]/1000.0/nn
+		var n=float(maxi(1,r.n));r.J/=n;r.D/=n;r.p={};for k in pS:r.p[k]=pS[k]/1000.0/n
 		return r
-	var nor=await mede_.call(3.0,1.2);var lin_=ui.mc.lin.texto(12)
-	exa.n="com menos pontos";vp.scaling_3d_scale=e0*.7071;var me=await mede_.call(1.2);vp.scaling_3d_scale=e0*(1.3 if cfg.q else 1.6)
+	var nor=await mede_.call(3.0,2.0);var lin_=ui.mc.lin.texto(12)
+	exa.n="com menos pontos";vp.scaling_3d_scale=e0*.7071;var me=await mede_.call(2.5,1.5);vp.scaling_3d_scale=e0*(1.0 if 1000/nor.t<ui.mc.hz*.92 else 1.3 if cfg.q else 1.6)
 	var ch=[];var pl=[];for n in il.nos.values():
 		if n.perto:for c in n.perto.get_children():
 			if c.has_meta("lo"):pl.append(c)
@@ -595,7 +598,7 @@ func exame()->void:
 	var R_=[];var bas=await mede_.call(1.2,.6);var b0=bas;var i=0
 	for x in A:
 		if exa==null:break
-		i+=1;exa.n="sem "+x[0];exa.k=float(i)/A.size();ui.med.queue_redraw();x[1].call(false);var m=await mede_.call(.8);x[1].call(true);var b1=await mede_.call(.6)
+		i+=1;exa.n="sem "+x[0];exa.k=float(i)/A.size();ui.med.queue_redraw();x[1].call(false);var m=await mede_.call(1.2);x[1].call(true);var b1=await mede_.call(.9)
 		R_.append({"n":x[0].split(" ",true,1)[1],"t":(b0.t+b1.t)/2-m.t,"c":(b0.J+b1.J)/2-m.J,"d":(b0.D+b1.D)/2-m.D});b0=b1
 	vp.scaling_3d_scale=e0;ajusta();ui.nitidez();des={};var ok=exa!=null;exa=null;if not lig and not ui.mc.liga():ui.mc.lin.desliga()
 	ui.med.queue_redraw();if not ok:return
@@ -704,7 +707,7 @@ func _process(dt:float)->void:
 		M.perto(pos.x,pos.z);mares(dt);anda(dt);pa("andar e bater");pose(dt);pa("meu corpo");camera(dt);pa("câmera")
 	if estado=="jogo":
 		cs.of.limite(100.0 if em_casa(pos) else PERTO_C)
-		il.quadro(pos,dt);capim_agora();pa("ilhas e capim");cs.quadro(pos,dt);pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
+		il.quadro(pos,dt);capim_agora();il.poda(cam.position);pa("ilhas e capim");cs.quadro(pos,dt);pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
 		if not des.has("bichos"):gd.quadro(pos,dt)
 		pa("bichos");manchas();pa("manchas no chão");rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt);pa("rede")
 	mar_ceu();pa("mar e céu");reflexo();pa("reflexo");if dor>0:dor-=dt*1.8
@@ -719,7 +722,8 @@ func perigo(dt:float)->void:
 	for t in tub:if Vector2(float(t[1])-pos.x,float(t[2])-pos.z).length()<48:tTub=6.0;ui.avisa("Tubarão por perto!","Volte para a praia.",2.6);som("meta");return
 func mar_ceu()->void:
 	var c=cam.position;var q=7.2 if celq() else 5.2;var cx=roundf(c.x/q)*q;var cz=roundf(c.z/q)*q
-	if mar.position.x!=cx or mar.position.z!=cz:
+	# a posição guardada pelo Godot tem menos casas: comparada com cx, dava sempre diferente, e as costas eram refeitas em todo quadro
+	if absf(mar.position.x-cx)>.01 or absf(mar.position.z-cz)>.01:
 		mar.position=Vector3(cx,0,cz);(mar.material_override as ShaderMaterial).set_shader_parameter("uC",Vector2(cx,cz));M.c=Vector2(cx,cz);costas()
 	ceu.position=c;(nuv.material_override as ShaderMaterial).set_shader_parameter("pos",Vector3(c.x*.8+sin(uT*.004)*90,0,c.z*.8))
 # de tempos em tempos passa uma rajada de vento, que mexe o capim, as copas e a água
@@ -767,7 +771,8 @@ func anda(dt:float)->void:
 		elif pode.call(pos.x,pos.z+uz*st):pos.z+=uz*st*.8
 	for I in M.viz:
 		if Vector2(pos.x-I.x,pos.z-I.z).length()>I.m.r*1.4:continue
-		for n in I.nos:
+		if I.pV!=I.nV or absf(pos.x-I.pX)+absf(pos.z-I.pZ)>2.0:I.pega_perto(pos)
+		for n in I.pN:
 			var dx=pos.x-n.x;var dz=pos.z-n.z;var d=dx*dx+dz*dz
 			if d<n.y*n.y and d>1e-6:d=sqrt(d);pos.x=n.x+dx/d*n.y;pos.z=n.z+dz/d*n.y
 	for I in M.viz:
@@ -800,6 +805,7 @@ func pose(dt:float)->void:
 	if pouso>0:pouso=maxf(0,pouso-dt);P._h.y-=sin(PI*pow(pouso/.3,.6))*.12
 	P.poe(firme(52.0 if golpe>=0 else lerpf(44,78,Mundo.ss(2,8,vel)) if vel>1 else 30.0,dt))
 # a mancha escura embaixo de cada pessoa: com sombra de verdade é só o encosto dos pés; na Leve ela é a sombra
+var incl:=[]
 func manchas()->void:
 	var mm=pe.multimesh;var n=0;var l=[]
 	if not nada and vis==null:l.append(pos)
@@ -812,23 +818,30 @@ func manchas()->void:
 		if absf(a.x-a.sx)+absf(a.z-a.sz)>.04:a.sx=a.x;a.sz=a.z;a.sg=(M.alt(a.x+.7,a.z)-M.alt(a.x-.7,a.z))/1.4;a.sh=(M.alt(a.x,a.z+.7)-M.alt(a.x,a.z-.7))/1.4
 		var gx=a.sg;var gz=a.sh;var r=(.44 if a.k else .22)*a.te if sombra else(.52 if a.k else .27)
 		mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,Vector3(a.x,a.y,a.z)));mm.set_instance_color(n,Color(1,1,1,.42 if sombra else .5));mm.set_instance_custom_data(n,Color(r,0 if sombra else .12,gx,gz));n+=1
+	var ip=-1
 	for p in l:
-		if n>=mm.instance_count:break
+		ip+=1;if n>=mm.instance_count:break
 		var c=M.chao_de(p.x,p.z,p.y+.3);var al=maxf(0,p.y-c);if c<-1 or sombra and al>.12:continue
-		var gx=0.0;var gz=0.0;if not M.no_pier(p.x,p.z) and M.piso(p.x,p.z,p.y,p.y+.3)<-50:gx=(M.alt(p.x+.7,p.z)-M.alt(p.x-.7,p.z))/1.4;gz=(M.alt(p.x,p.z+.7)-M.alt(p.x,p.z-.7))/1.4
+		if ip>=incl.size():incl.append([1e9,0.0,0.0,0.0])
+		var K=incl[ip];if absf(p.x-K[0])+absf(p.z-K[1])>.06:
+			K[0]=p.x;K[1]=p.z;K[2]=0.0;K[3]=0.0;if not M.no_pier(p.x,p.z) and M.piso(p.x,p.z,p.y,p.y+.3)<-50:K[2]=(M.alt(p.x+.7,p.z)-M.alt(p.x-.7,p.z))/1.4;K[3]=(M.alt(p.x,p.z+.7)-M.alt(p.x,p.z-.7))/1.4
+		var gx=K[2];var gz=K[3]
 		mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,Vector3(p.x,c,p.z)));mm.set_instance_color(n,Color(1,1,1,.42 if sombra else .62/(1+al*1.2)));mm.set_instance_custom_data(n,Color(.42 if sombra else .52+al*.1,0 if sombra else .22,gx,gz));n+=1
 	mm.visible_instance_count=n;pe.visible=n>0
 func olha(d:Vector2,q:float)->void:cy-=d.x*.0027*q;cp=clampf(cp+d.y*.0022*q,-.12,1.25);olhou=1.6
+var cvq:=0;var cvD:=0.0;var cvd:=1e9
 func camera(dt:float)->void:
 	if ui.toque:
 		var q=sin(dif(cy,yaw))*1.05*minf(1,vel/4.0) if olhou<=0 and vel>1 and golpe<0 else 0.0;giro=lerpf(giro,q,firme(5,dt));if absf(giro)>.002:cy+=giro*dt
 	olhou-=dt;cD=lerpf(cD,cDz,1-exp(-dt*4));var y=pos.y+(1.25 if nada else 1.45);alv=alv.lerp(Vector3(pos.x,y,pos.z),firme(24,dt));var d=cD
 	var em=func(q):return Vector3(alv.x-sin(cy)*cos(cp)*q,alv.y+sin(cp)*q,alv.z-cos(cy)*cos(cp)*q)
-	var r=1.5
-	while r<=cD:
-		var a=em.call(r)
-		if M.alt(a.x,a.z)>a.y-.35:d=maxf(1.6,r-.6);break
-		r+=.7
+	cvq+=1;if cvq%2 or absf(cD-cvD)>.5:
+		var r=1.5;cvD=cD;cvd=1e9
+		while r<=cD:
+			var a=em.call(r)
+			if M.alt(a.x,a.z)>a.y-.35:cvd=maxf(1.6,r-.6);break
+			r+=.7
+	d=minf(d,cvd)
 	# dentro de casa a câmera não atravessa parede: num cômodo apertado ela passa um pouco, e a parede fica pontilhada
 	var te=M.forro(pos.x,pos.z,pos.y);naCasa=null;if te<90:for I in M.viz:if I.lar and absf(pos.x-I.x)<72 and absf(pos.z-I.z)<72:naCasa=I;break
 	var lv=d
@@ -838,7 +851,7 @@ func camera(dt:float)->void:
 	p.y=maxf(p.y,maxf(M.alt(p.x,p.z)+.4,.55))
 	if nada:p.y=maxf(p.y,M.onda(p.x,p.z,uT)+.55)
 	var uDe=1.0;if naCasa:uDe=2.0 if naCasa.lar.cruza(pos.x-naCasa.x,pos.z-naCasa.z,p.x-naCasa.x,p.z-naCasa.z,pos.y+naCasa.sink+1.3,true)<=1 else 0.0
-	for o in cs.ob.values():
+	if cvq%2:for o in cs.ob.values():
 		if o.no==null or not o.no.visible:continue
 		if uDe>0 and absf(pos.x-o.I.x)<62 and absf(pos.z-o.I.z)<62:cs.fura(o,p,alv,d-.9,uDe)
 		else:cs.solta_fura(o)

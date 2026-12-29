@@ -1,9 +1,9 @@
 class_name Gado extends Node3D
 # os animais das ilhas. O servidor diz onde estão; aqui eles deslizam até lá, e o corpo e as poses são os do navegador (js/app.js app_bicho e js/bichos.js)
-var jogo;var of:Oficina;var po:=Poses.new();var l:={};var cai:=[];var lin:=[];var acum:=0.0;var vq:=0
+var jogo;var of:Oficina;var po:=Poses.new();var l:={};var cai:=[];var lin:=[];var acum:=0.0;var vq:=0;var nvai:=0
 const TE=[1.2,1.12,1.12,1.12,1.62,1.14,.66];const ALT=[.5,.55,.85,.8,1.3,.45,.35];const VOZ=["cacareja","grunhe","bale","bale","muge","grasna","grasna"];const BOIA=[.3,.3,.5,.5,.8,.24,.18];const VIDA=[.95,1.05,1.35,1.25,1.80,.95,.70]
 class Bicho extends RefCounted:
-	var sx:=1e9;var sz:=0.0;var sg:=0.0;var sh:=0.0
+	var da:=0.0;var sx:=1e9;var sz:=0.0;var sg:=0.0;var sh:=0.0
 	var id:=0;var k:=0;var v:=0;var fi:=false;var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vs:=0.0;var tx:=0.0;var tz:=0.0;var ty:=0.0;var tv:=0.0;var jp=0;var jan=0;var u:=0.0;var w:=0.0;var dn:=0;var mas:=0;var hp:=100.0;var la=null;var hb=null;var te:=1.0
 	var li:=-1;var nasc:=false;var no:MeshInstance3D=null;var so:MeshInstance3D=null;var det:=-1;var na:=false;var dor:=0.0;var dt:=0.0;var m:=0.0;var D:=0.0;var ve:=true;var gu:=0.0;var gw:=0.0;var sub:=0.0;var co:=false;var gm=null;var gn:=-1;var gc:=false;var sm=null;var br:=0.0;var rk:=0;var qt:=0.0;var par:=false      # gm, gn, gc: a malha em uso, a versão e se tem coleira. par: parado, nada muda de lugar
 static var MA={};static var ME={}
@@ -61,13 +61,18 @@ func quadro(pos:Vector3,dt:float)->void:
 	var M:Mundo=jogo.M;var cam:Camera3D=jogo.cam;var cp=cam.position;var Q=int(jogo.cfg.q);var t=jogo.uT;var AL=110.0 if Q else 60.0;var muitos=18 if jogo.cel else 36
 	if l.size()>muitos and vq%20==0:
 		var o=l.values();o.sort_custom(func(a,b):return a.D<b.D);for i in o.size():o[i].rk=i
-	var L=[];acum+=dt;var vai=po.livre and acum>=.0145;if vai:acum=0.0
+	var L=[];acum+=dt;var vai=po.livre and acum>=.0145;if vai:acum=0.0;nvai+=1
 	var pl=[];if vai:pl.append([pos.x,pos.y,pos.z,jogo.vel]);for g in jogo.gt.l.values():if g.on and g.modo==0 and absf(g.x-pos.x)<60:pl.append([g.x,g.y,g.z,g.vel])
+	var kf=cam.global_basis.z;var lo=30.0 if jogo.ultra() else 18.0
 	for a in l.values():
-		a.dt+=dt
+		a.dt+=dt;a.da+=dt
 		if a.m>0:
 			a.m+=dt;if a.m>1.3:tira(a);continue
-		else:anda(a,M,t,dt)
+		else:
+			# de longe, ou atrás da câmera, as contas de cada um são feitas um quadro sim e outro não (ou um em cada quatro)
+			var tr=a.D>5 and(a.x-cp.x)*kf.x+(a.z-cp.z)*kf.z>3
+			if a.no!=null and(tr and(nvai+a.id)%2 or not vai and(tr or a.D>11)):continue
+			anda(a,M,t,minf(a.da,.1));a.da=0.0
 		a.dor=maxf(0,a.dor-dt*1.8);a.D=Vector2(a.x-cp.x,a.z-cp.z).length();var D=a.D
 		var v=D<AL and(l.size()<=muitos or D<22 or a.rk<muitos)
 		if not v:
@@ -92,7 +97,7 @@ func quadro(pos:Vector3,dt:float)->void:
 		var br=1.0 if a.dor>.12 else 0.0;if a.br!=br:a.br=br;a.no.set_instance_shader_parameter("dor",br)
 		if not vai:continue
 		# quem está longe ou fora da tela tem a pose refeita menos vezes, como no navegador
-		var na=cam.is_position_in_frustum(Vector3(a.x,a.y+.6,a.z)) or D<6;var n=4 if not na and a.nasc else 2 if D>30 else 1;if n>1 and(vq+a.id)%n:continue
+		var na=cam.is_position_in_frustum(Vector3(a.x,a.y+.6,a.z)) or D<6;var n=4 if not na and a.nasc else 2 if D>lo else 1;if n>1 and(nvai+a.id)%n:continue
 		L.append("[%d,%d,%.4f,%.2f,%.2f,%.2f,%.3f,%.3f,%.2f,%d,%d,%s,%.2f,%.3f]"%[a.li,a.id,minf(.12,a.dt),a.x,a.y,a.z,a.yaw,a.vs,a.tv,int(a.na),a.jp,"null" if a.la==null else str(a.la),a.dor,a.m]);a.dt=0.0;a.nasc=true
 	cordas();if vai and L.size():po.pede("{\"t\":%.3f,\"u\":%.3f,\"q\":%d,\"p\":%s,\"l\":[%s]}"%[t,jogo.dia.luz,Q,JSON.stringify(pl),",".join(L)])
 # ───────── a corda de quem puxa um animal: dez pedaços, com a barriga da corda frouxa (corda3, em jogo.js). Do pescoço do animal até a mão da pessoa
