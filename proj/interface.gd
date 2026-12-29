@@ -99,6 +99,21 @@ func retrato(f:int,v:Array,sl:int,px:float)->Texture2D:
 	else:t+='<ellipse cx="50" cy="35" rx="37" ry="7.5" fill="#dcbd78"/><path fill="%s" d="M31 34q1-20 19-20t19 20q-19 5-38 0z"/><path fill="%s" d="M31 33q19 6 38 0l-.6-5q-18 5-36.8 0z"/>'%[Pessoa.V.cha[sl%4],le]
 	TI[c]=svg(t+"</svg>",n,100.0);return TI[c]
 func _sombreado(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:texto(c,f,p+Vector2(0,1.2),t,s,Color(0,.08,.12,.55));texto(c,f,p,t,s,cor)
+# o botão do Google na tela inicial: largo para quem não tem ilha aqui, pequeno ao lado do Personagem para quem tem
+func ret_g()->Rect2:
+	var p=E.pers.r;var lim=LW-184.0 if fmt=="pe" and jogo.cfg.fps else LW-16.0
+	if jogo.rd.conta!="":return Rect2(p.end.x+7,p.position.y,minf(p.size.x,lim-p.end.x-7),p.size.y)
+	return Rect2(p.position.x,p.position.y,minf(232.0,lim-p.position.x),p.size.y)
+const NUVEM="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"#fdf3e0\" d=\"M7 19a5 5 0 0 1-.6-10A6 6 0 0 1 18 9.500 4.800 4.800 0 0 1 17.500 19z\"/><path d=\"M12 16.500v-5.500M9.300 13.300 12 10.600l2.700 2.700\" fill=\"none\" stroke=\"#0b4a5c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+func pinta_g()->void:
+	var r=ret_g();var ap=aperta=="google";var cor=Color("fdf3e0",.5 if trava else 1.0);caixa(pai,r,Color("04202c",.72 if not ap else .9),14,Color(1,1,1,.22));var k="nuvemG%d"%int(24*esc);if not TI.has(k):TI[k]=svg(NUVEM,int(24*esc),24.0)
+	if jogo.rd.conta!="":
+		var t="Google" if r.size.x<80 else "Trocar conta" if jogo.rd.gLig else "Ligar Google";var s=11.5;var w=larg(fb,t,s);if w>r.size.x-6:s*=(r.size.x-6)/w;w=larg(fb,t,s)
+		pai.draw_texture_rect(TI[k],Rect2(Vector2(r.get_center().x-12,r.position.y+8)*esc,Vector2(24,24)*esc),false);texto(pai,fb,Vector2(r.get_center().x-w/2,r.end.y-9),t,s,cor)
+	else:
+		var t="Entrar com o Google";var s=15.0;var w=larg(fb,t,s);var m=r.size.x-46;if w>m:s*=m/w;w=larg(fb,t,s)
+		var x=r.position.x+(r.size.x-w-28)/2
+		pai.draw_texture_rect(TI[k],Rect2(Vector2(x,r.get_center().y-12)*esc,Vector2(24,24)*esc),false);texto(pai,fb,Vector2(x+29,r.get_center().y+s*.35),t,s,cor)
 func _pinta()->void:
 	if tl=="ini":
 		if jogo.vis!=null:return
@@ -112,7 +127,8 @@ func _pinta()->void:
 			var z=q.end+Vector2(-26,-q.size.y/2);pai.draw_polyline(PackedVector2Array([(z+Vector2(-4,-8))*esc,(z+Vector2(4,0))*esc,(z+Vector2(-4,8))*esc]),cor,2.6*esc,true)
 			_quad("pers",.96 if aperta=="pers" else 1.0)
 		else:texto(pai,ft,q.get_center()+Vector2(-larg(ft,"Jogar",28)/2,10),"Jogar",28,cor)
-		var on=jogo.rd.on;var tx=rec if rec!="" else("" if on<0 else "Ninguém jogando agora" if on==0 else "%d jogando agora"%on);var y=(E.pers.r.end.y if tem or LW<LH else r.end.y)+20
+		if jogo.rd.gOn:pinta_g()
+		var on=jogo.rd.on;var tx=rec if rec!="" else("" if on<0 else "Ninguém jogando agora" if on==0 else "%d jogando agora"%on);var y=(E.pers.r.end.y if tem or LW<LH or jogo.rd.gOn else r.end.y)+20
 		if tx!="":
 			var l=quebra(fb,tx,14,r.size.x);for i in l.size():
 				var w=larg(fb,l[i],14);var x=r.position.x+(r.size.x-w)/2;_sombreado(pai,fb,Vector2(x,y+i*18),l[i],14,Color("fff1d2"))
@@ -219,6 +235,7 @@ func _process(dt:float)->void:
 		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
 func _acha(p:Vector2)->String:
 	if jogo.cfg.fps and jogo.vis==null and ret_med().has_point(p):return "med"
+	if tl=="ini" and jogo.rd.gOn and ret_g().grow(3).has_point(p):return "google"
 	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB"]):
 		if not E.has(k) or k=="pers" and jogo.rd.conta=="":continue
 		var r=E[k].r
@@ -250,6 +267,8 @@ func _solta(id:int)->void:
 			"med":jogo.som("clique");pn.abre("cfg")
 			"jogar":
 				if not trava:jogo.som("clique");jogo.entra()
+			"google":
+				if not trava:jogo.som("clique");jogo.com_google()
 			"pers":
 				if not trava:jogo.som("clique");jogo.abre_visual()
 			"menuB":jogo.som("clique");pn.abre("cfg")

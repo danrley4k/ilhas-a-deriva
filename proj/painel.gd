@@ -6,20 +6,26 @@ const DQ=["Mais fluida: sombra simples embaixo de cada coisa, menos capim e águ
 func _init()->void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE;corpo.mouse_filter=Control.MOUSE_FILTER_IGNORE;corpo.clip_contents=true;add_child(corpo);corpo.draw.connect(_pinta);visible=false
 	campo.max_length=14;campo.placeholder_text="Seu nome no jogo";campo.context_menu_enabled=false;campo.visible=false;campo.virtual_keyboard_enabled=true;corpo.add_child(campo);campo.text_changed.connect(func(t):
+		if modo=="cod":ui.jogo.rd.gc=t.to_upper().strip_edges();return
 		var n=Rede.limpa(t);if ui.jogo.vis!=null:ui.jogo.vis.n=n
 		livre=null;falta=false;tN=.45;ui.rec="";monta());campo.text_submitted.connect(func(_t):campo.release_focus())
 func abre(m:String)->void:
-	atz="";modo=m;rol=0;visible=m!="";dn=null;if m!="criar":campo.release_focus();campo.visible=false
+	atz="";modo=m;rol=0;visible=m!="";dn=null;campo.max_length=6 if m=="cod" else 14;campo.placeholder_text="Ex.: ABC234" if m=="cod" else "Seu nome no jogo"
+	if m=="cod":campo.release_focus();campo.text="";livre=null;falta=false
+	elif m!="criar":campo.release_focus();campo.visible=false
 	else:campo.text=ui.jogo.vis.n;livre=null;falta=false
 	monta();ui.pai.queue_redraw()
 # voltar (botão do celular, Esc ou o x)
 func volta()->void:
-	if modo=="msg":return
+	if modo=="msg":
+		if msg.has("c"):msg.c.call()
+		return
+	if modo=="cod":ui.jogo.rd.larga_g();ui.jogo.fecha_msg();return
 	if modo=="criar":ui.jogo.fecha_visual(false)
 	else:abre("")
 func monta()->void:
 	if not visible or not ui or modo=="criar" and ui.jogo.vis==null:return
-	var W=ui.LW;var H=ui.LH;var pe=W<560;var b=H<=480;var e=ui.esc;var g=ui.jogo;var c=g.cfg;var pd=14.0 if b else(15.0 if pe else 20.0);var w=minf(W-(20 if pe else 28),560.0 if modo=="res" else 440.0 if modo=="msg" else 780.0);var cria=modo=="criar"
+	var W=ui.LW;var H=ui.LH;var pe=W<560;var b=H<=480;var e=ui.esc;var g=ui.jogo;var c=g.cfg;var pd=14.0 if b else(15.0 if pe else 20.0);var w=minf(W-(20 if pe else 28),560.0 if modo=="res" else 440.0 if modo in["msg","cod"] else 780.0);var cria=modo=="criar"
 	if cria:w=minf(W-12,460) if W<H*1.05 else minf(400.0 if b else 456.0,W*.54)
 	Y=0.0;var L=w-pd*2;its=[]
 	var tp=38.0 if b else 52.0
@@ -48,17 +54,22 @@ func monta()->void:
 		if c.fps and c.cmp:txt.call("Mostra o gráfico dos quadros e guarda cada queda, com o que estava na tela.");Y+=6;linha.call([{"k":"bt","t":"Copiado!" if copiado>0 else "Copiar medidor e quedas (%d)"%ui.mc.quedas.size(),"on":false,"f":func():DisplayServer.clipboard_set(ui.mc.texto());copiado=2.0;monta()}])
 		linha.call([{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)},{"k":"ir","t":"Personagem","s":"Muda o corpo, o cabelo e as cores","f":func():abre("");g.abre_visual()}] if ui.tl=="jogo" else[{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)}])
 		if ui.tl=="jogo":linha.call([{"k":"ir","t":"Tela inicial","s":"Sai do mar. Fica tudo guardado","f":func():abre("");g.sair()}])
+		if ui.tl=="ini" and g.rd.tem_antes():linha.call([{"k":"ir","t":"Voltar para a ilha de antes","s":"A que estava neste aparelho antes do Google","f":func():abre("");g.rd.volta_antes();g.troca_boneco()}])
 		linha.call([{"k":"ir","t":"Procurar atualização","s":atz if atz!="" else "Versão %s. Baixa e entra sozinho"%g.VER.get("nome",""),"f":func():atz="Procurando…";monta();g.velho(true)}])
 		txt.call(g.sobre());if g.rd.ligado and g.rd.ping()>=0:txt.call("Resposta do servidor: %d ms."%g.rd.ping())
 	elif modo=="msg":
 		txt.call(msg.p,15.5);Y+=12
 		if msg.b!="":linha.call([{"k":"bt","t":msg.b,"on":true,"f":func():msg.f.call()}])
+		if msg.has("c"):linha.call([{"k":"bt","t":"Cancelar","on":false,"f":func():msg.c.call()}])
 		elif ui.tl=="ini" and not ui.trava:linha.call([{"k":"bt","t":"Voltar","on":false,"f":func():g.fecha_msg()}])
 		if ui.tl=="jogo" and not g.rd.ligado:linha.call([{"k":"bt","t":"Tela inicial","on":false,"f":func():abre("");g.sair()}])
+	elif modo=="cod":
+		txt.call(msg.p,15.5);Y+=8;var h=46.0;campo.position=Vector2(0,Y)*e;campo.size=Vector2(L,h)*e;estilo(e,h);Y+=h+12
+		linha.call([{"k":"bt","t":"Entrar","on":true,"f":func():g.manda_codigo()},{"k":"bt","t":"Cancelar","on":false,"f":func():volta()}])
 	elif cria:
 		var v=g.vis;var V=Pessoa.V;var h=34.0 if b else 42.0
 		if v.ini:
-			if not b:txt.call("Sem conta, sua ilha fica só neste aparelho." if g.rd.conta=="" else "Mude o que quiser e entre.");Y+=6
+			if not b:txt.call("Google confirmado. Escolha como os outros vão ver você." if g.rd.gN else "Sem conta, sua ilha fica só neste aparelho." if g.rd.conta=="" else "Mude o que quiser e entre.");Y+=6
 			its.append({"k":"rot","t":"Apelido","r":Rect2(0,Y,66,h)});campo.position=Vector2(70,Y)*e;campo.size=Vector2(L-70,h)*e;estilo(e,h);Y+=h+4
 			if falta:txt.call("Escolha um apelido com 2 letras ou mais.",13.5,Color("ffc2b3"))
 			elif livre!=null:
@@ -93,8 +104,9 @@ func monta()->void:
 		linha.call([{"k":"bt","t":"Copiado!" if copiado>0 else "Copiar resultado","on":true,"f":func():copia()},{"k":"bt","t":"Fechar","on":false,"f":func():abre("")}])
 	Y+=2;var hh=minf((H-tec)*(.72 if W<H*1.05 and tec<1 else 1.0)-10 if cria else H-(10 if b else 24),Y+tp+pd*2-6);cx=Rect2(W/2-w/2,H/2-hh/2,w,hh)
 	if cria:cx.position=Vector2(W/2-w/2 if W<H*1.05 else W-w-maxf(8,W*.03),H-tec-hh-6 if W<H*1.05 else maxf(5,(H-tec-hh)/2))
-	campo.visible=cria and g.vis!=null and g.vis.ini;var ar=hh-tp-pd*1.2;lim=maxf(0,Y-ar);rol=clampf(rol,0,lim)
-	corpo.position=Vector2(cx.position.x+pd,cx.position.y+tp)*e;corpo.size=Vector2(L,ar)*e;campo.position.y-=rol*e;if modo!="msg":its.append({"k":"x","r":Rect2(cx.end.x-pd-40,cx.position.y+(5 if b else 9),40,34.0 if b else 40.0),"t":"Fechar janela","f":func():volta()})
+	if modo=="cod":cx.position.y=maxf(6,H*.10)
+	campo.visible=cria and g.vis!=null and g.vis.ini or modo=="cod";var ar=hh-tp-pd*1.2;lim=maxf(0,Y-ar);rol=clampf(rol,0,lim)
+	corpo.position=Vector2(cx.position.x+pd,cx.position.y+tp)*e;corpo.size=Vector2(L,ar)*e;campo.position.y-=rol*e;if not modo in["msg","cod"]:its.append({"k":"x","r":Rect2(cx.end.x-pd-40,cx.position.y+(5 if b else 9),40,34.0 if b else 40.0),"t":"Fechar janela","f":func():volta()})
 	queue_redraw();corpo.queue_redraw()
 func copia()->void:
 	var t="Teste de FPS (Godot)\n";for r in res:t+="%s: média %d, pior 1%% %d, travou %d ms%s\n"%[r.n,r.m,r.p,r.x,", em "+r.r if r.get("r") else ""]
@@ -121,8 +133,8 @@ func _draw()->void:
 	if modo=="":return
 	if modo!="criar":draw_rect(Rect2(Vector2.ZERO,Vector2(ui.LW,ui.LH)*ui.esc),Color("04141c",.35))
 	ui.caixa(self,cx,Color("06303f",.88),20,Color(1,1,1,.16))
-	var b=ui.LH<=480;var x=corpo.position.x/ui.esc;ui.texto(self,ui.ft,Vector2(x,cx.position.y+(28 if b else 37)),"Menu" if modo=="cfg" else msg.t if modo=="msg" else("Crie seu personagem" if ui.jogo.rd.conta=="" else "Seu personagem") if modo=="criar" else "Teste de FPS",22.0 if b else 26.0,AR)
-	if modo=="msg":return
+	var b=ui.LH<=480;var x=corpo.position.x/ui.esc;ui.texto(self,ui.ft,Vector2(x,cx.position.y+(28 if b else 37)),"Menu" if modo=="cfg" else msg.t if modo in["msg","cod"] else("Crie seu personagem" if ui.jogo.rd.conta=="" else "Seu personagem") if modo=="criar" else "Teste de FPS",22.0 if b else 26.0,AR)
+	if modo in["msg","cod"]:return
 	var r=its[-1].r;ui.caixa(self,r,Color(1,1,1,.13),12);var c=r.get_center()*ui.esc;var q=7.0*ui.esc;for s in[1.0,-1.0]:draw_line(c+Vector2(-q,-q*s),c+Vector2(q,q*s),Color("5a1a10"),6*ui.esc,true);
 	for s in[1.0,-1.0]:draw_line(c+Vector2(-q,-q*s),c+Vector2(q,q*s),Color("f0693f"),3.4*ui.esc,true)
 func _pinta()->void:
@@ -175,7 +187,7 @@ func _em(p:Vector2):
 		if o.r.has_point(q+Vector2(0,rol)):return o
 	return null
 func desce(p:Vector2)->void:
-	if modo=="criar" and campo.visible:
+	if modo in["criar","cod"] and campo.visible:
 		if Rect2(campo.global_position,campo.size).grow(6).has_point(p*ui.esc):
 			if campo.has_focus():campo.unedit()
 			campo.grab_focus();campo.edit()

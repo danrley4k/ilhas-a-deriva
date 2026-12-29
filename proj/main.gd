@@ -34,7 +34,8 @@ func _ready()->void:
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);pe_novo()
-	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):deu_certo()
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
+		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
 		if args.has("fem"):rd.fem=int(args.fem)
@@ -228,6 +229,23 @@ func entra()->void:
 	if carr or rd.ligado:return
 	if rd.nome.length()<2:abre_visual();return
 	ui.trava=true;ui.recado("Entrando no mar…");rd.liga()
+# ───────── entrada com o Google (rede.gd google())
+func com_google()->void:
+	if carr or rd.ligado:return
+	rd.google();espera_google()
+func espera_google()->void:
+	ui.trava=true;ui.recado("");ui.pn.msg={"t":"Continue no navegador","p":"Escolha a sua conta do Google na página que abriu e volte para cá. O jogo entra sozinho.","b":"Abrir a página de novo","f":func():rd.abre_g(),"c":func():rd.larga_g();fecha_msg()};ui.pn.abre("msg")
+func troca_boneco()->void:P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);ui.pai.queue_redraw()
+func chegou_google()->void:
+	fecha_msg();ui.trava=true;ui.recado("Entrando com o Google…");rd.liga()
+# a internet do navegador não é a mesma daqui: o código da página prova que é a mesma pessoa. Se ela copiou, já vem pronto
+var colou:=""
+func pede_codigo(erro:bool)->void:
+	ui.trava=false;ui.recado("");var c=DisplayServer.clipboard_get().strip_edges().to_upper() if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD) else ""
+	if not erro and c.length()==6 and c!=colou and RegEx.create_from_string("^[A-Z2-9]{6}$").search(c):colou=c;rd.gc=c;chegou_google();return
+	rd.gc="";ui.pn.msg={"t":"Código da página","p":"Este código não confere. Veja de novo na página do navegador." if erro else "Digite o código de 6 letras que apareceu na página do navegador."};ui.pn.abre("cod")
+func manda_codigo()->void:
+	if rd.gc.length()==6:chegou_google()
 func recusou(t:String)->void:
 	ui.trava=false;ui.recado(t)
 	if estado=="jogo":vai("ini")
@@ -270,7 +288,7 @@ func velho(menu:=false)->void:
 		if p>0 and p!=rd.proto:rd.novo_proto(p);fecha_msg();ui.trava=true;ui.recado("Entrando no mar…");rd.liga();return
 	aviso.call("Versão desatualizada","A versão nova do aplicativo ainda não saiu. Tente de novo daqui a pouco.","Tentar de novo",func():tentv=0;velho())
 func fecha_msg()->void:
-	ui.trava=false;if vis!=null:ui.pn.abre("criar")
+	ui.trava=false;ui.pn.msg={};if vis!=null:ui.pn.abre("criar")
 	else:ui.pn.abre("")
 const EST="user://atualiza/estado.json"
 func estado_atu():return JSON.parse_string(FileAccess.get_file_as_string(EST)) if FileAccess.file_exists(EST) else null
@@ -338,7 +356,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"v":if gt.l.has(int(d.id)):gt.l[int(d.id)].h=int(d.h)
 		"fu":if gt.l.has(int(d.id)):gt.l[int(d.id)].fu=int(d.v)
 		"eu":
-			var era=int(J.get("xp",0));J=d
+			var era=int(J.get("xp",0));J=d;if d.has("gg") and bool(d.gg)!=rd.gLig:rd.gLig=bool(d.gg);rd.guarda()
 			if str(d.n)!=rd.nome:rd.nome=str(d.n);rd.guarda()
 		"co":hp=float(d.v);fome=float(d.f);sede=float(d.s)
 		"d":hp=float(d.h);dor=1.0;som("cai")
@@ -400,7 +418,7 @@ func fecha_visual(ok:bool)->void:
 			if v.n.length()<2:ui.pn.falta=true;ui.pn.monta();return
 			if ui.pn.livre!=null and not ui.pn.livre.livre and ui.pn.livre.n==v.n:ui.pn.monta();return
 			rd.nome=v.n;rd.fem=v.f;rd.vis=v.v;rd.muda=true;rd.guarda();ui.trava=true;ui.pn.monta();ui.recado("Entrando no mar…");rd.liga();return
-		rd.desliga();ui.trava=false;ui.recado("")
+		rd.desliga();rd.larga_g();ui.trava=false;ui.recado("")
 	elif ok:rd.fem=v.f;rd.vis=v.v;rd.guarda();rd.manda({"a":"pf","v":v.f,"vi":v.v})
 	vis=null;ui.pn.abre("");P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);luz(true)
 	if v.ini:P.position=ENT

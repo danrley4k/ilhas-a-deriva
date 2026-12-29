@@ -98,7 +98,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **O que a parte 1 ainda não mostra** (e o jogador percebe): as construções das ilhas (parte 4), jangada própria (5; a dos outros aparece simples), bichos (6; há só um aviso de tubarão por perto), ferramenta, roupa e armadura na mão dos outros (3 e 6), pegar coisas do chão (3), chuva e farrapos de neblina (2). Sem pegar nada, a fome chega a zero: a pessoa cai e acorda em casa com 60.
 
-**Entrar na ilha que a pessoa já tem no navegador** depende da entrada com Google, que pede uma rota nova na `main` (parte 8). Foi perguntado ao dono se quer adiantar.
+**Entrada com o Google: pronta (0.3.6, 29/12/2026).** A rota está na `main` desde `9b18dad` (`servidor/aplicativo.js`, `public/app.html`; explicação no README de lá). No aplicativo: `rede.gd google()`, `espera_g()`, `retoma_g()`; telas em `main.gd com_google()` e `pede_codigo()`; botão em `interface.gd pinta_g()`, que só aparece se `/saude` disser `app: 1`. Testes: `ferramentas/teste/app-google.js` (servidor) e `app-google-godot.js` (os dois juntos, com um Google de mentira; precisa do `gteste()` que está no fim do arquivo). Falta ver com um Google de verdade em celular.
 
 **O aplicativo se atualiza sozinho (0.3.1, 28/12/2026).** Pedido do dono: "ele mostra que a versão é desatualizada e depois faz um download da nova versão e entra sozinho". Ver o item 5b. Conferido no computador; a troca dentro do Android ainda não foi vista em aparelho.
 
@@ -128,7 +128,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 5. **Barcos.** Jangada e navio do nível 1 ao 20, leme, canhões, cabine e porão, ir sozinho, vagas do píer, leme do amigo.
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
 7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.
-8. **Fechar.** Entrada com Google, todos os sons, vida pequena e partículas, revisão das três qualidades.
+8. **Fechar.** Todos os sons, vida pequena e partículas, revisão das três qualidades.
 
 Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele. Até lá os dois convivem no mesmo servidor.
 
@@ -175,7 +175,7 @@ O mesmo caminho serve para fazer uma **biblioteca de modelos**: cada peça de ca
 
 **Tela do jogo: refazer com botões de verdade.** A 0.2 usa fotos da tela. Para o jogo completo, os textos e números mudam o tempo todo, então cada painel tem que ser montado no Godot. `painel.gd` já tem o estilo certo (cores, cantos, chaves, abas) e serve de base.
 
-**Entrada com Google.** O Google não aceita login dentro de aplicativo que imita navegador. O caminho é abrir o navegador do celular em uma página do nosso servidor, a pessoa entra lá, e o aplicativo recebe a conta do servidor por um código de uma vez só. Isso pede uma rota nova no servidor, então é a única parte que mexe na `main`: combinar com o dono antes de publicar.
+**Entrada com Google (feita, ver item 5).** O Google não aceita login dentro de aplicativo que imita navegador. O caminho é abrir o navegador do celular em uma página do nosso servidor, a pessoa entra lá, e o aplicativo recebe a conta do servidor por um código de uma vez só. Isso pede uma rota nova no servidor, então é a única parte que mexe na `main`: combinar com o dono antes de publicar.
 
 ## 7. O que já foi descoberto sobre o Godot (não perder tempo de novo)
 
@@ -207,5 +207,5 @@ Rodar o teste de FPS do menu no fim de cada parte e comparar com a tabela do ite
 ## 9. Cuidado com dois chats
 
 - Este ramo é de um chat só por vez. Antes de começar: `git fetch` e conferir se está em dia.
-- A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` (conferido até `1fd195c`, 28/12/2026: nada que mude a parte 1; mudaram as regras de chão e parede da casa em `mundo.js`, que entram na parte 4) e trazer para o Godot.
+- A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` (conferido até `9b18dad`, 29/12/2026: nada que mude a parte 1; mudaram as regras de chão e parede da casa em `mundo.js`, que entram na parte 4) e trazer para o Godot.
 - No fim de cada parte, atualizar o item 5 destas notas, com data. Se o chat acabar, o próximo continua daqui.
