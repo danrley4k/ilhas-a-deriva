@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/nuvem.gdshader" id="1_j4f0f"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="2_bhmud"]
+[ext_resource type="Texture2D" path="res://g/uTN.res" id="3_5jvyi"]
+
+[resource]
+render_priority = -9
+shader = ExtResource("1_j4f0f")
+shader_parameter/uN = ExtResource("2_bhmud")
+shader_parameter/uTN = ExtResource("3_5jvyi")
+shader_parameter/pos = null

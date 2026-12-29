@@ -1,0 +1,148 @@
+# Ilhas à Deriva em Godot: notas para continuar o porte
+
+Escrito em 28/12/2026 pelo chat do servidor, que chegou ao fim. Quem continua é o chat do gráfico.
+
+## 1. O pedido do dono
+
+- "Quero continuar quero que coloque o jogo 100% no APK".
+- "Sim você vai copiar igual": o visual e o jeito de jogar são os do jogo do navegador, não um jogo novo.
+- "Lembre de tirar a limitação de quadros da godot".
+- Quer as qualidades Leve, Média e Alta, o menu de configurações, o teste de FPS e a tela de carregamento. Tudo isso já existe na versão 0.2.
+- O jogo do navegador continua no ar enquanto isso. Este trabalho não pode mexer nele.
+
+Resultado do teste 0.2 no celular do dono (Adreno 825, tela de 120 Hz, 1280x2772):
+
+| Qualidade | Média | Pior 1% | Maior quadro |
+|---|---|---|---|
+| Leve | 120 | 120 | 8 ms |
+| Média | 120 | 120 | 8 ms |
+| Alta | 118 | 77 | 16 ms |
+
+No navegador, a mesma placa faz 60 na Alta, que parece ser limite do navegador. Falta medir em aparelho fraco, que é quem mais precisa: hoje no navegador o Mali-G52 faz 40 na Média, o Adreno 610 faz 53 na Média e o Intel HD 620 faz 56 na Leve, com quedas a 25.
+
+## 2. Combinados com o dono
+
+- Falar em português simples, mensagens curtas. Ele joga e testa; varredura completa só quando ele mandar. Antes de entregar, uma conferida rápida, e dizer com sinceridade o que não foi visto em aparelho de verdade.
+- Trabalhar por partes. Cada parte termina com um APK que ele instala e joga.
+- Tudo que aparece na tela tem três versões: Leve, Média e Alta.
+- Tudo tem que caber no celular em pé, no celular deitado e no computador.
+- Desempenho vem primeiro, sem mudar o visual.
+- As regras ficam no servidor, para não haver trapaça. O aplicativo só mostra e pede.
+- Jogador nunca se teleporta até o amigo.
+- As coisas só do dono (painel /admin e parecidas) não aparecem em novidades nem em avisos aos jogadores.
+- Medidas de desempenho nunca levam apelido, conta, endereço nem hora exata.
+- Nunca pedir nem digitar senha dele. Nunca forçar envio (force push).
+
+## 3. Onde está cada coisa
+
+Tudo do Godot fica no ramo `godot` deste repositório, separado da `main`. **Não juntar na `main`:** o servidor pega a `main` sozinho e reinicia o jogo de quem está jogando.
+
+| Pasta ou arquivo | O que é |
+|---|---|
+| `proj/` | o projeto do Godot 4.8, já com modelos, telas e sons |
+| `proj/main.gd` | câmera, andar, pular, nadar, qualidades, carregamento, reflexo, teste de FPS |
+| `proj/interface.gd`, `painel.gd`, `carregando.gd` | tela do jogo, menu e tela de carregamento |
+| `proj/mundo.gd`, `pessoa.gd`, `sons.gd` | altura do chão e ondas, boneco com ossos, sons |
+| `proj/sh/` | materiais; os que terminam em `_0`, `_1`, `_2` são Leve, Média e Alta |
+| `proj/monta.gd` | transforma o que saiu do jogo em malhas e cenas do Godot (`proj/g/`) |
+| `ferramentas/` | o que tira modelos, cores e poses do jogo do navegador |
+| `prepara.sh` | baixa e monta tudo que é preciso em uma máquina nova |
+| `exporta.sh` | gera o APK e o EXE em `saida/` (`exporta.sh so` faz só o APK) |
+| `MAPA.md` | onde está cada parte do jogo do navegador, com o número da linha |
+
+As regras do jogo estão explicadas no `README.md` da `main`, e o visual, no `GRAFICOS.md`.
+
+## 4. Como começar
+
+```
+git clone --single-branch -b godot https://github.com/danrley4k/ilhas-a-deriva /home/claude/godot
+cd /home/claude/godot && bash prepara.sh      # uns 2 minutos; baixa Godot, modelos de exportação e SDK
+bash exporta.sh                                # gera saida/IlhasTesteGodot.apk e .exe
+```
+
+Usar esse caminho mesmo, `/home/claude/godot`: as ferramentas contam com ele. O repositório da `main` deve estar em `/home/claude/ilhas-a-deriva`.
+
+**Chave de assinatura.** Não veio junto, porque o repositório é público. O `prepara.sh` cria uma nova. Por isso o dono precisa **desinstalar o teste 0.2** antes de instalar o primeiro APK novo. Daí em diante, usar sempre a mesma chave, senão o celular recusa a atualização. A chave e a senha nunca vão para o repositório; mande os dois arquivos para o dono guardar, para não se perderem quando o chat acabar.
+
+Fotos para conferir (sem placa de vídeo, em tela virtual):
+
+```
+/tmp/gd/f.sh /tmp/foto.png 1280x720 modo=jogo q=2 n=60        # modo ini ou jogo, q 0 a 2
+/tmp/gd/f.sh /tmp/foto.png 540x1140 modo=jogo q=1 toque cel   # como celular em pé
+/tmp/gd/dedos.sh                                              # toca na tela sozinho e confere os botões
+```
+
+## 5. O que já está pronto e o que falta
+
+**Pronto (0.2):** tela de início, chegada na ilha, andar, correr, pular, nadar, soco, pegar graveto e pedra, câmera, colisão, mar com ondas, céu, nuvens, vento, sombras, reflexo da Alta, três qualidades, menu, teste de FPS, tela de carregamento, sons básicos, três formatos de tela.
+
+**É só cenário por enquanto:** a hora do dia é fixa, a ilha é uma só, a tela do jogo é uma foto recortada em pedaços (os números de vida, fome e nível não mudam) e **não há ligação com o servidor**.
+
+**Falta:** todo o resto do jogo. Ordem sugerida, um APK por parte:
+
+1. **Entrar no servidor de verdade.** Conexão, conta, nome e personagem, posição, os outros jogadores andando, nomes em cima, relógio, dia e noite.
+2. **O mar inteiro.** Todas as ilhas, colisão de tudo, clima, minimapa e mapa grande.
+3. **Sobreviver.** Vida, fome, sede, árvores e pedras, itens no chão, mochila, equipar, criar, bancadas, forja, fogueira, baú.
+4. **A ilha da pessoa.** Casa com andares, portas, móveis, cerca, plantação, animais, farol, cais, muralha, cavar.
+5. **Barcos.** Jangada e navio do nível 1 ao 20, leme, canhões, cabine e porão, ir sozinho, vagas do píer, leme do amigo.
+6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
+7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.
+8. **Fechar.** Entrada com Google, todos os sons, vida pequena e partículas, revisão das três qualidades, aviso de versão nova do aplicativo.
+
+Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele. Até lá os dois convivem no mesmo servidor.
+
+## 6. Como fazer sem reescrever o que não precisa
+
+**Servidor: não muda.** O aplicativo é só mais um cliente. Conecta em `wss://<endereço>/ws` e troca mensagens em JSON.
+
+- A primeira mensagem é `{a:'oi', v:PROTOCOLO, ...}`; ver `conecta()` em `public/jogo.js` e `oi()` em `server.js`. O protocolo hoje é 73. Se o número não bater, o servidor manda `{t:'versao'}` e fecha: o aplicativo deve pedir para atualizar.
+- O servidor devolve `{t:'conta', c:...}`. Esse código abre a ilha da pessoa: guardar em `user://` e nunca mostrar na tela nem em registro.
+- A posição vai em `{p:[...]}`; o formato está em `posicao()`, no `server.js`. O servidor confere velocidade, água e parede, e manda `{t:'tp'}` quando não aceita.
+- Limite de 35 mensagens por segundo e 4 KB por mensagem. Se mandar o cabeçalho Origin, ele tem que ser o do próprio servidor; sem Origin também passa.
+- Os outros jogadores são desenhados com atraso de 190 ms, para o movimento ficar liso.
+- Testar primeiro em servidor local: `PORT=3000 STATE_DIRECTORY=/tmp/x GOOGLE_ID= node server.js`. No servidor de verdade, usar um personagem de teste, não a conta do dono.
+
+**`public/mundo.js` é o coração.** Servidor e página usam as mesmas contas: altura do chão, ilhas, colisão, casa, barcos, listas de itens. Passar para GDScript primeiro. As listas (itens, obras, bichos, missões) devem sair do Node para um JSON, sem copiar à mão. As contas têm que dar o mesmo número: escrever um conferidor que sorteia pontos e compara Node com Godot. Diferença pequena aqui vira jogador puxado de volta ou preso na parede.
+
+**Modelos: exportar, não refazer.** O jogo monta tudo por código. As ferramentas rodam o jogo original e tiram a malha pronta, nas três qualidades:
+
+1. `node ferramentas/orig/orig2.js PORTA QUALIDADE LARGURA ALTURA ESCALA CELULAR(0/1) PORTA_DE_CONTROLE` abre o jogo original.
+2. `C=PORTA_DE_CONTROLE /tmp/gd/e.sh ev` executa código **dentro** do `jogo.js`: dá para chamar as próprias funções que montam casa, navio, bicho e roupa e tirar a geometria. `/tmp/gd/e.sh pg` controla a página; `/tmp/gd/e.sh shot arquivo.png` tira foto; `/tmp/gd/e.sh fim` fecha.
+3. `dump2.js` e `bin.js` tiram a cena; `pose.js`, os movimentos; `chao.js`, o terreno.
+4. `conv2.py` junta e enxuga; `monta.gd` grava no formato do Godot.
+
+O mesmo caminho serve para fazer uma **biblioteca de modelos**: cada peça de casa, nível de barco, bicho, móvel, item e roupa, por qualidade, com nome fixo.
+
+**Tela do jogo: refazer com botões de verdade.** A 0.2 usa fotos da tela. Para o jogo completo, os textos e números mudam o tempo todo, então cada painel tem que ser montado no Godot. `painel.gd` já tem o estilo certo (cores, cantos, chaves, abas) e serve de base.
+
+**Entrada com Google.** O Google não aceita login dentro de aplicativo que imita navegador. O caminho é abrir o navegador do celular em uma página do nosso servidor, a pessoa entra lá, e o aplicativo recebe a conta do servidor por um código de uma vez só. Isso pede uma rota nova no servidor, então é a única parte que mexe na `main`: combinar com o dono antes de publicar.
+
+## 7. O que já foi descoberto sobre o Godot (não perder tempo de novo)
+
+- Motor de desenho: Compatibility. É o que roda em celular fraco e no EXE.
+- **Cores:** nesse motor, `ALBEDO` e `EMISSION` são tratados como sRGB, e textura com `source_color` não é convertida. Os materiais deixam `ALBEDO` branco e fazem a conta toda da cor (luz, sombra, ACES e neblina do three.js) dentro de `light()`, na função `fecha()` de `comum.gdshaderinc`. Assim a cor sai igual à do navegador.
+- A sombra só entra nos dois lados da folha se o material `sombra` escrever `VERTEX`.
+- O mar e quem nada usam o mesmo relógio (`g_t`), nunca `TIME`.
+- A ordem dos pontos dos triângulos é invertida em relação ao three.js.
+- **Travadas ao girar a câmera** vinham de material preparado na hora em que aparecia. A solução está em `vai()`: atrás da tela de carregamento, desenha tudo uma vez, olhando para oito lados. **Todo modelo novo tem que passar por ali**, inclusive o que só aparece depois (bicho, pirata, efeito).
+- O reflexo da Alta é uma segunda câmera, espelhada, em metade da resolução, com um sol próprio sem sombra. No celular ela é refeita um quadro sim, outro não, como no jogo.
+- O capim usa `visible_instance_count` para ter menos no celular; as distâncias de troca de modelo estão em `lod()` e copiam as de `enquadra()`.
+- Esse motor não tem "alpha to coverage": a borda das folhas na Alta fica um pouco mais serrilhada que no navegador.
+- Função anônima do GDScript copia variável local; para somar dentro dela, usar variável do objeto.
+- Funcionar no computador não garante o celular: conferir também com `--rendering-driver opengl3_es`.
+- A permissão de internet do Android já está ligada em `proj/export_presets.cfg`. A cada APK, aumentar `version/code` (o da 0.2 é 2).
+- Som em MP3, tirado de `public/sons.pac`.
+
+## 8. Metas de desempenho
+
+Rodar o teste de FPS do menu no fim de cada parte e comparar com a tabela do item 1.
+
+- Celular do dono: Média sem sair de 120; Alta com pior 1% acima de 60.
+- Celular fraco (tipo Mali-G52): Média perto de 60. Se ficar em 40, como no navegador, avisar o dono, porque aí o porte perde o motivo.
+- Nenhuma travada depois da tela de carregamento.
+
+## 9. Cuidado com dois chats
+
+- Este ramo é de um chat só por vez. Antes de começar: `git fetch` e conferir se está em dia.
+- A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` e trazer para o Godot.
+- No fim de cada parte, atualizar o item 5 destas notas, com data. Se o chat acabar, o próximo continua daqui.

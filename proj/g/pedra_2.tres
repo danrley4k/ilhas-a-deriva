@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/pedra_2.gdshader" id="1_r400r"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="2_kujkh"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_r400r")
+shader_parameter/uN = ExtResource("2_kujkh")
+shader_parameter/lr_ = null

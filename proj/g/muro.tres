@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/muro.gdshader" id="1_celi2"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="2_pgn85"]
+
+[resource]
+render_priority = -8
+shader = ExtResource("1_celi2")
+shader_parameter/uN = ExtResource("2_pgn85")

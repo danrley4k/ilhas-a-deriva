@@ -1,0 +1,1 @@
+(()=>{const I=ISL[0],m=I.m;return JSON.stringify({N:m.N,x0:m.x0,CEL,H:Array.from(m.H).map(v=>+v.toFixed(4)),pier:m.pier,nos:I.nos.filter(n=>n.vivo).map(n=>({t:n.tipo,x:n.x,y:n.y,z:n.z,r:n.r,ry:n.ry,s:n.s,mao:doChaoP(n)?1:0})),x:I.x,z:I.z,r:m.r})})()

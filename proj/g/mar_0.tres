@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/mar_0.gdshader" id="1_vltir"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="2_3f5gd"]
+
+[resource]
+render_priority = -20
+shader = ExtResource("1_vltir")
+shader_parameter/uN = ExtResource("2_3f5gd")
+shader_parameter/uC = null
+shader_parameter/uMa = null
+shader_parameter/uIA = null
+shader_parameter/uIB = null
+shader_parameter/uIC = null
+shader_parameter/uMH = null

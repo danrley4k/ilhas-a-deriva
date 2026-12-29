@@ -1,0 +1,102 @@
+class_name Painel extends Control
+# o menu do jogo (parte de Gráfico), o teste de FPS e o resultado dele
+var ui:Interface;var modo:="";var Y:=0.0;var its:=[];var rol:=0.0;var lim:=0.0;var cx:=Rect2();var corpo:=Control.new();var dn=null;var res:=[];var rodape:="";var copiado:=0.0
+const AR=Color("ffe3ae");const TX=Color("fdf3e0");const ESC=Color("2b1606")
+const DQ=["Mais fluida: sombra simples embaixo de cada coisa, menos capim e água mais simples.","Sombras de verdade, árvores e capim completos e água com luz e espuma.","Sombras macias, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa."]
+func _init()->void:
+	mouse_filter=Control.MOUSE_FILTER_IGNORE;corpo.mouse_filter=Control.MOUSE_FILTER_IGNORE;corpo.clip_contents=true;add_child(corpo);corpo.draw.connect(_pinta);visible=false
+func abre(m:String)->void:modo=m;rol=0;visible=m!="";dn=null;monta()
+func monta()->void:
+	if not visible or not ui:return
+	var W=ui.LW;var H=ui.LH;var pe=W<560;var b=H<=480;var e=ui.esc;var g=ui.jogo;var c=g.cfg;var pd=14.0 if b else(15.0 if pe else 20.0);var w=minf(W-(20 if pe else 28),560.0 if modo=="res" else 780.0);Y=0.0;var L=w-pd*2;its=[]
+	var tp=38.0 if b else 52.0
+	var tit=func(t):its.append({"k":"tit","t":t,"r":Rect2(0,Y,L,22)});Y+=24.0 if b else 28.0
+	var seg=func(ops,v,f,lar=L,xx=0.0):
+		var h=42.0 if b else 48.0;its.append({"k":"cx","r":Rect2(xx,Y,lar,h)});var q=(lar-8.0-4.0*(ops.size()-1))/ops.size()
+		for i in ops.size():its.append({"k":"op","t":ops[i],"on":i==v,"r":Rect2(xx+4+i*(q+4),Y+4,q,h-8),"f":f.bind(i)})
+		Y+=h
+	var txt=func(t,s=13.5,cor=TX):
+		var ls=ui.quebra(ui.fr,t,s,L);for l in ls:its.append({"k":"txt","t":l,"s":s,"c":cor,"r":Rect2(0,Y,L,s*1.35)});Y+=s*1.35
+	var linha=func(l):
+		var n=l.size() if not pe else 1;var q=(L-8.0*(n-1))/n;var h=48.0 if b else 56.0;var i=0
+		for o in l:
+			o.r=Rect2((i%n)*(q+8),Y,q,h);its.append(o);i+=1
+			if i%n==0 or i==l.size():Y+=h+8
+	if modo=="cfg":
+		tit.call("Qualidade do gráfico");seg.call(["Leve","Média","Alta"],c.q,func(i):g.muda("q",i));Y+=6;txt.call(DQ[c.q]);Y+=10
+		linha.call([{"k":"bt","t":"Fazer o teste de FPS","on":true,"f":func():g.teste_fps()}]);Y+=6
+		tit.call("Sombras");seg.call(["Baixa","Média","Alta"],g.nsom(),func(i):g.muda("s",i));Y+=12
+		tit.call("Nitidez");seg.call(["Menor","Igual ao navegador","Máxima"] if ui.toque and not pe else["Menor","Navegador","Máxima"] if ui.toque else["Menor","Normal"],c.nit,func(i):g.muda("nit",i));Y+=12
+		linha.call([{"k":"ch","t":"Bordas lisas","s":"Tira o serrilhado (antialiasing)","on":c.aa,"f":func():g.muda("aa",not c.aa)},{"k":"ch","t":"Reflexo na água","s":"As ilhas aparecem no mar" if c.q==2 else "Só existe na qualidade Alta","on":c.re and c.q==2,"no":c.q!=2,"f":func():g.muda("re",not c.re)}])
+		linha.call([{"k":"ch","t":"Mostrar o fps na tela","s":"Quadros por segundo, no canto","on":c.fps,"f":func():g.muda("fps",not c.fps)},{"k":"ch","t":"Limite de 60 fps","s":"Gasta menos bateria e esquenta menos","on":c.lim,"f":func():g.muda("lim",not c.lim)}])
+		linha.call([{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)},{"k":"ir","t":"Tela inicial","s":"Volta para o começo","f":func():abre("");g.vai("ini")}] if ui.tl=="jogo" else[{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)}])
+		txt.call(g.sobre())
+	elif modo=="res":
+		txt.call("Correndo pela ilha e girando a câmera, %d segundos em cada qualidade."%int(g.SEG));Y+=10
+		var col=[0.0,L*.36,L*.62,L-4];var h=30.0 if b else 36.0
+		its.append({"k":"lin","v":["Qualidade","Média","Pior 1%","Travou"],"col":col,"cab":true,"r":Rect2(0,Y,L,h*.8)});Y+=h*.8
+		for r in res:its.append({"k":"lin","v":[r.n,"%d fps"%r.m,"%d fps"%r.p,"%d ms"%r.x],"col":col,"cab":false,"r":Rect2(0,Y,L,h)});Y+=h+5
+		Y+=6;txt.call("Pior 1%: os quadros mais lentos. Travou: o quadro que mais demorou; a 60 fps cada quadro leva 17 ms.",12.5);txt.call(rodape,12.5);Y+=12
+		linha.call([{"k":"bt","t":"Copiado!" if copiado>0 else "Copiar resultado","on":true,"f":func():copia()},{"k":"bt","t":"Fechar","on":false,"f":func():abre("")}])
+	Y+=2;var hh=minf(H-(10 if b else 24),Y+tp+pd*2-6);cx=Rect2(W/2-w/2,H/2-hh/2,w,hh);var ar=hh-tp-pd*1.2;lim=maxf(0,Y-ar);rol=clampf(rol,0,lim)
+	corpo.position=Vector2(cx.position.x+pd,cx.position.y+tp)*e;corpo.size=Vector2(L,ar)*e;its.append({"k":"x","r":Rect2(cx.end.x-pd-40,cx.position.y+(5 if b else 9),40,34.0 if b else 40.0),"f":func():abre("")});queue_redraw();corpo.queue_redraw()
+func copia()->void:
+	var t="Teste de FPS (Godot)\n";for r in res:t+="%s: média %d, pior 1%% %d, travou %d ms\n"%[r.n,r.m,r.p,r.x]
+	DisplayServer.clipboard_set(t+rodape);copiado=2.0;monta()
+func _process(dt:float)->void:if copiado>0:copiado-=dt;if copiado<=0:monta()
+func _draw()->void:
+	if modo=="":return
+	draw_rect(Rect2(Vector2.ZERO,Vector2(ui.LW,ui.LH)*ui.esc),Color("04141c",.35));ui.caixa(self,cx,Color("06303f",.88),20,Color(1,1,1,.16))
+	var b=ui.LH<=480;var x=corpo.position.x/ui.esc;ui.texto(self,ui.ft,Vector2(x,cx.position.y+(28 if b else 37)),"Menu" if modo=="cfg" else "Teste de FPS",22.0 if b else 26.0,AR)
+	var r=its[-1].r;ui.caixa(self,r,Color(1,1,1,.13),12);var c=r.get_center()*ui.esc;var q=7.0*ui.esc;for s in[1.0,-1.0]:draw_line(c+Vector2(-q,-q*s),c+Vector2(q,q*s),Color("5a1a10"),6*ui.esc,true);
+	for s in[1.0,-1.0]:draw_line(c+Vector2(-q,-q*s),c+Vector2(q,q*s),Color("f0693f"),3.4*ui.esc,true)
+func _pinta()->void:
+	for o in its:
+		if o.k=="x":continue
+		var r=o.r;r.position.y-=rol;var ap=dn!=null and dn is Dictionary and dn.has("o") and dn.o==o;var m=r.get_center().y
+		match o.k:
+			"tit":ui.texto(corpo,ui.ft,r.position+Vector2(0,17),o.t,17,AR)
+			"txt":ui.texto(corpo,ui.fr,r.position+Vector2(0,o.s),o.t,o.s,o.c)
+			"cx":ui.caixa(corpo,r,Color("00161f",.45),14)
+			"op":
+				if o.on:ui.caixa(corpo,r,AR,10)
+				elif ap:ui.caixa(corpo,r,Color(1,1,1,.12),10)
+				var s=15.0;var tw=ui.larg(ui.fb,o.t,s);if tw>r.size.x-6:s*=(r.size.x-6)/tw;tw=ui.larg(ui.fb,o.t,s)
+				ui.texto(corpo,ui.fb,Vector2(r.get_center().x-tw/2,m+s*.35),o.t,s,ESC if o.on else TX)
+			"ch","ir":
+				var a=.45 if o.get("no",false) else 1.0;ui.caixa(corpo,r,Color(1,1,1,(.20 if ap else .13)*a),14);ui.texto(corpo,ui.fb,Vector2(r.position.x+14,m-3),o.t,15.5,Color(TX,a));ui.texto(corpo,ui.fb,Vector2(r.position.x+14,m+15),o.s,12.5,Color(TX,.8*a))
+				if o.k=="ch":
+					var q=Rect2(r.end.x-14-46,m-13,46,26);ui.caixa(corpo,q,Color("43b86a",a) if o.on else Color("00161f",.55*a),13,Color("8fe6a5",a) if o.on else Color(1,1,1,.3*a),2);corpo.draw_circle(Vector2(q.end.x-13 if o.on else q.position.x+13,m)*ui.esc,9*ui.esc,Color(1,1,1,a if o.on else .85*a))
+				else:
+					var p=Vector2(r.end.x-22,m)*ui.esc;var q=7.0*ui.esc;corpo.draw_polyline(PackedVector2Array([p+Vector2(-q*.5,-q),p+Vector2(q*.5,0),p+Vector2(-q*.5,q)]),TX,2.4*ui.esc,true)
+			"bt":
+				ui.caixa(corpo,r.grow_individual(0,-2,0,-2),(Color("f0693f") if o.on else Color(1,1,1,.13)) if not ap else(Color("d9572f") if o.on else Color(1,1,1,.2)),14);var tw=ui.larg(ui.fb,o.t,16);ui.texto(corpo,ui.fb,Vector2(r.get_center().x-tw/2,m+5.5),o.t,16,Color.WHITE if o.on else TX)
+			"lin":
+				if not o.cab:ui.caixa(corpo,r,Color("00161f",.40),10)
+				for i in 4:
+					var f=ui.fb if o.cab or i in[0,3] else ui.ft;var s=12.5 if o.cab else(16.0 if i==0 else 14.0 if i==3 else 17.0);var x=o.col[i]+(10 if i==0 else 0);if i==3:x-=ui.larg(f,o.v[i],s)+8
+					ui.texto(corpo,f,Vector2(r.position.x+x,m+s*.35),o.v[i],s,Color(TX,.75) if o.cab else(AR if i in[1,2] else TX))
+	if lim>0:var a=corpo.size.y/ui.esc;var h=a*a/(a+lim);ui.caixa(corpo,Rect2(corpo.size.x/ui.esc-4,rol/lim*(a-h),4,h),Color(1,1,1,.25),2)
+func _em(p:Vector2):
+	for i in range(its.size()-1,-1,-1):
+		var o=its[i];if not o.has("f"):continue
+		if o.k=="x":
+			if o.r.grow(6).has_point(p):return o
+			continue
+		var q=p-corpo.position/ui.esc;if q.y<0 or q.y>corpo.size.y/ui.esc:continue
+		if o.r.has_point(q+Vector2(0,rol)):return o
+	return null
+func desce(p:Vector2)->void:
+	var o=_em(p);dn={"p":p,"y":p.y,"r":rol,"m":false,"fora":not cx.has_point(p)};if o!=null:dn.o=o
+	corpo.queue_redraw()
+func move(p:Vector2)->void:
+	if dn==null:return
+	if absf(p.y-dn.y)>8 or dn.m:dn.m=true;dn.erase("o");rol=clampf(dn.r-(p.y-dn.y),0,lim);corpo.queue_redraw()
+func sobe(p:Vector2)->void:
+	if dn==null:return
+	var d=dn;dn=null;corpo.queue_redraw()
+	if d.m:return
+	if d.has("o"):
+		if not d.o.get("no",false):ui.jogo.som("clique");d.o.f.call()
+	elif d.fora and modo=="cfg":abre("")
+func roda(v:float)->void:rol=clampf(rol+v,0,lim);corpo.queue_redraw()

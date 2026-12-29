@@ -1,0 +1,14 @@
+.godot/
+/dados/
+/proj/dados/
+/saida/
+/sdk/
+/godot
+/orig
+*.keystore
+chave*
+*.apk
+*.exe
+*.zip
+*.idsig
+__pycache__/

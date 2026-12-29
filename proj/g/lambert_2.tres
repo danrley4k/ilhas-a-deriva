@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/lambert_2.gdshader" id="1_n51tn"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="2_6axi7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_n51tn")
+shader_parameter/uN = ExtResource("2_6axi7")

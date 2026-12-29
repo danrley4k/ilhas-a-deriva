@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/folha_2.gdshader" id="1_imvcv"]
+[ext_resource type="Texture2D" path="res://g/uFb.res" id="2_yer58"]
+[ext_resource type="Texture2D" path="res://g/uFo.res" id="3_e8jd8"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="4_xhjh7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_imvcv")
+shader_parameter/gd = null
+shader_parameter/gf = null
+shader_parameter/uN = ExtResource("4_xhjh7")
+shader_parameter/uFo = ExtResource("3_e8jd8")
+shader_parameter/uFb = ExtResource("2_yer58")

@@ -1,0 +1,1 @@
+cd /home/claude/godot/proj;timeout ${T:-110} xvfb-run -a -s "-screen 0 ${R:-360x760}x24" ../godot --path . --rendering-driver opengl3 --resolution ${R:-360x760} --audio-driver Dummy --windowed -- dedos toque cel seg=${S:-2} "$@" 2>&1 | grep -v "^Godot\|^$\|^OpenGL\|V-Sync\|vsync\|Leaked\|at: \|Pages in use\|RID alloc\|leaked"

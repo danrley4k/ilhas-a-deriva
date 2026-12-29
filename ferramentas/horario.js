@@ -1,0 +1,3 @@
+// servidor em outra hora: DIA (0 a 1) e chuva. Acha o próximo instante com chuva forte naquela hora do dia
+const real=Date.now.bind(Date),h=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};const chove=t=>{const s=Math.floor(t/480),k=t/480-s;return h(s*3.7+1.3,s*.91+5.1)<.3&&k>.15&&k<.5?.6+.4*h(s+9.1,2.3):0};
+const [a,b,quer]=[+process.env.DIA_A,+process.env.DIA_B,process.env.CHUVA!='0'];let T=Math.floor(real()/1000);for(let i=0;i<4e6;i++,T++){const k=(T/3600)%1,d=k<.75?k/.75*.67:.67+(k-.75)/.25*.33;if(d>=a&&d<=b&&(!!chove(T)&&chove(T)>.7)==quer)break}const dif=T*1000-real();Date.now=()=>real()+dif;console.error('hora mudada em',Math.round(dif/3600e3),'h; chuva',chove(T).toFixed(2));

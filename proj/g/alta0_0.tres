@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/alta0_0.gdshader" id="1_uoret"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_uoret")
+shader_parameter/gd = null
+shader_parameter/gf = null

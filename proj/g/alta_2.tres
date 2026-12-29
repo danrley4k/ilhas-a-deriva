@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/alta_2.gdshader" id="1_a6bnj"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="2_c5vy8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_a6bnj")
+shader_parameter/gd = null
+shader_parameter/gf = null
+shader_parameter/uN = ExtResource("2_c5vy8")

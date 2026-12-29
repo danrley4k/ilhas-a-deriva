@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/chaoR2.gdshader" id="1_erv8s"]
+[ext_resource type="Texture2D" path="res://g/uCh.res" id="2_cauvs"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="3_h2ifw"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_erv8s")
+shader_parameter/lr_ = null
+shader_parameter/uN = ExtResource("3_h2ifw")
+shader_parameter/uCh = ExtResource("2_cauvs")

@@ -1,0 +1,52 @@
+config_version=5
+
+[application]
+config/name="Ilhas à Deriva Teste"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8","GL Compatibility")
+config/icon="res://ui/icone.png"
+config/quit_on_go_back=false
+run/max_fps=0
+boot_splash/bg_color=Color(0.0392,0.3529,0.4706,1)
+boot_splash/show_image=false
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/size/mode=2
+window/stretch/mode="disabled"
+window/handheld/orientation=6
+window/vsync/vsync_mode=0
+window/frame_pacing/android/enable_frame_pacing=false
+
+[input_devices]
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+driver/depth_prepass/enable=false
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=1024
+lights_and_shadows/directional_shadow/16_bits=true
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=0
+environment/defaults/default_clear_color=Color(0.0392,0.3529,0.4706,1)
+
+[shader_globals]
+g_t={"type":"float","value":0.0}
+g_rj={"type":"vec4","value":Vector4(1,0,-10000,0)}
+g_pl={"type":"vec4","value":Vector4(0,-99,0,0)}
+g_vt={"type":"vec4","value":Vector4(-0.1035,-0.9946,0,1)}
+
+[importer_defaults]
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true,
+"process/fix_alpha_border": true,
+"detect_3d/compress_to": 0
+}

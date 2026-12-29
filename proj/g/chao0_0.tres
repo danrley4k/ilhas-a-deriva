@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/chao0_0.gdshader" id="1_twxmw"]
+[ext_resource type="Texture2D" path="res://g/uCh.res" id="2_8pswx"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="3_p1sah"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_twxmw")
+shader_parameter/lr_ = null
+shader_parameter/uN = ExtResource("3_p1sah")
+shader_parameter/uCh = ExtResource("2_8pswx")

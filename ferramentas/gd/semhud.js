@@ -1,0 +1,1 @@
+await p.addStyleTag({content:'body>*:not(#c):not(canvas){visibility:hidden!important}body>* *{visibility:hidden!important}'});await p.evaluate(()=>window.__ev("minhaTag.material.opacity=0;0"));return 1

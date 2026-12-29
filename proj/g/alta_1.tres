@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/alta_1.gdshader" id="1_nugk2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nugk2")
+shader_parameter/gd = null
+shader_parameter/gf = null

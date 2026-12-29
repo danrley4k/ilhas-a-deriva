@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/pessoa_2.gdshader" id="1_s6mm0"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="2_5djbq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s6mm0")
+shader_parameter/uN = ExtResource("2_5djbq")

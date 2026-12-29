@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/moita_0.gdshader" id="1_1ek27"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_1ek27")
+shader_parameter/gd = 64.0
+shader_parameter/gf = 0.2
