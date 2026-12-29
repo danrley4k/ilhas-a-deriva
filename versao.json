@@ -1,12 +1,12 @@
 {
- "n": 509,
- "nome": "0.6.5",
+ "n": 510,
+ "nome": "0.6.6",
  "base": 5,
- "arq": "pacotes/509.pck",
- "tam": 1692988,
- "sha": "b1abe9d62b93aacd100a3bc9c63210082ef05caba14dd5c0688a4af5e6e20190",
- "ass": "jVIYmRHX3MqTCKc0IJB+8JpKVvdy8pmGJ/X0d64aglNHIZJQetvgdk8N2ywImb7zWZKu3t/DrnCE6/ohcAkiojTXKEhtGQORq0z9W4cbiFyI48Q3/ptcUaqwPRn8eDJDUuvmv3ENbyXQnxWRNPhgcvD86VRbNlZMcR5T6vpEf4xfTg2menMovgMySR13ju8wX6wVHF1kCe9UqXIAuRCdSIKKjwXR4HcETHYTP6HhARkYgqgRlcvzaH2T3ImE7uT2epoZVpaeST5GFQlhrZEj4NkCrf1SlJ5+UIk4jRMplg1HSPAxGO0Rt6JPmofyrXiMdOo8iGrxDe4fnESs8ODtCw==",
+ "arq": "pacotes/510.pck",
+ "tam": 1696584,
+ "sha": "555e97e60a2476bf72bddc61f72a68fe0f8bb4cca779f63eb7391a06387b939b",
+ "ass": "TQ3qdiEOwbiBBkvNNuWYMU5EnbdEqe4YM75Mdpv7Nn5NHndTupCUc0hXDCCH4KVnxBLj4uGmB3kxSLmYCkgfCu2/T/cDr7h1k8+0K4muSOEnczhGXj/CS9rmh9nww8oTGDScEDfl0KR/bWGWa39rc/5UW3t4gn5isvjWkHAhvXCYwZmPD8rhtp03r+5EYjC5iaY69b6RmrCYzyuSzFox41qt3IviIsx79BSZPJDD5AZ+wZYJjPv3cRZhUpMcON07hMN3vHsSudkGq77F72lxdiiDQa6hXJHHC8UWrJ74J+qkfDJveQN6KLH+FaFydphJlqiZ1wawGqZCMmt7fpGAUQ==",
  "p": 74,
  "livre": true,
- "txt": "Mais leve: a Alta deve voltar aos 120 quadros, com o mesmo visual. O exame completo ficou mais preciso"
+ "txt": "O Exame completo agora mede também o reforço do processador: com e sem, para ver se ajuda no seu aparelho. E diz em qual qualidade foi feito."
 }
