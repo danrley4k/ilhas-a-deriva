@@ -1,13 +1,13 @@
 class_name Oficina extends Node
 # roda, em uma linha separada, o código do jogo do navegador que monta as casas (js/), com o motor de JavaScript (motor/). Assim elas saem iguais e nada trava na tela
 var ths:=[];var sem:=Semaphore.new();var mu:=Mutex.new();var fila:=[];var prontos:=[];var fim:=false;var ok:=true;var falha:="";var msI:=0;var msU:=0;static var fala:=false      # fala: diz no registro quanto cada pedido demorou (teste)
-const LONGE=440.0;var folga:=0;var segura:=false;var quer:=1;var fez:=0;var fazendo:=[]      # quer: quantas linhas trabalham juntas (mais, atrás da tela de carregar). segura: as ilhas de longe esperam a tela de carregar fechar. fazendo: o que cada uma está montando agora (o quão longe é, ou -1)
+const LONGE=440.0;var quer:=1;var fez:=0;var fazendo:=[]      # quer: quantas linhas trabalham juntas (mais, atrás da tela de carregar). fazendo: o que cada uma está montando agora (o quão longe é, ou -1)
 static func tem()->bool:return ClassDB.class_exists("Motor")
-# volta(r): r é o que a função devolveu, já com os pedaços em listas do Godot. Outro pedido com o mesmo id toma o lugar do que ainda não começou. pr: a quantos metros está; o de menor número vem primeiro
-func pede(id:String,fn:String,arg,volta:Callable,pr:=0.0)->void:
+# volta(r): r é o que a função devolveu, já com os pedaços em listas do Godot. Outro pedido com o mesmo id toma o lugar do que ainda não começou. pr: a quantos metros está; o de menor número vem primeiro. so_guar: só se já estiver guardado no aparelho; senão devolve nulo, sem fazer a conta
+func pede(id:String,fn:String,arg,volta:Callable,pr:=0.0,so_guar:=false)->void:
 	if not tem():return
 	mu.lock();for i in range(fila.size()-1,-1,-1):if fila[i].id==id:fila.remove_at(i)
-	fila.append({"id":id,"fn":fn,"a":arg,"v":volta,"pr":pr});mu.unlock();sem.post();abre_linhas()
+	fila.append({"id":id,"fn":fn,"a":arg,"v":volta,"pr":pr,"g":so_guar});mu.unlock();sem.post();abre_linhas()
 func abre_linhas()->void:
 	for i in quer:
 		if i<ths.size():
@@ -20,9 +20,6 @@ func turbo(on:bool)->void:
 	quer=(3 if OS.get_processor_count()>7 else 2 if OS.get_processor_count()>4 or fala else 1) if on else 1
 	if on and fila.size():abre_linhas()
 	for i in ths.size():sem.post()
-func segura_longe(on:bool)->void:
-	segura=on
-	if not on:for i in fila.size():sem.post()
 func esquece()->void:mu.lock();fila.clear();prontos.clear();mu.unlock()
 func ocupada()->bool:return falta(1e9)>0
 # quantos pedidos até essa distância ainda não chegaram
@@ -75,13 +72,10 @@ func roda(k:int)->void:
 			if fila.size():sem.post()
 			break
 		mu.lock();var i=-1;for e in fila.size():if i<0 or fila[e].pr<fila[i].pr:i=e
-		# com o jogo andando, as ilhas de longe vão devagar: depois de montar uma, descansa o dobro do tempo, para não tirar quadros de quem joga
-		if i>=0 and segura and fila[i].pr>LONGE:mu.unlock();continue
-		if i>=0 and quer==1 and fila[i].pr>LONGE and Time.get_ticks_msec()<folga:mu.unlock();sem.post();OS.delay_msec(60);continue
 		var j=null;if i>=0:j=fila[i];fila.remove_at(i);fazendo[k]=j.pr
 		mu.unlock();if j==null:continue
-		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary else "";var o=le(c) if c!="" else null;var guar=o!=null
-		if o==null and(m!=null or j.a is Dictionary):
+		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary else "";var o=le(c) if c!="" else null;var guar=o!=null;if guar:mede(o)
+		if o==null and not j.g and(m!=null or j.a is Dictionary):
 			if m==null:m=liga()
 			var r:String=m.call("chama",j.fn,JSON.stringify(j.a) if j.a is Dictionary else str(j.a)) if ok else "\u0001desligado"
 			if r.begins_with("\u0001"):printerr("motor: ",j.id," ",r.substr(1).left(300))
@@ -93,9 +87,9 @@ func roda(k:int)->void:
 					o.soa=o.so.map(func(e):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(e)));return a)
 				elif o.has("so") and int(o.so)>=0:var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.so)));o.sa=a
 				if o.has("cl"):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.cl)));a[Mesh.ARRAY_CUSTOM0]=m.call("pega",int(o.cl)+1);a[Mesh.ARRAY_INDEX]=m.call("pega",int(o.cl)+2).to_byte_array().to_int32_array();o.cla=a
-				m.call("roda","SAI=[];''");if c!="":grava(c,o)
+				m.call("roda","SAI=[];''");mede(o);if c!="":grava(c,o)
+		if o is Dictionary:monta(o,j.fn=="app_bicho")
 		msU=Time.get_ticks_msec()-t0;if fala:print("[of%d] %d %s %d ms%s"%[k,Time.get_ticks_msec(),j.id,msU," guardado" if guar else ""])
-		if not guar:folga=Time.get_ticks_msec()+mini(msU*2,12000)
 		mu.lock();prontos.append([j,o]);fazendo[k]=-1.0;fez+=1;mu.unlock()
 	if m:m.call("para");m.free()
 # corpo com ossos (app_bicho)
@@ -109,6 +103,27 @@ static func listas(m,p:Dictionary)->Array:
 	a[Mesh.ARRAY_NORMAL]=v3(m.call("pega",i+1));a[Mesh.ARRAY_COLOR]=m.call("pega",i+2).to_byte_array().to_color_array();a[Mesh.ARRAY_INDEX]=m.call("pega",i+4).to_byte_array().to_int32_array()
 	if int(p.s):a[Mesh.ARRAY_CUSTOM0]=m.call("pega",i+3)
 	return a
+# o tamanho de cada pedaço é medido aqui, na linha separada: na do jogo, a lista de uma ilha cheia tomava 40 ms de uma vez
+static func caixa(v:PackedVector3Array)->AABB:
+	var a=Vector3.INF;var b=-Vector3.INF
+	for p in v:a=a.min(p);b=b.max(p)
+	return AABB(a,b-a) if v.size() else AABB()
+static func mede(o:Dictionary)->void:
+	for p in(o.p if o.has("p") else [o]):if p.has("arr") and not p.has("ab"):p.ab=caixa(p.arr[Mesh.ARRAY_VERTEX])
+	if o.has("soa") and not o.has("soab"):o.soab=o.soa.map(func(a):return caixa(a[Mesh.ARRAY_VERTEX]))
+	# os brilhos: a caixa cresce com o tamanho deles, e o facho do farol vai longe. clv: há facho ou chama, que aparecem também de dia
+	if o.has("cla") and not o.has("clv"):
+		var ab=caixa(o.cla[Mesh.ARRAY_VERTEX]).grow(9);var w=o.cla[Mesh.ARRAY_CUSTOM0];o.clv=false
+		for i in range(3,w.size(),4):
+			if w[i]>3.5:o.clv=true
+			elif w[i]>2.5 and ab.size.x<200:ab=ab.grow(140)
+		o.clab=ab
+# as malhas prontas para desenhar, feitas nesta linha: na do jogo só resta pendurar na cena
+static func monta(o:Dictionary,c4:bool)->void:
+	for p in(o.p if o.has("p") else [o]):if p.has("arr"):p.malha=malha(p.arr,null,c4);p.erase("arr")
+	if o.has("soa"):o.som=o.soa.map(func(a):return malha(a));o.erase("soa")
+	if o.has("sa"):o.sam=malha(o.sa);o.erase("sa")
+	if o.has("cla"):o.clm=malha(o.cla,null,true);o.erase("cla")
 static func malha(a:Array,m:ArrayMesh=null,c4:=false)->ArrayMesh:
 	if m==null:m=ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},(Mesh.ARRAY_CUSTOM_RGBA_FLOAT if c4 else Mesh.ARRAY_CUSTOM_RGB_FLOAT)<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if a[Mesh.ARRAY_CUSTOM0]!=null else 0);return m

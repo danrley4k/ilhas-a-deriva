@@ -63,8 +63,11 @@ func pede(I)->void:
 		co.erase(I.i);for n in[c.no,c.velho]:if n and is_instance_valid(n):n.queue_free()
 		junta(I)
 func manda(D:Dictionary,I,k:String,a:Dictionary)->Coisas:
-	var c=pega(D,I);var s=JSON.stringify(a);if c.sig==s:return c
-	c.sig=s;c.pede+=1;var v=c.pede;of.pede(k+str(I.i),"app_muro" if k=="muro" else "app_obra",a,func(r):if r is Dictionary and D.get(I.i)==c and c.pede==v:chegou(c,r),jogo.cs.longe(I)+(1.0 if k=="coisa" else 2.0 if k=="muro" else 0.0))
+	var lg=k=="obra" and not I.det;var c=pega(D,I);var s=JSON.stringify(a)+("g" if lg else "");if c.sig==s:return c
+	# ilha de longe, que o servidor ainda não detalhou: mostra as obras se já estiverem guardadas; senão fica o píer de fábrica até a pessoa chegar perto. Montar todas tirava 25 quadros por segundo de quem estava parado na própria ilha
+	c.sig=s;c.pede+=1;var v=c.pede;of.pede(k+str(I.i),"app_muro" if k=="muro" else "app_obra",a,func(r):
+		if r is Dictionary and D.get(I.i)==c and c.pede==v:chegou(c,r)
+	,jogo.cs.longe(I)+(1.0 if k=="coisa" else 2.0 if k=="muro" else 0.0),lg)
 	return c
 # a muralha: l = [trecho, nível, portão, vida, altura]; ab: portões abertos
 func muro(I,d,ab)->void:
@@ -87,12 +90,12 @@ func chegou(c:Coisas,r:Dictionary)->void:
 	else:c.velho=c.no
 	c.no=Node3D.new();c.no.visible=false;c.raiz.add_child(c.no);c.bl=[];c.so=[];c.cl=null;c.q=int(jogo.cfg.q);c.r=r;c.troca=bool(r.get("troca",0))
 	var K={};for p in r.p:
-		p.ab=Casas.caixa(p.arr[Mesh.ARRAY_VERTEX]);if p.has("k"):K[p.k]=K.get(p.k,[]);K[p.k].append(p)
+		if p.has("k"):K[p.k]=K.get(p.k,[]);K[p.k].append(p)
 	# o de perto e o de longe do mesmo bloco têm a mesma caixa: um sai no exato metro em que o outro entra
 	for k in K:
 		var x=K[k][0].ab;for p in K[k]:x=x.merge(p.ab)
 		for p in K[k]:p.ab=x
-	c.poe=range(r.p.size()+r.get("soa",[]).size());c.poe.append(-1);var I=c.I
+	c.poe=range(r.p.size()+r.get("som",[]).size());c.poe.append(-1);var I=c.I
 	if c.muro:I.mur=r.mur;return
 	c.f=r;junta(I)
 	if c.obra:I.coc=r.get("coc");cocho(I)
@@ -113,14 +116,14 @@ func poe(c:Coisas)->void:
 	var k=c.poe.pop_front();var r=c.r
 	if k>=0 and k<r.p.size():
 		var p=r.p[k];var t=int(p.t)
-		if t==4:p.malha=Oficina.malha(p.arr);return
+		if t==4:return
 		if t==5:
-			var s=mi(c,Oficina.malha(p.arr),sombra(),p.ab,SOMB);s.visible=jogo.sombra;c.so.append(s);c.bl.append({"n":s,"t":5,"a":int(p.a),"dn":int(p.dn),"on":true,"ab":p.ab});return
-		var re=p.has("re");var n=mi(c,Oficina.malha(p.arr),ht(c.q) if t==2 else Casas.mt(0 if p.has("q0") else c.q),p.ab,0,2 if re else 1)
+			var s=mi(c,p.malha,sombra(),p.ab,SOMB);s.visible=jogo.sombra;c.so.append(s);c.bl.append({"n":s,"t":5,"a":int(p.a),"dn":int(p.dn),"on":true,"ab":p.ab});return
+		var re=p.has("re");var n=mi(c,p.malha,ht(c.q) if t==2 else Casas.mt(0 if p.has("q0") else c.q),p.ab,0,2 if re else 1)
 		if not re:c.bl.append({"n":n,"t":t,"a":int(p.get("a",0)),"dn":int(p.get("dn",0)),"v":int(p.get("v",0)),"de":float(p.get("de",0)),"ate":float(p.get("ate",0)),"on":true,"ab":p.ab})
 		return
 	if k>=0:
-		var a=r.soa[k-r.p.size()];var n=mi(c,Oficina.malha(a),sombra(),Casas.caixa(a[Mesh.ARRAY_VERTEX]),SOMB);n.visible=jogo.sombra;c.so.append(n);return
+		var n=mi(c,r.som[k-r.p.size()],sombra(),r.soab[k-r.p.size()],SOMB);n.visible=jogo.sombra;c.so.append(n);return
 	# por último: porteiras, portões, chamas e brilhos; e a troca
 	var era={};for p in c.po:era[p.id]=p.ab
 	c.po=[]
@@ -129,12 +132,7 @@ func poe(c:Coisas)->void:
 		var o={"id":int(p[0]),"n":n,"r":float(p[4]),"x":float(p[6]),"z":float(p[7]),"ab":era.get(int(p[0]),0.0),"la":1.0,"so":false,"e":int(p[8]) if p.size()>8 else 0};c.po.append(o);gira(o)
 	for p in r.get("fo",[]):var n=mi(c,load("res://g/quad.res"),fogo(),AABB(Vector3(-2,-1,-2),Vector3(4,4,4)));n.position=Vector3(p[0],p[1],p[2])
 	c.viva=false
-	if r.has("cla"):
-		var a=r.cla;var ab=Casas.caixa(a[Mesh.ARRAY_VERTEX]).grow(9);var w=a[Mesh.ARRAY_CUSTOM0]
-		for i in range(3,w.size(),4):
-			if w[i]>3.5:c.viva=true
-			elif w[i]>2.5 and ab.size.x<200:ab=ab.grow(140)
-		c.cl=mi(c,Oficina.malha(a,null,true),claro(),ab)
+	if r.has("clm"):c.viva=bool(r.clv);c.cl=mi(c,r.clm,claro(),r.clab)
 	c.r={};c.no.visible=true;alcance(c);if c.velho and is_instance_valid(c.velho):c.velho.queue_free()
 	c.velho=null;jogo.fiz("muralha pronta" if c.muro else "obras prontas" if c.obra else "coisas prontas");if c.obra:fabrica(c)
 # o píer simples e a sombra dele, que vêm com a ilha, somem quando há obras feitas
@@ -146,7 +144,7 @@ static var IT={};var itP={}
 func item(k:String,nv:int):
 	var c="%s.%d"%[k,nv];if IT.has(c):return IT[c]
 	if not itP.has(c):itP[c]=1;of.pede("item"+c,"app_item",{"k":k,"nv":nv},func(r):
-		itP.erase(c);if r is Dictionary and r.has("arr"):IT[c]=Oficina.malha(r.arr);if k.begins_with("cocho") and jogo.minha>=0:cocho(jogo.M.L[jogo.minha]))
+		itP.erase(c);if r is Dictionary and r.has("malha"):IT[c]=r.malha;if k.begins_with("cocho") and jogo.minha>=0:cocho(jogo.M.L[jogo.minha]))
 	return null
 # o que tem no cocho da própria ilha (J.rc: comida e água, até 60). Nas dos outros ele aparece vazio
 func cocho(I)->void:

@@ -141,7 +141,7 @@ func gente_d()->float:return [7.0,10.0 if cel else 15.0,32.0,50.0][qi()]
 # no celular o jogo põe menos capim, flor e enfeite: quantos deste grupo aparecem
 const FR=[[.592,.4556,.465],[.65,.5,.51]]
 func quantas(lo:Array,n:int)->int:return ceili(n*FR[lo[2]-1][cfg.q]) if lo[2]>0 and celq() else n
-func lod_de(raiz:Node3D,todos:=false)->void:
+func lod_de(raiz:Node3D,todos:=false,de_:=0,ate_:=1<<30)->void:
 	var Q=cfg.q;var ec=Q>1 and(cel or junta);var px=pxd();var fQ=clampf(get_viewport().get_visible_rect().size.y*ui.esm/1060.0,.65,1.0) if Q>1 and not ec else 1.0;var fm=(clampf(px/.96,.6,1.0) if cel else clampf(px/.78,.6,1.35)) if ec else 1.0;var perto=[15.0,26.0 if cel else 38.0,70.0 if cel else 100.0][Q];var gd=capim_ate()
 	var D=minf(perto,38.0*maxf(.45,px)) if Q==1 else perto;var I=1e9
 	var T={"capim":[(8.0 if ec else 12.0*fQ) if Q>1 else 6.0 if cel else 9.0,20.0 if ec else 30.0*fQ,gd],"flor":[(10.0 if ec else 15.0*fQ) if Q>1 else I,I,gd],"enf":[(8.0 if ec else 12.0*fQ) if Q>1 else 6.0 if cel else 9.0,I,gd],"arbusto":[I if Q==0 else(18.0 if ec else 26.0*fQ) if Q>1 else minf(20,D*.7),38.0 if ec else 55.0*fQ,64.0 if Q==0 else 92.0],"mao":[(8.0 if ec else 14.0*fQ) if Q>1 else I,I,70.0 if Q==0 else 95.0],"pedra":[(14.0 if ec else 24.0*fQ) if Q>1 else I,I,170.0],"arv":[(12.0 if ec else 20.0*fQ) if Q>1 else D,I,I]}
@@ -154,7 +154,7 @@ func lod_de(raiz:Node3D,todos:=false)->void:
 		var u=50.0;fm=minf(kd,1.0);T={"capim":[u,105.0,gd],"flor":[u,I,gd],"enf":[u,I,gd],"arbusto":[65.0,I,gd],"mao":[65.0,I,gd],"pedra":[65.0,I,220.0],"arv":[u,I,I]}
 		if baix.is_empty():for i in 3:baix.append(load("res://g/baixa_2.tres").duplicate())
 		for i in 3:baix[i].set_shader_parameter("mz",[Vector4(34*fm,44*fm,0,0),Vector4(27*fm,37*fm,1,82*fm),Vector4(72*fm,84*fm,1,0)][i])
-	for n in raiz.get_children():
+	for n in raiz.get_children().slice(de_,ate_):
 		if not n.has_meta("lo"):continue
 		var o=n.get_meta("lo");var t=T.get(o[0],T.enf);var a=t[0]*fm;var b=t[1]*fm;var c=t[2] if t[2]==gd else t[2]*kd;var de=0.0;var ate=c
 		if o[1]==0:ate=minf(a,c)
@@ -189,7 +189,7 @@ func vai(m:String,txt:="")->void:
 	if cena:cena.queue_free();cena=null
 	if ini:il.limpa();gt.limpa();cs.limpa()
 	elif il.modo!=qi():il.limpa();cs.limpa()
-	cs.of.segura_longe(not ini);il.Q=Q;il.modo=qi();var visu=Pessoa.vis_ok(rd.vis,rd.cor);var L=["res://g/mar_%d.tres"%Q,"res://g/ceu_%d.tres"%Q,"res://g/pessoa_%d.tres"%Q,"res://g/pessoa_%d.tres"%mini(Q,1)]
+	il.Q=Q;il.modo=qi();var visu=Pessoa.vis_ok(rd.vis,rd.cor);var L=["res://g/mar_%d.tres"%Q,"res://g/ceu_%d.tres"%Q,"res://g/pessoa_%d.tres"%Q,"res://g/pessoa_%d.tres"%mini(Q,1)]
 	if not mundos.has(m):
 		var w=Mundo.new();w.MH=mh();mundos[m]=w
 		if ini:
@@ -225,14 +225,14 @@ func vai(m:String,txt:="")->void:
 	ex.queue_free();jg.queue_free();lod();sol.directional_shadow_max_distance=smd;ajusta()
 	if not ini:
 		await acha_nit()
-		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar, por até três linhas ao mesmo tempo. Na primeira vez isso demora; depois fica guardado no aparelho e é só ler. O que está longe continua depois, com o jogo andando
+		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar, por até três linhas ao mesmo tempo. Na primeira vez isso demora; depois fica guardado no aparelho e é só ler. As ilhas de longe são montadas quando a pessoa chega perto delas
 		if marq==null:
 			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:(func():var I=M.L[int(d.i)];I.det=true;I.cq=d.get("cq");cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"))).call()
 		cs.of.turbo(true);cs.orc=30000;var t0=Time.get_ticks_msec();var f0=cs.of.fez;var tot=maxi(1,cs.of.falta(PERTO_C))
 		while not cs.pronta(PERTO_C) and Time.get_ticks_msec()-t0<ESPERA_C:
 			if Time.get_ticks_msec()-t0>1500:ui.cg.diz("Montando as casas","Isto só demora na primeira vez. Depois fica guardado no aparelho.")
 			ui.cg.poe(.92+.07*minf(1,float(cs.of.fez-f0)/tot));cs.quadro(pos,.016);await get_tree().process_frame
-		cs.of.turbo(false);cs.orc=1500;cs.of.segura_longe(false)
+		cs.of.turbo(false);cs.orc=1500
 		# olha em volta do lugar onde a pessoa está, já com tudo pronto: o que a placa prepara na primeira vez que desenha acontece aqui, e não no meio do jogo
 		alv=pos+Vector3(0,1.45,0);cam.set_perspective(70 if ui.LW<ui.LH else 58,.2,1800)
 		for i in 8:var a=yaw+i*PI/4;cam.position=alv+Vector3(-sin(a)*5,2.6,-cos(a)*5);cam.look_at(alv+Vector3(sin(a)*6,0,cos(a)*6));il.quadro(pos,0);cs.quadro(pos,.016);mar_ceu();reflexo(true);await quadros(1)

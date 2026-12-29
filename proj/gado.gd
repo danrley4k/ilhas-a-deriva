@@ -27,7 +27,7 @@ func malha(a:Bicho,nv:int,co:bool):
 	if ME.has(c):return ME[c]
 	if not ped.has(c):
 		ped[c]=1;of.pede("bicho"+c,"app_bicho",{"k":a.k,"v":a.v,"fi":int(a.fi),"nv":nv,"co":int(co)},func(r):
-			ped.erase(c);if r is Dictionary and r.has("arr"):var m=Oficina.malha(r.arr,null,true);m.custom_aabb=AABB(Vector3(-1.4,-.6,-1.4),Vector3(2.8,2.4,2.8));ME[c]={"m":m,"O":r.O},3.0)
+			ped.erase(c);if r is Dictionary and r.has("malha"):var m=r.malha;m.custom_aabb=AABB(Vector3(-1.4,-.6,-1.4),Vector3(2.8,2.4,2.8));ME[c]={"m":m,"O":r.O},3.0)
 	return null
 # ───────── do servidor: [id, tipo, x, z, rumo, velocidade, quem puxa, barco, u, w, comida, da casa, amarrado, vida, idade do filhote, lã, andar do navio]. Um número só: continua como estava
 func chega(d:Dictionary)->void:

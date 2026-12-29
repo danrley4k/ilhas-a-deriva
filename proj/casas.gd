@@ -50,24 +50,19 @@ func chegou(o:Obra,r:Dictionary)->void:
 	o.no=Node3D.new();o.no.visible=false;o.raiz.add_child(o.no);o.bl=[];o.pts={};o.ptS="";o.q=int(jogo.cfg.q);var M=mt(o.q);var K={}
 	for p in r.p:
 		if p.has("k"):K[p.k]=K.get(p.k,[]);K[p.k].append(p)
-	for p in r.p:p.ab=caixa(p.arr[Mesh.ARRAY_VERTEX])
 	# o telhado de perto e o de longe do mesmo bloco usam a mesma caixa, para um sair no exato metro em que o outro entra
 	for k in K:
 		if K[k].size()==2:var c=K[k][0].ab.merge(K[k][1].ab);K[k][0].ab=c;K[k][1].ab=c
-	o.poe=[M,r.p,r.get("sa")]
-static func caixa(v:PackedVector3Array)->AABB:
-	var a=Vector3.INF;var b=-Vector3.INF
-	for p in v:a=a.min(p);b=b.max(p)
-	return AABB(a,b-a)
+	o.poe=[M,r.p,r.get("sam")]
 func poe_um(o:Obra)->void:
 	var p=o.poe[1].pop_back()
 	if p!=null:
-		var n=MeshInstance3D.new();n.mesh=Oficina.malha(p.arr);n.material_override=o.poe[0];n.custom_aabb=p.ab;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;var de=float(p.get("de",0));n.layers=3 if int(p.get("ate",0))==0 and de==0 else 1;o.no.add_child(n)
+		var n=MeshInstance3D.new();n.mesh=p.malha;n.material_override=o.poe[0];n.custom_aabb=p.ab;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;var de=float(p.get("de",0));n.layers=3 if int(p.get("ate",0))==0 and de==0 else 1;o.no.add_child(n)
 		# no reflexo da água o telhado é sempre o simples, como no navegador
 		if de>0:var e=MeshInstance3D.new();e.mesh=n.mesh;e.material_override=o.poe[0];e.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;e.layers=2;o.no.add_child(e)
 		o.bl.append({"n":n,"ab":p.ab,"de":de,"ate":float(p.get("ate",0)),"f":false,"a":int(p.a),"tri":int(p.n)});return
 	if o.poe[2]!=null:
-		var s=MeshInstance3D.new();s.mesh=Oficina.malha(o.poe[2]);s.material_override=load("res://g/sombra.tres");s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;s.visible=jogo.sombra;o.no.add_child(s);o.som=s
+		var s=MeshInstance3D.new();s.mesh=o.poe[2];s.material_override=load("res://g/sombra.tres");s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;s.visible=jogo.sombra;o.no.add_child(s);o.som=s
 	else:o.som=null
 	o.poe=[];o.no.visible=true;alcance(o);if o.velho and is_instance_valid(o.velho):o.velho.queue_free()
 	o.velho=null;jogo.fiz("casa pronta")
@@ -83,14 +78,14 @@ func sombras()->void:
 func pronta(ate:=1e9)->bool:
 	if of.falta(ate)>0:return false
 	for o in ob.values():if o.poe.size():return false
-	return ob_.pronta()
+	return ob_.pronta() and capF.is_empty()
 func quadro(pos:Vector3,dt:float)->void:
 	var t0=Time.get_ticks_usec()
 	for i in ob.keys():
 		var o=ob[i];if not is_instance_valid(o.raiz):ob.erase(i);continue
 		while o.poe.size() and Time.get_ticks_usec()-t0<orc:poe_um(o)
 		portas(o,pos,dt)
-	ob_.quadro(pos,dt,t0)
+	ob_.quadro(pos,dt,t0);corta(t0)
 # ───────── o que fica entre a câmera e a pessoa: só esses blocos usam o material que pontilha, porque ele custa mais para a placa. uDe: 1 tudo; 2 só as paredes
 func fura(o:Obra,cam:Vector3,alvo:Vector3,uCD:float,uDe:float)->void:
 	var a=cam-o.raiz.position;var b=alvo-o.raiz.position;var F=mt(o.q,true);var M=mt(o.q);F.set_shader_parameter("uCD",uCD);F.set_shader_parameter("uDe",uDe)
@@ -105,7 +100,7 @@ func dono(I)->bool:return I.i==jogo.minha or I.d==null or I.d.get("n")==null
 func abre(I,pos:Vector3)->bool:return dono(I) or I.lar.no_comodo(pos.x-I.x,pos.z-I.z)
 func folha(nv:int):
 	var q=int(jogo.cfg.q);if fol.has(nv):return fol[nv]
-	fol[nv]=null;of.pede("folha%d"%nv,"app_folha",{"q":q,"nv":nv},func(r):if r is Dictionary and int(jogo.cfg.q)==q:fol[nv]=Oficina.malha(r.arr))
+	fol[nv]=null;of.pede("folha%d"%nv,"app_folha",{"q":q,"nv":nv},func(r):if r is Dictionary and int(jogo.cfg.q)==q:fol[nv]=r.get("malha"))
 	return null
 func portas(o:Obra,pos:Vector3,dt:float)->void:
 	var I=o.I;var L:Lar=I.lar;var D=Vector2(pos.x-I.x,pos.z-I.z).length();var on=D<130 and o.no!=null and o.no.visible
@@ -154,12 +149,24 @@ static func empurra(p:Dictionary,dx:float,dy:float,dz:float,v:float,R:float)->fl
 func som(k:String,x:float,z:float,pos:Vector3)->void:var d=maxf(absf(pos.x-x),absf(pos.z-z));if d<24:jogo.som(k,1.0-d/24.0)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 # ───────── o capim e as flores embaixo do piso somem: não é visto e a placa não desenha
+# some com o capim que ficaria dentro da casa e embaixo das coisas. Vai aos poucos (capF): numa ilha cheia, de uma vez só, travava ao chegar perto dela
+var capF:=[]
 func capim(I)->void:
 	var n=jogo.il.nos.get(I.i);if n==null or n.perto==null:return
-	var L:Lar=I.lar;var G=I.cap;var vazio=(L==null or L.P.is_empty()) and G.is_empty()
+	capF=capF.filter(func(e):return e[0]!=I);var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var vazio=L==null and G.is_empty()
+	var ra=Vector2(1e9,1e9);var rb=-ra
+	for g in G:ra=ra.min(Vector2(g));rb=rb.max(Vector2(g)+Vector2.ONE)
+	if L:ra=ra.min(Vector2(L.x0,L.z0));rb=rb.max(Vector2(L.x1,L.z1))
 	for k in n.perto.get_children():
 		if not(k is MultiMeshInstance3D and k.has_meta("lo")) or not k.get_meta("lo")[0] in["capim","flor","enf"]:continue
-		if vazio and not k.has_meta("mm0"):continue
+		if not k.has_meta("mm0"):
+			if vazio:continue
+			var b=k.multimesh.get_aabb();if b.position.x>rb.x+.2 or b.position.z>rb.y+.2 or b.end.x<ra.x-.2 or b.end.z<ra.y-.2:continue      # pedaço longe de tudo
+		capF.append([I,k,vazio])
+func corta(t0:int)->void:
+	while capF.size() and Time.get_ticks_usec()-t0<orc:
+		var e=capF.pop_front();var I=e[0];var k=e[1];var vazio=e[2];if not is_instance_valid(k):continue
+		var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap
 		var mm:MultiMesh=k.get_meta("mm0") if k.has_meta("mm0") else k.multimesh;var bf=mm.buffer;var w=bf.size()/maxi(1,mm.instance_count);var f=PackedFloat32Array();var c=0;var fora=0
 		for i in(0 if vazio else jogo.quantas(k.get_meta("lo"),mm.instance_count)):
 			var x=bf[i*w+3];var z=bf[i*w+11]

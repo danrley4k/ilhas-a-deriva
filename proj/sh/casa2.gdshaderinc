@@ -2,7 +2,11 @@
 #ifdef HORTA
 render_mode ambient_light_disabled,fog_disabled,specular_disabled,cull_disabled;
 #else
+#ifdef CLARA
+render_mode ambient_light_disabled,fog_disabled,specular_disabled,depth_draw_never,cull_disabled;
+#else
 render_mode ambient_light_disabled,fog_disabled,specular_disabled;
+#endif
 #endif
 #include "comum.gdshaderinc"
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;uniform float lr_=24.0;varying vec3 vSu;varying vec3 vC;varying vec3 vA;varying float vH;varying float vD;varying float vBr;varying mediump float vG;varying float vNy;global uniform float g_ace;
@@ -28,14 +32,31 @@ uniform float uCD=5.0;uniform float uDe=0.0;
   if(t==14){vec4 n=texture(uN,u*0.17),m=texture(uN,vec2(u.x*0.85,u.y*1.5)+0.3);float r=smoothstep(0.55,0.98,n.b)*smoothstep(0.55,0.70,n.a);return vec4(0.36*n.a+0.46*m.a+0.26*m.r-0.50*r,r,m.a,m.r);}
   if(t==7){vec4 n=texture(uN,u*0.30);return vec4(0.45*n.r+0.75*n.a,0.0,0.0,0.0);}
   return vec4(0.10*texture(uN,u*0.8).r,0.0,0.0,0.0);}
-#ifdef HORTA
+#if defined(HORTA)||defined(VELA)
 varying mediump float vPl;
 #endif
+#ifdef VELA
+// vela, corda e bandeira. UV.x: o osso (inteiro) e quanto o vento mexe (fração), como em ventoS (jogo.js). Com OSSOS, a peça gira junto (a jangada de quem joga: vela, pano, remo, leme e tampa do baú)
+uniform float uVp=0.8;uniform float uPano=1.0;
+#ifdef OSSOS
+uniform mat4 uJb[8];
+mat4 osJ(int b,float w){if(b==1)return uJb[1]*(1.0-w)+mat4(w);return uJb[b];}
+#endif
+vec3 batJ(vec3 p,int b,float w){float t=g_t*4.6;if(b==2){float k=w*1.53*uVp,a=p.x*2.1+p.y*1.5-t,c=p.x*4.3-p.y*2.2-t*1.7;return vec3(cos(a)*0.084+cos(c)*0.0774,cos(a)*0.06-cos(c)*0.0396,sin(a)*0.04+sin(c)*0.018)*k;}if(b==7){float a=p.x*8.0-t*1.7;return vec3(cos(a)*0.8*w,0.0,sin(a)*0.10*w);}return vec3(0.0);}
+#endif
+
 varying mediump float vFg;
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;vG=COLOR.a*2.0;vNy=NORMAL.y;
 #ifdef HORTA
 	// UV.x: luz, ou, abaixo de 0, quanto o vento leva a folha
 	{float aG=UV.x;vG=max(aG,0.0);vPl=min(1.0,-aG*40.0);if(aG<0.0){vec3 m=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;float w=sin(g_t*1.5+m.x*1.3+m.z*0.9)*0.7+sin(g_t*3.7+m.x*3.1-m.z*2.3+m.y*2.0)*0.3;VERTEX.x-=aG*(w+0.35);VERTEX.z-=aG*(w*0.6+0.25*sin(g_t*2.3+m.x*2.0));VERTEX.y+=aG*abs(w)*0.25;}}
+#endif
+#ifdef VELA
+	{int b=int(UV.x+0.001);float w=fract(UV.x+0.001);vec3 q=batJ(VERTEX,b,w);vPl=uPano*(step(1.99,UV.x)*step(UV.x,2.999)+step(6.99,UV.x));NORMAL.xy-=q.xy*NORMAL.z;NORMAL=normalize(NORMAL);VERTEX.z+=q.z;
+#ifdef OSSOS
+	mat4 M=osJ(b,w);VERTEX=(M*vec4(VERTEX,1.0)).xyz;NORMAL=mat3(M)*NORMAL;
+#endif
+	}
 #endif
 vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){
@@ -75,5 +96,8 @@ void light(){int tS=int(vSu.z+0.5);vec3 e=vec3(0.0);float n=dot(NORMAL,LIGHT);
 	
 #ifdef HORTA
 	e+=vA*vec3(1.05,1.1,0.7)*SOLC*max(-n,0.0)*0.15*max(vPl,0.0);
+#endif
+#ifdef VELA
+	e+=vA*SOLC*max(-n,0.0)*RPI*0.62*vPl;
 #endif
 	e+=g_ace*(vA*vec3(1.7,0.98,0.42)*min(vG,1.0)+vec3(1.0,0.62,0.22)*max(vG-1.0,0.0));DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,n,ATTENUATION,vH,vD);}

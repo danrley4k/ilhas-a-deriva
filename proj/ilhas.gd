@@ -2,7 +2,7 @@ class_name Ilhas extends Node3D
 # as ilhas na tela: cada uma tem o modelo de perto (árvore por árvore) e o de longe (grupo M, do meio, e F, do fundo)
 var jogo;var M:Mundo;var Q:=1;var modo:=-1;var pre:={}      # pre: cenas já lidas
 class No extends RefCounted:
-	var I;var raiz:Node3D;var longe:Node3D;var perto:Node3D;var fase:=-1;var mapa:={};var pede:=""
+	var I;var raiz:Node3D;var longe:Node3D;var perto:Node3D;var fase:=-1;var mapa:={};var pede:="";var vindo:=false
 var nos:={}
 static func cam(id:int,q:int,p:bool)->String:return "res://g/il/%d_%d%s.scn"%[id,q,"p" if p else "l"]
 func lista(perto_de:Vector3)->Array:
@@ -21,7 +21,7 @@ func cena(c:String)->Node3D:
 	if not pre.has(c):pre[c]=load(c)
 	return pre[c].instantiate()
 func tira(i:int)->void:
-	if nos.has(i):nos[i].raiz.queue_free();nos.erase(i)
+	if nos.has(i):larga(nos[i]);nos[i].raiz.queue_free();nos.erase(i)
 func limpa()->void:
 	for i in nos.keys():tira(i)
 	pre.clear();pic.clear()
@@ -32,17 +32,16 @@ func poe(I)->void:
 	# o píer e o baú fazem parte da ilha de quem mora nela
 # grupos de plantas em pedaços menores: a placa só recebe o pedaço que aparece na tela. Divide ao meio, pelo lado maior, enquanto o pedaço tiver muito triângulo. As plantas mostradas são as mesmas de antes
 var pic:={}
-func pica(r:Node3D)->void:
-	for k in r.get_children():
-		if not(k is MultiMeshInstance3D and k.has_meta("lo")) or k.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:continue
-		var mm:MultiMesh=k.multimesh
-		if not pic.has(mm):pic[mm]=corta(mm,k.get_meta("lo"),k.get_meta("ix") if k.has_meta("ix") else null)
-		var P=pic[mm];if P==null:continue
-		var lo=k.get_meta("lo")
-		for p in P:
-			var o=MultiMeshInstance3D.new();o.multimesh=p[0];o.material_override=k.material_override;o.cast_shadow=k.cast_shadow;o.layers=k.layers;o.transform=k.transform;o.set_meta("lo",[lo[0],lo[1],0]);if p[1]!=null:o.set_meta("ix",p[1])
-			r.add_child(o)
-		r.remove_child(k);k.queue_free()
+func pica(r:Node3D,k:Node)->void:
+	if not(k is MultiMeshInstance3D and k.has_meta("lo")) or k.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:return
+	var mm:MultiMesh=k.multimesh
+	if not pic.has(mm):pic[mm]=corta(mm,k.get_meta("lo"),k.get_meta("ix") if k.has_meta("ix") else null)
+	var P=pic[mm];if P==null:return
+	var lo=k.get_meta("lo")
+	for p in P:
+		var o=MultiMeshInstance3D.new();o.multimesh=p[0];o.material_override=k.material_override;o.cast_shadow=k.cast_shadow;o.layers=k.layers;o.transform=k.transform;o.set_meta("lo",[lo[0],lo[1],0]);if p[1]!=null:o.set_meta("ix",p[1])
+		r.add_child(o)
+	r.remove_child(k);k.queue_free()
 func corta(mm:MultiMesh,lo:Array,ix):
 	var n=jogo.quantas(lo,mm.instance_count);var tr=mm.mesh.surface_get_array_index_len(0)/3
 	var lim=2400 if jogo.ultra() else 900      # na Ultra há tanta planta que pedaço pequeno viraria peça demais para o processador
@@ -63,19 +62,41 @@ func corta(mm:MultiMesh,lo:Array,ix):
 			f.append_array(bf.slice(i*w,i*w+w));if ix!=null:x.append(ix[i])
 		q.buffer=f;P.append([q,x if ix!=null else null])
 	return P if P.size()>1 else null
-func aproxima(n:No)->void:
-	if n.perto:return
-	jogo.fiz("ilha %d entrou de perto"%n.I.id);n.perto=cena(cam(n.I.id,Q,true));pica(n.perto);n.raiz.add_child(n.perto);n.mapa={}
-	for k in n.perto.get_children():
-		if k.has_meta("ix"):
-			var x=k.get_meta("ix");for j in x.size():
-				if x[j]>=0:
-					if not n.mapa.has(x[j]):n.mapa[x[j]]=[]
-					n.mapa[x[j]].append([k,j])
-	bau(n);jogo.lod_de(n.perto);sombras(n.perto)
+# a ilha de perto entra aos poucos, um pedaço por quadro (vem), e só aparece quando está inteira; até lá fica a de longe. ja: tudo agora, atrás da tela de carregar
+var vem:=[]
+func larga(n:No)->void:
+	for i in range(vem.size()-1,-1,-1):if vem[i].n==n:vem[i].p.free();vem.remove_at(i)
+	n.vindo=false
+func aproxima(n:No,ja:=false)->void:
+	if n.perto or n.vindo and not ja:return
+	larga(n);var p=cena(cam(n.I.id,Q,true));p.visible=false;var e={"n":n,"p":p,"l":p.get_children(),"i":0,"e":0};n.vindo=true
+	if ja:
+		while not passo(e):pass
+	else:vem.append(e)
+# um passo da montagem; true quando acabou
+func passo(e:Dictionary)->bool:
+	var n:No=e.n
+	if e.i<e.l.size():pica(e.p,e.l[e.i]);e.i+=1;return false
+	e.e+=1
+	match e.e:
+		1:n.raiz.add_child(e.p);return false
+		2:
+			e.m={}
+			for k in e.p.get_children():
+				if k.has_meta("ix"):
+					var x=k.get_meta("ix");for j in x.size():
+						if x[j]>=0:
+							if not e.m.has(x[j]):e.m[x[j]]=[]
+							e.m[x[j]].append([k,j])
+			return false
+		3:
+			var k=int(e.get("k",0));jogo.lod_de(e.p,false,k,k+90);e.k=k+90;if e.k<e.p.get_child_count():e.e=2
+			return false
+	jogo.fiz("ilha %d entrou de perto"%n.I.id);n.perto=e.p;n.mapa=e.m;n.vindo=false;bau(n);sombras(n.perto)
 	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
 	if n.I.lar or n.I.cap.size():jogo.cs.capim(n.I)
 	if jogo.cs.ob_.ob.has(n.I.i):jogo.cs.ob_.fabrica(jogo.cs.ob_.ob[n.I.i])
+	n.perto.visible=true;tq=0;return true
 # o baú da ilha: quem acabou de chegar ainda não tem (u 0), e o dono pode mudar ele de lugar (u: x, z, giro, andar)
 func bau(n:No)->void:
 	var b=n.perto.get_node_or_null("bau");var t=n.perto.get_node_or_null("tampa");if b==null or t==null:return
@@ -102,18 +123,21 @@ var tq:=0.0
 func quadro(p:Vector3,dt:float,ja:=false)->void:
 	for n in nos.values():
 		if n.I.sink!=-n.raiz.position.y:n.raiz.position.y=-n.I.sink
+	var t0=Time.get_ticks_usec()
+	while vem.size() and Time.get_ticks_usec()-t0<1200:
+		if passo(vem[0]):vem.pop_front()
 	tq-=dt;if tq>0 and not ja:return
 	tq=.2;var a=LON();var b=LON2();var c=some()
 	for n in nos.values():
 		var d=dist(n.I,p);var f=3 if d>=c else 0 if d<=a+(8.0 if n.fase==0 else 0.0) else 1 if d<=b+(10.0 if n.fase==1 else 0.0) else 2
 		if f==0 and not n.perto:
-			if ja:aproxima(n)
+			if ja:aproxima(n,true)
 			else:
 				var k=cam(n.I.id,Q,true)
 				if pre.has(k):aproxima(n)
 				elif n.pede!=k:n.pede=k;ResourceLoader.load_threaded_request(k);f=1
 				elif ResourceLoader.load_threaded_get_status(k)==ResourceLoader.THREAD_LOAD_LOADED:pre[k]=ResourceLoader.load_threaded_get(k);aproxima(n)
-				else:f=1
+				if n.perto==null:f=1
 		if f!=n.fase:
 			n.fase=f;n.raiz.visible=f<3;n.longe.visible=f>0
 			if n.perto:n.perto.visible=f==0
