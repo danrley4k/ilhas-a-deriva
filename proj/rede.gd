@@ -32,7 +32,8 @@ func liga()->void:
 func desliga()->void:
 	parou=true;ligado=false;if ws:ws.close();ws=null
 func manda(o:Dictionary)->void:if ws and ws.get_ready_state()==WebSocketPeer.STATE_OPEN:ws.send_text(JSON.stringify(o))
-func _process(dt:float)->void:
+func _process(dt:float)->void:jogo.pb();passo(dt);jogo.pa("mensagens do servidor")
+func passo(dt:float)->void:
 	if tR>0:
 		tR-=dt;if tR<=0 and not parou:liga()
 	tOn-=dt;if tOn<=0:tOn=20.0;quantos()

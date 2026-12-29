@@ -215,7 +215,8 @@ func placa(n:String,sl:int,p:Vector3,h:float,rub:bool,imu:bool,st:bool,lv:bool,o
 func _txt(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:c.draw_string(f,p*esc,t,HORIZONTAL_ALIGNMENT_LEFT,-1,int(s*esc),cor)
 func _pinta_med()->void:
 	if jogo.vis!=null:pinta_av();return
-	var g=jogo.tst;var r=ret_med()
+	var g=jogo.tst;var r=ret_med();if jogo.exa!=null:
+		var t="Exame: "+jogo.exa.n;var w=maxf(230,larg(fb,t,15)+36);var q=Rect2(LW/2-w/2,LH*.16,w,70);caixa(med,q,Color("04202c",.86),14);texto(med,fb,Vector2(LW/2-larg(fb,t,15)/2,q.position.y+21),t,15,Color("ffe27a"));caixa(med,Rect2(q.position.x+16,q.position.y+32,w-32,8),Color(1,1,1,.18),4);caixa(med,Rect2(q.position.x+16,q.position.y+32,maxf(8,(w-32)*jogo.exa.k),8),Color("f5b861"),4);var u="Fique parado. As coisas somem e voltam.";texto(med,fr,Vector2(LW/2-larg(fr,u,12)/2,q.position.y+58),u,12,Color("fdf3e0"));return
 	if g!=null:
 		var t="Teste de FPS: %s"%jogo.UN[g.q];var w=maxf(230,larg(fb,t,15)+36);var q=Rect2(LW/2-w/2,LH*.16,w,52);caixa(med,q,Color("04202c",.86),14);texto(med,fb,Vector2(LW/2-larg(fb,t,15)/2,q.position.y+21),t,15,Color("ffe27a"));var k=clampf((g.q+g.t/jogo.SEG)/g.de,0,1);caixa(med,Rect2(q.position.x+16,q.position.y+32,w-32,8),Color(1,1,1,.18),4);caixa(med,Rect2(q.position.x+16,q.position.y+32,maxf(8,(w-32)*k),8),Color("f5b861"),4)
 	if not jogo.cfg.fps and g==null:pinta_av();return
@@ -243,7 +244,7 @@ func ret_med()->Rect2:
 	var b=ch.ret() if fmt!="pc" and ch.visible else E.cht.r if fmt!="pc" else E.meta0.r;return Rect2(b.position.x,b.end.y+6,160,50)
 func avisa(t:String,p:="",s:=2.6)->void:av=t;avP=p;avT=s;med.queue_redraw()
 func _process(dt:float)->void:
-	tP-=dt
+	jogo.pb();tP-=dt
 	if ign>0:ign-=minf(dt,.1)      # os primeiros 2 segundos, ainda carregando, não contam
 	else:tq[iq]=jogo.dtR;iq=(iq+1)%tq.size();nq=mini(nq+1,tq.size())
 	if avT>0:avT-=dt;if avT<.4:med.queue_redraw()
@@ -258,6 +259,7 @@ func _process(dt:float)->void:
 	tHud-=dt
 	if tl=="jogo" and tHud<=0:
 		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
+	jogo.pa("botões e textos")
 func _acha(p:Vector2)->String:
 	if jogo.cfg.fps and jogo.vis==null and ret_med().has_point(p):return "med"
 	if tl=="ini" and jogo.rd.gOn and ret_g().grow(3).has_point(p):return "google"
@@ -274,7 +276,7 @@ func _joy(p:Vector2)->void:
 	joy=Vector2(v.x,-v.y);pai.queue_redraw()
 func _abaixa(id:int,q:Vector2)->void:
 	var p=q/esc
-	if jogo.carr or jogo.tst!=null:return
+	if jogo.carr or jogo.tst!=null or jogo.exa!=null:return
 	if pn.modo!="":ded[id]={"p":p,"k":"pn","m":0.0};pn.desce(p);return
 	if ch.dentro(p):ded[id]={"p":p,"k":"ch","m":0.0};return
 	var k=_acha(p);ded[id]={"p":p,"k":k,"m":0.0};if k!="" and k!="joy":aperta=k;pai.queue_redraw()
@@ -355,6 +357,7 @@ func _notification(w:int)->void:
 	if w==NOTIFICATION_WM_GO_BACK_REQUEST:
 		if jogo.carr:return
 		if jogo.tst!=null:jogo.tst=null
+		elif jogo.exa!=null:jogo.exa=null
 		elif pn.modo!="":pn.volta()
 		elif ch.aberta:ch.fecha()
 		elif tl=="jogo":pn.abre("cfg")

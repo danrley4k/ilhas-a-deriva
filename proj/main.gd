@@ -63,6 +63,9 @@ func _ready()->void:
 			"msg":fora("Conexão perdida","Tentando voltar ao mar. Sua ilha está guardada no servidor.","")
 			"res":ui.pn.res=[{"n":"Leve","m":120,"p":97,"x":14},{"n":"Média","m":118,"p":84,"x":19},{"n":"Alta","m":71,"p":52,"x":31}];ui.pn.rodape=sobre()+" Tela de 120 Hz: a média não passa disso.";ui.pn.abre("res")
 			"tst":tst={"t":4.0,"l":PackedFloat32Array(),"on":false,"q":1};ui.med.queue_redraw()
+	if args.has("exame"):
+		await get_tree().create_timer(3).timeout;await exame();await quadros(4);ui.pn.copia();print(DisplayServer.clipboard_get());print(ui.mc.texto());if args.exame!="1":get_viewport().get_texture().get_image().save_png(args.exame)
+		get_tree().quit()
 	if args.has("foto"):foto()
 # a luz da hora: muda tão devagar que 8 vezes por segundo bastam. Os textos do jogo dizem a mesma hora para todos
 func luz(ja:=false)->void:
@@ -559,6 +562,48 @@ func teste_fps()->void:
 	if ok:ui.pn.res=R_;ui.pn.rodape=sobre()+(" Tela de %d Hz: a média não passa disso."%roundi(h) if h>0 and(cel or OS.has_feature("mobile")) else "")+(" Na nitidez Automática fica mais leve." if cfg.nit==2 and R_[1].m<57 else "")
 	await vai("jogo")
 	if ok:ui.pn.abre("res")
+# ───────── exame completo: parado onde a pessoa está, desliga uma parte do jogo de cada vez e mede o que muda. Entre uma e outra mede tudo ligado de novo, para o aparelho esquentando não enganar. Desenha um pouco maior que a tela, para o limite de 120 não esconder a diferença
+var exa=null
+func exame()->void:
+	if exa!=null or tst!=null or carr or estado!="jogo":return
+	ui.pn.abre("");exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
+	var mede_=func(s:float,q:=.3)->Dictionary:
+		var t0=Time.get_ticks_msec();while Time.get_ticks_msec()-t0<q*1000:await get_tree().process_frame
+		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};t0=Time.get_ticks_usec()
+		while Time.get_ticks_usec()-t0<s*1e6:await get_tree().process_frame;r.n+=1;r.J+=ui.mc.uJ;r.D+=ui.mc.uD
+		var n=float(maxi(1,r.n));r.t=(Time.get_ticks_usec()-t0)/1000.0/n;r.J/=n;r.D/=n;r.p={};for k in pS:r.p[k]=pS[k]/1000.0/n
+		return r
+	var nor=await mede_.call(3.0,1.2);var lin_=ui.mc.lin.texto(12)
+	exa.n="com menos pontos";vp.scaling_3d_scale=e0*.7071;var me=await mede_.call(1.2);vp.scaling_3d_scale=e0*(1.3 if cfg.q else 1.6)
+	var ch=[];var pl=[];for n in il.nos.values():
+		if n.perto:for c in n.perto.get_children():
+			if c.has_meta("lo"):pl.append(c)
+			elif c is GeometryInstance3D and c.material_override and str(c.material_override.resource_path).contains("chao"):ch.append(c)
+	var lem={};var vis_=func(l:Array,on:bool):
+		for c in l:
+			if not is_instance_valid(c):continue
+			if on:c.visible=lem.get(c,true)
+			else:lem[c]=c.visible;c.visible=false
+	var nos_=func(D:Dictionary)->Array:
+		var l=[];for o in D.values():if o.no:l.append(o.no)
+		return l
+	var bi_=func(on:bool):
+		gd.visible=on;if on:des.erase("bichos")
+		else:des.bichos=1
+	var viz=[];for n in il.nos.values():if area==null or n.I!=area:viz.append(n.raiz)
+	var A=[["a sombra",func(on):sol.shadow_enabled=on and sombra],["as bordas lisas",func(on):vp.msaa_3d=Viewport.MSAA_4X if on and cfg.aa else Viewport.MSAA_DISABLED],["o reflexo no mar",func(on):cfg.re=er and on;reflexo(true)],["o mar",func(on):mar.visible=on],["o céu e as nuvens",func(on):ceu.visible=on;nuv.visible=on],["o chão",func(on):vis_.call(ch,on)],["o capim, as plantas e as árvores",func(on):vis_.call(pl,on)],["as casas",func(on):vis_.call(nos_.call(cs.ob),on)],["as obras",func(on):vis_.call(nos_.call(cs.ob_.ob),on)],["as coisas da casa",func(on):vis_.call(nos_.call(cs.ob_.co),on)],["a muralha",func(on):vis_.call(nos_.call(cs.ob_.mu),on)],["as ilhas vizinhas",func(on):vis_.call(viz,on)],["os animais",bi_],["as outras pessoas",func(on):gt.visible=on],["os nomes",func(on):ui.nomes.visible=on],["os botões",func(on):ui.pai.visible=on],["o medidor",func(on):ui.mc.visible=on]]
+	var R_=[];var bas=await mede_.call(1.2,.6);var b0=bas;var i=0
+	for x in A:
+		if exa==null:break
+		i+=1;exa.n="sem "+x[0];exa.k=float(i)/A.size();ui.med.queue_redraw();x[1].call(false);var m=await mede_.call(.8);x[1].call(true);var b1=await mede_.call(.6)
+		R_.append({"n":x[0].split(" ",true,1)[1],"t":(b0.t+b1.t)/2-m.t,"c":(b0.J+b1.J)/2-m.J,"d":(b0.D+b1.D)/2-m.D});b0=b1
+	vp.scaling_3d_scale=e0;ajusta();ui.nitidez();des={};var ok=exa!=null;exa=null;if not lig and not ui.mc.liga():ui.mc.lin.desliga()
+	ui.med.queue_redraw();if not ok:return
+	R_.sort_custom(func(a,b):return a.t+a.c+a.d>b.t+b.c+b.d);var f=func(v):return ("%.1f"%v).replace(".",",")
+	var P_=[];for k in nor.p:P_.append([nor.p[k],k])
+	P_.sort();P_.reverse();var so=0.0;for e in P_:so+=e[0]
+	ui.pn.res=R_;ui.pn.rodape="Lugar: %s. Tudo ligado: %s ms por quadro (%d fps), sendo jogo %s, desenho %s e placa %s ms. Com metade dos pontos na tela: %d fps."%[onde(),f.call(nor.t),roundi(1000/nor.t),f.call(nor.J),f.call(nor.D),f.call(maxf(0,nor.t-nor.J-nor.D)),roundi(1000/me.t)]
+	ui.pn.raio="\nContas do jogo (ms por quadro): "+", ".join(P_.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+", resto %s.\nProcessador: %s.\nAnimais %d, pessoas %d, %s. "%[("%.2f"%maxf(0,nor.J-so)).replace(".",","),lin_ if lin_!="" else "não deu para ler neste aparelho",gd.l.size(),gt.l.size(),dia.relogio()]+sobre();ui.pn.abre("exa")
 # raio-x: quanto tempo cada parte toma da placa neste aparelho. Desenha maior que a tela, para passar do limite dela, e tira uma parte de cada vez. Fica atrás da tela de carregamento e vai só no texto copiado
 func raio_x()->String:
 	var sai="\nRaio-x (ms por quadro que cada parte toma):"
@@ -642,21 +687,28 @@ func roda_teste(dt:float)->void:
 	if tst.on:tst.t+=dtR;tst.l.append(dtR)
 	var a=atan2(pos.x-area.x,pos.z-area.z);var r=Vector2(pos.x-area.x,pos.z-area.z).length();var d=a+PI/2+clampf((23.0-r)*-.06,-.7,.7);cy+=dif(cy,d+sin(tst.t*1.1)*1.5)*(1-exp(-dt*2.2));var e=dif(cy,d);ui.joy=Vector2(-sin(e),cos(e));cp=.32+.14*sin(tst.t*.8);olhou=1
 	ui.med.queue_redraw()
+# ───────── o que cada parte do quadro gasta, em microssegundos. Só conta com o medidor completo ligado. des: partes desligadas pelo exame
+var mede_p:=false;var pT:=0;var pS:={};var des:={}
+func pa(n:String)->void:
+	if mede_p:var t=Time.get_ticks_usec();pS[n]=pS.get(n,0)+t-pT;pT=t
+func pb()->void:if mede_p:pT=Time.get_ticks_usec()
 func _process(dt:float)->void:
 	uT=fmod(uT+dt,4000.0);RenderingServer.global_shader_parameter_set("g_t",uT);if M==null:return
 	if carr:mar_ceu();return
-	olha_nova(dt)
-	roda_teste(dt);if estado=="jogo":auto_nit(dt)
-	var dr=dt;dt=minf(dt,.05);luz()
+	mede_p=ui.mc.liga() or exa!=null;pb();olha_nova(dt)
+	roda_teste(dt);if estado=="jogo" and exa==null:auto_nit(dt)
+	var dr=dt;dt=minf(dt,.05);luz();pa("luz e hora")
 	if vis!=null:cam_visual(dt);sn.ambiente(.45,dt)
 	elif estado=="ini":cam_ini(dt);sn.ambiente(.45,dt)
 	else:
-		M.perto(pos.x,pos.z);mares(dt);anda(dt);pose(dt);camera(dt)
+		M.perto(pos.x,pos.z);mares(dt);anda(dt);pa("andar e bater");pose(dt);pa("meu corpo");camera(dt);pa("câmera")
 	if estado=="jogo":
 		cs.of.limite(100.0 if em_casa(pos) else PERTO_C)
-		il.quadro(pos,dt);capim_agora();cs.quadro(pos,dt);gt.quadro(minf(dr,.25));gd.quadro(pos,dt);manchas();rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt)
-	mar_ceu();reflexo();if dor>0:dor-=dt*1.8
-	venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(-.1035,-.9946,sin(yaw),cos(yaw)))
+		il.quadro(pos,dt);capim_agora();pa("ilhas e capim");cs.quadro(pos,dt);pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
+		if not des.has("bichos"):gd.quadro(pos,dt)
+		pa("bichos");manchas();pa("manchas no chão");rd.transmite(dr,pos,yaw,vel,nada,ui.pn.modo!="" or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt);pa("rede")
+	mar_ceu();pa("mar e céu");reflexo();pa("reflexo");if dor>0:dor-=dt*1.8
+	venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(-.1035,-.9946,sin(yaw),cos(yaw)));pa("vento")
 # a ilha do tesouro que está afundando desce aos poucos até onde o servidor disse
 func mares(dt:float)->void:
 	for I in M.viz:
@@ -689,7 +741,7 @@ static func dif(a:float,b:float)->float:return wrapf(b-a,-PI,PI)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 const CABECA=.40;var bateu_p:=0.0      # CABECA: quanto da cabeça de quem nada fica fora da água
 func anda(dt:float)->void:
-	var tx=ui.pn.modo!="";var ec=ui.ch.escreve();var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
+	var tx=ui.pn.modo!="" or exa!=null;var ec=ui.ch.escreve();var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
 	if ec:kf=0.0;ks=0.0      # escrevendo, as teclas são do texto
 	if not ec:cy-=((1.0 if Input.is_physical_key_pressed(KEY_RIGHT)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_LEFT)else 0.0))*dt*2.2
 	var f=kf+j.y;var s=ks+j.x;if args.has("anda"):f=1.0
@@ -756,7 +808,9 @@ func manchas()->void:
 	for a in gd.l.values():
 		if n>=mm.instance_count-8:break
 		if a.no==null or not a.no.visible or a.jan or a.na or a.D>(26 if sombra else 40) or a.m>0:continue
-		var gx=(M.alt(a.x+.7,a.z)-M.alt(a.x-.7,a.z))/1.4;var gz=(M.alt(a.x,a.z+.7)-M.alt(a.x,a.z-.7))/1.4;var r=(.44 if a.k else .22)*a.te if sombra else(.52 if a.k else .27)
+		# a inclinação do chão só é medida de novo quando ele anda
+		if absf(a.x-a.sx)+absf(a.z-a.sz)>.04:a.sx=a.x;a.sz=a.z;a.sg=(M.alt(a.x+.7,a.z)-M.alt(a.x-.7,a.z))/1.4;a.sh=(M.alt(a.x,a.z+.7)-M.alt(a.x,a.z-.7))/1.4
+		var gx=a.sg;var gz=a.sh;var r=(.44 if a.k else .22)*a.te if sombra else(.52 if a.k else .27)
 		mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,Vector3(a.x,a.y,a.z)));mm.set_instance_color(n,Color(1,1,1,.42 if sombra else .5));mm.set_instance_custom_data(n,Color(r,0 if sombra else .12,gx,gz));n+=1
 	for p in l:
 		if n>=mm.instance_count:break

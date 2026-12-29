@@ -3,6 +3,7 @@ class_name Gado extends Node3D
 var jogo;var of:Oficina;var po:=Poses.new();var l:={};var cai:=[];var lin:=[];var acum:=0.0;var vq:=0
 const TE=[1.2,1.12,1.12,1.12,1.62,1.14,.66];const ALT=[.5,.55,.85,.8,1.3,.45,.35];const VOZ=["cacareja","grunhe","bale","bale","muge","grasna","grasna"];const BOIA=[.3,.3,.5,.5,.8,.24,.18];const VIDA=[.95,1.05,1.35,1.25,1.80,.95,.70]
 class Bicho extends RefCounted:
+	var sx:=1e9;var sz:=0.0;var sg:=0.0;var sh:=0.0
 	var id:=0;var k:=0;var v:=0;var fi:=false;var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vs:=0.0;var tx:=0.0;var tz:=0.0;var ty:=0.0;var tv:=0.0;var jp=0;var jan=0;var u:=0.0;var w:=0.0;var dn:=0;var mas:=0;var hp:=100.0;var la=null;var hb=null;var te:=1.0
 	var li:=-1;var nasc:=false;var no:MeshInstance3D=null;var so:MeshInstance3D=null;var det:=-1;var na:=false;var dor:=0.0;var dt:=0.0;var m:=0.0;var D:=0.0;var ve:=true;var gu:=0.0;var gw:=0.0;var sub:=0.0;var co:=false;var gm=null;var gn:=-1;var gc:=false;var sm=null;var br:=0.0;var rk:=0;var qt:=0.0;var par:=false      # gm, gn, gc: a malha em uso, a versão e se tem coleira. par: parado, nada muda de lugar
 static var MA={};static var ME={}

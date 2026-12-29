@@ -25,7 +25,7 @@ func volta()->void:
 	else:abre("")
 func monta()->void:
 	if not visible or not ui or modo=="criar" and ui.jogo.vis==null:return
-	var W=ui.LW;var H=ui.LH;var pe=W<560;var b=H<=480;var e=ui.esc;var g=ui.jogo;var c=g.cfg;var pd=14.0 if b else(15.0 if pe else 20.0);var w=minf(W-(20 if pe else 28),560.0 if modo=="res" else 440.0 if modo in["msg","cod"] else 780.0);var cria=modo=="criar"
+	var W=ui.LW;var H=ui.LH;var pe=W<560;var b=H<=480;var e=ui.esc;var g=ui.jogo;var c=g.cfg;var pd=14.0 if b else(15.0 if pe else 20.0);var w=minf(W-(20 if pe else 28),560.0 if modo in["res","exa"] else 440.0 if modo in["msg","cod"] else 780.0);var cria=modo=="criar"
 	if cria:w=minf(W-12,460) if W<H*1.05 else minf(400.0 if b else 456.0,W*.54)
 	Y=0.0;var L=w-pd*2;its=[]
 	var tp=38.0 if b else 52.0
@@ -44,7 +44,7 @@ func monta()->void:
 	if modo=="cfg":
 		if g.nova!="":linha.call([{"k":"bt","t":"Atualizar agora para a versão "+g.nova,"on":true,"f":func():g.velho(true)}]);Y+=4
 		tit.call("Qualidade do gráfico");seg.call(["Leve","Média","Alta","Ultra"] if g.forte() else["Leve","Média","Alta"],g.qi(),func(i):g.muda("q",i));Y+=6;txt.call(DQ[g.qi()]);Y+=10
-		linha.call([{"k":"bt","t":"Fazer o teste de FPS","on":true,"f":func():g.teste_fps()}]);Y+=6
+		linha.call([{"k":"bt","t":"Fazer o teste de FPS","on":true,"f":func():g.teste_fps()}]);Y+=2;linha.call([{"k":"bt","t":"Exame completo: o que pesa aqui","on":false,"f":func():g.exame()}]);Y+=6
 		tit.call("Sombras");seg.call(["Baixa","Média","Alta"],g.nsom(),func(i):g.muda("s",i));Y+=12
 		tit.call("Nitidez");seg.call(["Menor","Automática","Máxima"],c.nit,func(i):g.muda("nit",i));Y+=6;txt.call("Automática: igual à do navegador. Baixa sozinha se o jogo pesar e volta quando sobra." if c.nit==1 else "Máxima: todos os pontos da tela. É a que mais pesa." if c.nit==2 else "Menor: a mais leve, com a imagem menos nítida.");Y+=10
 		var vd=g.DIST.find(c.dist);tit.call("Distância de renderização: %d%%"%c.dist);its.append({"k":"sl","v":vd,"n":g.DIST.size(),"r":Rect2(0,Y,L,44),"f":func(i,fim):g.muda_dist(i,fim)});Y+=48;txt.call(g.txt_dist());Y+=10
@@ -95,6 +95,13 @@ func monta()->void:
 			5:cores.call("len",5)
 		if ui.rec!="":txt.call(ui.rec,13.5,AR)
 		Y+=4;linha.call([{"k":"bt","t":("Criar minha ilha" if g.rd.conta=="" else "Salvar e jogar") if v.ini else "Pronto","on":true,"no":ui.trava,"f":func():g.fecha_visual(true)}]);var t=its[-1];t.r.size.x=L*.64;its.append({"k":"bt","t":"Sortear","on":false,"no":ui.trava,"r":Rect2(L*.64+8,t.r.position.y,L*.36-8,t.r.size.y),"f":func():sorteia()})
+	elif modo=="exa":
+		txt.call(rodape,13.5);Y+=8;var col=[0.0,L*.50,L*.74,L-4];var h=27.0 if b else 32.0
+		its.append({"k":"lin","v":["Desligando","Total","Jogo","Desenho"],"col":col,"cab":true,"r":Rect2(0,Y,L,h*.8)});Y+=h*.8
+		var f=func(v):return ("%.1f"%maxf(0,v)).replace(".",",")
+		for r in res:its.append({"k":"lin","v":[r.n if r.n.length()<24 else "capim e plantas",f.call(r.t),f.call(r.c),f.call(r.d)],"col":col,"cab":false,"r":Rect2(0,Y,L,h)});Y+=h+4
+		Y+=6;txt.call("Milésimos de segundo que cada quadro ganha sem aquela parte. A 120 fps cada quadro tem 8,3.",12.5);Y+=10
+		linha.call([{"k":"bt","t":"Copiado!" if copiado>0 else "Copiar resultado","on":true,"f":func():copia()},{"k":"bt","t":"Fechar","on":false,"f":func():abre("")}])
 	elif modo=="res":
 		txt.call("Correndo pela ilha e girando a câmera, %d segundos em cada qualidade."%int(g.SEG));Y+=10
 		var col=[0.0,L*.36,L*.62,L-4];var h=30.0 if b else 36.0
@@ -109,6 +116,9 @@ func monta()->void:
 	corpo.position=Vector2(cx.position.x+pd,cx.position.y+tp)*e;corpo.size=Vector2(L,ar)*e;campo.position.y-=rol*e;if not modo in["msg","cod"]:its.append({"k":"x","r":Rect2(cx.end.x-pd-40,cx.position.y+(5 if b else 9),40,34.0 if b else 40.0),"t":"Fechar janela","f":func():volta()})
 	queue_redraw();corpo.queue_redraw()
 func copia()->void:
+	if modo=="exa":
+		var u="Exame completo (Godot)\n%s\nO que cada quadro ganha, em ms, sem cada parte (total / jogo / desenho):\n"%rodape;for r in res:u+="%s: %.2f / %.2f / %.2f\n"%[r.n,r.t,r.c,r.d]
+		DisplayServer.clipboard_set(u+raio);copiado=2.0;monta();return
 	var t="Teste de FPS (Godot)\n";for r in res:t+="%s: média %d, pior 1%% %d, travou %d ms%s\n"%[r.n,r.m,r.p,r.x,", em "+r.r if r.get("r") else ""]
 	DisplayServer.clipboard_set(t+rodape+raio);copiado=2.0;monta()
 # o campo do apelido com a cara dos outros
@@ -133,7 +143,7 @@ func _draw()->void:
 	if modo=="":return
 	if modo!="criar":draw_rect(Rect2(Vector2.ZERO,Vector2(ui.LW,ui.LH)*ui.esc),Color("04141c",.35))
 	ui.caixa(self,cx,Color("06303f",.88),20,Color(1,1,1,.16))
-	var b=ui.LH<=480;var x=corpo.position.x/ui.esc;ui.texto(self,ui.ft,Vector2(x,cx.position.y+(28 if b else 37)),"Menu" if modo=="cfg" else msg.t if modo in["msg","cod"] else("Crie seu personagem" if ui.jogo.rd.conta=="" else "Seu personagem") if modo=="criar" else "Teste de FPS",22.0 if b else 26.0,AR)
+	var b=ui.LH<=480;var x=corpo.position.x/ui.esc;ui.texto(self,ui.ft,Vector2(x,cx.position.y+(28 if b else 37)),"Menu" if modo=="cfg" else msg.t if modo in["msg","cod"] else("Crie seu personagem" if ui.jogo.rd.conta=="" else "Seu personagem") if modo=="criar" else "Exame completo" if modo=="exa" else "Teste de FPS",22.0 if b else 26.0,AR)
 	if modo in["msg","cod"]:return
 	var r=its[-1].r;ui.caixa(self,r,Color(1,1,1,.13),12);var c=r.get_center()*ui.esc;var q=7.0*ui.esc;for s in[1.0,-1.0]:draw_line(c+Vector2(-q,-q*s),c+Vector2(q,q*s),Color("5a1a10"),6*ui.esc,true);
 	for s in[1.0,-1.0]:draw_line(c+Vector2(-q,-q*s),c+Vector2(q,q*s),Color("f0693f"),3.4*ui.esc,true)

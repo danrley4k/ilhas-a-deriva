@@ -10,7 +10,7 @@ func usa(m:ShaderMaterial)->void:
 	if not m in mats:mats.append(m);m.set_shader_parameter("ossos",tx[vez])
 func manda(fn:String,t:String)->void:
 	if not Oficina.tem():return
-	mu.lock();fila.append([fn,t]);mu.unlock();sem.post();if th==null:th=Thread.new();th.start(roda,Thread.PRIORITY_NORMAL)
+	mu.lock();fila.append([fn,t]);mu.unlock();sem.post();if th==null:th=Thread.new();th.start(poses,Thread.PRIORITY_NORMAL)
 # um quadro novo de poses. Só quando o anterior já voltou
 func pede(d:String)->void:livre=false;manda("app_quadro",d)
 # o que ficou pronto: vai para a placa em uma de três imagens, para ela nunca esperar a que ainda está desenhando. Devolve a lista do que aconteceu, ou nada
@@ -19,7 +19,7 @@ func pega():
 	mu.lock();var s=saiu;saiu=null;mu.unlock();livre=true;if s[1].size()<LARG*LINS*4:return null
 	vez=(vez+1)%3;tx[vez].update(Image.create_from_data(LARG,LINS,false,Image.FORMAT_RGBAF,s[1].to_byte_array()));for m in mats:m.set_shader_parameter("ossos",tx[vez])
 	return JSON.parse_string(s[0]) if s[0]!="" else []
-func roda()->void:
+func poses()->void:
 	var m=ClassDB.instantiate("Motor");var r:String=m.call("roda",FileAccess.get_file_as_string("res://js/bichos.js").replace("//POSE",FileAccess.get_file_as_string("res://js/pose.js")));ok=not r.begins_with("\u0001");if not ok:printerr("poses: ",r.substr(1).left(300))
 	while true:
 		sem.wait();if fim:break
