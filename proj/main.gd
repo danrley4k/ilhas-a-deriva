@@ -16,6 +16,7 @@ func mi(n:MeshInstance3D,m:String)->void:
 func _ready()->void:
 	for a in OS.get_cmdline_user_args():
 		var k=a.split("=");args[k[0]]=k[1] if k.size()>1 else "1"
+	Oficina.fala=args.has("fala")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED);cel=OS.has_feature("mobile")or args.has("cel");var pl=RenderingServer.get_video_adapter_name();junta=not cel and(pl.contains("Intel")and not pl.contains("Arc")or pl.contains("Radeon(TM)")or pl.contains("Vega "))
 	var c_=JSON.parse_string(FileAccess.get_file_as_string("user://ajustes.json")) if FileAccess.file_exists("user://ajustes.json") and not args.has("foto") and not args.has("dedos") else null
 	if c_ is Dictionary:
@@ -188,7 +189,7 @@ func vai(m:String,txt:="")->void:
 	if cena:cena.queue_free();cena=null
 	if ini:il.limpa();gt.limpa();cs.limpa()
 	elif il.modo!=qi():il.limpa();cs.limpa()
-	il.Q=Q;il.modo=qi();var visu=Pessoa.vis_ok(rd.vis,rd.cor);var L=["res://g/mar_%d.tres"%Q,"res://g/ceu_%d.tres"%Q,"res://g/pessoa_%d.tres"%Q,"res://g/pessoa_%d.tres"%mini(Q,1)]
+	cs.of.segura_longe(not ini);il.Q=Q;il.modo=qi();var visu=Pessoa.vis_ok(rd.vis,rd.cor);var L=["res://g/mar_%d.tres"%Q,"res://g/ceu_%d.tres"%Q,"res://g/pessoa_%d.tres"%Q,"res://g/pessoa_%d.tres"%mini(Q,1)]
 	if not mundos.has(m):
 		var w=Mundo.new();w.MH=mh();mundos[m]=w
 		if ini:
@@ -224,15 +225,38 @@ func vai(m:String,txt:="")->void:
 	ex.queue_free();jg.queue_free();lod();sol.directional_shadow_max_distance=smd;ajusta()
 	if not ini:
 		await acha_nit()
-		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar. No máximo 12 segundos: o resto aparece depois
+		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar, por até três linhas ao mesmo tempo. Na primeira vez isso demora; depois fica guardado no aparelho e é só ler. O que está longe continua depois, com o jogo andando
 		if marq==null:
-			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:(func():var I=M.L[int(d.i)];cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"))).call()
-		var t0=Time.get_ticks_msec();while not cs.pronta() and Time.get_ticks_msec()-t0<12000:ui.cg.poe(.94+.05*minf(1,(Time.get_ticks_msec()-t0)/8000.0));cs.quadro(pos,.016);await get_tree().process_frame
+			for d in fila:if str(d.t)=="det" and M.L[int(d.i)].m:(func():var I=M.L[int(d.i)];I.det=true;I.cq=d.get("cq");cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"))).call()
+		cs.of.turbo(true);cs.orc=30000;var t0=Time.get_ticks_msec();var f0=cs.of.fez;var tot=maxi(1,cs.of.falta(PERTO_C))
+		while not cs.pronta(PERTO_C) and Time.get_ticks_msec()-t0<ESPERA_C:
+			if Time.get_ticks_msec()-t0>1500:ui.cg.diz("Montando as casas","Isto só demora na primeira vez. Depois fica guardado no aparelho.")
+			ui.cg.poe(.92+.07*minf(1,float(cs.of.fez-f0)/tot));cs.quadro(pos,.016);await get_tree().process_frame
+		cs.of.turbo(false);cs.orc=1500;cs.of.segura_longe(false)
+		# olha em volta do lugar onde a pessoa está, já com tudo pronto: o que a placa prepara na primeira vez que desenha acontece aqui, e não no meio do jogo
+		alv=pos+Vector3(0,1.45,0);cam.set_perspective(70 if ui.LW<ui.LH else 58,.2,1800)
+		for i in 8:var a=yaw+i*PI/4;cam.position=alv+Vector3(-sin(a)*5,2.6,-cos(a)*5);cam.look_at(alv+Vector3(sin(a)*6,0,cos(a)*6));il.quadro(pos,0);cs.quadro(pos,.016);mar_ceu();reflexo(true);await quadros(1)
 	poe_cena(m);carr=false
 	if marq!=null:var x=marq;marq=null;chega_mar.call_deferred(x)
 	else:solta_fila()
 	ui.cg.poe(1.0);await quadros(12);ui.pai.visible=true;ui.med.visible=true;ui.zera();ui.cg.fecha()
+	if args.has("abre") and not ini:abre_teste()
 	if ui.pn.modo in["teste","cfg"]:ui.pn.visible=true;ui.pn.monta()
+# teste: o que a placa ainda teve de preparar depois da tela de carregar (cada programa novo vira um arquivo em shader_cache), e os quadros lentos
+func abre_teste()->void:
+	print("[abre] tela fechou aos ",Time.get_ticks_msec()," ms; fila ",cs.of.fila.size());var ja={};var lista=func():
+		var r={};var a=func(d,f):
+			for n in DirAccess.get_files_at(d):r[d+"/"+n]=1
+			for n in DirAccess.get_directories_at(d):f.call(d+"/"+n,f)
+		a.call("user://shader_cache",a);return r
+	ja=lista.call();var t0=Time.get_ticks_msec();var ate=float(args.abre)*1000;var lento=0;var n=0;var fim=0;var u=Time.get_ticks_usec()
+	while Time.get_ticks_msec()-t0<ate:
+		await get_tree().process_frame;var v=Time.get_ticks_usec();n+=1
+		if v-u>120000:
+			var g=lista.call();var nv=g.keys().filter(func(k):return not ja.has(k));print("[abre] quadro de ",(v-u)/1000," ms aos ",Time.get_ticks_msec()," ",fez," ",Time.get_ticks_msec()-fezT," novos ",nv.map(func(k):return k.replace("user://shader_cache/","").left(60)));ja=g;v=Time.get_ticks_usec();lento+=1
+		u=v;if not cs.pronta():fim=Time.get_ticks_msec()
+	var g=lista.call();print("[abre] acabou de montar aos ",fim," quadros ",n," lentos ",lento," novos ",g.keys().filter(func(k):return not ja.has(k)));get_tree().quit()
+const PERTO_C=Oficina.LONGE;const ESPERA_C=45000      # até que distância as ilhas têm que estar prontas para abrir o jogo, e quanto esperar no máximo
 # as ilhas mudaram: o fundo do mar e as costas são refeitos
 func fundo_novo()->void:
 	var t=M.fundo();if mar.material_override:mar.material_override.set_shader_parameter("uH",t);mar.material_override.set_shader_parameter("uMa",Vector4(.82,0,0,1))
@@ -394,7 +418,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"ilha":ilha(d.r)
 		"det":
 			var I=M.L[int(d.i)];if I.m==null:return
-			I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
+			I.det=true;I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
 			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
 		"ch":ui.ch.chega(d)
 		"chh":ui.ch.historico(d)
@@ -758,6 +782,9 @@ func casa_teste(Q:int)->Node3D:
 		var n;if i==1:n=MultiMeshInstance3D.new();var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=m;mm.instance_count=1;n.multimesh=mm
 		else:n=MeshInstance3D.new();n.mesh=m
 		n.material_override=load("res://g/sombra.tres") if i==3 else Casas.mt(Q,i==2);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i==1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position.x=i*.4;n.layers=3;r.add_child(n)
+	# o material simples, que a muralha de longe usa também na Alta, e as letras da placa dos moradores
+	if Q:var n=MeshInstance3D.new();n.mesh=m;n.material_override=Casas.mt(0);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON;n.position=Vector3(2.2,0,0);n.layers=3;r.add_child(n)
+	for i in 2:var t=Label3D.new();t.text="Moradores";t.font=ui.ft if i==0 else ui.fb;t.font_size=60 if i==0 else 50;t.outline_size=0;t.shaded=false;t.pixel_size=.004;t.position=Vector3(0,1.4+i*.4,0);r.add_child(t)
 	# os bichos e a sombra deles (dobrados pela placa)
 	var w=[];w.resize(Mesh.ARRAY_MAX);w[Mesh.ARRAY_VERTEX]=a[Mesh.ARRAY_VERTEX];w[Mesh.ARRAY_NORMAL]=a[Mesh.ARRAY_NORMAL];w[Mesh.ARRAY_COLOR]=a[Mesh.ARRAY_COLOR];w[Mesh.ARRAY_INDEX]=a[Mesh.ARRAY_INDEX];w[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2(.1,0),Vector2(0,.1)]);w[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,0,1,0,0,0,2,0,0,0,3]);var mw=Oficina.malha(w,null,true)
 	for i in 3:var n=MeshInstance3D.new();n.mesh=mw;n.material_override=Gado.mat([mini(Q,1),Q,-1][i]);n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if i==2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(i*.4,-2.2,0);r.add_child(n)

@@ -1,48 +1,86 @@
 class_name Oficina extends Node
 # roda, em uma linha separada, o código do jogo do navegador que monta as casas (js/), com o motor de JavaScript (motor/). Assim elas saem iguais e nada trava na tela
-var th:Thread=null;var sem:=Semaphore.new();var mu:=Mutex.new();var fila:=[];var prontos:=[];var fim:=false;var ok:=false;var falha:="";var msI:=0;var msU:=0
+var ths:=[];var sem:=Semaphore.new();var mu:=Mutex.new();var fila:=[];var prontos:=[];var fim:=false;var ok:=true;var falha:="";var msI:=0;var msU:=0;static var fala:=false      # fala: diz no registro quanto cada pedido demorou (teste)
+const LONGE=440.0;var folga:=0;var segura:=false;var quer:=1;var fez:=0;var fazendo:=[]      # quer: quantas linhas trabalham juntas (mais, atrás da tela de carregar). segura: as ilhas de longe esperam a tela de carregar fechar. fazendo: o que cada uma está montando agora (o quão longe é, ou -1)
 static func tem()->bool:return ClassDB.class_exists("Motor")
-# volta(r): r é o que a função devolveu, já com os pedaços em listas do Godot. Outro pedido com o mesmo id toma o lugar do que ainda não começou
-func pede(id:String,fn:String,arg,volta:Callable)->void:
+# volta(r): r é o que a função devolveu, já com os pedaços em listas do Godot. Outro pedido com o mesmo id toma o lugar do que ainda não começou. pr: a quantos metros está; o de menor número vem primeiro
+func pede(id:String,fn:String,arg,volta:Callable,pr:=0.0)->void:
 	if not tem():return
 	mu.lock();for i in range(fila.size()-1,-1,-1):if fila[i].id==id:fila.remove_at(i)
-	fila.append({"id":id,"fn":fn,"a":arg,"v":volta});mu.unlock();sem.post()
-	if th==null:th=Thread.new();th.start(roda,Thread.PRIORITY_LOW)
+	fila.append({"id":id,"fn":fn,"a":arg,"v":volta,"pr":pr});mu.unlock();sem.post();abre_linhas()
+func abre_linhas()->void:
+	for i in quer:
+		if i<ths.size():
+			if ths[i].is_alive():continue
+			ths[i].wait_to_finish()
+		else:ths.append(null);fazendo.append(-1.0)
+		ths[i]=Thread.new();ths[i].start(roda.bind(i),Thread.PRIORITY_LOW)
+# atrás da tela de carregar, até três linhas: ninguém está jogando, e o que é montado agora não atrapalha depois. Com o jogo andando, uma só
+func turbo(on:bool)->void:
+	quer=(3 if OS.get_processor_count()>7 else 2 if OS.get_processor_count()>4 or fala else 1) if on else 1
+	if on and fila.size():abre_linhas()
+	for i in ths.size():sem.post()
+func segura_longe(on:bool)->void:
+	segura=on
+	if not on:for i in fila.size():sem.post()
 func esquece()->void:mu.lock();fila.clear();prontos.clear();mu.unlock()
-func ocupada()->bool:mu.lock();var n=fila.size()+prontos.size();mu.unlock();return n>0 or fazendo
-var fazendo:=false
+func ocupada()->bool:return falta(1e9)>0
+# quantos pedidos até essa distância ainda não chegaram
+func falta(ate:float)->int:
+	mu.lock();var n=prontos.size()
+	for j in fila:if j.pr<=ate:n+=1
+	for v in fazendo:if v>=0 and v<=ate:n+=1
+	mu.unlock();return n
 func liga():
-	var m=ClassDB.instantiate("Motor");var t0=Time.get_ticks_msec()
+	var m=ClassDB.instantiate("Motor");var t0=Time.get_ticks_msec();var err=""
 	for f in["base","three","mundo","horta","jogo","app"]:
 		var r:String=m.call("roda",FileAccess.get_file_as_string("res://js/%s.js"%f))
-		if r.begins_with("\u0001"):falha=f+": "+r.substr(1);printerr("motor: ",falha);break
-	ok=falha=="";msI=Time.get_ticks_msec()-t0;return m
-# a casa pronta fica guardada no aparelho: enquanto as peças não mudarem, a próxima vez é só ler o arquivo, sem fazer a conta de novo. Guarda as 30 últimas
-const PASTA="user://casas/"
-const BICHOS="user://bichos/"      # os corpos dos bichos: são poucos e só mudam com o jogo. Os da versão anterior saem quando o primeiro novo é guardado
-var marca:=""
+		if r.begins_with("\u0001"):err=f+": "+r.substr(1);printerr("motor: ",err);break
+	if err!="":ok=false;falha=err
+	msI=Time.get_ticks_msec()-t0;return m
+# o que já foi montado fica guardado no aparelho: na próxima vez é só ler o arquivo. A marca é a do código de que cada função depende (ferramentas/marcas.js): uma atualização que não mexe nas casas não faz as casas de novo
+const PASTA="user://casas/";const LIM_N=400;const LIM_B=160000000      # quantos arquivos e quantos bytes ficam; passando disso, saem os que há mais tempo não são usados
+const BICHOS="user://bichos/"      # corpos de bichos e barcos: são poucos e não saem
+var marcas=null;var mP:=Mutex.new()
+func marca(fn:String)->String:
+	mP.lock()
+	if marcas==null:
+		marcas=JSON.parse_string(FileAccess.get_file_as_string("res://g/marcas.json"));var t="";for f in["mundo","horta","jogo","app"]:t+=FileAccess.get_md5("res://js/%s.js"%f)
+		if not marcas is Dictionary or marcas.get("de")!=t.md5_text():marcas={"de":t};printerr("marcas.json é de outra versão do código: rode ferramentas/marcas.js")
+	var r=str(marcas.get(fn,marcas.de));mP.unlock();return r
 func chave(j:Dictionary)->String:
-	if marca=="":for f in["jogo","mundo","horta","app"]:marca+=FileAccess.get_md5("res://js/%s.js"%f)
-	var a:Dictionary=j.a.duplicate();a.erase("i");a.erase("c");return (BICHOS if j.fn=="app_bicho" else PASTA)+(j.fn+JSON.stringify(a)+marca).sha1_text()+".z"
+	var a:Dictionary=j.a.duplicate();a.erase("i");a.erase("c");return (BICHOS if j.fn in["app_bicho","app_barco"] else PASTA)+(j.fn+JSON.stringify(a)+marca(j.fn)).sha1_text()+".z"
 func le(c:String):
 	if not FileAccess.file_exists(c):return null
-	var f=FileAccess.open_compressed(c,FileAccess.READ,FileAccess.COMPRESSION_ZSTD);var o=f.get_var() if f else null;return o if o is Dictionary and(o.has("p") or o.has("arr")) else null
+	var f=FileAccess.open_compressed(c,FileAccess.READ,FileAccess.COMPRESSION_ZSTD);var o=f.get_var() if f else null
+	if not o is Dictionary or not(o.has("p") or o.has("arr")):return null
+	if f:f.close()
+	# usado: fica entre os novos (o arquivo é copiado de vez em quando só para mudar a data)
+	if Time.get_unix_time_from_system()-FileAccess.get_modified_time(c)>86400 and DirAccess.copy_absolute(c,c+"u")==OK:DirAccess.rename_absolute(c+"u",c)
+	return o
 func grava(c:String,o:Dictionary)->void:
 	DirAccess.make_dir_recursive_absolute(c.get_base_dir());var f=FileAccess.open_compressed(c+"n",FileAccess.WRITE,FileAccess.COMPRESSION_ZSTD);if f==null:return
 	f.store_var(o);f.close();DirAccess.rename_absolute(c+"n",c)
-	if c.begins_with(BICHOS):
-		var v=BICHOS+"versao";if FileAccess.get_file_as_string(v)!=marca:
-			for n in DirAccess.get_files_at(BICHOS):if BICHOS+n!=c:DirAccess.remove_absolute(BICHOS+n)
-			var g=FileAccess.open(v,FileAccess.WRITE);if g:g.store_string(marca);g.close()
-		return
-	var l=Array(DirAccess.get_files_at(PASTA));if l.size()<=30:return
-	l=l.map(func(n):return [FileAccess.get_modified_time(PASTA+n),n]);l.sort();for i in l.size()-30:DirAccess.remove_absolute(PASTA+l[i][1])
-func roda()->void:
+	var d=c.get_base_dir()+"/";mP.lock();var l=[];var tot=0
+	for n in DirAccess.get_files_at(d):var g=FileAccess.open(d+n,FileAccess.READ);var t=g.get_length() if g else 0;tot+=t;l.append([FileAccess.get_modified_time(d+n),n,t])
+	l.sort();var i=0
+	while i<l.size() and(l.size()-i>LIM_N or tot>LIM_B):DirAccess.remove_absolute(d+l[i][1]);tot-=l[i][2];i+=1
+	mP.unlock()
+func roda(k:int)->void:
 	var m=null
 	while true:
 		sem.wait();if fim:break
-		mu.lock();var j=fila.pop_front();fazendo=j!=null;mu.unlock();if j==null:continue
-		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary else "";var o=le(c) if c!="" else null
+		# sobrou linha: ela acaba e larga o motor dela, que ocupa memória
+		if k>=quer:
+			if fila.size():sem.post()
+			break
+		mu.lock();var i=-1;for e in fila.size():if i<0 or fila[e].pr<fila[i].pr:i=e
+		# com o jogo andando, as ilhas de longe vão devagar: depois de montar uma, descansa o dobro do tempo, para não tirar quadros de quem joga
+		if i>=0 and segura and fila[i].pr>LONGE:mu.unlock();continue
+		if i>=0 and quer==1 and fila[i].pr>LONGE and Time.get_ticks_msec()<folga:mu.unlock();sem.post();OS.delay_msec(60);continue
+		var j=null;if i>=0:j=fila[i];fila.remove_at(i);fazendo[k]=j.pr
+		mu.unlock();if j==null:continue
+		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary else "";var o=le(c) if c!="" else null;var guar=o!=null
 		if o==null and(m!=null or j.a is Dictionary):
 			if m==null:m=liga()
 			var r:String=m.call("chama",j.fn,JSON.stringify(j.a) if j.a is Dictionary else str(j.a)) if ok else "\u0001desligado"
@@ -52,11 +90,13 @@ func roda()->void:
 				if o.has("b"):o.arr=corpo(m)
 				for p in(o.p if o.has("p") else [o]):if p.has("i"):p.arr=listas(m,p)
 				if o.get("so") is Array:
-					o.soa=o.so.map(func(i):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(i)));return a)
-					if o.has("cl"):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.cl)));a[Mesh.ARRAY_CUSTOM0]=m.call("pega",int(o.cl)+1);a[Mesh.ARRAY_INDEX]=m.call("pega",int(o.cl)+2).to_byte_array().to_int32_array();o.cla=a
+					o.soa=o.so.map(func(e):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(e)));return a)
 				elif o.has("so") and int(o.so)>=0:var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.so)));o.sa=a
+				if o.has("cl"):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(o.cl)));a[Mesh.ARRAY_CUSTOM0]=m.call("pega",int(o.cl)+1);a[Mesh.ARRAY_INDEX]=m.call("pega",int(o.cl)+2).to_byte_array().to_int32_array();o.cla=a
 				m.call("roda","SAI=[];''");if c!="":grava(c,o)
-		msU=Time.get_ticks_msec()-t0;mu.lock();prontos.append([j,o]);fazendo=false;mu.unlock()
+		msU=Time.get_ticks_msec()-t0;if fala:print("[of%d] %d %s %d ms%s"%[k,Time.get_ticks_msec(),j.id,msU," guardado" if guar else ""])
+		if not guar:folga=Time.get_ticks_msec()+mini(msU*2,12000)
+		mu.lock();prontos.append([j,o]);fazendo[k]=-1.0;fez+=1;mu.unlock()
 	if m:m.call("para");m.free()
 # corpo com ossos (app_bicho)
 static func corpo(m)->Array:
@@ -65,6 +105,7 @@ static func v3(f:PackedFloat32Array)->PackedVector3Array:return f.to_byte_array(
 static func listas(m,p:Dictionary)->Array:
 	var a=[];a.resize(Mesh.ARRAY_MAX);var i=int(p.i);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",i));if int(p.get("t",0))==5:return a
 	if p.has("w"):a[Mesh.ARRAY_TEX_UV]=m.call("pega",int(p.w)).to_byte_array().to_vector2_array()
+	if int(p.get("so",0)):a[Mesh.ARRAY_INDEX]=m.call("pega",i+4).to_byte_array().to_int32_array();return a
 	a[Mesh.ARRAY_NORMAL]=v3(m.call("pega",i+1));a[Mesh.ARRAY_COLOR]=m.call("pega",i+2).to_byte_array().to_color_array();a[Mesh.ARRAY_INDEX]=m.call("pega",i+4).to_byte_array().to_int32_array()
 	if int(p.s):a[Mesh.ARRAY_CUSTOM0]=m.call("pega",i+3)
 	return a
@@ -72,8 +113,9 @@ static func malha(a:Array,m:ArrayMesh=null,c4:=false)->ArrayMesh:
 	if m==null:m=ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},(Mesh.ARRAY_CUSTOM_RGBA_FLOAT if c4 else Mesh.ARRAY_CUSTOM_RGB_FLOAT)<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if a[Mesh.ARRAY_CUSTOM0]!=null else 0);return m
 func _process(_dt:float)->void:
-	if th==null:return
+	if ths.is_empty():return
 	mu.lock();var l=prontos;prontos=[];mu.unlock();for e in l:if e[0].v.is_valid():e[0].v.call(e[1])
 func _exit_tree()->void:
-	if th==null:return
-	fim=true;sem.post();th.wait_to_finish();th=null
+	fim=true;for t in ths:sem.post()
+	for t in ths:t.wait_to_finish()
+	ths=[]

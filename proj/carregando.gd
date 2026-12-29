@@ -10,6 +10,8 @@ func _init()->void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE;texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS;visible=false
 func abre(s:String)->void:
 	txt=s;k=.03;alvo=.03;sai=-1;modulate.a=1;visible=true;dica=DICAS[randi()%DICAS.size()];queue_redraw()
+func diz(s:String,d:="")->void:
+	txt=s;if d!="":dica=d
 func fecha()->void:sai=.45
 func poe(v:float)->void:alvo=maxf(alvo,v)
 func _process(dt:float)->void:

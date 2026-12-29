@@ -4,6 +4,9 @@ var jogo;var of:=Oficina.new();var ob_:=Obras.new();var fol:={}      # fol: a fo
 class Obra extends RefCounted:
 	var I;var raiz:Node3D;var no:Node3D;var bl:=[];var som:MeshInstance3D=null;var pts:={};var ptS:="";var pede:=0;var poe:=[];var q:=-1;var velho:Node3D=null
 var ob:={}
+# a quantos metros a ilha está de quem joga: o que está perto é montado primeiro
+func longe(I)->float:return 0.0 if I.i==jogo.minha and Vector2(jogo.pos.x-I.x,jogo.pos.z-I.z).length()<400 else Vector2(jogo.pos.x-I.x,jogo.pos.z-I.z).length()
+var orc:=1500      # quantos microssegundos por quadro para pôr malha nova na placa (na tela de carregar, bem mais)
 func _ready()->void:add_child(of);ob_.of=of;ob_.jogo=jogo;add_child(ob_)
 # guardados aqui: sem ninguém usando o material, o Godot o solta e load() lê o arquivo de novo a cada quadro (foi a queda de 120 para 50 perto da casa na 0.4.0)
 static var MT={}
@@ -30,7 +33,7 @@ func monta(I)->void:
 		of.pede("larga%d"%I.i,"app_larga",str(I.i),Callable());capim(I);return
 	if o==null or o.raiz!=jogo.il.nos[I.i].raiz:o=Obra.new();o.I=I;o.raiz=jogo.il.nos[I.i].raiz;ob[I.i]=o
 	o.pede+=1;var v=o.pede;var l=[];for p in I.lar.l:l.append(p.slice(0,7))
-	capim(I);of.pede("casa%d"%I.i,"app_casa",{"i":I.i,"c":1 if I.i==jogo.minha else 0,"q":int(jogo.cfg.q),"m":I.rm,"g":I.rg,"l":l,"dn":I.lar.dn},func(r):if r is Dictionary and ob.get(I.i)==o and o.pede==v:chegou(o,r))
+	capim(I);of.pede("casa%d"%I.i,"app_casa",{"i":I.i,"c":1 if I.i==jogo.minha else 0,"q":int(jogo.cfg.q),"m":I.rm,"g":I.rg,"l":l,"dn":I.lar.dn},func(r):if r is Dictionary and ob.get(I.i)==o and o.pede==v:chegou(o,r),longe(I))
 func tira(i:int)->void:
 	ob_.tira(i)
 	var o=ob.get(i);if o==null:return
@@ -77,15 +80,15 @@ func lod()->void:
 func sombras()->void:
 	for o in ob.values():if o.som and is_instance_valid(o.som):o.som.visible=jogo.sombra
 	ob_.sombras()
-func pronta()->bool:
-	if of.ocupada():return false
+func pronta(ate:=1e9)->bool:
+	if of.falta(ate)>0:return false
 	for o in ob.values():if o.poe.size():return false
 	return ob_.pronta()
 func quadro(pos:Vector3,dt:float)->void:
 	var t0=Time.get_ticks_usec()
 	for i in ob.keys():
 		var o=ob[i];if not is_instance_valid(o.raiz):ob.erase(i);continue
-		while o.poe.size() and Time.get_ticks_usec()-t0<2500:poe_um(o)
+		while o.poe.size() and Time.get_ticks_usec()-t0<orc:poe_um(o)
 		portas(o,pos,dt)
 	ob_.quadro(pos,dt,t0)
 # ───────── o que fica entre a câmera e a pessoa: só esses blocos usam o material que pontilha, porque ele custa mais para a placa. uDe: 1 tudo; 2 só as paredes

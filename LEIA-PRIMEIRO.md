@@ -129,13 +129,20 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **Móveis, obras, píer, cercas, plantação e muralha: prontos (0.5.0, 29/12/2026).** Conferido no computador, foto contra foto com o navegador; ainda não visto em celular. Tudo em `obras.gd` (nó `cs.ob_`), com a malha feita no motor por `js/app.js app_obra` (`pt` 1: obras, píer, baú da ilha; `pt` 2: coisas, cercas, luzes) e `app_muro`:
 
-- `ob`, `co` e `mu`: obras, coisas e muralha de cada ilha. A conta fica guardada em `user://casas` (30 últimas). `fases()` acha a fase das plantas no Godot (`g/plantas.json`, feito pelo `js.sh`), para a conta das coisas também poder ser guardada.
+- `ob`, `co` e `mu`: obras, coisas e muralha de cada ilha. A conta fica guardada em `user://casas`. `fases()` acha a fase das plantas no Godot (`g/plantas.json`, feito pelo `js.sh`), para a conta das coisas também poder ser guardada.
 - Andares (pedido do dono): quem está dentro só tem na placa as coisas do andar dele, e as do outro andar a menos de 5,5 m da escada (`andares()`). De fora, até 70 m.
 - Distâncias das coisas: 17 e 36 m, como no navegador; na Ultra, 28 e 65 m. Mais longe que isso os triângulos ficam menores que um ponto da tela (uma batata tem 9 mil); comparado em foto a 25 m, não há diferença.
 - O que segura: `Obras.anda()` (círculos `I.sol`, cercas `I.seg`, píer `I.qd` e `I.gr`, muralha `I.mur`). O píer tem os postes, as estacas, as caixas e as cordas do nível dele (`duroCais`). Por baixo dele ainda se passa nadando, como combinado.
 - Mensagens: `det` (`co`, `mw`, `mwa`), `hr`, `mw`, `mh`, `mg`. O servidor também não deixa atravessar a muralha (`barraMuro`): nos testes, teleportar para dentro volta a pessoa.
 - **Não mandar para a placa o que está atrás da muralha e da casa** (ideia do dono): medido em 48 ângulos com o recurso do Godot (`OccluderInstance3D`); economiza 1 a 2%, porque a câmera olha por cima e o que fica atrás quase sempre aparece em parte. Não entrou.
 - **Falta:** mudas plantadas (`pm`), interior do farol dos níveis 2 em diante, fogueira que apaga na chuva, abrir baú, construir.
+
+**Demora ao entrar (0.6.0, corrigida na 0.6.1, 29/12/2026):** o dono viu 40 segundos de montagem com o jogo já aberto e o FPS caindo. Eram quatro coisas: só 30 arquivos ficavam guardados; toda atualização jogava tudo fora; as obras de todas as ilhas do mar entravam na fila antes da ilha dele; e a obra dele era feita duas vezes (antes e depois de o servidor mandar as peças). Como ficou:
+- Cada arquivo guardado leva a **marca** do código de que a função depende (`g/marcas.json`, feito por `ferramentas/marcas.js`, que o `js.sh` e o `atualiza.sh` rodam). Atualização que não mexe nas casas não refaz as casas. Ficam 400 arquivos ou 160 MB, e saem os que há mais tempo não são usados.
+- `Oficina.pede(..., pr)`: `pr` é a quantos metros está; o mais perto vem primeiro. Atrás da tela de carregar trabalham até três linhas (`turbo()`), e as ilhas a mais de 440 m esperam (`segura_longe()`). Com o jogo andando é uma linha só, que descansa entre uma ilha de longe e outra.
+- A tela de carregar espera a ilha de perto ficar pronta (até 45 s, só na primeira vez) e depois olha em volta, para a placa preparar tudo ali.
+- Material usado só de longe (`casa_0` na muralha da Alta) e as letras 3D entraram no aquecimento (`casa_teste`): eram a travada de 0,9 s.
+- Teste: `abre=SEGUNDOS fala` diz quanto cada pedido demorou e os quadros lentos depois da tela de carregar.
 
 **Animais: prontos (0.6.0, 29/12/2026; ver e ouvir).** Conferido no computador, foto contra foto com o navegador, nas três versões.
 

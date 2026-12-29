@@ -3,7 +3,7 @@
 # atualiza.sh NOME "..." /tmp/pasta   só monta nessa pasta, para testar (at=http://127.0.0.1:PORTA/)
 # O número (n) sobe sozinho em proj/versao.json. Vai para o ramo "app" deste repositório; a main não é tocada.
 set -e;GD=$(cd "$(dirname "$0")"&&pwd);cd "$GD";[ -n "$2" ] || { echo 'uso: atualiza.sh NOME "o que mudou" [pasta]';exit 1; }
-cp proj/versao.json /tmp/versao.antes;N=$(python3 - "$1" <<'P'
+node ferramentas/marcas.js;cp proj/versao.json /tmp/versao.antes;N=$(python3 - "$1" <<'P'
 import json,sys
 p='proj/versao.json';v=json.load(open(p));v['n']+=1;v['nome']=sys.argv[1];json.dump(v,open(p,'w'));print(v['n'])
 P

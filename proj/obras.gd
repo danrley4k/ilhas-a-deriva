@@ -50,6 +50,8 @@ func fases(I)->Array:
 	return [l,prox]
 func pede(I)->void:
 	if I.m==null or not I.m.casa or not Oficina.tem() or not jogo.il.nos.has(I.i):return
+	# perto assim, o servidor ainda vai mandar as peças e as coisas dela (PERTO, em servidor/mar.js): antes disso a conta sairia errada e seria feita de novo
+	if not I.det and Vector2(jogo.pos.x-I.x,jogo.pos.z-I.z).length()<375 and not jogo.args.has("semdet"):return
 	var d=I.d if I.d is Dictionary else {};var f=int(d.get("f",0));var u=d.get("u")
 	if d.get("n")==null and f==0 and I.co.is_empty() and I.i!=jogo.minha:return
 	var a={"i":I.i,"q":int(jogo.cfg.q),"cel":1 if jogo.celq() else 0,"pt":1,"m":I.rm,"g":I.rg,"f":f,"mv":d.get("mv",{}),"cq":I.cq if I.cq is Array else [],"l":I.lar.l.map(func(p):return p.slice(0,7)) if I.lar else [],"co":[],"u":0 if u is float and u==0 else u}
@@ -62,7 +64,7 @@ func pede(I)->void:
 		junta(I)
 func manda(D:Dictionary,I,k:String,a:Dictionary)->Coisas:
 	var c=pega(D,I);var s=JSON.stringify(a);if c.sig==s:return c
-	c.sig=s;c.pede+=1;var v=c.pede;of.pede(k+str(I.i),"app_muro" if k=="muro" else "app_obra",a,func(r):if r is Dictionary and D.get(I.i)==c and c.pede==v:chegou(c,r))
+	c.sig=s;c.pede+=1;var v=c.pede;of.pede(k+str(I.i),"app_muro" if k=="muro" else "app_obra",a,func(r):if r is Dictionary and D.get(I.i)==c and c.pede==v:chegou(c,r),jogo.cs.longe(I)+(1.0 if k=="coisa" else 2.0 if k=="muro" else 0.0))
 	return c
 # a muralha: l = [trecho, nível, portão, vida, altura]; ab: portões abertos
 func muro(I,d,ab)->void:
@@ -202,7 +204,7 @@ func quadro(pos:Vector3,dt:float,t0:int)->void:
 	for D in[ob,co,mu]:
 		for i in D.keys():
 			var c=D[i];if not is_instance_valid(c.raiz):D.erase(i);continue
-			while c.poe.size() and Time.get_ticks_usec()-t0<2500:poe(c)
+			while c.poe.size() and Time.get_ticks_usec()-t0<jogo.cs.orc:poe(c)
 			if c.no==null or not c.no.visible:continue
 			if c.prox>0:c.prox-=dt;if c.prox<=0:pede(c.I)
 			if ve:
