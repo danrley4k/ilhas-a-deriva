@@ -6,9 +6,12 @@ shader_type spatial;
     uniform sampler2D uH:repeat_disable,filter_linear;uniform sampler2D uN:repeat_enable,filter_linear_mipmap;
     uniform vec2 uC;uniform vec4 uMa;uniform vec4 uIA[4];uniform vec4 uIB[4];uniform vec4 uIC[4];
     uniform float uMH=115.2;varying vec3 vW;varying vec3 vO;varying float vQ;
-uniform mat4 uRM;uniform sampler2D uO:repeat_enable,filter_linear_mipmap_anisotropic;uniform sampler2D uR:repeat_disable,filter_linear;uniform float uRl=0.0;varying vec4 vR;
+uniform mat4 uRM;uniform sampler2D uR:repeat_disable,filter_linear;uniform float uRl=0.0;varying vec4 vR;
 // Ultra: o céu com as nuvens de verdade, de um mapa pequeno que nuvens.gd refaz de tempos em tempos (ceuR.gdshader)
-uniform sampler2D uCeu:repeat_disable,filter_linear;
+uniform sampler2D uCeu:repeat_disable,filter_linear;uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;
+// quanto a nuvem tapa o sol em um ponto do mundo. g_nu: xy de onde o raio do sol sai, na altura das nuvens, a partir da câmera; z a força
+global uniform vec4 g_nu;
+float sombraN(vec2 p){vec2 q=p+g_nu.xy;float y=1300.0/length(vec3(q.x,1300.0,q.y));vec2 d=q/1300.0*y;return texture(uCeu,0.5+0.485*d/(1.0+y)).a*g_nu.z;}
 vec3 ceuEm(vec3 r){r.y=max(r.y,0.0);vec3 c=texture(uCeu,0.5+0.485*r.xz/(1.0+r.y)).rgb;return c*c*1.6667;}
 vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}
 float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
@@ -33,7 +36,7 @@ float marY(vec2 p){vec2 g,o;float d=-alt(p),s,h,c,ws=praiaS(p,d,s,o),X=marX(p);r
 float rajF(vec2 p){float q=dot(p,g_rj.xy)-g_rj.z;return g_rj.w*smoothstep(7.0,0.0,q)*smoothstep(-48.0,-5.0,q);}
 varying vec3 vQb;varying float vCr;
 void vertex(){float cr_=0.0;vec4 w=MODEL_MATRIX*vec4(VERTEX,1.0);vec2 p=w.xz,g,O_;float d=-alt(p),S_,ws=praiaS(p,d,S_,O_),X_=marX(p),ab=X_*smoothstep(5.0,11.5,d)*sqrt(max(0.0,1.0-ws)),k=marK(p,d),o=marO(p,ab,ws,g,cr_);vCr=cr_*k;
- vQ=clamp(0.5+0.24*sin(p.x*0.31+sin(p.y*0.17)*2.0+g_t*0.21)+0.22*sin(p.y*0.27-p.x*0.12+g_t*0.17)+0.12*sin((p.x+p.y)*0.71-g_t*0.3),0.0,1.0);vQ=mix(vQ,0.5,smoothstep((uMH*0.5),(uMH*0.92),distance(p,uC)));g*=k*mix(1.7,1.15,min(ab,1.0));w.y=o*k;vQb=vec3(0.0);if(ws>=0.003&&d>-1.5){float ph=fasQ(p-O_*max(S_,0.0)),dh,cr;vec2 n_=O_;if(d<11.9){vec2 gd=-vec2(alt(p+vec2(2.2,0.0)),alt(p+vec2(0.0,2.2)))-d;n_=mix(n_,gd/max(length(gd),0.05),smoothstep(11.9,8.5,d));}w.y+=orla(ph,d,S_,ws,X_,distance(p,uC),dh,cr);vCr=max(vCr,cr);g+=n_*dh*mix(1.8,1.2,smoothstep(20.0,60.0,S_));vQb=vec3(ph,n_);}vO=vec3(-g.x,1.0,-g.y);vW=w.xyz;VERTEX.y=w.y-MODEL_MATRIX[3].y;
+ vQ=clamp(0.5+0.24*sin(p.x*0.31+sin(p.y*0.17)*2.0+g_t*0.21)+0.22*sin(p.y*0.27-p.x*0.12+g_t*0.17)+0.12*sin((p.x+p.y)*0.71-g_t*0.3),0.0,1.0);vQ=mix(vQ,0.5,smoothstep((uMH*0.5),(uMH*0.92),distance(p,uC)));g*=k*mix(1.7,1.15,min(ab,1.0));w.y=o*k;vQb=vec3(0.0);if(ws>=0.003&&d>-5.0){float ph=fasQ(p-O_*max(S_,0.0)),dh,cr;vec2 n_=O_;if(d<11.9){vec2 gd=-vec2(alt(p+vec2(2.2,0.0)),alt(p+vec2(0.0,2.2)))-d;n_=mix(n_,gd/max(length(gd),0.05),smoothstep(11.9,8.5,d));}w.y+=orla(ph,d,S_,ws,X_,distance(p,uC),dh,cr);vCr=max(vCr,cr);g+=n_*dh*mix(1.8,1.2,smoothstep(20.0,60.0,S_));vQb=vec3(ph,n_);}vO=vec3(-g.x,1.0,-g.y);vW=w.xyz;VERTEX.y=w.y-MODEL_MATRIX[3].y;
  vR=uRM*vec4(w.x,0.0,w.z,1.0);
 }
 // convés seco: até 3 barcos com onda alta (barcos.gd). uSeA: x, z, seno e cosseno do rumo; uSeB: meia largura, meio comprimento, altura do convés, 1 se tem proa; uSeC: inclinação. uCas e uCaT: o porão em que a pessoa está
@@ -52,21 +55,24 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
  float o=sin(g_t*0.9+q*6.0),lz=h.b*0.62+e.b*0.5+(h.r-0.5)*0.3,cor=fract(d*0.42+g_t*0.13+q*0.45),on=smoothstep(0.0,0.07,cor)*smoothstep(0.62,0.07,cor)*smoothstep(3.4,0.7,d),fc=vCr>0.01?vCr*(0.22+0.78*smoothstep(0.40,0.60,e.a*0.75+h.a*0.25))*smoothstep(0.78-0.46*vCr,1.06-0.42*vCr,e.b*0.42+h.b*0.42+e.g*0.34):0.0;
  // riscos de espuma que o vento estica, na tempestade
  if(0.0>0.01){vec4 w=texture(uN,vec2(dot(p,vec2(0.707))*0.021-g_t*0.03,dot(p,vec2(-0.707,0.707))*0.16));fc=max(fc,0.0*(0.10+0.16*smoothstep(-0.4,1.0,vy))*smoothstep(0.56,0.80,w.r*0.62+w.g*0.40)*(0.4+0.9*e.b)*smoothstep(4.0,9.0,d)*smoothstep(110.0,20.0,dist));}
- float m=max(max(smoothstep(0.50,0.0,d+(e.g-0.5)*0.4+o*0.12)*1.12*qn,qf),max(on*0.50,smoothstep(1.9,0.2,d+o*0.2)*0.36)),cr=smoothstep(0.34,0.72,vy+(e.r-0.5)*0.3)*smoothstep(4.0,8.0,d)*smoothstep(0.45,0.8,e.g);
+ float m=max(max(smoothstep(0.50,0.0,d+(e.g-0.5)*0.4+o*0.12)*1.12*qn,qf),max(on*0.20,smoothstep(1.9,0.2,d+o*0.2)*0.36)),cr=smoothstep(0.34,0.72,vy+(e.r-0.5)*0.3)*smoothstep(4.0,8.0,d)*smoothstep(0.45,0.8,e.g);
  float f=clamp(smoothstep(1.02-m,1.42-m,lz+0.12)+smoothstep(0.95,1.2,m)*0.85+cr*(0.10+0.5*h.r*h.g+0.35*h.b*h.r)*(1.0-0.6*0.0)+fc,0.0,1.0)*(1.0-0.25*pt*(1.0-h.g));
+ // de perto a espuma é uma renda fina, que se abre e se fecha
+ if(f>0.01&&pt>0.0){float rd=texture(uS,vec3(p/2.9,g_t*0.10)).a*0.6+texture(uS,vec3(p.yx/1.6+0.2,g_t*0.15)).a*0.55;f=clamp(f*mix(1.0,0.42+rd*2.2,pt*0.8)+smoothstep(0.35,0.9,m)*rd*0.9*pt,0.0,1.0);}
  float sss=pow(max(-dot(normalize(v.xz+0.0001),normalize(SOL.xz+0.0001)),0.0),2.0)*smoothstep(-0.15,0.75,vy+(e.r-0.5)*0.35)*(1.0-0.6*SOL.y);
- // alta: ondas miúdas de uma textura feita de ondas de verdade, em três tamanhos e direções
- float lj=1.0-smoothstep(60.0,420.0,dist),pe=1.0-smoothstep(6.0,46.0,dist);vec4 o1=texture(uO,p/27.0+g_t*vec2(0.021,0.013)),o2=texture(uO,vec2(p.y,-p.x)/11.3+g_t*vec2(-0.031,0.024)),o3=texture(uO,vec2(p.x*0.8+p.y*0.6,p.y*0.8-p.x*0.6)/3.9+g_t*vec2(0.05,-0.071));
- vec2 g=(o1.rg-0.5)*0.5*mix(0.5,1.0,lj)+(vec2(-o2.g,o2.r)-vec2(-0.5,0.5))*0.40*lj+(o3.rg-0.5)*0.34*pe;g+=(h.rg-0.5)*0.0*0.22*pt;g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);
+ // ondas miúdas de verdade (ondas.gd), em três tamanhos: 24 m, 5,6 m e 1,3 m. O tempo de cada um anda com a raiz do tamanho, como no mar
+ float lj=1.0-smoothstep(40.0,300.0,dist),pe=1.0-smoothstep(5.0,38.0,dist);vec4 o1=texture(uS,vec3(p/24.0,g_t*0.125)),o2=texture(uS,vec3(vec2(p.x*0.82+p.y*0.57,p.y*0.82-p.x*0.57)/5.6,g_t*0.25875));vec2 g=(o1.rg-0.5)*mix(0.45,0.85,lj),g2=o2.rg-0.5;g+=vec2(g2.x*0.82-g2.y*0.57,g2.x*0.57+g2.y*0.82)*0.95*lj;
+ if(pe>0.01){vec2 g3=texture(uS,vec3(vec2(p.x*0.91-p.y*0.42,p.y*0.91+p.x*0.42)/1.3,g_t*0.5375)).rg-0.5;g+=vec2(g3.x*0.91+g3.y*0.42,g3.y*0.91-g3.x*0.42)*0.90*pe;}
+ g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);float som=1.0-sombraN(p);
  n=normalize(vec3(n.x-g.x,1.0,n.z-g.y));float nd=dot(n,v);nd=0.5*(nd+sqrt(nd*nd+0.012));float fr=0.02+0.98*pow(1.0-min(nd,1.0),4.2)/1.35;fr=min(fr/(1.0+0.5*smoothstep(20.0,300.0,dist)),0.86);
  // reflexo: o céu pela conta e as ilhas, a jangada e as pessoas pela imagem espelhada
  vec3 rf=reflect(-v,n);rf.y=sqrt(rf.y*rf.y+0.014);vec3 re=ceuEm(normalize(rf));vec2 uv=vR.xy/vR.w,k=vec2(dot(n.xz,vec2(v.z,-v.x)),dot(n.xz,v.xz))*vec2(0.10,0.26)*mix(1.0,0.3,smoothstep(12.0,100.0,dist));k.y+=abs(k.y)*0.25;
  vec4 r=lR(uv+k)*0.5+lR(uv+k*1.7)*0.3+lR(uv+k*0.4)*0.2;if(uRl>0.5&&r.a>0.004)re=mix(re,pow(r.rgb/r.a,vec3(2.2)),min(r.a,1.0));
  // corpo da água: some aos poucos na beira, turquesa no raso e azul profundo longe
  float ab=1.0-exp(-max(dp,0.0)*0.62);vec3 c=mix(vec3(0.10,0.70,0.62),vec3(0.006,0.36,0.47),smoothstep(0.2,3.6,d+q*0.6));c=mix(c,vec3(0.002,0.085,0.235),smoothstep(2.6,10.0,d+q*2.2));c*=(0.88+0.24*q)*(1.0-0.17*rj);
- c*=(0.46+0.62*max(dot(n,SOL),0.0))*mix(0.16,1.0,g_luz.x);c+=vec3(0.015,0.34,0.27)*sss*g_luz.x*(0.5+1.1*o1.b)*mix(1.0,0.45,smoothstep(3.0,9.0,d))+vec3(0.0,0.17,0.14)*qh*g_luz.x;
+ c*=(0.46+0.62*max(dot(n,SOL),0.0))*(0.52+0.48*som)*mix(0.16,1.0,g_luz.x);c+=vec3(0.015,0.34,0.27)*sss*g_luz.x*(0.5+1.1*o1.b)*mix(1.0,0.45,smoothstep(3.0,9.0,d))+vec3(0.0,0.17,0.14)*qh*g_luz.x;
  vec3 hf=normalize(g_ast+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,5.0)*(1.0-0.45*0.0);
- vec3 lu=SOLU*sp*mix(2.5,1.0,g_luz.x)*(1.0+0.5*g_luz.y);float a=mix(ab,1.0,fr);
+ vec3 lu=SOLU*sp*mix(2.5,1.0,g_luz.x)*(1.0+0.5*g_luz.y)*som*som;float a=mix(ab,1.0,fr);
  c=(c*ab*(1.0-fr)+re*fr)/max(a,0.02);c=mix(c,mix(vec3(0.19,0.26,0.38),vec3(0.95,0.99,1.0),g_luz.x)*(0.8+0.2*n.y),f);a=max(a,f*0.96);c+=lu*(1.0-f*0.7);a=min(1.0,a+dot(lu,vec3(0.33)));
 
  c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*g_luz.x;

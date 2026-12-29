@@ -2,7 +2,6 @@
 
 [ext_resource type="Shader" path="res://sh/mar_3.gdshader" id="1_v1273"]
 [ext_resource type="Texture2D" path="res://g/uN.res" id="2_dlnom"]
-[ext_resource type="Texture2D" path="res://g/uO.res" id="3_qkvh8"]
 
 [resource]
 render_priority = -20
@@ -15,5 +14,4 @@ shader_parameter/uIB = null
 shader_parameter/uIC = null
 shader_parameter/uMH = null
 shader_parameter/uRM = null
-shader_parameter/uO = ExtResource("3_qkvh8")
 shader_parameter/uRl = null

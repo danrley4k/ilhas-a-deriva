@@ -1,10 +1,22 @@
 #include "comum.gdshaderinc"
 #include "mar_comum.gdshaderinc"
+#if QL==2
+#define FM (g_nu.z>0.0?smoothstep(-0.50,-0.15,vY):1.0)
+#else
+#define FM 1.0
+#endif
 uniform float lr_=20.0;uniform sampler2D uN:repeat_enable,filter_linear_mipmap;uniform sampler2D uCh:repeat_enable,filter_linear_mipmap;
 varying mediump vec4 vV;varying mediump vec3 vC;varying float vQ;varying vec2 vG;varying float vY;varying float vFq;
 varying mediump vec3 vA;varying mediump vec3 vE;varying mediump float vH;varying float vD;
 varying mediump float vFg;
-void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vQ=COLOR.a*3.0;vV=CUSTOM0;vG=VERTEX.xz;vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;vY=w.y;vFq=fasQ(w.xz);vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
+#if QL==2
+uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;uniform sampler2D uCeu:repeat_disable,filter_linear;global uniform vec4 g_nu;varying vec2 vWx;
+#endif
+void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vQ=COLOR.a*3.0;vV=CUSTOM0;vG=VERTEX.xz;vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;vY=w.y;vFq=fasQ(w.xz);
+#if QL==2
+	vWx=w.xz;
+#endif
+	vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){
 #ifdef ESP
 	if(vY<-0.12)discard;
@@ -53,11 +65,15 @@ void fragment(){
 #endif
 	mediump float lam=0.0;if(vY<0.62&&vY>-0.5){float fo;vec4 qb=quebra(vFq,uT,fo);vec4 rn=texture(uN,vG*0.105);float ry=(rn.a-0.5)*0.13+(rn.r-0.5)*0.05,y=vY+ry,h=qb.x-y;
 #if BIO==1
-		mo=smoothstep(0.035,-0.035,y-qb.z);dc*=mix(vec3(1.0),vec3(0.80,0.88,0.94),mo);
+		mo=smoothstep(0.035,-0.035,y-qb.z)*FM;dc*=mix(vec3(1.0),vec3(0.80,0.88,0.94),mo);
 #else
-		mo=smoothstep(0.035,-0.035,y-qb.z)*(1.0-wG);dc*=mix(vec3(1.0),vec3(0.64,0.61,0.60),mo);
+		mo=smoothstep(0.035,-0.035,y-qb.z)*(1.0-wG)*FM;dc*=mix(vec3(1.0),vec3(0.64,0.61,0.60),mo);
 #endif
 		lam=smoothstep(0.0,0.035,h);float so=1.0-qb.w;
+		mediump float bA=step(-0.35,vY);
+#if QL==2
+		if(g_nu.z>0.0){lam*=smoothstep(-0.50,-0.20,vY);bA=smoothstep(-0.46,-0.16,vY);}      // Ultra: sem a linha onde esta parte acaba, que a água clara deixa ver
+#endif
 #if QL==2
 		mediump float re=texture(uN,vG*0.42+vec2(0.0,uT*0.02)).b*0.62+texture(uN,vG*0.17).b*0.55;
 #elif QL==1
@@ -67,11 +83,17 @@ void fragment(){
 #endif
 		float bo=smoothstep(-0.004,0.008,h)*smoothstep(0.10,0.03,h);
 		dc*=mix(vec3(1.0),vec3(0.74,0.96,0.97),lam);
-		mediump float es=clamp(bo*(0.50+0.75*re)*(0.35+0.65*so)+lam*smoothstep(0.50-0.22*so,0.84,re+0.10*so)*so*so*0.95+smoothstep(0.022,0.004,abs(y-qb.z+0.012))*step(0.2,qb.w)*smoothstep(0.34,0.60,re)*so*0.6,0.0,1.0)*step(-0.35,vY);
+		mediump float es=clamp(bo*(0.50+0.75*re)*(0.35+0.65*so)+lam*smoothstep(0.50-0.22*so,0.84,re+0.10*so)*so*so*0.95+smoothstep(0.022,0.004,abs(y-qb.z+0.012))*step(0.2,qb.w)*smoothstep(0.34,0.60,re)*so*0.6,0.0,1.0)*bA;
 		dc=mix(dc,vec3(0.90,0.94,0.94),es);lam*=1.0-es;mo*=1.0-es;}
 #if QL==2
+	if(g_nu.z>0.0){
+		// Ultra: a luz que as ondas juntam no fundo (ondas.gd) e a sombra das nuvens de verdade (nuvens.gd)
+		if(vY<0.05){float ca=texture(uS,vec3(vG/6.5,g_t*0.24)).a*0.62+texture(uS,vec3(vG.yx/4.1+0.3,g_t*0.302)).a*0.38;dc*=0.80+ca*4.2*smoothstep(0.05,-0.45,vY)*smoothstep(-6.5,-0.8,vY)+0.20*smoothstep(-0.6,0.05,vY);}
+		vec2 q=vWx+g_nu.xy;float y=1300.0/length(vec3(q.x,1300.0,q.y));dc*=1.0-0.42*texture(uCeu,0.5+0.485*q/1300.0*y/(1.0+y)).a*g_nu.z;
+	}else{
 	if(vY<0.1){float ca=min(texture(uN,vG*0.1476+uT*vec2(0.021,0.013)).b,texture(uN,vG*0.1238-uT*vec2(0.017,0.024)).b);dc*=1.0+ca*2.6*smoothstep(0.1,-0.35,vY)*smoothstep(-5.0,-0.8,vY);}
 	dc*=1.0-0.20*smoothstep(0.48,0.72,texture(uN,vG*0.0105+uT*0.0021).a);
+	}
 	if(ds<30.0&&min(dc.r,dc.b)>(BIO==1?0.55:0.42)&&wG<0.5){vec4 g3=texture(uN,vG*0.81+VIEW.xy*0.35);dc+=smoothstep(0.88,0.98,g3.r*0.5+g3.g*0.5)*(1.0-smoothstep(9.0,30.0,ds))*(BIO==1?1.6:0.5);}
 	if(ds<lr_){float e=0.006+ds*0.0006,k=1.0-smoothstep(lr_*0.43,lr_,ds);vec2 uC_=vG*0.37;vec4 tx=texture(uCh,uC_+vec2(e,0.0)),ty=texture(uCh,uC_+vec2(0.0,e)),t0=texture(uCh,uC_);vec2 g=vec2(mix(tx.b*0.55,tx.r*0.9,wG),mix(ty.b*0.55,ty.r*0.9,wG))-mix(t0.b*0.55,t0.r*0.9,wG);NORMAL=normalize(NORMAL-(VIEW_MATRIX*vec4(g.x,0.0,g.y,0.0)).xyz*k*(BIO==1?0.5:0.75));}
 #endif

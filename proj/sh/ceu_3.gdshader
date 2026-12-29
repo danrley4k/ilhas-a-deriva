@@ -28,6 +28,6 @@ void fragment(){vec3 d=normalize(vD);float s=dot(d,g_ast),y=max(d.y,0.0),lim=1.0
   // lua: bola com mares e crateras, e um clarão que some sem beirada
   if(g_poe.z>0.01&&s>0.965){vec3 mx=normalize(cross(vec3(0.0,1.0,0.0),g_ast)),my=cross(g_ast,mx);vec2 m=vec2(dot(d,mx),dot(d,my))/0.050;float r=length(m),dk=smoothstep(1.0,0.95,r)*g_poe.z*lim;c+=vec3(0.36,0.47,0.74)*g_poe.z*lim*(0.34*exp(-max(r-1.0,0.0)*1.7)+0.10*exp(-max(r-1.0,0.0)*0.55))*smoothstep(0.965,0.985,s);
    vec4 e1=texture(uN,m*0.075+0.31),e2=texture(uN,m*0.23+0.6);float ma=smoothstep(0.44,0.66,e1.a*0.8+e2.a*0.25);vec3 lc=vec3(1.0,0.99,0.94)*(1.0-0.30*ma)*(0.92+0.16*e2.b)*(1.04-0.26*r*r);c=mix(c,lc,dk);}}
- c=comNuvens(c,d,s,1.0);c=mix(c,HOR,g_neb*smoothstep(1.0,0.25,d.y));ALBEDO=paraS(c);ALPHA=1.0;
+ float tp_;c=comNuvens(c,d,s,1.0,tp_);c=mix(c,HOR,g_neb*smoothstep(1.0,0.25,d.y));ALBEDO=paraS(c);ALPHA=1.0;
 
 }

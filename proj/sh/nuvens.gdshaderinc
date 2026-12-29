@@ -4,8 +4,8 @@ uniform sampler2D uA:repeat_disable,filter_linear;uniform sampler2D uB:repeat_di
 vec2 mapaN(vec3 d,vec2 v){float y=d.y+0.035;vec3 q=vec3(d.xz*1300.0/y+v,1300.0);q=normalize(q.xzy);q.y=max(q.y-0.035,0.0);q=normalize(q);return 0.5+0.485*q.xz/(1.0+q.y);}
 float hg(float m,float g){float g2=g*g;return (1.0-g2)/pow(1.0+g2-2.0*g*m,1.5);}
 // c: o céu atrás; s: o quanto se olha para o sol ou a lua; mi: 1 com o miúdo das bordas
-vec3 comNuvens(vec3 c,vec3 d,float s,float mi){
-	if(d.y<=0.0)return c;vec4 n=mix(texture(uA,mapaN(d,uD.xy)),texture(uB,mapaN(d,uD.zw)),uW);if(n.a<0.004)return c;
+vec3 comNuvens(vec3 c,vec3 d,float s,float mi,out float tapa){tapa=0.0;
+	if(d.y<=0.0)return c;vec4 n=mix(texture(uA,mapaN(d,uD.xy)),texture(uB,mapaN(d,uD.zw)),uW);tapa=n.a;if(n.a<0.004)return c;
 	float a=n.a,sb=1.0;if(mi>0.5){vec2 q=(d.xz*1300.0/(d.y+0.035)+uVt)/1700.0;float e=(texture(uN,q*1.0).a-0.5)+(texture(uN,q*3.0+0.37).a-0.5)*0.7,pt=smoothstep(0.05,0.35,d.y);a=clamp(a+e*2.6*a*(1.0-a)*pt,0.0,1.0);sb=1.0+e*0.30*pt;n*=a/n.a;}
 	float dia=smoothstep(0.05,0.7,g_luz.x);vec3 lz=mix(SOLU,vec3(dot(SOLU,vec3(0.3,0.5,0.2))),0.35*dia);
 	vec3 k=lz*(n.r*sb*min(0.55*hg(s,0.72)+0.45*hg(s,-0.15),3.2)*0.95+n.g*(0.7+0.3*hg(s,0.3))*0.66)+mix(TOP,HOR,0.62)*n.b*sb*0.74;

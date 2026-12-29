@@ -4,9 +4,9 @@ class_name Nuvens extends Node
 const LADO=1536;const QD=128;const VEL=24.0;const REP=17000.0;const POR_S=56.0      # lado do mapa e do quadradinho em pontos; vento lá em cima em m/s; de quanto em quanto o desenho se repete; quadradinhos por segundo
 var jogo;var V:=[];var R:=[];var mt:ShaderMaterial=null;var on:=false
 var qds:=[];var of:=[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO];var A:=0;var B:=1;var C:=2;var k:=0;var ac:=0.0;var rod:=false
-var pq:=SubViewport.new();var mr:ShaderMaterial=null;var tR:=0;var ceu:ShaderMaterial=null;var parado:=false
-# onde o vento já levou as nuvens. Sai do relógio do servidor: duas pessoas veem o mesmo céu
-func desl(t:float)->Vector2:return Vector2(fposmod(t*VEL*.848,REP),fposmod(t*VEL*.53,REP))
+var pq:=SubViewport.new();var mr:ShaderMaterial=null;var tR:=0;var ceu:ShaderMaterial=null;var parado:=false;var chaos:=[]
+# onde o vento já levou as nuvens, vistas de onde a pessoa está. Sai do relógio do servidor: duas pessoas veem o mesmo céu
+func desl(t:float)->Vector2:var c=jogo.cam.position;return Vector2(fposmod(t*VEL*.848+c.x,REP),fposmod(t*VEL*.53+c.z,REP))
 func cobre(t:float)->float:return float(jogo.args.get("cob",.295+.06*sin(t*TAU/1860)+.04*sin(t*TAU/743)))
 func tempo()->float:return jogo.rd.agora()+float(jogo.args.get("nt",0))
 static func volta(v:Vector2)->Vector2:return Vector2(wrapf(v.x,-REP/2,REP/2),wrapf(v.y,-REP/2,REP/2))
@@ -30,21 +30,26 @@ func liga(c:ShaderMaterial,mar:ShaderMaterial)->void:
 			var p=Vector2(clampf(LADO/2.0,x*QD,(x+1)*QD),clampf(LADO/2.0,y*QD,(y+1)*QD));if p.distance_to(Vector2(LADO,LADO)/2)<LADO*.51:qds.append(Vector2(x*QD,y*QD))
 	var t=tempo();var pas=qds.size()/POR_S;A=0;B=1;C=2;k=0;ac=0;rod=false
 	for i in 2:comeca(i,t-pas*(2-i));inteiro(i);await get_tree().process_frame;await get_tree().process_frame
-	comeca(C,t);mar.set_shader_parameter("uCeu",pq.get_texture());poe(t);tR=0;espelho();await get_tree().process_frame;await get_tree().process_frame;on=true
+	comeca(C,t);mar.set_shader_parameter("uCeu",pq.get_texture());await Ondas.faz(self);mar.set_shader_parameter("uS",Ondas.tex);
+	for i in 3:var m=load("res://g/chao%d_2.tres"%i);chaos.append(m);m.set_shader_parameter("uS",Ondas.tex);m.set_shader_parameter("uCeu",pq.get_texture())
+	poe(t);tR=0;espelho();await get_tree().process_frame;await get_tree().process_frame;on=true
 func inteiro(i:int)->void:R[i].position=Vector2.ZERO;R[i].size=Vector2(LADO,LADO);V[i].render_target_update_mode=SubViewport.UPDATE_ONCE
 func desliga()->void:
+	if on:RenderingServer.global_shader_parameter_set("g_nu",Vector4.ZERO)
 	on=false;for v in V:v.queue_free()
 	if V.size():pq.queue_free()
-	V=[];R=[];qds=[];mt=null;mr=null;ceu=null
+	V=[];R=[];qds=[];mt=null;mr=null;ceu=null;chaos=[]
 # a luz e o vento de um mapa são os do começo dele, do primeiro ao último quadradinho
 func comeca(i:int,t:float)->void:
-	var d=desl(t);of[i]=d;var w=Vector2(fposmod(t*VEL*.80*.848,REP),fposmod(t*VEL*.80*.53,REP));mt.set_shader_parameter("uV",Vector4(d.x,d.y,w.x-d.x,w.y-d.y));mt.set_shader_parameter("uMi",fposmod(t*2.2,772.727));mt.set_shader_parameter("uCob",cobre(t));mt.set_shader_parameter("uL",jogo.dia.sol)
+	var d=desl(t);of[i]=d;var c=jogo.cam.position;var w=Vector2(fposmod(t*VEL*.80*.848+c.x,REP),fposmod(t*VEL*.80*.53+c.z,REP));mt.set_shader_parameter("uV",Vector4(d.x,d.y,w.x-d.x,w.y-d.y));mt.set_shader_parameter("uMi",fposmod(t*2.2,772.727));mt.set_shader_parameter("uCob",cobre(t));mt.set_shader_parameter("uL",jogo.dia.sol)
 func espelho()->void:pq.render_target_update_mode=SubViewport.UPDATE_ONCE
 func poe(t:float)->void:
 	var d=desl(t);var a=volta(d-of[A]);var b=volta(d-of[B]);var D=Vector4(a.x,a.y,b.x,b.y);var w=clampf(k/float(qds.size()),0,1)
 	for m in[ceu,mr]:
 		if m==null:continue
 		m.set_shader_parameter("uA",V[A].get_texture());m.set_shader_parameter("uB",V[B].get_texture());m.set_shader_parameter("uD",D);m.set_shader_parameter("uVt",d);m.set_shader_parameter("uW",w)
+	# a sombra delas: por onde o raio do sol (ou da lua) passa na altura das nuvens
+	var L:Vector3=jogo.dia.sol;var c=jogo.cam.position;RenderingServer.global_shader_parameter_set("g_nu",Vector4(L.x/maxf(L.y,.12)*1300-c.x,L.z/maxf(L.y,.12)*1300-c.z,.85,0))
 	ceu.set_shader_parameter("uFi",Vector2(fposmod(t*.00030,1.0),fposmod(t*.00046,1.0)))
 func quadro(dt:float)->void:
 	if not on or parado:return

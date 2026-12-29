@@ -170,7 +170,14 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - `sh/nuvens.gdshaderinc` põe as cores na hora (sol, poente, noite), então o mapa não precisa ser refeito quando a luz muda. `ceu_3` é a cúpula (estrelas, lua, sol e poente como na Alta, atrás das nuvens). `ceuR` faz um mapa pequeno (256) com a cor final, que o mar da Ultra (`mar_3`) usa para refletir as nuvens de verdade.
 - `g/nuvens.bin`: os ruídos, feitos por `ferramentas/orig/nuvens_ruido.py` e `nuvens_junta.gd`. `ceu_3` e `mar_3` nasceram de `ceu_2` e `mar_2`: mudança nestes dois precisa ser levada para lá.
 - Teste: `ultra_vistas` (fotos por hora, rumo e inclinação) e `nuvens_salto`. `cob=.3` fixa quanto de nuvem há; `nt=segundos` anda no tempo.
-- **Falta medir no celular.** Depois: a água, as árvores e o resto.
+- **Falta medir no celular.**
+
+**Ultra nova, parte 2: água (0.8.1, 29/12/2026).** Só na Ultra.
+
+- `ondas.gd` + `sh/ondasG.gdshader`: as ondas miúdas são de verdade, 56 somadas, cada uma na velocidade certa do tamanho dela, com a crista mais fina que o vale. A placa faz uma vez, atrás da tela de carregar, uma textura de três dimensões (128 x 128 x 64 momentos, com as versões menores para longe) que se repete no espaço e em 8 s. `mar_3` usa em 24 m, 5,6 m e 1,3 m; o tempo de cada tamanho anda com a raiz dele. No canal a vai a luz que as ondas juntam no fundo: o chão (`chao.gdshaderinc`, só na `QL==2` com `g_nu.z>0`) e a renda da espuma usam.
+- **Sombra das nuvens:** o mapa pequeno do céu guarda no a o quanto a nuvem tapa; o mar e o chão procuram nele por onde passa o raio do sol (`g_nu`, global novo). As nuvens agora também andam quando a pessoa anda ou navega.
+- Sumiram na Ultra dois riscos retos dentro da água (o chão mudava de conta a 0,5 m e a 0,35 m de fundo) e um na beira. Na Alta eles continuam, iguais aos do navegador.
+- `mar_3.gdshader` agora é próprio: o que mudar em `mar_2` precisa ser levado à mão.
 
 **Barcos: ver, remar, navegar e andar a bordo (0.7.0, 29/12/2026).** Conferido no computador: foto contra foto com o navegador (navio 14 no píer), e por roteiro contra o servidor da `main`, sem nenhuma correção de lugar (`ep` parado). **Ainda não visto num celular.**
 
