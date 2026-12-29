@@ -1,0 +1,13 @@
+// tira.js SAIDA nome1 nome2 ... : tira de public/jogo.js as declarações do topo pedidas e tudo de que elas dependem. FORA: o que o aplicativo fornece (base.js)
+const fs=require('fs'),acorn=require('acorn'),es=require('eslint-scope');
+const [,,saida,...quer]=process.argv,src=fs.readFileSync(process.env.JOGO||'/home/claude/ilhas-a-deriva/public/jogo.js','utf8'),FORA=new Set((process.env.FORA||'').split(',').filter(Boolean));
+const ast=acorn.parse(src,{ecmaVersion:2023,sourceType:'script',ranges:true,locations:false});let corpo=ast.body;const fora=new Set();for(;;){const g=corpo.slice().sort((a,b)=>(b.end-b.start)-(a.end-a.start))[0],i=g.type=='BlockStatement'?g.body:g.type=='FunctionDeclaration'&&g.end-g.start>1e6?g.body.body:null;if(!i||g.end-g.start<1e6)break;fora.add(g);fora.add(g.body);corpo=[...corpo.filter(n=>n!==g),...i]}
+// o jogo inteiro pode estar dentro de uma função
+const sm=es.analyze(ast,{ecmaVersion:2023,sourceType:'script'});
+const decl=new Map();const nomes=(p,f)=>{if(!p)return;if(p.type=='Identifier')f(p.name);else if(p.type=='ObjectPattern')p.properties.forEach(q=>nomes(q.value||q.argument,f));else if(p.type=='ArrayPattern')p.elements.forEach(q=>nomes(q,f));else if(p.type=='AssignmentPattern')nomes(p.left,f);else if(p.type=='RestElement')nomes(p.argument,f)};
+let ordem=0;for(const n of corpo){if(n.type=='FunctionDeclaration')decl.set(n.id.name,{n,d:n,k:'',o:ordem++});else if(n.type=='VariableDeclaration')for(const d of n.declarations){const it={n:d,d,k:n.kind,o:ordem++};nomes(d.id,x=>decl.set(x,it))}}
+const refs=new Map();for(const s of sm.scopes)for(const r of s.references){const v=r.resolved;const g=!v||v.scope.type=='global'||fora.has(v.scope.block);if(!g)continue;(refs.get(r.identifier.name)||refs.set(r.identifier.name,[]).get(r.identifier.name)).push(r.identifier.range[0])}
+const usa=it=>{const [a,b]=it.d.range,r=new Set();for(const [n,l] of refs)if(l.some(p=>p>=a&&p<b))r.add(n);return r};
+const pega=new Set(),solto=new Set(),fila=[...quer];const por=new Map();while(fila.length){const n=fila.pop();if(FORA.has(n))continue;const it=decl.get(n);if(!it){solto.add(n);continue}if(pega.has(it))continue;pega.add(it);for(const m of usa(it))if(m!=n){if(!por.has(m))por.set(m,n);fila.push(m)}}
+const out=[...pega].sort((a,b)=>a.o-b.o).map(i=>i.k?`${i.k} ${src.slice(...i.d.range)};`:src.slice(...i.d.range)).join('\n');fs.writeFileSync(saida,out);
+console.log('declarações',pega.size,'tamanho',out.length,'\nsoltos:',[...solto].filter(n=>!(n in globalThis)).map(n=>n+'<'+por.get(n)).join(' '));if(process.env.V)console.log([...pega].map(i=>i.d.id&&i.d.id.name||'…').join(' '));

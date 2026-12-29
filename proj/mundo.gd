@@ -68,6 +68,13 @@ func deque(x:float,z:float)->float:
 	return -99.0
 func no_pier(x:float,z:float)->bool:return deque(x,z)>-50.0
 func chao(x:float,z:float)->float:return maxf(alt(x,z),deque(x,z))
+# o píer tem dois lados. Quem está com os pés na altura dele (ou acima) pisa nele; quem está mais baixo está embaixo, e a madeira é o teto. GROSSA: do piso até a parte de baixo das vigas
+const GROSSA=.18;const SOBE_P=.62
+func em_cima(x:float,z:float,y:float)->bool:return y>deque(x,z)-SOBE_P
+func chao_de(x:float,z:float,y:float)->float:return chao(x,z) if em_cima(x,z,y) else alt(x,z)
+# a parte de baixo da madeira em cima deste ponto, para quem está embaixo. 99: não há nada
+func teto(x:float,z:float,y:float)->float:
+	var d=deque(x,z);return 99.0 if d<-50 or y>d-SOBE_P else d-GROSSA
 # o fundo do mar em volta das ilhas, em uma imagem só: é dela que a água tira a profundidade
 var im:Image=null;var tx:ImageTexture=null
 func tile(I:Ilha)->Array:var n=I.m.mn;return [roundi((I.x/W*.5+.5)*TX)-n,roundi((I.z/W*.5+.5)*TX)-n,I.m.ml]

@@ -599,6 +599,7 @@ func cam_ini(dt:float)->void:
 	var cx=r.position.x+r.size.x/2;var cy_=r.position.y+r.size.y*(.5 if ep else .62);var s=2*cam.near*tan(deg_to_rad(F/2));cam.set_frustum(s,Vector2((W/2-cx)/H*s,(cy_-H/2)/H*s),.2,1800)
 static func dif(a:float,b:float)->float:return wrapf(b-a,-PI,PI)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
+const CABECA=.40;var bateu_p:=0.0      # CABECA: quanto da cabeça de quem nada fica fora da água
 func anda(dt:float)->void:
 	var tx=ui.pn.modo!="";var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
 	cy-=((1.0 if Input.is_physical_key_pressed(KEY_RIGHT)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_LEFT)else 0.0))*dt*2.2
@@ -608,7 +609,15 @@ func anda(dt:float)->void:
 	var v=((4.3 if cor else 2.6) if nada else(6.3 if cor else 4.0))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
 	if l>.1:
 		yaw+=dif(yaw,atan2(mx,mz))*(1-exp(-dt*13));var st=vel*dt;var h=sqrt(mx*mx+mz*mz);var ux=mx/h;var uz=mz/h
-		var pode=func(x,z):var q=M.chao(x,z);return q-pos.y<(1.35 if M.no_pier(x,z) else .55+st*1.6)
+		# embaixo do píer: nadando, passa se a cabeça couber entre a água e a madeira; com onda alta, bate nela. De pé, no raso, não cabe
+		var pode=func(x,z):
+			var te=M.teto(x,z,pos.y)
+			if te<50 and M.teto(pos.x,pos.z,pos.y)>50:
+				if not nada or M.onda(x,z,uT)+CABECA>te:
+					if bateu_p<=0 and vel>1:bateu_p=.7;som("cai")
+					return false
+				return true
+			var q=M.chao_de(x,z,pos.y);return q-pos.y<.55+st*1.6
 		if pode.call(pos.x+ux*st,pos.z+uz*st):pos.x+=ux*st;pos.z+=uz*st
 		elif pode.call(pos.x+ux*st,pos.z):pos.x+=ux*st*.8
 		elif pode.call(pos.x,pos.z+uz*st):pos.z+=uz*st*.8
@@ -617,8 +626,10 @@ func anda(dt:float)->void:
 		for n in I.nos:
 			var dx=pos.x-n.x;var dz=pos.z-n.z;var d=dx*dx+dz*dz
 			if d<n.y*n.y and d>1e-6:d=sqrt(d);pos.x=n.x+dx/d*n.y;pos.z=n.z+dz/d*n.y
-	var h=M.chao(pos.x,pos.z);var fundo=h<-.4;var ag=M.onda(pos.x,pos.z,uT,true) if fundo else -99.0;var era=nada;nada=h<ag-1.15 and pos.y<ag+(.8 if era else -.6)
-	if nada:pos.y=lerpf(pos.y,M.onda(pos.x,pos.z,uT)-1.12,1-exp(-dt*9));vy=0;chao=false
+	bateu_p-=dt;var h=M.chao_de(pos.x,pos.z,pos.y);var fundo=h<-.4;var ag=M.onda(pos.x,pos.z,uT,true) if fundo else -99.0;var era=nada;nada=h<ag-1.15 and pos.y<ag+(.8 if era else -.6)
+	if nada:
+		# a onda subiu com a pessoa embaixo do píer: a madeira segura a cabeça dela, e ela afunda um pouco
+		pos.y=minf(lerpf(pos.y,M.onda(pos.x,pos.z,uT)-1.12,1-exp(-dt*9)),M.teto(pos.x,pos.z,pos.y)-CABECA-1.12);vy=0;chao=false
 	else:
 		if chao and(not tx and Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):vy=6.6;chao=false;som("pula")
 		vy-=17*dt;pos.y+=vy*dt
