@@ -1,12 +1,12 @@
 {
- "n": 508,
- "nome": "0.6.4",
+ "n": 509,
+ "nome": "0.6.5",
  "base": 5,
- "arq": "pacotes/508.pck",
- "tam": 1667256,
- "sha": "646be93fc03e8a4ae7e49eb00bca3e9031d344169bc29a27c9791490b84a4806",
- "ass": "CLXDlCQPuWm+545fz4UdfrVRotDM5Va5dsioHGw+T9GObSTrCNfwMKMcRMMY4W+w4sqRD/yf3XzGIXO6feEofT6xUQNOKwCtjknvrW6/CQ0FSte55gpEuwLGqARKxG3PoAr6Lkb/FcT1iy9pOrH7yMbqyourQEBTAO477Z9TVyRNOWgTilSCia2EqUka9HDTMKDfbyALVLYAoKgGH+IiEiggesfuu0tdaeuuBWAtld7sLnRs0xDKCSidtts6g9vjaQxXrICpeAjh0+OipsPt9RltIXMTlkTjON5p/OYZdPpURsoQvL7WGyjHo+n5kXPgIIc5vYWi74/emz6lNp2++g==",
+ "arq": "pacotes/509.pck",
+ "tam": 1692988,
+ "sha": "b1abe9d62b93aacd100a3bc9c63210082ef05caba14dd5c0688a4af5e6e20190",
+ "ass": "jVIYmRHX3MqTCKc0IJB+8JpKVvdy8pmGJ/X0d64aglNHIZJQetvgdk8N2ywImb7zWZKu3t/DrnCE6/ohcAkiojTXKEhtGQORq0z9W4cbiFyI48Q3/ptcUaqwPRn8eDJDUuvmv3ENbyXQnxWRNPhgcvD86VRbNlZMcR5T6vpEf4xfTg2menMovgMySR13ju8wX6wVHF1kCe9UqXIAuRCdSIKKjwXR4HcETHYTP6HhARkYgqgRlcvzaH2T3ImE7uT2epoZVpaeST5GFQlhrZEj4NkCrf1SlJ5+UIk4jRMplg1HSPAxGO0Rt6JPmofyrXiMdOo8iGrxDe4fnESs8ODtCw==",
  "p": 74,
  "livre": true,
- "txt": "Novo no menu: Exame completo, que mostra o que pesa no seu aparelho. O medidor completo agora diz quanto cada parte gasta e como está o processador"
+ "txt": "Mais leve: a Alta deve voltar aos 120 quadros, com o mesmo visual. O exame completo ficou mais preciso"
 }
