@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Entrar no aplicativo - Ilhas à Deriva</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:linear-gradient(#0d5f7a,#07394a);color:#fdf6e6;font:17px/1.5 Nunito,system-ui,sans-serif}main{width:min(420px,100%);padding:28px 22px;text-align:center}h1{color:#ffe9bf;line-height:1.2;font-size:26px;margin:0 0 10px;text-wrap:balance}p{margin:0 0 16px;text-wrap:pretty}
+#bt{min-height:48px;display:grid;justify-items:center;color-scheme:light}small{display:block;margin-top:20px;font-size:14px;line-height:1.45;opacity:.85}b.c{display:block;font:800 34px/1.2 ui-monospace,monospace;letter-spacing:.16em;margin:6px 0 12px;color:#ffe27a;user-select:all}
+button{font:800 17px Nunito,system-ui,sans-serif;border:0;border-radius:14px;padding:13px 22px;background:#f0693f;color:#fff;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}.cx{background:#0003;border-radius:16px;padding:16px;margin-top:18px}.cx p{font-size:15px;margin:0}[hidden]{display:none!important}a{color:#4fd8d0}</style></head>
+<body><main>
+<section id="ini"><h1>Entrar no aplicativo com o Google</h1><p id="txt">Escolha a sua conta. Depois é só voltar para o jogo.</p><div id="bt"></div><small>Só continue se foi você que tocou em “Entrar com o Google” no aplicativo agora há pouco. Se alguém mandou este endereço para você, feche a página.</small></section>
+<section id="ok" hidden><h1>Pronto! Volte para o jogo</h1><p>O aplicativo entra sozinho na sua ilha.</p><div class="cx"><p>Se ele pedir um código, é este:</p><b class="c" id="cod"></b><button id="cp">Copiar código</button></div><small>Não passe este código para ninguém. Ele vale por 10 minutos e abre a sua ilha.</small></section>
+<section id="er" hidden><h1 id="eT"></h1><p id="eP"></p></section>
+</main>
+<script src="/config.js"></script>
+<script>
+const $=i=>document.getElementById(i),K=/^#([0-9a-f]{64})$/.exec(location.hash),mostra=q=>{for(const i of['ini','ok','er'])$(i).hidden=i!=q};
+const erro=(t,p)=>{$('eT').textContent=t;$('eP').textContent=p;mostra('er')},ERR={usado:['Este link já foi usado','Volte ao aplicativo e toque de novo em “Entrar com o Google”.'],muitas:['Muitas tentativas','Espere alguns minutos e tente de novo.'],google:['O Google não confirmou','Volte ao aplicativo e tente de novo.'],link:['Link incompleto','Abra esta página pelo aplicativo: toque em “Entrar com o Google”.']};
+let indo=false;
+async function foi(r){if(indo||!r||!r.credential)return;indo=true;$('bt').hidden=true;$('txt').textContent='Confirmando…';
+ try{const x=await fetch('/app/liga',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:K[1],g:r.credential})}),d=await x.json();if(d.ok){$('cod').textContent=d.cod;mostra('ok')}else erro(...(ERR[d.e]||ERR.google))}
+ catch(e){indo=false;$('bt').hidden=false;$('txt').textContent='Sem resposta do jogo. Toque de novo.'}}
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cod').textContent);$('cp').textContent='Copiado!'}catch(e){getSelection().selectAllChildren($('cod'))}};
+if(!K)erro(...ERR.link);else if(!window.GOOGLE_ID)erro('A entrada com o Google está desligada','Tente mais tarde.');
+else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onerror=()=>erro('O Google não carregou','Confira a internet e abra de novo pelo aplicativo.');s.onload=()=>{google.accounts.id.initialize({client_id:window.GOOGLE_ID,callback:foi,auto_select:false});google.accounts.id.renderButton($('bt'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'pt-BR',width:280})};document.head.append(s)}
+</script></body></html>

@@ -19,6 +19,7 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - `server.js`: entrega a página, recebe as conexões e confere as posições
 - `servidor/contas.js`: a ilha de cada jogador, gravada em disco (um arquivo por pessoa e uma cópia por dia)
 - `servidor/google.js`: confere a entrada com Google
+- `servidor/aplicativo.js` e `public/app.html`: a entrada com Google do aplicativo (APK, ramo `godot`), que passa pelo navegador do celular
 - `servidor/jogo.js`: sorteio dos mares por poder e experiência
 - `servidor/mar.js`: tudo que acontece em um mar: árvores, caixas, bichos, maré, tubarões, saques e lutas
 - `implantar/instala.sh`: prepara um Ubuntu 24.04 novo, com HTTPS e atualização automática a partir deste repositório
@@ -1019,6 +1020,8 @@ As medidas do PC ficam no começo do estilo da HUD em `public/index.html`; celul
 ## Entrada
 
 Cada navegador guarda uma chave da própria ilha e entra sozinho. Para abrir a mesma ilha em outro aparelho, é preciso ligar ao Google (menu, aba Conta, ou na tela inicial). Não há mais tela para digitar ou copiar código. O número do jogo no Google fica em `servidor/config.json` (é público, não é senha); vazio, o botão não aparece. Do Google, o servidor guarda só um resumo do número da conta.
+
+**Aplicativo:** o Google não aceita o login dentro de aplicativo. O APK sorteia um segredo e abre `/app#<sha256 do segredo>` no navegador; a página manda o bilhete do Google em `POST /app/liga` (o único POST do jogo, só da própria página, até 5 KB, 20 por endereço a cada 10 minutos); o APK pergunta em `/app/ver?k=` e entra com o segredo no `oi` (`ga`). Vale uma vez e por 10 minutos, só na memória. Se a internet do APK não for a mesma do navegador, o servidor responde `appcod` e ele manda também o código que a página mostrou (`gc`), para ninguém abrir a ilha de outra pessoa mandando o próprio link. `/saude` traz `app: 1` quando isso está ligado.
 
 Cada envio para a branch `main` vai para o servidor em cerca de um minuto.
 
