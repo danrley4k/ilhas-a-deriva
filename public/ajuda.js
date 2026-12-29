@@ -26,7 +26,7 @@ window.Ajuda = {
   mesa: [['bancada', 'Escolha um lugar plano na sua ilha. Perto dela, a tela Criar libera quase tudo.'], [null, 'Serve qualquer bancada, a sua ou a de outra ilha.']],
   carp: [['carp', 'Ponha os troncos nela e escolha quantas tábuas quer. Ela trabalha sozinha, mesmo com você longe.'], ['casa', 'As tábuas servem para a casa, a jangada, o cais e a cama.']],
   pedr: [['pedr', 'Ponha as pedras nela: cada 3 viram 1 bloco. Ela trabalha sozinha.'], ['casa', 'Os blocos são para a casa de pedra e para os portos maiores.']],
-  bau: [['bau', 'Chegue perto e abra. Toque em uma coisa para passar da mochila para o baú, ou do baú para a mochila.'], [null, 'Cada baú guarda só o que você puser nele. O que está no baú fica quando você cai.']],
+  bau: [['bau', 'Chegue perto e abra. Toque em uma coisa para passar da mochila para o baú, ou do baú para a mochila.'], [null, 'O baú que você cria vai para a mochila: toque nele para escolher o lugar na ilha. Se remover, ele volta para a mochila.'], [null, 'Cada baú guarda só o que você puser nele. O que está no baú fica quando você cai.']],
   lar: [['casa', 'Em Construir, ponha o piso, as paredes em volta, a porta e o telhado.'], [null, 'Casa fechada aumenta a sua vida máxima de 100 para 140.'], ['cama', 'Lá dentro cabem cama, baús e luzes. Dá para subir até 3 andares.']],
   cama: [['cama', 'Vai no piso do térreo, embaixo do telhado. Quando você cair, acorda ao lado dela.'], [null, 'Para um amigo morar na sua ilha, precisa ter uma cama sobrando.']],
   lampiao: [['luz', 'Vai na terra ou dentro de casa. Acende sozinho quando escurece.']],

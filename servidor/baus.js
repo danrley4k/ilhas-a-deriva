@@ -36,7 +36,7 @@ const GRUPOS = [
   { n: 'frutas e colheita', f: 1, l: ['coco', 'fruta', 'milho', 'mandioca', 'melancia', 'abobora', 'cenoura', 'batata'] },
   { n: 'carne, peixe e ovos', f: 1, l: ['carne', 'peixea', 'sardinha', 'robalo', 'baiacu', 'atum', 'dourado', 'ovo', 'leite', 'trufa'] },
   { n: 'comida pronta', f: 1, l: ['assada', 'queijo', 'ovof', 'omelete', 'sopa', 'jantar', 'torta', 'bolo'] },
-  { n: 'itens raros', f: 2, l: M.ITENS.filter(M.ehRaro) }, { n: 'equipamento', f: 2, l: [] }, { n: 'sementes', f: 2, l: [] }], GE = 7, GS = 8, grupoDe = k => max(0, GRUPOS.findIndex(g => g.l.includes(k)));
+  { n: 'móveis', f: 0, l: M.MOVI.map(k => 'm_' + k) }, { n: 'itens raros', f: 2, l: M.ITENS.filter(M.ehRaro) }, { n: 'equipamento', f: 2, l: [] }, { n: 'sementes', f: 2, l: [] }], GE = 8, GS = 9, grupoDe = k => max(0, GRUPOS.findIndex(g => g.l.includes(k)));
 // tudo o que está nos baús, separado por tipo: um tipo em cada baú, no baú que já tinha mais daquilo (apertar de novo não muda nada). Com menos baús que tipos, tipos parecidos dividem um. Devolve { baú: [tipos] }
 function separa(c) {
   const bs = acerta(c), l = ids(c), it = {}, se = {}, be = c.be || [], pesos = {}; if (!l.length) return {};

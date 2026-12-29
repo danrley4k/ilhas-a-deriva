@@ -1,7 +1,9 @@
 {
-  "id": "2026-12-28-parede",
+  "id": "2026-12-29-moveis",
   "t": [
-    "A parede de baixo não atravessa mais o piso do andar de cima",
-    "Se algo impede de tirar uma parede ou um piso, o jogo diz o que é: tocha, baú, cama"
+    "Móveis agora são itens: crie, leve na mochila e toque para colocar na ilha",
+    "Ao mudar um móvel de lugar, ele fica perto de você, até na escada",
+    "Dá para remover parede com coisas em cima: elas caem no chão como itens",
+    "Com a corda, dá para roubar animais de quem não é amigo nem do grupo"
   ]
 }
