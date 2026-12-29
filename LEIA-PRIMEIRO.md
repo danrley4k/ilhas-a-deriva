@@ -163,6 +163,15 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Ultra mais leve, sem perder beleza (0.8.3, 29/12/2026).** Medidor do dono na 0.8.2: nenhuma travada, mas ao girar caía de 88 para 65 a 75, com a placa passando de 6 para 8 a 9 ms.
+
+- Sombra: 5 amostras por ponto em vez de 13 (`SOFT_LOW`), no mesmo mapa de 4096. Foto contra foto: diferença média de 0,5 em 255, e um pouco mais nítida.
+- Reflexo do mar: um quadro sim, outro não no celular, como a Alta já fazia. O quadradinho das nuvens vai no quadro que sobra, para os dois não pesarem juntos. Na beira da tela, onde o reflexo antigo ainda não chegou, entra o céu.
+- Nuvens: 30 quadradinhos por segundo em vez de 56 (o mapa inteiro em 4,4 s) e a luz de dentro medida um passo sim, outro não. O ponto de partida do raio não é mais sorteado: sumiu a trama que aparecia nas nuvens.
+- Mar: a face da onda que olha para longe é segurada aos poucos (no mar de verdade ela fica atrás da crista). Sumiram as manchas azuis com contorno branco.
+- Barcos parados: conta da boia um quadro a cada 3 ou 4. `Mundo.onda` sem laços: mesmo resultado em 20 mil pontos, 10% mais rápida.
+- O Exame completo ganhou "o preparo das nuvens" e "os barcos", e diz o 1% pior.
+
 **Parada de 2 segundos (0.8.2, 29/12/2026).** Medidor do dono na 0.8.1, Ultra, Adreno 825: 88 a 96 FPS, quedas até 66, e **um quadro de 2021 ms** andando para o píer. A placa estava preparando um material pela primeira vez no meio do jogo (`casa_1`, que os barcos usam de longe, seis programas de uma vez). O mesmo ia acontecer com o chão das ilhas de neve e de vulcão.
 
 - `casa_teste()` agora mostra, atrás da tela de carregar, **tudo** o que as ilhas usam em cada qualidade (`g/aquece.json`, feito por `ferramentas/orig/aquece.gd`; rodar de novo quando `g/il` mudar) e desenha mesmo o que está fora da vista (`extra_cull_margin`).
@@ -173,7 +182,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 **Ultra nova, parte 1: céu com nuvens de verdade (0.8.0, 29/12/2026, pedido do dono).** Só na Ultra. As outras três continuam iguais às do navegador.
 
 - As nuvens são de volume (ruído em três dimensões, com a luz do sol ou da lua atravessando) e andam com o vento a 24 m/s, pelo relógio do servidor: duas pessoas veem o mesmo céu.
-- `nuvens.gd` + `sh/nuvemV.gdshader`: o céu inteiro é um mapa redondo de 1536 x 1536 (r luz direta, g luz espalhada, b luz do céu, a quanto tapa). É refeito um quadradinho de 128 por vez, 56 por segundo, para não pesar nem travar. São três mapas: dois prontos, misturados aos poucos na tela e empurrados pelo vento, e um sendo feito (uma volta a cada 2,4 s). Conferido quadro a quadro: a troca de mapa não dá salto.
+- `nuvens.gd` + `sh/nuvemV.gdshader`: o céu inteiro é um mapa redondo de 1536 x 1536 (r luz direta, g luz espalhada, b luz do céu, a quanto tapa). É refeito um quadradinho de 128 por vez, 30 por segundo, para não pesar nem travar. São três mapas: dois prontos, misturados aos poucos na tela e empurrados pelo vento, e um sendo feito (uma volta a cada 4,4 s). Conferido quadro a quadro: a troca de mapa não dá salto.
 - `sh/nuvens.gdshaderinc` põe as cores na hora (sol, poente, noite), então o mapa não precisa ser refeito quando a luz muda. `ceu_3` é a cúpula (estrelas, lua, sol e poente como na Alta, atrás das nuvens). `ceuR` faz um mapa pequeno (256) com a cor final, que o mar da Ultra (`mar_3`) usa para refletir as nuvens de verdade.
 - `g/nuvens.bin`: os ruídos, feitos por `ferramentas/orig/nuvens_ruido.py` e `nuvens_junta.gd`. `ceu_3` e `mar_3` nasceram de `ceu_2` e `mar_2`: mudança nestes dois precisa ser levada para lá.
 - Teste: `ultra_vistas` (fotos por hora, rumo e inclinação) e `nuvens_salto`. `cob=.3` fixa quanto de nuvem há; `nt=segundos` anda no tempo.

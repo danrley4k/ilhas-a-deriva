@@ -18,12 +18,12 @@ float luzT(highp vec3 p){float s=0.0,a=0.0,l=45.0;for(int i=0;i<5;i++){highp vec
 void fragment(){
 	highp vec2 p=(vP-0.5)*2.0/0.97;highp float r2=dot(p,p);COLOR=vec4(0.0);if(r2<1.09){
 	highp vec3 d=vec3(2.0*p.x,1.0-r2,2.0*p.y)/(1.0+r2);highp float dy=max(d.y,0.004),t0=dist(dy,B0),t1=dist(dy,T0),L=t1-t0,st=L/clamp(L/22.0,82.0,150.0);
-	highp vec2 px=floor(vP*uTm);highp float t=t0+st*(0.35+0.3*fract(52.9829189*fract(dot(px,vec2(0.06711056,0.00583715)))));float Tr=1.0,vz=9.0,md=smoothstep(200.0,60.0,st),lg=0.10*smoothstep(60.0,160.0,st);vec3 A=vec3(0.0);
+	highp float t=t0+st*0.5;float Tr=1.0,vz=9.0,o=0.0,no=0.0,md=smoothstep(200.0,60.0,st),lg=0.10*smoothstep(60.0,160.0,st);vec3 A=vec3(0.0);
 	for(int i=0;i<150;i++){if(t>t1||Tr<0.015)break;highp vec3 q=d*t;highp float al=dy*t+t*t*(1.0-dy*dy)/(2.0*RT);q.y=al;q.xz+=uV.xy;float h=(al-B0)/(T0-B0),f=max(0.0,forma(q.xz,h)-lg)/(1.0-lg);
 		// no ar limpo anda de três em três; ao achar nuvem, volta e segue devagar
-		if(vz>6.0){if(f>0.0){vz=0.0;t-=st*2.0;}else t+=st*3.0;continue;}
+		if(vz>6.0){if(f>0.0){vz=0.0;no=0.0;t-=st*2.0;}else t+=st*3.0;continue;}
 		if(f>0.0){vz=0.0;float m=texture(uM,vec3(q.x,q.y+uMi,q.z)/772.727).r*mix(0.48,0.24,smoothstep(0.0,0.35,h))*md*(1.0-f);f=(f-m)/(1.0-m);
-			if(f>0.0){float o=luzT(q)*SG,Ts=exp(-f*SG*st),I=Tr*(1.0-Ts);
+			if(f>0.0){if(no<0.5){o=luzT(q)*SG;no=2.0;}no-=1.0;float Ts=exp(-f*SG*st),I=Tr*(1.0-Ts);
 				A+=I*vec3(exp(-o)*(1.0-0.55*exp(-f*9.0)),0.62*exp(-0.30*o)+0.38*exp(-0.07*o),mix(0.55,1.0,smoothstep(0.0,0.7,h))*mix(1.0,0.78,f));Tr*=Ts;}}
 		else vz+=1.0;
 		t+=st;}

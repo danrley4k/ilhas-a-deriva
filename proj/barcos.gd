@@ -139,17 +139,18 @@ func flutua(b:Barco,dt:float,perto:bool)->void:
 					else:b.vr+=(-1 if i>1 else 1)*.10*F
 				b.qa[i]=qq[i]
 	# convés seco: onde a onda passaria por cima, a água não é desenhada
-	b.sc=null;if maxf(maxf(a-b.fy+sin(b.fp)*e1,q-b.fy-sin(b.fp)*e1),maxf(maxf(l-b.fy-sin(b.fr)*e2,r-b.fy+sin(b.fr)*e2),m-b.fy))>K.a-.45:
+	scM=true;b.sc=null;if maxf(maxf(a-b.fy+sin(b.fp)*e1,q-b.fy-sin(b.fp)*e1),maxf(maxf(l-b.fy-sin(b.fr)*e2,r-b.fy+sin(b.fr)*e2),m-b.fy))>K.a-.45:
 		var D=Vector2(x-jogo.cam.position.x,z-jogo.cam.position.z).length();if D<90:b.sc=[D,Vector4(x,z,s,c),Vector4(K.l,K.c,b.fy+K.a,1.0 if na and K.tipo>1 else 0.0),Vector2(-tan(b.fp),tan(b.fr))]
 func seca()->void:
-	var mt=jogo.mar.material_override;if mt==null:return
+	if not scM:return      # nenhum barco foi refeito neste quadro
+	scM=false;var mt=jogo.mar.material_override;if mt==null:return
 	var seco=[];for b in tds:if b.sc!=null and b.on:seco.append(b.sc)
 	var n=mini(3,seco.size());if n>1:seco.sort_custom(func(a,b):return a[0]<b[0])
 	if n==0 and nS==0:return
 	nS=n;mt.set_shader_parameter("uSec",float(n));var A=PackedVector4Array();var B=PackedVector4Array();var C=PackedVector2Array()
 	for i in 3:A.append(seco[i][1] if i<n else Vector4.ZERO);B.append(seco[i][2] if i<n else Vector4.ZERO);C.append(seco[i][3] if i<n else Vector2.ZERO)
 	mt.set_shader_parameter("uSeA",A);mt.set_shader_parameter("uSeB",B);mt.set_shader_parameter("uSeC",C)
-var nS:=0
+var nS:=0;var scM:=true
 # a onda bate no casco. i: 0 na proa, 1 e 2 nos lados; F: força
 func batida(b:Barco,s:float,c:float,i:int,F:float)->void:
 	var K=b.K;var na=K.nau;var x=b.x;var z=b.z;var v=b.v;var D=Vector2(x-jogo.pos.x,z-jogo.pos.z).length();if D>70:return
@@ -600,7 +601,8 @@ func quadro(dt:float,pos:Vector3)->void:
 		else:b.raiz.visible=false
 		if not bordo:b.inc=0;b.s=0.0
 		else:jogo.pos=Vector3(b.x,b.y+.2,b.z);jogo.yaw=b.yaw
-		if b.K.nau==0 and b.D<60:ossos(dt)
+		if b.K.nau==0 and b.D<60:
+			dO+=dt;kO+=1;if bordo or b.D<9 or kO%2==0:ossos(dO);dO=0.0
 	else:b.raiz.visible=false;if bordo:bordo=false
 	# o vento na vela, igual em todos os barcos
 	var rz_=rajada(b.x,b.z);vz=lerpf(vz,rz_,1-exp(-dt*(5.0 if rz_>vz else 1.6)));var vp=.3+.7*maxf(0,cos(vento-b.yaw))+.55*vz
@@ -612,7 +614,7 @@ func quadro(dt:float,pos:Vector3)->void:
 		if absf(o.v)>.3:mex=true
 		if absf(o.x-pos.x)<44 and absf(o.z-pos.z)<44:viz.append(o)
 	mostra_porao();lemes(dt);seca();foi_ghost();ag.quadro(dt);espuma(dt);if tremor>0:tremor-=dt
-var tds:=[];var mex:=false;var vpA:=-9.0;var tE:=0.0;var tLu:=0.0;var tEs:=0.0;var kEs:=0
+var tds:=[];var dO:=0.0;var kO:=0;var mex:=false;var vpA:=-9.0;var tE:=0.0;var tLu:=0.0;var tEs:=0.0;var kEs:=0
 func rajada(x:float,z:float)->float:
 	var r=jogo.rj;if r.w<.01:return 0.0
 	var q=x*r.x+z*r.y-r.z;return r.w*Mundo.ss(7,0,q)*Mundo.ss(-48,-5,q)
@@ -631,7 +633,7 @@ func outro(P,code:int,ve:int,cr:int,x:float,z:float,yaw:float,v:float,dt:float,l
 # a conta da boia é cara (cinco ondas): fora do barco em que se está, uma vez a cada tantos quadros. No meio, ele segue com a velocidade que tinha. Devolve se mudou de lugar
 func boia(b:Barco,dt:float,perto:bool,sempre:=false)->bool:
 	b.acu+=dt;b.soq2+=1
-	if not sempre and b.fn>=0 and b.soq2%(2 if b.D<25 else 3 if b.D<90 else 6 if b.D<160 else 10):
+	if not sempre and b.fn>=0 and b.soq2%(3 if b.D<25 else 4 if b.D<90 else 7 if b.D<160 else 12):
 		if b.D>90:return false
 		b.y=b.fy+b.vy*b.acu;b.ap=b.vp*b.acu;b.ar=b.vr*b.acu;return true
 	flutua(b,b.acu,perto);b.acu=0;b.ap=0;b.ar=0;b.y=b.fy;return true

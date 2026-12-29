@@ -142,14 +142,12 @@ func onda(x:float,z:float,t:float,liso:=false)->float:
 	var ws=praia(x,z,d);var s=ps;var ab=uma*ss(5,11.5,d)*sqrt(maxf(0.0,1.0-ws));var G=1.0+ab*(.5+.55*sin(x*.017+z*.013-t*.13));var y=0.0;var E=0.0;var qx=x;var qz=z
 	if ab>0.0:
 		var b0=x*.049+z*.049-t*.825;var b=b0-.28*sin(b0);var B=.80*ab*G;E=exp(1.5*sin(b)-1.5);var g=3.0*B*3.158*cos(b)*E*(1.0-.28*cos(b0));y=B*(E-.367)*2.105;qx-=g*.049;qz-=g*.049
-	for i in 4:
-		var o=OND[i];var A=o[0]*((f1 if i>1 else 1.0+.5*ab) if i else G)*(1.0-.8*ws)
-		if A:y+=A*(exp(1.2*sin(qx*o[1]+qz*o[2]-t*o[3])-1.2)-.42)*2.2
+	# as mesmas de OND e TEM, uma por uma: em laço custava quase o dobro
+	var am=2.2*(1.0-.8*ws);y+=am*(.30*G*(exp(1.2*sin(qx*.1+qz*.046-t*1.04)-1.2)-.42)+.19*(1.0+.5*ab)*(exp(1.2*sin(qx*-.052+qz*.129-t*1.17)-1.2)-.42))
+	if f1>0.0:y+=am*f1*(.11*(exp(1.2*sin(qx*.205+qz*.163-t*1.6)-1.2)-.42)+.06*(exp(1.2*sin(qx*.36-qz*.33-t*2.19)-1.2)-.42))
 	if ab>.01:
-		var r=.55+.75*E
-		for i in 3:
-			var o=TEM[i];var A=o[0]*ab*r*(f1 if i else 1.0-ss(MH*.9,MH*1.5,D))
-			if A:y+=A*(exp(1.5*sin(qx*o[2]+qz*o[3]-t*o[4])-1.5)-.367)*2.105
+		var r=(.55+.75*E)*ab*2.105;y+=r*.32*(1.0-ss(MH*.9,MH*1.5,D))*(exp(1.5*sin(qx*.1333+qz*.0679-t*1.211)-1.5)-.367)
+		if f1>0.0:y+=r*f1*(.17*(exp(1.5*sin(qx*.0834+qz*.2172-t*1.511)-1.5)-.367)+.05*(exp(1.5*sin(qx*.2912+qz*.2276-t*1.904)-1.5)-.367))
 	y*=k;var li=ss(3,7,d) if liso else 1.0
 	if ws>=.003 and d>-1.5 and li>0.0:
 		var r=maxf(s,0.0);var ph=fasq(x-pox*r,z-poz*r);var lo=1.0+maxf(s-8.0,0.0)*.05;var sc=.42*(1.0-pow(maxf(d,0.0)/2.3,1.176)) if d<2.3 else (2.3-minf(s,8.0)*.3)/4.65-1.29*log(lo);var cc=t*.135+ph*.24;var q=cc-sc;var n=floorf(q+.5);var e=q-n;var fu=ss(10,27,s);var fo=ss(25,85,s);var sn=sin(n*2.4+ph*1.3);var R_=(3.8*uma)*lerpf(.6,1.0,ss(20,70,s));var L=minf(.2+.126*r,1.75*lo)

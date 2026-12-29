@@ -140,7 +140,7 @@ func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
 func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
 func ajusta()->void:
 	Engine.max_fps=60 if cfg.lim else 0;AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
-	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if celq() or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if s==2 and ultra() else RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
+	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if celq() or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
 	sol.directional_shadow_max_distance=90 if s==2 and ultra() else([46,46,56] if cel else[56,56,74])[s]
 	if cena:il.sombras(cena)
 	for n in il.nos.values():if n.perto:il.sombras(n.perto)
@@ -546,7 +546,7 @@ func reflexo(ja:=false)->void:
 		return
 	var v=get_viewport().get_visible_rect().size*ui.esm*(.7 if ultra() else .5);var tm=Vector2i(maxi(64,roundi(v.x)),maxi(64,roundi(v.y)));if esp.size!=tm:esp.size=tm;ja=true
 	espN+=1
-	if (celq() or junta)and espN%2 and not ja and espN>2:return      # como no jogo: no celular a imagem do reflexo é refeita um quadro sim, outro não
+	if (cel or junta)and espN%2 and not ja and espN>2:return      # como no jogo: no celular a imagem do reflexo é refeita um quadro sim, outro não. Na Ultra, as nuvens são feitas no quadro que sobra (nuvens.gd)
 	if espN<2:mt.set_shader_parameter("uR",esp.get_texture())
 	var f=-cam.global_basis.z;var p=cam.global_position;camR.position=Vector3(p.x,-p.y,p.z);camR.look_at(camR.position+Vector3(f.x,-f.y,f.z));var o=cam.frustum_offset
 	if cam.projection==Camera3D.PROJECTION_FRUSTUM:camR.set_frustum(cam.size,Vector2(o.x,-o.y),cam.near,cam.far)
@@ -611,7 +611,7 @@ func exame()->void:
 		gd.visible=on;if on:des.erase("bichos")
 		else:des.bichos=1
 	var viz=[];for n in il.nos.values():if area==null or n.I!=area:viz.append(n.raiz)
-	var A=[["a sombra",func(on):sol.shadow_enabled=on and sombra],["as bordas lisas",func(on):vp.msaa_3d=Viewport.MSAA_4X if on and cfg.aa else Viewport.MSAA_DISABLED],["o reflexo no mar",func(on):cfg.re=er and on;reflexo(true)],["o mar",func(on):mar.visible=on],["o céu e as nuvens",func(on):ceu.visible=on;nuv.visible=on and not nvs.on;nvs.parado=not on],["o chão",func(on):vis_.call(ch,on)],["o capim, as plantas e as árvores",func(on):vis_.call(pl,on)],["as casas",func(on):vis_.call(nos_.call(cs.ob),on)],["as obras",func(on):vis_.call(nos_.call(cs.ob_.ob),on)],["as coisas da casa",func(on):vis_.call(nos_.call(cs.ob_.co),on)],["a muralha",func(on):vis_.call(nos_.call(cs.ob_.mu),on)],["as ilhas vizinhas",func(on):vis_.call(viz,on)],["os animais",bi_],["os barcos",func(on):br.visible=on],["as outras pessoas",func(on):gt.visible=on],["os nomes",func(on):ui.nomes.visible=on],["os botões",func(on):ui.pai.visible=on],["o medidor",func(on):ui.mc.visible=on]]
+	var A=[["a sombra",func(on):sol.shadow_enabled=on and sombra],["as bordas lisas",func(on):vp.msaa_3d=Viewport.MSAA_4X if on and cfg.aa else Viewport.MSAA_DISABLED],["o reflexo no mar",func(on):cfg.re=er and on;reflexo(true)],["o mar",func(on):mar.visible=on],["o preparo das nuvens",func(on):nvs.parado=not on],["o céu e as nuvens",func(on):ceu.visible=on;nuv.visible=on and not nvs.on;nvs.parado=not on],["o chão",func(on):vis_.call(ch,on)],["o capim, as plantas e as árvores",func(on):vis_.call(pl,on)],["as casas",func(on):vis_.call(nos_.call(cs.ob),on)],["as obras",func(on):vis_.call(nos_.call(cs.ob_.ob),on)],["as coisas da casa",func(on):vis_.call(nos_.call(cs.ob_.co),on)],["a muralha",func(on):vis_.call(nos_.call(cs.ob_.mu),on)],["as ilhas vizinhas",func(on):vis_.call(viz,on)],["os animais",bi_],["os barcos",func(on):br.visible=on],["as outras pessoas",func(on):gt.visible=on],["os nomes",func(on):ui.nomes.visible=on],["os botões",func(on):ui.pai.visible=on],["o medidor",func(on):ui.mc.visible=on]]
 	var R_=[];var bas=await mede_.call(1.2,.6);var b0=bas;var i=0
 	for x in A:
 		if exa.has("fim"):break

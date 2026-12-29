@@ -1,7 +1,7 @@
 class_name Nuvens extends Node
 # as nuvens da Ultra: de volume, com a luz atravessando, andando com o vento. O céu inteiro é um mapa redondo (sh/nuvemV.gdshader), feito um quadradinho por vez, sem parar o jogo.
 # São três mapas: dois prontos, que se misturam aos poucos na tela, e um sendo feito. No meio, cada um é empurrado pelo vento, e por isso elas andam sem salto (sh/nuvens.gdshaderinc)
-const LADO=1536;const QD=128;const VEL=24.0;const REP=17000.0;const POR_S=56.0      # lado do mapa e do quadradinho em pontos; vento lá em cima em m/s; de quanto em quanto o desenho se repete; quadradinhos por segundo
+const LADO=1536;const QD=128;const VEL=24.0;const REP=17000.0;const POR_S=30.0      # lado do mapa e do quadradinho em pontos; vento lá em cima em m/s; de quanto em quanto o desenho se repete; quadradinhos por segundo
 var jogo;var V:=[];var R:=[];var mt:ShaderMaterial=null;var on:=false
 var qds:=[];var of:=[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO];var A:=0;var B:=1;var C:=2;var k:=0;var ac:=0.0;var rod:=false
 var pq:=SubViewport.new();var mr:ShaderMaterial=null;var tR:=0;var ceu:ShaderMaterial=null;var parado:=false;var chaos:=[]
@@ -59,6 +59,7 @@ func quadro(dt:float)->void:
 		rod=false;var a=A;A=B;B=C;C=a;k=0;comeca(C,t)
 	else:
 		ac+=minf(dt*POR_S,1.0)
-		if ac>=1.0:
+		# no celular o reflexo do mar é refeito um quadro sim, outro não: o quadradinho vai no quadro que sobra, para os dois não pesarem juntos
+		if ac>=1.0 and not(jogo.cel and jogo.cfg.re and jogo.espN%2):
 			ac-=1.0;R[C].position=qds[k];R[C].size=Vector2(QD,QD);V[C].render_target_update_mode=SubViewport.UPDATE_ONCE;k+=1;if k>=qds.size():rod=true
 	poe(t);tR+=1;if tR%6==0:espelho()
