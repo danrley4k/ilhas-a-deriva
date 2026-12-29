@@ -53,7 +53,7 @@ func fecha()->void:
 	quedas.append("; ".join(c));if quedas.size()>40:quedas.remove_at(0)
 	ultima=("%d para %d"%[roundi(q.nor),roundi(m.f)] if q.cai else "travou %d ms"%roundi(q.x))+(", "+" e ".join(mv) if mv.size() else ", parado");q=null
 func texto()->String:
-	return "Medidor (Godot)\n%s Qualidade %s, distância %d%%, tela de %d Hz.\nAgora: jogo %s, desenho %s, placa %s ms, %d mil tri, %d peças, memória %d MB.\nQuedas: %d\n"%[jogo.sobre(),jogo.UN[jogo.cfg.q],jogo.cfg.dist,roundi(hz),n1(aJ),n1(aD),n1(aP),roundi(tri/1000.0),pc,roundi(mem),quedas.size()]+"\n".join(quedas)
+	return "Medidor (Godot)\n%s Qualidade %s, distância %d%%, tela de %d Hz.\nAgora: jogo %s, desenho %s, placa %s ms, %d mil tri, %d peças, memória %d MB.\nQuedas: %d\n"%[jogo.sobre(),jogo.UN[jogo.qi()],jogo.cfg.dist,roundi(hz),n1(aJ),n1(aD),n1(aP),roundi(tri/1000.0),pc,roundi(mem),quedas.size()]+"\n".join(quedas)
 func _draw()->void:
 	if not liga() or jogo.vis!=null or jogo.tst!=null:return
 	var r:Rect2=ui.ret_med();var p=r.position;var e=ui.esc;var W=r.size.x-18;var y=p.y+34;var alvo=1000.0/minf(hz,60.0 if jogo.cfg.lim else hz);var teto=maxf(alvo*3.2,34.0);var gh=34.0

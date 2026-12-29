@@ -20,15 +20,15 @@ func dpr()->float:
 	if not toque:return 1.0
 	var d=DisplayServer.screen_get_dpi()/160.0;return clampf(d,1.0,4.0)
 # as resoluções de cada qualidade, como no jogo do navegador (AJ.res, em jogo.js): pontos desenhados para cada ponto da página. A automática começa na primeira e desce se a placa não der conta
-const NIVC=[[1.5,1.3,1.15,1.0,.85,.72],[1.5,1.3,1.15,1.0],[2.0,1.75,1.5,1.3]]
-const NIVP=[[1.3,1.0,.8],[2.0,1.6,1.3,1.0,.8],[2.0,1.6,1.3,1.0,.8]]
+const NIVC=[[1.5,1.3,1.15,1.0,.85,.72],[1.5,1.3,1.15,1.0],[2.0,1.75,1.5,1.3],[2.5,2.25,2.0,1.75,1.5]]
+const NIVP=[[1.3,1.0,.8],[2.0,1.6,1.3,1.0,.8],[2.0,1.6,1.3,1.0,.8],[2.0,1.6,1.3,1.0]]
 func nivs(q:int)->Array:
 	var d=dpr();var r=[]
 	for v in(NIVC if toque else NIVP)[q]:
 		var e=minf(1.0,v/d);if r.is_empty() or e<r[-1]-.01:r.append(e)
 	return r
 func nitidez()->void:
-	var q=int(jogo.cfg.q);var N=nivs(q);var e=1.0 if jogo.cfg.nit==2 else N[-1] if jogo.cfg.nit==0 else N[clampi(int(jogo.cfg["nv%d"%q]),0,N.size()-1)]
+	var q=jogo.qi();var N=nivs(q);var e=1.0 if jogo.cfg.nit==2 else N[-1] if jogo.cfg.nit==0 else N[clampi(int(jogo.cfg["nv%d"%q]),0,N.size()-1)]
 	if absf(get_viewport().scaling_3d_scale-e)>.001:get_viewport().scaling_3d_scale=e
 	esm=e
 func mede()->void:
@@ -124,6 +124,7 @@ func _pinta()->void:
 	var n=maxi(jogo.rd.on,1);var t="%d jogando"%n;var o=E.onJ.r;var w=larg(fb,t,13)+34;var x0=E.vida.r.end.x+6;var x1=E.menuB.r.position.x-6;if w>x1-x0:t=str(n);w=larg(fb,t,13)+34
 	var b=Rect2(clampf(LW/2-w/2,x0,maxf(x0,x1-w)),o.position.y,w,22);caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
 	for k in["menuB","joy","bBate","bPula"]:_quad(k,.92 if aperta==k else 1.0)
+	if jogo.nova!="":var z=(E.menuB.r.position+Vector2(E.menuB.r.size.x-5,5))*esc;pai.draw_circle(z,6.5*esc,Color.WHITE);pai.draw_circle(z,5*esc,Color("f0693f"))
 	if E.has("bola"):
 		var e=E.bola;pai.draw_texture_rect_region(tex,Rect2((e.c.position+Vector2(joy.x,-joy.y)*36.0)*esc,e.c.size*esc),e.a)
 	if jogo.dor>0:pai.draw_rect(Rect2(0,0,LW*esc,LH*esc),Color(.75,.05,.02,clampf(jogo.dor,0,1)*.28))
@@ -175,7 +176,7 @@ func _pinta_med()->void:
 	if jogo.vis!=null:pinta_av();return
 	var g=jogo.tst;var r=ret_med()
 	if g!=null:
-		var t="Teste de FPS: %s"%jogo.UN[g.q];var w=maxf(230,larg(fb,t,15)+36);var q=Rect2(LW/2-w/2,LH*.16,w,52);caixa(med,q,Color("04202c",.86),14);texto(med,fb,Vector2(LW/2-larg(fb,t,15)/2,q.position.y+21),t,15,Color("ffe27a"));var k=clampf((g.q+g.t/jogo.SEG)/3.0,0,1);caixa(med,Rect2(q.position.x+16,q.position.y+32,w-32,8),Color(1,1,1,.18),4);caixa(med,Rect2(q.position.x+16,q.position.y+32,maxf(8,(w-32)*k),8),Color("f5b861"),4)
+		var t="Teste de FPS: %s"%jogo.UN[g.q];var w=maxf(230,larg(fb,t,15)+36);var q=Rect2(LW/2-w/2,LH*.16,w,52);caixa(med,q,Color("04202c",.86),14);texto(med,fb,Vector2(LW/2-larg(fb,t,15)/2,q.position.y+21),t,15,Color("ffe27a"));var k=clampf((g.q+g.t/jogo.SEG)/g.de,0,1);caixa(med,Rect2(q.position.x+16,q.position.y+32,w-32,8),Color(1,1,1,.18),4);caixa(med,Rect2(q.position.x+16,q.position.y+32,maxf(8,(w-32)*k),8),Color("f5b861"),4)
 	if not jogo.cfg.fps and g==null:pinta_av();return
 	med.draw_style_box(cx,Rect2(r.position*esc,r.size*esc));var p=r.position;if ign>0:_txt(med,fn,p+Vector2(9,21),"Medindo...",13,Color("ffe27a"));linha2(p);pinta_av();return
 	_txt(med,ft,p+Vector2(9,21),str(fA),19,Color("ffe27a"));var x=9+ft.get_string_size(str(fA),HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+4
@@ -183,9 +184,9 @@ func _pinta_med()->void:
 	if not(mc.liga() and tl!="ini"):linha2(p)
 	pinta_av()
 func linha2(p:Vector2)->void:
-	if tl!="ini":_txt(med,fn,p+Vector2(9,42),"Qualidade: "+jogo.UN[jogo.cfg.q],11.5,Color("9fd8e6"))
+	if tl!="ini":_txt(med,fn,p+Vector2(9,42),"Qualidade: "+jogo.UN[jogo.qi()],11.5,Color("9fd8e6"))
 	else:
-		_txt(med,fn,p+Vector2(9,42),"Configurações",12.5,Color("fff6e2"));_txt(med,fn,p+Vector2(104,42),jogo.UN[jogo.cfg.q]+"  >",11.5,Color("9fd8e6"))
+		_txt(med,fn,p+Vector2(9,42),"Configurações",12.5,Color("fff6e2"));_txt(med,fn,p+Vector2(104,42),jogo.UN[jogo.qi()]+"  >",11.5,Color("9fd8e6"))
 func pinta_av()->void:
 	if avT<=0 or av=="":return
 	var L=quebra(fb,avP,13.5,minf(LW-60,380)) if avP!="" else [];var w=larg(ft,av,19);for l in L:w=maxf(w,larg(fb,l,13.5))

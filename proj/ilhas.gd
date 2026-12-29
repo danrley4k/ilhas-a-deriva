@@ -1,6 +1,6 @@
 class_name Ilhas extends Node3D
 # as ilhas na tela: cada uma tem o modelo de perto (árvore por árvore) e o de longe (grupo M, do meio, e F, do fundo)
-var jogo;var M:Mundo;var Q:=1;var pre:={}      # pre: cenas já lidas
+var jogo;var M:Mundo;var Q:=1;var modo:=-1;var pre:={}      # pre: cenas já lidas
 class No extends RefCounted:
 	var I;var raiz:Node3D;var longe:Node3D;var perto:Node3D;var fase:=-1;var mapa:={};var pede:=""
 var nos:={}
@@ -12,7 +12,9 @@ func lista(perto_de:Vector3)->Array:
 			r.append(cam(I.id,Q,false));if dist(I,perto_de)<LON():r.append(cam(I.id,Q,true))
 	return r
 static func dist(I,p:Vector3)->float:return Vector2(p.x-I.x,p.z-I.z).length()-I.m.r
-func LON()->float:return(95.0 if Q==0 else 120.0)*maxf(jogo.kD(),.5)
+# até onde a ilha é a completa, com cada planta. Com a barra de distância acima de 100% só cresce até onde o capim aparece: além disso, a de longe é igual aos olhos e tem 20 vezes menos triângulos
+func LON()->float:
+	var b=95.0 if Q==0 else 120.0;var k=jogo.kD();return b*maxf(k,.5) if k<1 else maxf(b,jogo.capim_ate()+10.0)
 func LON2()->float:return maxf(170.0,380.0*jogo.pxd())
 func some()->float:return 430.0 if Q==0 else 545.0
 func cena(c:String)->Node3D:
@@ -22,15 +24,48 @@ func tira(i:int)->void:
 	if nos.has(i):nos[i].raiz.queue_free();nos.erase(i)
 func limpa()->void:
 	for i in nos.keys():tira(i)
-	pre.clear()
+	pre.clear();pic.clear()
 func poe(I)->void:
 	tira(I.i)
 	if I.m==null:return
 	var n=No.new();n.I=I;n.raiz=Node3D.new();n.raiz.position=Vector3(I.x,-I.sink,I.z);n.longe=cena(cam(I.id,Q,false));n.raiz.add_child(n.longe);add_child(n.raiz);nos[I.i]=n
 	# o píer e o baú fazem parte da ilha de quem mora nela
+# grupos de plantas em pedaços menores: a placa só recebe o pedaço que aparece na tela. Divide ao meio, pelo lado maior, enquanto o pedaço tiver muito triângulo. As plantas mostradas são as mesmas de antes
+var pic:={}
+func pica(r:Node3D)->void:
+	for k in r.get_children():
+		if not(k is MultiMeshInstance3D and k.has_meta("lo")) or k.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:continue
+		var mm:MultiMesh=k.multimesh
+		if not pic.has(mm):pic[mm]=corta(mm,k.get_meta("lo"),k.get_meta("ix") if k.has_meta("ix") else null)
+		var P=pic[mm];if P==null:continue
+		var lo=k.get_meta("lo")
+		for p in P:
+			var o=MultiMeshInstance3D.new();o.multimesh=p[0];o.material_override=k.material_override;o.cast_shadow=k.cast_shadow;o.layers=k.layers;o.transform=k.transform;o.set_meta("lo",[lo[0],lo[1],0]);if p[1]!=null:o.set_meta("ix",p[1])
+			r.add_child(o)
+		r.remove_child(k);k.queue_free()
+func corta(mm:MultiMesh,lo:Array,ix):
+	var n=jogo.quantas(lo,mm.instance_count);var tr=mm.mesh.surface_get_array_index_len(0)/3
+	var lim=2400 if jogo.ultra() else 900      # na Ultra há tanta planta que pedaço pequeno viraria peça demais para o processador
+	if n*tr<lim*1.5 or n<4:return null
+	var bf=mm.buffer;var w=bf.size()/mm.instance_count;var P=[];var pilha=[range(n)]
+	while pilha.size():
+		var l=pilha.pop_back();var a=Vector2(1e9,1e9);var b=-a
+		for i in l:var v=Vector2(bf[i*w+3],bf[i*w+11]);a=a.min(v);b=b.max(v)
+		var d=b-a
+		if l.size()*tr>lim and l.size()>3 and maxf(d.x,d.y)>4.0:
+			var e=3 if d.x>d.y else 11;var m=(a.x+b.x)/2 if d.x>d.y else (a.y+b.y)/2;var A=[];var B=[]
+			for i in l:
+				if bf[i*w+e]<m:A.append(i)
+				else:B.append(i)
+			pilha.append(A);pilha.append(B);continue
+		var q=MultiMesh.new();q.transform_format=MultiMesh.TRANSFORM_3D;q.use_colors=mm.use_colors;q.use_custom_data=mm.use_custom_data;q.mesh=mm.mesh;q.instance_count=l.size();var f=PackedFloat32Array();var x=PackedInt32Array()
+		for i in l:
+			f.append_array(bf.slice(i*w,i*w+w));if ix!=null:x.append(ix[i])
+		q.buffer=f;P.append([q,x if ix!=null else null])
+	return P if P.size()>1 else null
 func aproxima(n:No)->void:
 	if n.perto:return
-	jogo.fiz("ilha %d entrou de perto"%n.I.id);n.perto=cena(cam(n.I.id,Q,true));n.raiz.add_child(n.perto);n.mapa={}
+	jogo.fiz("ilha %d entrou de perto"%n.I.id);n.perto=cena(cam(n.I.id,Q,true));pica(n.perto);n.raiz.add_child(n.perto);n.mapa={}
 	for k in n.perto.get_children():
 		if k.has_meta("ix"):
 			var x=k.get_meta("ix");for j in x.size():

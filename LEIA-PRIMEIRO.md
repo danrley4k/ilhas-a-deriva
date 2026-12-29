@@ -111,7 +111,13 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - `medidor.gd`: medidor completo com a lista das quedas, para copiar. Quem fizer algo pesado durante o jogo chama `jogo.fiz("o que foi")`, e o medidor junta com a queda.
 - `raio_x()`: no fim do teste de FPS, se a Média ou a Alta ficar abaixo de 57, mede quanto cada parte custa naquele aparelho. Vai só no texto copiado.
 
-**Regra do dono (28/12): "a placa não gastar nada à toa".** Combinado para a parte 4: casa em pedaços; móveis e baús de cada andar juntos com o andar, e só desenhados quando dá para ver (dentro, perto da escada, ou de fora e perto); piso desenhado antes da terra; capim embaixo do piso removido. Ainda à toa hoje: de 60 a 75% dos triângulos das plantas enviadas estão fora da tela (grupos de 10 a 20 m em `conv3.py`), e 10% do chão fica tão fundo que a água esconde.
+**Ultra (0.3.5, 29/12/2026).** Quarta qualidade, só no aplicativo e só em placa forte (`forte()`). Usa os modelos da Alta (`cfg.q` 2 com `cfg.ul`; `qi()` dá 0 a 3): árvores, plantas, pedras e enfeites caprichados até 50 m, capim completo, sombra de 4096 até 90 m, mar do computador, reflexo em todo quadro. **Regra do dono: na Ultra não entra corte que mexa no visual.** Modelo novo tem três versões e a Ultra usa a da Alta.
+
+**Queda de 120 para 95 no Adreno 825 (Alta, nitidez máxima, distância 200%):** era a ilha vizinha inteira, completa, a 185 m (107 mil triângulos). `Ilhas.LON()` agora só passa de 120 m até onde o capim aparece. `Ilhas.pica()` divide os grupos de plantas pesados em pedaços, para a placa receber só o da tela. O aplicativo aberto procura versão nova a cada 5 minutos e só avisa (`olha_nova()`).
+
+**Regra do dono (28/12): "a placa não gastar nada à toa".** Combinado para a parte 4: casa em pedaços; móveis e baús de cada andar juntos com o andar, e só desenhados quando dá para ver (dentro, perto da escada, ou de fora e perto); piso desenhado antes da terra; capim embaixo do piso removido. Ainda à toa hoje: 10% do chão fica tão fundo que a água esconde.
+
+**Ordem nova, combinada em 29/12:** entrada com Google → casas grandes → animais → barcos, para testar cedo o jogo pesado nos dois celulares do dono. Depois, o que falta das partes 2, 3, 6, 7 e 8.
 
 **Falta:** o resto do jogo, uma atualização por parte (APK novo só quando o item 5b pedir):
 

@@ -2,7 +2,7 @@ class_name Painel extends Control
 # o menu do jogo, o teste de FPS, a tela de criar o personagem e os recados que pedem resposta
 var ui:Interface;var modo:="";var Y:=0.0;var its:=[];var rol:=0.0;var lim:=0.0;var cx:=Rect2();var corpo:=Control.new();var dn=null;var res:=[];var rodape:="";var copiado:=0.0;var raio:="";var msg={};var atz:="";var aba:=1;var livre=null;var falta:=false;var campo:=LineEdit.new();var tN:=0.0;var tec:=0.0
 const AR=Color("ffe3ae");const TX=Color("fdf3e0");const ESC=Color("2b1606")
-const DQ=["Mais fluida: sombra simples embaixo de cada coisa, menos capim e água mais simples.","Sombras de verdade, árvores e capim completos e água com luz e espuma.","Sombras macias, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa."]
+const DQ=["Mais fluida: sombra simples embaixo de cada coisa, menos capim e água mais simples.","Sombras de verdade, árvores e capim completos e água com luz e espuma.","Sombras macias, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa.","Para celular muito forte. Árvores, plantas e pedras caprichadas até 50 metros, mais capim, sombras mais finas e longe, e reflexo em todo quadro."]
 func _init()->void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE;corpo.mouse_filter=Control.MOUSE_FILTER_IGNORE;corpo.clip_contents=true;add_child(corpo);corpo.draw.connect(_pinta);visible=false
 	campo.max_length=14;campo.placeholder_text="Seu nome no jogo";campo.context_menu_enabled=false;campo.visible=false;campo.virtual_keyboard_enabled=true;corpo.add_child(campo);campo.text_changed.connect(func(t):
@@ -36,7 +36,8 @@ func monta()->void:
 			o.r=Rect2((i%n)*(q+8),Y,q,h);its.append(o);i+=1
 			if i%n==0 or i==l.size():Y+=h+8
 	if modo=="cfg":
-		tit.call("Qualidade do gráfico");seg.call(["Leve","Média","Alta"],c.q,func(i):g.muda("q",i));Y+=6;txt.call(DQ[c.q]);Y+=10
+		if g.nova!="":linha.call([{"k":"bt","t":"Atualizar agora para a versão "+g.nova,"on":true,"f":func():g.velho(true)}]);Y+=4
+		tit.call("Qualidade do gráfico");seg.call(["Leve","Média","Alta","Ultra"] if g.forte() else["Leve","Média","Alta"],g.qi(),func(i):g.muda("q",i));Y+=6;txt.call(DQ[g.qi()]);Y+=10
 		linha.call([{"k":"bt","t":"Fazer o teste de FPS","on":true,"f":func():g.teste_fps()}]);Y+=6
 		tit.call("Sombras");seg.call(["Baixa","Média","Alta"],g.nsom(),func(i):g.muda("s",i));Y+=12
 		tit.call("Nitidez");seg.call(["Menor","Automática","Máxima"],c.nit,func(i):g.muda("nit",i));Y+=6;txt.call("Automática: igual à do navegador. Baixa sozinha se o jogo pesar e volta quando sobra." if c.nit==1 else "Máxima: todos os pontos da tela. É a que mais pesa." if c.nit==2 else "Menor: a mais leve, com a imagem menos nítida.");Y+=10
