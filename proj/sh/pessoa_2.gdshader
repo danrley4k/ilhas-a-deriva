@@ -16,7 +16,7 @@ void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vH=dot(NORMAL,VIEW_M
   else if(tP==14){float f=texture(uN,vec2(vGr.x*3.1+vGr.z*2.3,vGr.y*3.7)).a,g=0.5+0.5*sin((vGr.y*2.0+f*0.5)*62.0+vGr.x*25.0);dc*=1.0+lP*((f-0.5)*0.45+pP*(g-0.5)*0.16);}
   else if(tP==0||tP==11)dc*=1.0+lP*(texture(uN,vec2(vGr.x+vGr.z*0.7,vGr.y)*2.2).a-0.5)*0.3;}
 	vA=dc;
-	float b=1.0-max(dot(NORMAL,VIEW),0.0);b*=b*b;vE=vA*0.05+vec3(0.0798753208,0.1242990622,0.1384706371)*b*(0.35+0.65*max(NORMAL.y,0.0));}
+	float b=1.0-max(dot(NORMAL,VIEW),0.0);b*=b*b;vE=vA*g_nev.z+HOR*g_nev.w*b*(0.35+0.65*max(NORMAL.y,0.0));}
 void light(){int tP=int(vTp+0.5);vec3 e=vE;float nl=dot(NORMAL,LIGHT);
 	if(tP==1||tP==7||tP==8)e+=vA*vec3(0.046,0.022,0.013)*SOLC*smoothstep(-0.35,0.02,nl)*smoothstep(0.42,0.04,nl);
 	else if(tP==9){vec3 h=normalize(LIGHT+VIEW);float s=max(dot(NORMAL,h),0.0),f=1.0-max(dot(NORMAL,VIEW),0.0);e+=SOLC*(pow(s,46.0)*0.85+pow(s,9.0)*0.10)*smoothstep(0.0,0.2,nl)*vA+SOLC*vec3(0.10,0.14,0.17)*(f*f*f+0.12*max(NORMAL.y,0.0));}

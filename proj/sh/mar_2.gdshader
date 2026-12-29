@@ -7,8 +7,8 @@ shader_type spatial;
     uniform vec2 uC;uniform vec4 uMa;uniform vec4 uIA[4];uniform vec4 uIB[4];uniform vec4 uIC[4];
     uniform float uMH=115.2;varying vec3 vW;varying vec3 vO;varying float vQ;
 uniform mat4 uRM;uniform sampler2D uO:repeat_enable,filter_linear_mipmap_anisotropic;uniform sampler2D uR:repeat_disable,filter_linear;uniform float uRl=0.0;varying vec4 vR;
-vec3 ceuEm(vec3 r){float h=max(r.y,0.0);vec3 c=mix(HOR,TOP,pow(smoothstep(0.0,0.5,h),0.62))+SOLU*pow(max(dot(r,SOL),0.0),7.0)*0.1;
- if(h>0.02){vec2 q=r.xz/(h+0.16);vec4 e=texture(uN,q*vec2(0.038,0.1)+g_t*0.0007);c=mix(c,mix(HOR,vec3(1.0),0.35*1.0)+SOLU*0.12*1.0,smoothstep(0.5,0.9,e.a*0.8+e.r*0.28)*smoothstep(0.02,0.3,h)*smoothstep(0.3,1.0,1.0)*0.4);}return c;}
+vec3 ceuEm(vec3 r){float h=max(r.y,0.0);vec3 c=mix(HOR,TOP,pow(smoothstep(0.0,0.5,h),0.62))+SOLU*pow(max(dot(r,g_ast),0.0),7.0)*0.1;if(g_luz.y>0.01){float q=dot(normalize(r.xz+0.0001),g_poe.xy)*0.5+0.5;q*=q;c=mix(c,mix(vec3(0.50,0.36,0.58),vec3(1.0,0.44,0.13),q),g_luz.y*exp(-h*6.0)*(0.16+0.62*q*q));}
+ if(g_luz.x>0.3&&h>0.02){vec2 q=r.xz/(h+0.16);vec4 e=texture(uN,q*vec2(0.038,0.1)+g_t*0.0007);c=mix(c,mix(HOR,vec3(1.0),0.35*g_luz.x)+SOLU*0.12*g_luz.x,smoothstep(0.5,0.9,e.a*0.8+e.r*0.28)*smoothstep(0.02,0.3,h)*smoothstep(0.3,1.0,g_luz.x)*0.4);}return c;}
 vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}
 float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
 float marX(vec2 p){return uMa.x*mix(1.0,smoothstep(45.0,110.0,distance(p,uMa.yz)),uMa.w);}
@@ -60,13 +60,16 @@ void fragment(){float dist=distance(CAMERA_POSITION_WORLD,vW);vec3 v=(CAMERA_POS
  vec4 r=lR(uv+k)*0.5+lR(uv+k*1.7)*0.3+lR(uv+k*0.4)*0.2;if(uRl>0.5&&r.a>0.004)re=mix(re,pow(r.rgb/r.a,vec3(2.2)),min(r.a,1.0));
  // corpo da água: some aos poucos na beira, turquesa no raso e azul profundo longe
  float ab=1.0-exp(-max(dp,0.0)*0.62);vec3 c=mix(vec3(0.10,0.70,0.62),vec3(0.006,0.36,0.47),smoothstep(0.2,3.6,d+q*0.6));c=mix(c,vec3(0.002,0.085,0.235),smoothstep(2.6,10.0,d+q*2.2));c*=(0.88+0.24*q)*(1.0-0.17*rj);
- c*=(0.46+0.62*max(dot(n,SOL),0.0))*mix(0.16,1.0,1.0);c+=vec3(0.015,0.34,0.27)*sss*1.0*(0.5+1.1*o1.b)*mix(1.0,0.45,smoothstep(3.0,9.0,d))+vec3(0.0,0.17,0.14)*qh*1.0;
- vec3 hf=normalize(SOL+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,5.0)*(1.0-0.45*0.0);
- vec3 lu=SOLU*sp*mix(2.5,1.0,1.0)*(1.0+0.5*0.0);float a=mix(ab,1.0,fr);
- c=(c*ab*(1.0-fr)+re*fr)/max(a,0.02);c=mix(c,mix(vec3(0.19,0.26,0.38),vec3(0.95,0.99,1.0),1.0)*(0.8+0.2*n.y),f);a=max(a,f*0.96);c+=lu*(1.0-f*0.7);a=min(1.0,a+dot(lu,vec3(0.33)));
+ c*=(0.46+0.62*max(dot(n,SOL),0.0))*mix(0.16,1.0,g_luz.x);c+=vec3(0.015,0.34,0.27)*sss*g_luz.x*(0.5+1.1*o1.b)*mix(1.0,0.45,smoothstep(3.0,9.0,d))+vec3(0.0,0.17,0.14)*qh*g_luz.x;
+ vec3 hf=normalize(g_ast+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,5.0)*(1.0-0.45*0.0);
+ vec3 lu=SOLU*sp*mix(2.5,1.0,g_luz.x)*(1.0+0.5*g_luz.y);float a=mix(ab,1.0,fr);
+ c=(c*ab*(1.0-fr)+re*fr)/max(a,0.02);c=mix(c,mix(vec3(0.19,0.26,0.38),vec3(0.95,0.99,1.0),g_luz.x)*(0.8+0.2*n.y),f);a=max(a,f*0.96);c+=lu*(1.0-f*0.7);a=min(1.0,a+dot(lu,vec3(0.33)));
 
- c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*1.0;
+ c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*g_luz.x;
  // a mancha da luz do farol: acende a cor da água e faz as ondas miúdas brilharem
  // neblina de manhã, deitada na água: rala de cima, fechada ao longe
+ if(g_luz.z>0.01){float w=texture(uN,p*0.0105+g_t*vec2(0.0014,-0.0010)).a;
+  w=w*0.62+texture(uN,p*0.031-g_t*vec2(0.0021,0.0008)).a*0.38;
+  float m=(1.0-exp(-g_luz.z*(0.030+0.200*smoothstep(0.34,0.70,w))/max(v.y,0.03)*smoothstep(2.0,24.0,dist)))*0.88;float ks=max(-dot(v,g_ast),0.0);c=mix(c,mix(HOR,vec3(1.0),0.20*g_luz.x)+SOLU*0.16*ks*ks*ks*ks*ks,m);a=max(a,m);}
  c=mix(c,HOR,nv);a=max(a*bd,nv);ALBEDO=paraS(c);ALPHA=a;
  }

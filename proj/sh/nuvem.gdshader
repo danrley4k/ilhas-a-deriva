@@ -8,6 +8,8 @@ void vertex(){vec4 aN=COLOR;vec4 aK=INSTANCE_CUSTOM;vec3 c=aN.xyz+pos,cp=CAMERA_
 void fragment(){vec4 t=texture(uTN,vT);vec2 bq=smoothstep(vec2(0.0),vec2(0.03),vQ)*smoothstep(vec2(1.0),vec2(0.97),vQ);t.a*=bq.x*bq.y;vec4 e=texture(uN,vQ*vec2(0.30,0.17)+vec2(g_t*0.0011,vX*0.3));t.a*=smoothstep(0.0,0.42,t.a+(e.a-0.5)*0.75+(e.r-0.5)*0.22);
 	if(t.a<0.012)discard;vec3 n=vec3(t.rg*2.0-1.0,0.0);n.x*=vX;n.z=sqrt(max(0.0,1.0-dot(n.xy,n.xy)));
 	float l=dot(n,vS)*0.5+0.5;l=l*l;l=mix(l,1.0,t.b*0.30);
-	vec3 so=mix(mix(TOP,HOR,0.62),vec3(0.80,0.86,0.93),0.42)*0.86*(0.74+0.26*t.b),cl=mix(SOLU*1.12+HOR*0.22,vec3(1.0,0.995,0.98),0.52),c=mix(so,cl,smoothstep(0.10,0.80,l)*(0.45+0.55*smoothstep(0.0,0.75,t.b)));
-	c+=SOLU*pow(vH,7.0)*(0.22+0.75*(1.0-smoothstep(0.15,0.85,t.a)))*0.8;
+	float dia=smoothstep(0.05,0.7,g_luz.x);
+	vec3 so=mix(mix(TOP,HOR,0.38+0.24*dia),vec3(0.80,0.86,0.93),0.42*dia)*mix(0.55,0.86,dia)*(0.74+0.26*t.b),cl=mix(SOLU*mix(0.35,1.12,dia)+HOR*0.22,vec3(1.0,0.995,0.98),0.52*dia),c=mix(so,cl,smoothstep(0.10,0.80,l)*(0.45+0.55*smoothstep(0.0,0.75,t.b)));
+	c+=SOLU*pow(vH,7.0)*(0.22+0.75*(1.0-smoothstep(0.15,0.85,t.a)))*mix(0.35,0.8,dia);
+	if(g_luz.y>0.01){float ba=clamp(l*0.80+vH*vH*0.55+(t.b-0.5)*0.30,0.0,1.0);c=mix(c,mix(vec3(0.36,0.27,0.48),mix(vec3(0.98,0.40,0.32),vec3(1.22,0.78,0.44),smoothstep(0.55,1.0,ba)),smoothstep(0.12,0.72,ba))*mix(0.45,1.0,smoothstep(0.25,0.62,g_luz.x)),g_luz.y*0.76*smoothstep(0.16,0.46,g_luz.x));}
 	c=mix(HOR,c,mix(0.25,1.0,vG));ALBEDO=paraS(c);ALPHA=t.a*mix(0.45,0.97,vG);}

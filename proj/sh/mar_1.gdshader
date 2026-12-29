@@ -47,14 +47,17 @@ void fragment(){float dist=distance(CAMERA_POSITION_WORLD,vW);vec3 v=(CAMERA_POS
  float f=clamp(smoothstep(1.02-m,1.42-m,lz+0.12)+smoothstep(0.95,1.2,m)*0.85+cr*(0.10+0.5*h.r*h.g+0.35*h.b*h.r)*(1.0-0.6*0.0)+fc,0.0,1.0)*(1.0-0.25*pt*(1.0-h.g));
  float sss=pow(max(-dot(normalize(v.xz+0.0001),normalize(SOL.xz+0.0001)),0.0),2.0)*smoothstep(-0.15,0.75,vy+(e.r-0.5)*0.35)*(1.0-0.6*SOL.y);
  n.xz+=(e.rg-0.5)*0.2+(h.rg+h.br*0.3-0.65)*0.26*pt+ar*0.42;float ch=0.0;n=normalize(n);
- vec3 c=mix(vec3(0.13,0.78,0.68),vec3(0.008,0.40,0.52),smoothstep(0.1,3.2,d+q*0.7));c=mix(c,vec3(0.003,0.115,0.30),smoothstep(3.0,11.0,d+q*2.5));c*=(0.84+0.32*q)*(1.0-0.15*rj);c+=vec3(0.01,0.17,0.14)*sss*1.0+vec3(0.005,0.07,0.07)*smoothstep(-0.05,0.6,vy)+vec3(0.0,0.13,0.11)*qh*1.0;
- c+=vec3(0.42,0.55,0.4)*e.b*h.b*smoothstep(4.2,0.3,d)*1.1;c*=(0.5+0.66*max(dot(n,SOL),0.0))*mix(0.2,1.0,1.0);
+ vec3 c=mix(vec3(0.13,0.78,0.68),vec3(0.008,0.40,0.52),smoothstep(0.1,3.2,d+q*0.7));c=mix(c,vec3(0.003,0.115,0.30),smoothstep(3.0,11.0,d+q*2.5));c*=(0.84+0.32*q)*(1.0-0.15*rj);c+=vec3(0.01,0.17,0.14)*sss*g_luz.x+vec3(0.005,0.07,0.07)*smoothstep(-0.05,0.6,vy)+vec3(0.0,0.13,0.11)*qh*g_luz.x;
+ c+=vec3(0.42,0.55,0.4)*e.b*h.b*smoothstep(4.2,0.3,d)*1.1;c*=(0.5+0.66*max(dot(n,SOL),0.0))*mix(0.2,1.0,g_luz.x);
  float fr=1.0-max(dot(n,v),0.0);fr*=fr;fr*=fr;vec3 rf=reflect(-v,n);c=mix(c,mix(HOR,TOP,smoothstep(0.0,0.5,abs(rf.y))*0.8),min(fr*0.8,0.68));
- float s=max(dot(reflect(-SOL,n),v),0.0);s*=s;s*=s;s*=s;c+=SOLU*(s*0.10*1.0+(1.0-1.0+0.35*0.0)*s*s*(0.16+1.15*smoothstep(0.50,0.92,h.r*0.6+h.g*0.5))+pow(s,18.0)*1.3+smoothstep(0.80,0.97,h.r*0.55+h.g*0.55)*pt*s*0.7);
- c+=ch*HOR;c=mix(c,mix(vec3(0.21,0.28,0.40),vec3(0.96,1.0,0.99),1.0),f);float a=mix(0.2,0.98,smoothstep(-0.1,3.6,dp));a=max(a,f*0.95);a=mix(a,1.0,fr*0.6);
+ float s=max(dot(reflect(-g_ast,n),v),0.0);s*=s;s*=s;s*=s;c+=SOLU*(s*0.10*g_luz.x+(1.0-g_luz.x+0.35*g_luz.y)*s*s*(0.16+1.15*smoothstep(0.50,0.92,h.r*0.6+h.g*0.5))+pow(s,18.0)*1.3+smoothstep(0.80,0.97,h.r*0.55+h.g*0.55)*pt*s*0.7);
+ c+=ch*HOR;c=mix(c,mix(vec3(0.21,0.28,0.40),vec3(0.96,1.0,0.99),g_luz.x),f);float a=mix(0.2,0.98,smoothstep(-0.1,3.6,dp));a=max(a,f*0.95);a=mix(a,1.0,fr*0.6);
 
- c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*1.0;
+ c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*g_luz.x;
  // a mancha da luz do farol: acende a cor da água e faz as ondas miúdas brilharem
  // neblina de manhã, deitada na água: rala de cima, fechada ao longe
+ if(g_luz.z>0.01){float w=texture(uN,p*0.0105+g_t*vec2(0.0014,-0.0010)).a;
+  w=w*0.62+texture(uN,p*0.031-g_t*vec2(0.0021,0.0008)).a*0.38;
+  float m=(1.0-exp(-g_luz.z*(0.030+0.200*smoothstep(0.34,0.70,w))/max(v.y,0.03)*smoothstep(2.0,24.0,dist)))*0.88;float ks=max(-dot(v,g_ast),0.0);c=mix(c,mix(HOR,vec3(1.0),0.20*g_luz.x)+SOLU*0.16*ks*ks*ks*ks*ks,m);a=max(a,m);}
  c=mix(c,HOR,nv);a=max(a*bd,nv);ALBEDO=paraS(c);ALPHA=a;
  }

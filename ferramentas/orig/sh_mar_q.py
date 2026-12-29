@@ -35,8 +35,8 @@ def corta(t,qual):
     return '\n'.join(out)
 F0,V0=F,V
 i=s.index('vec3 ceuEm(vec3 r)');CE=s[i:s.index('#endif',i)]
-CE=re.sub(r"if\(uPo>\.01\)\{.*?\(\.16\+\.62\*q\*q\)\);\}",'',CE,flags=re.S);CE=re.sub(r"\n if\(uLuz>\.3&&h>\.02\)","\n if(h>.02)",CE)
-for a,b in(('texture2D','texture'),('uHor','HOR'),('uTop','TOP'),('uSolC','SOLU'),('uAst','SOL'),('uLuz','1.'),('uT','g_t')):CE=re.sub(r'(?<!\w)'+a+r'(?!\w)',b,CE)
+
+for a,b in(('texture2D','texture'),('uHor','HOR'),('uTop','TOP'),('uSolC','SOLU'),('uAst','g_ast'),('uLuz','g_luz.x'),('uPoe','g_poe.xy'),('uPo','g_luz.y'),('uT','g_t')):CE=re.sub(r'(?<!\w)'+a+r'(?!\w)',b,CE)
 ALTA="uniform mat4 uRM;uniform sampler2D uO:repeat_enable,filter_linear_mipmap_anisotropic;uniform sampler2D uR:repeat_disable,filter_linear;uniform float uRl=0.0;varying vec4 vR;\n"+num(CE)+"vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}\n"
 for Q in(0,1,2):
     F=corta(F0,Q);V=corta(V0,Q)
@@ -44,20 +44,19 @@ for Q in(0,1,2):
     F=re.sub(r"vec4 an_=vec4\(0\.\);if\(uT<uRiC.*?\}float q=vQ","float q=vQ",F,flags=re.S)
     F=re.sub(r"if\(uCv\.x>\.02&&dist<24\.\)\{.*?ch=a\.z\*\.16;\}","",F,flags=re.S)
     F=F.replace('(QAG==2?.55:1.)','.55' if Q==2 else '1.')
-    i=F.index(' if(uNb>.01){');j=F.index(' c=mix(c,uHor,nv)');F=F[:i]+F[j:]
     k=F.index(' // de noite a água mexida');k2=F.index(' // neblina de manhã');F=F[:k]+F[k2:]
     F=re.sub(r"\n[^\n]*facho\(.*?\n","\n",F)
 
     F=F.replace('texture2D(uR,','lR(').replace('if(r.a>.004)','if(uRl>.5&&r.a>.004)');F=re.sub(r'if\(uChu>\.02&&dist<30\.\)\{.*?\*\.42;\}','',F,flags=re.S).replace('uChu','0.')
     F=F.replace('gl_FragColor=vec4(c,a);','ALBEDO=paraS(c);ALPHA=a;')
-    C={'uTmp':'0.','uLuz':'1.','uSolC':'SOLU','uSol':'SOL','uHor':'HOR','uTop':'TOP','uAst':'SOL','uPo':'0.','uF.x':'FOGD.x','uF.y':'FOGD.y','cameraPosition':'CAMERA_POSITION_WORLD','texture2D':'texture','uRj':'g_rj'}
+    C={'uTmp':'0.','uLuz':'g_luz.x','uSolC':'SOLU','uSol':'SOL','uHor':'HOR','uTop':'TOP','uAst':'g_ast','uPo':'g_luz.y','uNb':'g_luz.z','uPoe':'g_poe.xy','uF.x':'FOGD.x','uF.y':'FOGD.y','cameraPosition':'CAMERA_POSITION_WORLD','texture2D':'texture','uRj':'g_rj'}
     MM=M;
     for t in('MM','V','F'):
         q=globals()[t]
         for k in sorted(C,key=len,reverse=True):
             if t=='MM' and k=='uT':continue
             q=re.sub(r'(?<![\w.])'+re.escape(k)+r'(?!\w)',C[k],q)
-        globals()[t]=q.replace(' c+=an_.z*vec3(.10,.17,.17)*(.25+.75*1.);','')
+        globals()[t]=q.replace(' c+=an_.z*vec3(.10,.17,.17)*(.25+.75*g_luz.x);','')
     V=V.replace('void main(){vec4 w=modelMatrix*vec4(position,1.);','void vertex(){vec4 w=MODEL_MATRIX*vec4(VERTEX,1.);').replace('gl_Position=projectionMatrix*viewMatrix*w;','VERTEX.y=w.y-MODEL_MATRIX[3].y;')
     F=F.replace('void main(){','void fragment(){')
     V=V.replace('void vertex(){','void vertex(){float cr_=0.;').replace('ws,g,vCr);vCr*=k;','ws,g,cr_);vCr=cr_*k;')
