@@ -1,12 +1,12 @@
 {
- "n": 402,
- "nome": "0.3.3",
+ "n": 403,
+ "nome": "0.3.4",
  "base": 4,
- "arq": "pacotes/402.pck",
- "tam": 105468,
- "sha": "0b22c9f87c706855a487d01aee4241bcf679d33c2522c943fd3b9ae202da1fa6",
- "ass": "y5gV+HeixXW9Kdlpvbcks6WycJV6XjQlBwwxhiuzVGFnmFdHV6naLZ2dtd1VdUMTSE3Htk5TZDrn2DTT1c/ekNsjj0qIt0tQsJHKe3FUmMLjhKI+/Q44kHvFTwXBNwZKOwso6A1ZBkeiOK1gZ/LeytrqkQzf6kzagnq4LX9KdYBWaEMUOh/jDtOGIe2wKfIJL6CTVceQ5l0Gie8LcGOF0TvMQZwjdgJk4grSPL9aHr0uCPFjhtk+1gl7s+MZUOokfNthHGys/5y9da25HYt/PonLtsjcKYl8pN6XGTEfZHyR272RwH0rawsQhP81HiQFASh70A0Icgs30kAX/b23ww==",
+ "arq": "pacotes/403.pck",
+ "tam": 303756,
+ "sha": "16c58b4aef5214ef048c8a65086c97dec6a1b2384fb661d334fac93399422c60",
+ "ass": "N6Fl9EaKEzUZMGt9AyV4LExKqq97FBO8xvr5yDD5lQOuvyqjY1jy3XIlWtavD5gOHjn35zo/jFhgVGsP6UaY4Le8aBM4Zl7Exivb9wGcD8LYZsc2DG44HyCNA0RVG1wd0MMh20fx2jylrPIE2JdfiIA/TzIogeIFVJAxbZK+26Vzj79FaL5jZvnwRxCeGyac3MBRmqfc4uYBxo7y6VV9OxyBwAt/LxiRkPGm6cjT4hgSm7fwXjWt2GeSC4qgn286gAhoQh0rPxfzCUzMocF+mZEWEmAh7torcjO3biqvPIBnL08jc/0AY7Pc7WBp8l7oxp+IKjOFqYXISLgRX1EY3Q==",
  "p": 74,
  "livre": true,
- "txt": "Mais leve no celular: a nitidez agora se ajusta sozinha, igual ao navegador."
+ "txt": "Medidor completo, com a lista das quedas. Distância de renderização para regular no menu."
 }
