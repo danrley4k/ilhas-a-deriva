@@ -1,12 +1,12 @@
 {
- "n": 510,
- "nome": "0.6.6",
+ "n": 511,
+ "nome": "0.7.0",
  "base": 5,
- "arq": "pacotes/510.pck",
- "tam": 1696584,
- "sha": "555e97e60a2476bf72bddc61f72a68fe0f8bb4cca779f63eb7391a06387b939b",
- "ass": "TQ3qdiEOwbiBBkvNNuWYMU5EnbdEqe4YM75Mdpv7Nn5NHndTupCUc0hXDCCH4KVnxBLj4uGmB3kxSLmYCkgfCu2/T/cDr7h1k8+0K4muSOEnczhGXj/CS9rmh9nww8oTGDScEDfl0KR/bWGWa39rc/5UW3t4gn5isvjWkHAhvXCYwZmPD8rhtp03r+5EYjC5iaY69b6RmrCYzyuSzFox41qt3IviIsx79BSZPJDD5AZ+wZYJjPv3cRZhUpMcON07hMN3vHsSudkGq77F72lxdiiDQa6hXJHHC8UWrJ74J+qkfDJveQN6KLH+FaFydphJlqiZ1wawGqZCMmt7fpGAUQ==",
+ "arq": "pacotes/511.pck",
+ "tam": 1885816,
+ "sha": "c44e152b64a06fa58d6cf4f3817e1f0c82c4b036f6606d8662ca58b4eeabb9ce",
+ "ass": "CcmhsVWfqf7XNhe+KBNIv2jgWB6VkQuaq+uFFjbWx1Fv7v0En8G/pw6FsZ2yNRDl/rRkDtyDSXGlCpDWd7dP2X2JiMJJCT+p6q4UsICqLlO6zFv1rhhj7A69KPhw7bdSwt0VgGWJ78ZzWogLm7GLWaPwP6zW6dEslXVbdaUkfZ+Bc6emyxWXWivR1fiEurK16pkvaBZPH3O2bMCSvRE6JVzbP5BSN49lVcE5TVbL1iFbDDtW4llwoGVgaF8daigWdsWiHbmE/mFJCPv9V6hVSgjB6yf2ab7VPuWCB2BkW6M/WsHbTN88ADneWModiZnTUlLojQuNhlhJGcH0MjRmSQ==",
  "p": 74,
  "livre": true,
- "txt": "O Exame completo agora mede também o reforço do processador: com e sem, para ver se ajuda no seu aparelho. E diz em qual qualidade foi feito."
+ "txt": "Os barcos chegaram: jangada e navio, remar, navegar, andar no convés, subir pela borda e ir de carona. Falta atirar com os canhões e evoluir."
 }
