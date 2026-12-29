@@ -1,12 +1,12 @@
 {
- "n": 507,
- "nome": "0.6.3",
+ "n": 508,
+ "nome": "0.6.4",
  "base": 5,
- "arq": "pacotes/507.pck",
- "tam": 1631528,
- "sha": "24d141fa460fd46eb95aef1666a09d7a61406c7c639602b17f97ce80e7b187a1",
- "ass": "o+P0wp7z6573Y0i0vsJ+Nz4Hd4fLrJKKW2YmTE7ey84oDW4cuRYU75IajCuN3N1op5B83YptdF18mmdq9uoLKSUAhT6U4ubB0bc0MC5qfT/V3jgrR4p8bfiviOUhjRETa0LU0U7ooTqwpg2ufnaH8Y1jIk9w3QN/IsueEcOwsHvRA+khomEoQx1ccbAy38r8QaeSJj1qUqJwcxYio8/yvcPjRZ8bg18NvF4215wWA/7+QAHw43mG8Aiq/1H8V7pxt/C9CSOt6Ah3KXVZJKOm83RHEx2dknrnCs/Srfb+dNrysQO3hMR8KGGalb7DiPq6IhYdmrcmj/6svgLn8IjVvQ==",
+ "arq": "pacotes/508.pck",
+ "tam": 1667256,
+ "sha": "646be93fc03e8a4ae7e49eb00bca3e9031d344169bc29a27c9791490b84a4806",
+ "ass": "CLXDlCQPuWm+545fz4UdfrVRotDM5Va5dsioHGw+T9GObSTrCNfwMKMcRMMY4W+w4sqRD/yf3XzGIXO6feEofT6xUQNOKwCtjknvrW6/CQ0FSte55gpEuwLGqARKxG3PoAr6Lkb/FcT1iy9pOrH7yMbqyourQEBTAO477Z9TVyRNOWgTilSCia2EqUka9HDTMKDfbyALVLYAoKgGH+IiEiggesfuu0tdaeuuBWAtld7sLnRs0xDKCSidtts6g9vjaQxXrICpeAjh0+OipsPt9RltIXMTlkTjON5p/OYZdPpURsoQvL7WGyjHo+n5kXPgIIc5vYWi74/emz6lNp2++g==",
  "p": 74,
  "livre": true,
- "txt": "Na sua ilha e no píer, a ilha vizinha não pesa mais: ela carrega por partes quando você sai para o mar. O medidor mostra o lugar certo de cada queda"
+ "txt": "Novo no menu: Exame completo, que mostra o que pesa no seu aparelho. O medidor completo agora diz quanto cada parte gasta e como está o processador"
 }
