@@ -51,6 +51,10 @@ Tudo do Godot fica no ramo `godot` deste repositório, separado da `main`. **Nã
 | `proj/monta*.gd` | transformam o que saiu do jogo em malhas e cenas do Godot (`proj/g/`). `monta.gd` só serve hoje para a ilha da tela inicial |
 | `ferramentas/` | o que tira modelos, cores e poses do jogo do navegador |
 | `prepara.sh` | baixa e monta tudo que é preciso em uma máquina nova |
+| `proj/inicio.gd`, `inicio.tscn` | a primeira tela: procura versão nova, baixa, confere e entra. Mora no APK e nenhuma atualização troca |
+| `proj/versao.json` | número (`n`), nome e base da versão que está no projeto |
+| `atualiza.sh` | publica uma atualização para quem já tem o APK (item 5b) |
+| `base/manifesto-N.json` | o que está dentro do APK de base N; a atualização leva só o que for diferente |
 | `exporta.sh` | gera o APK e o EXE em `saida/` (`exporta.sh so` faz só o APK) |
 | `MAPA.md` | onde está cada parte do jogo do navegador, com o número da linha |
 
@@ -66,7 +70,7 @@ bash exporta.sh                                # gera saida/IlhasTesteGodot.apk 
 
 Usar esse caminho mesmo, `/home/claude/godot`: as ferramentas contam com ele. O repositório da `main` deve estar em `/home/claude/ilhas-a-deriva`.
 
-**Chave de assinatura.** Não veio junto, porque o repositório é público. O `prepara.sh` cria uma nova. Por isso o dono precisa **desinstalar o teste 0.2** antes de instalar o primeiro APK novo. Daí em diante, usar sempre a mesma chave, senão o celular recusa a atualização. A chave e a senha nunca vão para o repositório; mande os dois arquivos para o dono guardar, para não se perderem quando o chat acabar.
+**Chave de assinatura.** Não veio junto, porque o repositório é público. **Pedir ao dono os arquivos `chave.keystore` e `chave-senha`** (ele recebeu os dois em 28/12/2026) e pôr na pasta antes do `prepara.sh`, que só cria uma chave se não achar. Com chave diferente, o celular recusa o APK e o aplicativo recusa as atualizações. A chave e a senha nunca vão para o repositório; mande os dois arquivos para o dono guardar, para não se perderem quando o chat acabar.
 
 Fotos para conferir (sem placa de vídeo, em tela virtual):
 
@@ -96,7 +100,9 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **Entrar na ilha que a pessoa já tem no navegador** depende da entrada com Google, que pede uma rota nova na `main` (parte 8). Foi perguntado ao dono se quer adiantar.
 
-**Falta:** o resto do jogo, um APK por parte:
+**O aplicativo se atualiza sozinho (0.3.1, 28/12/2026).** Pedido do dono: "ele mostra que a versão é desatualizada e depois faz um download da nova versão e entra sozinho". Ver o item 5b. Conferido no computador; a troca dentro do Android ainda não foi vista em aparelho.
+
+**Falta:** o resto do jogo, uma atualização por parte (APK novo só quando o item 5b pedir):
 
 1. ~~Entrar no servidor de verdade.~~
 2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, minimapa e mapa grande. Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
@@ -105,15 +111,33 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 5. **Barcos.** Jangada e navio do nível 1 ao 20, leme, canhões, cabine e porão, ir sozinho, vagas do píer, leme do amigo.
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
 7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.
-8. **Fechar.** Entrada com Google, todos os sons, vida pequena e partículas, revisão das três qualidades, aviso de versão nova do aplicativo.
+8. **Fechar.** Entrada com Google, todos os sons, vida pequena e partículas, revisão das três qualidades.
 
 Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele. Até lá os dois convivem no mesmo servidor.
+
+## 5b. Como publicar uma atualização
+
+```
+./atualiza.sh 0.4 "O que mudou, em uma frase para o jogador"      # publica no ramo app; os aplicativos baixam ao abrir
+./atualiza.sh 0.4 "..." /tmp/pasta                                # só monta na pasta, para testar com at=http://127.0.0.1:PORTA/
+```
+
+- Vai para o ramo **`app`** (cópia de trabalho em `/home/claude/app-ramo`), nunca para a `main`. O aplicativo lê `raw.githubusercontent.com/.../app/versao.json`. Se o repositório virar privado, isso para: antes, mudar o endereço (`SITE` em `inicio.gd` e `ATU` em `rede.gd`, o que pede APK novo). O segundo endereço, `/app/` no servidor do jogo, já está no APK, mas ainda não existe lá.
+- Depois de publicar, enviar também o ramo `godot`, porque `proj/versao.json` mudou.
+- O pacote é assinado com a `chave.keystore`; a parte pública está em `inicio.gd`. **Sem essa chave não há atualização nem APK por cima do antigo.** Em máquina nova, pedir os dois arquivos ao dono antes de tudo; não deixar o `prepara.sh` criar outra.
+- Cada pacote leva tudo que mudou desde o APK, então a pessoa pode pular versões.
+- **O que pede APK novo:** mudar `project.godot`, `inicio.gd`, `inicio.tscn`, permissões, ícone ou a versão do Godot. Aí: somar 1 em `base` e em `n` no `versao.json`, subir `version/code`, `./exporta.sh so`, mandar o APK ao dono. O `atualiza.sh` avisa quando algo disso mudou.
+- Material com valor global novo (`g_*`): pôr no `project.godot` **e** em `proj/g/globais.json`, no formato `{"g_novo":["vec3",0,0,0]}`. Assim funciona sem APK novo.
+- Pacote que não chega à tela inicial em duas aberturas é descartado e o jogo volta à versão do APK. Publicar o conserto com número maior.
+- **Servidor mudou o protocolo:** o aplicativo procura versão nova e reinicia. Se não houver, lê o número novo em `/jogo.js` do site, guarda em `user://proto` e entra. Isso serve para mudança que não afeta o aplicativo. Se afetar, pôr `"livre": false` no `versao.json` do ramo `app` até sair a atualização.
+- Este chat não tem permissão para criar "releases" no GitHub; por isso o ramo.
+- Teste do pacote como no celular: `ferramentas/teste/ata.sh NOME SEGUNDOS at=http://127.0.0.1:4000/ serv=127.0.0.1:3000 conta=x toque cel q=0 robo fala ate=16`.
 
 ## 6. Como fazer sem reescrever o que não precisa
 
 **Servidor: não muda.** O aplicativo é só mais um cliente. Conecta em `wss://<endereço>/ws` e troca mensagens em JSON.
 
-- A primeira mensagem é `{a:'oi', v:PROTOCOLO, ...}`; ver `conecta()` em `public/jogo.js` e `oi()` em `server.js`. O protocolo hoje é 73. Se o número não bater, o servidor manda `{t:'versao'}` e fecha: o aplicativo deve pedir para atualizar.
+- A primeira mensagem é `{a:'oi', v:PROTOCOLO, ...}`; ver `conecta()` em `public/jogo.js` e `oi()` em `server.js`. O protocolo hoje é 74. Se o número não bater, o servidor manda `{t:'versao'}` e fecha: ver o item 5b.
 - O servidor devolve `{t:'conta', c:...}`. Esse código abre a ilha da pessoa: guardar em `user://` e nunca mostrar na tela nem em registro.
 - A posição vai em `{p:[...]}`; o formato está em `posicao()`, no `server.js`. O servidor confere velocidade, água e parede, e manda `{t:'tp'}` quando não aceita.
 - Limite de 35 mensagens por segundo e 4 KB por mensagem. Se mandar o cabeçalho Origin, ele tem que ser o do próprio servidor; sem Origin também passa.
@@ -149,7 +173,7 @@ O mesmo caminho serve para fazer uma **biblioteca de modelos**: cada peça de ca
 - Esse motor não tem "alpha to coverage": a borda das folhas na Alta fica um pouco mais serrilhada que no navegador.
 - Função anônima do GDScript copia variável local; para somar dentro dela, usar variável do objeto.
 - Funcionar no computador não garante o celular: conferir também com `--rendering-driver opengl3_es`.
-- A permissão de internet do Android já está ligada em `proj/export_presets.cfg`. A cada APK, aumentar `version/code` (o da 0.3 é 3).
+- A permissão de internet do Android já está ligada em `proj/export_presets.cfg`. A cada APK, aumentar `version/code` (o da 0.3.1 é 4).
 - **A luz é uma lista de valores globais** (`g_sol`, `g_hor`, `g_luz`...), postos por `dia.gd` 8 vezes por segundo. Material novo usa `fecha()` e já acompanha a hora.
 - O mar da pessoa pode ser outro: com muita gente, o servidor abre mares novos. Dois robôs podem não se ver por isso.
 - Ilhas iguais usam a mesma cena e a mesma lista de plantas. Antes de esconder uma planta, `mostra()` separa a lista daquela ilha.
@@ -166,5 +190,5 @@ Rodar o teste de FPS do menu no fim de cada parte e comparar com a tabela do ite
 ## 9. Cuidado com dois chats
 
 - Este ramo é de um chat só por vez. Antes de começar: `git fetch` e conferir se está em dia.
-- A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` e trazer para o Godot.
+- A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` (conferido até `1fd195c`, 28/12/2026: nada que mude a parte 1; mudaram as regras de chão e parede da casa em `mundo.js`, que entram na parte 4) e trazer para o Godot.
 - No fim de cada parte, atualizar o item 5 destas notas, com data. Se o chat acabar, o próximo continua daqui.

@@ -1,6 +1,6 @@
 class_name Painel extends Control
 # o menu do jogo, o teste de FPS, a tela de criar o personagem e os recados que pedem resposta
-var ui:Interface;var modo:="";var Y:=0.0;var its:=[];var rol:=0.0;var lim:=0.0;var cx:=Rect2();var corpo:=Control.new();var dn=null;var res:=[];var rodape:="";var copiado:=0.0;var msg={};var aba:=1;var livre=null;var falta:=false;var campo:=LineEdit.new();var tN:=0.0;var tec:=0.0
+var ui:Interface;var modo:="";var Y:=0.0;var its:=[];var rol:=0.0;var lim:=0.0;var cx:=Rect2();var corpo:=Control.new();var dn=null;var res:=[];var rodape:="";var copiado:=0.0;var msg={};var atz:="";var aba:=1;var livre=null;var falta:=false;var campo:=LineEdit.new();var tN:=0.0;var tec:=0.0
 const AR=Color("ffe3ae");const TX=Color("fdf3e0");const ESC=Color("2b1606")
 const DQ=["Mais fluida: sombra simples embaixo de cada coisa, menos capim e água mais simples.","Sombras de verdade, árvores e capim completos e água com luz e espuma.","Sombras macias, mais capim e detalhe, e água realista que reflete as ilhas. Pede uma placa de vídeo boa."]
 func _init()->void:
@@ -9,7 +9,7 @@ func _init()->void:
 		var n=Rede.limpa(t);if ui.jogo.vis!=null:ui.jogo.vis.n=n
 		livre=null;falta=false;tN=.45;ui.rec="";monta());campo.text_submitted.connect(func(_t):campo.release_focus())
 func abre(m:String)->void:
-	modo=m;rol=0;visible=m!="";dn=null;if m!="criar":campo.release_focus();campo.visible=false
+	atz="";modo=m;rol=0;visible=m!="";dn=null;if m!="criar":campo.release_focus();campo.visible=false
 	else:campo.text=ui.jogo.vis.n;livre=null;falta=false
 	monta();ui.pai.queue_redraw()
 # voltar (botão do celular, Esc ou o x)
@@ -44,10 +44,12 @@ func monta()->void:
 		linha.call([{"k":"ch","t":"Mostrar o fps na tela","s":"Quadros por segundo, no canto","on":c.fps,"f":func():g.muda("fps",not c.fps)},{"k":"ch","t":"Limite de 60 fps","s":"Gasta menos bateria e esquenta menos","on":c.lim,"f":func():g.muda("lim",not c.lim)}])
 		linha.call([{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)},{"k":"ir","t":"Personagem","s":"Muda o corpo, o cabelo e as cores","f":func():abre("");g.abre_visual()}] if ui.tl=="jogo" else[{"k":"ch","t":"Som do jogo","s":"Liga e desliga tudo de uma vez","on":c.som,"f":func():g.muda("som",not c.som)}])
 		if ui.tl=="jogo":linha.call([{"k":"ir","t":"Tela inicial","s":"Sai do mar. Fica tudo guardado","f":func():abre("");g.sair()}])
+		linha.call([{"k":"ir","t":"Procurar atualização","s":atz if atz!="" else "Versão %s. Baixa e entra sozinho"%g.VER.get("nome",""),"f":func():atz="Procurando…";monta();g.velho(true)}])
 		txt.call(g.sobre());if g.rd.ligado and g.rd.ping()>=0:txt.call("Resposta do servidor: %d ms."%g.rd.ping())
 	elif modo=="msg":
 		txt.call(msg.p,15.5);Y+=12
 		if msg.b!="":linha.call([{"k":"bt","t":msg.b,"on":true,"f":func():msg.f.call()}])
+		elif ui.tl=="ini" and not ui.trava:linha.call([{"k":"bt","t":"Voltar","on":false,"f":func():g.fecha_msg()}])
 		if ui.tl=="jogo" and not g.rd.ligado:linha.call([{"k":"bt","t":"Tela inicial","on":false,"f":func():abre("");g.sair()}])
 	elif cria:
 		var v=g.vis;var V=Pessoa.V;var h=34.0 if b else 42.0

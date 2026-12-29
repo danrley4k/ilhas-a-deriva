@@ -104,6 +104,7 @@ func _pinta()->void:
 			var l=quebra(fb,tx,14,r.size.x);for i in l.size():
 				var w=larg(fb,l[i],14);var x=r.position.x+(r.size.x-w)/2;_sombreado(pai,fb,Vector2(x,y+i*18),l[i],14,Color("fff1d2"))
 				if i==0 and rec=="":pai.draw_circle(Vector2(x-11,y-5)*esc,4*esc,Color("6fe09b") if on>0 else Color("b9c9cf"))
+		var vn=str(jogo.VER.get("nome",""));if vn!="":_sombreado(pai,fb,Vector2(16,LH-16),"Versão "+vn,12,Color("fff1d2",.75))
 		return
 	if jogo.vis!=null:return
 	_vida();var q=_tempo();var d=Vector2(q.position.x-8-E.menuB.r.size.x,q.position.y)-E.menuB.r.position;E.menuB.r.position+=d;E.menuB.c.position+=d

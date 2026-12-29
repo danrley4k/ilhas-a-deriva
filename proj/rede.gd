@@ -1,13 +1,17 @@
 class_name Rede extends Node
 # a conversa com o servidor: entrar, voltar quando cai, a conta guardada neste aparelho e o relógio
-const PROTOCOLO=73;const CASA="216-128-172-27.sslip.io"
+const PROTOCOLO=74;const CASA="216-128-172-27.sslip.io"
+const ATU="https://raw.githubusercontent.com/danrley4k/ilhas-a-deriva/app/versao.json"      # a versão mais nova do aplicativo (inicio.gd baixa e entra)
 var jogo;var url:="wss://"+CASA+"/ws";var site:="https://"+CASA
 var ws:WebSocketPeer=null;var ligado:=false;var parou:=true;var esp:=.8;var tR:=0.0;var foi:=false;var t0:=0.0
 var conta:="";var nome:="";var fem:=0;var vis=null;var cor:=0;var muda:=false       # muda: a pessoa mexeu no personagem e o servidor ainda não sabe
-var difH:=0.0;var ep:=0;var eu:=0;var pausa:=0.0;var tP:=0.0;var rtt:=[];var tEnv:=0.0;var ult:="";var quieto:=0;var ngolpe:=0;var on:=-1;var tOn:=0.0
+var proto:=PROTOCOLO;var difH:=0.0;var ep:=0;var eu:=0;var pausa:=0.0;var tP:=0.0;var rtt:=[];var tEnv:=0.0;var ult:="";var quieto:=0;var ngolpe:=0;var on:=-1;var tOn:=0.0
 func _ready()->void:
 	if jogo.args.has("serv"):var s=jogo.args.serv;url="ws://%s/ws"%s;site="http://%s"%s
 	le()
+	# o número que o servidor pede pode ter andado sem que nada mude para o aplicativo: vale o maior que já deu certo
+	var v=Engine.get_meta("versao",{});if v is Dictionary:proto=maxi(proto,int(v.get("p",0)))
+	if FileAccess.file_exists("user://proto"):proto=maxi(proto,int(FileAccess.get_file_as_string("user://proto")))
 # ───────── a conta: o código abre a ilha da pessoa. Fica só na pasta do aplicativo, que os outros aplicativos não leem, e nunca aparece na tela
 func arq()->String:return "user://conta%s.json"%jogo.args.get("conta","")
 func le()->void:
@@ -34,7 +38,7 @@ func _process(dt:float)->void:
 	ws.poll();var s=ws.get_ready_state()
 	if s==WebSocketPeer.STATE_OPEN:
 		if not foi:
-			foi=true;var o={"a":"oi","v":PROTOCOLO,"fn":fem};if conta!="":o.c=conta
+			foi=true;var o={"a":"oi","v":proto,"fn":fem};if conta!="":o.c=conta
 			if nome!="":o.n=nome
 			if vis:o.vi=vis
 			if muda:o.f=fem
@@ -48,7 +52,7 @@ func _process(dt:float)->void:
 func caiu(c:int)->void:
 	var era=ligado;ligado=false;if parou:return
 	match c:
-		4003:parou=true;jogo.fora("O jogo foi atualizado","Este aplicativo é de uma versão anterior. Instale o APK mais novo para entrar.","");return
+		4003:parou=true;jogo.velho();return
 		4005:parou=true;jogo.fora("O jogo está fechado","O jogo está fechado por enquanto. Sua ilha e seus itens estão guardados. Volte mais tarde.","Tentar de novo");return
 		4001:parou=true;jogo.fora("Você ficou parado","Para dar lugar a quem está jogando, você saiu do mar depois de alguns minutos sem se mexer. Está tudo guardado.","Voltar ao jogo");return
 		4002:parou=true;jogo.fora("Ilha aberta em outro lugar","Alguém entrou na sua ilha em outro aparelho.","Jogar aqui");return
@@ -67,7 +71,7 @@ func recebe(d:Dictionary)->void:
 		"pg":
 			var x=ms()-float(d.q);if x>=0 and x<5000:rtt.append(x);if rtt.size()>30:rtt.pop_front()
 		"mar":
-			difH=float(d.s)/1000.0-Time.get_unix_time_from_system();ep=int(d.ep);eu=int(d.eu);esp=.8;ligado=true;pausa=0;muda=false;cor=int(d.get("cor",0));fem=int(d.get("fe",0));var v=d.get("vi");vis=v if v is Array else null;guarda();ult="";jogo.chega("mar",d)
+			jogo.tentv=0;			difH=float(d.s)/1000.0-Time.get_unix_time_from_system();ep=int(d.ep);eu=int(d.eu);esp=.8;ligado=true;pausa=0;muda=false;cor=int(d.get("cor",0));fem=int(d.get("fe",0));var v=d.get("vi");vis=v if v is Array else null;guarda();ult="";jogo.chega("mar",d)
 		_:jogo.chega(t,d)
 func ping()->int:
 	if rtt.is_empty():return -1
@@ -82,6 +86,18 @@ func transmite(dt:float,pos:Vector3,yaw:float,vel:float,nada:bool,menu:bool)->vo
 		quieto+=1;if quieto>4:return
 	else:quieto=0
 	ult=k;a[0]=roundf(ms());manda({"p":a,"h":h,"e":ep,"w":5})
+# espera a resposta de um endereço; null quando não deu
+func busca(u:String,seg:=8.0):
+	var r=HTTPRequest.new();r.timeout=seg;r.use_threads=true;add_child(r);if r.request(u)!=OK:r.queue_free();return null
+	var x=await r.request_completed;r.queue_free();return x[3].get_string_from_utf8() if x[0]==HTTPRequest.RESULT_SUCCESS and x[1]==200 else null
+func busca_versao():
+	var a=str(jogo.args.get("at","1"));var t=await busca(ATU if a=="1" else a+"versao.json");return JSON.parse_string(t) if t!=null else null
+# o número do protocolo que o jogo do navegador está usando agora
+func busca_proto()->int:
+	var t=await busca(site+"/jogo.js",20.0);if t==null:return 0
+	var m=RegEx.create_from_string("PROTOCOLO\\s*=\\s*(\\d+)").search(t);return int(m.get_string(1)) if m else 0
+func novo_proto(n:int)->void:
+	proto=n;var f=FileAccess.open("user://proto",FileAccess.WRITE);if f:f.store_string(str(n))
 # ───────── pedidos soltos ao site: quantos estão jogando e se o apelido está livre
 func pede(cam:String,f:Callable)->void:
 	var r=HTTPRequest.new();r.timeout=8;add_child(r);r.request_completed.connect(func(_a,c,_h,b):

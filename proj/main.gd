@@ -30,7 +30,7 @@ func _ready()->void:
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	mi(mar,"marM" if cel else "marP");mar.layers=1;mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);pe_novo()
-	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);await vai("ini")
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):deu_certo()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
 		if args.has("fem"):rd.fem=int(args.fem)
@@ -86,7 +86,7 @@ func ajusta()->void:
 	P.sombra(sombra)
 	if mar.material_override:(mar.material_override as ShaderMaterial).set_shader_parameter("uRl",0.0);espN=0
 func sobre()->String:
-	var v=get_viewport().get_visible_rect().size*ui.esm;return "Desenhando em %d x %d. %s."%[roundi(v.x),roundi(v.y),RenderingServer.get_video_adapter_name()]
+	var v=get_viewport().get_visible_rect().size*ui.esm;return "Versão %s. "%VER.get("nome","")+"Desenhando em %d x %d. %s."%[roundi(v.x),roundi(v.y),RenderingServer.get_video_adapter_name()]
 # distâncias em que cada coisa troca de modelo e some: as contas de enquadra(), do jogo
 func pxd()->float:
 	var h=get_viewport().get_visible_rect().size.y*ui.esm;var f=70.0 if ui.LW<ui.LH else 58.0;return h/(2.0*tan(deg_to_rad(f/2)))/(1080.0/(2.0*tan(deg_to_rad(29.0))))
@@ -190,7 +190,55 @@ func sem_nome(d:Dictionary)->void:
 	ui.recado("");ui.pn.livre={"n":rd.nome,"livre":false,"s":d.get("s",[])} if d.get("m")=="existe" else null;ui.pn.falta=d.get("m")!="existe";ui.pn.monta()
 # fora do mar por um motivo que a pessoa precisa saber. b: o botão que tenta de novo
 func fora(t:String,p:String,b:String)->void:
-	ui.trava=false;ui.recado("");ui.pn.msg={"t":t,"p":p,"b":b,"f":func():ui.pn.abre("");rd.liga()};ui.pn.abre("msg")
+	ui.trava=false;ui.recado("");ui.pn.msg={"t":t,"p":p,"b":b,"f":func():fecha_msg();ui.trava=estado=="ini";rd.liga()};ui.pn.abre("msg")
+# ───────── o servidor passou para uma versão nova: baixa a do aplicativo e entra de novo, sem pedir APK
+var VER={};var tentv:=0
+func velho(menu:=false)->void:
+	tentv+=1;ui.trava=true;var aviso=func(t,p,b:="",f=null):ui.pn.msg={"t":t,"p":p,"b":b,"f":f if f else func():fecha_msg()};ui.pn.abre("msg")
+	if not menu:ui.recado("");aviso.call("Versão desatualizada","Procurando a versão nova…")
+	var d=await rd.busca_versao()
+	var e=estado_atu();var ruim=int(e.get("ruim",0)) if e is Dictionary else 0
+	# já reiniciou por causa dela e não deu (sem internet boa, ou o pacote não abriu): não ficar reiniciando
+	var pula=d is Dictionary and int(d.get("base",0))==int(VER.base) and not menu and(jatv or ruim==int(d.get("n",0)))
+	if d is Dictionary and int(d.get("n",0))>int(VER.n) and not pula:
+		if int(d.base)==int(VER.base):aviso.call("Versão desatualizada","Vou baixar a versão %s. O jogo fecha, abre de novo e entra sozinho."%str(d.nome));await get_tree().create_timer(2.2).timeout;reinicia(menu)
+		else:aviso.call("Versão nova do aplicativo","Desta vez é preciso instalar o APK novo.","Baixar o APK" if d.get("apk") else "Fechar",func():
+			if d.get("apk"):OS.shell_open(str(d.apk))
+			fecha_msg())
+		return
+	if menu:ui.trava=false;ui.pn.atz="Você já tem a versão mais nova." if d is Dictionary else "Sem resposta. Tente daqui a pouco.";ui.pn.monta();return
+	# não há aplicativo mais novo: a mudança foi só no servidor. Acerta o número e entra
+	if tentv<4 and(not d is Dictionary or d.get("livre",true)):
+		var p=await rd.busca_proto()
+		if p>0 and p!=rd.proto:rd.novo_proto(p);fecha_msg();ui.trava=true;ui.recado("Entrando no mar…");rd.liga();return
+	aviso.call("Versão desatualizada","A versão nova do aplicativo ainda não saiu. Tente de novo daqui a pouco.","Tentar de novo",func():tentv=0;velho())
+func fecha_msg()->void:
+	ui.trava=false;if vis!=null:ui.pn.abre("criar")
+	else:ui.pn.abre("")
+const EST="user://atualiza/estado.json"
+func estado_atu():return JSON.parse_string(FileAccess.get_file_as_string(EST)) if FileAccess.file_exists(EST) else null
+func guarda_atu(e:Dictionary)->void:var f=FileAccess.open(EST,FileAccess.WRITE);if f:f.store_string(JSON.stringify(e))
+func reinicia(menu:=false)->void:
+	var e=estado_atu();e=e if e is Dictionary else {};e.entra=1
+	if menu:e.erase("ruim")
+	certo=true;guarda_atu(e);rd.desliga()
+	if OS.has_feature("android") and Engine.has_singleton("AndroidRuntime"):
+		var at=Engine.get_singleton("AndroidRuntime").getActivity();var pp=JavaClassWrapper.wrap("org.godotengine.godot.utils.ProcessPhoenix")
+		if at and pp:pp.triggerRebirth(at);await get_tree().create_timer(4.0).timeout
+	else:OS.set_restart_on_exit(true,OS.get_cmdline_args()+PackedStringArray(["--"])+OS.get_cmdline_user_args())
+	get_tree().quit()
+var certo=false;var jatv=false
+# a pessoa fechou ou saiu do aplicativo com ele ainda abrindo: não é defeito do pacote, conta só um terço (inicio.gd descarta em 2)
+func _notification(w:int)->void:
+	if certo or w!=NOTIFICATION_APPLICATION_PAUSED and w!=NOTIFICATION_WM_CLOSE_REQUEST and w!=NOTIFICATION_WM_GO_BACK_REQUEST:return
+	certo=true;var e=estado_atu()
+	if e is Dictionary and float(e.get("tent",0))>=1:e.tent=float(e.tent)-.66;guarda_atu(e)
+# chegou à tela inicial: o pacote baixado funciona. Depois de atualizar, já entra no mar
+func deu_certo()->void:
+	var e=estado_atu();if not e is Dictionary:return
+	certo=true;var nv=e.get("novo");var en=e.get("entra");jatv=en!=null and nv==null;e.tent=0;e.erase("novo");e.erase("entra");guarda_atu(e)
+	if nv and int(nv)==int(VER.n):var d=Engine.get_meta("versao",{});ui.avisa("Jogo atualizado",str(d.get("txt","Versão "+str(VER.nome))),4.5)
+	if(nv or en)and rd.conta!="" and rd.nome.length()>1:entra()
 func sem_rede(atu:bool)->void:
 	if estado!="jogo":
 		if ui.trava:ui.recado("Sem conexão com o servidor. Tentando de novo…")
