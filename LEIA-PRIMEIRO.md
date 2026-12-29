@@ -163,6 +163,15 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Ultra nova, parte 1: céu com nuvens de verdade (0.8.0, 29/12/2026, pedido do dono).** Só na Ultra. As outras três continuam iguais às do navegador.
+
+- As nuvens são de volume (ruído em três dimensões, com a luz do sol ou da lua atravessando) e andam com o vento a 24 m/s, pelo relógio do servidor: duas pessoas veem o mesmo céu.
+- `nuvens.gd` + `sh/nuvemV.gdshader`: o céu inteiro é um mapa redondo de 1536 x 1536 (r luz direta, g luz espalhada, b luz do céu, a quanto tapa). É refeito um quadradinho de 128 por vez, 56 por segundo, para não pesar nem travar. São três mapas: dois prontos, misturados aos poucos na tela e empurrados pelo vento, e um sendo feito (uma volta a cada 2,4 s). Conferido quadro a quadro: a troca de mapa não dá salto.
+- `sh/nuvens.gdshaderinc` põe as cores na hora (sol, poente, noite), então o mapa não precisa ser refeito quando a luz muda. `ceu_3` é a cúpula (estrelas, lua, sol e poente como na Alta, atrás das nuvens). `ceuR` faz um mapa pequeno (256) com a cor final, que o mar da Ultra (`mar_3`) usa para refletir as nuvens de verdade.
+- `g/nuvens.bin`: os ruídos, feitos por `ferramentas/orig/nuvens_ruido.py` e `nuvens_junta.gd`. `ceu_3` e `mar_3` nasceram de `ceu_2` e `mar_2`: mudança nestes dois precisa ser levada para lá.
+- Teste: `ultra_vistas` (fotos por hora, rumo e inclinação) e `nuvens_salto`. `cob=.3` fixa quanto de nuvem há; `nt=segundos` anda no tempo.
+- **Falta medir no celular.** Depois: a água, as árvores e o resto.
+
 **Barcos: ver, remar, navegar e andar a bordo (0.7.0, 29/12/2026).** Conferido no computador: foto contra foto com o navegador (navio 14 no píer), e por roteiro contra o servidor da `main`, sem nenhuma correção de lugar (`ep` parado). **Ainda não visto num celular.**
 
 - `barcos.gd` (classe Barcos, `main.br`): modelo da jangada (0 a 4) e do navio (5 a 20) feito pelo motor (`js/app.js`), guardado no aparelho como as casas; boia nas ondas (`flutua`), água no casco (`agua.gd`: folha, mancha, espuma e respingos), vela e vento iguais em todos, colisão com ilha, píer e outros barcos, convés, escada, cabine, porão, subir e descer pela borda, carona no barco dos outros, leme do amigo, barcos parados nas vagas do píer, trocar de barco pelo leme do parado, chamar, consertar, montar a primeira jangada (com o fantasma no lugar) e montar longe de casa.
