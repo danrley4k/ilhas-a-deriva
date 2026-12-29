@@ -8,9 +8,9 @@
 uniform float lr_=20.0;uniform sampler2D uN:repeat_enable,filter_linear_mipmap;uniform sampler2D uCh:repeat_enable,filter_linear_mipmap;
 varying mediump vec4 vV;varying mediump vec3 vC;varying float vQ;varying vec2 vG;varying float vY;varying float vFq;
 varying mediump vec3 vA;varying mediump vec3 vE;varying mediump float vH;varying float vD;
-varying mediump float vFg;
+varying mediump float vFg;VARNU 
 #if QL==2
-uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;uniform sampler2D uCeu:repeat_disable,filter_linear;global uniform vec4 g_nu;varying vec2 vWx;
+uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;varying vec2 vWx;
 #endif
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vQ=COLOR.a*3.0;vV=CUSTOM0;vG=VERTEX.xz;vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;vY=w.y;vFq=fasQ(w.xz);
 #if QL==2
@@ -21,7 +21,11 @@ void fragment(){
 #ifdef ESP
 	if(vY<-0.12)discard;
 #endif
-	ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;mediump float mo=0.0;float uT=g_t;mediump vec3 dc=vC;
+	ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;
+#ifndef SEM_NUVEM
+	vNu=0.0;
+#endif
+	mediump float mo=0.0;float uT=g_t;mediump vec3 dc=vC;
 	float ds=length(VERTEX);
 #if QL==0 && BIO==2
 	mediump vec4 tC=texture(uN,vG*0.16);
@@ -88,8 +92,8 @@ void fragment(){
 #if QL==2
 	if(g_nu.z>0.0){
 		// Ultra: a luz que as ondas juntam no fundo (ondas.gd) e a sombra das nuvens de verdade (nuvens.gd)
-		if(vY<0.05){float ca=texture(uS,vec3(vG/6.5,g_t*0.24)).a*0.62+texture(uS,vec3(vG.yx/4.1+0.3,g_t*0.302)).a*0.38;dc*=0.80+ca*4.2*smoothstep(0.05,-0.45,vY)*smoothstep(-6.5,-0.8,vY)+0.20*smoothstep(-0.6,0.05,vY);}
-		vec2 q=vWx+g_nu.xy;float y=1300.0/length(vec3(q.x,1300.0,q.y));dc*=1.0-0.42*texture(uCeu,0.5+0.485*q/1300.0*y/(1.0+y)).a*g_nu.z;
+		vNu=nuvem_(vWx);
+		if(vY<0.05){float ca=texture(uS,vec3(vG/6.5,g_t*0.24)).a*0.62+texture(uS,vec3(vG.yx/4.1+0.3,g_t*0.302)).a*0.38;dc*=0.80+ca*4.2*(1.0-0.9*vNu)*smoothstep(0.05,-0.45,vY)*smoothstep(-6.5,-0.8,vY)+0.20*smoothstep(-0.6,0.05,vY);}
 	}else{
 	if(vY<0.1){float ca=min(texture(uN,vG*0.1476+uT*vec2(0.021,0.013)).b,texture(uN,vG*0.1238-uT*vec2(0.017,0.024)).b);dc*=1.0+ca*2.6*smoothstep(0.1,-0.35,vY)*smoothstep(-5.0,-0.8,vY);}
 	dc*=1.0-0.20*smoothstep(0.48,0.72,texture(uN,vG*0.0105+uT*0.0021).a);
@@ -106,4 +110,4 @@ void fragment(){
 #endif
 	vA=dc;
 }
-void light(){DIFFUSE_LIGHT=fecha(vA,vE+vA*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD);}
+void light(){DIFFUSE_LIGHT=fecha(vA,vE+vA*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD,VNU);}

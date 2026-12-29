@@ -11,7 +11,7 @@ varying mediump vec2 vU;varying mediump vec3 vC_;
 #ifdef Q2
 varying vec3 vNb;
 #endif
-varying mediump float vFg;
+varying mediump float vFg;VARNU 
 void vertex(){
 	int a=int(CUSTOM0.x+0.5)*3,b=int(CUSTOM0.y+0.5)*3;vec4 r0=texelFetch(ossos,ivec2(a,linha),0),r1=texelFetch(ossos,ivec2(a+1,linha),0),r2=texelFetch(ossos,ivec2(a+2,linha),0);
 	if(CUSTOM0.z>0.0){r0=mix(r0,texelFetch(ossos,ivec2(b,linha),0),CUSTOM0.z);r1=mix(r1,texelFetch(ossos,ivec2(b+1,linha),0),CUSTOM0.z);r2=mix(r2,texelFetch(ossos,ivec2(b+2,linha),0),CUSTOM0.z);}
@@ -19,7 +19,7 @@ void vertex(){
 #ifdef Q2
 	vPb=p.xyz;vNb=n;
 #endif
-	VERTEX=vec3(dot(r0,p),dot(r1,p),dot(r2,p));NORMAL=normalize(vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n)));vC=COLOR.rgb*COLOR.rgb*1.3;vG=COLOR.a*2.0;vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
+	VERTEX=vec3(dot(r0,p),dot(r1,p),dot(r2,p));NORMAL=normalize(vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n)));vC=COLOR.rgb*COLOR.rgb*1.3;vG=COLOR.a*2.0;PONU(VERTEX)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 // a corda da coleira: três fios que dão a volta, com o vão escuro entre eles
 float trama(vec2 u){float f=fract(u.x*2.0+u.y*11.0);return mix(0.42,1.1,smoothstep(0.0,0.3,f)*smoothstep(1.0,0.72,f));}
 float manchaB(){return vPl>1.5&&vPl<3.5?(vPl-floor(vPl+0.5)+0.4)*1.25:0.0;}
@@ -27,7 +27,7 @@ const vec3 ESC=vec3(0.040,0.032,0.034);const vec3 GOLPE=vec3(0.1119,0.0612,0.048
 #ifndef Q2
 void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vH=dot(NORMAL,VIEW_MATRIX[1].xyz);vD=-VERTEX.z;mediump vec3 c=vC;float m=manchaB();if(m>0.02)c=mix(c,ESC,smoothstep(0.40,0.60,m));if(vPl>12.5)c*=trama(vU);
 	float b=1.0-max(dot(NORMAL,VIEW),0.0);b*=b*b;vE=c*(g_nev.z+vG*0.5)+HOR*g_nev.w*b*(0.35+0.65*max(NORMAL.y,0.0))+GOLPE*dor;vC_=c;}
-void light(){DIFFUSE_LIGHT=fecha(vC_,vE+vC_*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD);}
+void light(){DIFFUSE_LIGHT=fecha(vC_,vE+vC_*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD,VNU);}
 #else
 void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vD=-VERTEX.z;vec3 dc=vC,normal=NORMAL;float mB=manchaB();int tB=int(vPl+0.5);
 	float dB=length(VERTEX),lB=1.0-smoothstep(9.0,28.0,dB),hB=0.0;
@@ -55,12 +55,12 @@ void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vD=-VERTEX.z;vec3 dc
 // pena, pelo e penugem acendem na beirada; couro e crista deixam passar um pouco de luz; olho, chifre e casca brilham
 void light(){int tB=int(vPl+0.5);vec3 e=vE,hh=normalize(LIGHT+VIEW);float nl=dot(NORMAL,LIGHT),rm=1.0-max(dot(NORMAL,VIEW),0.0),s_=max(dot(NORMAL,hh),0.0),k_=step(0.0,nl),lB=1.0-smoothstep(9.0,28.0,vD);
 	if(tB==13){}
-	else if(tB==1||tB==9||tB==3||tB==4||tB==12)e+=vA*SOLC*rm*rm*rm*(tB==4||tB==12?0.34:0.17)*smoothstep(-0.5,0.5,nl)*lB+(tB==1||tB==9?SOLC*pow(s_,14.0)*0.022*k_*lB:vec3(0.0));
-	else if(tB==2||tB==6)e+=vA*vec3(0.15,0.035,0.02)*(tB==6?2.2:1.0)*SOLC*smoothstep(-0.6,0.05,nl)*smoothstep(0.7,0.1,nl)+SOLC*vec3(1.0,0.93,0.9)*pow(s_,18.0)*(tB==6?0.035:0.018)*k_;
-	else if(tB==7)e+=SOLC*(pow(s_,60.0)*0.55+pow(s_,8.0)*0.02)*k_+vec3(0.10,0.15,0.19)*rm*rm*max(NORMAL.y+0.3,0.0);
-	else if(tB==5||tB==8)e+=SOLC*pow(s_,24.0)*0.045*k_;
-	else if(tB==10)e+=SOLC*(pow(s_,60.0)*0.30+pow(s_,14.0)*0.012)*k_+vec3(0.07,0.12,0.16)*rm*rm*rm*max(NORMAL.y+0.4,0.0)+vA*vec3(0.20,0.05,0.05)*SOLC*smoothstep(-0.6,0.05,nl)*smoothstep(0.7,0.1,nl);
-	else if(tB==11)e+=SOLC*(pow(s_,70.0)*0.42+pow(s_,12.0)*0.045)*k_+vec3(0.08,0.13,0.17)*rm*rm*rm*max(NORMAL.y+0.4,0.0);
-	else e+=SOLC*pow(s_,30.0)*0.05*k_;
-	DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,nl,ATTENUATION,vH,vD);}
+	else if(tB==1||tB==9||tB==3||tB==4||tB==12)e+=vA*SOLN*rm*rm*rm*(tB==4||tB==12?0.34:0.17)*smoothstep(-0.5,0.5,nl)*lB+(tB==1||tB==9?SOLN*pow(s_,14.0)*0.022*k_*lB:vec3(0.0));
+	else if(tB==2||tB==6)e+=vA*vec3(0.15,0.035,0.02)*(tB==6?2.2:1.0)*SOLN*smoothstep(-0.6,0.05,nl)*smoothstep(0.7,0.1,nl)+SOLN*vec3(1.0,0.93,0.9)*pow(s_,18.0)*(tB==6?0.035:0.018)*k_;
+	else if(tB==7)e+=SOLN*(pow(s_,60.0)*0.55+pow(s_,8.0)*0.02)*k_+vec3(0.10,0.15,0.19)*rm*rm*max(NORMAL.y+0.3,0.0);
+	else if(tB==5||tB==8)e+=SOLN*pow(s_,24.0)*0.045*k_;
+	else if(tB==10)e+=SOLN*(pow(s_,60.0)*0.30+pow(s_,14.0)*0.012)*k_+vec3(0.07,0.12,0.16)*rm*rm*rm*max(NORMAL.y+0.4,0.0)+vA*vec3(0.20,0.05,0.05)*SOLN*smoothstep(-0.6,0.05,nl)*smoothstep(0.7,0.1,nl);
+	else if(tB==11)e+=SOLN*(pow(s_,70.0)*0.42+pow(s_,12.0)*0.045)*k_+vec3(0.08,0.13,0.17)*rm*rm*rm*max(NORMAL.y+0.4,0.0);
+	else e+=SOLN*pow(s_,30.0)*0.05*k_;
+	DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,nl,ATTENUATION,vH,vD,VNU);}
 #endif

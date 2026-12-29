@@ -3,4 +3,5 @@ render_mode ambient_light_disabled,fog_disabled,specular_disabled,skip_vertex_tr
 #define QL 0
 #define DUPLA
 #define MOITA
+#define SEM_NUVEM
 #include "veg.gdshaderinc"

@@ -8,11 +8,8 @@ shader_type spatial;
     uniform float uMH=115.2;varying vec3 vW;varying vec3 vO;varying float vQ;
 uniform mat4 uRM;uniform sampler2D uR:repeat_disable,filter_linear;uniform float uRl=0.0;varying vec4 vR;
 // Ultra: o céu com as nuvens de verdade, de um mapa pequeno que nuvens.gd refaz de tempos em tempos (ceuR.gdshader)
-uniform sampler2D uCeu:repeat_disable,filter_linear;uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;
-// quanto a nuvem tapa o sol em um ponto do mundo. g_nu: xy de onde o raio do sol sai, na altura das nuvens, a partir da câmera; z a força
-global uniform vec4 g_nu;
-float sombraN(vec2 p){vec2 q=p+g_nu.xy;float y=1300.0/length(vec3(q.x,1300.0,q.y));vec2 d=q/1300.0*y;return texture(uCeu,0.5+0.485*d/(1.0+y)).a*g_nu.z;}
-vec3 ceuEm(vec3 r){r.y=max(r.y,0.0);vec3 c=texture(uCeu,0.5+0.485*r.xz/(1.0+r.y)).rgb;return c*c*1.6667;}
+global uniform sampler2D g_ceu:repeat_disable,filter_linear;uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;
+vec3 ceuEm(vec3 r){r.y=max(r.y,0.0);vec3 c=texture(g_ceu,0.5+0.485*r.xz/(1.0+r.y)).rgb;return c*c*1.6667;}
 vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}
 float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
 float marX(vec2 p){return uMa.x*mix(1.0,smoothstep(45.0,110.0,distance(p,uMa.yz)),uMa.w);}
@@ -63,7 +60,7 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
  // ondas miúdas de verdade (ondas.gd), em três tamanhos: 24 m, 5,6 m e 1,3 m. O tempo de cada um anda com a raiz do tamanho, como no mar
  float lj=1.0-smoothstep(40.0,300.0,dist),pe=1.0-smoothstep(5.0,38.0,dist);vec4 o1=texture(uS,vec3(p/24.0,g_t*0.125));vec2 g=(o1.rg-0.5)*mix(0.45,0.85,lj);if(lj>0.01){vec2 g2=texture(uS,vec3(vec2(p.x*0.82+p.y*0.57,p.y*0.82-p.x*0.57)/5.6,g_t*0.25875)).rg-0.5;g+=vec2(g2.x*0.82-g2.y*0.57,g2.x*0.57+g2.y*0.82)*0.95*lj;}
  if(pe>0.01){vec2 g3=texture(uS,vec3(vec2(p.x*0.91-p.y*0.42,p.y*0.91+p.x*0.42)/1.3,g_t*0.5375)).rg-0.5;g+=vec2(g3.x*0.91+g3.y*0.42,g3.y*0.91-g3.x*0.42)*0.90*pe;}
- g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);float som=1.0-sombraN(p);
+ g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);float som=1.0-nuvem_(p);
  // a face da onda que olha para longe fica escondida atrás da crista: a inclinação para lá é segurada, aos poucos, pelo tanto que a vista vem de cima
  vec2 il=vec2(n.x-g.x,n.z-g.y);{float vl=max(length(v.xz),0.001);vec2 vh=v.xz/vl;float li=v.y/vl*0.75+0.015,t=-dot(il,vh);if(t>0.0)il+=vh*(t-li*t/(t+li));}
  n=normalize(vec3(il.x,1.0,il.y));float nd=dot(n,v);nd=0.5*(nd+sqrt(nd*nd+0.012));float fr=0.02+0.98*pow(1.0-min(nd,1.0),4.2)/1.35;fr=min(fr/(1.0+0.5*smoothstep(20.0,300.0,dist)),0.86);

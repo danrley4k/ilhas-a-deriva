@@ -26,7 +26,7 @@ mat4 osJ(int b,float w){if(b==1)return uJb[1]*(1.0-w)+mat4(w);return uJb[b];}
 vec3 batJ(vec3 p,int b,float w){float t=g_t*4.6;if(b==2){float k=w*1.53*uVp,a=p.x*2.1+p.y*1.5-t,c=p.x*4.3-p.y*2.2-t*1.7;return vec3(cos(a)*0.084+cos(c)*0.0774,cos(a)*0.06-cos(c)*0.0396,sin(a)*0.04+sin(c)*0.018)*k;}if(b==7){float a=p.x*8.0-t*1.7;return vec3(cos(a)*0.8*w,0.0,sin(a)*0.10*w);}return vec3(0.0);}
 #endif
 
-varying mediump float vFg;
+varying mediump float vFg;VARNU 
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vG=COLOR.a*2.0;vNy=NORMAL.y;
 #ifdef HORTA
 	// UV.x: luz, ou, abaixo de 0, quanto o vento leva a folha
@@ -39,7 +39,7 @@ void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vG=COLOR.a*2.0;vNy=NORMAL.y;
 #endif
 	}
 #endif
-vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
+PONU(VERTEX)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){
 #ifdef CLARA
 	ALPHA=0.20;
@@ -55,10 +55,10 @@ void fragment(){
 	vH=dot(NORMAL,VIEW_MATRIX[1].xyz);vD=-VERTEX.z;}
 void light(){mediump vec3 e=g_ace*(vC*vec3(1.7,0.98,0.42)*min(vG,1.0)+vec3(1.0,0.62,0.22)*max(vG-1.0,0.0));
 #ifdef HORTA
-	e+=vC*vec3(1.05,1.1,0.7)*SOLC*max(-dot(NORMAL,LIGHT),0.0)*0.15*max(vPl,0.0);
+	e+=vC*vec3(1.05,1.1,0.7)*SOLN*max(-dot(NORMAL,LIGHT),0.0)*0.15*max(vPl,0.0);
 #endif
 #ifdef VELA
 	// o sol passa pelo pano
-	e+=vC*SOLC*max(-dot(NORMAL,LIGHT),0.0)*RPI*0.62*vPl;
+	e+=vC*SOLN*max(-dot(NORMAL,LIGHT),0.0)*RPI*0.62*vPl;
 #endif
-	DIFFUSE_LIGHT=fecha(vC,e+vC*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD);}
+	DIFFUSE_LIGHT=fecha(vC,e+vC*CBRA*vFg,dot(NORMAL,LIGHT),ATTENUATION,vH,vD,VNU);}

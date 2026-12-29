@@ -21,7 +21,7 @@ varying vec3 vFo;
 vec3 tomba(vec3 v,vec2 d,float a){float c=cos(a),s=sin(a),h=dot(v.xz,d),g=h*c+v.y*s;v.y=v.y*c-h*s;v.xz+=d*(g-h);return v;}
 #endif
 float rajF(vec2 p){float q=dot(p,g_rj.xy)-g_rj.z;return g_rj.w*smoothstep(7.0,0.0,q)*smoothstep(-48.0,-5.0,q);}
-varying mediump float vFg;
+varying mediump float vFg;VARNU 
 void vertex(){
 #if QL==2
 	vGr=VERTEX;
@@ -56,7 +56,7 @@ void vertex(){
 	if(mz.y>0.0){float d=distance(im.xz,CAMERA_POSITION_WORLD.xz),f=smoothstep(mz.x,mz.y,d);p*=mz.z>0.5?f*(mz.w>0.0?1.0-smoothstep(mz.w,mz.w+12.0,d):1.0):1.0-f;}
 #endif
 	if(gd>0.0){float f=clamp((gd-distance(im.xz,CAMERA_POSITION_WORLD.xz))/(gd*gf),0.0,1.0);p*=f*f*(3.0-2.0*f);}
-	vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(p,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
+	PONU(p)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(p,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
 	VERTEX=(VIEW_MATRIX*(MODEL_MATRIX*vec4(p,1.0))).xyz;NORMAL=normalize((VIEW_MATRIX*(MODEL_MATRIX*vec4(NORMAL,0.0))).xyz);
 #ifdef MOITA
 #if QL==2
@@ -101,20 +101,20 @@ vA=dc;}
 	vH=dot(NORMAL,VIEW_MATRIX[1].xyz);vD=-VERTEX.z;
 }
 void light(){
-	mediump vec3 e=vec3(0.0),sc=SOLC;mediump float nl=dot(NORMAL,LIGHT);
+	mediump vec3 e=vec3(0.0),sc=SOLN;mediump float nl=dot(NORMAL,LIGHT);
 #if QL>0
 	mediump float cs=max(-dot(VIEW,LIGHT),0.0);cs*=cs;
 	e=vA*vec3(1.05,1.0,0.45)*sc*((0.05+0.30*cs)*max(smoothstep(1.05,1.5,vA.g/(vA.r+0.02)),smoothstep(0.30,0.45,vA.r-vA.b)));
 #endif
 #ifdef FOLHA
-	{int tF=int(vFl.z+0.5);if(tF==1||tF==2||tF==9)e+=SOLC*(tF==9?vec3(1.0,0.72,0.42):vec3(0.62,1.0,0.42))*pow(max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),22.0)*0.036*ATTENUATION*step(0.0,nl);}
+	{int tF=int(vFl.z+0.5);if(tF==1||tF==2||tF==9)e+=SOLN*(tF==9?vec3(1.0,0.72,0.42):vec3(0.62,1.0,0.42))*pow(max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),22.0)*0.036*ATTENUATION*step(0.0,nl);}
 #endif
 #ifdef MOITA
 #if QL==2
-	{float so=ATTENUATION*smoothstep(0.0,0.12,nl);if(vFo.x>0.0)e+=SOLC*vec3(0.95,1.0,0.80)*pow(max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),30.0)*0.06*so+mix(HOR,TOP,0.4)*pow(1.0-abs(dot(NORMAL,VIEW)),4.0)*0.05;
+	{float so=ATTENUATION*smoothstep(0.0,0.12,nl);if(vFo.x>0.0)e+=SOLN*vec3(0.95,1.0,0.80)*pow(max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),30.0)*0.06*so+mix(HOR,TOP,0.4)*pow(1.0-abs(dot(NORMAL,VIEW)),4.0)*0.05;
 	if(vB>0.5)e+=mix(HOR,TOP,0.5+0.5*NORMAL.y)*(0.008+0.15*pow(1.0-NORMAL.z,2.5))*(NORMAL.y*0.5+0.6);}
 #endif
-	if(vB>0.5)e+=SOLC*(0.34*smoothstep(0.90,0.985,dot(NORMAL,normalize(LIGHT+vec3(-0.2,0.35,1.3)))));
+	if(vB>0.5)e+=SOLN*(0.34*smoothstep(0.90,0.985,dot(NORMAL,normalize(LIGHT+vec3(-0.2,0.35,1.3)))));
 #endif
-	DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,nl,ATTENUATION,vH,vD);
+	DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,nl,ATTENUATION,vH,vD,VNU);
 }

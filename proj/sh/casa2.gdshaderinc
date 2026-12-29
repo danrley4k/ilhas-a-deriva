@@ -45,7 +45,7 @@ mat4 osJ(int b,float w){if(b==1)return uJb[1]*(1.0-w)+mat4(w);return uJb[b];}
 vec3 batJ(vec3 p,int b,float w){float t=g_t*4.6;if(b==2){float k=w*1.53*uVp,a=p.x*2.1+p.y*1.5-t,c=p.x*4.3-p.y*2.2-t*1.7;return vec3(cos(a)*0.084+cos(c)*0.0774,cos(a)*0.06-cos(c)*0.0396,sin(a)*0.04+sin(c)*0.018)*k;}if(b==7){float a=p.x*8.0-t*1.7;return vec3(cos(a)*0.8*w,0.0,sin(a)*0.10*w);}return vec3(0.0);}
 #endif
 
-varying mediump float vFg;
+varying mediump float vFg;VARNU 
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;vG=COLOR.a*2.0;vNy=NORMAL.y;
 #ifdef HORTA
 	// UV.x: luz, ou, abaixo de 0, quanto o vento leva a folha
@@ -58,7 +58,7 @@ void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;vG=COLOR.a*2.0;vNy=NORM
 #endif
 	}
 #endif
-vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
+PONU(VERTEX)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){
 #ifdef FURA
 	// entre a câmera e a pessoa a casa fica pontilhada, para não tapar. uDe: 1 tudo; 0 nada; 2 só as paredes
@@ -91,13 +91,13 @@ ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;
 }
 void light(){int tS=int(vSu.z+0.5);vec3 e=vec3(0.0);float n=dot(NORMAL,LIGHT);
 	if(tS==4||tS==5||tS==6||(tS>10&&tS<14)){float b=max(dot(NORMAL,normalize(LIGHT+VIEW)),0.0),so=ATTENUATION*step(0.0,n);
-		if(tS==5){float fr=0.12+0.75*pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0);vec3 rf=reflect(-VIEW,NORMAL),up=VIEW_MATRIX[1].xyz;e=mix(HOR,TOP,clamp(dot(rf,up)*1.4,0.0,1.0))*fr*0.75+SOLC*pow(b,90.0)*0.5*so;}
-		else e=SOLC*vec3(1.0,0.97,0.9)*pow(b,tS==4?26.0:tS==13?46.0:tS==11?20.0:14.0)*vBr*0.16*so;}
+		if(tS==5){float fr=0.12+0.75*pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0);vec3 rf=reflect(-VIEW,NORMAL),up=VIEW_MATRIX[1].xyz;e=mix(HOR,TOP,clamp(dot(rf,up)*1.4,0.0,1.0))*fr*0.75+SOLN*pow(b,90.0)*0.5*so;}
+		else e=SOLN*vec3(1.0,0.97,0.9)*pow(b,tS==4?26.0:tS==13?46.0:tS==11?20.0:14.0)*vBr*0.16*so;}
 	
 #ifdef HORTA
-	e+=vA*vec3(1.05,1.1,0.7)*SOLC*max(-n,0.0)*0.15*max(vPl,0.0);
+	e+=vA*vec3(1.05,1.1,0.7)*SOLN*max(-n,0.0)*0.15*max(vPl,0.0);
 #endif
 #ifdef VELA
-	e+=vA*SOLC*max(-n,0.0)*RPI*0.62*vPl;
+	e+=vA*SOLN*max(-n,0.0)*RPI*0.62*vPl;
 #endif
-	e+=g_ace*(vA*vec3(1.7,0.98,0.42)*min(vG,1.0)+vec3(1.0,0.62,0.22)*max(vG-1.0,0.0));DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,n,ATTENUATION,vH,vD);}
+	e+=g_ace*(vA*vec3(1.7,0.98,0.42)*min(vG,1.0)+vec3(1.0,0.62,0.22)*max(vG-1.0,0.0));DIFFUSE_LIGHT=fecha(vA,e+vA*CBRA*vFg,n,ATTENUATION,vH,vD,VNU);}

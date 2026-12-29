@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded,blend_disabled;
 // o céu inteiro da Ultra em um mapa pequeno, para o mar refletir as nuvens de verdade (nuvens.gd). Mesma forma do mapa das nuvens. A cor sai em raiz (o quadrado dela é a cor em luz linear), e no a sai o quanto a nuvem tapa, para a sombra delas no mar e no chão
+#define SEM_NUVEM
 #include "comum.gdshaderinc"
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;
 #include "nuvens.gdshaderinc"

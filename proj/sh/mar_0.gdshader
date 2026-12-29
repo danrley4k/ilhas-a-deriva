@@ -1,6 +1,7 @@
 shader_type spatial;
     render_mode unshaded,blend_mix,depth_draw_always,cull_disabled,shadows_disabled,fog_disabled,ambient_light_disabled;
-    #include "comum.gdshaderinc"
+    #define SEM_NUVEM
+#include "comum.gdshaderinc"
     #include "mar_comum.gdshaderinc"
     global uniform vec4 g_rj;
     uniform sampler2D uH:repeat_disable,filter_linear;uniform sampler2D uN:repeat_enable,filter_linear_mipmap;

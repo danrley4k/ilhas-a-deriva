@@ -163,6 +163,15 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Sombra das nuvens em tudo, nuvens soltas e Ultra em 60 (0.8.6, 29/12/2026, pedidos do dono).** "Sabe aquela sombra quando a nuvem bate no sol bem realista quero assim."
+
+- **Sombra em tudo (só Ultra).** `sh/somN.gdshader` faz um mapa de 256 x 256 do quanto a nuvem tapa o sol em volta da câmera, refeito a cada quadro. Perto cada ponto tem menos de 2 m e longe ele cresce (`q/(220+|q|)`), então o mapa vai até o horizonte. A borda tem uns 12 m, como a de verdade (o sol não é um ponto). `nuvem_(p)` em `comum.gdshaderinc` lê: chão e mar por pixel, o resto por ponta do modelo (`VARNU`, `PONU`, `VNU`). Em `fecha()` a luz do sol some, a do céu fica, e a sombra das coisas quase desaparece embaixo da nuvem. Os brilhos e a luz que atravessa a folha usam `SOLN` em vez de `SOLC`.
+- `g_nu` agora é: xy o meio do mapa, z a força (0 = não há), w a escala. Fora da Ultra é zero e a conta é a mesma de antes. Os materiais `_0` nem têm a conta (`#define SEM_NUVEM`).
+- **`g_som` e `g_ceu` são texturas globais:** não cabem em `g/globais.json`. `main.gd` cria as duas em `_static_init()`, antes do primeiro material ser lido, quando o APK é antigo e não as conhece.
+- **Nuvens soltas.** O mapa do tempo (`ferramentas/orig/nuvens_tempo.py`, agora 256 x 256) tem 300 nuvens de 250 m a 1,5 km, juntas em bandos, com céu limpo no meio. Antes eram massas de 3 km: a sombra durava minutos. Agora ela dura uns 10 a 50 segundos. `nuvens_ver.py` mostra o mapa e os tempos. O alto do céu tinha um buraco de 15 graus na conta (`mapaN`): arrumado.
+- **Trava de 60 separada:** `cfg.limU` (Ultra, vem ligada) e `cfg.lim` (as outras). `lim60()` diz a que vale. O exame e o teste de FPS medem sem trava.
+- Ensaio: `ferramentas/teste/ensaios/sombra_nuvem.gd` acha a hora em que a borda passa pela pessoa e fotografa.
+
 **Nuvens sem degraus e mais nítidas (0.8.5, 29/12/2026, fotos do dono).** Na tela do celular (40 pontos por grau) apareciam degraus dentro das nuvens, borrado quando se olha para cima e riscos deitados no azul.
 
 - O mapa passou a 2048 e a distância do centro é o ângulo até o alto do céu: a mesma nitidez em toda parte (antes o alto tinha metade da do horizonte).

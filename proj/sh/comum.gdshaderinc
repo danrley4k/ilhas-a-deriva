@@ -38,11 +38,27 @@ mediump vec3 aces(mediump vec3 c){
 	c=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602))*c;
 	return clamp(c,0.0,1.0);
 }
+// ───── Ultra: a sombra das nuvens, em tudo. g_som: o quanto a nuvem tapa o sol em volta da pessoa (somN). g_nu: xy o meio dele, z a força (0: não há), w a escala
+#ifdef SEM_NUVEM
+#define VARNU
+#define PONU(p)
+#define VNU 0.0
+#define SOLN SOLC
+#else
+global uniform sampler2D g_som:repeat_disable,filter_linear;global uniform vec4 g_nu;
+float nuvem_(vec2 p){if(g_nu.z<=0.0)return 0.0;vec2 q=p-g_nu.xy;return textureLod(g_som,0.5+0.5*q/(g_nu.w+length(q)),0.0).r*g_nu.z;}
+#define VARNU varying mediump float vNu;
+#define PONU(p) vNu=nuvem_((MODEL_MATRIX*vec4(p,1.0)).xz);
+#define VNU vNu
+// a luz do sol já com a nuvem na frente: para os brilhos e para a luz que atravessa a folha
+#define SOLN (SOLC*(1.0-vNu))
+#endif
+// nu: quanto a nuvem tapa o sol ali. A luz do sol some, e a do céu fica: tudo fica mais igual, e a sombra das coisas quase desaparece
 // alb: cor; emi: luz própria; n: para onde a face olha; l: sol (os dois na câmera); so: 1 no sol e 0 na sombra; h: o quanto olha para cima; d: distância
-mediump vec3 fecha(mediump vec3 alb,mediump vec3 emi,mediump float nl,mediump float so,mediump float h,float d){
+mediump vec3 fecha(mediump vec3 alb,mediump vec3 emi,mediump float nl,mediump float so,mediump float h,float d,mediump float nu){
 	// na sombra a luz do céu também cai, como no jogo
-	mediump vec3 lc=CHAOC,lu=CEUC,ls=SOLC;mediump vec3 am=mix(lc,lu,0.5*h+0.5)*mix(vec3(0.47,0.53,0.63),vec3(1.0),so*smoothstep(-0.45,0.40,nl));
-	mediump vec3 c=aces(alb*RPI*(ls*(max(nl,0.0)*so)+am)+emi);
+	mediump vec3 lc=CHAOC,lu=CEUC,ls=SOLC;mediump vec3 am=mix(lc,lu,0.5*h+0.5)*mix(mix(vec3(0.47,0.53,0.63),vec3(1.0),so*smoothstep(-0.45,0.40,nl)),vec3(0.86,0.89,0.93)*(0.82+0.18*so),nu*0.75);
+	mediump vec3 c=aces(alb*RPI*(ls*(max(nl,0.0)*so*(1.0-nu))+am)+emi);
 	mediump float f=smoothstep(FOGD.x,FOGD.y,d);
 	if(f>0.0)c=paraL(mix(paraS(c),paraS(HOR),f));
 	return c;

@@ -1,12 +1,16 @@
 extends Node3D
 const ENT=Vector3(646.4279351342499,2.299999952316284,25.19057837428948);const AZ=2.188001306027475
+# valor global que o APK antigo ainda não conhece: uma textura não cabe em g/globais.json. Tem que existir antes de o primeiro material ser lido
+static func _static_init()->void:
+	for n in["g_ceu","g_som"]:
+		if not ProjectSettings.has_setting("shader_globals/"+n):RenderingServer.global_shader_parameter_add(n,RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D,null)
 var cam:=Camera3D.new();var sol:=DirectionalLight3D.new();var P:=Pessoa.new();var mar:=MeshInstance3D.new();var ceu:=MeshInstance3D.new();var muro:=MeshInstance3D.new();var nuv:=MultiMeshInstance3D.new();var nvs:=Nuvens.new();var pe:=MultiMeshInstance3D.new()
 var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"som":true,"mig":0}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"mig":0}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var br:=Barcos.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -24,6 +28,8 @@ func _ready()->void:
 	if not cfg.dist in DIST:cfg.dist=100
 	# 0.4.2: a automática não desce mais no meio do jogo para buscar 120. Quem ficou com a imagem baixa por causa disso recomeça da mais nítida
 	if int(cfg.mig)<1:cfg.mig=1;for k in 4:cfg["nv%d"%k]=0
+	# a trava de 60 passou a ser de cada um: a da Ultra vem ligada, e a das outras não herda a que foi ligada na Ultra
+	if int(cfg.mig)<2:cfg.mig=2;cfg.limU=true;if cfg.ul:cfg.lim=false
 	for k in["q","s","nit","nv0","nv1","nv2","nv3","dist"]:if args.has(k):cfg[k]=int(args[k])
 	if args.has("q"):cfg.ul=int(args.q)==3
 	cfg.q=mini(int(cfg.q),2)
@@ -82,6 +88,7 @@ func guarda()->void:
 	var f=FileAccess.open("user://ajustes.json",FileAccess.WRITE);if f:f.store_string(JSON.stringify(cfg))
 # a Ultra usa os modelos da Alta, com as distâncias, as sombras, o mar e o reflexo do computador forte. É cfg.q 2 com cfg.ul ligado. qi(): 0 Leve, 1 Média, 2 Alta, 3 Ultra
 func ultra()->bool:return cfg.ul and cfg.q==2
+func lim60()->bool:return cfg.limU if ultra() else cfg.lim
 func qi()->int:return 3 if ultra() else int(cfg.q)
 # celq: as economias de celular valem? Na Ultra, não
 func celq()->bool:return cel and not ultra()
@@ -139,7 +146,7 @@ var dtR:=.016;var fez:="";var fezT:=-99999
 func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
 func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
 func ajusta()->void:
-	Engine.max_fps=60 if cfg.lim else 0;AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
+	Engine.max_fps=60 if lim60() else 0;AudioServer.set_bus_mute(0,not cfg.som);get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
 	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if celq() or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if s==2 and ultra() else RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
 	sol.directional_shadow_max_distance=90 if s==2 and ultra() else([46,46,56] if cel else[56,56,74])[s]
 	if cena:il.sombras(cena)
@@ -562,7 +569,7 @@ func teste_fps()->void:
 	var era=cfg.duplicate();var R_=[];tst={"t":0.0,"l":PackedFloat32Array(),"on":false,"q":0,"de":4 if forte() else 3};ui.pn.abre("");Engine.max_fps=0;ui.pn.res=[]
 	for q in tst.de:
 		if tst==null:break
-		tst.q=q;tst.on=false;cfg.q=mini(q,2);cfg.ul=q==3;cfg.s=-1;cfg.re=true;cfg.lim=false;await vai("jogo")
+		tst.q=q;tst.on=false;cfg.q=mini(q,2);cfg.ul=q==3;cfg.s=-1;cfg.re=true;cfg.lim=false;cfg.limU=false;await vai("jogo")
 		if tst==null:break
 		tst.t=0.0;tst.l=PackedFloat32Array();await get_tree().create_timer(1.6).timeout
 		if tst==null:break
@@ -583,7 +590,7 @@ func teste_fps()->void:
 var exa=null
 func exame()->void:
 	if exa!=null or tst!=null or carr or estado!="jogo":return
-	ui.pn.abre("");exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
+	ui.pn.abre("");Engine.max_fps=0;exa={"n":"tudo ligado","k":0.0};var lig=ui.mc.lin.tent;ui.mc.lin.liga();var vp=get_viewport();var er=cfg.re;var e0=vp.scaling_3d_scale
 	var mede_=func(s:float,q:=.3)->Dictionary:
 		var t0=Time.get_ticks_msec();while Time.get_ticks_msec()-t0<q*1000:await get_tree().process_frame
 		pS={};var r={"n":0,"t":0.0,"J":0.0,"D":0.0};var F=PackedFloat32Array();t0=Time.get_ticks_usec();var u=t0

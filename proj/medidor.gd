@@ -68,7 +68,7 @@ func contas()->String:
 	l.sort();l.reverse();return "\nContas do jogo (ms por quadro): "+", ".join(l.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+"\nProcessador agora: "+lin.texto(12)
 func _draw()->void:
 	if not liga() or jogo.vis!=null or jogo.tst!=null or jogo.exa!=null:return
-	var r:Rect2=ui.ret_med();var p=r.position;var e=ui.esc;var W=r.size.x-18;var y=p.y+34;var alvo=1000.0/minf(hz,60.0 if jogo.cfg.lim else hz);var teto=maxf(alvo*3.2,34.0);var gh=34.0
+	var r:Rect2=ui.ret_med();var p=r.position;var e=ui.esc;var W=r.size.x-18;var y=p.y+34;var alvo=1000.0/minf(hz,60.0 if jogo.lim60() else hz);var teto=maxf(alvo*3.2,34.0);var gh=34.0
 	# linha do quadro ideal e as barras: verde no ritmo da tela, amarela um pouco abaixo, vermelha na queda
 	draw_rect(Rect2(Vector2(p.x+9,y)*e,Vector2(W,gh)*e),Color(0,0,0,.35));var lw=W/b.size();var pl=PackedVector2Array();var co=PackedColorArray()
 	# todas as barras em um desenho só: uma por uma, o medidor custava 1 ms por quadro
