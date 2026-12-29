@@ -1,0 +1,12 @@
+{
+ "n": 401,
+ "nome": "0.3.2",
+ "base": 4,
+ "arq": "pacotes/401.pck",
+ "tam": 23152,
+ "sha": "e96034f1bd8d965e97098a6db21511b72e0d29d541763e6baece4b3d901b9855",
+ "ass": "BBvlOgfYnRBPb6D3h0tm3pZAKnbaXPSdRZ+sduUTvr5/iRXctEmWRXcuvTTkXUHoDGzRKtVByolgQELt6piv6aTfqQ6GWqCXxNygPq5eL0gVrv53Y0/r7svv25gzpjsW6osVXZ2FWS06SDpQKlRPusEn+IYBnQ9lcWOQ9SwTINcJlZxX0HuRQLU7p9cYW+VoYlkunJ9ahPjCm/uT+1pZzzjokAuaar7IZp9tRglOLsUfy2e6KhioJbxLiwlbhvgJW9ClQn1hvqBeETvnDYYyeqlgqRpzu/cArCHJA2K+izjXi+Egivlw3Jc9xE92EKh2+c43oQZ4WgBHns0f/cQzrQ==",
+ "p": 74,
+ "livre": true,
+ "txt": "O jogo agora se atualiza sozinho. O número da versão aparece na tela inicial."
+}
