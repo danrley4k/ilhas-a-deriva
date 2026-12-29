@@ -1,12 +1,12 @@
 {
- "n": 517,
- "nome": "0.8.5",
+ "n": 518,
+ "nome": "0.8.6",
  "base": 5,
- "arq": "pacotes/517.pck",
- "tam": 2501368,
- "sha": "3b14a8a1aa97fd3efed1406d01219e782699322344fd86dbe8cf96b44d883bf4",
- "ass": "XuKLATTNVUFWV1dn8efwkn1cGQTxGzTEx7u1VWj8kgMP1q0WfDFPlfvdJca+9oxcs26tj7vczYmK9rwL/RfgKC4u4eFzCv66hvpksnZr9acJF7bsna9P0ttXWPbFISAu22h+1w/n90nBXveHWDK0saPGhiGht1HtWThPOlvNioGzVxN/aPt0/y8lx+hhtkcmY2N/2NKtWANiUMMpSG/TMVUWLDs7sIjlVQ3TMkS4U03l79LjdWpLkLSKoSeze2Xn7qdOr3zdzDyAP73Al/MoHLN1yXDvRScKpvvxGWMZHXgEt0iRbjpHfNL45YL8upiwA2QaTZzocQqke4rm0fK3Hg==",
+ "arq": "pacotes/518.pck",
+ "tam": 2605564,
+ "sha": "d6e8b8a038e45633c50c4890fd2bc7c7b6d54c7a495a974dfe874815be3d5bee",
+ "ass": "CHLYic4fg4NqpuQWKoD7kTFSft+QCjvW3J1coG9Ycbl9G3xKex8+zFCpgPDZ9u9pqUGMIZV2EnhRUQUcq9yIct+aSLDBTq3NGS/JUU71hs7ZWi3YrdLluCKSMO5eu0M4nOMZ/Dte/1OdH/+fXk5BsO9DpEoI3VXylCTKDXekMM+pLXqVU3GPGL5Js+e2jzlfXahlWdcrxQT7j44byOo/nE6BaxNQB05CsuAzrPy/Rw6uGRMkXj2kjTRkDw89gVwDsHBREwVP/WgaTL5fL70Oj7J9nE8rMqgyI3DJhTQgzWNX6NHTNTipzTqzX75FmJB2oWtbRIA7Jn421JwW879yxg==",
  "p": 74,
  "livre": true,
- "txt": "Ultra: nuvens mais nítidas e sem degraus, também quando você olha para cima."
+ "txt": "Ultra: nuvens soltas e mais reais, e a sombra delas passa por cima da ilha, do mar, da casa e das pessoas. A Ultra agora vem travada em 60 fps (dá para soltar nas opções)."
 }
