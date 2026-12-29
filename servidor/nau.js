@@ -132,7 +132,7 @@ const Mar = {
   },
   // a jangada que os piratas vencidos deixaram: é de quem pegar o leme primeiro, seja quem for. A pessoa já sai com ela dali, e o barco que ela usava volta para a vaga no píer; quando ela trocar, a jangada fica guardada no píer. As regras de onde ela entra estão em mundo.js (tomaEm)
   tomaJangada(j) {
-    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.modo !== 0) return; const il = this.ils.find(il => il.atq && il.atq.f === 6 && il.conta && hypot(j.x - il.atq.x, j.z - il.atq.z) < 8); if (!il) return; const A = il.atq;
+    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.modo === 1) return; const il = this.ils.find(il => il.atq && il.atq.f === 6 && il.conta && hypot(j.x - il.atq.x, j.z - il.atq.z) < 8); if (!il) return; const A = il.atq;
     const v = M.tomaEm(c.barcos, nvC(c)); il.atq = null; this.xp(c, 40);
     if (!v) { this.da(j, M.JAN_P); this.mudou(j); return nao('Jangada desmontada', 'Os seus dois lugares no píer já estão ocupados por barcos melhores.'); }
     const V = c.barcos[v.i], uso = v.i === (c.bu | 0) && !c.emp, casa = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; this.voltaObra(c, V && V.e);

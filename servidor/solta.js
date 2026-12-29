@@ -55,7 +55,7 @@ const Mar = {
     this.sobeSolta(j, nova(this.jogo, { mar: this.id, x: p[0], z: p[1], y: p[2], k: corDe(c), de: c.id })); nao('Jangada pronta!', 'Esta não fica salva: longe dela, qualquer um pode levar. Se afundar, acabou.');
   },
   pegaSolta(j, id) {
-    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), S = typeof id === 'string' ? reg(this.jogo).get(id) : null; if (j.modo !== 0 || j.car || j.pl || j.tom || !S || S.mar !== this.id || hypot(j.x - S.x, j.z - S.z) > 8) return; if (S.uso) return nao(S.uso.n + ' já pegou esta jangada');
+    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), S = typeof id === 'string' ? reg(this.jogo).get(id) : null; if (j.modo === 1 || j.car || j.pl || j.tom || !S || S.mar !== this.id || hypot(j.x - S.x, j.z - S.z) > 8) return; if (S.uso) return nao(S.uso.n + ' já pegou esta jangada');
     const oc = M.temBarco(c) && this.ocupadoB(j); if (oc) return nao(...oc); const v = this.lugarB(c), dono = S.de !== c.id && this.jogo.contas.m.get(S.de), salva = v && !this.salvaB(j, v, S);
     if (salva) { reg(this.jogo).delete(S.id); this.mandaSoltas(); this.zarpa(j, S.x, S.z, S.y); nao('Esta jangada agora é sua', 'Você não tinha uma pronta: ela fica salva.'); } else this.sobeSolta(j, S);
     if (dono) { S.de = c.id; if (dono.j && dono.j.mar) manda(dono.j, { t: 'av', a: c.n + ' levou a jangada que você deixou', b: 'Só a que está salva não pode ser levada.', al: 1 }); }
