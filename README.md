@@ -114,6 +114,8 @@ A cabana pronta saiu do jogo. `temLar` (`mundo.js`) diz se a ilha tem uma casa f
 - Baú, bancadas e o resto dos objetos continuam só no térreo.
 - Provas: `casa2.js` (regras), `casasrv.js` (servidor) e `vercasa.js` (navegador; `MODO=niveis` mostra os quatro materiais).
 
+- **Lampião do teto (28/12):** a altura dele sai do teto que está em cima do quadro (`TET`, em `larPassos`), porque um piso mais alto que o do vizinho fica com o teto mais baixo. Com menos de 2,3 m livres não há lampião.
+
 ## Mudar objetos de lugar
 
 **Escolher o lugar antes de fazer (25/12).** Tudo que fica no chão da ilha (`MOVEL` em `mundo.js`: bancada, forja, fogueira, coletor, carpinteiro, pedra, cocho, farol) abre o molde transparente quando a pessoa toca em "Escolher o lugar" na tela Criar, e só é feito e cobrado quando ela confirma (`constroi` → `abreObra(k, k)` → `o` com `x`, `z`, `r`). A bancada precisa estar por perto só na hora de abrir a tela; o lugar pode ser em qualquer ponto da ilha, a até 16 m da pessoa.
