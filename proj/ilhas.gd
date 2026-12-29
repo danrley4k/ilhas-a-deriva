@@ -166,4 +166,5 @@ func quadro(p:Vector3,dt:float,ja:=false)->void:
 			pdV=true;n.fase=f;n.raiz.visible=f<3;n.longe.visible=f>0
 			if n.perto:n.perto.visible=f==0
 			for g in["M","F"]:var k=n.longe.get_node_or_null(g);if k:k.visible=(f==1) if g=="M" else f==2
-		if n.perto and d>260:pdV=true;n.perto.queue_free();n.perto=null;n.mapa={}
+		# com memória de sobra a ilha completa fica guardada, escondida, para não ser montada de novo na volta
+		if n.perto and d>260 and not jogo.folga_mem():pdV=true;n.perto.queue_free();n.perto=null;n.mapa={}

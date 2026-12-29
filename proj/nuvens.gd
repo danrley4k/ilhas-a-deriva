@@ -24,13 +24,13 @@ func liga(c:ShaderMaterial,mar:ShaderMaterial)->void:
 		var f=FileAccess.open("res://g/nuvens.bin",FileAccess.READ);var n=f.get_32();var b=f.get_buffer(f.get_length()-4).decompress(n,FileAccess.COMPRESSION_ZSTD)
 		mt=ShaderMaterial.new();mt.shader=load("res://sh/nuvemV.gdshader");mt.set_shader_parameter("uF",tex3(b,0,128,128,32));mt.set_shader_parameter("uM",tex3(b,524288,32,32,32));mt.set_shader_parameter("uTp",ImageTexture.create_from_image(Image.create_from_data(256,256,false,Image.FORMAT_RG8,b.slice(557056))));mt.set_shader_parameter("uTm",Vector2(LADO,LADO))
 		for i in 3:V.append(janela(LADO,mt,LADO));R.append(V[i].get_child(0))
-		mr=ShaderMaterial.new();mr.shader=load("res://sh/ceuR.gdshader");mr.set_shader_parameter("uN",load("res://g/uN.res"));pq=janela(256,mr,256);ms=ShaderMaterial.new();ms.shader=load("res://sh/somN.gdshader");ps=janela(256,ms,256)
+		mr=ShaderMaterial.new();mr.shader=load("res://sh/ceuR.gdshader");mr.set_shader_parameter("uN",load("res://g/uN.res"));pq=janela(160,mr,160);ms=ShaderMaterial.new();ms.shader=load("res://sh/somN.gdshader");ps=janela(256,ms,256)
 		# só os quadradinhos que tocam no círculo
 		var N=LADO/QD;for y in N:for x in N:
 			var p=Vector2(clampf(LADO/2.0,x*QD,(x+1)*QD),clampf(LADO/2.0,y*QD,(y+1)*QD));if p.distance_to(Vector2(LADO,LADO)/2)<LADO*.51:qds.append(Vector2(x*QD,y*QD))
 	var t=tempo();var pas=qds.size()/POR_S;A=0;B=1;C=2;k=0;ac=0;rod=false
 	for i in 2:comeca(i,t-pas*(2-i));inteiro(i);await get_tree().process_frame;await get_tree().process_frame
-	comeca(C,t);RenderingServer.global_shader_parameter_set("g_ceu",pq.get_texture());RenderingServer.global_shader_parameter_set("g_som",ps.get_texture());await Ondas.faz(self);mar.set_shader_parameter("uS",Ondas.tex);
+	comeca(C,t);RenderingServer.global_shader_parameter_set("g_ceu",pq.get_texture());RenderingServer.global_shader_parameter_set("g_som",ps.get_texture());await Ondas.faz(self);mar.set_shader_parameter("uS",Ondas.tex);mar.set_shader_parameter("uEs",Ondas.espuma());
 	for i in 3:var m=load("res://g/chao%d_2.tres"%i);chaos.append(m);m.set_shader_parameter("uS",Ondas.tex)
 	poe(t);tR=0;espelho();await get_tree().process_frame;await get_tree().process_frame;on=true
 func inteiro(i:int)->void:R[i].position=Vector2.ZERO;R[i].size=Vector2(LADO,LADO);V[i].render_target_update_mode=SubViewport.UPDATE_ONCE

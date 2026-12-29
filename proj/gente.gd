@@ -21,6 +21,7 @@ func quem(d:Dictionary)->void:
 	var P=de(int(d.id));P.n=Rede.limpa(str(d.get("n","")));if P.n=="":P.n="Náufrago"
 	P.slot=clampi(int(d.get("s",0)),0,3);P.fem=1 if int(d.get("fe",0)) else 0;P.vis=Pessoa.vis_ok(d.get("vi"),P.slot);P.nv=int(d.get("v",1));P.h=int(d.get("h",100));P.fu=int(d.get("fu",0));P.st=d.get("st")!=null;P.lv=d.get("lv")!=null;var t=Time.get_unix_time_from_system();P.rub=t+float(d.rb) if d.get("rb") else 0.0;P.imu=t+float(d.im) if d.get("im") else 0.0;P.sabe=true
 	if P.p:veste(P)
+	else:pronto(P)
 func lugares(v:Array)->void:
 	var ag=jogo.rd.ms()
 	for e in v:
@@ -38,7 +39,10 @@ func lugares(v:Array)->void:
 			if u and a[0]<u.a[0]:P.buf=[]
 			var bh=e[5] if e.size()>5 else null;P.buf.append({"a":a,"r":ag,"c":e[3] if e[3] is Array and e[3].size()==4 else null,"h":bh if bh is Array and bh.size()>0 else null})
 			if P.buf.size()>24:P.buf.pop_front()
+# a malha do corpo já foi junta? Se não foi, começa agora, fora do quadro
+func pronto(P:Par)->bool:var a=Pessoa.tem("L" if P.dc>jogo.gente_d() else str(jogo.cfg.q),P.fem,P.vis[2]);return Pessoa.tem("L",P.fem,P.vis[2]) and a
 func veste(P:Par)->void:
+	if not pronto(P):return
 	var lg=P.dc>jogo.gente_d();P.p.veste(P.fem,P.vis,P.slot,jogo.cfg.q,lg);P.p.sombra(jogo.sombra and P.dc<60)
 static func dif(a:float,b:float)->float:return wrapf(b-a,-PI,PI)
 static func mist(a:Array,b:Array,k:float)->Array:
@@ -74,7 +78,9 @@ func quadro(dt:float)->void:
 		if longe:
 			if P.p:P.p.visible=false
 			continue
-		if P.p==null:P.p=Pessoa.new();add_child(P.p);veste(P)
+		if P.p==null:
+			if not pronto(P):continue
+			P.p=Pessoa.new();add_child(P.p);veste(P)
 		elif vq%12==P.id%12:veste(P)
 		P.p.visible=true;P.acum+=dt
 		if P.modo!=P.mA:
@@ -128,5 +134,5 @@ func carona(dt:float)->void:
 		if leme_de(P)==b:P.cu=null;no_barco(P,b,P.vel>.1,dt);P.x=P.p.position.x;P.z=P.p.position.z;P.alto=P.p.position+Vector3(0,2.32,0);continue
 		if P.cu==null:var q=b.u(P.p.position.x,P.p.position.z);P.cu=Vector2(clampf(q.x,-14,14),clampf(q.y,-14,14));P.cg=float(c[3]);P.ch=float(P.bh[0]) if P.bh!=null else 0.0
 		P.cu.x=lerpf(P.cu.x,float(c[1]),f);P.cu.y=lerpf(P.cu.y,float(c[2]),f);P.cg+=dif(P.cg,float(c[3]))*f;var p=b.ponto(P.cu.x,P.cu.y);var inc=-P.cu.y*sin(b.rx)+P.cu.x*sin(b.rz);var y=b.y+b.K.a+inc;if P.bh!=null:P.ch=lerpf(P.ch,float(P.bh[0]),firme(20,dt))
-		P.x=p.x;P.z=p.y;P.p.position=Vector3(p.x,b.y+P.ch+inc if P.bh!=null else P.y if P.y-y>.45 else y,p.y);P.p.basis=Basis(Vector3.UP,b.yaw+P.cg);P.alto=P.p.position+Vector3(0,2.32,0)
+		P.x=p.x;P.z=p.y;P.p.position=Vector3(p.x,b.y+P.ch+inc if P.bh!=null else P.y if P.y-y>.45 else y,p.y);jogo.br.de_pe(P.p,b,P.p.position,b.yaw+P.cg,P.vel,P.po);P.alto=P.p.position+Vector3(0,2.32,0)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)

@@ -9,6 +9,13 @@ shader_type spatial;
 uniform mat4 uRM;uniform sampler2D uR:repeat_disable,filter_linear;uniform float uRl=0.0;varying vec4 vR;
 // Ultra: o céu com as nuvens de verdade, de um mapa pequeno que nuvens.gd refaz de tempos em tempos (ceuR.gdshader)
 global uniform sampler2D g_ceu:repeat_disable,filter_linear;uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;
+// a água que reage em volta da pessoa (agito.gd): r altura, b espuma. uAg0: xy o meio, z um sobre o lado, w o tamanho do ponto (0: desligada)
+uniform highp sampler2D uAg:repeat_disable,filter_linear;uniform highp vec4 uAg0=vec4(0.0);
+// a espuma (ferramentas/orig/espuma.py): r e b em que ordem ela some, g as bolhas. m: quanto de espuma há ali, de 0 a 1. Sai: x quanto cobre, y o claro e escuro das bolhas
+uniform sampler2D uEs:repeat_enable,filter_linear_mipmap;
+vec2 espu(vec2 p,float m,float dist){if(m<0.01)return vec2(0.0);vec4 a=texture(uEs,p/7.0),b=texture(uEs,vec2(p.x*0.8-p.y*0.6,p.x*0.6+p.y*0.8)/5.3+0.31);float w=0.5+0.5*sin(g_t*0.55+(a.b+b.r)*2.0),g=texture(uEs,vec2(p.x*0.6+p.y*0.8,p.y*0.6-p.x*0.8)/2.3).g,l=smoothstep(12.0,110.0,dist);
+ g=mix(g,0.45,smoothstep(8.0,40.0,dist));float r=clamp((mix(a.r,b.b,w)-0.5)/max(sqrt(w*w+(1.0-w)*(1.0-w)),0.7)*0.98+0.5+(g-0.45)*0.22,0.0,1.1),h=1.0-m;
+ return vec2((0.30*smoothstep(h-0.30-0.2*l,h+0.05+0.2*l,r)+0.70*smoothstep(h-0.05-0.35*l,h+0.13+0.35*l,r))*min(1.0,m/0.15),g);}
 vec3 ceuEm(vec3 r){r.y=max(r.y,0.0);vec3 c=texture(g_ceu,0.5+0.485*r.xz/(1.0+r.y)).rgb;return c*c*1.6667;}
 vec4 lR(vec2 u){return texture(uR,vec2(u.x,1.0-u.y));}
 float alt(vec2 p){return textureLod(uH,p/1550.0*0.5+0.5,0.0).r;}
@@ -41,38 +48,40 @@ uniform float uSec=0.0;uniform vec4 uSeA[3];uniform vec4 uSeB[3];uniform vec2 uS
 bool noSeco(vec3 w){for(int i=0;i<3;i++){if(float(i)>=uSec)break;vec4 A=uSeA[i],B=uSeB[i];vec2 q=w.xz-A.xy,r=vec2(q.x*A.w-q.y*A.z,q.x*A.z+q.y*A.w);float h=r.y/B.y,l=B.x*1.02;if(B.w>0.5&&h>0.28)l*=sqrt(max(0.0,1.0-(h-0.28)*(h-0.28)*1.93));if(abs(h)<1.02&&abs(r.x)<l&&w.y>B.z+r.x*uSeC[i].y+r.y*uSeC[i].x-0.10)return true;}return false;}
 void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*uCas.z+q.y*uCas.w);float h=r.y/uCaT.y;if(h>-0.86&&h<0.74&&abs(r.x)<uCaT.x*(h>0.28?sqrt(1.0-(h-0.28)*(h-0.28)*1.93):1.0))discard;}if(uSec>0.5&&noSeco(vW))discard;float dist=distance(CAMERA_POSITION_WORLD,vW);vec3 v=(CAMERA_POSITION_WORLD-vW)/dist,n=vO;vec2 p=vW.xz;float d0=-alt(p),d=vW.y+d0,vy=vW.y/(1.0+(2.4+1.6*0.0)*smoothstep(3.0,11.5,d0));if(d<-0.55)discard;float q=vQ,pt=1.0-smoothstep(10.0,75.0,dist),nv=smoothstep(FOGD.x,FOGD.y,dist);
  // dp: quanto de água a vista atravessa. De lado a água fica mais cheia, e o fundo não aparece cortado
- float dp=d*clamp(0.62/max(v.y,0.04),1.0,6.0),qf=0.0,qh=0.0,qn=1.0,bd=1.0;
+ float dp=d*clamp(0.62/max(v.y,0.04),1.0,6.0),qf=0.0,qh=0.0,bd=1.0;vec2 pf=p;
  // a crista cresce ao chegar no raso, vira espuma e, depois que sobe na areia, deixa a renda se desfazendo
  if(d0<3.6&&d0>-0.6){float fo;vec4 qb=quebra(vQb.x,g_t,fo),nb=texture(uN,p*0.13+0.2);bd=smoothstep(-0.01,0.17,d*(1.0+0.5*nb.g)+(nb.a-0.5)*0.16+(nb.r-0.5)*0.05);float x=d0-qb.y+(nb.a-0.5)*0.22,vi=step(0.015,qb.y),br=smoothstep(1.55,0.65,qb.y),A=fo*smoothstep(2.3,1.7,qb.y)*vi;qh=exp(-x*x*(x<0.0?26.0:7.0))*A;
-  n.xz+=vQb.yz*x*qh*(x<0.0?5.2:1.5)*(0.35+0.65*pt)*0.55;qf=max(A*br*max(smoothstep(-0.13,-0.02,x)*smoothstep(mix(0.22,0.55,br),0.04,x)*1.25,smoothstep(0.0,0.15,x)*smoothstep(1.7,0.2,x)*0.62),(1.0-vi)*(1.0-qb.w)*(1.0-0.55*qb.w)*smoothstep(1.35,0.1,d)*0.95);qn=1.0-0.55*smoothstep(0.25,1.0,qb.w)-0.35*vi*(1.0-br);}
+  n.xz+=vQb.yz*x*qh*(x<0.0?5.2:1.5)*(0.35+0.65*pt)*0.55;
+  // a espuma só nasce onde a crista quebrou, e envelhece dali: ta é há quantos segundos esta onda passou aqui, tb a de antes. Ela escorrega junto com a água
+  float c_=g_t*0.135+vQb.x*0.24,s_=fract(c_),fa=0.66+0.34*sin((c_-s_-1.0)*2.4+vQb.x*1.3),dj=d0+(nb.a-0.5)*0.24+(nb.r-0.5)*0.10,sb=0.42*(1.0-pow(clamp(dj/2.3,0.0,1.0),1.176)),h_=max(0.07-dj,0.0)/0.40;
+  float ta=(s_-(dj>0.0?sb:0.42+0.0955*asin(min(h_/fo,1.0))))/0.135,tb=(s_+1.0-(dj>0.0?sb:0.42+0.0955*asin(min(h_/fa,1.0))))/0.135,ba=smoothstep(1.7,0.75,dj);
+  qf=max(ta>0.0&&h_<fo?fo*max(0.80*exp(-ta*0.62),exp(-ta*ta*16.0)):0.0,h_<fa?fa*0.80*exp(-tb*0.62):0.0)*ba;pf+=vQb.yz*qb.x*5.0*smoothstep(1.6,0.0,d0);}
  vec4 h=texture(uN,(p*8.5+vec2(-g_t*0.9,g_t*0.7))/64.0),e=texture(uN,(p*2.4+vec2(sin(g_t*0.5),cos(g_t*0.4))*1.5-g_t*0.22)/64.0);
  // rajada: a água arrepia e escurece onde ela passa
  float rj=g_rj.w>0.01?rajF(p+(e.rg-0.5)*9.0):0.0;vec2 ar=vec2(0.0);if(rj>0.01)ar=(texture(uN,(p*19.0-g_rj.xy*g_t*11.0)/64.0).rg-0.5)*rj*pt;
- // espuma rendada: a trama só aparece onde a água está rasa, na crista alta e na onda que corre para a praia
- float o=sin(g_t*0.9+q*6.0),lz=h.b*0.62+e.b*0.5+(h.r-0.5)*0.3,cor=fract(d*0.42+g_t*0.13+q*0.45),on=smoothstep(0.0,0.07,cor)*smoothstep(0.62,0.07,cor)*smoothstep(3.4,0.7,d),fc=vCr>0.01?vCr*(0.22+0.78*smoothstep(0.40,0.60,e.a*0.75+h.a*0.25))*smoothstep(0.78-0.46*vCr,1.06-0.42*vCr,e.b*0.42+h.b*0.42+e.g*0.34):0.0;
- // riscos de espuma que o vento estica, na tempestade
- if(0.0>0.01){vec4 w=texture(uN,vec2(dot(p,vec2(0.707))*0.021-g_t*0.03,dot(p,vec2(-0.707,0.707))*0.16));fc=max(fc,0.0*(0.10+0.16*smoothstep(-0.4,1.0,vy))*smoothstep(0.56,0.80,w.r*0.62+w.g*0.40)*(0.4+0.9*e.b)*smoothstep(4.0,9.0,d)*smoothstep(110.0,20.0,dist));}
- float m=max(max(smoothstep(0.50,0.0,d+(e.g-0.5)*0.4+o*0.12)*1.12*qn,qf),max(on*0.20,smoothstep(1.9,0.2,d+o*0.2)*0.36)),cr=smoothstep(0.34,0.72,vy+(e.r-0.5)*0.3)*smoothstep(4.0,8.0,d)*smoothstep(0.45,0.8,e.g);
- float f=clamp(smoothstep(1.02-m,1.42-m,lz+0.12)+smoothstep(0.95,1.2,m)*0.85+cr*(0.10+0.5*h.r*h.g+0.35*h.b*h.r)*(1.0-0.6*0.0)+fc,0.0,1.0)*(1.0-0.25*pt*(1.0-h.g));
- // de perto a espuma é uma renda fina, que se abre e se fecha
- if(f>0.01&&pt>0.0){float rd=texture(uS,vec3(p/2.9,g_t*0.10)).a*0.6+texture(uS,vec3(p.yx/1.6+0.2,g_t*0.15)).a*0.55;f=clamp(f*mix(1.0,0.42+rd*2.2,pt*0.8)+smoothstep(0.35,0.9,m)*rd*0.9*pt,0.0,1.0);}
+ vec3 ag=vec3(0.0);if(uAg0.w>0.0){highp vec2 u=(p-uAg0.xy)*uAg0.z+0.5;vec2 q2=abs(u-0.5);float w=smoothstep(0.5,0.41,max(q2.x,q2.y));if(w>0.0){highp float e=0.00390625;
+  ag=vec3(textureLod(uAg,u+vec2(e,0.0),0.0).r-textureLod(uAg,u-vec2(e,0.0),0.0).r,textureLod(uAg,u+vec2(0.0,e),0.0).r-textureLod(uAg,u-vec2(0.0,e),0.0).r,textureLod(uAg,u,0.0).b*2.0*uAg0.w)*w/(2.0*uAg0.w);}}
+ // a espuma: a da praia, a que ficou de quem passou (agito.gd) e a das cristas altas no mar aberto
+ float m=max(max(qf,ag.z),max(smoothstep(0.42,0.85,vy+(e.r-0.5)*0.3)*smoothstep(4.0,8.0,d)*0.34,smoothstep(0.25,0.95,vCr)*0.52)*(0.55+0.9*e.g)),ae=clamp(max(qf*0.9,ag.z*1.2),0.0,1.0);vec2 es=espu(pf,m,dist);float f=es.x;
  float sss=pow(max(-dot(normalize(v.xz+0.0001),normalize(SOL.xz+0.0001)),0.0),2.0)*smoothstep(-0.15,0.75,vy+(e.r-0.5)*0.35)*(1.0-0.6*SOL.y);
  // ondas miúdas de verdade (ondas.gd), em três tamanhos: 24 m, 5,6 m e 1,3 m. O tempo de cada um anda com a raiz do tamanho, como no mar
  float lj=1.0-smoothstep(40.0,300.0,dist),pe=1.0-smoothstep(5.0,38.0,dist);vec4 o1=texture(uS,vec3(p/24.0,g_t*0.125));vec2 g=(o1.rg-0.5)*mix(0.45,0.85,lj);if(lj>0.01){vec2 g2=texture(uS,vec3(vec2(p.x*0.82+p.y*0.57,p.y*0.82-p.x*0.57)/5.6,g_t*0.25875)).rg-0.5;g+=vec2(g2.x*0.82-g2.y*0.57,g2.x*0.57+g2.y*0.82)*0.95*lj;}
  if(pe>0.01){vec2 g3=texture(uS,vec3(vec2(p.x*0.91-p.y*0.42,p.y*0.91+p.x*0.42)/1.3,g_t*0.5375)).rg-0.5;g+=vec2(g3.x*0.91+g3.y*0.42,g3.y*0.91-g3.x*0.42)*0.90*pe;}
- g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);float som=1.0-nuvem_(p);
+ g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);g+=ag.xy*smoothstep(-0.02,0.10,d);float som=1.0-nuvem_(p);
  // a face da onda que olha para longe fica escondida atrás da crista: a inclinação para lá é segurada, aos poucos, pelo tanto que a vista vem de cima
  vec2 il=vec2(n.x-g.x,n.z-g.y);{float vl=max(length(v.xz),0.001);vec2 vh=v.xz/vl;float li=v.y/vl*0.75+0.015,t=-dot(il,vh);if(t>0.0)il+=vh*(t-li*t/(t+li));}
- n=normalize(vec3(il.x,1.0,il.y));float nd=dot(n,v);nd=0.5*(nd+sqrt(nd*nd+0.012));float fr=0.02+0.98*pow(1.0-min(nd,1.0),4.2)/1.35;fr=min(fr/(1.0+0.5*smoothstep(20.0,300.0,dist)),0.86);
+ n=normalize(vec3(il.x,1.0,il.y));float nd=dot(n,v);nd=0.5*(nd+sqrt(nd*nd+0.012));float fr=0.02+0.98*pow(1.0-min(nd,1.0),4.2)/1.35;fr=min(fr/(1.0+0.5*smoothstep(20.0,300.0,dist)),0.86)*(1.0-0.45*ae);
  // reflexo: o céu pela conta e as ilhas, a jangada e as pessoas pela imagem espelhada
  vec3 rf=reflect(-v,n);rf.y=sqrt(rf.y*rf.y+0.014);vec3 re=ceuEm(normalize(rf));vec2 uv=vR.xy/vR.w,k=vec2(dot(n.xz,vec2(v.z,-v.x)),dot(n.xz,v.xz))*vec2(0.10,0.26)*mix(1.0,0.3,smoothstep(12.0,100.0,dist));k.y+=abs(k.y)*0.25;
  vec4 r=lR(uv+k)*0.5+lR(uv+k*1.7)*0.3+lR(uv+k*0.4)*0.2;if(uRl>0.5&&r.a>0.004){vec2 bo=smoothstep(vec2(0.0),vec2(0.02),uv)*smoothstep(vec2(1.0),vec2(0.98),uv);re=mix(re,pow(r.rgb/r.a,vec3(2.2)),min(r.a,1.0)*bo.x*bo.y);}
  // corpo da água: some aos poucos na beira, turquesa no raso e azul profundo longe
- float ab=1.0-exp(-max(dp,0.0)*0.62);vec3 c=mix(vec3(0.10,0.70,0.62),vec3(0.006,0.36,0.47),smoothstep(0.2,3.6,d+q*0.6));c=mix(c,vec3(0.002,0.085,0.235),smoothstep(2.6,10.0,d+q*2.2));c*=(0.88+0.24*q)*(1.0-0.17*rj);
+ float ab=1.0-exp(-max(dp,0.0)*0.62);vec3 c=mix(vec3(0.10,0.70,0.62),vec3(0.006,0.36,0.47),smoothstep(0.2,3.6,d+q*0.6));c=mix(c,vec3(0.002,0.085,0.235),smoothstep(2.6,10.0,d+q*2.2));
+ // onde houve espuma a água fica cheia de ar: mais clara e leitosa
+ c=mix(c,vec3(0.14,0.56,0.55),ae*0.42);ab=max(ab,ae*0.55);c*=(0.88+0.24*q)*(1.0-0.17*rj);
  c*=(0.46+0.62*max(dot(n,SOL),0.0))*(0.52+0.48*som)*mix(0.16,1.0,g_luz.x);c+=vec3(0.015,0.34,0.27)*sss*g_luz.x*(0.5+1.1*o1.b)*mix(1.0,0.45,smoothstep(3.0,9.0,d))+vec3(0.0,0.17,0.14)*qh*g_luz.x;
  vec3 hf=normalize(g_ast+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,5.0)*(1.0-0.45*0.0);
  vec3 lu=SOLU*sp*mix(2.5,1.0,g_luz.x)*(1.0+0.5*g_luz.y)*som*som;float a=mix(ab,1.0,fr);
- c=(c*ab*(1.0-fr)+re*fr)/max(a,0.02);c=mix(c,mix(vec3(0.19,0.26,0.38),vec3(0.95,0.99,1.0),g_luz.x)*(0.8+0.2*n.y),f);a=max(a,f*0.96);c+=lu*(1.0-f*0.7);a=min(1.0,a+dot(lu,vec3(0.33)));
+ c=(c*ab*(1.0-fr)+re*fr)/max(a,0.02);c=mix(c,mix(vec3(0.19,0.26,0.38),vec3(0.95,0.99,1.0),g_luz.x)*(0.8+0.2*n.y)*(0.74+0.32*es.y)*(0.66+0.34*som),f);a=max(a,f*0.96);c+=lu*(1.0-f*0.7);a=min(1.0,a+dot(lu,vec3(0.33)));
 
  c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*g_luz.x;
  // a mancha da luz do farol: acende a cor da água e faz as ondas miúdas brilharem

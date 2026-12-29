@@ -163,6 +163,31 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Espuma de verdade, e a pessoa firme no convés (0.8.7, 29/12/2026, pedidos do dono).** "Esse rastro de teia de aranha é muito feio", "existe espuma refazendo sem a onda chegar na borda da areia", "o barco tá parado com espumas do lado", "o barco inclina todo e o jogador parece flutuar".
+
+- **Desenho novo da espuma** (`ferramentas/orig/espuma.py` faz `g/espuma.bin`, uma foto webp de 512 que emenda nas bordas): r e b dizem em que ordem ela some, g são as bolhas. Com `m` de espuma aparece a fração `m` do desenho, e por isso ela se rasga em manchas e fiapos em vez de ficar transparente. `espu(p,m,dist)` em `mar_3`.
+- **Praia:** a espuma de cada ponto é a idade dela: há quantos segundos a crista passou ali (`ta`, desta onda, e `tb`, da anterior). Nasce onde a crista quebrou, cobre a subida na areia, escorrega com a água e some em uns 4 segundos. Saíram as faixas que andavam sozinhas (`on`, `lz`) e a linha branca fixa na beira.
+- Água com espuma recente fica mais clara e leitosa, e reflete menos (`ae`).
+- **Barco parado não tem espuma em volta** na Ultra. O colar (`espuma_3`) só aparece em barco andando fora do pedaço que reage, e as batidas da onda no casco fazem espuma na própria água (`agt.espuma`).
+- **Em pé no barco** (todas as qualidades, não pesa): `Barcos.de_pe` põe o pé no ponto certo do convés inclinado (no alto da cabine isso dava meio metro de erro para o lado) e `Pessoa.equilibra` inclina o corpo 42% do convés, deita o pé no piso, dobra o joelho, abre os braços e leva o tronco contra o balanço, tanto mais quanto mais depressa o convés vira. Ensaio: `ensaios/no_conves.gd`.
+
+**Memória aproveitada (0.8.7, 29/12/2026, pedido do dono).** "tinha coisas que dava pra aproveitar e ele dispensava economizar memória".
+
+- O Godot não tem coletor de lixo: cada coisa sai da memória quando ninguém mais usa. O que pesava era jogar fora e montar de novo, e montar gente nova no meio do quadro.
+- **Gente nova:** juntar o corpo e a cabeça de quem chega lia os modelos de volta da placa e segurava o quadro (oito pessoas de uma vez: 86 ms no computador, sem a placa). Agora os pontos são lidos atrás da tela de carregar (`Pessoa.adianta`: todos os cortes no aparelho com folga, só os dois corpos nos outros) e uma linha à parte junta a malha (`Pessoa.tem`). A pessoa aparece uns quadros depois, e o quadro fica como sem ninguém (20 ms no mesmo teste). É a causa mais provável da queda "118 para 3" de quando chegou visita.
+- **`folga_mem()`:** aparelho com 7 GB ou mais, forte, e o jogo com menos de 1 GB. Com folga, a ilha vizinha completa fica guardada, escondida, em vez de sair a 260 m e ser montada de novo na volta (6 ilhas: 24 MB).
+
+**A água que reage no casco, no píer e na pessoa (0.8.7, 29/12/2026, pedido do dono).** Só na Ultra.
+
+- `agito.gd` (classe Agito, `main.agt`) e `sh/agito.gdshader`: um pedaço de mar de 256 x 256 pontos em volta da pessoa (40 m; 60 m na jangada andando; até 96 m em barco grande) com a conta da onda de verdade em cada ponto, um passo por quadro (no máximo uns 75 por segundo). Duas imagens que se revezam, em ponto flutuante (`use_hdr_2d`): r altura, g altura antes, b espuma. O meio anda com a pessoa em passos inteiros de ponto, para não borrar.
+- Quem mexe: o casco (o lugar novo empurra a água para cima e o que ficou para trás afunda: sai a onda da proa e o rastro em V), o balanço do barco, quem nada (corpo e pés), quem anda no raso (uma perna de cada vez), as estacas do píer (a onda do mar sobe e desce nelas e devolve anéis e espuma; crista forte solta respingo) e `agt.bate()` (pulo na água).
+- No raso a onda anda mais devagar (usa `uH`), e a areia come o resto. A água volta ao nível aos poucos, senão a soma das batidas levanta o raso.
+- As estacas saem do tamanho dos deques (`I.deq`), nas mesmas medidas do modelo: cantos e a cada três metros e pouco.
+- `mar_3` soma a inclinação e a espuma (`uAg`, `uAg0`). A malha do mar não se mexe com isto: o quadrado dela tem 3,6 m.
+- Sem ninguém na água por 8 s, a conta para.
+- O mapa do céu que o mar reflete (`ceuR`) ficou borrado de propósito: com as nuvens soltas, cada uma virava uma linha fina na água.
+- Ensaio: `ferramentas/teste/agua_reage.sh NOME pier,nada,raso,barco` (o tempo anda de 1/60 em 1/60, com `FX=60`).
+
 **Sombra das nuvens em tudo, nuvens soltas e Ultra em 60 (0.8.6, 29/12/2026, pedidos do dono).** "Sabe aquela sombra quando a nuvem bate no sol bem realista quero assim."
 
 - **Sombra em tudo (só Ultra).** `sh/somN.gdshader` faz um mapa de 256 x 256 do quanto a nuvem tapa o sol em volta da câmera, refeito a cada quadro. Perto cada ponto tem menos de 2 m e longe ele cresce (`q/(220+|q|)`), então o mapa vai até o horizonte. A borda tem uns 12 m, como a de verdade (o sol não é um ponto). `nuvem_(p)` em `comum.gdshaderinc` lê: chão e mar por pixel, o resto por ponta do modelo (`VARNU`, `PONU`, `VNU`). Em `fecha()` a luz do sol some, a do céu fica, e a sombra das coisas quase desaparece embaixo da nuvem. Os brilhos e a luz que atravessa a folha usam `SOLN` em vez de `SOLC`.

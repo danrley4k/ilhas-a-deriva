@@ -35,15 +35,33 @@ static func vis_ok(v,s:int)->Array:
 	return [s%4,s%4,0,s%4,s%4,s%4]
 static func arquivos(q:String,f:int,k:int)->Array:return ["res://g/gente/%s%d.res"%[q,f],"res://g/gente/%s%d_%d.res"%[q,f,k]]
 # a malha pronta: base e cabeça em uma só. Fica guardada para quem tiver o mesmo corte
-static func malha(q:String,f:int,k:int)->ArrayMesh:
-	var c="%s%d.%d"%[q,f,k]
-	if MC.has(c):return MC[c]
-	var ar=arquivos(q,f,k);var A=load(ar[0]).surface_get_arrays(0);var B=load(ar[1]).surface_get_arrays(0);var n=A[Mesh.ARRAY_VERTEX].size();var x:PackedInt32Array=B[Mesh.ARRAY_INDEX]
+# AR: os pontos de cada arquivo, já lidos. Ler de volta o que está na placa faz o jogo inteiro esperar por ela: por isso é feito atrás da tela de carregar (adianta). PD: as que uma linha à parte está juntando
+static var AR={};static var PD={}
+static func arr(a:String)->Array:return AR[a] if AR.has(a) else load(a).surface_get_arrays(0)
+# tudo: todos os cortes de cabelo e chapéu, para o aparelho com memória de sobra; senão só os dois corpos
+static func adianta(q:int,tudo:bool)->void:
+	var n={}
+	for t in["L",str(q)]:for f in 2:
+		var b="res://g/gente/%s%d.res"%[t,f];n[b]=arr(b)
+		if tudo:for h in 4:for k in 8:var c="res://g/gente/%s%d_%d.res"%[t,f,k+32*h];if ResourceLoader.exists(c):n[c]=arr(c)
+	AR=n
+static func junta(q:String,f:int,k:int)->ArrayMesh:
+	var ar=arquivos(q,f,k);var A=arr(ar[0]).duplicate();var B=arr(ar[1]).duplicate();var n=A[Mesh.ARRAY_VERTEX].size();var x:PackedInt32Array=B[Mesh.ARRAY_INDEX].duplicate()
 	for i in x.size():x[i]+=n
 	B[Mesh.ARRAY_INDEX]=x
 	for i in A.size():
-		if A[i]!=null and B[i]!=null:A[i].append_array(B[i])
-	var m=ArrayMesh.new();m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if q=="2" else 0);MC[c]=m;return m
+		if A[i]!=null and B[i]!=null:A[i]=A[i]+B[i]
+	var m=ArrayMesh.new();m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if q=="2" else 0);return m
+static func malha(q:String,f:int,k:int)->ArrayMesh:
+	var c="%s%d.%d"%[q,f,k];if not MC.has(c):MC[c]=junta(q,f,k)
+	return MC[c]
+# já dá para mostrar esta pessoa? Se não, uma linha à parte junta a malha dela, e o jogo não espera
+static func tem(q:String,f:int,k:int)->bool:
+	var c="%s%d.%d"%[q,f,k];if MC.has(c):return true
+	if not PD.has(c):PD[c]=WorkerThreadPool.add_task(func():_guarda.call_deferred(c,junta(q,f,k)))
+	return false
+static func _guarda(c:String,m:ArrayMesh)->void:
+	WorkerThreadPool.wait_for_task_completion(PD[c]);PD.erase(c);if not MC.has(c):MC[c]=m
 static func tinta(q:int,v:Array,s:int)->ShaderMaterial:
 	var c="%d.%d.%s"%[q,s,str([v[0],v[1],v[3],v[4],v[5]])]
 	if MT.has(c):return MT[c]
@@ -66,6 +84,31 @@ func mistura(n:String,f:float,w:float,cic:=true)->void:
 	var g=_q.duplicate();var h=_h;amostra(n,f,cic)
 	for i in _q.size():_q[i]=g[i].slerp(_q[i],w)
 	_h=h.lerp(_h,w)
+# ───────── em pé em um barco: o pé fica colado no convés, o corpo inclina um pouco com ele, e a pessoa se equilibra. Chamado depois de poe()
+# pe: onde o pé está; T: a inclinação do convés, sem o rumo; vel: andando, as pernas já se mexem sozinhas
+var eqN:=Vector3.UP;var eqV:=Vector3.ZERO;var eqL:=Vector3.ZERO;var eqW:=0.0;var eqT:=-1.0;const EQ=.42
+func equilibra(pe:Vector3,T:Basis,yaw:float,vel:float,t:float,mexe:=true)->void:
+	var dt=t-eqT;var N=T.y;if dt<0 or dt>.5:eqN=N;eqV=Vector3.ZERO;eqL=Vector3.ZERO;eqW=0.0;dt=0.0
+	eqT=t;if dt>0:eqV=eqV.lerp((N-eqN)/maxf(dt,.004),1-exp(-dt*7));eqN=N
+	var q=T.get_rotation_quaternion();var Y=Basis(Vector3.UP,yaw);position=pe;basis=Basis(Quaternion.IDENTITY.slerp(q,EQ))*Y
+	if not mexe:return
+	# o tronco vai contra o balanço, como quem segura o equilíbrio: tanto mais quanto mais depressa o convés vira
+	var k=1-exp(-dt*5.0);eqL=eqL.lerp((eqV*-.55-Vector3(N.x,0,N.z)*.30).limit_length(.30),k);eqW=lerpf(eqW,clampf(eqV.length()*2.6+Vector2(N.x,N.z).length()*1.5-.10,0,1),k)
+	var pa=1.0-Mundo.ss(.4,2.0,vel);var L=Y.inverse()*eqL;var tr=Quaternion.from_euler(Vector3(L.z*.6,0,-L.x*.6));var w=eqW
+	var pq=Basis(Quaternion.IDENTITY.slerp(q,1.0-EQ));var pn=(Y.inverse()*pq*Y).get_rotation_quaternion();var jo=.36*w*pa
+	var g=[];g.resize(13);var X=Vector3.RIGHT
+	for i in 13:
+		var b=qA[i];var p=-1 if i==0 else sk.get_bone_parent(i);var G:Quaternion=Quaternion.IDENTITY if p<0 else g[p];var d=Quaternion.IDENTITY
+		match i:
+			1:d=tr*Quaternion(X,.10*w*pa)
+			2:d=tr.inverse()
+			3:d=Quaternion(Vector3.BACK,.62*w*(.5+.5*pa))
+			5:d=Quaternion(Vector3.BACK,-.62*w*(.5+.5*pa))
+			7,9:d=Quaternion(X,-jo)*Quaternion(Vector3.BACK,(.10 if i==7 else -.10)*w*pa)
+			8,10:d=Quaternion(X,jo*2.0)
+			11,12:d=pn*Quaternion(X,-jo)
+		var r=(G.inverse()*d*G*b).normalized() if d!=Quaternion.IDENTITY else b;g[i]=(G*r).normalized();sk.set_bone_pose_rotation(mex[i],r)
+	sk.set_bone_pose_position(0,hA-Vector3(0,.72*(1-cos(jo)),0))
 static func cadencia(v:float)->float:
 	var i=0
 	while i<cad.size()-2 and v>cad[i+1][0]:i+=1

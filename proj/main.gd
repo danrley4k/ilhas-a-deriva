@@ -4,7 +4,7 @@ const ENT=Vector3(646.4279351342499,2.299999952316284,25.19057837428948);const A
 static func _static_init()->void:
 	for n in["g_ceu","g_som"]:
 		if not ProjectSettings.has_setting("shader_globals/"+n):RenderingServer.global_shader_parameter_add(n,RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D,null)
-var cam:=Camera3D.new();var sol:=DirectionalLight3D.new();var P:=Pessoa.new();var mar:=MeshInstance3D.new();var ceu:=MeshInstance3D.new();var muro:=MeshInstance3D.new();var nuv:=MultiMeshInstance3D.new();var nvs:=Nuvens.new();var pe:=MultiMeshInstance3D.new()
+var cam:=Camera3D.new();var sol:=DirectionalLight3D.new();var P:=Pessoa.new();var mar:=MeshInstance3D.new();var ceu:=MeshInstance3D.new();var muro:=MeshInstance3D.new();var nuv:=MultiMeshInstance3D.new();var agt:=Agito.new();var nvs:=Nuvens.new();var pe:=MultiMeshInstance3D.new()
 var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
@@ -42,7 +42,7 @@ func _ready()->void:
 	solR.layers=2;solR.light_specular=0;solR.shadow_enabled=false;add_child(solR)
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
-	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);pe_novo()
+	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
 	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;br.jogo=self;br.of=cs.of;add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(br);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
@@ -93,6 +93,11 @@ func qi()->int:return 3 if ultra() else int(cfg.q)
 # celq: as economias de celular valem? Na Ultra, não
 func celq()->bool:return cel and not ultra()
 # só aparece no menu de quem tem placa para ela: Adreno 730 em diante, Mali G710 em diante, Immortalis, Xclipse, Apple, ou computador com placa separada
+# aparelho com 7 GB ou mais, e o jogo usando menos de 1 GB: o que já foi montado fica guardado em vez de ser jogado fora e montado de novo (pedido do dono, 29/12)
+var ramT:=-1.0
+func folga_mem()->bool:
+	if ramT<0:ramT=float(OS.get_memory_info().get("physical",0))
+	return ramT>7.0e9 and forte() and Performance.get_monitor(Performance.MEMORY_STATIC)+Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)<1.0e9
 func forte()->bool:
 	if args.has("forte") or cfg.ul:return true
 	if not cel:return not junta
@@ -233,7 +238,7 @@ func vai(m:String,txt:="")->void:
 		ui.cg.poe(.03+.47*n/L.size());await get_tree().process_frame
 	var G={};for l in L:G[l]=ResourceLoader.load_threaded_get(l)
 	mar.material_override=G[L[0]];for f in mar.get_child(0).get_children():f.material_override=G[L[0]]
-	mar.material_override.set_shader_parameter("uMH",M.MH);ceu.material_override=G[L[1]];P.veste(rd.fem,visu,rd.cor,Q);nuv.multimesh.visible_instance_count=[18,34,46][Q]
+	mar.material_override.set_shader_parameter("uMH",M.MH);ceu.material_override=G[L[1]];Pessoa.adianta(Q,folga_mem());P.veste(rd.fem,visu,rd.cor,Q);nuv.multimesh.visible_instance_count=[18,34,46][Q]
 	if ini:cena=G["res://g/ini%d.scn"%Q].instantiate();add_child(cena)
 	else:
 		for l in L:if l.begins_with("res://g/il/"):il.pre[l]=G[l]
@@ -242,8 +247,8 @@ func vai(m:String,txt:="")->void:
 			k+=1
 			if k%6==0:ui.cg.poe(.50+.10*k/M.L.size());await get_tree().process_frame
 		il.quadro(pos,0,true)
-	if ultra():luz(true);await nvs.liga(ceu.material_override,mar.material_override)
-	else:nvs.desliga()
+	if ultra():luz(true);await nvs.liga(ceu.material_override,mar.material_override);agt.liga(mar.material_override)
+	else:nvs.desliga();agt.desliga()
 	estado=m;an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
 	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora. Um segundo boneco e a jangada passam por aqui também, por causa de quem ainda vai chegar
 	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);br.ag.aquece(true);luz(true)
@@ -728,7 +733,7 @@ func _process(dt:float)->void:
 	if vis!=null:cam_visual(dt);sn.ambiente(.45,dt)
 	elif estado=="ini":cam_ini(dt);sn.ambiente(.45,dt)
 	else:
-		M.perto(pos.x,pos.z);mares(dt);anda(dt);pa("andar e bater");br.quadro(dt,pos);pa("barcos e água");pose(dt);pa("meu corpo");camera(dt);pa("câmera")
+		M.perto(pos.x,pos.z);mares(dt);anda(dt);pa("andar e bater");br.quadro(dt,pos);agt.quadro(dt);pa("barcos e água");pose(dt);pa("meu corpo");camera(dt);pa("câmera")
 	if estado=="jogo":
 		cs.of.limite(100.0 if em_casa(pos) else PERTO_C)
 		il.quadro(pos,dt);capim_agora();il.poda(cam.position);pa("ilhas e capim");cs.quadro(pos,dt);pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
@@ -849,6 +854,7 @@ func pose(dt:float)->void:
 		pega+=dt/.7;P.mistura("pega",pega,1.0,false);if pega>=1:pega=-1
 	if pouso>0:pouso=maxf(0,pouso-dt);P._h.y-=sin(PI*pow(pouso/.3,.6))*.12
 	P.poe(firme(52.0 if golpe>=0 else lerpf(44,78,Mundo.ss(2,8,vel)) if vel>1 else 30.0,dt))
+	var bq=br.aqui();if bq!=null:br.de_pe(P,bq,pos,yaw,vel)
 # a mancha escura embaixo de cada pessoa: com sombra de verdade é só o encosto dos pés; na Leve ela é a sombra
 var incl:=[]
 func manchas()->void:

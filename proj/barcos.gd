@@ -114,6 +114,11 @@ func todos()->Array:
 	return l
 # põe o modelo no lugar
 func poe(b:Barco)->void:b.raiz.transform=Transform3D(Basis.from_euler(Vector3(b.rx,b.yaw,b.rz),EULER_ORDER_YXZ)*Basis.from_scale(Vector3.ONE*b.K.e),Vector3(b.x,b.y,b.z))
+# onde o pé de quem está em pé no barco aparece: o convés inclina, e no alto da cabine isso leva a pessoa junto para o lado. h: a altura contada do casco
+static func no_deque(b:Barco,u:float,h:float,w:float)->Vector3:return Vector3(b.x,b.y,b.z)+Basis.from_euler(Vector3(b.rx,b.yaw,b.rz),EULER_ORDER_YXZ)*Vector3(u,h,w)
+static func tomba(b:Barco)->Basis:return Basis.from_euler(Vector3(b.rx,b.yaw,b.rz),EULER_ORDER_YXZ)*Basis(Vector3.UP,-b.yaw)
+func de_pe(P:Pessoa,b:Barco,p:Vector3,yaw:float,vel:float,mexe:=true)->void:
+	var e=b.u(p.x,p.z);P.equilibra(no_deque(b,e.x,p.y-b.y+e.y*sin(b.rx)-e.x*sin(b.rz),e.y),tomba(b),yaw,vel,jogo.uT,mexe)
 func desce_rot(b:Barco)->Basis:return Basis.from_euler(Vector3(b.rx,b.yaw,b.rz),EULER_ORDER_YXZ)
 # ───────── o barco na onda: a água empurra como mola, e ele chega um pouco depois, passa do ponto e volta. O navio é pesado e balança devagar; de lado, mais solto que de proa
 func flutua(b:Barco,dt:float,perto:bool)->void:
@@ -728,11 +733,14 @@ func cam_nau(em:Callable,D:float)->float:
 # ───────── a espuma em volta dos cascos e de quem nada
 func espuma(dt:float)->void:
 	tEs+=dt;kEs+=1;if kEs%3 and not mex and not bordo and not jogo.nada:return
-	dt=tEs;tEs=0.0;var l=[];var p=jogo.pos;var M:Mundo=jogo.M
+	dt=tEs;tEs=0.0;var l=[];var p=jogo.pos;var M:Mundo=jogo.M;var ul=jogo.ultra()
 	for b in tds:
 		if not b.on or Vector2(b.x-p.x,b.z-p.z).length()>95 or M.alt(b.x,b.z)>-.2:continue
+		# na Ultra a água reage sozinha perto da pessoa, e barco parado não tem espuma em volta
+		if ul and(absf(b.v)<1.2 or jogo.agt.dentro(b.x,b.z)):continue
 		var bt=minf(1,absf(b.vy)*.55+absf(b.vp)*1.6+absf(b.vr)*1.2) if b.fn>=0 else .25;b.esp=lerpf(b.esp,maxf(bt,.9 if b.ft>1.6 else 0.0),1-exp(-dt*3.5));var K=b.K;l.append([b.x,b.z,b.yaw,K.l,K.c if K.nau else JCO*K.e,1.0 if K.nau and K.tipo>1 else 0.0,maxf(0,b.v),b.esp])
 	var nd=func(x,z,yaw,v):var k=Mundo.ss(.3,1.2,v);var c=Mundo.ss(3,3.7,v);l.append([x+sin(yaw)*.12*k,z+cos(yaw)*.12*k,yaw,lerpf(.235,.20,k),lerpf(.17,.52,k),2.0,0.0,.10+.35*k*c+.10*k])
+	if ul:ag.cascos(l);return
 	if jogo.nada and sb==null:nd.call(p.x,p.z,jogo.yaw,jogo.vel)
 	for P in jogo.gt.l.values():if P.on and P.modo==2 and P.p and P.p.visible and Vector2(P.x-p.x,P.z-p.z).length()<60:nd.call(P.x,P.z,P.yaw,P.vel)
 	ag.cascos(l)
