@@ -1,10 +1,5 @@
 [
 {
-"n": "0.8.1",
-"d": "29/12",
-"t": "Ultra: água nova, com ondas miúdas de verdade, luz dançando no fundo, renda de espuma na praia e a sombra das nuvens no mar e no chão."
-},
-{
 "n": "0.8.2",
 "d": "29/12",
 "t": "Acabou a parada de 2 segundos ao andar perto do barco. O seu barco já abre montado. Na primeira vez a tela de carregar demora um pouco mais."
@@ -198,5 +193,10 @@
 "n": "0.35.0",
 "d": "30/12",
 "t": "Ao morrer, o personagem agora cai no chão antes de acordar na ilha."
+},
+{
+"n": "0.36.0",
+"d": "30/12",
+"t": "As armas dos chefes agora aparecem na mão com o próprio desenho."
 }
 ]
