@@ -1,10 +1,5 @@
 [
 {
-"n": "0.11.0",
-"d": "29/12",
-"t": "Agora dá para criar e construir no aplicativo: ferramentas, armas, roupas e móveis no botão do martelo; bancada, forja, carpinteiro, pedra, cozinha e bigorna; e o modo construir inteiro, com casa de até 3 andares, cercas, muralha e mudas. As ilhas também são montadas bem mais rápido ao entrar."
-},
-{
 "n": "0.12.0",
 "d": "29/12",
 "t": "A horta: a enxada na mão mostra em verde onde arar; depois dá para plantar, regar e colher, com os gestos e o item na mão. Também os gestos de encher o cantil, beber, assar e pôr comida no cocho, e escolher em qual cama acordar. O tamanho dos botões agora fica guardado."
@@ -198,5 +193,10 @@
 "n": "0.49.0",
 "d": "30/12",
 "t": "Itens podem vir Boa, Ótima ou Perfeita, com bônus de dano, vida, corrida, coleta ou duração"
+},
+{
+"n": "0.50.0",
+"d": "30/12",
+"t": "O Auto continua com a mochila ou as configurações abertas, e conjuntos completos dão bônus"
 }
 ]
