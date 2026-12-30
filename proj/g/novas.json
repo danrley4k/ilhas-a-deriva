@@ -1,10 +1,5 @@
 [
 {
-"n": "0.3.6",
-"d": "29/12",
-"t": "Entrar com o Google: abra no aplicativo a mesma ilha do navegador."
-},
-{
 "n": "0.3.7",
 "d": "29/12",
 "t": "O píer agora tem lado de cima e lado de baixo: dá para nadar por baixo dele, e com onda alta a cabeça bate na madeira."
@@ -198,5 +193,10 @@
 "n": "0.21.0",
 "d": "30/12",
 "t": "Chegou o tempo: chuva, neve na ilha gelada, cinzas no vulcão, chão e roupa molhados, poças, arco-íris, raios ao longe e neblina de manhã."
+},
+{
+"n": "0.22.0",
+"d": "30/12",
+"t": "Tempestade no mar aberto: ondas grandes, raios e aviso na tela. Vire a proa para as ondas! E a chuva apaga a fogueira sem telhado."
 }
 ]
