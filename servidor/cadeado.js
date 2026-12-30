@@ -19,9 +19,9 @@ const Mar = {
   // está trancado: avisa e devolve true
   comCadeado(j, k) { if (!preso(j.conta, k)) return false; manda(j, { t: 'av', a: 'Está com cadeado', b: 'Tire o cadeado para guardar.' }); return true; },
   // ferramentas, cantil, corda, sementes e mudas para o baú b. Devolve [quantos foram, se faltou lugar]
-  guardaResto(j, b, vagos, teto) {
+  guardaResto(j, b, vagos, teto, livreS) {
     const c = j.conta; let n = 0, cheio = false; const s = c.bs[b].s, F = new Set();
-    for (const k of semSolto(c)) { const q = Math.min(c.sem[k], 999 - (s[k] || 0)); if (q <= 0) { cheio = true; continue; } s[k] = (s[k] || 0) + q; c.sem[k] -= q; if (!c.sem[k]) delete c.sem[k]; n += q; }
+    for (const k of semSolto(c)) { const q = Math.min(c.sem[k], livreS(c, b, k)); if (q < c.sem[k]) cheio = true; if (q <= 0) continue; s[k] = (s[k] || 0) + q; eqb.poeSem(c, k, -q); n += q; }
     for (const e of eqSolto(c)) {
       if (c.be.length >= teto || vagos(c, b) < 1) { cheio = true; break; } c.eq.splice(c.eq.indexOf(e), 1); if (e.on) F.add(M.EQUIP[e.k].f); e.on = 0; delete e.b; if (b) e.b = b; while (c.be.some(o => o.id === e.id)) e.id = c.eqN = Math.max(c.eqN || 0, ...c.be.map(o => o.id)) + 1; c.be.push(e); n++;
     }

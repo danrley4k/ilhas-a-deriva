@@ -5,14 +5,16 @@
    Baú com mais do que cabe (os de antes de 30/12) não perde nada: só não entra mais.
    acerta(c) põe as duas contas de acordo: o que saiu de c.bau por outro caminho (fabricar, roubo) sai dos baús, e o que entrou (material devolvido, jangada descarregada) vai para o baú que já tem aquilo, ou para o primeiro com espaço.
    Quem mexe em um baú só (as ações daqui) muda c.bs e c.bau juntos. Mar entra na classe Mar. */
-const M = require('../public/mundo.js'), { preso } = require('./cadeado.js');
+const M = require('../public/mundo.js'), { preso } = require('./cadeado.js'), { poeSem, cabeSem } = require('./eqbase.js');
 const { hypot, min, max, ceil } = Math, EQ_T = 200;      // equipamentos nos baús da ilha toda
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const bauDe = c => c.bp === 0 ? null : c.bp || M.BAU, cresce = k => Object.hasOwn(M.PLANTA, k) || Object.hasOwn(M.MUDA, k);
 const ids = c => [...(bauDe(c) ? [0] : []), ...(c.co || []).filter(o => o.k === 'bau2').map(o => o.id)];
-const soma = b => { let n = 0; for (const k in b.i) n += b.i[k]; return n; }, nivelB = (c, b) => (c.bl && c.bl[b]) || 1, quadB = (c, b) => M.quadB(nivelB(c, b)), noB = (c, b) => (c.be || []).filter(e => (e.b | 0) === b).length, usaB = (c, b) => M.usaB(c.bs[b].i, noB(c, b));
+const soma = b => { let n = 0; for (const k in b.i) n += b.i[k]; return n; }, nivelB = (c, b) => (c.bl && c.bl[b]) || 1, quadB = (c, b) => M.quadB(nivelB(c, b)), noB = (c, b) => (c.be || []).filter(e => (e.b | 0) === b).length, usaB = (c, b) => M.usaB(c.bs[b].i, noB(c, b), c.bs[b].s);
 // quantos do item k ainda entram no baú b; sem k, quantos quadrados estão livres
 const vagos = (c, b) => max(0, quadB(c, b) - usaB(c, b)), livre = (c, b, k) => { const u = usaB(c, b), q = quadB(c, b); return u > q ? 0 : (q - u) * M.PILHA + (M.PILHA - (c.bs[b].i[k] || 0) % M.PILHA) % M.PILHA; };
+// quantas sementes ou mudas da k ainda entram no baú b: ocupam quadrado como os itens
+const livreS = (c, b, k) => { const u = usaB(c, b), q = quadB(c, b); return u > q ? 0 : (q - u) * M.PILHA + (M.PILHA - (c.bs[b].s[k] || 0) % M.PILHA) % M.PILHA; };
 // quantos do item k ainda entram na ilha, somando todos os baús
 const cabeK = (c, k) => { acerta(c); return bauDe(c) ? ids(c).reduce((s, b) => s + livre(c, b, k), 0) : 0; };
 
@@ -47,13 +49,13 @@ const GRUPOS = [
 function separa(c) {
   const bs = acerta(c), l = ids(c), it = {}, se = {}, be = c.be || [], pesos = {}; if (!l.length) return {};
   for (const b of l) { const p = pesos[b] = GRUPOS.map(() => 0); for (const k in bs[b].i) { it[k] = (it[k] || 0) + bs[b].i[k]; p[grupoDe(k)] += bs[b].i[k]; } for (const k in bs[b].s) { se[k] = (se[k] || 0) + bs[b].s[k]; p[GS] += bs[b].s[k]; } p[GE] = be.filter(e => (e.b | 0) === b).length * 25; }
-  const q = GRUPOS.map((g, i) => l.reduce((s, b) => s + pesos[b][i], 0)), media = l.reduce((s, b) => s + quadB(c, b), 0) / l.length, sq = GRUPOS.map((g, i) => i === GE ? be.length : i === GS ? 0 : g.l.reduce((s, k) => s + ceil((it[k] || 0) / M.PILHA), 0)), quer = s => max(1, ceil(s.g.reduce((n, i) => n + sq[i], 0) / media));
+  const q = GRUPOS.map((g, i) => l.reduce((s, b) => s + pesos[b][i], 0)), media = l.reduce((s, b) => s + quadB(c, b), 0) / l.length, sq = GRUPOS.map((g, i) => i === GE ? be.length : i === GS ? M.quadS(se) : g.l.reduce((s, k) => s + ceil((it[k] || 0) / M.PILHA), 0)), quer = s => max(1, ceil(s.g.reduce((n, i) => n + sq[i], 0) / media));
   let seg = GRUPOS.map((g, i) => ({ g: [i], n: q[i], f: g.f })).filter(s => s.n > 0); if (!seg.length) return {};
   while (seg.length > 1 && seg.reduce((n, s) => n + quer(s), 0) > l.length) { let m = 0, mv = Infinity; for (let i = 0; i + 1 < seg.length; i++) { const v = seg[i].n + seg[i + 1].n + (seg[i].f === seg[i + 1].f ? 0 : 1e9); if (v < mv) { mv = v; m = i; } } const [a, b] = seg.splice(m, 2); seg.splice(m, 0, { g: [...a.g, ...b.g], n: a.n + b.n, f: a.f === b.f ? a.f : -1 - m }); }
   const pares = [], usa = new Map(), vaga = seg.map(quer); seg.forEach((s, i) => { s.b = []; for (const b of l) pares.push([s.g.reduce((n, g) => n + pesos[b][g], 0), i, l.indexOf(b), b]); }); pares.sort((a, b) => b[0] - a[0] || a[1] - b[1] || a[2] - b[2]);
   for (const [, i, , b] of pares) if (vaga[i] > 0 && !usa.has(b)) { usa.set(b, i); vaga[i]--; seg[i].b.push(b); }
   for (const b of l) bs[b] = { i: {}, s: {} }; const eraB = new Map(be.map(e => [e, e.b | 0])); for (const e of be) e.b = -1; const poe = (b, k, n) => { const v = min(n, livre(c, b, k)); if (v > 0) bs[b].i[k] = (bs[b].i[k] || 0) + v; return n - max(0, v); }, sobra = [];
-  for (const s of seg) { s.b.sort((a, b) => l.indexOf(a) - l.indexOf(b)); for (const g of s.g) { for (const k of GRUPOS[g].l) { let n = it[k] || 0; delete it[k]; for (const b of s.b) if (n > 0) n = poe(b, k, n); if (n > 0) sobra.push([k, n]); } if (g === GS) Object.assign(bs[s.b[0]].s, se); } }
+  for (const s of seg) { s.b.sort((a, b) => l.indexOf(a) - l.indexOf(b)); for (const g of s.g) { for (const k of GRUPOS[g].l) { let n = it[k] || 0; delete it[k]; for (const b of s.b) if (n > 0) n = poe(b, k, n); if (n > 0) sobra.push([k, n]); } if (g === GS) for (const k in se) { let n = se[k]; for (const b of [...s.b, ...l]) { const v = min(n, livreS(c, b, k)); if (v > 0) { bs[b].s[k] = (bs[b].s[k] || 0) + v; n -= v; } } if (n > 0) { const b = s.b[0]; bs[b].s[k] = (bs[b].s[k] || 0) + n; } } } }
   for (const k in it) sobra.push([k, it[k]]); for (let [k, n] of sobra) { for (const b of l) if (n > 0) n = poe(b, k, n); if (n > 0) bs[l[0]].i[k] = (bs[l[0]].i[k] || 0) + n; }
   const se_ = seg.find(s => s.g.includes(GE)); if (se_) { const cabeE = b => vagos(c, b) > 0, ord = [...se_.b, ...l.filter(b => !se_.b.includes(b))]; for (const e of [...be].sort((a, b) => se_.b.includes(eraB.get(b)) - se_.b.includes(eraB.get(a)))) { const era = eraB.get(e); e.b = se_.b.includes(era) && cabeE(era) ? era : ord.find(cabeE) ?? l[0]; } }
   return Object.fromEntries(seg.flatMap(s => s.b.map(b => [b, s.g.map(g => GRUPOS[g].n)])));
@@ -97,10 +99,10 @@ const Mar = {
   voltaNivel(c, b) { if (!c.blg || !c.blg.length) return; c.blg.sort((a, b) => a - b); c.bl = c.bl || {}; c.bl[b] = c.blg.pop(); },
   // sementes e mudas. d: 1 guarda, 0 pega
   bauSem(j, b, k, d, n) {
-    const c = j.conta; if (!cresce(k) || !Number.isInteger(n) || n < 1) return; const s = acerta(c)[b].s; c.sem = c.sem || {}; const q = d ? min(n, c.sem[k] || 0, 999 - (s[k] || 0)) : min(n, s[k] || 0, 99 - (c.sem[k] || 0));
-    if (q <= 0) { if (!d && s[k]) manda(j, { t: 'av', a: 'Você já leva muitas dessas', b: 'Cabem 99 de cada na mochila.' }); return; } c.sem[k] = (c.sem[k] || 0) + (d ? -q : q); s[k] = (s[k] || 0) + (d ? q : -q); if (!s[k]) delete s[k]; this.mudou(j, true);
+    const c = j.conta; if (!cresce(k) || !Number.isInteger(n) || n < 1) return; const s = acerta(c)[b].s; c.sem = c.sem || {}; const q = d ? min(n, c.sem[k] || 0, livreS(c, b, k)) : min(n, s[k] || 0, cabeSem(c, k));
+    if (q <= 0) { if (d ? c.sem[k] : s[k]) manda(j, { t: 'av', a: d ? 'Baú cheio' : 'Mochila cheia', b: d ? 'Suba o nível dele ou use outro baú.' : 'Sementes e mudas também ocupam lugar: 20 em cada quadrado.' }); return; } poeSem(c, k, d ? -q : q); s[k] = (s[k] || 0) + (d ? q : -q); if (!s[k]) delete s[k]; this.mudou(j, true);
   },
   // o primeiro baú vai ser retirado e há outro: o outro passa a ser o primeiro, com o que tem dentro
   viraPrimeiro(c, id) { acerta(c); c.bs[0] = c.bs[id]; delete c.bs[id]; if (c.bl) { if (c.bl[id]) c.bl[0] = c.bl[id]; else delete c.bl[0]; delete c.bl[id]; } if (c.bsE) { if (c.bsE[id]) c.bsE[0] = c.bsE[id]; else delete c.bsE[0]; delete c.bsE[id]; } for (const e of c.be || []) if ((e.b | 0) === id) delete e.b; }
 };
-module.exports = { topos, separa, GRUPOS, Mar, acerta, ids, livre, vagos, cabeK, nivelB, soma, vazioB, fotoBs, EQ_T };
+module.exports = { livreS, topos, separa, GRUPOS, Mar, acerta, ids, livre, vagos, cabeK, nivelB, soma, vazioB, fotoBs, EQ_T };

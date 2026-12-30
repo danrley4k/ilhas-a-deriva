@@ -325,7 +325,7 @@ class Mar {
         if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; const n = min(d.n, c.inv[d.k]); if (n <= 0) return; c.inv[d.k] -= n; if (!carga(c)) c.comSaque = false; this.mudou(j); this.derruba(j, { [d.k]: n }); return;
       }
       case 'sfo': {                                                 // semente ou muda jogada fora: fica no chão com o resto
-        const s = c.sem || {}, k = d.k; if (typeof k !== 'string' || !Object.hasOwn(s, k) || !(Object.hasOwn(M.PLANTA, k) || Object.hasOwn(M.MUDA, k)) || !Number.isInteger(d.n) || d.n < 1 || j.modo === 1) return; const n = min(d.n, s[k]); if (!(n > 0)) return; s[k] -= n; if (!s[k]) delete s[k]; this.mudou(j); this.derruba(j, {}, undefined, undefined, { [k]: n }); return;
+        const s = c.sem || {}, k = d.k; if (typeof k !== 'string' || !Object.hasOwn(s, k) || !(Object.hasOwn(M.PLANTA, k) || Object.hasOwn(M.MUDA, k)) || !Number.isInteger(d.n) || d.n < 1 || j.modo === 1) return; const n = min(d.n, s[k]); if (!(n > 0)) return; eqb.poeSem(c, k, -n); this.mudou(j); this.derruba(j, {}, undefined, undefined, { [k]: n }); return;
       }
       case 'sfp': { const v = this.dentro(j); if (!v || !v.o || typeof d.k !== 'string') return this.janela(j); return this.apanhaSem(j, v, d.k); }
       case 'eu': return this.usaEq(j, d.id);                         // equipamento: usar ou tirar, largar, pegar do chão, baú, bigorna
@@ -351,7 +351,7 @@ class Mar {
       case 'tu': return tutor.pula(this, j, d.v === 2);              // tutorial: pular o passo (1) ou tudo (2)
       case 'g': {                                                   // guardar tudo no baú. t: 1, o botão: leva também ferramentas, sementes… (servidor/cadeado.js)
         const td = d.t === 1 && noBau; if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1))) return; if (!(cad.solto(c) || this.descarrega(j, casa, 1) || td && (cad.eqSolto(c).length || cad.semSolto(c).length))) { if (d.t === 1 && c.cad) nao('Está tudo com cadeado', 'Tire o cadeado do que você quer guardar.'); return; }
-        const tinha = cad.solto(c); if (c.comSaque && tinha) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else for (const k of M.ITENS) { const n = c.inv[k] > 0 && !cad.preso(c, k) ? min(baus.cabeK(c, k), c.inv[k]) : 0; if (n > 0) { c.bau[k] += n; c.inv[k] -= n; } } const re = td ? this.guardaResto(j, bq, baus.vagos, baus.EQ_T) : [0, false];
+        const tinha = cad.solto(c); if (c.comSaque && tinha) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else for (const k of M.ITENS) { const n = c.inv[k] > 0 && !cad.preso(c, k) ? min(baus.cabeK(c, k), c.inv[k]) : 0; if (n > 0) { c.bau[k] += n; c.inv[k] -= n; } } const re = td ? this.guardaResto(j, bq, baus.vagos, baus.EQ_T, baus.livreS) : [0, false];
         this.descarrega(j, casa); if (cad.solto(c) || re[1]) cheioB(); else if (c.comSaque && tinha) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
       case 'cad': return this.poeCadeado(j, d);                      // trancar ou destrancar um item da mochila
@@ -386,8 +386,8 @@ class Mar {
         }
         if (!(fixo && this.eDono(c)) && !paga(o.c)) return; c.mv = mv; c.feitos[d.k] = 1; if (M.NIVEIS.includes(d.k)) { sincN(c); delete c.jv; c.barcos[c.bu | 0].e = {}; } if (qual === 'cercado' && c.cq) { c.cq = undefined; this.mandaCerca(casa); } if (casa && M.MOVEL[qual]) this.limpaLugar(j, casa); this.xp(c, 25); this.mudou(j, true); manda(j, { t: 'ob', k: d.k }); return;
       }
-      case 'fi': {                                                  // fazer tábuas e panos na bancada, de 1 a 5 por vez. Vão para a mochila ou, se não couber, para o baú
-        const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !pe || !emMesa) return; let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if ((bp && emCasa || cabe(c, d.k) > n) && paga(f)) n++; if (!n) return;
+      case 'fi': {                                                  // fazer panos na bancada, e corda (MAOF) em qualquer lugar, de 1 a 5 por vez. Vão para a mochila ou, se não couber, para o baú
+        const f = Object.hasOwn(M.FEITIO, d.k) && M.FEITIO[d.k]; if (!f || !(M.MAOF[d.k] ? j.modo !== 2 : pe && emMesa)) return; let n = 0; for (let i = 0; i < max(1, min(5, d.n | 0)); i++) if ((bp && emCasa || cabe(c, d.k) > n) && paga(f)) n++; if (!n) return;
         const q = min(n, cabe(c, d.k)); c.inv[d.k] += q; c.bau[d.k] += n - q; this.mis(j, 'f', [d.k], n); this.mudou(j); return;
       }
       case 'fm': return this.fazMovel(j, d.k);                          // fazer um móvel: ele vai para a mochila (servidor/moveis.js)
@@ -571,7 +571,7 @@ class Mar {
   // cabe tudo? pega na hora. Não cabe? abre a janela para escolher
   abreOuPega(j) { const v = this.dentro(j); if (!v) { j.ver = null; return; } if (v.o && v.o.eq && v.o.eq.length) return this.janela(j); const q = this.quantoCabe(j.conta, v.it); for (const k in v.it) if (v.it[k] > (q[k] || 0)) return this.janela(j); j.ver = null; const g = {}; for (const k in v.it) if (v.it[k] > 0) g[k] = v.it[k]; if (Object.keys(g).length || !temSem(v.o)) this.pega(j, v, g); this.apanhaSems(j, v); }
   // sementes e mudas do chão. Cabem 99 de cada com a pessoa; o que passar disso fica
-  apanhaSem(j, v, k) { const o = v.o, s = o.sem; if (!s || !Object.hasOwn(s, k)) return; const n = min(s[k], 99 - ((j.conta.sem || {})[k] || 0)); if (n <= 0) return manda(j, { t: 'av', a: 'Você já tem 99', b: 'É o máximo de cada semente.' }); s[k] -= n; if (!s[k]) delete s[k]; this.daSemente(j, k, n); this.vazioOuMostra(v); }
+  apanhaSem(j, v, k) { const o = v.o, s = o.sem; if (!s || !Object.hasOwn(s, k)) return; const n = min(s[k], eqb.cabeSem(j.conta, k)); if (n <= 0) return manda(j, { t: 'av', a: 'Mochila cheia', b: 'Sementes e mudas também ocupam lugar: 20 em cada quadrado.' }); s[k] -= n; if (!s[k]) delete s[k]; this.daSemente(j, k, n); this.vazioOuMostra(v); }
   apanhaSems(j, v) { if (temSem(v.o)) for (const k of Object.keys(v.o.sem)) this.apanhaSem(j, v, k); }
   pega(j, v, g) {
     const c = j.conta, o = v.o; let achou = false;                                       // o que alguém pôs ali não conta como saque

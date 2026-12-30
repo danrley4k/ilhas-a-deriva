@@ -1,11 +1,11 @@
 'use strict';
 /* o que a pessoa põe na ilha dela fora da casa: por enquanto, canteiros. Tudo fica em c.co = [{ id, k (qual coisa, em M.COISAS), x, z, r, p (o que está plantado), g (segundos já crescidos), t (quando g foi contado), w (regado) }].
-   As sementes ficam em c.sem = { milho: 3, … }, fora da mochila, e não se perdem na morte.
+   As sementes ficam em c.sem = { milho: 3, … }: ocupam quadrados da mochila, 20 em cada (eqbase.js), e não se perdem na morte.
    A planta cresce mesmo com a pessoa fora do jogo: com água, no tempo de M.PLANTA; sem água, na metade da velocidade. Quem colhe, rega e planta: o dono e o grupo dele.
    HORTA=vezes mais rápido, no ambiente, é para testar. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
 const { hypot, random, floor, min, max, round } = Math, r2 = v => round(v * 100) / 100, RAPIDO = +process.env.HORTA || 1;
-const { mascara, bauDe } = require('./contas.js'), { vazioB } = require('./baus.js');
+const { mascara, bauDe } = require('./contas.js'), { vazioB } = require('./baus.js'), { poeSem, cabeSem } = require('./eqbase.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cresceu = (o, ag) => min(M.PLANTA[o.p].T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k].rap || 1) * RAPIDO), pronta = (o, ag) => !!o.p && cresceu(o, ag) >= M.PLANTA[o.p].T;
 
@@ -20,7 +20,8 @@ module.exports = {
   // uma vez por segundo: só avisa a cada 3% de água
   passoTanques(il, ag) { const c = il.conta; if (!c.co || !c.co.some(o => o.k === 'tanque')) return; acertaTanques(c, ag); const s = c.co.filter(o => o.k === 'tanque').map(o => round(o.g * 33)).join(); if (s !== il.tqS) { il.tqS = s; this.jogo.contas.suja(c); this.mandaCo(il); } },
   mandaCo(il) { this.quemVe(il.i, { t: 'hr', i: il.i, l: this.fotoCo(il.conta) }); },
-  daSemente(j, k, n = 1) { const c = j.conta; c.sem = c.sem || {}; c.sem[k] = min(99, (c.sem[k] || 0) + n); manda(j, { t: 'sm', k, n }); this.mudou(j); },
+  // o que não cabe na mochila cai no chão, como os itens
+  daSemente(j, k, n = 1) { const c = j.conta, q = min(n, cabeSem(c, k)); if (q > 0) { poeSem(c, k, q); manda(j, { t: 'sm', k, n: q }); } if (q < n) { this.derruba(j, {}, undefined, undefined, { [k]: n - q }); manda(j, { t: 'cheia', g: {} }); } this.mudou(j); },
   // achada em um arbusto ou em uma caixa
   achaSemente(j, l, em) { if (random() < em) this.daSemente(j, l[floor(random() * l.length)]); },
   // o canteiro que a pessoa pode mexer: na ilha dela ou na de alguém do grupo
@@ -63,7 +64,7 @@ module.exports = {
     if (d.a === 'rg') return nao('Agora é com o balde', 'Encha no tanque de chuva e jogue na planta.');      // o cantil só serve para beber (dono, 30/12). Quem ainda manda isto é a página antiga
     const q = this.canteiro(j, d.id, 7); if (!q) return; const { il, c: dono, o } = q, muda = () => { this.jogo.contas.suja(dono); this.mandaCo(il); };
     if (d.a === 'pl') {                                             // plantar
-      if (o.p || !Object.hasOwn(M.PLANTA, d.s) || !(c.sem && c.sem[d.s] > 0)) return; c.sem[d.s]--; o.p = d.s; o.g = 0; o.t = ag; o.w = 0; this.mudou(j); return muda();
+      if (o.p || !Object.hasOwn(M.PLANTA, d.s) || !(c.sem && c.sem[d.s] > 0)) return; poeSem(c, d.s, -1); o.p = d.s; o.g = 0; o.t = ag; o.w = 0; this.mudou(j); return muda();
     }
     if (d.a === 'hc') {                                             // colher tudo que está pronto por perto
       let n = 0; const da = {}; for (const v of dono.co) if (pronta(v, ag) && (v === o || hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 3.4)) { const P = M.PLANTA[v.p]; for (const k in P.da) da[k] = (da[k] || 0) + P.da[k]; const s = v.p; this.daSemente(j, s, 1 + (random() < .1 ? 1 : 0)); v.p = v.g = v.t = v.w = undefined; n++; } if (!n) return;

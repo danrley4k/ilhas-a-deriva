@@ -5,7 +5,7 @@
    Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
 const { hypot, max, min, round, abs } = Math, N = M.NAVIO, TESTE = +process.env.NAVIO || 0;
-const { cabe, maxV } = require('./contas.js');
+const { cabe, maxV } = require('./contas.js'), { cabeSem } = require('./eqbase.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const dura = f => 1000 * (TESTE ? [TESTE, 6, +process.env.NAVIO_FICA || N.T.fica, 6][f] : [N.T.fora, N.T.chega, N.T.fica, N.T.sai][f]);
 
@@ -26,7 +26,7 @@ module.exports = {
   compra(j, k, aba) {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (!this.aBordo(j)) return; let q = null; const sem = aba === 'sem'; for (const a of sem ? ['sem'] : ['mat', 'com', 'rar']) q = q || M.LOJA[a].l.find(o => o[0] === k); if (!q) return; const [, n, preco] = q, l = this.daVisita(c);
     if ((c.moedas | 0) < preco) return nao('Faltam moedas', 'Faça missões ou venda alguma coisa.');
-    if (sem) { if ((c.sem && c.sem[k] || 0) + n > 99) return nao('Você já tem muitas dessas sementes'); this.daSemente(j, k, n); }
+    if (sem) { if (cabeSem(c, k) < n) return nao('Mochila cheia', 'Libere espaço e tente de novo.'); this.daSemente(j, k, n); }
     else if (k === 'banquete') { const b = c.corpo; if (b.v >= maxV(c) && b.f > 97 && b.s > 97) return nao('Você já está satisfeito'); b.v = maxV(c); b.f = b.s = 100; j.ven = 0; this.mostraCorpo(j); this.vidaMudou(j); }
     else if (k === 'flecha') { if (!c.feitos.arco) return nao('Você não tem arco'); if (c.fl + n > M.FLECHA.max) return nao('Aljava cheia', `Cabem ${M.FLECHA.max} flechas.`); c.fl += n; }
     else if (k === 'po') { if (l.p >= M.LIM) return nao('Acabou o Pó de Estrela', 'Chega mais na próxima visita.'); l.p++; this.acha(j, 'po', n); }

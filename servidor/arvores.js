@@ -4,7 +4,7 @@
    Elas entram no fim de il.m.plantas (M.arvoredo), então cortar, crescer de novo, bater e desviar funcionam como nas outras. A posição delas na lista muda quando a ilha cresce ou uma é tirada: arvores() refaz tudo e guarda o estado de cada uma.
    HORTA=vezes mais rápido, no ambiente, é para testar. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { hypot, random, max, ceil, round } = Math, r2 = v => round(v * 100) / 100, RAPIDO = +process.env.HORTA || 1;
-const { mascara, bauDe } = require('./contas.js');
+const { mascara, bauDe } = require('./contas.js'), { poeSem } = require('./eqbase.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 
 module.exports = {
@@ -24,7 +24,7 @@ module.exports = {
   poeMuda(j, il, k, x, z) {
     const c = j.conta, nao = (a, b = '') => { manda(j, { t: 'av', a, b }); return false; }; if (!(c.sem && c.sem[k] > 0)) return nao('Você não tem esta muda', 'Use a pá em uma árvore.'); const T = Object.keys(M.COISAS).find(n => M.COISAS[n].muda === k), ag = Date.now();
     const e = this.regraO(c, () => M.podeCoisa(il.m, il.pc, n => il.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, T, x, z, 0, undefined, 0, this.jogo.gente(c).length)).e; if (e) return nao(e);
-    const [a, b] = M.MUDA[k].e; c.sem[k]--; c.pm = c.pm || []; c.pm.push({ k, x: r2(x), z: r2(z), r: r2(random() * 6.28), s: r2(a + random() * (b - a)), ate: ag + M.MUDA[k].T * 1000 / RAPIDO, h: .5 }); this.mudouArv(il); this.xp(c, 2); this.mudou(j); manda(j, { t: 'cv', k: 'plantou', x: r2(il.x + x), z: r2(il.z + z) }); return true;
+    const [a, b] = M.MUDA[k].e; poeSem(c, k, -1); c.pm = c.pm || []; c.pm.push({ k, x: r2(x), z: r2(z), r: r2(random() * 6.28), s: r2(a + random() * (b - a)), ate: ag + M.MUDA[k].T * 1000 / RAPIDO, h: .5 }); this.mudouArv(il); this.xp(c, 2); this.mudou(j); manda(j, { t: 'cv', k: 'plantou', x: r2(il.x + x), z: r2(il.z + z) }); return true;
   },
   // a pá em uma árvore: { i: ilha, n: planta }. A árvore dá uma muda e continua em pé, também a plantada. Só a plantada que ainda cresce sai do lugar e volta a ser muda
   tiraMuda(j, d) {

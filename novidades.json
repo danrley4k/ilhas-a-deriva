@@ -1,10 +1,9 @@
 {
-  "id": "2026-12-30-corda",
+  "id": "2026-12-30-sementes",
   "t": [
-    "Corda agora é um item: junta 20 por quadrado, e você pode fazer quantas quiser na bancada",
-    "Cada animal amarrado usa uma corda, e ela volta quando você solta. Dá para puxar até 4 animais de uma vez",
-    "Colete, calça e botas de couro, arco, vara e o cais nível 2 agora usam corda",
-    "Dá para ter vários cantis: cada um guarda 3 goles. Ao morrer, o cantil também pode cair",
-    "Arrumado: os baús do tesouro das ilhas voltaram a abrir"
+    "Sementes e mudas agora ocupam lugar na mochila e no baú: 20 em cada quadrado, até as raras",
+    "Se a mochila estiver cheia, a semente cai no chão. Guarde as que sobram no baú",
+    "A corda não precisa mais de bancada: faça em qualquer lugar",
+    "No navegador, o boneco não parece mais flutuar em cima do barco"
   ]
 }

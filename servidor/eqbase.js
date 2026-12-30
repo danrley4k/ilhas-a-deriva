@@ -9,7 +9,7 @@ function sinc(c) {
   const f = c.feitos, rp = [0, 0, 0, 0, 0]; for (const k in M.EQUIP) delete f[k]; delete f.especial; delete f.bn; let n = 0; const ml = M.MELF.map(() => 0); for (const e of c.eq) { if (e.on && inteiro(e)) { f[e.k] = 1; if (M.EQUIP[e.k].f === 'especial') f.especial = e.k; const s = M.ROUPAF.indexOf(M.EQUIP[e.k].f); if (e.bn) (f.bn = f.bn || {})[M.EQUIP[e.k].f] = e.bn; if (s >= 0) rp[s] = M.EQUIP[e.k].mt ? 3 + M.EQUIP[e.k].mt : e.r + 1; const q = M.MELF.indexOf(M.EQUIP[e.k].f); if (q >= 0) ml[q] = e.m | 0; for (const b of BASE[e.k] || []) f[b] = 1; } if (!(M.EQUIP[e.k].v && e.on)) n++; }
   if (rp.some(x => x)) f.rp = rp.join(''); else delete f.rp; if (ml.some(x => x)) f.ml = ml.join(''); else delete f.ml;      // o que está vestido e a raridade de cada peça (roupa, em mundo.js)
   { const e = c.nmao && c.eq.find(e => e.id === c.nmao), na = e && e.on && inteiro(e) && M.NA_MAO.includes(M.EQUIP[e.k].f); if (na) { f.mao = e.id; n--; } else delete f.mao; }      // c.nmao: a arma ou ferramenta que está na mão agora (o navegador avisa: 'nm', em mar.js). Também não ocupa (28/12, aviso do CaBriTo)
-  if (n) f.eqn = n; else delete f.eqn;      // quantos quadrados da mochila o equipamento ocupa: o que está vestido não ocupa
+  n += M.quadS(c.sem); if (n) f.eqn = n; else delete f.eqn;      // sementes e mudas também ocupam (dono, 30/12). quantos quadrados da mochila o equipamento ocupa: o que está vestido não ocupa
 }
 // equipa e: um de cada família (machado, picareta, espada, corpo…)
 function poe(c, e) { const f = M.EQUIP[e.k].f; for (const o of c.eq) if (o !== e && M.EQUIP[o.k].f === f) o.on = 0; e.on = 1; sinc(c); }
@@ -21,5 +21,8 @@ function migra(c) {
 }
 // o bônus sorteado (M.sorteiaBonus) vai no item, em bn, e na lista que vai para a tela é o 9º campo
 const sorteia = (e, min) => { const b = M.sorteiaBonus(e.k, min); if (b) e.bn = b; return e; };
+/* sementes e mudas (c.sem): 20 por quadrado, como os itens. poeSem muda a conta de uma (n negativo tira); cabeSem: quantas da k ainda entram na mochila */
+function poeSem(c, k, n) { const s = c.sem = c.sem || {}; s[k] = (s[k] || 0) + n; if (!(s[k] > 0)) delete s[k]; sinc(c); }
+const cabeSem = (c, k) => Math.max(0, M.quadrados(c.feitos) - M.usados(c.inv, c.feitos)) * M.PILHA + (M.PILHA - ((c.sem || {})[k] || 0) % M.PILHA) % M.PILHA;
 const linha = e => e.bn ? [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0, e.m | 0, e.s | 0, 0, e.bn] : e.m || e.s ? [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0, e.m | 0, e.s | 0] : [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0];
-module.exports = { sinc, poe, novo, sorteia, migra, linha, inteiro };
+module.exports = { poeSem, cabeSem, sinc, poe, novo, sorteia, migra, linha, inteiro };
