@@ -58,7 +58,9 @@ func malha(I,C:Dictionary,poc:Array):
 	if x.is_empty():return null
 	var A:=[];A.resize(Mesh.ARRAY_MAX);A[Mesh.ARRAY_VERTEX]=p;A[Mesh.ARRAY_NORMAL]=n;A[Mesh.ARRAY_COLOR]=c;A[Mesh.ARRAY_INDEX]=x;var g:=ArrayMesh.new();g.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A);return g
 # ───────── o painel do animal (desenhado por turma.gd)
-static func estado(a)->Array:return [a.es%21*5,(a.es/21)%21*5,a.es/441*5]      # fome, sede e vida
+# fome, sede e vida, de 1 em 1% (ef). A vida é a menor entre a do corpo e a da briga (hp), para baixar na hora do golpe
+static func estado(a)->Array:
+	var l=[a.ef%101,(a.ef/101)%101,a.ef/10201] if a.ef>=0 else [a.es%21*5,(a.es/21)%21*5,a.es/441*5];l[2]=mini(l[2],int(a.hp));return l
 static func frase(f:int,s:int)->String:
 	if f<=0 or s<=0:return "Está morrendo de %s!"%("sede" if s<=0 else "fome")
 	return "Com fome e com sede." if f<30 and s<30 else "Com fome: precisa de grama ou cocho." if f<30 else "Com sede: precisa de poça ou água no cocho." if s<30 else "Está bem."

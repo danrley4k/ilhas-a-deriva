@@ -43,7 +43,7 @@ func chega(d:Dictionary)->void:
 		if a==null:a=Bicho.new();a.id=id;a.k=k;a.v=id%3;a.fi=cr!=null;a.x=float(v[2]);a.z=float(v[3]);a.y=jogo.M.chao_de(a.x,a.z,99.0);a.yaw=float(v[4]);l[id]=a
 		a.tx=float(v[2]);a.tz=float(v[3]);a.ty=float(v[4]);a.tv=float(v[5]);a.jp=int(v[6]) if v[6] else 0;var jan=int(v[7]) if v[7] else 0;if jan and a.jan!=jan:a.gu=float(v[8]);a.gw=float(v[9]);a.sub=0
 		a.jan=jan;a.u=float(v[8]) if v[8]!=null else 0.0;a.w=float(v[9]) if v[9]!=null else 0.0;a.lt=int(v[10]) if v[10] else 0;a.dn=int(v[11]) if v[11] else 0;a.mas=int(v[12]) if v[12] else 0
-		a.te=TE[k]*(1.0 if cr==null else .46+.42*float(cr));a.la=v[15] if v.size()>15 and v[15]!=null else 1 if k==3 else null;a.hb=v[16] if v.size()>16 else null;a.es=int(v[17]) if v.size()>17 and v[17]!=null else -1
+		a.te=TE[k]*(1.0 if cr==null else .46+.42*float(cr));a.la=v[15] if v.size()>15 and v[15]!=null else 1 if k==3 else null;a.hb=v[16] if v.size()>16 else null;a.es=int(v[17]) if v.size()>17 and v[17]!=null else -1;a.ef=int(v[18]) if v.size()>18 and v[18]!=null else -1
 		var hp=float(v[13]) if v.size()>13 and v[13]!=null else 100.0;if hp<a.hp:a.dor=.22;voz(a,1.0)
 		a.hp=hp
 	for id in l.keys():if not vi.has(id) and l[id].m==0:tira(l[id])

@@ -463,6 +463,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Leme do barco de quem mora junto (30/12, chat B)**: eram dois erros. No servidor, a ação `bp` leva `p` (qual morador) e a mensagem era lida como posição; agora só é posição quando `p` é lista (`server.js`). No aplicativo, em `acao()` de `proj/barcos.gd`, `nav.f=func():...;poe_.call(...)` na mesma linha punha o `poe_` DENTRO da função, e o botão nunca aparecia com o dono do barco no jogo. **Regra:** função de uma linha seguida de `;` vai entre parênteses. Visto no computador nos dois casos (dono do barco no jogo e fora); em celular, não.
 
+**Cadeado na mochila e Guardar tudo (30/12, chat B)**: `servidor/cadeado.js` (o começo do arquivo explica). `c.cad` = chaves trancadas (`madeira`, `s:milho`, `e12`), ação `cad`, e o campo `cad` no `eu`. O botão manda `g` com `t: 1`, que leva também ferramentas, cantil, corda, sementes e mudas; sem `t` (Auto e aplicativo antigo) só itens. Na tela: `preso`, `troca_cad`, `tem_guarda` em `proj/mochila.gd` (`trocaCad`, `pintaCad`, `temGuarda` em `jogo.js`); ícone novo `trancado`. **Painel do animal:** o 19º número do animal (`finoG`, em `servidor/pasto.js`) é fome, sede e vida de 1 em 1%; a vida mostrada é a menor entre a do corpo e a da briga. O animal da ilha de alguém que apanhou fica machucado e sara comendo e bebendo. Visto no computador; em celular, não.
+
 ## 5b. Como publicar uma atualização
 
 ```

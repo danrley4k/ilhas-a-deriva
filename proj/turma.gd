@@ -110,7 +110,7 @@ func quadro(dt:float)->void:
 	PED=PED.filter(func(p):return p.ate==0 or p.ate>a);var on=ve();if visible!=on:visible=on;kP=""
 	if PED.size()!=nPed:nPed=PED.size();ui().pai.queue_redraw()
 	if not on:return
-	var u=ui();var k=str([u.LW,u.LH,u.fmt,u.mc.liga(),PED.map(func(p):return p.n),PEDI.keys(),CHAM.keys(),cer,grAb>0,li,dona_aqui(),[BIC.id,BIC.es,BIC.lt,BIC.fi] if BIC else 0,[SEL.id,SEL.h,SEL.nv,SEL.n in jogo.grupo,eh_am(SEL.n),pode_add()] if SEL else 0,[roundi(jogo.hp),GR().values().map(func(g):return [g.n,g.m,GH.get(g.id,{}).get("h",0)]),jogo.marN] if GR().size() else 0]);if k!=kP:kP=k;queue_redraw()
+	var u=ui();var k=str([u.LW,u.LH,u.fmt,u.mc.liga(),PED.map(func(p):return p.n),PEDI.keys(),CHAM.keys(),cer,grAb>0,li,dona_aqui(),[BIC.id,BIC.es,BIC.ef,BIC.hp,BIC.lt,BIC.fi] if BIC else 0,[SEL.id,SEL.h,SEL.nv,SEL.n in jogo.grupo,eh_am(SEL.n),pode_add()] if SEL else 0,[roundi(jogo.hp),GR().values().map(func(g):return [g.n,g.m,GH.get(g.id,{}).get("h",0)]),jogo.marN] if GR().size() else 0]);if k!=kP:kP=k;queue_redraw()
 func ve()->bool:return jogo.estado=="jogo" and ui().tl=="jogo" and not jogo.carr and jogo.vis==null and not ui().janela() and jogo.tst==null
 func acha(p:Vector2):
 	if not visible:return null
