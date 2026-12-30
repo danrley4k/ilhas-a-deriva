@@ -1,10 +1,5 @@
 [
 {
-"n": "0.18.0",
-"d": "30/12",
-"t": "O Navio Mercante chegou ao aplicativo: loja, comida, Pó de Estrela, venda, tripulação e o Mestre Bigorna, que conserta, aprimora e forja armas especiais"
-},
-{
 "n": "0.19.0",
 "d": "30/12",
 "t": "Mapa pequeno e mapa grande do mar, o barco vai sozinho ate a ilha marcada, ilhas de evento, vigia do farol e as missoes"
@@ -198,5 +193,10 @@
 "n": "0.56.0",
 "d": "30/12",
 "t": "Cadeado na mochila: o que você trancar não vai no Guardar tudo"
+},
+{
+"n": "0.57.0",
+"d": "30/12",
+"t": "Os animais bebem nas poças da chuva, e o balde derrama de verdade"
 }
 ]
