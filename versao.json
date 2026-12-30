@@ -1,12 +1,12 @@
 {
- "n": 572,
- "nome": "0.55.0",
+ "n": 573,
+ "nome": "0.56.0",
  "base": 5,
- "arq": "pacotes/572.pck",
- "tam": 25182924,
- "sha": "27b55519796e9b5594f28865f3539e4069d9bb5380b788d60da2783a9021f10d",
- "ass": "mcn3jIQVmT31ozqmBZyHzw1AJhA1wG51NQP96ecVdyCGqZMwVxq9T4aNcItDQrRXbGdup0it0CkgxUjVquK64n+Vn6F/YF9z6iFnk4eum65EpdUhrb4CJ4qZnKxRcomIs1PXEgttRCPL6X/M8yEG0eCsCYq0qzL7b4QSiQUyxGDsOHfUAj3iVWi4AJqsrmjUTnynPQ2WIr5qN0ZJq5j2AMXP0RFmweDpHgkppE1vtgKzx4dZABZbpTK3x/FPoxDN0oeOXpO4/CKvEosk/xVOWqJ0j/9+uY5meEud91vQhBIdQpKjsksu1U54nolH/rQK4RUXx0OlyC6xY2sjjgTCPg==",
+ "arq": "pacotes/573.pck",
+ "tam": 25313636,
+ "sha": "5249495633bf5863f1c56163eda460f81872934efc637e14195aa0fc4e9a6dc1",
+ "ass": "QS0EwXICwzFsefDfjjhW+oJNXyDtmwMOg/L41XA3p1gClt3JiuKaqINT3en2MAki32QJMJEhxf+oJvuVYgW5TIaSkjk5YEscxfR+wYyJJbEG8rNdh9a2HTYaVXSYjxSqRcvqnyVCwBMx2FltIIs5gQ0NrJX/YKHEnBA84rEvJHLRIallqXr5Y8HJMTZWgaY26SFLvAvRVRjchR3UZIGrBv1iA/Pu3mra2yt8LUWSFpuNjmbMjFGnsaV6YucFQL5LKjvKA1hy3M7QLfdwNBRO0WJooyE6bFslitJ6bgrv+zEiS9Xbth/aXpah5OI9KXei6Wd16XFfgepf0O7Dm5MDCw==",
  "p": 74,
  "livre": true,
- "txt": "Arrumado: dá para pegar o leme do barco de quem mora com você"
+ "txt": "Cadeado na mochila: o que você trancar não vai no Guardar tudo"
 }
