@@ -1,11 +1,7 @@
 {
-  "id": "2026-12-30-ataques",
+  "id": "2026-12-30-mare",
   "t": [
-    "Arrombou o baú, agora você escolhe o que levar: até metade de cada coisa. Itens raros continuam protegidos",
-    "Depois de 3 baús a ilha ganha um escudo de 8 horas, e lá não dá para fazer mais nada",
-    "Dá para quebrar muralha, casa, cerca e farol com o dono no jogo ou fora dele, mas no máximo 20% da ilha",
-    "Novo no Mapa: botão Ataques. Mostra quem entrou na sua ilha, o que levou e o que quebrou",
-    "Vingança: por 24 horas você pode marcar quem te atacou. A ilha dele fica aberta só para você por 2 horas, mesmo com escudo",
-    "Iniciante, amigo e grupo continuam protegidos"
+    "Conserto: a maré das ilhas do tesouro parava na tela quando você chegava perto",
+    "Conserto: a estrada da sua ilha não some mais"
   ]
 }
