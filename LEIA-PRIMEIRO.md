@@ -421,6 +421,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Foto no painel Equipado (30/12, chat B).** `proj/retrato.gd` desenha a própria pessoa (roupa e o que tem na mão) em um SubViewport com luz fixa (`sh/pessoa_foto.gdshader`), só quando muda. Aparece no meio das peças no computador e em tela alta, ou do lado esquerdo com o celular em pé; com o celular deitado não (como no navegador). Visto na tela de computador e de celular em pé simulada; não visto em celular de verdade.
 
+**A queda ao morrer (30/12, chat B).** `proj/queda.gd`: o boneco tomba onde estava, o aviso "Você não voltou" aparece aos poucos e só então a pessoa vai para casa (o `tp` do servidor fica guardado). Não cai na própria ilha, no barco nem na água, como no navegador. Testado aqui imitando a mensagem do servidor, com a tela de celular em pé; não visto morrendo de verdade nem em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```
