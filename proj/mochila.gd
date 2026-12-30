@@ -145,7 +145,8 @@ func bot(jb:bool)->Array:
 	return l
 func dica()->String:
 	if tD>0:return diz
-	if so():return "Toque em um item para ver o que dá para fazer. Para jogar no chão, arraste para fora."
+	if so():
+		var cj=Coleta.conjunto(co().F());return (Coleta.CONJ[cj]+". " if cj!="" else "")+"Toque em um item para ver o que dá para fazer. Para jogar no chão, arraste para fora."
 	if CX==null and soma(outro())>=Coleta.T.BAU_CABE:return "Este baú está cheio."
 	return "Toque para passar de um lado para o outro." if CX==null else "Toque para usar. Arraste para guardar ou largar."
 func fala(t:String)->void:diz=t;tD=2.6;queue_redraw()

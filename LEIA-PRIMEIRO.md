@@ -451,6 +451,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Bônus nos itens e registro dos raros (30/12, chat B)**: ao criar, achar em caixa ou forjar, o item sorteia `bn = [tipo, nível]` (70% sem, 23% Boa, 6% Ótima, 1% Perfeita; arma especial e forjada vêm no mínimo Boa). Contas e tabela em `public/mundo.js` (`BONUS`, `sorteiaBonus`), copiadas em `proj/coleta.gd` (`BN_V`, `bn_v`, `bn_t`): mudou um, mude o outro. Vale o que está equipado (`c.feitos.bn`, por família, feito em `sinc`). Tetos: defesa 70%, corrida 25%. No app o `bn` é o 9º campo do item. `servidor/raros.js` grava em `raros.log` (pasta de dados) como cada item raro saiu; o dono vê em /admin, aba Raros (só no navegador). Não posto em novidades. Não visto em celular.
 
+**Auto com janela aberta e conjuntos (30/12, chat B)**: o Auto segue com a mochila, o mapa, o menu, amigos, missões e Criar (fora de casa) abertos; para no baú, bancada, forja, loja e recado (`segue`, em `proj/auto.gd`; `roboSegue` e `comoJogo`, em `public/jogo.js`). Com janela aberta ele não abre caixa nem mochila caída. Conjunto = cinco peças do mesmo material (`conjunto`, em `mundo.js` e `proj/coleta.gd`): couro corre +5%, ferro +20 de vida, obsidiana aguenta a lava 5 s (`aguentaLava`, em `servidor/mar.js`). Não visto em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```

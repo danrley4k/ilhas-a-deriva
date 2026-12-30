@@ -32,7 +32,16 @@ static func bn_n(b)->String:return " · "+BN_N[bn_q(b)] if bn_q(b)>0 else ""
 static func bn_t(b)->String:
 	var q=bn_q(b);if q==0:return ""
 	var v=BN_V[q];return BN_N[q]+": "+str({"d":"+%d%% de dano"%v,"a":"golpes %d%% mais rápidos"%v,"c":"%d%% do dano volta como vida"%v,"p":"%d%% menos dano recebido"%v,"h":"+%d%% de vida"%v,"r":"corre %d%% mais"%v,"g":"coleta %d%% mais rápido"%v,"m":"%d%% de chance de tirar um a mais"%v,"u":"dura %d%% mais"%BN_U[q]}.get(str(b[0]),""))
-func corrida()->float:return 1.0+minf(25.0,bn_soma(F(),"r"))/100.0
+# conjunto completo: as cinco peças do mesmo material (as contas de mundo.js)
+const CONJ={"":"","couro":"Conjunto de couro: corre 5% mais","ferro":"Conjunto de ferro: +20 de vida","obsidiana":"Conjunto de obsidiana: aguenta a lava por 5 segundos"}
+static func conjunto(f:Dictionary)->String:
+	var rp=str(f.get("rp","")) if f.get("rp") else ""
+	if rp.length()<5:return ""
+	var c=true;var fe=true;var ob=true
+	for i in 5:
+		var n=int(rp[i]);c=c and n>=1 and n<=3;fe=fe and n==4;ob=ob and n==5
+	return "couro" if c else "ferro" if fe else "obsidiana" if ob else ""
+func corrida()->float:return 1.0+minf(25.0,bn_soma(F(),"r")+(5.0 if conjunto(F())=="couro" else 0.0))/100.0
 # a ferramenta que a coisa pede (a conta do servidor)
 func fer_no(t:String)->String:
 	var d=T.TIPOS[t];if d.get("mao"):return ""
@@ -151,7 +160,7 @@ func pega_fer(k:String)->void:
 func solta_mao()->void:esp="";guard=-1.0;MAO="soco";guarda();jogo.som("pega");arruma()
 # ───────── comer e beber
 var bo=null
-func vida_max()->float:return roundf((140.0 if F().get("lar") else 100.0)*(1.0+bn_soma(F(),"h")/100.0))
+func vida_max()->float:return roundf((140.0 if F().get("lar") else 100.0)*(1.0+bn_soma(F(),"h")/100.0))+(20.0 if conjunto(F())=="ferro" else 0.0)
 func come(k:String)->void:
 	if inv(k)<=0:return
 	if T.CRU.has(k):jogo.ui.avisa("Carne crua" if k=="carne" else "Peixe cru","Asse na fogueira antes de comer.",2.2);return

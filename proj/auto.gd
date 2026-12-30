@@ -23,6 +23,15 @@ func liga(v:bool,tit:="Auto desligado",sub:="")->void:
 		para();on=false;al={}
 		if tit!="":jogo.ui.avisa(tit,sub,3.4 if sub!="" else 1.4)
 	jogo.som("clique");jogo.ui.pai.queue_redraw()
+# com uma janela aberta, segue coletando: menos nas que pedem ficar perto de alguma coisa (baú, bancada, loja, forja, um recado) e em Criar dentro da própria ilha.
+# Caixa e mochila caída esperam a janela fechar: abri-las trocaria a janela da pessoa
+var jan:=false
+func segue(I)->bool:
+	if jogo.ui.pn.modo!="" and not jogo.ui.pn.modo in["cfg","rank","res","atz"]:return false
+	if jogo.mo.ab and not jogo.mo.so():return false
+	if jogo.cr.ab and jogo.cr.dono==null:      # com dono: amigos, perfil e missões (turma.gd)
+		var tela:=str(jogo.cr.v.get("tela",""));if tela!="aj" and(tela!="livro" or I!=null and I.i==jogo.minha):return false
+	return true
 func para()->void:
 	if ir!=null and is_same(jogo.br.ir,ir):jogo.br.ir=null
 	ir=null
@@ -48,7 +57,7 @@ func _process(dt:float)->void:
 	if jogo.ui.joy.length()>.1 or _tecla():pausa=ag+1.4;ir=null;al={};return
 	t-=dt
 	if t>0 or ag<pausa or jogo.ct.on() or jogo.arq.M!=null or b.sb!=null or jogo.psc.c!=null or jogo.exa!=null:return
-	t=.16
+	t=.16;jan=jogo.ui.janela()
 	if b.ir!=null and not is_same(b.ir,ir):return      # o que a pessoa tocou vem primeiro
 	var co=jogo.co;var p:Vector3=jogo.pos;var I=jogo.M.ilha(p.x,p.z,1.6)
 	if I and I.est==1 and I.id>=0:
@@ -77,7 +86,7 @@ func _process(dt:float)->void:
 		if not lotou:lotou=true;para();al={};jogo.ui.avisa("Mochila cheia","O Auto agora só luta. Guarde as coisas no baú.",3.2)
 		return
 	lotou=false
-	if jogo.ui.janela() or jogo.mo.ab or jogo.cr.ab or jogo.mp.ab or b.ir!=null or co.cd>0 or jogo.golpe>=0 or jogo.pega>=0:return
+	if jan and not segue(I) or b.ir!=null or co.cd>0 or jogo.golpe>=0 or jogo.pega>=0:return
 	if al.has("n"):
 		var n=al.n
 		if n.k>=n.I.vivo.size() or not n.I.vivo[n.k]:al={}
@@ -139,12 +148,12 @@ func _escolhe_coisa(ag:float,I)->void:
 	var co=jogo.co;var p:Vector3=jogo.pos;var longe:=70.0 if lg else 24.0
 	var dele:bool=I!=null and I.d is Dictionary and I.d.get("n")!=null and not co.nossa(I)
 	var c:=[]      # [custo, nome, x, z, tipo, dado]
-	for o in co.BOL.values():
+	for o in([] if jan else co.BOL.values()):
 		# o que a própria pessoa largou e as mochilas com equipamento (menos um equipamento solto) ficam
 		if o.get("eu",false) or o.eq.size() and not(o.eq.size()==1 and o.l.is_empty()):continue
 		var q:=Vector2(o.x-p.x,o.z-p.z).length();if q<longe and absf(o.y-p.y)<2.6:c.append([q-(6.0 if o.cx else 3.0),"b%d"%o.id,o.x,o.z,"b",o])
 	if I and I.m and not dele:
-		if I.sink<1.2 or I.m.get("cava",false):
+		if not jan and(I.sink<1.2 or I.m.get("cava",false)):
 			for o in I.cxs:
 				if o.ab or o.get("tr",false) and jogo.cvn.guardiao() or I.altura(I.x+o.x,I.z+o.z)-I.sink<-1.2:continue
 				var x:float=I.x+o.x;var z:float=I.z+o.z;var q:=Vector2(x-p.x,z-p.z).length();if q<longe:c.append([q-6.0,"c%d_%d"%[I.i,o.i],x,z,"c",o])
@@ -176,7 +185,7 @@ func _escolhe_coisa(ag:float,I)->void:
 		if not lg:lg=true
 		else:
 			lg=false;proxN=ag+2.5
-			if not nd:nd=true;jogo.ui.avisa("Nada mais por perto","Saia de casa para o Auto achar mais coisas." if jogo.naCasa!=null else "Ande um pouco para o Auto achar mais coisas.",2.6)
+			if not nd and not jan:nd=true;jogo.ui.avisa("Nada mais por perto","Saia de casa para o Auto achar mais coisas." if jogo.naCasa!=null else "Ande um pouco para o Auto achar mais coisas.",2.6)
 		return
 	lg=false;nd=false
 	var nome:String=e[1]
