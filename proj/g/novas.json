@@ -1,10 +1,5 @@
 [
 {
-"n": "0.13.0",
-"d": "29/12",
-"t": "Agora dá para cavar com a pá: o chão afunda de verdade, com terra voando. Tire mudas das árvores com a pá, plante no buraco, regue e veja a árvore crescer na sua ilha. Em Construir, Remover, dá para tapar o buraco."
-},
-{
 "n": "0.14.0",
 "d": "29/12",
 "t": "Os animais: leve com a corda, tire leite, tosquie a ovelha, pegue ovos e trufas e colha tudo do cercado de uma vez. No barco, prenda o animal no mastro para levar embora."
@@ -198,5 +193,10 @@
 "n": "0.51.0",
 "d": "30/12",
 "t": "Onda de calor, e na sua ilha árvore cortada só volta plantando"
+},
+{
+"n": "0.52.0",
+"d": "30/12",
+"t": "Seus animais agora têm fome, sede e vida: toque neles para ver"
 }
 ]
