@@ -1,10 +1,10 @@
 {
-  "id": "2026-12-30-bonus",
+  "id": "2026-12-30-conjuntos",
   "t": [
-    "O que você cria ou acha pode vir Boa, Ótima ou Perfeita",
-    "O bônus dá mais dano, mais vida, correr mais, coletar mais rápido ou durar mais",
-    "Item com bônus mostra uma estrela na mochila",
-    "Arma forjada no Mestre Bigorna sempre vem com bônus",
-    "Os itens que você já tem continuam como estão"
+    "O Auto continua trabalhando com a mochila, o mapa ou as configurações abertas",
+    "Caixas e mochilas no chão ele pega quando você fecha a janela",
+    "Cinco peças de couro: corre 5% mais",
+    "Cinco peças de ferro: +20 de vida",
+    "Cinco peças de obsidiana: aguenta a lava por 5 segundos"
   ]
 }

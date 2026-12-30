@@ -27,7 +27,7 @@ module.exports = {
     const o = this.js.get(id), T = o && o.tom; if (!T || j.tom || j.modo !== 0 || T.por && this.js.has(T.por) || !this.jogo.noGrupo(j.conta, o.conta) || hypot(o.x - j.x, o.z - j.z) > PERTO) return; T.por = j.id; T.lv = Date.now(); this.avisaTombo(o);
   },
   levanta(j, o) {
-    const c = j.conta, b = c.corpo; j.tom = null; b.v = max(1, (c.feitos.lar ? 140 : 100) * VIDA); b.f = max(b.f, 20); b.s = max(b.s, 20); j.imune = Date.now() + 3000; j.folga = max(j.folga || 0, 40); this.avisaTombo(j); this.mostraCorpo(j); this.vidaMudou(j); this.mudou(j);
+    const c = j.conta, b = c.corpo; j.tom = null; b.v = max(1, M.vidaMax(c.feitos) * VIDA); b.f = max(b.f, 20); b.s = max(b.s, 20); j.imune = Date.now() + 3000; j.folga = max(j.folga || 0, 40); this.avisaTombo(j); this.mostraCorpo(j); this.vidaMudou(j); this.mudou(j);
     manda(j, { t: 'av', a: o.conta.n + ' levantou você', b: 'Coma alguma coisa para recuperar a vida.' }); this.xp(o.conta, 15); this.mudou(o); manda(o, { t: 'av', a: 'Você levantou ' + c.n, b: '' });
   },
   desiste(j) { const T = j.tom; if (!T) return; j.tom = null; this.avisaTombo(j); if (T.f && T.f.mar === this) j.ferido = { por: T.f, em: Date.now() }; this.morre(j, T.q, T.n, true); }

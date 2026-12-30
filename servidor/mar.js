@@ -155,8 +155,10 @@ class Mar {
     if (b.f <= 0 || b.s <= 0) { b.v -= dt * 1.6; if (b.v <= 0) return this.morre(j, b.s <= 0 ? 'sede' : 'fome'); } else if (b.f > 45 && b.s > 45 && !(j.ven > 0)) b.v = min(mx, b.v + dt * 1.1);
     if (j.modo !== 0) return; if (this.aBordo(j)) b.v = min(mx, b.v + dt * 3); const il = this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); if (!il) return;
     if (this.noCalor(j, il, 5, ag)) b.v = min(mx, b.v + dt * 7);
-    if (il.m.b === 'vulcao' && M.lavaEm(il, j.x, j.z)) { const h = (j.d ? j.d[2] : 0) - this.alt(j.x, j.z); if ((h < .25 || h > 1.7) && ag - (j.lava || 0) > 500) { j.lava = ag; this.fere(j, 14, 'lava'); } }
+    if (il.m.b === 'vulcao' && M.lavaEm(il, j.x, j.z)) { const h = (j.d ? j.d[2] : 0) - this.alt(j.x, j.z); if ((h < .25 || h > 1.7) && !this.aguentaLava(j, ag) && ag - (j.lava || 0) > 500) { j.lava = ag; this.fere(j, 14, 'lava'); } }
   }
+  // conjunto de obsidiana: os primeiros segundos na lava não queimam. Depois de 10 s fora dela, vale de novo
+  aguentaLava(j, ag) { if (M.conjunto(j.conta.feitos) !== 'obsidiana') return false; if (!j.lvIni || ag - j.lvFim > 10e3) j.lvIni = ag; j.lvFim = ag; return ag - j.lvIni < M.LAVA_AG; }
   // bônus da arma: uma parte do dano que ela causa volta como vida
   curaDe(c, w) { return M.bonusV(c.feitos, M.armaDe(c.feitos, w), 'c'); }
   // a flecha também devolve vida (bônus do arco), só pelo que ela tirou mesmo
