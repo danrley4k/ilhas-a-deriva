@@ -734,12 +734,17 @@ func exame()->void:
 	if not exa.has("fim"):
 		exa.n="esconder atrás das paredes";var d1_:=vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME);cs.com_tapa=true;var c_=await mede_.call(1.5,1.0);var d2_:=vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME);cs.com_tapa=false;var s_=await mede_.call(.9)
 		tp_=" Esconder atrás das paredes (desligado no jogo, só medido aqui; mais é melhor): poupa %s ms, sendo desenho %s; %d desenhos viram %d."%[("%.2f"%((b0.t+s_.t)/2-c_.t)).replace(".",","),("%.2f"%((b0.D+s_.D)/2-c_.D)).replace(".",","),d1_,d2_]
+	var tri_:=""
+	if not exa.has("fim"):
+		exa.n="contando os triângulos";ui.med.queue_redraw()
+		tri_=await Conta.texto(self)
+		tri_+=" Câmera a %d m da pessoa, tela %s."%[roundi(cam.position.distance_to(pos+Vector3(0,1.45,0))),"em pé" if ui.LW<ui.LH else "deitada"]
 	vp.scaling_3d_scale=e0;ajusta();ui.nitidez();des={};var ok=not exa.has("fim");exa=null;if not lig and not ui.mc.liga():ui.mc.lin.desliga()
 	ui.med.queue_redraw();if not ok:return
 	R_.sort_custom(func(a,b):return a.t+a.c+a.d>b.t+b.c+b.d);var f=func(v):return ("%.1f"%v).replace(".",",")
 	var P_=[];for k in nor.p:P_.append([nor.p[k],k])
 	P_.sort();P_.reverse();var so=0.0;for e in P_:so+=e[0]
-	ui.pn.res=R_;ui.pn.rodape="Qualidade %s. Lugar: %s. Tudo ligado: %s ms por quadro (%d fps, pior 1%% %d), sendo jogo %s, desenho %s e placa %s ms. Com metade dos pontos na tela: %d fps."%[UN[qi()],onde(),f.call(nor.t),roundi(1000/nor.t),roundi(nor.p1),f.call(nor.J),f.call(nor.D),f.call(maxf(0,nor.t-nor.J-nor.D)),roundi(1000/me.t)]+tp_
+	ui.pn.res=R_;ui.pn.rodape="Qualidade %s. Lugar: %s. Tudo ligado: %s ms por quadro (%d fps, pior 1%% %d), sendo jogo %s, desenho %s e placa %s ms. Com metade dos pontos na tela: %d fps."%[UN[qi()],onde(),f.call(nor.t),roundi(1000/nor.t),roundi(nor.p1),f.call(nor.J),f.call(nor.D),f.call(maxf(0,nor.t-nor.J-nor.D)),roundi(1000/me.t)]+tp_+tri_
 	ui.pn.raio="\nContas do jogo (ms por quadro): "+", ".join(P_.map(func(e):return "%s %s"%[e[1],("%.2f"%e[0]).replace(".",",")]))+", resto %s.\nProcessador: %s.\nAnimais %d, pessoas %d, %s. "%[("%.2f"%maxf(0,nor.J-so)).replace(".",","),lin_ if lin_!="" else "não deu para ler neste aparelho",gd.l.size(),gt.l.size(),dia.relogio()]+sobre();ui.pn.abre("exa")
 # raio-x: quanto tempo cada parte toma da placa neste aparelho. Desenha maior que a tela, para passar do limite dela, e tira uma parte de cada vez. Fica atrás da tela de carregamento e vai só no texto copiado
 func raio_x()->String:

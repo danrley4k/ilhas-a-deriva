@@ -443,6 +443,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Não desenhar o que está atrás das paredes da casa (30/12, chat B).** O dono pediu. `proj/tapa.gd`: folhas de occlusion culling feitas das peças da casa (paredes, sem os vãos; pisos de cima; o telhado simples), ligadas só a menos de 80 m de uma casa (`casas.quadro`), e desligadas nos blocos que ficam pontilhados. As folhas têm de encostar umas nas outras: com 4 cm de folga o ganho caía quase todo. Medido aqui na Ultra, com fotos iguais com e sem: olhando pela casa de fora, até 53% menos desenhos; dentro dela, 6%; de outros lados, nada. Muralha ficou de fora (4 desenhos em 490). **O tempo no celular não foi medido**: o Exame completo ganhou a linha "Esconder atrás das paredes"; se ali não poupar nada, desligar. **0.45.0: desligado.** No Adreno 825 do dono, na ilha dele (0.44.0): 300 desenhos viraram 299 e o tempo deu -1,30 ms (dentro do erro do exame, ou custo da conta). O jogo não liga mais; o exame liga só para medir. Religar só se um exame de outro ponto mostrar ganho (`casas.com_tapa`).
 
+**De onde vêm os triângulos (30/12, chat B).** O dono se ofereceu para medir no celular. `proj/conta.gd`: no fim do Exame completo, esconde um tipo de coisa de cada vez (por `layers`, para não mexer na poda nem na troca suave) e diz quantos triângulos cada tipo põe na tela, sombra junto, com a distância da câmera e se está em pé ou deitado. A tela pisca nesse instante. Visto só aqui (mato 276 mil de 638 mil, dentro de casa). **Não visto no celular.**
+
 ## 5b. Como publicar uma atualização
 
 ```
