@@ -1,12 +1,12 @@
 {
- "n": 527,
- "nome": "0.11.0",
+ "n": 528,
+ "nome": "0.12.0",
  "base": 5,
- "arq": "pacotes/527.pck",
- "tam": 14079336,
- "sha": "89e4311b058520b010ebde64453ba30489a62f1b4069fd4eae149bc5fac0d789",
- "ass": "SKgQ22H8z/1NVgnuE9rvO1js4/NtqooUkVW17bs9EhBAGJrN4ECmhyNwK7HF8WvBjBeXJ+u8FnsL9GHUycoOcA2SYlamplp8DSCgIFjk3s3BgLSTKtg87pzl68qFP75xER88e3ISR96YeQkxEGeyguasMRW34E/f+e5sm9zDnpJYJokvsH9Ok73cXXY/Hw/NY+2cJWqUE0bvEGoeFzfQaXxeAU6iWCziKzOwYzgqgqE9ALzVUcftnSLRynzKjtxscmylFEHm8WA7Hbt5hMo4YvYFJnzbExEgcFncXMgDagbCPMkC2GvEJthqiUt4DvhpdrM9200eX1L9yPVCqJPjmw==",
+ "arq": "pacotes/528.pck",
+ "tam": 14316680,
+ "sha": "1a43212c4332a5d2fa270c7ac464d4ddea3169bab42700c2fb690c39426a56f9",
+ "ass": "ipwSu6t3e2ruB/HuqfxVWnm3kiOh8bVGLhYMbzv4Gc4Fh3XcZx3OH/RF4IpibqShaVk3gx8UC8Cm31b5/phygoDduXrfwPH8HgtcUEgISldRUrvXzBrmO2I0SsOZfUCHPAeYckKdRdIkD11R3PLXWfV5rSrVTghSyc38Cs+3H0yJOfbS+hAnEQ3Di7b03Y8ka+pkjb1VCXDthsJn+80wlXhFZvURudgB927pPNDFGzmo8vUmMyDJAo+pFW8+lAIJzwMa6qrb/rLzhpxI/ZUBNPancUDS1F+k/HywTfbiDPSCzSLkKJnBiMMsoPgafQUeYRVS9M9e4U4F9sCTzm3+4A==",
  "p": 74,
  "livre": true,
- "txt": "Agora dá para criar e construir no aplicativo: ferramentas, armas, roupas e móveis no botão do martelo; bancada, forja, carpinteiro, pedra, cozinha e bigorna; e o modo construir inteiro, com casa de até 3 andares, cercas, muralha e mudas. As ilhas também são montadas bem mais rápido ao entrar."
+ "txt": "A horta: a enxada na mão mostra em verde onde arar; depois dá para plantar, regar e colher, com os gestos e o item na mão. Também os gestos de encher o cantil, beber, assar e pôr comida no cocho, e escolher em qual cama acordar. O tamanho dos botões agora fica guardado."
 }
