@@ -1,12 +1,12 @@
 {
- "n": 574,
- "nome": "0.57.0",
+ "n": 575,
+ "nome": "0.58.0",
  "base": 5,
- "arq": "pacotes/574.pck",
- "tam": 25313828,
- "sha": "541e3c34ba02610c3a6d24f323a851b74fe9d259917344a9ab8770116cab4ac8",
- "ass": "M1DAHxBhix8eohtm1DQ0YfpO2MtwuRZT4I8VjgSbQOecdfO6qkhK8CR28mURRT3Mcej/2x1Zo2FtTCfNyYVpoJ/UPUylaevNEOdJoMCT3hYWPRIU+uzrkoWpwcDGLZmI85ZF0hM+flWwoxHE1HvvtSvLxrNC4veveJet2PzEQYz8bzn310ILmEn0qCdJ1YRuygPXe1w+fII6YzLZrw9UGzwKOqHDow3dbwuTeu3srvM/anhZfQmuyirV3lqTLXY7bgSQjcJe63b77lysGAh6eH9XxksMvkECs4S4QbgWxs+lWk0FwaWpgGIU3v6S68qtFHNHGykuVD7M3K+r8qUYXg==",
+ "arq": "pacotes/575.pck",
+ "tam": 25314372,
+ "sha": "b4a082aaa9a10e4d6027444a74cc90921a9aeaade2abd4008254e1cdd42f701c",
+ "ass": "Jat2/IgDBzBykQbmY3T93kJ4UZsN13xRd/hTaXiKKEyAqChCLgyo8NcU5cQZAAavqFuQ5d6gbWWIagqorXC4QFeyMN9EmEunU2W2qzCX50iYP5anIBGzXDmmqwLkrpcMTYBxrGM2wqw5CV/gyDEyQhm7HHlGDICCMTlArVEo1X3UUp8jUVmsC9jNRTgRbA7gomX/eC0Tlyhorx6LCMrZptiKxzaW/rGMo9Oao77E+b+BvUPcILDJIevOSGqtxZoNgtpqfGJBl6W7L1j88pHran22IHWFwLUpMtfWK0WAlcHT5fOMbo+4UWEJT8A7S2E+buUkbdlyTBft3ctfJ8pCVA==",
  "p": 74,
  "livre": true,
- "txt": "Os animais bebem nas poças da chuva, e o balde derrama de verdade"
+ "txt": "A fogueira agora gasta madeira: cabem 20"
 }
