@@ -102,6 +102,8 @@ const AC={
  esc(k){SOM.clique();escolheObra(k)},ok(){colocaObra()},gira(){if(OBR)OBR.r=(OBR.r+1)%voltaO();miraObra()},sai(){OBR&&OBR.mudo?voltaEdita():fechaObra()},mat(){mudaMat()},andar(){mudaAndar()},solto(){if(OBR)OBR.al=null},toca(x,y){if(!OBR)return;rato.x=x+1;rato.y=1-y;OBR.al=(naMaoO(OBR)?pertoP:pontoEm)(rato.x,rato.y);miraObra()},
  // plantar: na terra arada (o número dela) ou onde a pá passou ([x, z])
  sem(id,cv){const o=cv?{cv:{x:cv[0],z:cv[1]}}:area&&area.co&&area.co.find(o=>o.id===id);if(!o)return;abreSem(o);if(estado=='sem')TELA='sem';ef('yaw',PL.yaw)},planta(k){planta_(k);ef('yaw',PL.yaw)},todos(){grava('ilhas-sem',semTodos()?'0':null)},pref(o){Object.assign(PREF,o)},
+ // os pedaços de terra que as cercas fecham: os quadradinhos de meio metro de cada um
+ curral(){const r=MINHA?Mundo.currais(MINHA.co):null;ef('cur',r?r.l.map(l=>l.map(([x,z])=>Math.floor((z+52)/.5)*208+Math.floor((x+52)/.5))):[])},
  // onde a enxada vai arar
  ara(){const q=miraAra();ef('ara',q?[q.x,q.y??altM(MINHA.m,q.x,q.z),q.z,q.r,q.e||'']:null)},
  para(){OBR=null;fanO.visible=false},

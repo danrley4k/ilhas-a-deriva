@@ -23,7 +23,7 @@ func _exit_tree()->void:
 # a: [o que a pessoa fez, …], ou nada para só refazer o que está na tela
 func faz(a:Array=[],e:={})->void:
 	if not Oficina.tem():jogo.ui.avisa("Criar não funciona neste aparelho","",2.4);return
-	liga();var d=conta(a.is_empty() or not a[0] in["passo","ara"]);d.merge(e,true);var j={"e":d};if a.size():j.a=a
+	liga();var d=conta(a.is_empty() or not a[0] in["passo","ara","curral"]);d.merge(e,true);var j={"e":d};if a.size():j.a=a
 	mu.lock();fila.append(JSON.stringify(j));mu.unlock();voo+=1;sem.post()
 # saiu da ilha, do jogo ou trocou de conta: esquece o que já contou
 func zera()->void:visto={};obra=false
@@ -59,6 +59,9 @@ func efeito(f:Array)->void:
 		"tar":jogo.co.tarefa(str(f[1]),f[2],str(f[3]))
 		"yaw":jogo.yaw=float(f[1])
 		"ara":jogo.co.mira_ara(f[1])
+		"cur":
+			var c={};for i in f[1].size():for k in f[1][i]:c[int(k)]=i+1
+			jogo.co.cur=c
 		"grava":
 			var k={"ilhas-sem":"sem","ilhas-dcava":"dcava"}.get(f[1],"");if k!="":jogo.cfg[k]=f[2]!=null and str(f[2])!="0" if k=="dcava" else str(f[2])!="0";jogo.guarda()
 		"tr":jogo.M.L[int(f[1])].trs=f[2]

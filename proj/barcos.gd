@@ -794,7 +794,12 @@ func acao()->Variant:
 	for o in viz:
 		if o==aq or o.I or o.P and car==o.P:continue
 		var e=borda(o);if e and e.q<2.7:poe_.call(e.q*.5,1.35,{"r":"Subir","i":"barco","f":func():comeca_sb(e.x,e.z,e.y,o,e.u,e.w)})
-	if aq:
+	var lev=jogo.co.leva()
+	if aq and lev:
+		# puxando um animal: primeiro se prende a corda no mastro
+		var id=jogo.rd.eu if aq.meu else int(car.id) if car else 0;var ve=bool(aq.K.nau>0 or F.get("vela") if aq.meu else true)
+		if lev.jan==id:poe_.call(.05,9.0,{"r":"Prender","i":"corda","fa":"Precisa da vela para prender a corda","fb":"","f":(func():jogo.rd.manda({"a":"gm"});jogo.som("madeira")) if ve else null})
+	elif aq:
 		var K=aq.K;var na=K.nau>0;var y=p.y-aq.y;var em=func(u,w):var o=aq;return func():return Vector2.INF if aqui()!=o else o.ponto(u,w)
 		var alto=na and K.ass.y>0 and y<K.a+K.cab.h-.5;var w=K.ass.z;var D=d.call(aq.ponto(0,w));var nav={"r":"Leme" if na else "Remar","i":"barco" if na else "vela","a":.8 if na else .35,"p":em.call(0.0,w)}
 		if alto:pass

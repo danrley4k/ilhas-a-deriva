@@ -169,7 +169,7 @@ func pinta_ac()->void:
 	if ac==null or not E.has("bInt"):return
 	var r=E.bInt.r;var on=ac.get("f")!=null;var m=r.get_center();var R=r.size.x/2*(.92 if aperta=="bInt" else 1.0);var o=1.0 if on else .72
 	pai.draw_circle(m*esc,R*esc,Color(Color("6b4413") if on else Color("04202c"),(.85 if on else .72)*o),true,-1,true);pai.draw_circle(m*esc,(R-1.25)*esc,Color(Color("ffcf6b") if on else Color("ead9b6",.42),(1.0 if on else .42)*o),false,2.5*esc,true)
-	var k=32.0 if fmt!="deitado" else 30.0;var s=11.5 if fmt!="deitado" else 11.0;var w=larg(fb,ac.r,s);if w>R*2-8:s*=(R*2-8)/w;w=larg(fb,ac.r,s)
+	var k=32.0 if fmt!="deitado" else 30.0;var s=11.5 if fmt!="deitado" else 11.0;var w=larg(fb,ac.r,s);var mx_=2*sqrt(maxf(100,R*R-pow(k/2+1,2)))-3;if w>mx_:s*=mx_/w;w=larg(fb,ac.r,s)
 	poe_ico(pai,ac.i,Rect2(m.x-k/2,m.y-k/2-6.5,k,k));texto(pai,fb,Vector2(m.x-w/2,m.y+k/2+4),ac.r,s,Color("fdf3e0",o))
 	if fmt=="pc":caixa(pai,Rect2(r.end.x-13,r.position.y-3,18,18),Color("04202c",.9),5,Color(1,1,1,.25));texto(pai,fb,Vector2(r.end.x-7.5,r.position.y+10),"E",11,Color("fdf3e0"))
 # ───────── a barra de cinco lugares e o botão da mochila

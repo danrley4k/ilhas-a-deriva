@@ -163,6 +163,12 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Os animais (0.14.0, 29/12/2026).** Conferido no computador, em servidor local; ainda não visto em celular. Falta conferir prender o animal no mastro.
+- `Coleta.animais`: Amarrar, Soltar, Roubar, Tosquiar, Ordenhar, pegar ovos e trufas, e Colher (tudo do mesmo cercado). O cercado vem de `Mundo.currais`, pela regra `curral`, e fica em `Coleta.cur` (quadradinhos de meio metro).
+- `Coleta.minha_lida` e `faz_lida`: só no desenho, a pessoa vai para o lado do animal, trabalha e volta. A tesoura, o balde e o leite são de `app_item`. O animal espera (`Bicho.seg`).
+- Em cima do barco, com um animal na corda, o botão vira Prender (`gm`), em `barcos.gd`.
+- Falta: ver outra pessoa tosquiando (`viuLida`, no navegador).
+
 **Cavar e as árvores plantadas (0.13.0, 29/12/2026).** Conferido no computador, em servidor local, com o pacote sobre o APK antigo; ainda não visto em celular.
 - `cava.gd`: `I.sl` guarda os pontos cavados (dicionário: ponto da grade → valor). `Ilha.fundo` baixa o chão em `Mundo.alt`, então andar, câmera e bichos já respeitam o buraco.
 - A malha sai de `app_cava` (`js/app.js`), com o código do navegador (`pedacoC`): volta o pedaço do chão de 39 m sem os quadrados furados e o pedaço de dentro do buraco, de 12 m. A cor do chão vem de `chaoNo`, que `ferramentas/cava.js` recorta de `terrenoP`. Se a `main` mudar `terrenoP`, esse recorte acusa.

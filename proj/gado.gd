@@ -5,7 +5,7 @@ const TE=[1.2,1.12,1.12,1.12,1.62,1.14,.66];const ALT=[.5,.55,.85,.8,1.3,.45,.35
 class Bicho extends RefCounted:
 	var da:=0.0;var sx:=1e9;var sz:=0.0;var sg:=0.0;var sh:=0.0
 	var id:=0;var k:=0;var v:=0;var fi:=false;var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vs:=0.0;var tx:=0.0;var tz:=0.0;var ty:=0.0;var tv:=0.0;var jp=0;var jan=0;var u:=0.0;var w:=0.0;var dn:=0;var mas:=0;var hp:=100.0;var la=null;var hb=null;var te:=1.0
-	var li:=-1;var nasc:=false;var no:MeshInstance3D=null;var so:MeshInstance3D=null;var det:=-1;var na:=false;var dor:=0.0;var dt:=0.0;var m:=0.0;var D:=0.0;var ve:=true;var gu:=0.0;var gw:=0.0;var sub:=0.0;var co:=false;var gm=null;var gn:=-1;var gc:=false;var sm=null;var br:=0.0;var rk:=0;var qt:=0.0;var par:=false      # gm, gn, gc: a malha em uso, a versão e se tem coleira. par: parado, nada muda de lugar
+	var li:=-1;var nasc:=false;var no:MeshInstance3D=null;var so:MeshInstance3D=null;var det:=-1;var na:=false;var dor:=0.0;var dt:=0.0;var m:=0.0;var D:=0.0;var ve:=true;var gu:=0.0;var gw:=0.0;var sub:=0.0;var co:=false;var gm=null;var gn:=-1;var gc:=false;var sm=null;var br:=0.0;var rk:=0;var lt:=0;var seg:=0.0;var qt:=0.0;var par:=false      # gm, gn, gc: a malha em uso, a versão e se tem coleira. par: parado, nada muda de lugar
 static var MA={};static var ME={}
 static func mat(q:int)->ShaderMaterial:
 	if not MA.has(q):MA[q]=load("res://g/bicho_%s.tres"%("s" if q<0 else str(q)))
@@ -41,7 +41,7 @@ func chega(d:Dictionary)->void:
 		var id=int(v[0]);vi[id]=1;var cr=v[14] if v.size()>14 else null;var a=l.get(id);if a and a.fi and cr==null:tira(a);a=null      # cresceu: troca pelo corpo de adulto
 		if a==null:a=Bicho.new();a.id=id;a.k=k;a.v=id%3;a.fi=cr!=null;a.x=float(v[2]);a.z=float(v[3]);a.y=jogo.M.chao_de(a.x,a.z,99.0);a.yaw=float(v[4]);l[id]=a
 		a.tx=float(v[2]);a.tz=float(v[3]);a.ty=float(v[4]);a.tv=float(v[5]);a.jp=int(v[6]) if v[6] else 0;var jan=int(v[7]) if v[7] else 0;if jan and a.jan!=jan:a.gu=float(v[8]);a.gw=float(v[9]);a.sub=0
-		a.jan=jan;a.u=float(v[8]) if v[8]!=null else 0.0;a.w=float(v[9]) if v[9]!=null else 0.0;a.dn=int(v[11]) if v[11] else 0;a.mas=int(v[12]) if v[12] else 0
+		a.jan=jan;a.u=float(v[8]) if v[8]!=null else 0.0;a.w=float(v[9]) if v[9]!=null else 0.0;a.lt=int(v[10]) if v[10] else 0;a.dn=int(v[11]) if v[11] else 0;a.mas=int(v[12]) if v[12] else 0
 		a.te=TE[k]*(1.0 if cr==null else .46+.42*float(cr));a.la=v[15] if v.size()>15 and v[15]!=null else 1 if k==3 else null;a.hb=v[16] if v.size()>16 else null
 		var hp=float(v[13]) if v.size()>13 and v[13]!=null else 100.0;if hp<a.hp:a.dor=.22;voz(a,1.0)
 		a.hp=hp
@@ -143,6 +143,7 @@ func ovos(pos:Vector3,dt:float)->void:
 			mm.set_instance_transform(i,Transform3D(Basis(Vector3.UP,e[3]*2.4).scaled(Vector3.ONE*(.92+.16*fposmod(e[3]*.37,1.0))),Vector3(e[0],e[1],e[2])));i+=1
 		mm.visible_instance_count=i
 func anda(a:Bicho,M:Mundo,t:float,dt:float)->void:
+	if a.seg>0:a.seg-=dt;a.vs=0;a.par=false;return
 	var vai=a.ty
 	if a.jan:
 		var J=jogo.gt.l.get(a.jan);var p=Vector3.INF;var ry=0.0;var bc=jogo.br.meu if a.jan==jogo.rd.eu else J.bar if J else null

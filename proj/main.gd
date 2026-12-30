@@ -875,6 +875,7 @@ func pose(dt:float)->void:
 	if nada!=emNada:emNada=nada;if nada:som("agua")
 	fundo_som(dt);tid+=dt;ar=0.0 if chao or nada else ar+dt
 	co.veste(P);if br.minha_pose(dt):return
+	if co.lida!=null and co.faz_lida(P,dt):return
 	var av=co.avanco();P.rotation=Vector3(0,yaw,0);P.position=pos+Vector3(sin(yaw)*av,0,cos(yaw)*av)
 	if nada:fn=fposmod(fn+dt*Pessoa.ritmo(vel),1.0);P.nado(M,pos,yaw,vel,fn,uT,firme(30,dt));return
 	P.passada(vel,passo,tid,vy,ar>.05)
