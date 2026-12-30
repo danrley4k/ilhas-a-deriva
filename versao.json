@@ -1,12 +1,12 @@
 {
- "n": 556,
- "nome": "0.39.0",
+ "n": 557,
+ "nome": "0.40.0",
  "base": 5,
- "arq": "pacotes/556.pck",
- "tam": 21322412,
- "sha": "2022db3e995c76e78294f871b47184a7bd17de6cce0272d99af2dfd6aae87cb0",
- "ass": "xx/Lnc4vL5gK/q711rHf66AqkQR8w+EkAUxdm9WY8nzuWcAYuHX6bdbBzz5Bkt4kNScyiyDaREIGL9mMIXYdhCKKLQUpGG4x16KuS3ysBIJ/9K79CWSSe+ro2KX01MegU4MLoJYsePMomBaxik3ExJb3jE9xzX4EumEzh7SwW2VPTnlmNBQg+f8CuIhBQcsX533DfWyTa8sJDjhvVraq6b4gEhpot6uFwGd0WOVT1syZHY9xpJm/YntUnWIqQdftJYOvwIUju1o7FY9ZZ2EunPNrmx5+PlJhxYeRVuWHtO8MSivg/twbI1wztDgszUqQcw8/ccQtauvyJOL65yu8ZQ==",
+ "arq": "pacotes/557.pck",
+ "tam": 25140896,
+ "sha": "36777a903f0b0a3f248071248be4ae448568b33c983da4e3d65ec24315b3ed40",
+ "ass": "ivnav+uflhZFkpY+Bh8sTL8bM1vT7MO4c/fih+HhFkYDVNpdkNc6ENLfokdeIvw3KGL+Drv/8TElCL36DtGeiFScOOv8bqHpvvegZQlFlxgoQaCSOeboRwgmO6YNyB3qgtamzIDeKN1W6VZMTxM2ggW4jA4UKnbVxe8Yiz9HGMDhEurYIkemBWNKJZSy5WsMPI489j5b3Vi04G6pEnJT8esFEt7pKmjM2lHYJczKEF0JyVfaNTS53z8HK9sYqTFgxXIai20AMFywkf8KUdskmj58aAdgEJiprJwP95jkvfQDSJChmsKB8t5VSSUjIbXYEZdkVgt5jOLLSiueJ6d3Bg==",
  "p": 74,
  "livre": true,
- "txt": "Tutorial do começo: o objetivo na tela e uma linha no chão que mostra o caminho."
+ "txt": "Cavernas do Abismo: desça pela boca, com mapinha, baús e o Guardião. E agora o relógio da maré fica no alto da tela."
 }
