@@ -1,6 +1,6 @@
 class_name Casas extends Node
 # as casas na tela: pede a malha para a oficina, põe em blocos (só o que aparece vai para a placa), abre as portas e deixa pontilhado o que fica entre a câmera e a pessoa
-var sem_tapa:=false;var jogo;var of:=Oficina.new();var ob_:=Obras.new();var fol:={}      # fol: a folha da porta de cada nível
+var com_tapa:=false;var jogo;var of:=Oficina.new();var ob_:=Obras.new();var fol:={}      # fol: a folha da porta de cada nível
 class Obra extends RefCounted:
 	var I;var raiz:Node3D;var no:Node3D;var bl:=[];var som:MeshInstance3D=null;var pts:={};var ptS:="";var pede:=0;var poe:=[];var q:=-1;var velho:Node3D=null;var cx=null;var cn:=-1;var fu:=false;var tP:=0.0      # cx: a caixa da casa inteira. fu: algum bloco está pontilhado
 var ob:={}
@@ -89,8 +89,8 @@ func quadro(pos:Vector3,dt:float)->void:
 		while o.poe.size() and Time.get_ticks_usec()-t0<orc:poe_um(o)
 		portas(o,pos,dt)
 	ob_.quadro(pos,dt,t0);corta(t0)
-	# esconder atrás das paredes (tapa.gd) só perto de uma casa: longe, a conta não serve para nada
-	tp=tp and not sem_tapa;var vp_=get_viewport();if vp_.use_occlusion_culling!=tp:vp_.use_occlusion_culling=tp
+	# esconder atrás das paredes (tapa.gd): desligado no jogo (no celular do dono não poupou nada); só o exame liga, para medir
+	tp=tp and com_tapa;var vp_=get_viewport();if vp_.use_occlusion_culling!=tp:vp_.use_occlusion_culling=tp
 # ───────── o que fica entre a câmera e a pessoa: só esses blocos usam o material que pontilha, porque ele custa mais para a placa. uDe: 1 tudo; 2 só as paredes
 func fura(o:Obra,cam:Vector3,alvo:Vector3,uCD:float,uDe:float)->void:
 	var a=cam-o.raiz.position;var b=alvo-o.raiz.position;var F=mt(o.q,true);var M=mt(o.q)

@@ -732,8 +732,8 @@ func exame()->void:
 		R_.append({"n":x[0].split(" ",true,1)[1],"t":(b0.t+b1.t)/2-m.t,"c":(b0.J+b1.J)/2-m.J,"d":(b0.D+b1.D)/2-m.D});b0=b1
 	var tp_:=""
 	if not exa.has("fim"):
-		exa.n="sem esconder atrás das paredes";var d1_:=vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME);cs.sem_tapa=true;var s_=await mede_.call(1.5);var d2_:=vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME);cs.sem_tapa=false;var c_=await mede_.call(.9)
-		tp_=" Esconder atrás das paredes (mais é melhor): poupa %s ms, sendo desenho %s; %d desenhos viram %d."%[("%.2f"%(s_.t-(b0.t+c_.t)/2)).replace(".",","),("%.2f"%(s_.D-(b0.D+c_.D)/2)).replace(".",","),d2_,d1_]
+		exa.n="esconder atrás das paredes";var d1_:=vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME);cs.com_tapa=true;var c_=await mede_.call(1.5,1.0);var d2_:=vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME);cs.com_tapa=false;var s_=await mede_.call(.9)
+		tp_=" Esconder atrás das paredes (desligado no jogo, só medido aqui; mais é melhor): poupa %s ms, sendo desenho %s; %d desenhos viram %d."%[("%.2f"%((b0.t+s_.t)/2-c_.t)).replace(".",","),("%.2f"%((b0.D+s_.D)/2-c_.D)).replace(".",","),d1_,d2_]
 	vp.scaling_3d_scale=e0;ajusta();ui.nitidez();des={};var ok=not exa.has("fim");exa=null;if not lig and not ui.mc.liga():ui.mc.lin.desliga()
 	ui.med.queue_redraw();if not ok:return
 	R_.sort_custom(func(a,b):return a.t+a.c+a.d>b.t+b.c+b.d);var f=func(v):return ("%.1f"%v).replace(".",",")
