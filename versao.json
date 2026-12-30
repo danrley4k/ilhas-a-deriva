@@ -1,12 +1,12 @@
 {
- "n": 555,
- "nome": "0.38.0",
+ "n": 556,
+ "nome": "0.39.0",
  "base": 5,
- "arq": "pacotes/555.pck",
- "tam": 21280948,
- "sha": "74ece21aac8f83232aca00e56e5ad1a1dfa9dc5d9c9fdaec0809c3d55cd5ecee",
- "ass": "yXHARP0oIcDA+ZkQKFkoxDmWPEhzmSL3IyAiO/h7sldPk1B/4hqAXWkftVL21u7zfxZ4Nmo+b8MVfNjQy/OaWl0tvm3CTQzcqhbllUFsv7IKEQmQsXU9h4HTJgpR/QXmNoWQNohyGjEIf+s1CVQChD/w/9DyuaMied8zDeg0nM7Q8EOe7Vxpk1y6CBC7ksW65zjWqvkrPC84OcMySq5sewJe8B8ulAEqH1stfZlRAk6UUjlYHAhxz9sLmx16937FnQXiN7ZUOmXhT7HtNIGPnusctdH5nismAdOPw1kkcqspEmEQZqAo0oWQ+LygQCXbsx8XU8b51dlgDShw61cOag==",
+ "arq": "pacotes/556.pck",
+ "tam": 21322412,
+ "sha": "2022db3e995c76e78294f871b47184a7bd17de6cce0272d99af2dfd6aae87cb0",
+ "ass": "xx/Lnc4vL5gK/q711rHf66AqkQR8w+EkAUxdm9WY8nzuWcAYuHX6bdbBzz5Bkt4kNScyiyDaREIGL9mMIXYdhCKKLQUpGG4x16KuS3ysBIJ/9K79CWSSe+ro2KX01MegU4MLoJYsePMomBaxik3ExJb3jE9xzX4EumEzh7SwW2VPTnlmNBQg+f8CuIhBQcsX533DfWyTa8sJDjhvVraq6b4gEhpot6uFwGd0WOVT1syZHY9xpJm/YntUnWIqQdftJYOvwIUju1o7FY9ZZ2EunPNrmx5+PlJhxYeRVuWHtO8MSivg/twbI1wztDgszUqQcw8/ccQtauvyJOL65yu8ZQ==",
  "p": 74,
  "livre": true,
- "txt": "As armas dos chefes agora soltam fogo, água, gelo e raio, e os bichos atingidos ficam em chamas."
+ "txt": "Tutorial do começo: o objetivo na tela e uma linha no chão que mostra o caminho."
 }
