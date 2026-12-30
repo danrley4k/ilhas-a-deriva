@@ -33,7 +33,7 @@ module.exports = {
   },
   // a cerca mudou: fechou ou abriu algum pedaço?
   fechou(j, il) {
-    const c = il.conta, antes = il.cur || M.currais(null), Q = this.curral(il), tinha = !!c.feitos.curral, tem = Q.l.length > 0, av = (a, b) => manda(j, { t: 'av', a, b }); if (tem) c.feitos.curral = 1; else delete c.feitos.curral; if (tem !== tinha) this.jogo.conta(j);
+    const c = il.conta, antes = il.cur || M.currais(null), Q = this.curral(il), tinha = !!c.feitos.curral, tem = Q.l.length > 0, av = (a, b) => manda(j, { t: 'av', a, b }); if (tem) c.feitos.curral = 1; else delete c.feitos.curral; if (tem !== tinha && j) this.jogo.conta(j);
     if (Q.l.length > antes.l.length || tem && !tinha) { const k = Q.l.length - 1, a = round(Q.l[k].length / 4), po = Q.p.some(p => p.length); av(`A cerca fechou: ${a} m²`, po ? 'Leve os animais com a corda, ou ponha comida e água no cocho lá dentro.' : 'Falta uma porteira para entrar e sair.'); } else if (Q.l.length < antes.l.length) av('A cerca abriu', 'Os animais de dentro podem sair.');
   },
   // molha o que está plantado na terra arada perto da pessoa. Devolve quantas

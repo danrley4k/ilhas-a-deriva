@@ -160,8 +160,6 @@ const Mar = {
     this.voaTiro('bomba', 0, x, z, X, Z, T, M.CANHAO.raio); const m = JSON.stringify({ t: 'ct', id: R.k.id, k: i, x: r2(X), z: r2(Z), q: j.id }); for (const o of this.js.values()) if (hypot(o.x - x, o.z - z) < 170) manda(o, m); this.jogo.contas.suja(c); this.jogo.contas.suja(D); this.mudou(j); if (R.k !== j) this.mudou(R.k);
   },
   podeCanhao(j, v) { const a = j.conta, b = v.conta; return v !== j && !this.seguro(v.x, v.z) && a.xp >= M.INICIANTE && b.xp >= M.INICIANTE && !(b.imu > Date.now()) && !this.jogo.noGrupo(a, b) && !this.jogo.contas.saoAmigos(a, b); },
-  /* a casa de il pode levar tiro de j? De quem não é amigo nem do grupo, sem escudo, os dois fora da proteção de iniciante, e só com o dono no jogo: ninguém perde a casa dormindo */
-  podeDerrubar(j, il) { const a = j.conta, b = il.conta; return !!b && b !== a && !!b.j && a.xp >= M.INICIANTE && b.xp >= M.INICIANTE && !(b.escudo > Date.now()) && !this.jogo.noGrupo(a, b) && !this.jogo.contas.saoAmigos(a, b); },
   // o que a bala pega em terra: bichos e piratas, animais, árvores e pedras, paredes. O que cai da árvore e da pedra fica no chão
   caiNaTerra(j, p) {
     const a = p.q.a, ag = Date.now(); for (const g of [...this.gado]) if (!g.jp && hypot(g.x - p.x, g.z - p.z) < a + .5 && this.podeCacar(j, g)) this.fereGado(j, g, Math.round(p.d * 1.5), p.x, p.z);
@@ -169,7 +167,7 @@ const Mar = {
       if (!il.m || hypot(il.x - p.x, il.z - p.z) > il.m.r * 1.9 + 6) continue; const X = p.x - il.x, Z = p.z - il.z; for (const e of [...il.ini]) if (il.ini.includes(e) && hypot(e.x - p.x, e.z - p.z) < a + (e.f.r || .5) + .4) this.fereBicho(j, il, e, Math.round(p.d * 2));
       const g = {}; for (const q of il.m.plantas) { const t = M.TIPOS[q.tipo], n = q.idx; if (t.mao || !(il.hp[n] > 0) || hypot(q.x - X, q.z - Z) > a + q.r || M.jovem(q, ag)) continue; il.hp[n] = max(0, il.hp[n] - 3); if (!il.hp[n]) { const v = M.voltaDe(t, !!il.conta); il.volta.set(n, v); this.marcaCorte(il, n, v); if (q.o && v === M.NUNCA) il.tocos = ag + 8000; const k = t.item === 'fibra' ? 'fibra' : t.item; g[k] = (g[k] || 0) + (t.pic ? 1 : 2); } this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], y: r2(atan2(q.x - X, q.z - Z)), q: j.id }); } if (Object.keys(g).length) this.soltaP(p.x, p.z, g, j.conta);
       this.canhaoNoMuro(j, il, X, Z, a);
-      if (il.pc && il.pc.size && this.podeDerrubar(j, il)) { let bateu = false; for (const [k, q] of [...il.pc]) if (M.naBorda(q[0]) && !q[6] && il.pc.has(k) && M.ateBorda(X, Z, q[1], q[2], q[3]) < a) { bateu = true; this.batePeca(il, k, p.jan * 2); } if (bateu) this.atacou(j, il.conta); if (bateu && ag - (il.avC || 0) > 12000) { il.avC = ag; manda(il.conta.j, { t: 'av', a: 'Tiro de canhão na sua casa!', b: `${j.conta.n} está atirando. Defenda a ilha.`, al: 1 }); } }
+      this.canhaoNaIlha(j, il, X, Z, a, p.jan * 2);      // casa, cerca e farol (servidor/invasao.js)
     }
   },
   // a bala de canhão de um jogador caiu

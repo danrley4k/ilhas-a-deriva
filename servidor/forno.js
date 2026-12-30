@@ -41,9 +41,9 @@ module.exports = {
       const q = min(livre, max(1, min(T.fila, d.n | 0))); let n = 0; while (n < q && this.paga(c, R.c, !meu)) n++; if (!n) return nao('Falta material');
       if (!f.l.length) f.t = ag; const u = f.l[f.l.length - 1]; if (u && u[0] === d.k) u[1] += n; else f.l.push([d.k, n]); this.mis(j, 'f', [R.da || d.k], n * (R.q || 1));
     } else {
-      if (!soma(f.p)) return; if (!junto) { if (D.xp < M.INICIANTE) return nao('Ilha de iniciante', 'Ninguém leva nada daqui.'); if (D.escudo > ag) return nao('Protegida pelo escudo'); if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Isso começa com ${M.INICIANTE} de experiência.`); }
+      if (!soma(f.p)) return; if (!junto) { if (D.xp < M.INICIANTE) return nao('Ilha de iniciante', 'Ninguém leva nada daqui.'); if (this.escudoPara(c, D, ag)) return nao('Protegida pelo escudo'); if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Isso começa com ${M.INICIANTE} de experiência.`); }
       const g = {}; for (const k in f.p) { const n = min(f.p[k], cabe(c, k)); if (n <= 0) continue; f.p[k] -= n; if (!f.p[k]) delete f.p[k]; c.inv[k] += n; g[k] = n; } if (!soma(g)) return nao('Mochila cheia');
-      if (!meu && !junto) { this.atacou(j, D); c.comSaque = true; if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou ' + z[3], b: Object.entries(g).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g, fj: o === 'fn' ? 1 : o === 'cp' ? 2 : o === 'pd' ? 3 : 4, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
+      if (!meu && !junto) { this.atacou(j, D); c.comSaque = true; this.relata(D, c, R => { for (const k in g) R.g[k] = (R.g[k] || 0) + g[k]; }); if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou ' + z[3], b: Object.entries(g).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g, fj: o === 'fn' ? 1 : o === 'cp' ? 2 : o === 'pd' ? 3 : 4, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
     }
     this.jogo.contas.suja(D); this.mudou(j); this.mandaForno(il, o, id);
   }

@@ -52,24 +52,24 @@ module.exports = {
   // j pode bater na muralha de il? Devolve ['título', 'texto'] com o motivo, ou null se pode
   podeMurar(j, il) {
     const a = j.conta, b = il.conta, ag = Date.now(); if (!b || b === a.dc) return ['', '']; if (a.xp < M.INICIANTE) return ['Você ainda é iniciante', `Junte ${M.INICIANTE} de experiência para atacar uma ilha.`]; if (b.xp < M.INICIANTE) return [b.n + ' é iniciante', 'Ilhas de iniciantes são protegidas.'];
-    if (this.jogo.noGrupo(a, b)) return [b.n + ' é do seu grupo', 'O portão abre para você.']; if (this.jogo.contas.saoAmigos(a, b)) return [b.n + ' é seu amigo', 'O portão abre para você.']; if (b.escudo > ag) return ['Ilha com escudo', `Protegida por mais ${this.tempo(b.escudo - ag)}.`]; return null;
+    if (this.jogo.noGrupo(a, b)) return [b.n + ' é do seu grupo', 'O portão abre para você.']; if (this.jogo.contas.saoAmigos(a, b)) return [b.n + ' é seu amigo', 'O portão abre para você.']; if (this.escudoPara(a, b, ag)) return ['Ilha com escudo', `Protegida por mais ${this.tempo(b.escudo - ag)}.`]; return null;
   },
   bateMuro(j, d) {
     const c = j.conta, ag = Date.now(); if (!inteiro(d.i, CASAS) || !inteiro(d.s, N) || j.modo !== 0 || j.tom) return; const il = this.ils[d.i]; if (!il.m || !il.conta || !il.conta.mu || !il.conta.mu[d.s] || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700) return;
-    if (M.ateSeg(j.x - il.x, j.z - il.z, M.trecho(il.m, d.s)) > 2.6 + M.alcA(c.feitos, d.w)) return; j.golpe = ag; const e = this.podeMurar(j, il); if (e) { if (e[0] && ag - (j.avM || 0) > 3000) { j.avM = ag; manda(j, { t: 'av', a: e[0], b: e[1] }); } return; }
+    if (M.ateSeg(j.x - il.x, j.z - il.z, M.trecho(il.m, d.s)) > 2.6 + M.alcA(c.feitos, d.w)) return; j.golpe = ag; const e = this.podeQuebrar(j, il); if (e) return this.negaQuebra(j, e);
     this.gastaArma(j, d.w); this.fereMuro(il, d.s, M.danoDe(c.feitos, d.w)[0], j);
   },
   // tira vida de um trecho. j: quem bateu (sem ele, foram os piratas)
   fereMuro(il, s, dano, j) {
     const c = il.conta, p = c.mu && c.mu[s], ag = Date.now(); if (!p) return; (il.mwG = il.mwG || {})[s] = ag; p[2] = r2(p[2] - dano / M.vidaMuro(p) * 100); const caiu = p[2] <= 0; if (j) this.atacou(j, c);
-    if (caiu) { delete c.mu[s]; if (!Object.keys(c.mu).length) delete c.mu; (c.mq = c.mq || {})[s] = [p[0], p[1], p[3] ? 1 : 0, p[4] | 0]; if (il.mwA) il.mwA.delete(+s); il.muT = 0; if (il.atq) il.atq.suja = true; }
+    if (caiu) { this.caiuCoisa(j, il, 'muro'); delete c.mu[s]; if (!Object.keys(c.mu).length) delete c.mu; (c.mq = c.mq || {})[s] = [p[0], p[1], p[3] ? 1 : 0, p[4] | 0]; if (il.mwA) il.mwA.delete(+s); il.muT = 0; if (il.atq) il.atq.suja = true; }
     this.quemVe(il.i, { t: 'mh', i: il.i, s: +s, h: caiu ? 0 : max(1, ceil(p[2])) }); this.jogo.contas.suja(c); const quem = j ? j.conta.n : 'Os piratas';
     if (caiu || ag - (il.avW || 0) > 15e3) { il.avW = ag; for (const o of this.jogo.gente(c)) if (o.j) manda(o.j, { t: 'av', a: caiu ? 'Abriram um buraco na sua muralha!' : 'Estão atacando a sua muralha!', b: j ? `${quem} está ${caiu ? 'entrando na' : 'batendo nela. Defenda a'} ilha.` : 'Os piratas querem entrar.', al: 1 }); }
     if (caiu && j) for (const o of this.jogo.gente(c)) if (!o.j) { const u = o.recados[o.recados.length - 1]; if (u && u.mu && u.q === quem && ag - u.em < 36e5) { u.mu++; u.em = ag; } else o.recados.push({ q: quem, mu: 1, g: {}, em: ag }); if (o.recados.length > 10) o.recados.shift(); this.jogo.contas.suja(o); }
   },
   bateMuroP(il, s, d) { this.fereMuro(il, s, d, null); },
   // a bala de canhão caiu em (X, Z), contados do meio da ilha: pega todo trecho ao alcance dela
-  canhaoNoMuro(j, il, X, Z, a) { const c = il.conta; if (!c || !c.mu || this.podeMurar(j, il)) return; const r = hypot(X, Z), A = M.anel(il.m); if (r > A.r1 + a + 1 || r < A.r0 - a - 5) return; const [s0] = M.trechoPerto(il.m, X, Z, s => c.mu[s]); for (const s of Object.keys(c.mu)) if (c.mu && c.mu[s] && M.ateSeg(X, Z, M.trecho(il.m, +s)) < a + M.MURO.E) this.fereMuro(il, +s, M.MURO.canhao * (+s === s0 ? 1 : .3), j); },      // o do meio leva tudo; os do lado, menos de um terço
+  canhaoNoMuro(j, il, X, Z, a) { const c = il.conta; if (!c || !c.mu || this.podeQuebrar(j, il)) return; const r = hypot(X, Z), A = M.anel(il.m); if (r > A.r1 + a + 1 || r < A.r0 - a - 5) return; const [s0] = M.trechoPerto(il.m, X, Z, s => c.mu[s]); for (const s of Object.keys(c.mu)) if (c.mu && c.mu[s] && M.ateSeg(X, Z, M.trecho(il.m, +s)) < a + M.MURO.E) this.fereMuro(il, +s, M.MURO.canhao * (+s === s0 ? 1 : .3), j); },      // o do meio leva tudo; os do lado, menos de um terço
   // onde o caminho de A a B ([x, y, z] no mar) bate em uma muralha de pé: { il, s, t (0 a 1) } ou null
   noMuro(A, B) {
     let b = null; for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!il.m || !c || !c.mu || hypot(il.x - A[0], il.z - A[2]) > il.m.r * 1.5 + 60) continue; const q = M.cruzaMuro(il.m, c.mu, A[0] - il.x, A[2] - il.z, B[0] - il.x, B[2] - il.z, s => this.portaoAberto(il, s)); if (!q || b && q[1] >= b.t) continue;

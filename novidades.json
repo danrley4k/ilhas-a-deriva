@@ -1,10 +1,11 @@
 {
-  "id": "2026-12-30-estrada",
+  "id": "2026-12-30-ataques",
   "t": [
-    "No navegador: agora dá para construir até encostar na muralha. A madeira é cortada certinho no formato dela",
-    "A muralha também serve de parede: a casa encostada nela conta como fechada",
-    "Dá para construir na ilha inteira, até a parte que cresceu com os moradores, e por cima da estrada",
-    "Novo em Construir: Estrada. É o mesmo caminho de areia do píer, por 2 pedras cada pedaço, onde você quiser",
-    "Na estrada não nasce mato nem pedra. Para tirar, use Remover: o material volta"
+    "Arrombou o baú, agora você escolhe o que levar: até metade de cada coisa. Itens raros continuam protegidos",
+    "Depois de 3 baús a ilha ganha um escudo de 8 horas, e lá não dá para fazer mais nada",
+    "Dá para quebrar muralha, casa, cerca e farol com o dono no jogo ou fora dele, mas no máximo 20% da ilha",
+    "Novo no Mapa: botão Ataques. Mostra quem entrou na sua ilha, o que levou e o que quebrou",
+    "Vingança: por 24 horas você pode marcar quem te atacou. A ilha dele fica aberta só para você por 2 horas, mesmo com escudo",
+    "Iniciante, amigo e grupo continuam protegidos"
   ]
 }

@@ -173,13 +173,13 @@ module.exports = {
      levado: o animal mudou de mãos. antes: de quem era (id) */
   avisaRoubo(j, a) { const V = this.jogo.contas.m.get(a.dono); if (!V) return; for (const o of this.jogo.gente(V)) if (o.j) manda(o.j, { t: 'av', a: `${j.conta.n} está levando ${nome(a)}!`, b: 'Derrube quem está com a corda para ele soltar.', al: 1 }); },
   levado(j, a, antes) {
-    const V = antes && this.jogo.contas.m.get(antes), ag = Date.now(); if (!V || !j || V === j.conta.dc) return; if (!(V.abate && V.abate[1] > ag)) V.abate = [0, 0]; V.abate = [V.abate[0] + 1, ag + ESPERA * (V.j ? 1 : 8)]; const n = nome(a);
+    const V = antes && this.jogo.contas.m.get(antes), ag = Date.now(); if (!V || !j || V === j.conta.dc) return; if (!(V.abate && V.abate[1] > ag)) V.abate = [0, 0]; V.abate = [V.abate[0] + 1, ag + ESPERA * (V.j ? 1 : 8)]; const n = nome(a); this.relata(V, j.conta, R => { R.an[n] = (R.an[n] || 0) + 1; });
     for (const o of this.jogo.gente(V)) if (o.j) manda(o.j, { t: 'av', a: `${j.conta.n} roubou ${n}`, b: 'Ele saiu da sua ilha.', al: 1 }); else { o.recados.push({ q: j.conta.n, ro: n, em: ag }); if (o.recados.length > 10) o.recados.shift(); this.jogo.contas.suja(o); } this.salvaGado(V);
   },
   podeCacar(j, a) {
     const c = j.conta, o = this.donoG(a), ag = Date.now(), nao = (x, y) => { if (ag - (j.avG || 0) > 1500) { j.avG = ag; manda(j, { t: 'av', a: x, b: y }); } return false; }; if (!o || o === c.dc) return true; const n = nome(a);
     if (this.jogo.noGrupo(c, o)) return nao('É de ' + o.n, 'Vocês estão no mesmo grupo.'); if (this.jogo.contas.saoAmigos(c, o)) return nao('É de ' + o.n, 'Vocês são amigos.');
-    if (c.xp < M.INICIANTE || o.xp < M.INICIANTE) return nao(c.xp < M.INICIANTE ? 'Você ainda é iniciante' : o.n + ' é iniciante', 'Cace nas ilhas do tesouro.'); if (o.escudo > ag) return nao('Ilha com escudo', `${n[0].toUpperCase() + n.slice(1)} está sob proteção.`);
+    if (c.xp < M.INICIANTE || o.xp < M.INICIANTE) return nao(c.xp < M.INICIANTE ? 'Você ainda é iniciante' : o.n + ' é iniciante', 'Cace nas ilhas do tesouro.'); if (this.escudoPara(c, o, ag)) return nao('Ilha com escudo', `${n[0].toUpperCase() + n.slice(1)} está sob proteção.`);
     if (o.abate && o.abate[1] > ag && o.abate[0] >= CACA) return nao('Os animais daqui estão protegidos', `${o.n} já perdeu ${CACA}. Volte em ${this.tempo(o.abate[1] - ag)}.`); this.atacou(j, o); return true;
   },
   // dano em um animal. j: quem bateu (nulo se foi um pirata); x, z: de onde veio o golpe
@@ -189,7 +189,7 @@ module.exports = {
   morreGado(j, a, il) {
     const o = this.donoG(a), g = this.crescido(a) ? M.GADO[a.k].ab : { carne: 1 }, ag = Date.now(), n = nome(a); this.gado.splice(this.gado.indexOf(a), 1); const s = JSON.stringify({ t: 'gm', id: a.id }); for (const q of this.js.values()) if (hypot(q.x - a.x, q.z - a.z) < 125) manda(q, s);
     if (a.jp) { const p = this.js.get(a.jp); if (p) p.sujo = true; } if (o) this.salvaGado(o);
-    if (j) { this.da(j, g); if (!o || o !== j.conta.dc) { this.colheu(j, g); this.derrubou(j, 'animal'); } this.xp(j.conta, 3); if (o && o !== j.conta.dc) { if (!(o.abate && o.abate[1] > ag)) o.abate = [0, 0]; o.abate = [o.abate[0] + 1, ag + ESPERA * (o.j ? 1 : 8)]; if (o.j) manda(o.j, { t: 'av', a: `${j.conta.n} matou ${n}`, b: 'Defenda a sua ilha.', al: 1 }); else { o.recados.push({ q: j.conta.n, bi: n, em: ag }); if (o.recados.length > 10) o.recados.shift(); } this.jogo.contas.suja(o); } return; }
+    if (j) { this.da(j, g); if (!o || o !== j.conta.dc) { this.colheu(j, g); this.derrubou(j, 'animal'); } this.xp(j.conta, 3); if (o && o !== j.conta.dc) { if (!(o.abate && o.abate[1] > ag)) o.abate = [0, 0]; o.abate = [o.abate[0] + 1, ag + ESPERA * (o.j ? 1 : 8)]; this.relata(o, j.conta, R => { R.mt[n] = (R.mt[n] || 0) + 1; }); if (o.j) manda(o.j, { t: 'av', a: `${j.conta.n} matou ${n}`, b: 'Defenda a sua ilha.', al: 1 }); else { o.recados.push({ q: j.conta.n, bi: n, em: ag }); if (o.recados.length > 10) o.recados.shift(); } this.jogo.contas.suja(o); } return; }
     if (il) { il.atq.mortos++; this.soltaP(a.x, a.z, g, il.conta); if (il.conta.j) manda(il.conta.j, { t: 'av', a: `Os piratas mataram ${n}`, b: 'A carne ficou no chão.', al: 1 }); }
   },
   leiteDe(a) { const g = M.GADO[a.k]; if (!g.res || !a.dono || a.jp || a.mas) return 0; const n = max(0, min(CABE_L(a), floor((Date.now() - a.p) / TEMPO(a)))); return n < (g.min || 1) ? 0 : n; },
