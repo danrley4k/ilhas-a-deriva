@@ -176,7 +176,7 @@ func martela()->void:
 # ───────── o que aparece na mão agora
 var guard:=-1.0;var ferG:=""
 func veste(P:Pessoa)->void:
-	var b=jogo.br;var livre=jogo.cn.M!=null or jogo.nada or b.bordo or b.pil!=null or b.sb!=null or b.aqui()!=null and b.pul.size()>0 or jogo.so.ocupa(jogo.rd.eu);var n=""
+	var b=jogo.br;var livre=jogo.cn.M!=null or jogo.nada or b.bordo or b.pil!=null or b.sb!=null or b.aqui()!=null and b.pul.size()>0 or jogo.so.ocupa(jogo.rd.eu) or jogo.arb.ativo();var n=""
 	if not livre:
 		if bo!=null or lida!=null:pass
 		elif jogo.golpe>=0 or guard>0:n=ferG
@@ -341,6 +341,7 @@ func acao()->Variant:
 		L.append({"q":pt[0][0]*.8,"r":"Pegar","i":i,"a":1.0,"p":lugar(o.x,o.z),"f":func():if o.I.vivo[o.k]:pega(o.x,o.z);jogo.rd.manda({"a":"b","i":o.I.i,"n":o.k});jogo.som("pega")})
 	for q in coisas(p,no_b):L.append(q)
 	jogo.pi.acoes(L);jogo.nm.acoes(L)
+	jogo.arb.acoes(L)
 	jogo.so.acoes(L)
 	var pe_=jogo.px.perto;if pe_:L.append({"q":pe_[0]*.6,"r":"Pegar","i":Peixes.ESP[pe_[1].e],"a":.4,"p":lugar(pe_[3],pe_[5]),"f":jogo.px.pega})
 	animais(p,L)

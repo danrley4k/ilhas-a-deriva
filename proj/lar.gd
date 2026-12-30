@@ -173,6 +173,15 @@ func lado_escada(e:Array,p:Vector3,o:Vector3,noChao:bool)->Vector3:
 		3:v=Vector2(-b,u)
 	return Vector3((e[1]+.5)*3+v.x,p.y,(e[2]+.5)*3+v.y)
 # em que parte do caminho (0 a 1) a linha reta bate em parede ou em porta fechada; 9 se não bate. Janela e porta aberta deixam passar. y: a altura da linha
+# tem parede entre os dois pontos, na altura y? (o tapado do mundo.js: porta e janela também tapam; porta quebrada não)
+func tapado(ax:float,az:float,bx:float,bz:float,y:float)->bool:
+	for q in W.values():
+		var h:float=q[4];if y<h-.3 or y>h+ALTURA or y>h+2 and y>h+q[7]:continue
+		var a:float=q[1]*3.0;var b:float=q[2]*3.0;var v:float=(ax-a) if q[3] else (az-b);var w:float=(bx-a) if q[3] else (bz-b)
+		if v*w>0 or v==w:continue
+		var k:float=v/(v-w);var u:float=(az+(bz-az)*k-b) if q[3] else (ax+(bx-ax)*k-a)
+		if u>=0 and u<=LADO and not(q[0]=="d" and u>.87 and u<2.13 and q[8]):return true
+	return false
 func cruza(ax:float,az:float,bx:float,bz:float,y:float,soParede:=false)->float:
 	var m=9.0
 	for r in 2:

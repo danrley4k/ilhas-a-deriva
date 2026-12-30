@@ -403,6 +403,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Farol por dentro (30/12, chat B).** Antes o farol do app (nível 2 em diante) era um cilindro fechado. Agora dá para entrar pela porta, subir e descer a escada em caracol e sair lá em cima, como no navegador (`proj/farol.gd`; as peças vêm de `torre()` pelo `app_obra`). Visto só no computador, no farol de nível 3, na Leve e na Alta: subir, descer, parede por fora e beirada de cima. **Não visto:** celular (em pé e deitado), Ultra, faróis de nível 2, 4 e 5, de noite e outro jogador dentro do farol. Chove lá dentro, igual no navegador.
 
+**Arrombar baú (30/12, chat B).** `proj/arromba.gd`: botão "Arrombar" no baú da ilha dos outros, no barco parado no píer, no barco em que se está (de quem não é do grupo) e na balsa dos piratas, com a barra "Arrombando o baú" e o gesto; `lar.tapado` não deixa o botão atravessar parede. Visto só no computador: o baú da ilha (levou 10 de 50 madeiras e a ilha ganhou escudo). **Não visto:** os três casos de barco, parede na frente e celular.
+
 ## 5b. Como publicar uma atualização
 
 ```

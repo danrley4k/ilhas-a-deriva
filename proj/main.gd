@@ -9,6 +9,7 @@ var cl:=Clima.new()      # o tempo: chuva, neve, neblina (clima.gd)
 var mau:=Tempestade.new()      # a tempestade no mar aberto (tempestade.gd)
 var enf:=Enfeites.new()      # o meteoro, o navio fantasma e as faíscas das ilhas de evento (enfeites.gd)
 var fa:=Farol.new()      # o farol por dentro
+var arb:=Arromba.new()      # arrombar o baú dos outros
 var so:=Socorro.new()      # caído e socorro
 var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
@@ -52,7 +53,7 @@ func _ready()->void:
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
 	cl.jogo=self;add_child(cl);mau.jogo=self;add_child(mau);enf.jogo=self;add_child(enf);cl.forca=float(args.get("chuva",-1));cl.forca_mo=float(args.get("molhado",-1))
-	so.jogo=self;fa.jogo=self
+	so.jogo=self;fa.jogo=self;arb.jogo=self
 	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);nm.jogo=self;mp.jogo=self;tu.jogo=self;cr.lis.add_child(tu.campo);add_child(nm);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
@@ -498,6 +499,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"d":machuca(d)
 		"mo":so.acaba();morreu(d)
 		"tb":so.recebe(d)
+		"arr":arb.recebe(d)
 		"tp":volta(d)
 		"mc":minha=int(d.i) if d.get("i")!=null else -1;br.eu_mudou()
 		"ilha":ilha(d.r)
@@ -965,6 +967,7 @@ func pose(dt:float)->void:
 		if pega>=(.84 if co.tn=="enche" else 1.0) or vel>3 and co.tn!="pega":co.fim_tarefa(P)
 	var mv_=cn.pose(P,0)
 	so.pose(P,rd.eu)
+	arb.pose(P)
 	if pouso>0:pouso=maxf(0,pouso-dt);P._h.y-=sin(PI*pow(pouso/.3,.6))*.12
 	P.poe(firme(52.0 if golpe>=0 else lerpf(44,78,Mundo.ss(2,8,vel)) if vel>1 else 30.0,dt))
 	var bq=br.aqui();if bq!=null:br.de_pe(P,bq,pos+Vector3(mv_.x*cos(yaw)+mv_.y*sin(yaw),0,-mv_.x*sin(yaw)+mv_.y*cos(yaw)),yaw,vel)
