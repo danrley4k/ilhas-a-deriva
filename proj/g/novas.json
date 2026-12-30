@@ -1,10 +1,5 @@
 [
 {
-"n": "0.8.2",
-"d": "29/12",
-"t": "Acabou a parada de 2 segundos ao andar perto do barco. O seu barco já abre montado. Na primeira vez a tela de carregar demora um pouco mais."
-},
-{
 "n": "0.8.3",
 "d": "29/12",
 "t": "Ultra mais leve para girar, sem perder beleza. Nuvens mais lisas e mar mais real."
@@ -198,5 +193,10 @@
 "n": "0.36.0",
 "d": "30/12",
 "t": "As armas dos chefes agora aparecem na mão com o próprio desenho."
+},
+{
+"n": "0.37.0",
+"d": "30/12",
+"t": "A arma aprimorada agora brilha, com uma cor para cada nível."
 }
 ]
