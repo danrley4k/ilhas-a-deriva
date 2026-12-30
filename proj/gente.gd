@@ -3,7 +3,7 @@ class_name Gente extends Node3D
 const ATRASO=190.0;const LNOME=45.0
 var jogo;var M:Mundo;var l:={};var vq:=0
 class Par extends RefCounted:
-	var id:=0;var p:Pessoa=null;var buf:=[];var clk:=0.0;var n:="";var slot:=0;var fem:=0;var vis:=[];var sabe:=false;var nv:=1;var h:=100;var fu:=0;var f:=0;var rub:=0.0;var imu:=0.0;var st:=false;var lv:=false
+	var id:=0;var p:Pessoa=null;var buf:=[];var clk:=0.0;var n:="";var slot:=0;var fem:=0;var vis:=[];var sabe:=false;var nv:=1;var h:=100;var fu:=0;var f:=0;var ml:="";var rub:=0.0;var imu:=0.0;var st:=false;var lv:=false
 	var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vel:=0.0;var modo:=0;var passo:=0.0;var fn:=0.0;var golpe:=-1.0;var gc:=-1;var gn:="soco";var gT:=.48;var gu:=-1.0;var gf:="";var no=null;var comb:=0;var tG:=-9.0;var ini:=false;var vy:=0.0;var yA:=0.0;var tem:=false;var on:=false;var dc:=0.0;var rk:=0;var bar=null;var na:=0;var vj:=0.0;var pl=null;var em:={};var jv:=false;var cr=null;var bh=null;var sb=null;var pul:={};var mA:=-1;var cu=null;var cg:=0.0;var ch:=0.0;var vy_:=0.0;var po:=true;var k:=0.0;var acum:=0.0
 	var nado:=false;var alto:=Vector3.ZERO;var mv:=Vector2.ZERO
 func limpa()->void:for id in l.keys():sai(id)
@@ -30,7 +30,7 @@ func lugares(v:Array)->void:
 		var a=e[1];var bom=true
 		for k in 12:if not(a[k] is float or a[k] is int):bom=false
 		if not bom:continue
-		var P=de(int(e[0]));P.f=int(e[2]);P.na=int(e[4]) if e.size()>4 and e[4]!=null else 0;var pl=e[8] if e.size()>8 else null
+		var P=de(int(e[0]));P.f=int(e[2]);P.na=int(e[4]) if e.size()>4 and e[4]!=null else 0;P.ml=str(e[7]) if e.size()>7 and e[7]!=null else "";var pl=e[8] if e.size()>8 else null
 		if pl is Array and pl.size()==6:
 			if P.pl==null or P.pl.id!=int(pl[5]):P.pl=Barcos.novo_tr(int(pl[5]))
 			jogo.br.poe_tr(P.pl,pl)
@@ -114,6 +114,7 @@ func quadro(dt:float)->void:
 			else:y=maxf(P.y,M.chao_de(P.x,P.z,P.y+.3)-.4) if M.viz.size() else P.y
 			var av=0.0;if P.golpe>=0 and P.no:av=clampf(Vector2(P.no.x-P.x,P.no.z-P.z).length()-(.98+P.no.r*.4 if P.gn=="lenha" else P.no.r*.84+1.2 if P.gn=="pedra" else P.no.r*.75+.62),-.3,.95)*Mundo.ss(.04,.42,P.golpe)*(1-Mundo.ss(.68,1,P.golpe))
 			P.p.position=Vector3(P.x+sin(P.yaw)*av,y,P.z+cos(P.yaw)*av);P.p.basis=Basis(Vector3.UP,P.yaw);var nm=(P.gf if P.gu>0 else na_mao(P)) if P.dc<70 and not jogo.cn.arts.has(P.id) and not jogo.so.ocupa(P.id) else "";P.p.mao(nm,P.f&1024>0 and P.dc<70 and nm!="arco");P.p.aljava(P.f&8>0 and P.dc<70);if P.p.fo==17:P.p.corda(P.golpe if P.gn=="arco" else -1.0,false)
+			P.p.aprimora(P.ml)
 			if P.po and leme_de(P)==null:
 				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao_de(P.x,P.z,P.y+.3)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
 				P.p.agac=lerpf(P.p.agac,1.0 if P.fu and not ar else 0.0,firme(8,P.k));P.p.furtivo(P.passo,t,P.vel)

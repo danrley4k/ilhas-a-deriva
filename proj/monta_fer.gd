@@ -2,13 +2,15 @@ extends SceneTree
 # o que vai na mão e o toco da árvore (dados/fer, feitos por ferramentas/gd/fer.js) -> res://g/fer/NOME_QUALIDADE.res. Mesma conta de monta_gente.gd
 var B:PackedByteArray
 func f32(o:float,n:int)->PackedFloat32Array:return B.slice(int(o),int(o)+n*4).to_float32_array()
+# na própria cor: 9 é metal (brilha quando a arma é aprimorada), 10 é brasa (sh/brilho.gdshaderinc)
+func marca(t:float)->float:return (9.0 if t>8.5 and t<9.5 or t>13.5 and t<14.5 else 10.0 if t>14.5 and t<15.5 else 0.0)*16.0/255.0
 func faz(d:Dictionary,al:bool)->ArrayMesh:
 	var n=int(d.v);var P=B.slice(int(d.P),int(d.P)+n*12).to_vector3_array();var N=B.slice(int(d.N),int(d.N)+n*12).to_vector3_array();var a=[];a.resize(Mesh.ARRAY_MAX);if n==0:return null
 	for i in n:P[i]=(P[i]*4096.0).round()/4096.0;N[i]=(N[i]*256.0).round()/256.0 if N[i].is_finite() and N[i].length_squared()>.01 else Vector3.UP
 	var S=B.slice(int(d.S),int(d.S)+n*4);var W=f32(d.W,n*4);var T=f32(d.T,n);var C=f32(d.C,n*3);var G=B.slice(int(d.G),int(d.G)+n);var c=PackedColorArray();c.resize(n);var bo=PackedInt32Array();bo.resize(n*4);var pe=PackedFloat32Array();pe.resize(n*4);var cu=PackedFloat32Array();if al:cu.resize(n*4)
 	for i in n:
 		# cor: o alfa diz a peça (pele, cabelo, camisa...); na peça, o vermelho diz quanto da cor dela vai no ponto. Fora dela, é a própria cor, como nas outras malhas
-		c[i]=Color(C[i*3]/1.5,0,0,G[i]*16.0/255.0) if G[i] else Color(sqrt(clampf(C[i*3]/1.3,0,1)),sqrt(clampf(C[i*3+1]/1.3,0,1)),sqrt(clampf(C[i*3+2]/1.3,0,1)),0)
+		c[i]=Color(C[i*3]/1.5,0,0,G[i]*16.0/255.0) if G[i] else Color(sqrt(clampf(C[i*3]/1.3,0,1)),sqrt(clampf(C[i*3+1]/1.3,0,1)),sqrt(clampf(C[i*3+2]/1.3,0,1)),marca(T[i]))
 		var s=maxf(W[i*4]+W[i*4+1],1e-6)
 		for j in 4:bo[i*4+j]=S[i*4+j] if j<2 else 0;pe[i*4+j]=W[i*4+j]/s if j<2 else 0.0
 		if al:cu[i*4]=P[i].x;cu[i*4+1]=P[i].y;cu[i*4+2]=P[i].z;cu[i*4+3]=T[i]

@@ -65,13 +65,29 @@ func poe_fer()->void:
 	var q=0 if longe else mini(Q,2)
 	if fer!="" and mf==null:mf=peca_()
 	if mf:
-		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=ms[0].material_override;mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=tinta_mel() if mel>0 else ms[0].material_override;mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if alj and mA==null:mA=peca_()
 	if mA:
 		mA.visible=alj;if alj:mA.mesh=ferr("aljava",q);mA.material_override=ms[0].material_override;mA.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if esc and me_==null:me_=peca_()
 	if me_:
 		me_.visible=esc;if esc:me_.mesh=ferr("escudo",q);me_.material_override=ms[0].material_override;me_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+# a arma aprimorada: o mesmo material do corpo, só que com o nível (não muda o programa da placa)
+var mel:=0;var melB:Material=null;var melM:ShaderMaterial=null;var melN:=0
+const MELF={"espada":0,"espada2":0,"lanca":1,"machado":2,"machado2":2,"arco":3,"espfogo":4,"martelof":4,"sabre":4,"arpao":4,"adaga":4,"machadog":4,"lancav":4,"lamina":4}
+# ml: um número por família de arma ("30010"), como o servidor manda. Chamado depois de mao()
+func aprimora(ml:String)->void:
+	var n=int(ml[MELF[fer]]) if ml.length()==5 and MELF.has(fer) else 0
+	if n==mel and(n==0 or melB==ms[0].material_override):return
+	mel=n;poe_fer()
+# um ponto da lâmina (frac: 0 no cabo, 1 na ponta), no mundo
+func ponta(frac:float)->Vector3:
+	var ab=ferr(fer,0).get_aabb();var p=ab.get_center();p.z=ab.position.z+ab.size.z*frac
+	return sk.global_transform*(sk.get_bone_global_pose(fo)*(SK.get_bind_pose(fo)*p))
+func tinta_mel()->Material:
+	var b=ms[0].material_override as ShaderMaterial;if b==null:return ms[0].material_override
+	if b!=melB or mel!=melN:melB=b;melN=mel;melM=b.duplicate();melM.set_shader_parameter("mel",float(mel))
+	return melM
 # quem leva algo balança menos esse braço e fecha a mão
 func braco(vel:float,f:float)->void:
 	if fo<0:return

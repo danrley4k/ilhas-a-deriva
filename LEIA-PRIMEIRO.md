@@ -427,6 +427,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **As armas dos chefes (30/12, chat B).** As 8 têm o desenho próprio (`g/fer/`, de `ferramentas/gd/fer.js`; agora `grava.js` também grava o `.bin`), na mão da própria pessoa, na dos outros e no chão. Marreta e machado especial batem como machado. Consertado junto: `tem_fam` dava erro com arma especial (`f.especial` é texto). Visto aqui no computador, uma foto de cada; não visto em celular nem batendo com elas.
 
+**Luz do aprimoramento (30/12, chat B).** A lâmina da arma aprimorada tem a cor do nível (+1 aço, +2 azul, +3 verde-água, +4 roxo, +5 dourado) com uma onda de luz, e a brasa da marreta e da espada de fogo pulsa (`sh/brilho.gdshaderinc`; `pessoa.aprimora` e `tinta_mel`; a marca do metal vai no alfa da cor, em `monta_fer.gd`). Marreta, espada de fogo e armas +5 soltam faíscas (`sente.faiscas`). Vale para a própria pessoa e para os outros. Visto aqui no computador nas três qualidades; não visto em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```
@@ -485,7 +487,7 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - A onda do mar aberto só some perto do meio do mapa quando o navio está lá (`Mundo.calmo`, `uMa.w`). Antes era sempre calmo.
 - A ferramenta na mão de quem está longe usa o material do corpo: o material próprio fazia a placa preparar seis programas no meio do jogo.
 - Testes: servidor com `NAVIO=3 NAVIO_FICA=900` (chega em 3 s); ensaios `mer1`, `mer2`, `programas_mercante`.
-- **Falta:** a coluna de luz do aprimoramento e o brilho das armas especiais (`mEfe`, no navegador).
+- **Falta:** a coluna de luz ao dar certo na bigorna (`efeitoMel`) e os efeitos animados sobre a lâmina das armas especiais (`mEfe`, no navegador).
 
 ## 6. Como fazer sem reescrever o que não precisa
 

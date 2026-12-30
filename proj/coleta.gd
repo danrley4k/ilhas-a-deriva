@@ -193,6 +193,7 @@ func veste(P:Pessoa)->void:
 		elif jogo.pega<0:n=desenho(arma())
 	elif bo!=null:bo=null;P.larga_boca()
 	P.mao(n,bool(F().get("escudo",0)) and not jogo.nada and n!="arco");P.aljava(esp=="arco");if n=="arco":P.corda(jogo.golpe if gn=="arco" else -1.0,true)
+	P.aprimora(str(F().get("ml","")))
 # ───────── bater
 # subiu de nível: a comemoração e o chafariz dourado do navegador (comecaFesta)
 func _festa()->void:

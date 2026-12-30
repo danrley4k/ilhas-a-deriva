@@ -15,7 +15,21 @@ func _fogo()->float:
 			d=minf(d,Vector2(p.x-k.I.x-l[i][0],p.z-k.I.z-l[i][2]).length())
 	return Mundo.ss(4.6,2.2,d)
 # os valores de agora; anda antes da pose, também no barco e nadando
+# as faíscas das armas de fogo e das +5 (faiscaA), seis vezes por segundo: a própria pessoa e quem está perto
+var tFa:=0.0
+func faiscas(dt:float)->void:
+	tFa-=dt;if tFa>0:return
+	tFa=.16;var g=jogo
+	if not g.nada and not g.br.bordo:faisca(g.P)
+	for o in g.gt.l.values():if o.p and o.p.visible and o.modo==0 and Vector2(o.x-g.pos.x,o.z-g.pos.z).length()<18:faisca(o.p)
+func faisca(q:Pessoa)->void:
+	if q==null or q.fer=="" or q.fo<0:return
+	var fogo=q.fer=="martelof" or q.fer=="espfogo"
+	if not fogo and q.mel<5 or randf()>(.70 if fogo else .22):return
+	var p=q.ponta(.92 if q.fer=="martelof" else .4+randf()*.6)
+	jogo.br.ag.solta(p.x,p.y,p.z,Color("ff9a3c") if fogo else Color("ffd35c"),1,{"e":.06,"f":.25,"vy":.7,"g":.6 if fogo else -.4,"s":.022 if fogo else .016,"v":.8})
 func tempo(dt:float)->void:
+	faiscas(dt)
 	var M=jogo.M;if M==null or jogo.estado!="jogo":f=0.0;c=0.0;m=0.0;tf=0.0;tc=0.0;return
 	var cl=jogo.cl;var nd:bool=jogo.nada;var p:Vector3=jogo.pos
 	ts-=dt
