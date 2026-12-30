@@ -5,7 +5,7 @@
    c.dc: a conta dona da ilha em que a pessoa mora (ela mesma, se for a dela). Compare sempre il.conta e a.dono com c.dc.
    Ninguém é teletransportado: para mudar, a pessoa precisa estar em pé na ilha do dono; ao sair, a ilha dela aparece no mar e ela vai de barco. */
 const M = require('../public/mundo.js'), { hypot, max, min, abs } = Math;
-const ILHA = ['bau', 'bs', 'bl', 'blg', 'be', 'bp', 'mv', 'casa', 'co', 'coN', 'gado', 'cria', 'cortes', 'pm', 'cav', 'cds', 'cvs', 'dn', 'qb', 'fg', 'lh', 'fn', 'cp', 'pd', 'cz', 'of', 'chg', 'cq', 'rac', 'so', 'es', 'rel', 'vin', 'atk', 'fv', 'escudo', 'bsE', 'rou', 'mu', 'mq', 'molde', 'tam', 'lugar'];
+const ILHA = ['bau', 'bs', 'bl', 'blg', 'be', 'bp', 'mv', 'casa', 'co', 'coN', 'gado', 'cria', 'cortes', 'pm', 'cav', 'cds', 'cvs', 'dn', 'qb', 'fg', 'lh', 'fn', 'cp', 'pd', 'cz', 'of', 'chg', 'cq', 'rac', 'so', 'es', 'cbt', 'rel', 'vin', 'atk', 'fv', 'escudo', 'bsE', 'rou', 'mu', 'mq', 'molde', 'tam', 'lugar'];
 const FEITOS_I = new Set(['mesa', 'bau', 'lar', 'cama', 'forja', 'tranca', 'carp', 'pedr', 'fogueira', 'chuva', 'cocho', 'cercado', 'cercado2', 'curral', 'farol', 'farol2', 'farol3', 'farol4', 'farol5', ...Object.keys(M.NVC)]);
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const camas = c => (c.co || []).filter(o => o.k === 'cama').length;
@@ -62,7 +62,7 @@ const Jogo = {
     const gt = this.gente(H).length, l = H.lugar, mar = l && l.mar, il = mar && mar.ils[l.i], saiu = {}, sem = H.sem = H.sem || {}, mais = (k, n = 1) => { saiu[k] = (saiu[k] || 0) + n; }, volta = c => { for (const k in c) if (H.bau[k] !== undefined) H.bau[k] += c[k]; };
     if (H.co) for (const k in M.COISAS) { const T = M.COISAS[k]; if (T.cama || T.muda) continue; let n = H.co.filter(o => o.k === k).length - (T.bau ? M.limBaus(gt) - 1 : M.maxDe(k, gt)); for (let i = H.co.length - 1; i >= 0 && n > 0; i--) if (H.co[i].k === k) { const [o] = H.co.splice(i, 1); n--; volta(T.c); if (o.p) sem[o.p] = (sem[o.p] || 0) + 1; mais(T.n.toLowerCase()); } }
     const t = M.limDe(M.ARVS, gt); if (H.pm && H.pm.length > t) { for (const o of H.pm.splice(t)) { sem[o.k] = (sem[o.k] || 0) + 1; mais('árvore'); } if (il && il.m) mar.arvores(il); }
-    const q = M.CASTRO(gt); if (il && il.m) { const g = mar.gado.filter(a => a.dono === H.id && a.i === il.i && !a.jp && !a.mas); for (const a of g.slice(q)) { mar.gado.splice(mar.gado.indexOf(a), 1); mais('animal'); } if (g.length > q) mar.salvaGado(H); } else if (H.gado && H.gado.length > q) mais('animal', H.gado.splice(q).length);
+    const q = M.CASTRO(gt, H.cbt); if (il && il.m) { const g = mar.gado.filter(a => a.dono === H.id && a.i === il.i && !a.jp && !a.mas); for (const a of g.slice(q)) { mar.gado.splice(mar.gado.indexOf(a), 1); mais('animal'); } if (g.length > q) mar.salvaGado(H); } else if (H.gado && H.gado.length > q) mais('animal', H.gado.splice(q).length);
     const P = { animal: 'animais', árvore: 'árvores', baú: 'baús', cerca: 'cercas', porteira: 'porteiras', tocha: 'tochas', 'terra arada': 'terras aradas', lampião: 'lampiões', 'lampião de parede': 'lampiões de parede', 'poste de luz': 'postes de luz', 'tanque de chuva': 'tanques de chuva' }; return Object.entries(saiu).map(([k, n]) => `${n} ${n > 1 ? P[k] || k : k}`).join(', ');
   },
   // o tamanho da ilha segue quantos moram nela; só diminui se não tiver nada nem ninguém em cima da parte que some. Se tiver, tenta de novo mais tarde (Jogo.lento)

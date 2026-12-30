@@ -63,7 +63,7 @@ module.exports = {
     const d = il.conta, p = il.pc.get(k); if (!p || !M.naBorda(p[0])) return; const n = il.pc.size, [x, z] = M.meioPeca(p); this.atacou(j, d); this.avisaQuebra(j, il, 'Estão quebrando a sua casa!'); this.batePeca(il, k, dano); const foi = n - il.pc.size; this.barra(il, x, z, p[4] + 2.2, foi ? 0 : d.dn[k] ?? 100); if (foi) this.caiuCoisa(j, il, 'casa', foi);
   },
   fereCerca(j, il, id, dano) {
-    const d = il.conta, o = (d.co || []).find(o => o.id === id); if (!o || !M.ehCerca(o)) return; this.atacou(j, d); this.avisaQuebra(j, il, 'Estão quebrando a sua cerca!'); const h = (o.v ?? 100) - dano / CERCA * 100; this.barra(il, o.x, o.z, M.altM(il.m, o.x, o.z) + 1.5, h);
+    const d = il.conta, o = (d.co || []).find(o => o.id === id); if (!o || !M.ehCerca(o)) return; this.atacou(j, d); this.avisaQuebra(j, il, 'Estão quebrando a sua cerca!'); const h = (o.v ?? 100) - dano / (M.CUR.vida[this.nvCercaO(il, o)] || CERCA) * 100; this.barra(il, o.x, o.z, M.altM(il.m, o.x, o.z) + 1.5, h);
     if (h > 0) { o.v = r2(h); return void this.jogo.contas.suja(d); } d.co.splice(d.co.indexOf(o), 1); this.caiuCoisa(j, il, 'cerca'); if (d.j) this.fechou(d.j, il); this.mandaCo(il); this.jogo.contas.suja(d);
   },
   // o farol derrubado volta um nível; no nível 1 ele sai da ilha

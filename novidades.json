@@ -1,10 +1,11 @@
 {
-  "id": "2026-12-30-muralha5",
+  "id": "2026-12-30-curral-plana",
   "t": [
-    "A muralha agora tem 5 níveis: madeira, pedra, bloco de pedra, ferro e ferro reforçado",
-    "Cada nível aguenta bem mais que o anterior e pede mais material",
-    "Ferro reforçado é para poucos: cada trecho leva 30 placas de aço e 2 diamantes lapidados",
-    "Consertar o ferro reforçado não gasta diamante",
-    "A muralha que você já tem continua de pé, com a mesma vida"
+    "A sua ilha ficou plana: dá para construir em qualquer canto, e as casas do morro desceram",
+    "Cabe muito mais: 800 peças de casa, 250 cercas, 30 porteiras e 600 pedaços de estrada",
+    "Mais luz também: 80 tochas, 55 lampiões e 40 postes. Com mais moradores, cabe ainda mais",
+    "O curral tem 5 níveis: em Construir, Cercas, toque em Curral dentro da cerca fechada",
+    "Telhado de palha: o calor não aumenta a fome nem a sede dos animais de dentro",
+    "O domo de bordo com vitrais é raríssimo e dá lugar para mais 10 animais"
   ]
 }

@@ -88,6 +88,11 @@ const Mar = {
   },
   // põe (n > 0) ou tira (n < 0) de um baú
   noBauN(c, b, k, n) { const q = c.bs[b].i; q[k] = (q[k] || 0) + n; c.bau[k] = (c.bau[k] || 0) + n; if (q[k] <= 0) delete q[k]; },
+  // devolve material: primeiro nos baús, o resto na mochila. Se não couber tudo, não mexe em nada e devolve false
+  devolveTudo(c, itens) {
+    acerta(c); const r = { ...itens }, foi = []; for (const b of ids(c)) for (const k in r) { const n = min(livre(c, b, k), r[k]); if (n > 0) { this.noBauN(c, b, k, n); r[k] -= n; foi.push([b, k, n]); } }
+    const s = {}; for (const k in r) if (r[k] > 0) s[k] = r[k]; const g = Object.keys(s).length ? this.quantoCabe(c, s) : {}; if (Object.keys(s).some(k => (g[k] || 0) < s[k])) { for (const [b, k, n] of foi) this.noBauN(c, b, k, -n); return false; } for (const k in g) c.inv[k] += g[k]; return true;
+  },
   guardaTudo(c, b) { acerta(c); for (const k of M.ITENS) { const n = preso(c, k) ? 0 : min(livre(c, b, k), c.inv[k] || 0); if (n > 0) { this.noBauN(c, b, k, n); c.inv[k] -= n; } } },
   // subir o nível do baú aberto. O material sai da mochila e dos baús da ilha
   sobeBau(j, b) {

@@ -18,13 +18,13 @@ module.exports = {
   temGrama(il, k) { const [x, z] = M.celPasto(k); return M.altM(il.m, x, z) > .8 && !this.naEstrada(il.conta, x, z) && !(il.pc && il.pc.size && M.pisoDe(il.pc, x, z) !== null); },
   // passa dt segundos para os animais l (posições no mar) da ilha il. em: a hora (ms) do meio do pedaço. Devolve quem morreu
   pasta(il, l, dt, em, vivo) {
-    const c = il.conta, s = this.soloDe(c), g = s.g, chu = M.chuvaEm(em / 1000), cal = M.calorEm(em / 1000), q = dt * RAPIDO, Q = c.co ? this.curral(il) : null, em_ = (x, z) => Q ? Q.em(x, z) : 0, tq = (c.co || []).filter(o => M.COISAS[o.k] && M.COISAS[o.k].beb), r = c.feitos.cocho ? c.rac || (c.rac = { c: 0, a: 0 }) : null, lc = r && M.lugarDe(c.mv, 'cocho'), dc = lc ? em_(lc[0], lc[1]) : 0, morreu = [];
+    const c = il.conta, s = this.soloDe(c), g = s.g, chu = M.chuvaEm(em / 1000), cal_ = M.calorEm(em / 1000), q = dt * RAPIDO, Q = c.co ? this.curral(il) : null, em_ = (x, z) => Q ? Q.em(x, z) : 0, tq = (c.co || []).filter(o => M.COISAS[o.k] && M.COISAS[o.k].beb), r = c.feitos.cocho ? c.rac || (c.rac = { c: 0, a: 0 }) : null, lc = r && M.lugarDe(c.mv, 'cocho'), dc = lc ? em_(lc[0], lc[1]) : 0, morreu = [];
     const mt = em < VIGOR ? .5 : cheio_(l.length, P.muitos);      // muitos animais juntos: a fome e a sede baixam mais rápido
     // a água: a chuva enche as poças e o lado da água do cocho e faz a grama crescer; sem chuva, as poças secam
-    s.l = max(0, min(1, s.l + (chu > .05 ? q * chu / P.enche : -q * (1 + 2 * cal) / P.seca))); if (r && chu > .05) r.a = min(M.COCHO.cabe, r.a + q * chu / P.cocho * M.COCHO.cabe);
+    s.l = max(0, min(1, s.l + (chu > .05 ? q * chu / P.enche : -q * (1 + 2 * cal_) / P.seca))); if (r && chu > .05) r.a = min(M.COCHO.cabe, r.a + q * chu / P.cocho * M.COCHO.cabe);
     for (const k in g) { let v = g[k]; if (chu > .05) v += q * chu / P.volta; if (tq.length) { const [x, z] = M.celPasto(k), o = tq.find(o => o.g > .08 && hypot(o.x - x, o.z - z) < (M.COISAS[o.k].rg || 0) + 1.5); if (o) { const n = min(1 - v, q / P.rega); if (n > 0) { v += n; o.g = max(0, o.g - n / 30); } } } if (v >= .995) delete g[k]; else g[k] = v; }
     for (const a of l) {
-      const x = a.x - il.x, z = a.z - il.z, den = em_(x, z); a.f = max(0, a.f - q / P.fome * 100 * mt * (1 + .5 * cal)); a.s = max(0, a.s - q / P.fome * 100 * mt * (1 + cal));
+      const x = a.x - il.x, z = a.z - il.z, den = em_(x, z), cal = den && this.nvCurral(il, den) >= M.CUR.sombra ? 0 : cal_; a.f = max(0, a.f - q / P.fome * 100 * mt * (1 + .5 * cal)); a.s = max(0, a.s - q / P.fome * 100 * mt * (1 + cal));
       if (a.f < 80) {
         const falta = 100 - a.f; if (r && r.c >= 1 && dc === den && (den || hypot(lc[0] - x, lc[1] - z) < 30)) { const n = min(falta / P.racao, r.c, vivo ? 1 : 99); a.f += n * P.racao; r.c -= n; }
         else { let m = -1, mv = .12; for (let i = 0; i < 6; i++) { const R = vivo ? i ? 2.6 : 0 : 10, X = x + (random() * 2 - 1) * R, Z = z + (random() * 2 - 1) * R; if (den && em_(X, Z) !== den || !den && em_(X, Z)) continue; const k = M.quadPasto(X, Z), v = g[k] ?? 1; if (v > mv && this.temGrama(il, k)) { mv = v; m = k; } } if (m >= 0) { const n = min(mv - .1, falta / P.cheia, vivo ? .1 : 1); g[m] = mv - n; a.f += n * P.cheia; } }
