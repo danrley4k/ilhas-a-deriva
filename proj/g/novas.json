@@ -1,10 +1,5 @@
 [
 {
-"n": "0.6.1",
-"d": "29/12",
-"t": "Entrar ficou mais rápido: casas e muralhas são montadas na tela de carregar e ficam guardadas no aparelho"
-},
-{
 "n": "0.6.2",
 "d": "29/12",
 "t": "Menos quedas de FPS: as ilhas de longe só são montadas quando você chega perto, e entram aos poucos"
@@ -198,5 +193,10 @@
 "n": "0.27.0",
 "d": "30/12",
 "t": "Agora dá para andar escondido (botão Furtivo) e dar o golpe pelas costas."
+},
+{
+"n": "0.28.0",
+"d": "30/12",
+"t": "Chegou o botão Auto: luta, coleta e come sozinho, sem correr contra a muralha."
 }
 ]
