@@ -1,8 +1,10 @@
 {
-  "id": "2026-12-30-portao",
+  "id": "2026-12-30-quebra",
   "t": [
-    "Portão da muralha maior e mais bonito, com torres, arco e telhado",
-    "As folhas do portão abrem por dentro, sem bater no muro",
-    "O Auto não corre mais contra a muralha para pegar o que está do outro lado"
+    "Arma, ferramenta ou roupa que chega a zero quebra de vez: conserte antes",
+    "Ao morrer, cada uma tem 50% de chance de cair junto com a mochila",
+    "O que não cai não gasta mais nada quando você morre",
+    "No primeiro minuto, só o dono pega a mochila caída",
+    "Cada golpe que você leva gasta uma peça de roupa só"
   ]
 }

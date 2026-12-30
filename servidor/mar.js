@@ -15,6 +15,7 @@ const temSem = o => !!(o && o.sem && Object.keys(o.sem).length);      // tem sem
 const falta = t => t > Date.now() ? Math.ceil((t - Date.now()) / 1000) : undefined;
 const HORA = 3600e3, CASAS = M.CASAS, NILHAS = M.LUGARES.length, EVENTOS = M.EVENTOS, CAVAS = M.CAVAS;
 const inteiro = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
+const SO_DONO = 60e3;      // a mochila de quem morreu: no primeiro minuto, só o dono pega
 const manda = (j, o) => { if (j.ws.readyState === 1 && j.ws.bufferedAmount < 262144) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 
 // o que a pessoa tem para pôr no fogo
@@ -165,7 +166,7 @@ class Mar {
   }
   morre(j, q, n, ja) {                                              // a mochila fica no chão e a pessoa acorda em casa. Em grupo, antes disso, fica caída esperando ajuda (tombo.js)
     if (!ja && this.tomba(j, q, n)) return;
-    const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; j.ven = 0; if (j.pl) this.largaLeme(this.js.get(j.pl)); c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; manda(j, { t: 'mo', q, n }); this.larga(c, j.x, j.z, j.d ? j.d[2] : undefined); this.morteEq(j);
+    const c = j.conta, ag = Date.now(), b = c.corpo; j.imune = ag + 4000; j.caiu = ag; j.ven = 0; if (j.pl) this.largaLeme(this.js.get(j.pl)); c.mortes = (c.mortes || 0) + 1; this.paraArrombar(j); j.ver = null; const cai = this.caiEq(j); manda(j, { t: 'mo', q, n, cai: cai.length ? cai.map(e => [e.k, e.r]) : undefined }); this.larga(c, j.x, j.z, j.d ? j.d[2] : undefined, cai);
     const f = j.ferido; j.ferido = null; if (f && ag - f.em < 8000 && f.por.mar === this) { f.por.conta.du = (f.por.conta.du || 0) + 1; f.por.conta.rub = ag + MARCA; c.imu = ag + MARCA; this.xp(f.por.conta, 25); manda(f.por, { t: 'av', a: 'Você venceu ' + c.n, b: `A mochila ficou no chão. Seu nome fica vermelho por ${this.tempo(MARCA)}.` }); this.mudou(f.por); this.marcou(f.por); this.marcou(j); }
     b.v = maxV(c); b.f = max(b.f, 60); b.s = max(b.s, 60); this.mudou(j); this.jogo.voltaPraCasa(j); j.mar.mostraCorpo(j); j.mar.vidaMudou(j);
   }
@@ -281,7 +282,7 @@ class Mar {
         j.ver = { il, k, c: d.c }; return this.abreOuPega(j);
       }
       case 'm': {                                                   // pegar mochila caída
-        const b = this.bolsas.find(b => b.id === d.id); if (!b || j.modo === 1 || !perto(b.x, b.z, 3.4) || Number.isFinite(b.h) && j.d && Number.isFinite(j.d[2]) && Math.abs(b.h - j.d[2]) > 2.8 && b.h > 1) return; j.ver = { b }; return this.abreOuPega(j);
+        const b = this.bolsas.find(b => b.id === d.id); if (!b || j.modo === 1 || !perto(b.x, b.z, 3.4) || Number.isFinite(b.h) && j.d && Number.isFinite(j.d[2]) && Math.abs(b.h - j.d[2]) > 2.8 && b.h > 1) return; if (b.so > ag && b.de !== c.id) return manda(j, { t: 'av', a: 'Espere um pouco', b: `No primeiro minuto só o dono pega. Faltam ${Math.ceil((b.so - ag) / 1000)} s.` }); j.ver = { b }; return this.abreOuPega(j);
       }
       case 'w': j.ver = { chao: 1, b: this.monte(j) }; return this.janela(j);          // abrir a mochila: do outro lado fica o chão
       case 'cf': j.ver = null; return;
@@ -571,7 +572,7 @@ class Mar {
     let n = 0; for (const b of l) for (const k in b.itens) n += b.itens[k]; this.todos({ t: 'rs', s: 0, n }); for (const b of l) this.tiraBolsa(b); this.res = 0; this.resA = false;
   }
   poeNoChao(b) { this.bolsas.push(b); if (this.bolsas.length > 60) this.tiraBolsa(this.bolsas.find(b => b.s) || this.bolsas[0]); }
-  larga(c, x, z, h) { if (carga(c)) { const b = { id: this.prox++, x, z, h, itens: { ...c.inv }, n: c.n, de: c.id, ate: Date.now() + 300e3 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); } c.inv = vazio(); c.comSaque = false; this.jogo.contas.suja(c); }
+  larga(c, x, z, h, eq) { if (carga(c) || eq && eq.length) { const b = { id: this.prox++, x, z, h, itens: { ...c.inv }, n: c.n, de: c.id, ate: Date.now() + 300e3, so: Date.now() + SO_DONO }; if (eq && eq.length) b.eq = eq.map(e => Object.assign(e, { id: this.prox++ })); this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); } c.inv = vazio(); c.comSaque = false; this.jogo.contas.suja(c); }
   tiraBolsa(b) { const i = this.bolsas.indexOf(b); if (i >= 0) { this.bolsas.splice(i, 1); this.todos({ t: 'bx', id: b.id }); this.mostra(b); } }
 
   // a pessoa está no mesmo andar que o ponto (x, z) do andar an? Vale a altura que a tela dela mandou

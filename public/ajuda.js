@@ -2,7 +2,7 @@
 // chave: [[foto, texto], …]. As fotos estão em ajuda/<nome>.webp, tiradas do jogo por ajudafotos.js. O material que falta entra sozinho embaixo, com o texto de ONDE.
 window.Ajuda = {
   // ferramentas
-  machado: [['corta', 'Com o machado na mão, chegue perto de uma palmeira e bata até ela cair. Ela solta troncos, fibra e às vezes coco.'], ['bigui', 'O comum quebra de vez quando acaba. Na forja, aba Consertar, ele vira incomum com tábuas e pregos: dura mais e dá para consertar.']],
+  machado: [['corta', 'Com o machado na mão, chegue perto de uma palmeira e bata até ela cair. Ela solta troncos, fibra e às vezes coco.'], ['bigui', 'Se chegar a zero, quebra de vez: conserte antes, na forja, aba Consertar. Lá ele também vira incomum, que dura mais.']],
   picareta: [['quebra', 'Bata nas pedras grandes até quebrar. Cada uma solta várias pedras.'], ['minerio', 'Pedra com pontos de ferro ou de ouro só quebra com a picareta de ferro.']],
   enxada: [['ara', 'Com a enxada na mão, o quadrado no chão mostra onde a terra vai ficar arada. Bata para arar.'], ['planta', 'Chegue na terra arada e escolha a semente. Regue com o cantil, e a planta cresce mais rápido.']],
   pa: [['cava', 'Com a pá na mão, bata no chão. Sai pedra e, com sorte, minério, pérola ou um baú enterrado.'], ['cava2', 'Dá para cavar mais uma vez no mesmo lugar. Depois disso, mude de lugar.'], ['muda', 'Em uma árvore crescida, a pá tira uma muda. Plante no lugar que você cavou e regue com o cantil.']],
