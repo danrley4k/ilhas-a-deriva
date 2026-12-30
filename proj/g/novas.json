@@ -1,10 +1,5 @@
 [
 {
-"n": "0.8.4",
-"d": "29/12",
-"t": "Conserto da espuma do barco, que aparecia como um quadrado branco, e da borda da sombra na Ultra."
-},
-{
 "n": "0.8.5",
 "d": "29/12",
 "t": "Ultra: nuvens mais nítidas e sem degraus, também quando você olha para cima."
@@ -198,5 +193,10 @@
 "n": "0.38.0",
 "d": "30/12",
 "t": "As armas dos chefes agora soltam fogo, água, gelo e raio, e os bichos atingidos ficam em chamas."
+},
+{
+"n": "0.39.0",
+"d": "30/12",
+"t": "Tutorial do começo: o objetivo na tela e uma linha no chão que mostra o caminho."
 }
 ]
