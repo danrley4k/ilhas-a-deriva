@@ -1,10 +1,5 @@
 [
 {
-"n": "0.3.5",
-"d": "29/12",
-"t": "Nova qualidade Ultra para celular forte. Menos trabalho para a placa ao girar a câmera. O jogo avisa quando sai versão nova."
-},
-{
 "n": "0.3.6",
 "d": "29/12",
 "t": "Entrar com o Google: abra no aplicativo a mesma ilha do navegador."
@@ -198,5 +193,10 @@
 "n": "0.20.0",
 "d": "30/12",
 "t": "Amigos, grupo, perfil, ranking e morar junto. Toque em uma pessoa para escolher"
+},
+{
+"n": "0.21.0",
+"d": "30/12",
+"t": "Chegou o tempo: chuva, neve na ilha gelada, cinzas no vulcão, chão e roupa molhados, poças, arco-íris, raios ao longe e neblina de manhã."
 }
 ]
