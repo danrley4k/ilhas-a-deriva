@@ -1,11 +1,10 @@
 {
-  "id": "2026-12-30-pocas",
+  "id": "2026-12-30-lenha",
   "t": [
-    "Os animais agora bebem nas poças que a chuva deixa no chão, e elas vão secando depois que a chuva para",
-    "Chove menos: mais ou menos uma chuva por hora. A grama comida demora mais para voltar",
-    "Atenção: sem comida e água, um animal morre em 6 horas, com você dentro ou fora do jogo. No calor, ou com muitos juntos, é mais rápido",
-    "Árvore plantada também morre com 6 horas sem água",
-    "O balde fica sozinho na mão, derrama de verdade, e a terra molhada fica mais escura",
-    "Com o cantil, você bebe no coletor usando o cantil"
+    "A fogueira agora gasta madeira: cabem 20, e cada uma queima 6 minutos",
+    "Sem madeira ela apaga, e o que estava assando espera. Chegue perto e ponha mais para acender",
+    "Na chuva, a fogueira a céu aberto apaga e não gasta madeira",
+    "Todas as fogueiras começam com 10 madeiras",
+    "Pegar do chão correndo agora mostra o movimento de pegar"
   ]
 }

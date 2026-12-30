@@ -261,7 +261,7 @@ class Mar {
       case 'ca': this.tiroCanhao(j, d); return;
       case 'ra': case 'rw': return this.racao(j, d.a);                // pôr comida ou água no cocho dos animais
       case 'fn': case 'fp': if (pe) this.acaoForno(j, d); return;      // pôr na forja e pegar o que ficou pronto
-      case 'as': case 'ap': if (pe) this.acaoFogo(j, d); return;       // pôr para assar e pegar o que ficou pronto
+      case 'as': case 'ap': case 'le': if (pe) this.acaoFogo(j, d); return;       // pôr para assar e pegar o que ficou pronto
       case 'p': {                                                   // bater em outro jogador
         if (!pe || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700) return; const v = this.js.get(d.id); if (!v || v === j || v.modo === 1 || !perto(v.x, v.z, 4 + M.alcA(c.feitos, d.w))) return; j.golpe = ag;
         if (!this.podeFerir(j, v)) return;

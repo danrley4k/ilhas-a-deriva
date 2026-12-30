@@ -5,7 +5,7 @@
    FORJA=vezes mais rápido, no ambiente, é para testar */
 const M = require('../public/mundo.js');
 const { hypot, min, max, ceil } = Math, RAPIDO = +process.env.FORJA || 1, OF = M.OFICINA, TODAS = Object.keys(OF);
-const { cabe } = require('./contas.js'), { fimFogo } = require('./fogo.js');
+const { cabe } = require('./contas.js'), { fimFogo, faltaFogo } = require('./fogo.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const soma = o => Object.values(o).reduce((s, n) => s + n, 0), naFila = f => f.l.reduce((s, e) => s + e[1], 0), tempo = (o, k) => OF[o].R[k].T * 1000 / RAPIDO;
 // a fila de uma oficina: a primeira de cada tipo fica em c[o]; as outras (COISAS com of), em c.of[id]
@@ -19,7 +19,7 @@ const DIZ = { fn: ['A forja terminou', 'esta forja é', 'Forja cheia', 'a sua fo
 
 module.exports = {
   // [fila, prontos, segundos até a próxima, segundos até acabar tudo]
-  fotoForno(c, o = 'fn', ag = Date.now(), id = 0) { const f = filaDe(c, o, id); if (!f) return undefined; acerta(c, o, ag, id); if (!f.l.length && !soma(f.p)) return undefined; const q = f.l.length ? fimDe(c, o, f, id) - ag : 0; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(o, e[0]), 0) - tempo(o, f.l[0][0])) / 1000) : 0]; },
+  fotoForno(c, o = 'fn', ag = Date.now(), id = 0) { const f = filaDe(c, o, id); if (!f) return undefined; acerta(c, o, ag, id); if (!f.l.length && !soma(f.p)) return undefined; const q = !f.l.length ? 0 : o === 'cz' ? faltaFogo(c, f.t, tempo(o, f.l[0][0]), id, ag) : fimDe(c, o, f, id) - ag; return [f.l, f.p, ceil(q / 1000), f.l.length ? ceil((q + f.l.reduce((s, e) => s + e[1] * tempo(o, e[0]), 0) - tempo(o, f.l[0][0])) / 1000) : 0]; },
   // as filas das oficinas a mais: [[id, foto], …]
   fotoOf(c) { const l = todas(c).filter(e => e[1]).map(([o, id]) => [id, this.fotoForno(c, o, undefined, id)]).filter(e => e[1]); return l.length ? l : undefined; },
   mandaForno(il, o = 'fn', id = 0) { this.quemVe(il.i, { t: 'fn', i: il.i, o, c: id || undefined, f: this.fotoForno(il.conta, o, undefined, id) || 0 }); },
