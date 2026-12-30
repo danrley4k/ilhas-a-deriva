@@ -30,7 +30,7 @@ func em_uso(f:String):
 	for e in eq:if e.on and fam(e)==f:return e
 	for e in eq:if fam(e)==f:return e
 	return null
-func tem_fam(f:String)->bool:return bool(F().get(f,0)) or em_uso(f)!=null
+func tem_fam(f:String)->bool:return(true if F().get(f) else false) or em_uso(f)!=null      # f.especial é texto: bool() dá erro
 # a arma que vale agora: a escolhida, ou a melhor que houver
 func arma()->String:
 	var f=F();if MAO=="soco":return MAO
@@ -38,13 +38,14 @@ func arma()->String:
 	for k in["especial","espada","lanca","machado"]:if f.get(k):return k
 	return "soco"
 static func nv_pic(f:Dictionary)->int:return 3 if f.get("picareta3") else 2 if f.get("picareta2") else 1 if f.get("picareta") else 0
-const ESPV={"espfogo":"espada2","sabre":"espada2","adaga":"espada2","lamina":"espada2","martelof":"machado2","machadog":"machado2","arpao":"lanca","lancav":"lanca"}      # as armas dos chefes ainda não têm o próprio desenho (parte 6)
+# as armas de espada (som de lâmina) e as pesadas
+const ESPADAS=["espada","espada2","espfogo","sabre","adaga","lamina"];const PESADAS=["martelof","machadog"]
 func desenho(w:String)->String:
 	var f=F();match w:
 		"espada":return "espada2" if f.get("espada2") else "espada"
 		"machado":return "machado2" if f.get("machado2") else "machado"
 		"picareta":return["picareta","picareta","picareta2","picareta3"][nv_pic(f)]
-		"especial":return ESPV.get(str(f.get("especial")),"espada2")
+		"especial":var e_=str(f.get("especial"));return e_ if Pessoa.OF.has(e_) else "espada2"
 		"lanca","enxada","pa":return w
 	return ""
 func na_mao_e():
@@ -231,11 +232,11 @@ func bate(no=null,muda=null,em=null)->void:
 			var I=jogo.M.L[jogo.minha];alvo={"lav":"az","lx":q[0],"lz":q[2],"ry":q[3],"x":I.x+q[0],"z":I.z+q[2]}
 		gT=.48;cd=.62 if w=="enxada" else 1.0 if w=="pa" else .54;ferG=desenho(w);var o=Pessoa.OF.get(ferG,-1)
 		comb=(comb+1)%3 if jogo.uT-tG<1.7 else 0;tG=jogo.uT
-		gn="estoca" if o==15 else "pedra" if w=="enxada" else "cava" if w=="pa" else("lutaM%d"%comb if o==13 and ferG.begins_with("machado") else "lutaE%d"%comb if o>=0 else["soco","soco1","soco2"][comb])
+		gn="estoca" if o==15 else "pedra" if w=="enxada" else "cava" if w=="pa" else("lutaM%d"%comb if o==13 and(ferG.begins_with("machado") or ferG in PESADAS) else "lutaE%d"%comb if o>=0 else["soco","soco1","soco2"][comb])
 		if w=="pa":
 			if alvo.has("lav") and alvo.lav=="mu":gn="pedra"
 			else:gT=.96
-		jogo.som("golpe_espada" if ferG.begins_with("espada") else "golpe_pesado" if w in["machado","picareta","enxada"] else "golpe_leve")
+		jogo.som("golpe_espada" if ferG in ESPADAS else "golpe_pesado" if w in["machado","picareta","enxada"] or ferG in PESADAS else "golpe_leve")
 	if alvo and not alvo.has("lav"):jogo.yaw=atan2(alvo.x-jogo.pos.x,alvo.z-jogo.pos.z)
 	mart=-1.0;bateu=false;soou=no==null;guard=2.2;jogo.golpe=0.0;jogo.pega=-1;jogo.rd.ngolpe+=1
 # a pá: uma árvore dá muda; no chão, cava na frente (ou embaixo dos pés, dentro do buraco e parado)
@@ -298,7 +299,7 @@ func acerta()->void:
 		var e=a.e;if Vector2(e.x-p.x,e.z-p.z).length()>a.r+3.6:return
 		if a.pi:
 			if e.cai>0:return
-			var I=e.i;jogo.rd.manda({"a":"e","i":I,"e":e.id,"w":arma()});e.dor=maxf(e.dor,.22);jogo.som("acerto_fantasma" if e.fan else "acerto_espada" if ferG.begins_with("espada") else "acerto_carne");ag.solta(e.x,e.y+.9,e.z,Color("fff1c9"),7)
+			var I=e.i;jogo.rd.manda({"a":"e","i":I,"e":e.id,"w":arma()});e.dor=maxf(e.dor,.22);jogo.som("acerto_fantasma" if e.fan else "acerto_espada" if ferG in ESPADAS else "acerto_carne");ag.solta(e.x,e.y+.9,e.z,Color("fff1c9"),7)
 		elif not e.cai:jogo.fr.apanha(e)
 		colhi=[Vector3(e.x,e.y+.6,e.z),e.y+.1,jogo.uT]
 	elif a.has("P"):
@@ -934,7 +935,7 @@ func monta(b:Dictionary,q:int)->void:
 	for e in b.eq:if l.size()<5 and b.it!=null and not str(e[0]) in l:l.append(str(e[0]))
 	for k in l:
 		# ferramenta e arma: a mesma da mão, deitada. Móvel: um baú pequeno
-		var f="escudo" if k=="escudo" else ESPV.get(k,k);if Pessoa.OF.has(f) or k=="escudo":ms.append(Pessoa.ferr(f,mini(q,2)));continue
+		var f=k;if Pessoa.OF.has(f) or k=="escudo":ms.append(Pessoa.ferr(f,mini(q,2)));continue
 		if k.begins_with("m_"):ms.append(load("res://g/il/bau.res"));continue
 		var n=ico_mo(k);var m=load("res://g/il/bau.res") if k=="bau" else jogo.cs.ob_.item(n,q);if m==null:return
 		ms.append(m)

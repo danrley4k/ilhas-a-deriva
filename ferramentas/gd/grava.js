@@ -6,5 +6,5 @@ try{nav=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--
 const p=await(await nav.newContext({viewport:{width:640,height:360}})).newPage();p.on('pageerror',e=>console.log('erro na página:',e.message));
 await p.route('**/jogo.js*',r=>{const s=fs.readFileSync(R+'/public/jogo.js','utf8'),m='window.ilhas={';if(!s.includes(m))throw new Error('não achei o gancho');r.fulfill({contentType:'application/javascript',body:s.replace(m,()=>'window.__ev=c=>eval(c);\n'+m)})});
 await p.goto('http://127.0.0.1:'+porta+'/');await p.waitForFunction(()=>!!window.__ev,null,{timeout:240000});
-const s=await p.evaluate(c=>window.__ev(c),fs.readFileSync(rot,'utf8'));fs.writeFileSync(sai,s);console.log('gravado',sai,(s.length/1e3|0)+' mil letras')}
+const s=await p.evaluate(c=>window.__ev(c),fs.readFileSync(rot,'utf8'));fs.writeFileSync(sai,s);const bin=await p.evaluate(()=>{const u=window.__bin;if(!u)return null;let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)});if(bin)fs.writeFileSync(sai.replace(/\.json$/,'.bin'),Buffer.from(bin,'base64'));console.log('gravado',sai,(s.length/1e3|0)+' mil letras')}
 finally{if(nav)await nav.close();srv.kill();fs.rmSync(DIR,{recursive:true,force:true})}})();

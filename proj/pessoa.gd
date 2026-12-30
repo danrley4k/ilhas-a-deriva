@@ -30,7 +30,7 @@ static func le()->void:
 static func q4(f)->Quaternion:return Quaternion(f[0],f[1],f[2],f[3]).normalized()
 # ───────── o que vai na mão. DP: quanto o braço direito muda quando ela segura algo; DESC: como cada ferramenta descansa; ARC: o braço do arco. OF: em que osso mora cada uma
 static var DP:Array[Quaternion]=[];static var DESC={};static var ARC:Array[Quaternion]=[];static var MF={}
-const OF={"machado":13,"machado2":13,"espada":13,"espada2":13,"picareta":14,"picareta2":14,"picareta3":14,"enxada":14,"pa":14,"lanca":15,"martelo":16,"arco":17,"facao":15,"cutelo":15}
+const OF={"machado":13,"machado2":13,"espada":13,"espada2":13,"picareta":14,"picareta2":14,"picareta3":14,"enxada":14,"pa":14,"lanca":15,"martelo":16,"arco":17,"facao":15,"cutelo":15,"espfogo":13,"martelof":13,"sabre":13,"arpao":15,"adaga":13,"machadog":13,"lancav":15,"lamina":13}
 var fer:="";var fo:=-1;var fq:=Quaternion.IDENTITY;var mf:MeshInstance3D=null;var fA:=Quaternion.IDENTITY;var esc:=false;var me_:MeshInstance3D=null
 static func ferr(n:String,q:int)->Mesh:
 	var c="%s_%d"%[n,q];if not MF.has(c):MF[c]=load("res://g/fer/%s.res"%c)

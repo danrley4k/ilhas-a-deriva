@@ -255,7 +255,7 @@ func _vida()->void:
 		var m=y+h/2;poe_ico(pai,"barco",Rect2(x,m-it/2,it,it));var bx=x+it+6;var bw=r.end.x-pd-wn-bx;var hb=7.0 if fmt!="pc" else 9.0;var k=clampf(bv[0]/bv[1],0,1);caixa(pai,Rect2(bx,m-hb/2,bw,hb),Color("00161f",.62),hb/2);if k>.02:caixa(pai,Rect2(bx,m-hb/2,maxf(hb,bw*k),hb),Color("e0281f") if k<.35 else Color("b57a45"),hb/2)
 		var t=str(ceili(bv[0]));texto(pai,fb,Vector2(r.end.x-pd-larg(fb,t,s),m+s*.36),t,s,Color("fdf3e0"));return
 	var n=nivel(float(jogo.J.get("xp",0)));var t="Nível %d"%n[0];var m=y+h/2;texto(pai,fb,Vector2(x,m+s*.36),t,s,Color("fdf3e0"));var bx=x+larg(fb,t,s)+7;var bw=r.end.x-pd-bx;caixa(pai,Rect2(bx,m-2,bw,4),Color("00161f",.62),2);if n[1]>.02:caixa(pai,Rect2(bx,m-2,maxf(4,bw*n[1]),4),Color("ffcf6b"),2)
-func J(k:String)->bool:var f=jogo.J.get("f");return f is Dictionary and bool(f.get(k,0))
+func J(k:String)->bool:var f=jogo.J.get("f");return true if f is Dictionary and f.get(k) else false
 # nível e quanto falta para o próximo, pela experiência (a conta de NIV, em mundo.js)
 static func nivel(x:float)->Array:
 	var n=1

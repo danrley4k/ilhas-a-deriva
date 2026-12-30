@@ -425,6 +425,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Piratas em terra vistos de perto (30/12, chat B).** Criados à mão no servidor de teste: o esqueleto e o capitão aparecem certos, com a arma e a barra de vida. O ataque inteiro (balsa chegando e quebrando a casa) continua sem ter sido visto de perto.
 
+**As armas dos chefes (30/12, chat B).** As 8 têm o desenho próprio (`g/fer/`, de `ferramentas/gd/fer.js`; agora `grava.js` também grava o `.bin`), na mão da própria pessoa, na dos outros e no chão. Marreta e machado especial batem como machado. Consertado junto: `tem_fam` dava erro com arma especial (`f.especial` é texto). Visto aqui no computador, uma foto de cada; não visto em celular nem batendo com elas.
+
 ## 5b. Como publicar uma atualização
 
 ```
