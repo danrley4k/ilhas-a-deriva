@@ -1,12 +1,12 @@
 {
- "n": 540,
- "nome": "0.23.1",
+ "n": 541,
+ "nome": "0.24.0",
  "base": 5,
- "arq": "pacotes/540.pck",
- "tam": 19533660,
- "sha": "e98269030b64f114131cc562405699942e8ab2e2abb41e6c22f9905297c49df4",
- "ass": "W7DaIcO6bWsvf3Vzj+gvY4mKB9viOBXFHMBE7buoMUX+YQslFA45KkvH+0McEbFMVg29ncUm3DXttk7MLmGZBw02BaSfReWC+HAl5tMeVIP9f7pEHrD7pe1zFfdNpDr3fUGRAh3PrUQB7VSME1FdBzUtFqu00nh10PcvDdeBeRvcx33kHZEAu5XchAPlYM/PlBvFair/o5fkQXJHRvqe21vxyZQUyvnv9BDSDVmxtQpmFIqqR9255PsjsOiTA6Q0DLnYkGKJiOZUfRyUZTWCmzLEHabjTyrpbUle/aiZJSx9QFNEGBtb7pSptW3asxtG6VqJV3NEGV5t3XeLh025Gg==",
+ "arq": "pacotes/541.pck",
+ "tam": 19705928,
+ "sha": "9f070e2fe9a5b41dc80af4b86ad97bae06353af52f8a93623474848a73349e27",
+ "ass": "eGZqqD/aPgB96hvw5JBBIQJH/v+xaL+0DNlzQjuYFx+gLYRf7cc/mqAIa0iQXY5GGepKR5XeHWC0o1Y1NzAVkJDFRGb+HGYj7i54swyeAxIb5rXzvR0Ko7mT48cWKs69ebM4LZps4Q+/yR7jmm7tUBPOFTjHxQ92a9oHWUU9PtPziCh9mqZCA9PwPgy0wLK+Q6vBXDR4xL3gFShlZ4cNgd3gF5JPT9VusQP+2G5YKkQq5lMLF7qIEZcj3YfD0xQuvoKUB7bsKe8YZUE7HohHa981CBBS51F5Qzf1Pnmg0aIqRj7o+yemAqCrytJdQWQAN4AMOdDeiUunkpaiEm5Jzg==",
  "p": 74,
  "livre": true,
- "txt": "Consertado: no menu, a aba que você toca agora aparece na hora."
+ "txt": "Com alguém do seu grupo jogando, você não morre na hora: cai no chão e o amigo pode levantar você."
 }
