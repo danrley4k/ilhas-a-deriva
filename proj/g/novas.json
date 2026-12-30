@@ -1,10 +1,5 @@
 [
 {
-"n": "0.6.2",
-"d": "29/12",
-"t": "Menos quedas de FPS: as ilhas de longe só são montadas quando você chega perto, e entram aos poucos"
-},
-{
 "n": "0.6.3",
 "d": "29/12",
 "t": "Na sua ilha e no píer, a ilha vizinha não pesa mais: ela carrega por partes quando você sai para o mar. O medidor mostra o lugar certo de cada queda"
@@ -198,5 +193,10 @@
 "n": "0.28.0",
 "d": "30/12",
 "t": "Chegou o botão Auto: luta, coleta e come sozinho, sem correr contra a muralha."
+},
+{
+"n": "0.29.0",
+"d": "30/12",
+"t": "Agora toca música de perigo quando há pirata ou chefe por perto."
 }
 ]
