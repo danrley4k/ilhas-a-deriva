@@ -7,7 +7,7 @@ func _ready()->void:
 	mouse_filter=MOUSE_FILTER_IGNORE;corpo.mouse_filter=MOUSE_FILTER_IGNORE;corpo.clip_contents=true;add_child(corpo);corpo.draw.connect(_pinta);campo.max_length=120;campo.visible=false;campo.context_menu_enabled=false;campo.keep_editing_on_text_submit=true;add_child(campo);campo.text_submitted.connect(func(_t):envia());visible=false
 	campo.focus_entered.connect(func():muda());var d=JSON.parse_string(FileAccess.get_file_as_string("user://mudos.json")) if FileAccess.file_exists("user://mudos.json") else null
 	if d is Array:for n in d:mudos[str(n)]=1
-func escreve()->bool:return aberta and campo.has_focus()
+func escreve()->bool:return aberta and campo.has_focus() or ui.jogo.tu.escreve()
 func fila()->Array:return A.get(parc,[]) if canal=="a" else F[canal]
 func ouve(m)->bool:return m.eu or not mudos.has(m.n)
 func nao_lidas()->int:
@@ -92,6 +92,7 @@ func mede()->void:
 	if not pc and mt:
 		if pe:y0=v.end.y+6+132+6
 		else:x0=v.position.x+206+8;y0=v.end.y+6
+	if pe and ui.jogo.tu.SEL!=null:y0+=ui.jogo.tu.alt_alvo()+4
 	if aberta:
 		var w=minf(316,W-12) if pe else 300.0 if not pc else clampf(W*.5-308,292,370);var h=minf(262,H*.42) if pe else H-128 if not pc else minf(310,H*.56);var y=y0 if pe else 5.0 if not pc else H-12-h
 		if not pe and not pc:x0=maxf(5.0,v.end.x+8.0) if W>640 else 5.0
@@ -118,7 +119,7 @@ func mede()->void:
 			var ls=largo(m.x,14,L*.94-20,ui.fb);var hh=hora(m.em);var wn=ui.larg(ui.fb,m.n,12.5)+7+ui.larg(ui.fb,hh,11);for t in ls:wn=maxf(wn,ui.larg(ui.fb,t,14))
 			var b={"m":m,"ls":ls,"hh":hh,"r":Rect2(L-wn-20 if m.eu else 0.0,yl,wn+20,9+16+ls.size()*18.5)};linhas.append(b);yl+=b.r.size.y+4
 		if linhas.is_empty():
-			var t="Ninguém falou neste mar ainda." if canal=="l" else "Ninguém falou no global ainda." if canal=="g" else "Nenhuma mensagem ainda. A conversa some quando você fecha o jogo." if a!=null else "Você ainda não tem amigos. Por enquanto, adicione pelo navegador."
+			var t="Ninguém falou neste mar ainda." if canal=="l" else "Ninguém falou no global ainda." if canal=="g" else "Nenhuma mensagem ainda. A conversa some quando você fecha o jogo." if a!=null else "Para adicionar um amigo, toque no botão Amigos, no alto da tela."
 			linhas.append({"p":largo(t,13,L,ui.fb)});yl=20.0*linhas[0].p.size()
 		lim=maxf(0,yl-4-cr.size.y);rol=clampf(rol,0,lim);campo.visible=true;return
 	campo.visible=false;var s=13.0 if pc else 12.0 if pe else 11.5;var w=clampf(W*.5-312,188,330) if pc else minf(232,W-150) if pe else 188.0;var l=[];var f=todas.filter(ouve).slice(-5);var pd=9.0 if pc else 8.0
@@ -144,10 +145,7 @@ func toca(p:Vector2)->void:
 	if aberta and cr.has_point(p):
 		var q=p-cr.position;q.y+=topo()
 		for b in linhas:
-			if b.has("m") and b.r.has_point(q) and not b.m.eu and canal!="a":      # um toque pergunta, o outro silencia
-				if cala==b.m.n:mudos[b.m.n]=1;grava();ui.avisa(b.m.n+" silenciado","Você não vê mais o que ele escreve.",2.6);cala=""
-				else:cala=b.m.n;tCala=4.0
-				muda();return
+			if b.has("m") and b.r.has_point(q):ui.jogo.som("clique");ui.jogo.tu.pede_perfil(b.m.n);return      # o perfil de quem falou; silenciar fica lá
 func arrasta(v:Vector2)->void:if aberta and lim>0:rol=clampf(rol+v.y,0,lim);corpo.queue_redraw()
 # de onde a lista começa a ser vista. rol conta do fim para cima
 func topo()->float:return lim-rol if lim>0 else -(cr.size.y-alto())
@@ -156,7 +154,7 @@ func alto()->float:
 	return linhas[-1].r.end.y if linhas[-1].has("m") else 20.0*linhas[0].p.size()
 var ve_:=""
 func _process(dt:float)->void:
-	var k="%s%s%s%s%s%s"%[ui.tl,ui.jogo.carr,ui.jogo.vis==null,ui.janela(),ui.jogo.tst==null,ui.mc.liga()];if k!=ve_:ve_=k;mede();queue_redraw();corpo.queue_redraw()
+	var k="%s%s%s%s%s%s"%[ui.tl,ui.jogo.carr,ui.jogo.vis==null,ui.janela(),ui.jogo.tst==null,str(ui.mc.liga())+str(ui.jogo.tu.alt_alvo())];if k!=ve_:ve_=k;mede();queue_redraw();corpo.queue_redraw()
 	if not visible:return
 	if tCala>0:tCala-=dt;if tCala<=0:cala="";muda()
 	if calma>0 and not aberta:calma-=dt;if calma<=0:queue_redraw()

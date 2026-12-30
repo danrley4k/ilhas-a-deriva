@@ -39,4 +39,5 @@ func quadro(dt:float)->void:
 		var o=av[i];o.t+=dt;if o.t>=o.T:av.remove_at(i);continue
 		if o.ag:var M:Mundo=jogo.M;var t=jogo.uT;var x=o.p.x;var z=o.p.z;o.p.y=M.onda(x,z,t)+.22;o.N=Vector3((M.onda(x-2.4,z,t)-M.onda(x+2.4,z,t))/4.8,1,(M.onda(x,z-2.4,t)-M.onda(x,z+2.4,t))/4.8).normalized()
 		avi.multimesh.set_instance_transform(n,Transform3D(deita(o.N,o.r),o.p));avi.multimesh.set_instance_custom_data(n,Color(o.t/o.T,sin(o.t*22),0,0));n+=1
+	var S=jogo.tu.SEL;if S!=null and S.p and S.p.visible and n<NA:avi.multimesh.set_instance_transform(n,Transform3D(deita(Vector3.UP,.95*(1+.05*sin(jogo.uT*4))),S.p.position+Vector3(0,.1,0)));avi.multimesh.set_instance_custom_data(n,Color(0,0,3 if S.n in jogo.grupo else 2 if jogo.tu.eh_am(S.n) else 1,0));n+=1
 	avi.visible=n>0;if n:avi.multimesh.visible_instance_count=n

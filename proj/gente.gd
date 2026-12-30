@@ -12,6 +12,7 @@ func sai(id:int)->void:
 		var P=l[id];if P.p:P.p.queue_free()
 		if P.bar:jogo.br.tira(P.bar)
 		if jogo.br.car==P:jogo.br.car=null
+		if jogo.tu.SEL==P:jogo.tu.SEL=null
 		l.erase(id)
 func de(id:int)->Par:
 	if not l.has(id):var P=Par.new();P.id=id;P.vis=Pessoa.vis_ok(null,0);l[id]=P

@@ -15,7 +15,7 @@ func sem()->void:
 	if jogo.uT-tS>1.5 or jogo.uT<tS:tS=jogo.uT;jogo.ui.avisa("Sem flechas","Faça mais em Criar.",2.2);jogo.som("erro")
 # ───────── o alvo do toque rápido: o inimigo mais no rumo da câmera, ou um animal solto
 func perto_():
-	var p:Vector3=jogo.pos;var fx=sin(jogo.cy);var fz=cos(jogo.cy);var m=null;var md=1e9
+	var p:Vector3=jogo.pos;var fx=sin(jogo.cy);var fz=cos(jogo.cy);var m=null;var md=1e9;var S=jogo.tu.alvo(ALC);if S!=null:return {"m":{"a":"ar","v":S.id},"o":S,"h":S.y+1.05}
 	for L in[jogo.fr.l,jogo.pi.l]:
 		var pi=L==jogo.pi.l
 		for e in L.values():

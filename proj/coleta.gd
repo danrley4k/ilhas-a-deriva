@@ -248,7 +248,7 @@ func lavra(n):
 	corT=Color(Cava.TERRA[Cava.bio(c.I)]);return {"lav":"cv","x":c.x,"z":c.z,"lx":c.x,"lz":c.z}
 # quem o golpe acerta: bicho ou pessoa que não é do grupo, na frente de quem bate
 func escolhe():
-	var p:Vector3=jogo.pos;var fx=sin(jogo.yaw);var fz=cos(jogo.yaw);var al=1.3 if arma()=="lanca" else .4;var m=null;var md=1e9;var ag=Time.get_unix_time_from_system()
+	var p:Vector3=jogo.pos;var fx=sin(jogo.yaw);var fz=cos(jogo.yaw);var al=1.3 if arma()=="lanca" else .4;var m=null;var md=1e9;var ag=Time.get_unix_time_from_system();var S=jogo.tu.alvo(5.0);if S!=null:return {"P":S,"x":S.x,"z":S.z,"r":.4}
 	for L in[jogo.fr.l,jogo.pi.l]:
 		for e in L.values():
 			if L==jogo.fr.l and(e.cai or e.esc or not e.tem) or L==jogo.pi.l and e.cai>0:continue

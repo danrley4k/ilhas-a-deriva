@@ -347,6 +347,15 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Missões, itens raros e peixes: `telaMis()` em `js/regras.js`, desenhada pela lista de `oficio.gd` (`hd`: etiqueta e prêmio em cima do cartão; `pt`: "3 de 10"; `li:2`: linha com um número à direita; `c3`: três colunas). Botão `misB` (tecla J), com o número de prontas. `main.mis_mudou()` conta as prontas e mostra o avanço; `ui.raro()` é a faixa de item raro.
 - Não visto: a vigia do farol com inimigo de verdade, receber uma missão pronta e amigos no mapa (faltam os botões de adicionar, na 0.20.0).
 
+**Amigos, grupo, perfil, ranking e morar junto (0.20.0, 30/12):**
+
+- `turma.gd` (`main.tu`): pedidos (`PED`), pessoa escolhida (`SEL`), quadros na tela (alvo, pedido, grupo, botão Adicionar) e as janelas `ami`, `pf`, `mor` e `rec` ("Enquanto você estava fora"). Mensagens: `ams`, `gr`, `gv`, `chg`, `mjc`, `pe`, `rec`. O que não tem volta pede dois toques (`dois`).
+- As janelas usam o desenho e o dedo de `oficio.gd`: `jogo.cr.mostra(v, dono)`. Com `dono`, os toques vão para `dono.ac()` e não para as regras. `dono.alt(largura)` diz a altura do conteúdo. Serve para qualquer janela nova feita direto em GDScript.
+- Escolher uma pessoa: toque nela (ou Tab no computador). O golpe (`coleta.escolhe`) e a flecha (`arco.perto_`) vão nela. O anel no chão é o mesmo material dos avisos de golpe (`aviso.gdshader`, `INSTANCE_CUSTOM.z`: 1 vermelho, 2 amigo, 3 grupo).
+- O perfil abre pelo nome na conversa, pelo quadro da pessoa e por "Jogando agora" do ranking (que abre tocando em "N jogando"). Silenciar alguém agora fica no perfil.
+- Teste: `ferramentas/teste/amigo.js` é outro jogador que pede amizade, chama para o grupo e aceita tudo; ensaios `tur1` e `tur2`.
+- Não visto: morar junto até o fim (precisa de duas camas e as duas pessoas na ilha) e escrever o apelido no teclado do celular.
+
 **Regra do dono (28/12): "a placa não gastar nada à toa".** Combinado para a parte 4: casa em pedaços; móveis e baús de cada andar juntos com o andar, e só desenhados quando dá para ver (dentro, perto da escada, ou de fora e perto); piso desenhado antes da terra; capim embaixo do piso removido. Ainda à toa hoje: 10% do chão fica tão fundo que a água esconde.
 
 **Mergulho (pedido do dono, 29/12, para depois dos barcos):** botão de mergulhar, barra de fôlego contada no servidor, câmera e cor de fundo do mar, algo para achar lá embaixo, tubarão pega quem mergulha. Vale para o navegador também.
@@ -361,7 +370,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 4. **A ilha da pessoa.** ~~Casa com andares, portas, móveis, cerca, plantação, farol, cais, muralha, animais~~ (ver, ouvir e andar; construir e mexer ainda não), cavar.
 5. **Barcos.** ~~Jangada e navio do nível 1 ao 20, leme, cabine e porão, vagas do píer, leme do amigo~~ (0.7.0), ~~canhões, estrago, naufrágio, evoluir~~ (0.17.0). Falta o que está em "Falta nos barcos".
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
-7. **Gente e progresso.** ~~Conversa, missões, Navio Mercante, pesca~~, amigos, grupo, morar junto, ranking, tutorial, ajuda, novidades, painel do dono.
+7. **Gente e progresso.** ~~Conversa, missões, Navio Mercante, pesca, amigos, grupo, morar junto, ranking~~, tutorial, ajuda, novidades, painel do dono.
 8. **Fechar.** Todos os sons, vida pequena e partículas, revisão das três qualidades.
 
 Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele. Até lá os dois convivem no mesmo servidor.
