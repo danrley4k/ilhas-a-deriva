@@ -26,8 +26,19 @@ func chega(d:Dictionary)->void:
 	else:mostra();jogo.som("abreJ")
 func so()->bool:return CX!=null and CX.n=="Chão"
 func bs()->Dictionary:
-	var l=jogo.J.get("bs");if l is Array:for b in l:if int(b[0])==BQ:return {"i":b[1],"s":b[2] if b.size()>2 and b[2] is Dictionary else {}}
-	return {"i":{},"s":{}}
+	var l=jogo.J.get("bs");if l is Array:for b in l:if int(b[0])==BQ:return {"i":b[1],"s":b[2] if b.size()>2 and b[2] is Dictionary else {},"nv":int(Coleta.n1(b[3])) if b.size()>3 else 1}
+	return {"i":{},"s":{},"nv":1}
+# o baú de casa por nível (BAU_NV, em mundo.js): 20 quadrados no nível 1, mais 20 em cada um
+const BAU_NV={2:[["tabua",30],["barra",10]],3:[["bordo",10],["barra",10],["barrao",5]],4:[["bordo",25],["aco",10],["r_meteoro",2]],5:[["bordo",50],["aco",20],["r_coracao",1]]}
+func cabe_b()->int:return 20*maxi(1,bs().nv)
+func usa_b()->int:return usados_(bs().i)+outro_e().size()
+func cheio_b()->bool:return CX==null and usa_b()>=cabe_b()
+var tNv:=0
+func sobe_nivel()->void:
+	var n:int=maxi(1,bs().nv)+1;if not BAU_NV.has(n):return
+	if Time.get_ticks_msec()-tNv>6000:
+		tNv=Time.get_ticks_msec();jogo.som("clique");fala("Nível %d, %d quadrados: %s. Toque de novo para subir."%[n,20*n,", ".join(PackedStringArray(BAU_NV[n].map(func(e):return Coleta.nome(e[0],e[1]))))]);tD=6.0;return
+	tNv=0;jogo.rd.manda({"a":"bnv","b":BQ})
 func outro()->Dictionary:return CX.it if CX else bs().i
 func outro_e()->Array:return CX.eq if CX else be().filter(func(e):return e.b==BQ)
 func be()->Array:
@@ -71,7 +82,7 @@ func monta()->void:
 	var u=ui();var W=u.LW-12;var H=u.LH-12;var pe=W<H*.92;var g=5.0;var C=co();var so_=so();var f=C.F();its=[];if BQ!=0 and CX==null and not jogo.J.get("bs",[]).any(func(b):return int(b[0])==BQ):BQ=0
 	var mE=C.na_mao_e();var ve=C.eq.filter(func(e):return e.on and Coleta.T.EQUIP[e.k].get("v"));var fer=C.eq.filter(func(e):return not e in ve and e!=mE);fer.sort_custom(func(a,b):return int(a.on)>int(b.on));var m=C.cabe();var inv=jogo.J.get("inv",{});var c=C.usados()
 	var vM=casas_(inv,1,m,fer);var nM=maxi(vM.size(),m-(1 if mE and not f.get("mao") else 0));vM+=sems(jogo.J.get("se"),1);nM=maxi(nM,vM.size())
-	var jb=CX!=null and CX.get("m")!=null;var vO=casas_(outro(),0,int(CX.m) if jb else 0,outro_e())+sems(CX.get("sm") if CX else bs().s,0);var nO=0 if so_ else maxi(maxi(vO.size(),int(CX.m) if jb else 0),5)
+	var jb=CX!=null and CX.get("m")!=null;var vO=casas_(outro(),0,int(CX.m) if jb else 0 if CX else cabe_b(),outro_e())+sems(CX.get("sm") if CX else bs().s,0);var nO=0 if so_ else maxi(maxi(vO.size(),int(CX.m) if jb else 0 if CX else mini(cabe_b(),30)),5)
 	var bai=H<=468;var pd=10.0 if pe else 14.0;var cab=38.0 if bai else 44.0;var PT=30.0;var qe=floorf(minf(44,(W-160)/4.6)) if pe else floorf(minf(44,(H-190)/3)) if bai else 56.0;var s0=lad_b(pe,bai);var bts=bot(jb)
 	var rod=(s0+8+8+26+(44 if bts.size() else 0)) if pe else 62.0
 	var fig:bool=not pe and not bai and qe*4+PT+33<=H-20-cab-rod and minf(W,1180.0)-pd*2-(qe*2+132+36)>=420;var ew=qe*2+132+36 if fig else qe*3+10+18;var lw=minf(W,620.0 if pe else 1180.0)-pd*2;var lh=H-20-cab-rod-(qe*2+g+16+8 if pe else 0.0);var MX=44.0 if so_ and bai else 50.0 if so_ else 62.0;var me=null
@@ -114,7 +125,7 @@ func monta()->void:
 			else:its.append({"tp":"vz","r":r})
 	pn.call(x,y,L if pe else cx.end.x-pd-x-(10+wO if nO else 0.0),hM if pe else hc,1,"Mochila","%d de %d lugares"%[c,m],vM,nM,me[2],c>=m)
 	if nO:
-		var ox=x if pe else cx.end.x-pd-wO;var oy=y+hM+8 if pe else y;var sb=soma(outro());var t="Baú · %d de %d"%[usados_(outro()),int(CX.m)] if jb else ("Caixa" if CX.n=="Caixa" else "Mochila caída") if CX else nome_b();var cont="" if CX else "%d/%d"%[sb,int(Coleta.T.BAU_CABE)];pn.call(ox,oy,L if pe else wO,hO if pe else hc,0,t,cont,vO,ceili(maxf(nO,1)/float(me[3]))*me[3],me[3],not CX and sb>=Coleta.T.BAU_CABE)
+		var ox=x if pe else cx.end.x-pd-wO;var oy=y+hM+8 if pe else y;var sb=soma(outro());var t="Baú · %d de %d"%[usados_(outro()),int(CX.m)] if jb else ("Caixa" if CX.n=="Caixa" else "Mochila caída") if CX else nome_b()+" nível %d"%maxi(1,bs().nv);var cont="" if CX else "%d de %d"%[usa_b(),cabe_b()];pn.call(ox,oy,L if pe else wO,hO if pe else hc,0,t,cont,vO,ceili(maxf(nO,1)/float(me[3]))*me[3],me[3],cheio_b())
 	# a barra, a dica e os botões
 	x=cx.position.x+pd;y=cx.end.y-rod-2;var wb=s0*5+g*4+8;var bb=Rect2(cx.get_center().x-wb/2 if pe else x,y+(4 if pe else 5),wb,s0+8);its.append({"tp":"bb","r":bb});for i in 5:its.append({"tp":"sl","i":i,"r":Rect2(bb.position.x+4+i*(s0+g),bb.position.y+4,s0,s0)})
 	var bw=0.0;for b in bts:bw+=u.larg(u.fb,b.t,14)+34
@@ -139,15 +150,16 @@ func bot(jb:bool)->Array:
 	var l=[];if so():return l
 	var o=outro();var C=co();var ch=C.usados()>=C.cabe();var cb=false;for k in o:if int(Coleta.n1(o[k]))>0 and Coleta.T.ITENS.has(k) and C.cabe_mais(k)>0:cb=true
 	cb=cb or outro_e().size()>0 and not ch or CX!=null and CX.get("sm")!=null;var tem=false;for k in Coleta.T.ITENS:if C.inv(k)>0:tem=true
-	if CX==null or jb:l.append({"t":"Guardar tudo","fo":true,"on":tem and(CX!=null or soma(o)<Coleta.T.BAU_CABE),"f":func():jogo.rd.manda({"a":"gj"} if jb else {"a":"g","b":BQ});jogo.som("pega")})
+	if CX==null or jb:l.append({"t":"Guardar tudo","fo":true,"on":tem and(CX!=null or not cheio_b()),"f":func():jogo.rd.manda({"a":"gj"} if jb else {"a":"g","b":BQ});jogo.som("pega")})
 	if CX==null:l.append({"t":"Pegar comida","fo":false,"on":cb and(o.get("coco") or o.get("fruta") or o.get("assada")),"f":func():jogo.rd.manda({"a":"r","b":BQ});jogo.som("pega")})
-	else:l.append({"t":"Pegar o que couber","fo":not jb,"on":cb,"f":func():jogo.rd.manda({"a":"ct"});jogo.som("pega")})
+	if CX==null and BAU_NV.has(maxi(1,bs().nv)+1):l.append({"t":"Nível %d"%(maxi(1,bs().nv)+1),"fo":false,"on":true,"f":sobe_nivel})
+	if CX!=null:l.append({"t":"Pegar o que couber","fo":not jb,"on":cb,"f":func():jogo.rd.manda({"a":"ct"});jogo.som("pega")})
 	return l
 func dica()->String:
 	if tD>0:return diz
 	if so():
 		var cj=Coleta.conjunto(co().F());return (Coleta.CONJ[cj]+". " if cj!="" else "")+"Toque em um item para ver o que dá para fazer. Para jogar no chão, arraste para fora."
-	if CX==null and soma(outro())>=Coleta.T.BAU_CABE:return "Este baú está cheio."
+	if cheio_b():return "Este baú está cheio. Suba o nível dele ou use outro."
 	return "Toque para passar de um lado para o outro." if CX==null else "Toque para usar. Arraste para guardar ou largar."
 func fala(t:String)->void:diz=t;tD=2.6;queue_redraw()
 func _process(dt:float)->void:
@@ -296,7 +308,7 @@ func move_e(e:Dictionary,l:int)->void:
 	var f=Coleta.fam(e);if not f in["cantil","corda"] and not co().segura(f):co().pega_fer(f)
 func move_i(o:Dictionary)->void:
 	var C=co();if o.l==0 and C.cabe_mais(o.k)<=0:jogo.som("erro");fala("Mochila cheia");return
-	if o.l==1 and CX==null and soma(outro())>=Coleta.T.BAU_CABE:jogo.som("erro");fala("Baú cheio");return
+	if o.l==1 and cheio_b() and int(Coleta.n1(outro().get(o.k,0)))%20==0:jogo.som("erro");fala("Baú cheio");return
 	jogo.rd.manda({"a":"cm","k":o.k,"d":o.l,"n":quanto} if CX else {"a":"mv","k":o.k,"d":o.l,"n":quanto,"b":BQ});jogo.som("pega")
 # ───────── o dedo
 func acha(p:Vector2):

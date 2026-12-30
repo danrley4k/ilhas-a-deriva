@@ -459,6 +459,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Árvore plantada, balde e tanque manual (30/12, chat B)**: árvore plantada cresce só com água (`o.h`), sol e solo bom (`cresceArv`, em `servidor/pasto.js`); `o.fa` diz o que falta. O tanque de chuva não rega mais sozinho: `tq` enche um balde (`j.bal`), `bj` joga (`jogaBalde`): perto do cocho enche a água, senão molha grama, horta e árvores em volta. O cantil só serve para beber (`rg` e `rw` respondem "Agora é com o balde"). No app: `Pasto.balde`, a malha do balde na mão e as ações em `coleta.gd`. Os outros jogadores ainda não veem o balde na mão de quem leva. Visto no computador (navegador), não em celular.
 
+**Baús por nível (30/12, chat B)**: cada baú tem 20 quadrados por nível (1 a 5), 20 de cada item por quadrado, e cada equipamento ocupa um. `c.bl` guarda o nível de cada um e `c.blg` o dos baús guardados na mochila (`servidor/baus.js`); custos em `BAU_NV` (`mundo.js`, copiado em `proj/mochila.gd`: mudou um, mude o outro). `bnv` sobe o nível. Até 30 por ilha (`BAUS`); só muda de lugar vazio. Baú antigo com mais do que cabe não perde nada, só não entra mais. Visto no computador, não em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```
