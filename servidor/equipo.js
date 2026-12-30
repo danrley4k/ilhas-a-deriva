@@ -56,6 +56,11 @@ module.exports = {
   },
   // às vezes uma caixa do tesouro guarda um equipamento melhor que o comum
   achaEq(j) { const c = j.conta, l = ['machado', 'picareta', 'enxada', 'pa', 'lanca', 'arco', 'machado2', 'picareta2', 'espada', 'escudo', 'colete', 'capacete', 'calca', 'luvas', 'botas'], e = sorteia(novo(c, l[floor(random() * l.length)], random() < .2 ? 2 : 1)); raros.eq(c, e, 'achou em caixa do tesouro'); manda(j, { t: 'eqg', k: e.k, r: e.r, cx: 1, bn: e.bn }); if (cheia(c)) this.derruba(j, {}, undefined, e); else this.ganhaEq(j, e); },
+  /* peça de armadura na caixa, pela dificuldade da ilha (dono, 30/12): fácil 10% de vir uma de cobre, média 5% ferro, difícil 2% ouro, muito difícil e caverna 0,5% diamante; ilha de evento, 0,5% do Colosso */
+  achaPeca(j, il) {
+    const q = il.m.ev ? 'colosso' : ['cobre', 'ferro', 'ouro', 'diamante'][il.df ?? M.difIlha(il.i)]; if (!q || random() >= (q === 'ferro' ? .05 : M.METAIS[q].ch)) return; const c = j.conta, l = q === 'ferro' ? ['capacetef', 'luvasf', 'armadura', 'calcaf', 'botasf'] : M.pecasM(q), e = sorteia(novo(c, l[floor(random() * 5)]));
+    raros.eq(c, e, 'achou em caixa do tesouro'); manda(j, { t: 'eqg', k: e.k, r: e.r, cx: 1, bn: e.bn }); if (cheia(c)) this.derruba(j, {}, undefined, e); else this.ganhaEq(j, e);
+  },
   /* ── bigorna ── na: a forja por perto; se não, precisa estar a bordo do navio ── */
   bigorna(j, id, na, sobe) {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), e = c.eq.find(e => e.id === id), nv = !na && this.aBordo(j); if (!e || e.u === undefined || !na && !nv) return; const mx = M.durMax(e.k, e.r), l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.35;

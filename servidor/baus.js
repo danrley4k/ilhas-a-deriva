@@ -40,7 +40,7 @@ const topos = c => fotoBs(c).map(([b, i, s]) => { const e = (c.be || []).find(e 
 const GRUPOS = [
   { n: 'madeira e tecidos', f: 0, l: ['madeira', 'tabua', 'bordo', 'tbordo', 'fibra', 'corda', 'pano', 'couro', 'la'] },
   { n: 'pedra e metal', f: 0, l: ['pedra', 'bloco', 'metal', 'prego'] },
-  { n: 'minérios e pólvora', f: 0, l: ['ferro', 'barra', 'aco', 'ouro', 'barrao', 'obsidiana', 'enxofre', 'polvora', 'bala', 'perola'] },
+  { n: 'minérios e pólvora', f: 0, l: ['cobre', 'barcobre', 'ferro', 'barra', 'aco', 'ouro', 'barrao', 'diamante', 'brilhante', 'obsidiana', 'enxofre', 'polvora', 'bala', 'perola'] },
   { n: 'frutas e colheita', f: 1, l: ['coco', 'fruta', 'milho', 'mandioca', 'melancia', 'abobora', 'cenoura', 'batata'] },
   { n: 'carne, peixe e ovos', f: 1, l: ['carne', 'peixea', 'sardinha', 'robalo', 'baiacu', 'atum', 'dourado', 'ovo', 'leite', 'trufa'] },
   { n: 'comida pronta', f: 1, l: ['assada', 'queijo', 'ovof', 'omelete', 'sopa', 'jantar', 'torta', 'bolo'] },

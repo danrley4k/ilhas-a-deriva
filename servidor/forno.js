@@ -37,7 +37,7 @@ module.exports = {
     const { il, id } = P, D = il.conta, meu = D === c.dc, junto = meu || this.amigos_(D, c), f = filaDe(D, o, id) || poeFila(D, o, id, { l: [], t: ag, p: {} }); acerta(D, o, ag, id);
     if (d.a === 'fn') {
       const R = typeof d.k === 'string' && Object.hasOwn(T.R, d.k) && T.R[d.k]; if (!R) return; if (!junto) return nao(z[1][0].toUpperCase() + z[1].slice(1) + ' de ' + D.n, 'Só o dono, os amigos e o grupo dele usam.');
-      const livre = T.fila - naFila(f) - soma(f.p); if (livre <= 0) return nao(z[2], 'Pegue o que já está pronto ou espere terminar.');
+      const pr = soma(f.p), livre = T.pronto ? pr >= T.pronto ? 0 : T.fila - naFila(f) : T.fila - naFila(f) - pr; if (livre <= 0) return nao(z[2], T.pronto && pr < T.pronto ? `Na fila cabem ${T.fila}. Espere uma terminar.` : 'Pegue o que já está pronto ou espere terminar.');
       const q = min(livre, max(1, min(T.fila, d.n | 0))); let n = 0; while (n < q && this.paga(c, R.c, !meu)) n++; if (!n) return nao('Falta material');
       if (!f.l.length) f.t = ag; const u = f.l[f.l.length - 1]; if (u && u[0] === d.k) u[1] += n; else f.l.push([d.k, n]); this.mis(j, 'f', [R.da || d.k], n * (R.q || 1));
     } else {

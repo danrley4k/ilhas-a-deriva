@@ -1,7 +1,11 @@
 {
-  "id": "2026-12-30-mare",
+  "id": "2026-12-30-armaduras",
   "t": [
-    "Conserto: a maré das ilhas do tesouro parava na tela quando você chegava perto",
-    "Conserto: a estrada da sua ilha não some mais"
+    "Quatro armaduras novas: cobre, ouro, diamante e do Colosso. Vestir as cinco peças dá um bônus",
+    "Minérios novos: cobre e diamante. O minério agora depende da ilha: fácil tem cobre, média tem ferro, difícil tem ouro, muito difícil e cavernas têm diamante",
+    "A forja mostra a barra de tempo e a fila, com até 10 esperando",
+    "Tempo na forja: cobre 1 minuto, ferro 5, ouro 15 e diamante 35",
+    "As caixas das ilhas podem trazer uma peça de armadura. Quanto mais difícil a ilha, melhor a peça e mais rara",
+    "A armadura do Colosso leva o Coração do Colosso"
   ]
 }

@@ -11,8 +11,8 @@ window.Ajuda = {
   corda: [['corda', 'Chegue perto de um animal sem dono e amarre. Ele vem atrás de você.'], ['cerca', 'Entre com ele na cerca e solte lá dentro. Agora ele é seu.'], ['jangada', 'Para trazer de outra ilha, a jangada precisa da vela (nível 2). Prenda a corda nela.']],
   mochila: [['mochila', 'A mochila passa de 20 para 30 lugares. Cada lugar leva até 20 itens iguais.']],
   machado2: [['bordo', 'É o único que corta o bordo, a árvore de folha vermelha.'], ['corta', 'Nas outras árvores, derruba na metade das batidas.']],
-  picareta2: [['minerio', 'Quebra as pedras com pontos de ferro, que ficam nas ilhas do tesouro.'], ['ouro', 'Também quebra as de ouro, na Ilha Gelada e no Vulcão Negro.']],
-  picareta3: [['obsid', 'É a única que quebra a obsidiana, os cristais roxos do Vulcão Negro.']],
+  picareta2: [['minerio', 'Quebra as pedras com pontos de ferro, que ficam nas ilhas de dificuldade média.'], ['ouro', 'Também quebra as de ouro, nas ilhas difíceis e nas cavernas.']],
+  picareta3: [['obsid', 'É a única que quebra a obsidiana, os cristais roxos do Vulcão Negro.'], ['diamante', 'E o diamante, nas ilhas muito difíceis e no fundo das cavernas.']],
   // combate
   lanca: [['luta', 'Com a arma na mão, chegue perto e ataque. Os bichos avisam antes de avançar: saia da frente e bata depois.']],
   espada: [['luta', 'Com a arma na mão, chegue perto e ataque. Os bichos avisam antes de avançar: saia da frente e bata depois.'], ['bigui', 'Toda arma gasta. Conserte na forja, aba Consertar.']],
@@ -43,8 +43,10 @@ window.Ajuda = {
   cais: [['cais', 'O cais fica na frente da sua ilha. Cada barco tem o seu lugar nele.'], [null, 'Com o nível 2 você chama o barco de volta. O nível 5 libera o segundo barco.']],
   // forja
   forja: [['forja', 'Escolha um lugar na sua ilha. Chegue perto para usar.'], ['fornoui', 'Ponha minério e troncos. Ela trabalha sozinha, e você volta para pegar.'], ['bigui', 'A aba Consertar arruma e melhora ferramentas, armas e roupas.']],
-  barra: [['minerio', 'Pegue minério de ferro nas ilhas do tesouro, com a picareta de ferro.'], ['fornoui', 'Na forja, 2 minérios e 2 troncos viram 1 barra em 1 minuto.'], ['caixa', 'Sem minério? O metal das caixas também serve: 3 metais fazem 1 barra.']],
-  barrao: [['ouro', 'O minério de ouro está na Ilha Gelada e no Vulcão Negro. Precisa da picareta de ferro.'], ['fornoui', 'Na forja, 2 minérios e 3 troncos viram 1 barra de ouro.']],
+  barra: [['minerio', 'Pegue minério de ferro nas ilhas de dificuldade média, com a picareta de ferro.'], ['fornoui', 'Na forja, 2 minérios e 2 troncos viram 1 barra em 5 minutos.'], ['caixa', 'Sem minério? O metal das caixas também serve: 3 metais fazem 1 barra.']],
+  barrao: [['ouro', 'O minério de ouro está nas ilhas difíceis e nas cavernas. Precisa da picareta de ferro.'], ['fornoui', 'Na forja, 2 minérios e 3 troncos viram 1 barra de ouro em 15 minutos.']],
+  barcobre: [['cobre', 'O minério de cobre está nas ilhas fáceis. A picareta de pedra já quebra.'], ['fornoui', 'Na forja, 2 minérios e 2 troncos viram 1 barra em 1 minuto.']],
+  brilhante: [['diamante', 'O diamante está nas ilhas muito difíceis e no fundo das cavernas. Precisa da picareta de ouro.'], ['fornoui', 'Na forja, 1 diamante e 5 troncos viram 1 diamante lapidado em 35 minutos.']],
   aco: [['fornoui', 'Na forja, 2 barras de ferro e 5 troncos viram 1 placa de aço em 3 minutos.'], ['cais', 'Vai nos últimos níveis do barco, do cais e do farol.']],
   prego: [['fornoui', 'Na forja, 1 barra de ferro faz 6 pregos.'], ['bigui', 'Com tábuas e pregos, a ferramenta comum vira incomum.']],
   bala: [['fornoui', 'Na forja, 1 barra de ferro e 1 tronco fazem 2 balas.'], ['canhao', 'Cada tiro de canhão gasta 1 bala e 1 pólvora, da sua mochila ou do baú do navio.']],
@@ -69,8 +71,10 @@ window.Ajuda = {
   fruta: [['arbusto', 'Vem dos arbustos.']],
   metal: [['caixa', 'Abra as caixas das ilhas do tesouro. Os piratas também deixam cair.']],
   perola: [['caixa', 'Está nas caixas. As ilhas com mais pontos no mapa têm mais.'], ['cava', 'Com sorte, também sai do chão com a pá.']],
-  ferro: [['minerio', 'Quebre as pedras com pontos cor de ferrugem, nas ilhas do tesouro. Precisa da picareta de ferro.']],
-  ouro: [['ouro', 'Quebre as pedras com pontos dourados, na Ilha Gelada e no Vulcão Negro. Precisa da picareta de ferro.']],
+  ferro: [['minerio', 'Quebre as pedras com pontos cor de ferrugem, nas ilhas de dificuldade média. Precisa da picareta de ferro.']],
+  cobre: [['cobre', 'Quebre as pedras com manchas verdes, nas ilhas fáceis. A picareta de pedra já quebra.']],
+  diamante: [['diamante', 'Quebre as pedras escuras com cristais claros, nas ilhas muito difíceis e no fundo das cavernas. Precisa da picareta de ouro.']],
+  ouro: [['ouro', 'Quebre as pedras com pontos dourados, nas ilhas difíceis e nas cavernas. Precisa da picareta de ferro.']],
   obsidiana: [['obsid', 'São os cristais roxos do Vulcão Negro. Só a picareta de ouro quebra.']],
   enxofre: [['negra', 'Quebre as pedras pretas do Vulcão Negro com a picareta. Nem toda pedra dá enxofre: quebre várias.'], [null, 'Os vulcões do meio do mapa são os menos difíceis: têm 2 pontos amarelos.']],
   bordo: [['bordo', 'É a árvore de folha vermelha, na Ilha da Mata e na Ilha Gelada. Só o machado de ferro corta.'], ['muda', 'Com a pá, tire uma muda dela e plante na sua ilha.']],
@@ -78,4 +82,4 @@ window.Ajuda = {
   carne: [['animal', 'Vem dos animais. Asse na fogueira antes de comer: cura mais.']],
   la: [['corda', 'Leve uma ovelha para a sua ilha. Quando a lã crescer, chegue perto e tosquie.']]
 };
-{ const A = window.Ajuda; for (const k of ['colete', 'luvas', 'calca', 'botas', 'armadura', 'armadura2']) A[k] = A.capacete; }
+{ const A = window.Ajuda; for (const k of ['colete', 'luvas', 'calca', 'botas', 'armadura', 'armadura2']) A[k] = A.capacete; if (window.Mundo) for (const q in Mundo.METAIS) for (const k of Mundo.pecasM(q)) A[k] = A.capacete; }
