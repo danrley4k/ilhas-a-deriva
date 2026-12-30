@@ -1,12 +1,12 @@
 {
- "n": 549,
- "nome": "0.32.0",
+ "n": 550,
+ "nome": "0.33.0",
  "base": 5,
- "arq": "pacotes/549.pck",
- "tam": 20808792,
- "sha": "733b0699b2aafe1b12563d467151a616b5c194fb3a03fa1108a731f271c09168",
- "ass": "v5Q2tcEOlKNQEsXBZc5SsNZlZCrpUvK60x2jN0Y9Qzq/e798nuaV7Ir7GubJusAN2UB7hNOInHTYfdG62e4uhOSQen9uGh6TzXqg0B9rHDTtexePBKxxe6GlRqi/mM6fESZl12UNqc2bqlfwRlhFhSNaWe+08u3eOLrGsnyayqB2what68vFfMVdVbCaQG/PdSXYk6bTCJ05K6eZORsJEUTTVJceXMxoBYVQADYBi1h4jk7WKAACDSS69TbEt4rcPZLi0cm5OolV2neXWZvgn/EUZh2Wn39eOXRM8m3DyOdeYAav25skSoG0tsFE4wgw+eGztiVbB43qfbXMu55Hww==",
+ "arq": "pacotes/550.pck",
+ "tam": 20815972,
+ "sha": "358ec0eef98739ee9b6272fa63d800c3bcb78a685acac694f70f572c36909be1",
+ "ass": "xM1HaSXo8kxhyZiw1aeu6kC1oSC+8l4g0n6evrnM3gxrg5M6QF5kjUt/5jVnN/fRg0PHJnLZR+VQ4z4TRkiFkyNKXyfO3ZdnGkeB672QU5y+I/Abf8nrp8i7hS/UrNjQkTvHxbeEqK1bGLL6GnPzh7d1TnFBRu5WAFkK6ayRovs8BjFaBc3C1cXVew8otslLnfzAJUs5zxV4dLfIHNcCO8iqF0QlEw4r7Ks2lOA1yQD5NpravFQgy3mP0oCtuXXmU4bpB8OU2ULoP3Zk+1UA8ByJHE8J7BttraIb/PLD/pqagS+2rsxv+OVtQmYQlZp33tMbzHNPVDj+GMyE6DPxAw==",
  "p": 74,
  "livre": true,
- "txt": "Seu personagem agora sente o clima: treme no frio, se protege da chuva, sai da água pingando e faz gestos quando parado."
+ "txt": "Parede destruída pelos piratas agora desaba em pedaços."
 }
