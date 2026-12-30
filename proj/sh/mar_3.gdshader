@@ -44,7 +44,7 @@ void vertex(){float cr_=0.0;vec4 w=MODEL_MATRIX*vec4(VERTEX,1.0);vec2 p=w.xz,g,O
 // convés seco: até 3 barcos com onda alta (barcos.gd). uSeA: x, z, seno e cosseno do rumo; uSeB: meia largura, meio comprimento, altura do convés, 1 se tem proa; uSeC: inclinação. uCas e uCaT: o porão em que a pessoa está
 uniform float uSec=0.0;uniform vec4 uSeA[3];uniform vec4 uSeB[3];uniform vec2 uSeC[3];uniform vec4 uCas;uniform vec2 uCaT=vec2(0.0);
 bool noSeco(vec3 w){for(int i=0;i<3;i++){if(float(i)>=uSec)break;vec4 A=uSeA[i],B=uSeB[i];vec2 q=w.xz-A.xy,r=vec2(q.x*A.w-q.y*A.z,q.x*A.z+q.y*A.w);float h=r.y/B.y,l=B.x*1.02;if(B.w>0.5&&h>0.28)l*=sqrt(max(0.0,1.0-(h-0.28)*(h-0.28)*1.93));if(abs(h)<1.02&&abs(r.x)<l&&w.y>B.z+r.x*uSeC[i].y+r.y*uSeC[i].x-0.10)return true;}return false;}
-void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*uCas.z+q.y*uCas.w);float h=r.y/uCaT.y;if(h>-0.86&&h<0.74&&abs(r.x)<uCaT.x*(h>0.28?sqrt(1.0-(h-0.28)*(h-0.28)*1.93):1.0))discard;}if(uSec>0.5&&noSeco(vW))discard;float dist=distance(CAMERA_POSITION_WORLD,vW);vec3 v=(CAMERA_POSITION_WORLD-vW)/dist,n=vO;vec2 p=vW.xz;float d0=-alt(p),d=vW.y+d0,vy=vW.y/(1.0+(2.4+1.6*0.0)*smoothstep(3.0,11.5,d0));if(d<-0.55)discard;float q=vQ,pt=1.0-smoothstep(10.0,75.0,dist),nv=smoothstep(FOGD.x,FOGD.y,dist);
+void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z,q.x*uCas.z+q.y*uCas.w);float h=r.y/uCaT.y;if(h>-0.86&&h<0.74&&abs(r.x)<uCaT.x*(h>0.28?sqrt(1.0-(h-0.28)*(h-0.28)*1.93):1.0))discard;}if(uSec>0.5&&noSeco(vW))discard;float dist=distance(CAMERA_POSITION_WORLD,vW);vec3 v=(CAMERA_POSITION_WORLD-vW)/dist,n=vO;vec2 p=vW.xz;float d0=-alt(p),d=vW.y+d0,vy=vW.y/(1.0+(2.4+1.6*g_tmp.x)*smoothstep(3.0,11.5,d0));if(d<-0.55)discard;float q=vQ,pt=1.0-smoothstep(10.0,75.0,dist),nv=smoothstep(FOGD.x,FOGD.y,dist);
  // dp: quanto de água a vista atravessa. De lado a água fica mais cheia, e o fundo não aparece cortado
  float dp=d*clamp(0.62/max(v.y,0.04),1.0,6.0),qf=0.0,qh=0.0,bd=1.0;vec2 pf=p;
  // a crista cresce ao chegar no raso, vira espuma e, depois que sobe na areia, deixa a renda se desfazendo
@@ -66,7 +66,7 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
  // ondas miúdas de verdade (ondas.gd), em três tamanhos: 24 m, 5,6 m e 1,3 m. O tempo de cada um anda com a raiz do tamanho, como no mar
  float lj=1.0-smoothstep(40.0,300.0,dist),pe=1.0-smoothstep(5.0,38.0,dist);vec4 o1=texture(uS,vec3(p/24.0,g_t*0.125));vec2 g=(o1.rg-0.5)*mix(0.45,0.85,lj);if(lj>0.01){vec2 g2=texture(uS,vec3(vec2(p.x*0.82+p.y*0.57,p.y*0.82-p.x*0.57)/5.6,g_t*0.25875)).rg-0.5;g+=vec2(g2.x*0.82-g2.y*0.57,g2.x*0.57+g2.y*0.82)*0.95*lj;}
  if(pe>0.01){vec2 g3=texture(uS,vec3(vec2(p.x*0.91-p.y*0.42,p.y*0.91+p.x*0.42)/1.3,g_t*0.5375)).rg-0.5;g+=vec2(g3.x*0.91+g3.y*0.42,g3.y*0.91-g3.x*0.42)*0.90*pe;}
- g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);g+=ag.xy*smoothstep(-0.02,0.10,d);float som=1.0-nuvem_(p);
+ if(g_mol.z>0.02&&dist<30.0){vec3 a_=(anelC(p*1.7,g_t*1.5)+anelC(p*2.5+5.3,g_t*1.8))*g_mol.z*(1.0-smoothstep(14.0,30.0,dist));g-=a_.xy*0.42;}g+=ar*0.55;g*=0.35+0.65*smoothstep(0.0,2.2,d);g+=ag.xy*smoothstep(-0.02,0.10,d);float som=1.0-nuvem_(p);
  // a face da onda que olha para longe fica escondida atrás da crista: a inclinação para lá é segurada, aos poucos, pelo tanto que a vista vem de cima
  vec2 il=vec2(n.x-g.x,n.z-g.y);{float vl=max(length(v.xz),0.001);vec2 vh=v.xz/vl;float li=v.y/vl*0.75+0.015,t=-dot(il,vh);if(t>0.0)il+=vh*(t-li*t/(t+li));}
  n=normalize(vec3(il.x,1.0,il.y));float nd=dot(n,v);nd=0.5*(nd+sqrt(nd*nd+0.012));float fr=0.02+0.98*pow(1.0-min(nd,1.0),4.2)/1.35;fr=min(fr/(1.0+0.5*smoothstep(20.0,300.0,dist)),0.86)*(1.0-0.45*ae);
@@ -78,7 +78,7 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
  // onde houve espuma a água fica cheia de ar: mais clara e leitosa
  c=mix(c,vec3(0.14,0.56,0.55),ae*0.42);ab=max(ab,ae*0.55);c*=(0.88+0.24*q)*(1.0-0.17*rj);
  c*=(0.46+0.62*max(dot(n,SOL),0.0))*(0.52+0.48*som)*mix(0.16,1.0,g_luz.x);c+=vec3(0.015,0.34,0.27)*sss*g_luz.x*(0.5+1.1*o1.b)*mix(1.0,0.45,smoothstep(3.0,9.0,d))+vec3(0.0,0.17,0.14)*qh*g_luz.x;
- vec3 hf=normalize(g_ast+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,mix(1.9,5.0,g_luz.x));
+ vec3 hf=normalize(g_ast+v);float nh=max(dot(n,hf),0.0),ru=mix(0.10,0.26,smoothstep(8.0,260.0,dist)),r2=ru*ru,dn=nh*nh*(r2-1.0)+1.0,sp=r2/(3.14*dn*dn)*(0.05+0.95*pow(1.0-max(dot(v,hf),0.0),5.0));sp=min(sp*1.1,mix(1.9,5.0,g_luz.x))*(1.0-0.45*g_mol.z);
  // o caminho de luz é o reflexo do próprio sol ou da lua: só existe no pedaço de mar de onde eles são vistos. Com nuvem na frente some de vez, e não só enfraquece como a sombra
  float ve=g_nu.z>0.01?clamp(som-(1.0-som)*(1.0-g_nu.z)/g_nu.z,0.0,1.0):1.0;ve*=ve*(g_poe.w>0.5?1.0:g_poe.z);
  vec3 lu=SOLU*sp*mix(1.7,1.0,g_luz.x)*(1.0+0.5*g_luz.y)*ve;float a=mix(ab,1.0,fr);
@@ -86,6 +86,9 @@ void fragment(){if(uCaT.x>0.0){vec2 q=vW.xz-uCas.xy,r=vec2(q.x*uCas.w-q.y*uCas.z
 
  c+=vec3(0.015,0.13,0.12)*vCr*(1.0-f)*g_luz.x;
  // a mancha da luz do farol: acende a cor da água e faz as ondas miúdas brilharem
+ // tempo fechado: a água escurece e perde a cor
+ if(g_tmp.x>0.01)c*=1.0-0.40*g_tmp.x*(1.0-0.55*f);
+ if(g_mol.w>0.01){float l_=dot(c,vec3(0.30,0.55,0.15));c=mix(c,vec3(l_)*vec3(0.80,1.02,1.10),g_mol.w*0.46)*(1.0-0.12*g_mol.w);}
  // neblina de manhã, deitada na água: rala de cima, fechada ao longe
  if(g_luz.z>0.01){float w=texture(uN,p*0.0105+g_t*vec2(0.0014,-0.0010)).a;
   w=w*0.62+texture(uN,p*0.031-g_t*vec2(0.0021,0.0008)).a*0.38;

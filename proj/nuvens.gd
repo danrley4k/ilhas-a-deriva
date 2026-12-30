@@ -7,7 +7,7 @@ var qds:=[];var of:=[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO];var A:=0;var B:=1;v
 var pq:=SubViewport.new();var mr:ShaderMaterial=null;var ps:=SubViewport.new();var ms:ShaderMaterial=null;var tR:=0;var ceu:ShaderMaterial=null;var parado:=false;var chaos:=[]
 # onde o vento já levou as nuvens, vistas de onde a pessoa está. Sai do relógio do servidor: duas pessoas veem o mesmo céu
 func desl(t:float)->Vector2:var c=jogo.cam.position;return Vector2(fposmod(t*VEL*.848+c.x,REP),fposmod(t*VEL*.53+c.z,REP))
-func cobre(t:float)->float:return float(jogo.args.get("cob",.295+.06*sin(t*TAU/1860)+.04*sin(t*TAU/743)))
+func cobre(t:float)->float:return float(jogo.args.get("cob",.295+.06*sin(t*TAU/1860)+.04*sin(t*TAU/743)))+.24*jogo.cl.nu      # com o céu fechado, mais nuvem
 func tempo()->float:return jogo.rd.agora()+float(jogo.args.get("nt",0))
 static func volta(v:Vector2)->Vector2:return Vector2(wrapf(v.x,-REP/2,REP/2),wrapf(v.y,-REP/2,REP/2))
 static func tex3(b:PackedByteArray,i:int,w:int,h:int,p:int)->ImageTexture3D:

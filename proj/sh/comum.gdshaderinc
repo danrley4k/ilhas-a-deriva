@@ -1,5 +1,7 @@
 // contas de cor e de luz iguais às do jogo no navegador (three.js r160)
 global uniform float g_t;
+// o tempo (clima.gd). g_mol: x quanto está molhado, y o brilho de água (só na Alta), z os pingos na água, w o céu fechado. g_tmp: x a força da tempestade, y o arco-íris, z a chuva no chão
+global uniform vec4 g_mol;global uniform vec4 g_tmp;
 // a luz da hora do dia (dia.gd põe os valores; antes eram números fixos). As cores já vêm em luz linear
 global uniform vec3 g_sol;      // de onde vem a luz: o sol ou a lua
 global uniform vec3 g_solc;     // cor da luz x força
@@ -55,7 +57,15 @@ float nuvem_(vec2 p){if(g_nu.z<=0.0)return 0.0;vec2 q=p-g_nu.xy;return textureLo
 #endif
 // nu: quanto a nuvem tapa o sol ali. A luz do sol some, e a do céu fica: tudo fica mais igual, e a sombra das coisas quase desaparece
 // alb: cor; emi: luz própria; n: para onde a face olha; l: sol (os dois na câmera); so: 1 no sol e 0 na sombra; h: o quanto olha para cima; d: distância
-mediump vec3 fecha(mediump vec3 alb,mediump vec3 emi,mediump float nl,mediump float so,mediump float h,float d,mediump float nu){
+// mo: o quanto está molhado; bm: a beirada vista de lado, onde a água brilha. O chão (SECO) cuida do molhado dele
+#ifdef SECO
+#define fecha(a,e,nl,so,h,d,nu) fechaM(a,e,nl,so,h,d,nu,0.0,0.0)
+#else
+#define fecha(a,e,nl,so,h,d,nu) fechaM(a,e,nl,so,h,d,nu,g_mol.x,1.0-min(abs(dot(NORMAL,VIEW))*1.25,1.0))
+#endif
+mediump vec3 fechaM(mediump vec3 alb,mediump vec3 emi,mediump float nl,mediump float so,mediump float h,float d,mediump float nu,mediump float mo,mediump float bm){
+	// molhado: o que olha para cima escurece mais, e na Alta reflete um pouco do céu
+	if(mo>0.004){mediump float cm=clamp(h*0.75+0.45,0.0,1.0)*mo;alb*=1.0-0.26*cm;if(g_mol.y>0.004){bm*=bm;emi+=mix(HOR,TOP,0.35)*cm*(0.010+0.16*bm*bm);}}
 	// na sombra a luz do céu também cai, como no jogo
 	mediump vec3 lc=CHAOC,lu=CEUC,ls=SOLC;mediump vec3 am=mix(lc,lu,0.5*h+0.5)*mix(mix(vec3(0.47,0.53,0.63),vec3(1.0),so*smoothstep(-0.45,0.40,nl)),vec3(0.86,0.89,0.93)*(0.82+0.18*so),nu*0.75);
 	mediump vec3 c=aces(alb*RPI*(ls*(max(nl,0.0)*so*(1.0-nu))+am)+emi);

@@ -14,6 +14,8 @@ vec3 comNuvens(vec3 c,vec3 d,float s,float mi,out float tapa){tapa=0.0;
 	{vec3 x=max(k-0.70*a,vec3(0.0));k=min(k,vec3(0.70*a))+0.36*a*(vec3(1.0)-exp(-x/(0.42*a+0.001)));}
 	// contorno de prata: a luz que passa reto pela beirada fina
 	k+=lz*n.r*max(min(fr,9.0)-1.3,0.0)*mix(0.42,0.16,dia);
+	// tempo fechado: cinzentas, e na tempestade escuras
+	if(g_mol.w>0.01){float l_=dot(k,vec3(0.3,0.55,0.15))/max(a,0.001);k=mix(k,l_*a*mix(vec3(0.42,0.47,0.55),vec3(0.66,0.70,0.76),n.b),g_mol.w*0.85);k*=1.0-0.52*g_tmp.x;}
 	a*=smoothstep(0.0,0.025,d.y);k*=smoothstep(0.0,0.025,d.y);return c*(1.0-a)+mix(c*a,k,1.0-exp(-d.y*d.y*10.0-d.y*8.5));}
 // a cor do céu limpo, com o fogo do nascente e do poente
 vec3 ceuLimpo(vec3 d,float s,float y){vec3 c=mix(HOR,TOP,pow(smoothstep(0.0,0.5,y),0.62))+SOLU*pow(max(s,0.0),7.0)*0.1;

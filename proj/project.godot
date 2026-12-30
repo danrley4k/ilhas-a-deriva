@@ -58,6 +58,8 @@ g_ast={"type":"vec3","value":Vector3(-0.2058135,0.8949895,-0.395771)}
 g_luz={"type":"vec4","value":Vector4(1,0,0,1.8666667)}
 g_poe={"type":"vec4","value":Vector4(-0.46,-0.88,0,1)}
 g_nev={"type":"vec4","value":Vector4(90,560,0.05,0.15)}
+g_mol={"type":"vec4","value":Vector4(0,0,0,0)}
+g_tmp={"type":"vec4","value":Vector4(0,0,0,0)}
 
 [importer_defaults]
 texture={

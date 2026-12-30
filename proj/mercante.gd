@@ -141,7 +141,7 @@ func monta()->void:
 	bo=mi.call(self,(c if p else a).b,Casas.mt(Q),0,330);bo.position=Vector3(N.x,0,N.z)
 func quadro(dt:float)->void:
 	var mw_=clampf(mw+(dt if f else -dt)*.72,0,1);if mw_!=mw:
-		mw=mw_;Mundo.calmo=mw;for m in jogo.aguas():m.set_shader_parameter("uMa",Vector4(.82,0,0,mw))
+		mw=mw_;Mundo.calmo=mw;for m in jogo.aguas():m.set_shader_parameter("uMa",Vector4(jogo.M.uma,0,0,mw))
 	if melD!=null and Time.get_ticks_msec()>=melP:var d=melD;melD=null;melP=0;efeito(d);jogo.som("vence" if d.get("ok") else "quebrou");jogo.rg.faz(["melou",d])
 	elif melP and Time.get_ticks_msec()>melP+2900:melP=0;jogo.rg.faz(["melou",null])
 	if f==0:
