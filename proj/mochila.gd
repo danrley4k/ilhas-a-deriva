@@ -9,11 +9,11 @@ func abre()->void:
 	if jogo.estado!="jogo" or jogo.carr:return
 	if ab:fecha();return
 	jogo.rd.manda({"a":"w"})
-func abre_bau(q:int)->void:BQ=q;CX=null;mostra();jogo.som("bau")
+func abre_bau(q:int)->void:BQ=q;CX=null;og=false;mostra();jogo.som("bau")
 func mostra()->void:ab=true;men=null;dr=null;visible=true;jogo.vel=0;ui().joy=Vector2.ZERO;monta();ui().pai.queue_redraw();ui().med.queue_redraw()
 func fecha()->void:
 	if not ab:return
-	ab=false;visible=false;men=null;dr=null;jogo.som("fechaJ");if CX:jogo.rd.manda({"a":"cf"})
+	ab=false;og=false;visible=false;men=null;dr=null;jogo.som("fechaJ");if CX:jogo.rd.manda({"a":"cf"})
 	CX=null;ui().pai.queue_redraw();ui().med.queue_redraw()
 # o servidor mostra o que há na caixa, no chão ou no baú do barco
 func chega(d:Dictionary)->void:
@@ -56,6 +56,16 @@ func defesa()->float:
 	for i in P.size():var n=int(rp[i]) if rp.length()>i else(5 if f.get("armadura2") else 4 if f.get("armadura") else 1 if f.get("colete") else 0) if i==2 and rp=="" else 0;s*=float(P[i][n])
 	return 1-s
 # ───────── o desenho da janela: escolhe as colunas e o lado do quadrado para nada rolar
+# "Organizar": os três jeitos do navegador (bauOg/ogL), com o baú aberto
+const ORGANIZA=[["mochila","Guardar no lugar certo","Leva o que está na mochila para o baú que já tem aquilo."],["bau","Juntar iguais aqui","Traz dos outros baús tudo que este já tem."],["organiza","Separar tudo por tipo","Mexe em todos os baús da ilha: madeira em um, minério em outro, comida em outro."]]
+var og:=false
+func monta_og()->void:
+	var u=ui();var w=minf(460.0,u.LW-16);var al:=84.0 if u.quebra(u.fr,ORGANIZA[2][2],13,w-100).size()>2 else 74.0;var h:=58.0+3*(al+8);cx=Rect2((u.LW-w)/2,maxf(4,(u.LH-h)/2),w,h);var x=cx.position.x+14;var y=cx.position.y+10
+	its=[{"tp":"tit","r":Rect2(x,y,w-28,40),"t":"Organizar baús"},{"tp":"x","r":Rect2(cx.end.x-54,y,40,36),"f":func():og=false;jogo.som("clique");monta()}];y+=44
+	for i in 3:
+		var v:int=i+1;its.append({"tp":"og","r":Rect2(x,y,w-28,al),"i":ORGANIZA[i][0],"t":ORGANIZA[i][1],"s":ORGANIZA[i][2],"f":func():jogo.rd.manda({"a":"og","v":v,"b":BQ});jogo.som("pega");og=false;monta()});y+=al+8
+	men=null;queue_redraw()
+func abre_og()->void:og=true;jogo.som("abreJ");monta()
 func monta()->void:
 	if not ab:return
 	var u=ui();var W=u.LW-12;var H=u.LH-12;var pe=W<H*.92;var g=5.0;var C=co();var so_=so();var f=C.F();its=[];if BQ!=0 and CX==null and not jogo.J.get("bs",[]).any(func(b):return int(b[0])==BQ):BQ=0
@@ -78,6 +88,10 @@ func monta()->void:
 	its.append({"tp":"tit","r":Rect2(x,y,L,cab),"t":"Mochila" if so_ else CX.n if CX else "Baú"});its.append({"tp":"x","r":Rect2(cx.end.x-pd-40,y,40,36),"f":fecha})
 	if not so_:
 		for i in 3:its.append({"tp":"q","t":str([1,5,20][i]),"on":quanto==[1,5,20][i],"r":Rect2(cx.end.x-pd-40-10-(3-i)*40,y+2,38,32),"f":func():quanto=[1,5,20][i];jogo.som("clique");monta()})
+	# Organizar, no alto da janela (só no baú da ilha com dois ou mais)
+	if not so_ and CX==null and jogo.J.get("bs",[]).size()>=2:
+		var fim:float=cx.end.x-pd-178.0;var cheio:float=u.larg(u.fb,"Organizar",13)+36;var lb:=cheio if fim-cheio>=x+2+u.larg(u.ft,"Baú",23)+10 else 34.0
+		its.append({"tp":"ogb","r":Rect2(fim-lb,y+3,lb,30),"t":lb>34,"f":abre_og})
 	y+=cab
 	# o que está vestido e o que está na mão
 	var rE=Rect2(x,y,L,qe*2+g+16) if pe else Rect2(x,y,ew,hc);its.append({"tp":"pnE","r":rE});var bx=rE.end.x-8-(qe*3+g*2) if pe else x+9;var by=y+8 if pe else y+PT
@@ -100,11 +114,12 @@ func monta()->void:
 			else:its.append({"tp":"vz","r":r})
 	pn.call(x,y,L if pe else cx.end.x-pd-x-(10+wO if nO else 0.0),hM if pe else hc,1,"Mochila","%d de %d lugares"%[c,m],vM,nM,me[2],c>=m)
 	if nO:
-		var ox=x if pe else cx.end.x-pd-wO;var oy=y+hM+8 if pe else y;var sb=soma(outro());var t="Baú · %d de %d"%[usados_(outro()),int(CX.m)] if jb else ("Caixa" if CX.n=="Caixa" else "Mochila caída") if CX else nome_b();pn.call(ox,oy,L if pe else wO,hO if pe else hc,0,t,"" if CX else "%d/%d"%[sb,int(Coleta.T.BAU_CABE)],vO,ceili(maxf(nO,1)/float(me[3]))*me[3],me[3],not CX and sb>=Coleta.T.BAU_CABE)
+		var ox=x if pe else cx.end.x-pd-wO;var oy=y+hM+8 if pe else y;var sb=soma(outro());var t="Baú · %d de %d"%[usados_(outro()),int(CX.m)] if jb else ("Caixa" if CX.n=="Caixa" else "Mochila caída") if CX else nome_b();var cont="" if CX else "%d/%d"%[sb,int(Coleta.T.BAU_CABE)];pn.call(ox,oy,L if pe else wO,hO if pe else hc,0,t,cont,vO,ceili(maxf(nO,1)/float(me[3]))*me[3],me[3],not CX and sb>=Coleta.T.BAU_CABE)
 	# a barra, a dica e os botões
 	x=cx.position.x+pd;y=cx.end.y-rod-2;var wb=s0*5+g*4+8;var bb=Rect2(cx.get_center().x-wb/2 if pe else x,y+(4 if pe else 5),wb,s0+8);its.append({"tp":"bb","r":bb});for i in 5:its.append({"tp":"sl","i":i,"r":Rect2(bb.position.x+4+i*(s0+g),bb.position.y+4,s0,s0)})
 	var bw=0.0;for b in bts:bw+=u.larg(u.fb,b.t,14)+34
 	var by_=bb.end.y+26+4 if pe else y+10;var bx_=cx.get_center().x-(bw-10)/2 if pe else cx.end.x-pd-bw+10;for b in bts:var z=u.larg(u.fb,b.t,14)+24;its.append({"tp":"bt","t":b.t,"on":b.on,"fo":b.fo,"f":b.f,"r":Rect2(bx_,by_,z,38)});bx_+=z+10
+	if og and CX==null:monta_og();return
 	its.append({"tp":"dz","r":Rect2(x,bb.end.y+3,L,24) if pe else Rect2(bb.end.x+12,y+4,cx.end.x-pd-bw-bb.end.x-20,54)});if men and op(men).is_empty():men=null
 	queue_redraw()
 	for o in its:
@@ -153,6 +168,10 @@ func _draw()->void:
 				var al=dr!=null and dr.has("l") and dr.l!=o.l and r.has_point(pE);u.caixa(self,r,Color(1,1,1,.14 if al else .07),15,AR if al else Color(0,0,0,0),2);u.texto(self,u.ft,r.position+Vector2(9,21),o.t,17,Color("ff9d7a") if o.ch and not o.l else AR);u.texto(self,u.fb,Vector2(r.end.x-9-u.larg(u.fb,o.d,13),r.position.y+20),o.d,13,Color("ffb4a1") if o.ch else TX)
 				if o.e>=0:u.caixa(self,Rect2(r.position.x+9,r.position.y+26,r.size.x-18,3),Color(1,1,1,.14),1.5);if o.e>.01:u.caixa(self,Rect2(r.position.x+9,r.position.y+26,(r.size.x-18)*o.e,3),CO if o.ch else Color("5fd0e6"),1.5)
 			"vz":u.caixa(self,r,Color("00161f",.28),r.size.x*.21)
+			"ogb":u.caixa(self,r,CO,9);u.poe_ico(self,"organiza",Rect2(r.position.x+8,c.y-9,18,18));if o.t:u.texto(self,u.fb,Vector2(r.position.x+29,c.y+5),"Organizar",13,TX)
+			"og":
+				u.caixa(self,r,Color(1,1,1,.09),16);u.poe_ico(self,o.i,Rect2(r.position.x+13,c.y-18,36,36));u.texto(self,u.fb,Vector2(r.position.x+62,r.position.y+25),o.t,17,AR)
+				var l=u.quebra(u.fr,o.s,13,r.size.x-72).slice(0,3);for i in l.size():u.texto(self,u.fr,Vector2(r.position.x+62,r.position.y+43+i*14),l[i],13,TX)
 			"it":quad(o,r)
 			"ve":
 				if o.e:quad({"e":o.e,"l":1,"v":1},r)
@@ -166,7 +185,8 @@ func _draw()->void:
 			"sl":var k=co().BAR[o.i];u.pinta_sl(self,r,k,o.i,k!=null and k!="" and co().segura(k));if dr and r.has_point(pE):u.caixa(self,r,Color(0,0,0,0),r.size.x*.27,AR,3)
 			"bt":u.caixa(self,r,(CO if o.fo else Color(1,1,1,.14)) if o.on else Color(1,1,1,.07),12);u.texto(self,u.fb,c+Vector2(-u.larg(u.fb,o.t,14)/2,5),o.t,14,Color(TX,1.0 if o.on else .45))
 			"dz":
-				var l=u.quebra(u.fr,dica(),13,r.size.x);l=l.slice(0,3 if r.size.y>40 else 1 if r.size.x>400 else 2);var pe=r.size.y<40;for i in l.size():u.texto(self,u.fr,Vector2(c.x-u.larg(u.fr,l[i],13)/2 if pe else r.position.x,(r.position.y+12+i*14) if pe else c.y+4.5-(l.size()-1)*8+i*16),l[i],13,Color(TX,.9))
+				var fs:=13;var lp:=16.0;var l=u.quebra(u.fr,dica(),fs,r.size.x);if l.size()>3 and r.size.y>40:fs=11;lp=13.0;l=u.quebra(u.fr,dica(),fs,r.size.x)
+				l=l.slice(0,4 if r.size.y>40 else 1 if r.size.x>400 else 2);var pe=r.size.y<40;for i in l.size():u.texto(self,u.fr,Vector2(c.x-u.larg(u.fr,l[i],fs)/2 if pe else r.position.x,(r.position.y+12+i*14) if pe else c.y+4.5-(l.size()-1)*lp/2+i*lp),l[i],fs,Color(TX,.9))
 	if men:pinta_men()
 	if dr:var k=54.0;var r=Rect2(pE-Vector2(k,k)/2,Vector2(k,k));u.caixa(self,r,Color("0c4557"),14,AR,2);u.poe_ico(self,ico(dr),r.grow(-9))
 func ico(o:Dictionary)->String:return Coleta.ico_e(o.e) if o.get("e") else("m"+o.m if Coleta.T.MUDA.has(o.m) else o.m) if o.has("m") else str(o.get("k",""))
@@ -278,7 +298,7 @@ func move_i(o:Dictionary)->void:
 	jogo.rd.manda({"a":"cm","k":o.k,"d":o.l,"n":quanto} if CX else {"a":"mv","k":o.k,"d":o.l,"n":quanto,"b":BQ});jogo.som("pega")
 # ───────── o dedo
 func acha(p:Vector2):
-	for i in range(its.size()-1,-1,-1):if its[i].tp in["x","q","it","ve","mao","sl","bt"] and its[i].r.has_point(p):return its[i]
+	for i in range(its.size()-1,-1,-1):if its[i].tp in["x","q","it","ve","mao","sl","bt","ogb","og"] and its[i].r.has_point(p):return its[i]
 	return null
 func desce(p:Vector2)->void:
 	pE=p;ap={"p":p,"o":acha(p),"men":men!=null};if men:
@@ -302,7 +322,7 @@ func sobe(p:Vector2)->void:
 		return
 	if not o.r.grow(4).has_point(p):return
 	match o.tp:
-		"x","q":o.f.call()
+		"x","q","ogb","og":o.f.call()
 		"bt":if o.on:o.f.call()
 		"sl":var k=co().BAR[o.i];if k:fala(("Ferramenta" if k in Coleta.T.FERRA else Coleta.nome(k,co().inv(k)))+": arraste para fora para tirar da barra")
 		"ve","mao":

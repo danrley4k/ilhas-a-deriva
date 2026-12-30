@@ -282,10 +282,34 @@ func escolhe():
 		var dx=a.x-p.x;var dz=a.z-p.z;var d=sqrt(dx*dx+dz*dz);if d>2.3+al:continue
 		var f=(dx*fx+dz*fz)/maxf(d,.01);if f<(.55 if a.dn==1 else 0.0) and d>.7:continue
 		if d-f*1.5<md:md=d-f*1.5;m={"g":a,"x":a.x,"z":a.z,"r":.4}
-	return m
+	return m if m!=null else alvo_muro(al)
+# o trecho de muralha que o golpe pega: o mais perto, na frente; na própria ilha, na de amigo ou do grupo, nenhum (alvoMuro, no navegador)
+func alvo_muro(al:float):
+	var p:Vector3=jogo.pos
+	for I in jogo.M.viz:
+		var v:=Vector2(p.x-I.x,p.z-I.z)
+		if I.mur.is_empty() or v.length()>I.m.r*1.4 or nossa(I):continue
+		var q=null;var D:=2.1+al;var c_:=Vector2.ZERO
+		for t in I.mur:
+			if not I.mu.has(int(t.s)):continue
+			var c:=Geometry2D.get_closest_point_to_segment(v,Vector2(t.t[0],t.t[1]),Vector2(t.t[2],t.t[3]));var d:=c.distance_to(v)
+			if d<=D:D=d;q=t;c_=c
+		if q==null:continue
+		var X:float=I.x+c_.x;var Z:float=I.z+c_.y;var h:=Vector2(X-p.x,Z-p.z).length()
+		if h>.9 and((X-p.x)*sin(jogo.yaw)+(Z-p.z)*cos(jogo.yaw))/h<.1:continue
+		return {"mu":int(q.s),"I":I,"x":X,"z":Z,"r":.4}
+	return null
+func bate_muro(a:Dictionary)->void:
+	var p:Vector3=jogo.pos;var I=a.I;var s:int=a.mu;var al:=float(T.ESPEC.get(str(F().get("especial")),{}).get("al",0)) if arma()=="especial" else 0.0
+	if not I.mu.has(s) or Vector2(a.x-p.x,a.z-p.z).length()>3.4+al:return
+	jogo.rd.manda({"a":"mwb","i":I.i,"s":s,"w":arma()});var pe:bool=int(I.mu[s].nv)>1;jogo.som("pedra" if pe else "madeira")
+	var y:float=p.y+1.0
+	for c in(["a39c8c","857f72"] if pe else["a8764a","d2a878"]):jogo.br.ag.solta(a.x,y,a.z,Color(c),7,{"e":.5,"f":2.4,"vy":2.6,"g":-10,"s":.06,"v":.8})
+	colhi=[Vector3(a.x,y,a.z),p.y+.1,jogo.uT]
 func acerta()->void:
 	var a=alvo;if a==null or a.has("mira"):return
 	if a.has("arq"):jogo.arq.atira(a);return
+	if a.has("mu"):bate_muro(a);return
 	var p:Vector3=jogo.pos;var ag=jogo.br.ag
 	if a.has("lav"):
 		var h=jogo.M.chao_de(a.x,a.z,p.y+.3);var m={"a":a.lav,"x":Rede.r2(a.lx),"z":Rede.r2(a.lz)};if a.lav=="az":m.r=a.ry
