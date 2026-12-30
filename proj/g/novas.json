@@ -1,10 +1,5 @@
 [
 {
-"n": "0.6.3",
-"d": "29/12",
-"t": "Na sua ilha e no píer, a ilha vizinha não pesa mais: ela carrega por partes quando você sai para o mar. O medidor mostra o lugar certo de cada queda"
-},
-{
 "n": "0.6.4",
 "d": "29/12",
 "t": "Novo no menu: Exame completo, que mostra o que pesa no seu aparelho. O medidor completo agora diz quanto cada parte gasta e como está o processador"
@@ -198,5 +193,10 @@
 "n": "0.29.0",
 "d": "30/12",
 "t": "Agora toca música de perigo quando há pirata ou chefe por perto."
+},
+{
+"n": "0.30.0",
+"d": "30/12",
+"t": "Novo na tela: o botão de Atualizações, com o número do que você ainda não viu."
 }
 ]
