@@ -163,7 +163,7 @@ class Mar {
   aguentaLava(j, ag) { if (M.conjunto(j.conta.feitos) !== 'obsidiana') return false; if (!j.lvIni || ag - j.lvFim > 10e3) j.lvIni = ag; j.lvFim = ag; return ag - j.lvIni < M.LAVA_AG; }
   // o calor onde a pessoa está (0 a 1): na Ilha Gelada e na caverna, nada. cal e tet ficam guardados por um segundo
   calorDe(j, ag) {
-    if (ag > (j.calP || 0)) { j.calP = ag + 1000; const k = M.calorEm(ag / 1000), il = k > 0 && this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); j.cal = !(k > 0) || il && il.m.b === 'gelo' || M.naCava(j.x, j.z) >= 0 ? 0 : k; j.tet = j.cal > 0 && !!il && il.pc.size > 0 && M.tetoCasa(il.pc, floor((j.x - il.x) / 3), floor((j.z - il.z) / 3)); }
+    if (ag > (j.calP || 0)) { j.calP = ag + 1000; const k = M.calorEm(ag / 1000), il = k > 0 && this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); j.cal = !(k > 0) || il && il.m.b === 'gelo' || M.naCava(j.x, j.z) >= 0 ? 0 : k; j.tet = j.cal > 0 && !!il && il.pc.size > 0 && M.temTeto(il.pc, floor((j.x - il.x) / 3), floor((j.z - il.z) / 3)); }
     return j.cal;
   }
   sedeCal(j, ag) { return M.sedeX(this.calorDe(j, ag), j.tet, j.modo === 2); }
