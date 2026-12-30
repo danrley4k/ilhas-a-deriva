@@ -1,12 +1,12 @@
 {
- "n": 535,
- "nome": "0.19.0",
+ "n": 536,
+ "nome": "0.20.0",
  "base": 5,
- "arq": "pacotes/535.pck",
- "tam": 19429228,
- "sha": "7f082b020d0673f4d53acd87e6104e5036689b90d07dbf2d50d07691de8058f0",
- "ass": "cCVANK3kcHB/pbRq57lH0+dQUciK9vae1ziAo8u46nHEk0CBsRoTcgrSm/jacoLzUfKfBbktQF4KWE0pHRGLjWUvPNdL8RJqFOi6fOs9eLLPcI+9prnutoFz3RvOSDoxXsA9faeNWeoVsP3MbQmBchCGK5AZHfJMIgDEL58LGW++JmXN5gcg5VS0VWLyO6rJv1FWdEc/ZTfGYV9VQljgoQmuCQglSKlH7/m7l1BRjQlnuDguJICchgqC/egbTP9eww6FtXUPzAZhJaH41XAl3ON1G87ySRhal3uMGnExMG8IG77Xl0kO7ZlgOOhAECyDB5ihimgi7/BoXi5Y/DWNMQ==",
+ "arq": "pacotes/536.pck",
+ "tam": 19458936,
+ "sha": "ae0ad013664a2fe49a3d5a0af0d19212087a76d5f23899a76db4203ba02f4fc0",
+ "ass": "iZvpBIKufVN2R0vVIoGcjNz+QShEwvEihC5h+HaDW+ovet5vUd6KbJnDIVgByrZgxEu0bmn1Dn0i0mfDbEcgrHy7WXMWOueG302RE84ktTFthiAFoX5CvrP9iBh99blcpsg/7D/hAO5RVqAi1HZUFPEZJHrfh+tsORSusN3eaODiKNKGua3xyS7O2tGrdZRyerGN1sitcx+/ilAPayflEjmalO8pfiCTM+DEHmLBsz7BBQZGU2EBz4RowmnF+EiLp6HHDZHgHQMtShIQSPUi/QdKV8z1u/Ef4Mut7OmKD7q+SSFwZVeDeLHF3QY9E7/3VIXB4lpknWaUvmCHfiaMmQ==",
  "p": 74,
  "livre": true,
- "txt": "Mapa pequeno e mapa grande do mar, o barco vai sozinho ate a ilha marcada, ilhas de evento, vigia do farol e as missoes"
+ "txt": "Amigos, grupo, perfil, ranking e morar junto. Toque em uma pessoa para escolher"
 }
