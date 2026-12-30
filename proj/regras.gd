@@ -79,11 +79,13 @@ func conta(tudo:bool)->Dictionary:
 	if I==null:
 		if visto.has("m"):visto.erase("m");e.m=null
 	else:
-		var l=I.lar.l if I.lar else [];var a=[I.i,I.rm,I.rg,I.nV,l.size(),I.mu.hash(),str(I.d.get("f") if I.d else 0),I.sink>.02];var v=visto.get("m")
+		var l=I.lar.l if I.lar else [];var a=[I.i,I.rm,I.rg,I.nV,l.size(),I.mu.hash(),str(I.d.get("f") if I.d else 0),I.sink>.02,I.sv,I.pmS];var v=visto.get("m")
 		if v==null or v[0]!=a or not is_same(v[1],l) or not is_same(v[2],I.co) or not is_same(v[3],I.d):
 			visto.m=[a,l,I.co,I.d];var t="";for q in I.vivo:t+="1" if q else "0"
 			var d=I.d if I.d is Dictionary else {};var mu_=[];for s in I.mu:var w=I.mu[s];mu_.append([s,w.nv,w.g,w.h,w.a])
 			e.m={"i":I.i,"x":I.x,"z":I.z,"sink":I.sink,"f":int(Coleta.n1(d.get("f",0))),"mm":I.rm,"mg":I.rg,"v":t,"pl":l.map(func(q):return q.slice(0,7)),"co":I.co,"em":jogo.rd.ms()-I.coT,"mu":mu_,"mq":I.mq,"d":{"n":d.get("n"),"mo":d.get("mo"),"mv":d.get("mv")}}
+			if I.pmS!="":var b=Mundo.ML[I.id].pl.size();e.m.pm=I.m.pl.slice(b).map(func(p):return [p[0],p[1],p[3],p[4],p[5],1 if p[7].jov else 0])
+			if I.sl!=null:var s=[];for k in I.sl:s.append(k);s.append(I.sl[k]);e.m.sl=s
 			if d.has("u"):e.m.u=0 if d.u is float and d.u==0 else d.u
 	if tudo:
 		var L=[];var am=[]

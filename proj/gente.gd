@@ -137,7 +137,7 @@ func bateu(P:Par)->void:
 				var s=d-(dx*fx+dz*fz)/maxf(d,.01)*1.8;if s<q:q=s;P.no=jogo.co.de(I,k)
 	if P.no:P.gn=Coleta.GOL[Coleta.T.TIPOS[P.no.t].item];P.gT=.85;P.gf="machado" if P.gn=="lenha" else "picareta" if P.gn=="pedra" else ""
 	else:
-		P.gT=.48;P.gf=na_mao(P);var o=Pessoa.OF.get(P.gf,-1);P.comb=(P.comb+1)%3 if jogo.uT-P.tG<1.7 else 0;P.tG=jogo.uT;P.gn="estoca" if o==15 else "cava" if P.gf=="pa" else "pedra" if P.gf=="enxada" else "lutaM%d"%P.comb if P.gf.begins_with("machado") else "lutaE%d"%P.comb if o>=0 else["soco","soco1","soco2"][P.comb]
+		P.gf=na_mao(P);P.gT=.96 if P.gf=="pa" else .48;var o=Pessoa.OF.get(P.gf,-1);P.comb=(P.comb+1)%3 if jogo.uT-P.tG<1.7 else 0;P.tG=jogo.uT;P.gn="estoca" if o==15 else "cava" if P.gf=="pa" else "pedra" if P.gf=="enxada" else "lutaM%d"%P.comb if P.gf.begins_with("machado") else "lutaE%d"%P.comb if o>=0 else["soco","soco1","soco2"][P.comb]
 		if P.dc<28:jogo.sn.em("golpe_espada" if P.gf.begins_with("espada") else "golpe_pesado" if o>=0 else "golpe_leve",P.x,P.z,28)
 	P.gu=2.2
 # no leme ou no remo do barco b

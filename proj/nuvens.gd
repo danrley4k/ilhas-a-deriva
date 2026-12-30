@@ -32,7 +32,7 @@ func liga(c:ShaderMaterial,mar:ShaderMaterial)->void:
 	var t=tempo();var pas=qds.size()/POR_S;A=0;B=1;C=2;k=0;ac=0;rod=false
 	for i in 2:comeca(i,t-pas*(2-i));inteiro(i);await get_tree().process_frame;await get_tree().process_frame
 	comeca(C,t);RenderingServer.global_shader_parameter_set("g_ceu",pq.get_texture());RenderingServer.global_shader_parameter_set("g_som",ps.get_texture());await Ondas.faz(self);mar.set_shader_parameter("uS",Ondas.tex);mar.set_shader_parameter("uEs",Ondas.espuma());
-	for i in 3:var m=load("res://g/chao%d_2.tres"%i);chaos.append(m);m.set_shader_parameter("uS",Ondas.tex);m.set_shader_parameter("uEs",Ondas.espuma())
+	for i in["0","1","2","C0","C1","C2"]:var m=load("res://g/chao%s_2.tres"%i);chaos.append(m);m.set_shader_parameter("uS",Ondas.tex);m.set_shader_parameter("uEs",Ondas.espuma())
 	poe(t);tR=0;espelho();await get_tree().process_frame;await get_tree().process_frame;on=true
 func inteiro(i:int)->void:R[i].position=Vector2.ZERO;R[i].size=Vector2(LADO,LADO);V[i].render_target_update_mode=SubViewport.UPDATE_ONCE
 func desliga()->void:

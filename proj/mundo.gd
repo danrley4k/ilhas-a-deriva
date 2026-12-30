@@ -3,7 +3,13 @@ class_name Mundo extends RefCounted
 const CEL=1.5;const W=1550.0;const TX=2480;const NEBLINA=1475.0
 static var ML:={};static var LG:=[]       # moldes de ilha (o número do servidor; de 100 em diante, os das ilhas onde mora mais gente) e os lugares do mar
 class Ilha extends RefCounted:
-	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null;var lar:Lar=null;var co:=[];var coT:=0.0;var sol:=[];var seg:=[];var deq=null;var qd:=[];var coc=null;var cq=null;var chg:=[];var cxs:=[];var ofi:={};var fgo:={};var qb:=[];var mq:=[];var trs=null;var lg:={};var gr:=[];var cap:={};var capS:="[]";var bauL=null;var mu:={};var mua:={};var mur:=[];var rm:=0;var rg:=0      # lar: a casa montada por peças. rm e rg: molde e tamanho, como vêm do servidor
+	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null;var lar:Lar=null;var co:=[];var coT:=0.0;var sol:=[];var seg:=[];var deq=null;var qd:=[];var coc=null;var cq=null;var chg:=[];var cxs:=[];var ofi:={};var fgo:={};var qb:=[];var mq:=[];var trs=null;var lg:={};var gr:=[];var cap:={};var capS:="[]";var bauL=null;var mu:={};var mua:={};var mur:=[];var rm:=0;var rg:=0;var sl=null;var sv:=0;var cvN:={};var cvH:={};var cvS:={};var pmS:="";var pmN:=false      # pm…: as árvores plantadas (mudas.gd). sl e cv…: os buracos (cava.gd). lar: a casa montada por peças. rm e rg: molde e tamanho, como vêm do servidor
+	# quanto a pá baixou o chão neste ponto, contado do meio da ilha (os mesmos triângulos da malha)
+	func fundo(px:float,pz:float)->float:
+		if sl==null:return 0.0
+		var gx=px/.5+160;var gz=pz/.5+160;var a=floori(gx);var b=floori(gz);if a<0 or b<0 or a>=320 or b>=320:return 0.0
+		var k=b*321+a;var A=int(sl.get(k,0))&255;var B=int(sl.get(k+1,0))&255;var C=int(sl.get(k+321,0))&255;var D=int(sl.get(k+322,0))&255;if A+B+C+D==0:return 0.0
+		var u=gx-a;var v=gz-b;return .05*(A+(B-A)*u+(C-A)*v if u+v<1 else D+(C-D)*(1-u)+(B-D)*(1-v))
 	func altura(px:float,pz:float)->float:
 		var gx=(px-x-m.x0)/CEL;var gz=(pz-z-m.x0)/CEL;var a=int(floor(gx));var b=int(floor(gz));var N:int=m.N
 		if a<0 or b<0 or a>=N-1 or b>=N-1:return -12.0
@@ -49,8 +55,9 @@ static func molde(r)->int:
 	var g=mini(3,int(r.get("g",0)));if g>0 and ML.has(m) and ML[m].casa:m=100+m*4+g
 	return m if ML.has(m) else -1
 func poe(r)->Ilha:
-	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.co=[];I.sol=[];I.seg=[];I.deq=null;I.qd=[];I.gr=[];I.coc=null;I.cq=null;I.chg=[];I.cxs=[];I.ofi={};I.fgo={};I.qb=[];I.mq=[];I.trs=null;I.lg={};I.cap={};I.capS="[]";I.bauL=null;I.mu={};I.mua={};I.mur=[];I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta();if I.m.pier:I.sol=Obras.postes(I.m.pier)
+	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.co=[];I.sol=[];I.seg=[];I.deq=null;I.qd=[];I.gr=[];I.coc=null;I.cq=null;I.chg=[];I.cxs=[];I.ofi={};I.fgo={};I.pmS="";I.sl=null;I.sv+=1;I.cvN={};I.cvH={};I.cvS={};I.qb=[];I.mq=[];I.trs=null;I.lg={};I.cap={};I.capS="[]";I.bauL=null;I.mu={};I.mua={};I.mur=[];I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta();if I.m.pier:I.sol=Obras.postes(I.m.pier)
 	I.rm=int(r.m);I.rg=int(r.get("g",0));if I.m==null:I.lar=null
+	Mudas.poe(I,r.get("pm"))
 	# lugar vazio vem sem o "e"
 	var e=r.get("e");if e==null:e=[0,0,0]
 	I.d=r.get("d");I.df=r.get("df");I.est=int(e[0]);I.t=e[1];I.sink=e[2];vx=1e9;return I
@@ -70,7 +77,7 @@ func alt(x:float,z:float)->float:
 	var h=-12.0
 	for I in viz:
 		var r=I.m.r*1.76
-		if absf(x-I.x)<r and absf(z-I.z)<r:h=maxf(h,I.altura(x,z)-I.sink)
+		if absf(x-I.x)<r and absf(z-I.z)<r:h=maxf(h,I.altura(x,z)-I.sink-(I.fundo(x-I.x,z-I.z) if I.sl!=null else 0.0))
 	return h
 func ilha(x:float,z:float,q:=1.15)->Ilha:
 	for I in viz:

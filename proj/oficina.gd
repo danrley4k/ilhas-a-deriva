@@ -64,7 +64,7 @@ func chave(j:Dictionary)->String:
 func le(c:String):
 	if not FileAccess.file_exists(c):return null
 	var f=FileAccess.open_compressed(c,FileAccess.READ,FileAccess.COMPRESSION_ZSTD);var o=f.get_var() if f else null
-	if not o is Dictionary or not(o.has("p") or o.has("arr") or o.has("sa")):return null
+	if not o is Dictionary or not(o.has("p") or o.has("arr") or o.has("sa") or o.has("cv")):return null
 	if f:f.close()
 	# usado: fica entre os novos (o arquivo é copiado de vez em quando só para mudar a data)
 	if Time.get_unix_time_from_system()-FileAccess.get_modified_time(c)>86400 and DirAccess.copy_absolute(c,c+"u")==OK:DirAccess.rename_absolute(c+"u",c)
@@ -88,7 +88,7 @@ func roda(k:int)->void:
 		mu.lock();var i=-1;for e in fila.size():if i<0 or fila[e].pr<fila[i].pr:i=e
 		var j=null;if i>=0:j=fila[i];fila.remove_at(i);fazendo[k]=j.pr
 		mu.unlock();if j==null:continue
-		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary else "";var o=le(c) if c!="" else null;var guar=o!=null;if guar:mede(o)
+		var t0=Time.get_ticks_msec();var c=chave(j) if j.a is Dictionary and not j.a.has("nc") else "";var o=le(c) if c!="" else null;var guar=o!=null;if guar:mede(o)
 		if o==null and not j.g and j.fn in LARGOS and j.pr>novo_ate:mu.lock();espera.append(j);fazendo[k]=-1.0;mu.unlock();continue
 		if o==null and not j.g and(m!=null or j.a is Dictionary):
 			oque={"app_casa":"uma casa","app_obra":"obras","app_muro":"muralha","app_barco":"um barco","app_bicho":"um animal"}.get(j.fn,"uma peça")+(" a %d m"%int(j.pr) if j.pr>60 else "")
@@ -98,6 +98,7 @@ func roda(k:int)->void:
 			elif r!="":
 				o=JSON.parse_string(r)
 				if o.has("b"):o.arr=corpo(m)
+				if o.has("cv"):for p in o.cv:if p.has("i"):p.ar=chao(m,p)
 				for p in(o.p if o.has("p") else [o]):if p.has("i"):p.arr=listas(m,p)
 				if o.get("so") is Array:
 					o.soa=o.so.map(func(e):var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",int(e)));return a)
@@ -111,6 +112,11 @@ func roda(k:int)->void:
 # corpo com ossos (app_bicho)
 static func corpo(m)->Array:
 	var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",0));a[Mesh.ARRAY_NORMAL]=v3(m.call("pega",1));a[Mesh.ARRAY_COLOR]=m.call("pega",2).to_byte_array().to_color_array();a[Mesh.ARRAY_CUSTOM0]=m.call("pega",3);a[Mesh.ARRAY_TEX_UV]=m.call("pega",4).to_byte_array().to_vector2_array();a[Mesh.ARRAY_INDEX]=m.call("pega",5).to_byte_array().to_int32_array();return a
+# o chão cortado e o buraco (app_cava): CUSTOM0 a mata; no buraco, CUSTOM1 a fundura e a luz, CUSTOM2 a cor do minério
+static func chao(m,p:Dictionary)->Array:
+	var a=[];a.resize(Mesh.ARRAY_MAX);var i=int(p.i);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",i));a[Mesh.ARRAY_NORMAL]=v3(m.call("pega",i+1));a[Mesh.ARRAY_COLOR]=m.call("pega",i+2).to_byte_array().to_color_array();a[Mesh.ARRAY_CUSTOM0]=m.call("pega",i+3).to_byte_array();a[Mesh.ARRAY_INDEX]=m.call("pega",i+4).to_byte_array().to_int32_array()
+	if p.tp=="p":a[Mesh.ARRAY_CUSTOM1]=m.call("pega",i+5);a[Mesh.ARRAY_CUSTOM2]=m.call("pega",i+6)
+	return a
 static func v3(f:PackedFloat32Array)->PackedVector3Array:return f.to_byte_array().to_vector3_array()
 static func listas(m,p:Dictionary)->Array:
 	var a=[];a.resize(Mesh.ARRAY_MAX);var i=int(p.i);a[Mesh.ARRAY_VERTEX]=v3(m.call("pega",i));if int(p.get("t",0))==5:return a
@@ -143,6 +149,9 @@ static func monta(o:Dictionary,c4:bool,aos:=0)->void:
 		if aos:
 			n+=pesa(p.arr);if n>250000:OS.delay_usec(mini(60000,9000*(n/250000)));n=0
 		p.malha=malha(p.arr,null,c4);p.erase("arr")
+	if o.has("cv"):
+		for p in o.cv:if p.has("ar"):
+			p.malha=ArrayMesh.new();p.malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,p.ar,[],{},Mesh.ARRAY_CUSTOM_RGBA8_UNORM<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT|(Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT|Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT if p.tp=="p" else 0));p.erase("ar")
 	if o.has("soa"):
 		o.som=[]
 		for a in o.soa:

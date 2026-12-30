@@ -13,7 +13,13 @@ varying mediump float vFg;VARNU
 uniform highp sampler3D uS:repeat_enable,filter_linear_mipmap;varying vec2 vWx;varying vec2 vSe;
 #include "espuma.gdshaderinc"
 #endif
+#ifdef CAVA
+uniform sampler2D uTe:repeat_enable,filter_linear_mipmap;varying vec4 vCa;varying mediump vec3 vOr;varying float vAl;
+#endif
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vQ=COLOR.a*3.0;vV=CUSTOM0;vG=VERTEX.xz;vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;vY=w.y;vFq=fasQ(w.xz);
+#ifdef CAVA
+	vCa=CUSTOM1;vOr=CUSTOM2.xyz;vAl=VERTEX.y;vY+=vCa.x;
+#endif
 #if QL==2
 	vWx=w.xz;{vec2 n_=(MODEL_MATRIX*vec4(NORMAL,0.0)).xz;vSe=n_/max(length(n_),0.02);}
 #endif
@@ -107,7 +113,15 @@ void fragment(){
 	dc*=1.0-0.20*smoothstep(0.48,0.72,texture(uN,vG*0.0105+uT*0.0021).a);
 	}
 	if(ds<30.0&&min(dc.r,dc.b)>(BIO==1?0.55:0.42)&&wG<0.5){vec4 g3=texture(uN,vG*0.81+VIEW.xy*0.35);dc+=smoothstep(0.88,0.98,g3.r*0.5+g3.g*0.5)*(1.0-smoothstep(9.0,30.0,ds))*(BIO==1?1.6:0.5);}
+#ifdef CAVA
+#include "cava.gdshaderinc"
+#endif
 	if(ds<lr_){float e=0.006+ds*0.0006,k=1.0-smoothstep(lr_*0.43,lr_,ds);vec2 uC_=vG*0.37;vec4 tx=texture(uCh,uC_+vec2(e,0.0)),ty=texture(uCh,uC_+vec2(0.0,e)),t0=texture(uCh,uC_);vec2 g=vec2(mix(tx.b*0.55,tx.r*0.9,wG),mix(ty.b*0.55,ty.r*0.9,wG))-mix(t0.b*0.55,t0.r*0.9,wG);NORMAL=normalize(NORMAL-(VIEW_MATRIX*vec4(g.x,0.0,g.y,0.0)).xyz*k*(BIO==1?0.5:0.75));}
+#endif
+#ifdef CAVA
+#if QL<2
+#include "cava.gdshaderinc"
+#endif
 #endif
 	vec3 up=VIEW_MATRIX[1].xyz;vE=vec3(0.0);vH=dot(NORMAL,up);vD=-VERTEX.z;
 #if BIO==2

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/chaoC0_1.gdshader" id="1_n2gav"]
+[ext_resource type="Texture2D" path="res://g/uCh.res" id="2_4khov"]
+[ext_resource type="Texture2D" path="res://g/uN.res" id="3_53q6a"]
+[ext_resource type="Texture2D" path="res://g/uTe.res" id="9_uTe"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_n2gav")
+shader_parameter/lr_ = null
+shader_parameter/uN = ExtResource("3_53q6a")
+shader_parameter/uCh = ExtResource("2_4khov")
+shader_parameter/uTe = ExtResource("9_uTe")

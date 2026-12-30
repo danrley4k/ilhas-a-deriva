@@ -158,28 +158,30 @@ static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 # ───────── o capim e as flores embaixo do piso somem: não é visto e a placa não desenha
 # some com o capim que ficaria dentro da casa e embaixo das coisas. Vai aos poucos (capF): numa ilha cheia, de uma vez só, travava ao chegar perto dela
 var capF:=[]
-func capim(I)->void:
+func capim(I,area=null)->void:
 	var n=jogo.il.nos.get(I.i);if n==null or n.perto==null:return
-	capF=capF.filter(func(e):return e[0]!=I);var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var vazio=L==null and G.is_empty()
+	capF=capF.filter(func(e):return e[0]!=I);var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var S=I.sl!=null and I.sl.size()>0;var vazio=L==null and G.is_empty() and not S
 	var ra=Vector2(1e9,1e9);var rb=-ra
 	for g in G:ra=ra.min(Vector2(g));rb=rb.max(Vector2(g)+Vector2.ONE)
 	if L:ra=ra.min(Vector2(L.x0,L.z0));rb=rb.max(Vector2(L.x1,L.z1))
+	if S:for k in I.sl:var p=Vector2((k%321-160)*.5,(k/321-160)*.5);ra=ra.min(p);rb=rb.max(p)
+	if area!=null:ra=area.position;rb=area.end
 	for k in n.perto.get_children():
 		if not(k is MultiMeshInstance3D and k.has_meta("lo")) or not k.get_meta("lo")[0] in["capim","flor","enf"]:continue
-		if not k.has_meta("mm0"):
-			if vazio:continue
+		if area!=null or not k.has_meta("mm0"):
+			if vazio and not k.has_meta("mm0"):continue
 			var b=k.multimesh.get_aabb();if b.position.x>rb.x+.2 or b.position.z>rb.y+.2 or b.end.x<ra.x-.2 or b.end.z<ra.y-.2:continue      # pedaço longe de tudo
 		capF.append([I,k,vazio])
 func corta(t0:int)->void:
 	while capF.size() and Time.get_ticks_usec()-t0<orc:
 		var e=capF.pop_front();var I=e[0];var k=e[1];var vazio=e[2];if not is_instance_valid(k):continue
-		var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap
+		var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var S=I.sl!=null and I.sl.size()>0
 		var mm:MultiMesh=k.get_meta("mm0") if k.has_meta("mm0") else k.multimesh;var bf=mm.buffer;var w=bf.size()/maxi(1,mm.instance_count);var f=PackedFloat32Array();var c=0;var fora=0
 		for i in(0 if vazio else jogo.quantas(k.get_meta("lo"),mm.instance_count)):
 			var x=bf[i*w+3];var z=bf[i*w+11]
 			if L and x>L.x0-.2 and x<L.x1+.2 and z>L.z0-.2 and z<L.z1+.2 and L.P.has(Lar.ch(L.cel(x),L.cel(z),0)):fora+=1;continue
 			var cb=false;for g in G.get(Vector2i(floori(x),floori(z)),[]):if (x-g[0])*(x-g[0])+(z-g[1])*(z-g[1])<g[2]*g[2]:cb=true;break
-			if cb:fora+=1;continue
+			if cb or S and Cava.fura(I,x,z):fora+=1;continue
 			f.append_array(bf.slice(i*w,i*w+w));c+=1
 		if fora==0:
 			if k.has_meta("mm0"):k.multimesh=mm;k.remove_meta("mm0")

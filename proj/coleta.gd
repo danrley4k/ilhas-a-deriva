@@ -179,25 +179,49 @@ func falta(t:String)->String:
 	if i=="pedra" and not f.get("picareta"):return "Precisa de uma picareta"
 	if int(k.get("pic",0))>nv_pic(f):return "Precisa da picareta de ouro" if int(k.pic)>2 else "Precisa da picareta de ferro"
 	return ""
-func bate(no=null)->void:
+var corT:=Color("6f4f34")
+func bate(no=null,muda=null)->void:
 	var b=jogo.br;if jogo.estado!="jogo" or jogo.golpe>=0 or jogo.nada or cd>0 or b.bordo or b.pil or b.sb:return
 	var w=arma()
 	if no:
 		var q=falta(no.t);if q!="":jogo.ui.avisa(q,"Faça em Criar.",2.2);return
 		var i=T.TIPOS[no.t].item;gn=GOL[i];gT=T.LIDA;cd=T.LIDA+.1;alvo=no;ferG=desenho("machado") if gn=="lenha" else desenho("picareta") if gn=="pedra" else ""
 	else:
-		alvo=escolhe()
+		alvo=escolhe() if muda==null else null
+		if w=="pa" and(alvo==null or alvo.has("g")):
+			alvo=lavra(muda if muda else na_pa());if alvo==null:return
 		if w=="enxada" and(alvo==null or alvo.has("g")):
 			var q=ara;if q==null:jogo.som("erro");jogo.ui.avisa("Are a terra da sua ilha","A enxada só trabalha na sua ilha.",2.6);return
 			if q[4]!="":jogo.som("erro");jogo.ui.avisa(q[4],"Procure um pedaço de terra livre.",2.2);return
 			var I=jogo.M.L[jogo.minha];alvo={"lav":"az","lx":q[0],"lz":q[2],"ry":q[3],"x":I.x+q[0],"z":I.z+q[2]}
-		gT=.48;cd=.62 if w=="enxada" else .54;ferG=desenho(w);var o=Pessoa.OF.get(ferG,-1)
+		gT=.48;cd=.62 if w=="enxada" else 1.0 if w=="pa" else .54;ferG=desenho(w);var o=Pessoa.OF.get(ferG,-1)
 		comb=(comb+1)%3 if jogo.uT-tG<1.7 else 0;tG=jogo.uT
 		gn="estoca" if o==15 else "pedra" if w=="enxada" else "cava" if w=="pa" else("lutaM%d"%comb if o==13 and ferG.begins_with("machado") else "lutaE%d"%comb if o>=0 else["soco","soco1","soco2"][comb])
-		if w=="pa":gT=1.0;cd=1.05
+		if w=="pa":
+			if alvo.has("lav") and alvo.lav=="mu":gn="pedra"
+			else:gT=.96
 		jogo.som("golpe_espada" if ferG.begins_with("espada") else "golpe_pesado" if w in["machado","picareta","enxada"] else "golpe_leve")
 	if alvo and not alvo.has("lav"):jogo.yaw=atan2(alvo.x-jogo.pos.x,alvo.z-jogo.pos.z)
 	mart=-1.0;bateu=false;soou=no==null;guard=2.2;jogo.golpe=0.0;jogo.pega=-1;jogo.rd.ngolpe+=1
+# a pá: uma árvore dá muda; no chão, cava na frente (ou embaixo dos pés, dentro do buraco e parado)
+func na_pa():
+	var p:Vector3=jogo.pos;var n=null;var q=2.7;var fx=sin(jogo.yaw);var fz=cos(jogo.yaw)
+	for I in jogo.M.viz:
+		if Vector2(p.x-I.x,p.z-I.z).length()>I.m.r*1.8:continue
+		for k in I.m.pl.size():
+			var v=I.m.pl[k];if not T.MUDA.has(v[0]) or not I.vivo[k] and v.size()<8:continue
+			var x=I.x+v[1]-p.x;var z=I.z+v[3]-p.z;var e=sqrt(x*x+z*z);if e<minf(q,v[6]+1.35) and(e<.8 or(x*fx+z*fz)/e>.6):q=e;n=de(I,k)
+	return n
+func lavra(n):
+	var p:Vector3=jogo.pos
+	if n:
+		var e=maxf(.1,Vector2(p.x-n.x,p.z-n.z).length());var X=n.x+(p.x-n.x)/e*.6;var Z=n.z+(p.z-n.z)/e*.6;jogo.yaw=atan2(n.x-p.x,n.z-p.z);return {"lav":"mu","n":n,"x":X,"z":Z,"lx":X,"lz":Z}
+	var cv=jogo.cav;var c=cv.ponto(false);var A=jogo.area;var fu=0.0;for I in jogo.M.viz:if I.sl!=null:fu=maxf(fu,I.fundo(p.x-I.x,p.z-I.z))
+	if fu>.45 and jogo.vel<.8:
+		var b=cv.ponto(true);if c==null or jogo.M.alt(c.x,c.z)-p.y>.35 or b!=null and b.p<c.p-3:c=b
+	if c==null or jogo.M.alt(c.x,c.z)<.18 or jogo.M.piso(c.x,c.z,p.y+.3,p.y+.3)>-50:jogo.som("erro");jogo.ui.avisa("Aqui não dá para cavar","Procure um pedaço de terra ou areia.",2.2);return null
+	if c.p>=Cava.LIM:jogo.som("erro");jogo.ui.avisa("Aqui já foi cavado 2 vezes","Cave em outro lugar.",2.2);return null
+	corT=Color(Cava.TERRA[Cava.bio(c.I)]);return {"lav":"cv","x":c.x,"z":c.z,"lx":c.x,"lz":c.z}
 # quem o golpe acerta: bicho ou pessoa que não é do grupo, na frente de quem bate
 func escolhe():
 	var p:Vector3=jogo.pos;var fx=sin(jogo.yaw);var fz=cos(jogo.yaw);var al=1.3 if arma()=="lanca" else .4;var m=null;var md=1e9;var ag=Time.get_unix_time_from_system()
@@ -216,7 +240,12 @@ func acerta()->void:
 	var a=alvo;if a==null:return
 	var p:Vector3=jogo.pos;var ag=jogo.br.ag
 	if a.has("lav"):
-		var h=jogo.M.chao_de(a.x,a.z,p.y+.3);jogo.rd.manda({"a":a.lav,"x":Rede.r2(a.lx),"z":Rede.r2(a.lz),"r":a.ry});jogo.som("terra");ag.solta(a.x,h+.12,a.z,Color("7d5433"),16,{"e":1.6,"f":2.2,"vy":3,"s":.07,"q":h+.04});colhi=[Vector3(a.x,h+.2,a.z),h+.1,jogo.uT];return
+		var h=jogo.M.chao_de(a.x,a.z,p.y+.3);var m={"a":a.lav,"x":Rede.r2(a.lx),"z":Rede.r2(a.lz)};if a.lav=="az":m.r=a.ry
+		if a.lav=="mu":m.i=a.n.I.i;m.n=a.n.k
+		jogo.rd.manda(m);jogo.som("terra")
+		if a.lav=="cv":ag.solta(a.x,h+.05,a.z,corT,7,{"e":.4,"f":.9,"vy":1.2,"s":.05,"q":h-.2})
+		else:ag.solta(a.x,h+.12,a.z,Color("7d5433"),16,{"e":1.6 if a.lav=="az" else .5,"f":2.2,"vy":3,"s":.07,"q":h+.04})
+		colhi=[Vector3(a.x,h+.2,a.z),h+.1,jogo.uT];return
 	if a.has("t"):
 		if not a.I.vivo[a.k]:return
 		jogo.rd.manda({"a":"b","i":a.I.i,"n":a.k});sacode(a.I,a.k);jogo.som(SOMP[T.TIPOS[a.t].item])
@@ -247,7 +276,7 @@ func ganho(k:String,n:int)->void:
 	if colhi and jogo.uT-colhi[2]<1.5 and jogo.cfg.q>0:var c=T.cit.get(k,["#c79458",.08]);var o:Vector3=colhi[0];jogo.br.ag.solta(o.x,o.y,o.z,Color(c[0]),mini(n,4),{"e":.5,"f":1.2,"vy":3.4,"s":c[1],"fixo":1,"v":1,"q":colhi[1]})
 	jogo.ui.ganha(k,"+"+nome(k,n))
 # ───────── as plantas e pedras perto
-func de(I,k:int)->Dictionary:var p=I.m.pl[k];return {"I":I,"k":k,"t":str(p[0]),"x":I.x+p[1],"y":p[2]-I.sink,"z":I.z+p[3],"ry":float(p[4]),"s":float(p[5]),"r":float(p[6])}
+func de(I,k:int)->Dictionary:var p=I.m.pl[k];return {"I":I,"k":k,"t":str(p[0]),"x":I.x+p[1],"y":p[2]-I.sink,"z":I.z+p[3],"ry":float(p[4]),"s":float(p[5]),"r":float(p[6]),"o":p[7] if p.size()>7 else null}
 # solto: [o que se pega do chão mais perto, até 2 m]; preso: [árvore, pedra ou arbusto ao alcance]
 func perto()->Array:
 	var p:Vector3=jogo.pos;var a=null;var qa=2.0;var b=null;var qb=3.2
@@ -275,7 +304,16 @@ func acao()->Variant:
 	for q in coisas(p,no_b):L.append(q)
 	m=null;for o in L:if m==null or o.q<m.q:m=o
 	if (m==null or m.get("f")==null) and pt[1] and not jogo.nada:
-		var o=de(pt[1][1],pt[1][2]);var c=T.CORTE[T.TIPOS[o.t].item];var fa=falta(o.t)
+		if arma()=="pa":
+			var n=na_pa();if n:return {"q":9.0,"r":"Muda","i":"m"+n.t,"a":n.r*.85+.9,"p":lugar(n.x,n.z),"f":func():if cd<=0:bate(null,n)}
+		var o=de(pt[1][1],pt[1][2])
+		if o.o and o.o.jov:
+			var f=Mudas.falta(o.I.m.pl[o.k]);var nn=str(T.MUDAI[o.t].n)
+			if not o.o.w and f>5 and F().get("cantil") and nossa(o.I):
+				if conta("cantil")>0:return {"q":9.0,"r":"Regar","i":"cantil","a":1.2,"p":lugar(o.x,o.z),"f":com("rega",o.x,o.z,func():jogo.rd.manda({"a":"rg","i":o.I.i,"n":o.k}))}
+				return {"q":9.0,"r":"Regar","i":"cantil","fa":"Cantil vazio","fb":"Encha no coletor de chuva da sua ilha."}
+			return {"q":9.0,"r":"Crescendo","i":"m"+o.t,"fa":nn+(": fica pronta em "+tempo(f) if f>0 else ": quase pronta"),"fb":""}
+		var c=T.CORTE[T.TIPOS[o.t].item];var fa=falta(o.t)
 		if fa!="":return {"q":9.0,"r":c[0],"i":c[1],"fa":fa,"fb":"Faça em Criar."}
 		return {"q":9.0,"r":c[0],"i":c[1],"rep":o,"a":1.0 if o.t=="arbusto" else o.r*.85+.75,"p":lugar(o.x,o.z),"f":bate.bind(o)}
 	return m
@@ -459,6 +497,12 @@ func coisas(p:Vector3,no_b:bool)->Array:
 			else:jogo.som("abre")
 			jogo.rd.manda({"a":"m","id":id})})
 	if no_b:return L
+	# onde a pá passou: plantar a muda
+	if not jogo.nada:
+		var cv=jogo.cav.cova();if cv!=null:
+			var l=[];for k in T.MUDA:if int(n1(jogo.J.get("se",{}).get(k,0)))>0:l.append(k)
+			var q=Vector2(cv.x-p.x,cv.y-p.z).length()
+			if l.size():L.append({"q":.2+q*.1,"r":"Plantar","i":"muda" if l.size()>1 else "m"+l[0],"a":9.0,"p":lugar(cv.x,cv.y),"f":func():jogo.rg.faz(["sem",0,[cv.x,cv.y]])})
 	# o baú da própria ilha, e os outros que a pessoa pôs
 	if jogo.minha>=0 and jogo.area and jogo.area.i==jogo.minha:
 		var I=jogo.area;var B=[[I.bauL[0],I.bauL[1],I.bauL[2],0]] if I.bauL else []
@@ -533,6 +577,12 @@ func recebe(t:String,d:Dictionary)->void:
 			if absf(jogo.uT-tCh)>25:tCh=jogo.uT;jogo.ui.avisa("Mochila cheia","O que não cabe cai no chão e some em 4 minutos." if d.get("g") else "Guarde os itens no baú da sua ilha.",2.6)
 		"sm":var mu=T.MUDA.has(d.k);var n=int(d.n);jogo.ui.ganha("m"+d.k if mu else d.k,"+%d %s de %s"%[n,("mudas" if n>1 else "muda") if mu else("sementes" if n>1 else "semente"),T.MUDA[d.k] if mu else str(T.PLANTA.get(d.k,d.k)).to_lower()])
 		"pa":jogo.som("pega")
+		"cv":
+			var x=float(d.x);var z=float(d.z);var y=jogo.M.chao_de(x,z,jogo.pos.y+.3)+.2;match str(d.get("k","")):
+				"muda","plantou":
+					jogo.som("fibra");folhas(x,y+.3,z,9,.7,1.4);if d.k=="plantou":jogo.br.ag.solta(x,y,z,Color("6f4f34"),10,{"e":.7,"f":1.4,"vy":1.8,"s":.06})
+				"ach":jogo.som("brilho");jogo.br.ag.solta(x,y,z,Color("fff4ea"),12,{"vy":3,"s":.05});jogo.ui.avisa("Uma pérola na terra!","",1.8)
+				"bau":jogo.som("abre");jogo.som("moeda");jogo.br.ag.solta(x,y+.5,z,Color("ffd84d"),14,{"vy":3.4,"f":1.6,"s":.045,"g":-5,"e":.6});jogo.ui.ganha("moeda","+%d moedas"%int(d.n),2.6);jogo.ui.avisa("Baú enterrado!","%d moedas de alguém que nunca voltou."%int(d.n),2.6)
 		"rg":
 			jogo.som("agua");var I=jogo.area;if I:
 				for o in I.co:if o.size()>5 and o[5] is String:

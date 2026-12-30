@@ -163,6 +163,13 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Cuidado: `JSON.stringify` do Godot põe as chaves em ordem alfabética; a ordem dos ossos importa (usar `JSON.stringify(d,"",false)`).
 - `gado.gd`: mensagens `gd` e `gm`, ovos e trufas (`cg`), corda de quem puxa, vozes, barra de vida (em `interface.gd`). Falta: pegar ovo, leite e lã, puxar e soltar, comida no cocho, animais em cima do navio (com os barcos), a poeira do ciscar.
 
+**Cavar e as árvores plantadas (0.13.0, 29/12/2026).** Conferido no computador, em servidor local, com o pacote sobre o APK antigo; ainda não visto em celular.
+- `cava.gd`: `I.sl` guarda os pontos cavados (dicionário: ponto da grade → valor). `Ilha.fundo` baixa o chão em `Mundo.alt`, então andar, câmera e bichos já respeitam o buraco.
+- A malha sai de `app_cava` (`js/app.js`), com o código do navegador (`pedacoC`): volta o pedaço do chão de 39 m sem os quadrados furados e o pedaço de dentro do buraco, de 12 m. A cor do chão vem de `chaoNo`, que `ferramentas/cava.js` recorta de `terrenoP`. Se a `main` mudar `terrenoP`, esse recorte acusa.
+- Material `g/chaoC*_*.tres`: é o do chão com `#define CAVA` (`sh/cava.gdshaderinc`) e a textura `g/uTe.res`. Só o da ilha comum é preparado atrás da tela de carregar; o de neve e o de vulcão são preparados no primeiro buraco.
+- `mudas.gd`: as árvores plantadas (`pm` na receita da ilha) entram no fim de `I.m.pl` com um oitavo campo. Enquanto crescem, aparece a muda em três fases (`app_muda`); prontas, usam os mesmos modelos das árvores das ilhas, também de longe.
+- Faltam no aplicativo, vistos no navegador: os botões Furtivo e Auto (coleta sozinha).
+
 **A horta e os gestos das tarefas (0.12.0, 29/12/2026).** Conferido no computador, em servidor local; ainda não visto em celular.
 - A enxada mostra em verde (ou vermelho) onde a terra vai ser arada: `Coleta.ve_ara` pede `miraAra` às regras 11 vezes por segundo, só com a enxada na mão e na própria ilha. O golpe manda `az`.
 - `Coleta.horta`: Plantar, Colher, Regar e Minha cama. A escolha da semente é a janela `sem` (`telaSem` em `js/regras.js`, desenho em `Oficio.sementes`); a marca "Plantar nas N terras vazias" fica em `cfg.sem`.

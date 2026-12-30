@@ -104,3 +104,23 @@ function app_barco(t){const d=JSON.parse(t);QL=d.q|0;SAI=[];const V={p:[]},bota=
 'pronto'
 // a sombra colorida de uma peça no modo construir: só os lugares
 function app_fan(t){const d=JSON.parse(t);QL=0;SAI=[];let g=fanGeo(d.t,d.r|0);if(g.index)g=g.toNonIndexed();SAI.push(Float32Array.from(g.attributes.position.array));return JSON.stringify({so:0})}
+/* ───────── buracos da pá: o chão cortado e a terra de dentro ─────────
+   {m, g, q, v: [ponto, valor, …] (tudo que está cavado), so: [pontos que mudaram agora] (sem: tudo)}
+   h: a marca dos pedaços do chão que o aplicativo já tem: os que não mudaram não voltam
+   volta cv: uma lista de { tp 'p' pedaço do buraco (12 m) ou 'c' pedaço do chão (39 m), id 'a,b', n triângulos (0: não tem mais), i onde começam as listas em SAI } */
+let CAV_=null,CAVG=null;const terreno=()=>CAV_.t,nosDoChao=()=>CAV_.no,mCava=()=>null,PCH=26;
+function app_cava(t){const d=JSON.parse(t);QL=Math.min(2,d.q);SAI=[];const m=Mundo.grande(d.m,d.g|0),n=m.N-1,sl=new Mundo.Solo();sl.muda(d.v);const ks=[];for(let i=0;i<d.v.length;i+=2)ks.push(d.v[i]);
+ const I={m,sl,cvF:new Uint8Array(n*n),cvS:new Set(),cvP:new Map(),chao:{renderOrder:0},g:{add(){},remove(){}}},qd=l=>{I.cvS.clear();sujaCava(I,l);return[...I.cvS]};let ped=qd(ks);if(d.so)ped=qd(d.so);
+ const CELc=3*Mundo.CAVA.c,q0=Math.round(m.x0/CELc),C=new Set(),r=[],F=I.cvF;for(const k of d.so||ks){const x=(k%Mundo.CAVA.N-Mundo.CAVA.H)*Mundo.CAVA.c,z=(Math.floor(k/Mundo.CAVA.N)-Mundo.CAVA.H)*Mundo.CAVA.c;for(const a of[-.6,.6])for(const b of[-.6,.6])C.add(Math.floor((x+a)/CELc/PCH)+','+Math.floor((z+b)/CELc/PCH))}
+ // a grade do chão que interessa: os pedaços do chão mexidos, inteiros
+ let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const c of C){const[a,b]=c.split(',').map(Number),i=a*PCH-q0,j=b*PCH-q0;a0=Math.min(a0,i);a1=Math.max(a1,i+PCH);b0=Math.min(b0,j);b1=Math.max(b1,j+PCH)}
+ for(const c of ped){const[a,b]=c.split(',').map(Number);a0=Math.min(a0,a*PDC);a1=Math.max(a1,a*PDC+PDC);b0=Math.min(b0,b*PDC);b1=Math.max(b1,b*PDC+PDC)}
+ if(!C.size)return JSON.stringify({cv:[]});const ig=CAVG&&CAVG.m===m&&a0>=CAVG.a0&&a1<=CAVG.a1&&b0>=CAVG.b0&&b1<=CAVG.b1,G_=ig?CAVG.G:chaoNo(m,a0,a1,b0,b1),no=new Int32Array(m.N*m.N);for(let i=0;i<no.length;i++)no[i]=m.H[i]<-9?-1:i;if(!ig)CAVG={m,a0,a1,b0,b1,G:G_};CAV_={t:{g:{attributes:{color:{array:G_.CO},aV:{array:G_.GV},normal:{array:G_.NO}}}},no};
+ const cor=(l,a)=>{const o=new Float32Array(l.length/3*4);for(let i=0,j=0;i<l.length;i+=3,j+=4){for(let e=0;e<3;e++)o[j+e]=Math.sqrt(Math.min(1,Math.max(0,l[i+e])/1.3));o[j+3]=a?Math.min(1,a[i/3]/3):0}return o},vira=x=>{const o=new Int32Array(x.length);for(let i=0;i<x.length;i+=3){o[i]=x[i];o[i+1]=x[i+2];o[i+2]=x[i+1]}return new Float32Array(o.buffer)},byt=l=>{const o=new Uint8Array(l.length);for(let i=0;i<l.length;i++)o[i]=l[i];return new Float32Array(o.buffer)};
+ for(const c of ped){pedacoC(I,c);const o=I.cvP.get(c);if(!o||!o.geometry.index||!o.geometry.index.count){r.push({tp:'p',id:c,n:0});continue}const A=o.geometry.attributes,ac=A.aC.array,ao=A.aO.array,w=new Float32Array(ao.length/3*4);for(let i=0,j=0;i<ao.length;i+=3,j+=4){w[j]=ao[i];w[j+1]=ao[i+1];w[j+2]=ao[i+2]}
+  r.push({tp:'p',id:c,i:SAI.length,n:o.geometry.index.count/3});SAI.push(Float32Array.from(A.position.array),Float32Array.from(A.normal.array),cor(A.color.array),byt(A.aV.array),vira(o.geometry.index.array),Float32Array.from(ac),w)}
+ for(const c of C){const[a,b]=c.split(',').map(Number),i=a*PCH-q0,j=b*PCH-q0;let tem=0;for(let v=Math.max(0,j);v<Math.min(n,j+PCH);v++)for(let u=Math.max(0,i);u<Math.min(n,i+PCH);u++)if(F[v*n+u])tem=(Math.imul(tem,31)+v*n+u+1)%1000000007;
+  if(!tem){r.push({tp:'c',id:c,n:0});continue}if(d.h&&d.h[c]===tem)continue;const g=G_.faz(F,i,i+PCH,j,j+PCH);r.push({tp:'c',id:c,h:tem,i:SAI.length,n:g.ix.length/3});SAI.push(Float32Array.from(g.pos),Float32Array.from(g.nor),cor(g.col,g.qe.length?g.qe:null),byt(g.gv),vira(g.ix))}
+ CAV_=null;return JSON.stringify({cv:r})}
+// a muda de uma árvore que a pessoa plantou: {k 'mudapalma0'…, nv}, no material da horta
+function app_muda(t){const d=JSON.parse(t);QL=d.nv;SAI=[];const g=tudo(hortaP('m.'+d.k,d.nv)),o=novo_();o.w=[];for(let i=0;i<g.n;i++){const j=i*3;for(let e=0;e<3;e++){o.p.push(g.p[j+e]);o.n.push(g.o[j+e]);o.c.push(Math.sqrt(Math.min(1,Math.max(0,g.c[j+e])/1.3)))}o.c.push(1);o.w.push(g.w[i],0);if(QL>1)g.s.length?o.s.push(g.s[j],g.s[j+1],g.s[j+2]):o.s.push(0,0,0)}for(let i=0;i<g.x.length;i+=3)o.x.push(g.x[i],g.x[i+2],g.x[i+1]);return JSON.stringify(poe_(o,{}))}

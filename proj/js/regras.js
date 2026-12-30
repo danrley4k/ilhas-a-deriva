@@ -31,8 +31,8 @@ let chM='';function estado_(e){
  if(e.pl){const[x,y,z,b,n,w]=e.pl;Object.assign(PL,{x,y,z,bordo:!!b,nada:!!n,yaw:w||0})}
  if(e.cy!==undefined)cy=e.cy;if(e.pr){PRAIA=!!e.pr[0];BEIRA=!!e.pr[1]}if(e.gd!==undefined)GD=new Map(Array.from({length:e.gd},(_,i)=>[i,{dn:1}]));if(e.tq!==undefined)TOQUE=!!e.tq;if(e.arma!==undefined)ARMA_=e.arma;
  if(e.cam){const c=e.cam;cam.position.set(c[0],c[1],c[2]);cam.e=c.slice(3)}if(e.rato){rato.x=e.rato[0]+1;rato.y=1-e.rato[1]}
- if(e.m!==undefined){const m=e.m;if(!m)MINHA=null;else{const I=MINHA&&MINHA.i===m.i?MINHA:{i:m.i,g:{position:{y:0}}};Object.assign(I,{x:m.x,z:m.z,sink:m.sink,f:m.f|0,d:m.d,nos:m.v?Array.from(m.v,c=>({vivo:c=='1'})):I.nos||[]});I.g.position.y=-m.sink;const k=m.mm+'.'+m.mg;if(I.mk!==k){I.mk=k;I.m=Mundo.grande(m.mm,m.mg|0)}
-   I.pl=m.pl||[];I.pc=mapaCasa(I.pl);I.alto=I.pl.some(p=>p[6]||p[0]=='e'||p[0]=='t');I.andA=andarPe({...I,alto:true});I.nv=Mundo.nvFarol(I.f);I.nc=nvCerca(I.f);I.cv=nvCais(I.f);I.lg=lugares(I.m,m.d&&m.d.mv||undefined,I.pc,I.nv||1,I.nc);const em=performance.now();
+ if(e.m!==undefined){const m=e.m;if(!m)MINHA=null;else{const I=MINHA&&MINHA.i===m.i?MINHA:{i:m.i,g:{position:{y:0}}};Object.assign(I,{x:m.x,z:m.z,sink:m.sink,f:m.f|0,d:m.d,nos:m.v?Array.from(m.v,c=>({vivo:c=='1'})):I.nos||[]});I.g.position.y=-m.sink;const k=m.mm+'.'+m.mg+JSON.stringify(m.pm||0);if(I.mk!==k){I.mk=k;const b=Mundo.grande(m.mm,m.mg|0);I.m=m.pm?Mundo.arvoredo(b,m.pm.map(([k,x,z,r,s,j])=>({k,x,z,r,s,ate:j?9e15:0}))):b}
+   I.pl=m.pl||[];I.pc=mapaCasa(I.pl);I.alto=I.pl.some(p=>p[6]||p[0]=='e'||p[0]=='t');I.andA=andarPe({...I,alto:true});I.nv=Mundo.nvFarol(I.f);I.nc=nvCerca(I.f);I.cv=nvCais(I.f);I.lg=lugares(I.m,m.d&&m.d.mv||undefined,I.pc,I.nv||1,I.nc);const em=performance.now();if(m.sl){I.sl=new Mundo.Solo();I.sl.muda(m.sl)}else I.sl=null;I.pc.solo=I.sl;CAVI=I.sl?[I]:[];
    I.co=(m.co||[]).map(([id,k,x,z,r,p,g,w,a])=>({id,k,x,z,r,p:p||0,g,w:!!w,a:a|0,em:em-(m.em||0)})).filter(o=>COISAS[o.k]);const u=m.u,b=u===0?null:u||BAU;I.bau=null;I.bauG={rotation:{y:0}};if(b){I.bauG.rotation.y=b[2];I.bau={x:I.x+b[0],z:I.z+b[1],y:max(altM(I.m,b[0],b[1]),pisoDe(I.pc,b[0],b[1],b[3])??pisoDe(I.pc,b[0],b[1])??-99),a:b[3]|0}}
    I.mu=new Map((m.mu||[]).map(([s,nv,g,h,a])=>[s,{nv,g,h,a:a|0}]));I.mq=new Map((m.mq||[]).map(([s,nv,g,o,a])=>[s,[nv,g,o,a|0]]));MINHA=I}}
  if(e.am){AM.clear();e.am.forEach((n,i)=>AM.set(i,{n}))}
@@ -76,7 +76,7 @@ const tela_=()=>TELA?AJ_.length?telaAj():TELA=='mesa'?telaMesa():TELA=='sem'?tel
 /* ───────── o modo construir ───────── */
 const tx_=k=>{const e=$(k),m=/§([^§]*)§(?:<span>([^<]*)<\/span>)?/.exec(e.innerHTML)||[];return[e.hidden?0:1,m[1]||'',(e.q&&e.q.textContent)||m[2]||'']};
 function obra_(){if(!OBR)return null;const o=OBR,a=o.at||{},f=o.fa||fanO.position,s=fanO.scale;return{b:o.l.map(([k,i,n])=>[k,i,n+(COISAS[k]&&COISAS[k].muda?' ('+qMuda(COISAS[k].muda)+')':''),k[0]=='>'?1:0,k==(o.mudo&&!o.mudo.fim?'x':o.t=='bau2'?'bau':o.t)?1:0]),t:$('obT').textContent,nao:$('obT').cl.nao?1:0,ok:tx_('obOk').slice(1),g:$('obG').hidden?0:1,n:tx_('obN'),d:tx_('obD'),
- fan:fanO.visible&&fanO.geometry?[...fanO.geometry,+f.x.toFixed(3),+f.y.toFixed(3),+f.z.toFixed(3),+fanO.rotation.y.toFixed(4),+s.x.toFixed(4),+s.y.toFixed(4),+s.z.toFixed(4),mFan.color.c]:null}}
+ fan:fanO.visible&&fanO.geometry?[...fanO.geometry,+f.x.toFixed(3),+f.y.toFixed(3),+f.z.toFixed(3),+(fanO.rotation.y||0).toFixed(4),+s.x.toFixed(4),+s.y.toFixed(4),+s.z.toFixed(4),mFan.color.c]:null}}
 /* ───────── a entrada ───────── */
 const AC={
  abre(q){if(q=='criar'){if(PL.nada){aviso('Saia da água para criar','',1800);return}abreMesa(0,true);tCria=performance.now()}else if(q=='mesa')abreMesa(0);else abreBig(q)},

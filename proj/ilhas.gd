@@ -30,7 +30,7 @@ func limpa()->void:
 func poe(I)->void:
 	tira(I.i)
 	if I.m==null:return
-	var n=No.new();n.I=I;n.raiz=Node3D.new();n.raiz.position=Vector3(I.x,-I.sink,I.z);n.longe=cena(cam(I.id,Q,false));n.raiz.add_child(n.longe);add_child(n.raiz);nos[I.i]=n
+	var n=No.new();n.I=I;n.raiz=Node3D.new();n.raiz.position=Vector3(I.x,-I.sink,I.z);n.longe=cena(cam(I.id,Q,false));n.raiz.add_child(n.longe);add_child(n.raiz);nos[I.i]=n;if I.pmS!="":jogo.md.monta(I)
 	# o píer e o baú fazem parte da ilha de quem mora nela
 # grupos de plantas em pedaços menores: a placa só recebe o pedaço que aparece na tela. Divide ao meio, pelo lado maior, enquanto o pedaço tiver muito triângulo. As plantas mostradas são as mesmas de antes
 var pic:={}
@@ -123,9 +123,11 @@ func passo(e:Dictionary)->bool:
 			var k=int(e.get("k",0));jogo.lod_de(e.p,false,k,k+90);e.k=k+90;if e.k<e.p.get_child_count():e.e=2
 			return false
 	jogo.fiz("%s entrou completa"%jogo.lugar(n.I));n.perto=e.p;n.mapa=e.m;n.vindo=false;bau(n);sombras(n.perto)
+	if n.I.pmS!="":jogo.md.monta(n.I)
 	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
 	if n.I.lar or n.I.cap.size():jogo.cs.capim(n.I)
 	if jogo.cs.ob_.ob.has(n.I.i):jogo.cs.ob_.fabrica(jogo.cs.ob_.ob[n.I.i])
+	if n.I.sl!=null:jogo.cav.refaz(n.I)
 	n.perto.visible=false;tq=0;pdV=true;return true
 # o baú da ilha: quem acabou de chegar ainda não tem (u 0), e o dono pode mudar ele de lugar (u: x, z, giro, andar)
 func bau(n:No)->void:
