@@ -1,10 +1,5 @@
 [
 {
-"n": "0.20.0",
-"d": "30/12",
-"t": "Amigos, grupo, perfil, ranking e morar junto. Toque em uma pessoa para escolher"
-},
-{
 "n": "0.21.0",
 "d": "30/12",
 "t": "Chegou o tempo: chuva, neve na ilha gelada, cinzas no vulcão, chão e roupa molhados, poças, arco-íris, raios ao longe e neblina de manhã."
@@ -198,5 +193,10 @@
 "n": "0.58.0",
 "d": "30/12",
 "t": "A fogueira agora gasta madeira: cabem 20"
+},
+{
+"n": "0.58.1",
+"d": "30/12",
+"t": "Arrumado: os animais voltaram a aparecer"
 }
 ]
