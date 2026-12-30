@@ -393,6 +393,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - O conversor das ilhas cortou o `aG` negativo do navio: as velas não balançam nem têm rasgos, como no navegador.
 - Teste: servidor com `EVENTO=3 EVK=meteoro` (ou `fantasma`), `ferramentas/teste/ensaios/evento.gd`.
 
+**Menu: a aba não trocava na tela (30/12, chat B).** O dono viu no celular. O toque escolhia, mas `painel.gd sobe()` não remontava o menu: agora chama `monta()` depois de toda opção tocada. Conferido no computador com toque de mentira; não visto em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```

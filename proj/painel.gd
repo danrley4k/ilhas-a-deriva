@@ -306,6 +306,7 @@ func sobe(p:Vector2)->void:
 	if d.has("o") and d.o.k=="sl" and not d.m:d.o.f.call(val_sl(d.o,p),true);monta();return
 	if d.m:return
 	if d.has("o"):
-		if not d.o.get("no",false):ui.jogo.som("clique");d.o.f.call()
+		# o que mudou aparece na hora: antes a aba só trocava ao fechar e abrir o menu
+		if not d.o.get("no",false):ui.jogo.som("clique");d.o.f.call();monta()
 	elif d.fora and modo in["cfg","rank","atz"]:ui.jogo.som("fechaJ");abre("")
 func roda(v:float)->void:rol=clampf(rol+v,0,lim);monta()
