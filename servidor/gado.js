@@ -78,11 +78,11 @@ module.exports = {
   vagaCer(il, Q, k) { const l = Q.l[k - 1]; let c = l[0]; for (let i = 0; i < 12; i++) { c = l[floor(random() * l.length)]; if (Q.s.every(g => M.ateSeg(c[0], c[1], g) > .6)) break; } return [il.x + c[0], il.z + c[1]]; },
   // o número do cercado que tem o cocho com comida e água, ou 0
   temRacao(il, Q) { const c = il.conta, r = c && c.rac; if (!Q || !r || !c.feitos.cocho || r.c < 1 || r.a < 1) return 0; const l = M.lugarDe(c.mv, 'cocho'); return Q.em(l[0], l[1]); },
-  // pôr comida (ra) ou a água do cantil (rw) no cocho. O dono, os amigos e o grupo dele
+  // pôr comida (ra) no cocho; a água vai com o balde (jogaBalde, em pasto.js). O dono, os amigos e o grupo dele
   racao(j, qual) {
     const c = j.conta, nao = (a, b) => manda(j, { t: 'av', a, b: b || '' }), il = this.ils.find(o => o.conta && o.m && o.conta.feitos.cocho && (l => hypot(j.x - o.x - l[0], j.z - o.z - l[1]) < 4)(M.lugarDe(o.conta.mv, 'cocho'))); if (!il || j.modo !== 0) return; const o = il.conta; if (o !== c.dc && !this.jogo.contas.saoAmigos(c, o) && !this.jogo.noGrupo(c, o)) return;
     const r = o.rac || (o.rac = { c: 0, a: 0 }), K = M.COCHO;
-    if (qual === 'rw') { const g = min(c.agua | 0, Math.ceil((K.cabe - r.a) / K.gole)); if (!(c.agua > 0)) return nao('O cantil está vazio', 'Encha no coletor de chuva da sua ilha.'); if (g <= 0) return nao('O cocho está cheio de água'); c.agua -= g; r.a = min(K.cabe, r.a + g * K.gole); }
+    if (qual === 'rw') return nao('Agora é com o balde', 'Encha no tanque de chuva e traga até o cocho.');
     else { const k = Object.keys(M.RACAO).find(k => c.inv[k] > 0); if (!k) return nao('Nada para dar aos animais', 'Serve fibra, fruta, coco e tudo da horta.'); const n = min(c.inv[k], K.vez, Math.ceil((K.cabe - r.c) / M.RACAO[k])); if (n <= 0) return nao('O cocho está cheio de comida'); c.inv[k] -= n; r.c = min(K.cabe, r.c + n * M.RACAO[k]); }
     this.mudou(j); if (o.j && o.j !== j) this.mudou(o.j); this.jogo.contas.suja(o); this.jogo.contas.suja(c);
   },

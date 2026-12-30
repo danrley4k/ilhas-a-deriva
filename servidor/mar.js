@@ -226,7 +226,7 @@ class Mar {
       case 'cs': { if (casa && pe && perto(casa.x, casa.z, casa.m.r * 1.35)) this.conserta(j, casa); return; }      // consertar a casa
       case 'b': {                                                   // bater em planta ou pedra
         if (!pe || !inteiro(d.i, NILHAS)) return; const il = this.ils[d.i]; if (!il.m || !inteiro(d.n, il.hp.length) || il.hp[d.n] <= 0) return;
-        const p = il.m.plantas[d.n], x = il.x + p.x, z = il.z + p.z, tp = M.TIPOS[p.tipo], fe = tp.mao ? '' : tp.item === 'madeira' || tp.item === 'bordo' ? 'machado' : tp.item === 'pedra' || tp.pic ? 'picareta' : ''; if (ag - j.golpe < M.lida(c.feitos, fe) * 800 || !perto(x, z, p.r + 3.4)) return; const um = M.bonusV(c.feitos, fe, 'm'); j.golpe = ag; if (M.jovem(p, ag)) return nao(p.o.fa ? 'Ela parou de crescer' : 'Ainda está crescendo', p.o.fa === 1 ? 'Está sem água. Regue com o cantil.' : p.o.fa === 2 ? 'De noite ela descansa. Volta com o sol.' : p.o.fa === 3 ? 'O solo está fraco. A chuva ou um tanque perto recupera.' : `Falta ${M.tempoM(p.o.ate - ag)}.`);
+        const p = il.m.plantas[d.n], x = il.x + p.x, z = il.z + p.z, tp = M.TIPOS[p.tipo], fe = tp.mao ? '' : tp.item === 'madeira' || tp.item === 'bordo' ? 'machado' : tp.item === 'pedra' || tp.pic ? 'picareta' : ''; if (ag - j.golpe < M.lida(c.feitos, fe) * 800 || !perto(x, z, p.r + 3.4)) return; const um = M.bonusV(c.feitos, fe, 'm'); j.golpe = ag; if (M.jovem(p, ag)) return nao(p.o.fa ? 'Ela parou de crescer' : 'Ainda está crescendo', p.o.fa === 1 ? 'Está sem água. Jogue um balde do tanque de chuva.' : p.o.fa === 2 ? 'De noite ela descansa. Volta com o sol.' : p.o.fa === 3 ? 'O solo está fraco. A chuva ou um balde de água recupera.' : `Falta ${M.tempoM(p.o.ate - ag)}.`);
         const t = M.TIPOS[p.tipo], g = {}; if (!t.mao && (t.item === 'madeira' && !c.feitos.machado || t.item === 'pedra' && !c.feitos.picareta)) return nao(t.item === 'pedra' ? 'Precisa de uma picareta' : 'Precisa de um machado', 'Faça em Criar.');
         if (t.mac && !c.feitos.machado2) return nao('Precisa do machado de ferro', 'O tronco de bordo é duro demais para o de pedra.'); if (t.pic > M.nvPic(c.feitos)) return nao(t.pic > 2 ? 'Precisa da picareta de ouro' : 'Precisa da picareta de ferro', 'Faça em Criar.');
         const lenha = t.item === 'madeira' || t.item === 'bordo', f2 = lenha ? c.feitos.machado2 : t.item === 'pedra' && M.nvPic(c.feitos) > 1, q = t.mao ? 1 : min(f2 ? 2 : 1, il.hp[d.n]), fim = (il.hp[d.n] -= q) <= 0;      // ferramenta de ferro: vale por duas batidas
@@ -343,7 +343,7 @@ class Mar {
       case 'pu': return this.puxa(j);
       case 'pp': return this.pegaPeixe(j, d);
       case 'mu': return this.tiraMuda(j, d);       // muda de árvore, com a pá
-      case 'cn': case 'pc': case 'tc': case 'mc': case 'pl': case 'rg': case 'hc': case 'tq': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
+      case 'cn': case 'pc': case 'tc': case 'mc': case 'pl': case 'rg': case 'hc': case 'tq': case 'bj': return this.acaoHorta(j, d);      // canteiros: pôr, tirar, plantar, regar e colher
       case 'lc': return this.compra(j, d.k, d.b);                        // loja do Navio Mercante
       case 'lv': return this.vende(j, d.k);
       case 'mr': return this.recebe(j, d.d);                        // prêmio de uma missão completa

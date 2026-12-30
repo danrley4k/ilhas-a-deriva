@@ -26,8 +26,6 @@ module.exports = {
     const e = this.regraO(c, () => M.podeCoisa(il.m, il.pc, n => il.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, T, x, z, 0, undefined, 0, this.jogo.gente(c).length)).e; if (e) return nao(e);
     const [a, b] = M.MUDA[k].e; c.sem[k]--; c.pm = c.pm || []; c.pm.push({ k, x: r2(x), z: r2(z), r: r2(random() * 6.28), s: r2(a + random() * (b - a)), ate: ag + M.MUDA[k].T * 1000 / RAPIDO, h: .5 }); this.mudouArv(il); this.xp(c, 2); this.mudou(j); manda(j, { t: 'cv', k: 'plantou', x: r2(il.x + x), z: r2(il.z + z) }); return true;
   },
-  // rega as mudas com sede perto da pessoa (cresceArv, em pasto.js). Devolve quantas
-  regaMudas(j, il) { const ag = Date.now(); let n = 0; for (const o of il.conta.pm || []) if ((o.h ?? 1) <= .3 && o.ate > ag && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 4.5) { o.h = 1; n++; } if (n) { this.jogo.contas.suja(il.conta); this.avisaIlha(il); } return n; },
   // a pá em uma árvore: { i: ilha, n: planta }. A árvore dá uma muda e continua em pé, também a plantada. Só a plantada que ainda cresce sai do lugar e volta a ser muda
   tiraMuda(j, d) {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = Number.isInteger(d.i) && this.ils[d.i]; if (j.modo !== 0 || !c.feitos.pa || ag - j.golpe < 900 || !il || !il.m || !Number.isInteger(d.n) || !il.m.plantas[d.n]) return;

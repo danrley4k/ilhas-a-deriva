@@ -9,20 +9,16 @@ const { mascara, bauDe } = require('./contas.js'), { vazioB } = require('./baus.
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cresceu = (o, ag) => min(M.PLANTA[o.p].T, o.g + (ag - o.t) / 1000 * (o.w ? 1 : .5) * (M.COISAS[o.k].rap || 1) * RAPIDO), pronta = (o, ag) => !!o.p && cresceu(o, ag) >= M.PLANTA[o.p].T;
 
-/* tanque de chuva: g: quanto tem de água (0 a 1); t: até quando foi contado; ra: até quando as bicas aparecem abertas. Enche com a chuva e rega sozinho o que estiver seco por perto, na ordem em que a água chega.
-   Também vale com a pessoa fora do jogo: ao olhar, refaz a chuva desde a última vez (no máximo 2 dias). Devolve true se regou alguma coisa */
+/* tanque de chuva: g: quanto tem de água (0 a 1); t: até quando foi contado. Só enche com a chuva: quem usa a água é a pessoa, com o balde (dono, 30/12; antes regava sozinho). Também vale com ela fora do jogo: ao olhar, refaz a chuva desde a última vez (no máximo 2 dias) */
 function acertaTanques(c, ag) {
-  const l = c.co ? c.co.filter(o => o.k === 'tanque') : []; if (!l.length) return false; const T = M.COISAS.tanque, D = M.DUR * 1000; for (const o of l) if (!(o.t > 0)) { o.t = ag; o.g = o.g || 0; }
-  let secas = c.co.filter(v => v.p && !v.w), regou = false, t = max(min(...l.map(o => o.t)), ag - 2 * 864e5);
-  const rega = em => { if (!secas.length) return; for (const o of l) for (const v of secas) { if (v.w || o.g < T.gole || hypot(v.x - o.x, v.z - o.z) > T.rg) continue; const q = max(em, v.t); if (q > ag || pronta(v, q)) continue; v.g = cresceu(v, q); v.t = q; v.w = 1; o.g -= T.gole; o.ra = q + 7000; regou = true; } secas = secas.filter(v => !v.w); };
-  rega(t); while (t < ag) { const s = floor(t / D), fim = min(ag, (s + 1) * D); if (!M.chove(s)) { t = fim; continue; } if (!secas.length && l.every(o => o.g >= 1)) break; const p = min(fim, t + 10000), q = M.chuvaEm((t + p) / 2000) * (p - t) / 1000 / T.enche * RAPIDO; for (const o of l) o.g = min(1, o.g + q); t = p; rega(t); }
-  rega(ag); for (const o of l) o.t = ag; return regou;
+  const l = c.co ? c.co.filter(o => o.k === 'tanque') : []; if (!l.length) return; const T = M.COISAS.tanque, D = M.DUR * 1000; for (const o of l) if (!(o.t > 0)) { o.t = ag; o.g = o.g || 0; }
+  let t = max(min(...l.map(o => o.t)), ag - 2 * 864e5); while (t < ag) { const s = floor(t / D), fim = min(ag, (s + 1) * D); if (!M.chove(s)) { t = fim; continue; } if (l.every(o => o.g >= 1)) break; const p = min(fim, t + 10000), q = M.chuvaEm((t + p) / 2000) * (p - t) / 1000 / T.enche * RAPIDO; for (const o of l) o.g = min(1, o.g + q); t = p; } for (const o of l) o.t = ag;
 }
 
 module.exports = {
-  fotoCo(c, ag = Date.now()) { acertaTanques(c, ag); return (c.co || []).map(o => M.ehCerca(o) ? [o.id, o.k, o.x, o.z, o.r, 0, o.g, 0] : o.k === 'tanque' ? [o.id, o.k, o.x, o.z, o.r, 0, r2(o.g), ag < (o.ra || 0) ? 1 : 0] : [o.id, o.k, o.x, o.z, o.r, o.p || 0, o.p ? round(cresceu(o, ag)) : 0, o.w ? 1 : 0, ...(o.a ? [o.a] : [])]); },
-  // uma vez por segundo: só avisa quando regou, quando as bicas abrem ou fecham e a cada 3% de água
-  passoTanques(il, ag) { const c = il.conta; if (!c.co || !c.co.some(o => o.k === 'tanque')) return; const r = acertaTanques(c, ag), s = c.co.filter(o => o.k === 'tanque').map(o => round(o.g * 33) + (ag < (o.ra || 0) ? 'w' : '')).join(); if (r || s !== il.tqS) { il.tqS = s; this.jogo.contas.suja(c); this.mandaCo(il); } },
+  fotoCo(c, ag = Date.now()) { acertaTanques(c, ag); return (c.co || []).map(o => M.ehCerca(o) ? [o.id, o.k, o.x, o.z, o.r, 0, o.g, 0] : o.k === 'tanque' ? [o.id, o.k, o.x, o.z, o.r, 0, r2(o.g), 0] : [o.id, o.k, o.x, o.z, o.r, o.p || 0, o.p ? round(cresceu(o, ag)) : 0, o.w ? 1 : 0, ...(o.a ? [o.a] : [])]); },
+  // uma vez por segundo: só avisa a cada 3% de água
+  passoTanques(il, ag) { const c = il.conta; if (!c.co || !c.co.some(o => o.k === 'tanque')) return; acertaTanques(c, ag); const s = c.co.filter(o => o.k === 'tanque').map(o => round(o.g * 33)).join(); if (s !== il.tqS) { il.tqS = s; this.jogo.contas.suja(c); this.mandaCo(il); } },
   mandaCo(il) { this.quemVe(il.i, { t: 'hr', i: il.i, l: this.fotoCo(il.conta) }); },
   daSemente(j, k, n = 1) { const c = j.conta; c.sem = c.sem || {}; c.sem[k] = min(99, (c.sem[k] || 0) + n); manda(j, { t: 'sm', k, n }); this.mudou(j); },
   // achada em um arbusto ou em uma caixa
@@ -57,21 +53,17 @@ module.exports = {
       const an = d.n === 1 || d.n === 2 ? d.n : 0, co = c.co.filter(q => q !== o), e = this.regraO(c, () => M.podeCoisa(casa.m, casa.pc, n => casa.hp[n] > 0, M.presentes(c.mv, mascara(c), co), bauDe(c), co, o.k, d.x, d.z, d.r, undefined, an, this.jogo.gente(c).length)).e; if (e) return nao(e);
       o.x = r2(d.x); o.z = r2(d.z); o.r = r2(d.r % (Math.PI * 2)); if (an) o.a = an; else delete o.a; this.limpaLugar(j, casa); this.mudou(j, true); return this.mandaCo(casa);
     }
-    if (d.a === 'tq') {                                             // beber do tanque: gasta um gole. Vale em qualquer ilha. O cantil só enche no coletor da própria ilha
+    if (d.a === 'tq') {                                             // encher um balde no tanque da própria ilha, ou na de amigo e do grupo. j.bal: está com o balde cheio
+      if (j.bal || j.modo !== 0) return; const T = M.COISAS.tanque;
       for (const il of this.ils) { const o = il.conta && il.conta.co && hypot(j.x - il.x, j.z - il.z) < 70 && il.conta.co.find(o => o.k === 'tanque' && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 3.8); if (!o) continue;
-        if (c.corpo.s > 97) return; acertaTanques(il.conta, ag); if (o.g < M.COISAS.tanque.gole) return nao('Tanque vazio', 'Ele enche quando chove.');
-        o.g -= M.COISAS.tanque.gole; c.corpo.s = 100; this.mostraCorpo(j); this.mudou(j); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
+        if (il.conta !== c.dc && !this.jogo.contas.saoAmigos(c, il.conta) && !this.jogo.noGrupo(c, il.conta)) return nao('Este tanque é de ' + il.conta.n); acertaTanques(il.conta, ag); if (o.g < T.gole) return nao('Tanque vazio', 'Ele enche quando chove.');
+        o.g = max(0, o.g - T.gole); j.bal = 1; manda(j, { t: 'bal', v: 1 }); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
     }
-    if (d.a === 'rg' && Number.isInteger(d.n)) {                      // regar mudas de árvore: um gole molha as que crescem em volta, e a terra arada também
-      const il = Number.isInteger(d.i) && this.ils[d.i], c2 = il && il.conta; if (!c2 || !il.m || c2 !== c.dc && !this.jogo.noGrupo(c, c2)) return; if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha no coletor de chuva da sua ilha.');
-      const m = this.regaMudas(j, il), n = this.regaTerra(j, il); if (!m && !n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n: m + n }); if (n) this.mandaCo(il); return;
-    }
+    if (d.a === 'bj') return this.jogaBalde(j);
+    if (d.a === 'rg') return nao('Agora é com o balde', 'Encha no tanque de chuva e jogue na planta.');      // o cantil só serve para beber (dono, 30/12). Quem ainda manda isto é a página antiga
     const q = this.canteiro(j, d.id, 7); if (!q) return; const { il, c: dono, o } = q, muda = () => { this.jogo.contas.suja(dono); this.mandaCo(il); };
     if (d.a === 'pl') {                                             // plantar
       if (o.p || !Object.hasOwn(M.PLANTA, d.s) || !(c.sem && c.sem[d.s] > 0)) return; c.sem[d.s]--; o.p = d.s; o.g = 0; o.t = ag; o.w = 0; this.mudou(j); return muda();
-    }
-    if (d.a === 'rg') {                                             // regar: um gole do cantil molha todos os canteiros em volta
-      if (!c.feitos.cantil || !((c.agua | 0) > 0)) return nao('Cantil vazio', 'Encha no coletor de chuva da sua ilha.'); const n = this.regaTerra(j, il) + this.regaMudas(j, il); if (!n) return; c.agua--; this.mudou(j); manda(j, { t: 'rg', n }); return muda();
     }
     if (d.a === 'hc') {                                             // colher tudo que está pronto por perto
       let n = 0; const da = {}; for (const v of dono.co) if (pronta(v, ag) && (v === o || hypot(j.x - il.x - v.x, j.z - il.z - v.z) < 3.4)) { const P = M.PLANTA[v.p]; for (const k in P.da) da[k] = (da[k] || 0) + P.da[k]; const s = v.p; this.daSemente(j, s, 1 + (random() < .1 ? 1 : 0)); v.p = v.g = v.t = v.w = undefined; n++; } if (!n) return;

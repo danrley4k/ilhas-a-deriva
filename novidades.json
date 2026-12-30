@@ -1,9 +1,10 @@
 {
-  "id": "2026-12-30-arvores",
+  "id": "2026-12-30-balde",
   "t": [
-    "Árvore plantada agora precisa de água, sol e solo bom para crescer",
-    "De noite, sem água ou em solo fraco ela para. Regue com o cantil quando pedir",
-    "O tanque de chuva rega as árvores que estão perto dele",
-    "Árvore que fica 12 horas sem água seca e morre"
+    "O tanque de chuva agora é manual: encha o balde nele e jogue a água onde quiser",
+    "O balde molha a grama, a horta e as árvores em volta, ou enche a água do cocho",
+    "O tanque leva 40 baldes e demora mais para encher. Ele não rega mais nada sozinho",
+    "O cantil agora é só para beber",
+    "O coletor de chuva continua igual: beber e encher o cantil"
   ]
 }

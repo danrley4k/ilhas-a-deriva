@@ -1,8 +1,8 @@
 'use strict';
-/* pasto (30/12, pedido do dono): cada animal da ilha de alguém tem a sua fome (a.f), a sua sede (a.s) e a sua vida (a.vd), de 0 a 100. Comem a grama em volta, e o chão vira terra; bebem das poças que a chuva deixa, do cocho e do tanque de chuva.
+/* pasto (30/12, pedido do dono): cada animal da ilha de alguém tem a sua fome (a.f), a sua sede (a.s) e a sua vida (a.vd), de 0 a 100. Comem a grama em volta, e o chão vira terra; bebem das poças que a chuva deixa e do cocho.
    Conta também com o dono fora do jogo: ao pôr a ilha no mar, gadoDeCasa refaz o tempo que passou (alcanca). Sem comer ou beber, 6 h até zerar e mais 6 h até morrer (M.PASTO).
    c.so = { t (até quando foi contado), g: { quadrado: quanto resta de grama, de 0 a 1; quem está cheio não aparece }, p: [quanto tem em cada poça, de 0 a 1] }. É da ilha (ILHA, em morar.js).
-   A grama só volta com água: a da chuva, ou a do tanque para o que está perto dele. Estas funções entram na classe Mar. */
+   A grama só volta com água: a da chuva, ou a do balde (jogaBalde), que se enche no tanque de chuva. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { hypot, floor, max, min, random, round, ceil } = Math, r2 = v => round(v * 100) / 100, P = M.PASTO, RAPIDO = +process.env.PASTO || 1;      // PASTO=vezes mais rápido, no ambiente, é para testar
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const PASSO = 240, LIMITE = 3 * 864e5;      // de fora do jogo, a conta anda de 4 em 4 minutos, e no máximo 3 dias
@@ -36,7 +36,7 @@ module.exports = {
     return morreu;
   },
   /* a árvore plantada (c.pm): enquanto cresce precisa de sol, de água (o.h: quanto a terra dela está molhada, de 0 a 1) e de solo bom (o quadrado de grama em que está, que ela mesma gasta). Faltou algo, o tempo dela para (o.ate anda junto).
-     A terra molha com a chuva, com o cantil e perto do tanque. Seca de vez por M.PASTO.morreA segundos, a árvore morre, também a crescida. Devolve quantas morreram; il.pmM: algo mudou para quem vê */
+     A terra molha com a chuva e com o balde. Seca de vez por M.PASTO.morreA segundos, a árvore morre, também a crescida. Devolve quantas morreram; il.pmM: algo mudou para quem vê */
   cresceArv(il, dt, em) {
     const c = il.conta, l = c.pm || []; if (!l.length) return 0; const s = this.soloDe(c), q = dt * RAPIDO, chu = M.chuvaEm(em / 1000), cal = M.calorEm(em / 1000), sol = !M.noite(em), tq = (c.co || []).filter(o => M.COISAS[o.k] && M.COISAS[o.k].beb); let mortas = 0;
     for (const o of l) {
@@ -45,6 +45,17 @@ module.exports = {
       if (o.h <= 0) { o.sc = (o.sc || 0) + q; if (o.sc > P.morreA) { o.c = em + M.NUNCA * 1000; mortas++; } } else o.sc = 0;
     }
     if (mortas) il.tocos = Date.now(); return mortas;
+  },
+  // o balde cheio, jogado onde a pessoa está: perto do cocho enche o lado da água; senão molha a grama, a horta e as árvores em volta. Na ilha dela, de amigo ou do grupo; fora disso a água só cai no chão
+  jogaBalde(j) {
+    if (!j.bal || j.modo !== 0) return; j.bal = 0; const c = j.conta, il = this.ils.find(o => o.conta && o.m && hypot(j.x - o.x, j.z - o.z) < o.m.r * 1.3), o = il && il.conta, meu = o && (o === c.dc || this.jogo.contas.saoAmigos(c, o) || this.jogo.noGrupo(c, o)); let co = 0;
+    if (meu) {
+      const x = j.x - il.x, z = j.z - il.z, l = o.feitos.cocho && M.lugarDe(o.mv, 'cocho'), s = this.soloDe(o), ag = Date.now();
+      if (l && hypot(l[0] - x, l[1] - z) < 4) { const r = o.rac || (o.rac = { c: 0, a: 0 }); r.a = min(M.COCHO.cabe, r.a + P.balde); co = 1; for (const q of this.jogo.gente(o)) if (q.j) this.mudou(q.j); this.mudou(j); }
+      else { for (const k in s.g) { const [X, Z] = M.celPasto(k); if (hypot(X - x, Z - z) < P.raio + 1) { s.g[k] += .5; if (s.g[k] >= .995) delete s.g[k]; } } let n = 0; for (const q of o.pm || []) if (hypot(q.x - x, q.z - z) < P.raio + 1.3 && !(q.c > ag)) { q.h = 1; q.sc = 0; n++; } if (n) this.avisaIlha(il); if (this.regaTerra(j, il)) this.mandaCo(il); il.paP = 0; }
+      this.jogo.contas.suja(o);
+    }
+    manda(j, { t: 'bal', v: 0, co });
   },
   comNecessidade(a) { for (const k of ['f', 's', 'vd']) if (!(a[k] >= 0)) a[k] = 100; return a; },
   // a ilha acabou de voltar ao mar: passa o tempo em que ela ficou guardada
@@ -57,7 +68,7 @@ module.exports = {
   passoPasto(ag) {
     for (const il of this.ils) {
       const c = il.conta; if (!c || !il.m || ag < (il.paP || 0)) continue; il.paP = ag + 10e3; const s = this.soloDe(c, ag), dt = min(60, (ag - s.t) / 1000); s.t = ag; const l = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas).map(a => this.comNecessidade(a)), r = c.rac && [ceil(c.rac.c), ceil(c.rac.a)];
-      if (!l.length && !Object.keys(s.g).length && !s.p.some(v => v > 0) && !(M.chuvaEm(ag / 1000) > 0) && !(c.pm || []).length) continue; const quem = this.jogo.gente(c).filter(o => o.j), secas = this.cresceArv(il, dt, ag); if (secas) for (const o of quem) manda(o.j, { t: 'av', a: secas > 1 ? secas + ' árvores secaram' : 'Uma árvore secou', b: 'Regue com o cantil, ou ponha um tanque de chuva perto.', al: 1 });
+      if (!l.length && !Object.keys(s.g).length && !s.p.some(v => v > 0) && !(M.chuvaEm(ag / 1000) > 0) && !(c.pm || []).length) continue; const quem = this.jogo.gente(c).filter(o => o.j), secas = this.cresceArv(il, dt, ag); if (secas) for (const o of quem) manda(o.j, { t: 'av', a: secas > 1 ? secas + ' árvores secaram' : 'Uma árvore secou', b: 'Encha o balde no tanque de chuva e jogue nelas.', al: 1 });
       if (il.pmM && ag > (il.pmA || 0)) { il.pmM = false; il.pmA = ag + 20e3; this.avisaIlha(il); }
       for (const a of this.pasta(il, l, dt, ag, true)) { const g = M.GADO[a.k], de = a.s <= 0 ? 'sede' : 'fome'; this.gado.splice(this.gado.indexOf(a), 1); const m = JSON.stringify({ t: 'gm', id: a.id }); for (const j of this.js.values()) if (hypot(j.x - a.x, j.z - a.z) < 125) manda(j, m); this.salvaGado(c); for (const o of quem) manda(o.j, { t: 'av', a: `${g.o === 'a' ? 'Uma' : 'Um'} ${g.n} morreu de ${de}`, b: 'Ponha comida e água no cocho, ou deixe mais espaço de grama.', al: 1 }); if (!quem.length) { c.recados.push({ fm: [[a.k, 1]], em: ag }); if (c.recados.length > 10) c.recados.shift(); } }
       this.jogo.contas.suja(c); if (r && (ceil(c.rac.c) !== r[0] || ceil(c.rac.a) !== r[1])) for (const o of quem) this.mudou(o.j);
