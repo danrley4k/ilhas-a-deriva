@@ -1,12 +1,12 @@
 {
- "n": 531,
- "nome": "0.15.0",
+ "n": 532,
+ "nome": "0.16.0",
  "base": 5,
- "arq": "pacotes/531.pck",
- "tam": 16810804,
- "sha": "a566fdd496b71e3c034e7a1711efd596e13178d5d3688d23f1fed4ef39429f1b",
- "ass": "cIlPprLrHYph9Q5zteWYAasUdZm+yy6KCt6ImbCys1xSEf5e05AiLO/YMMINeNOBPJOmu9cc2RDSKHjWMTyRI7NKj8EhPpxvjr87DBmISO/g5FpcT5iy63h6MWjjsTVFOCQ0x8t/Cy+Tzbzx/G+ndnN6JRzq1233mDXz9qmBNrVJinbUilm1dwzuMxoVwL1roUAqHt3tJjOe+0J8PacKGQZtTHoR7w60Vw4uovSm66YytqNJiq2NYM2xWLHXFDcigbdpPsgl0UbIFP3m3z6OPtguFuqbZ8pY/ZKpSV4NE5CKnapH1eRLmwCAXNCEXOBrVsaTLTBFgBN8kKBdJCfJlg==",
+ "arq": "pacotes/532.pck",
+ "tam": 16943224,
+ "sha": "0dadeb4cd6c24dd05b9b4e79095f7e0b5e608d556299751646375d2463c1eddb",
+ "ass": "l8q9RqwqgKET5bmKqV3N4kZ3tjnj5Maxrn2Tl37sVu5054sZVZxAdISMd92eG/I0hAOrkgQli4iBM3yFdWLktFRSrweePsavTanpZ6J9WzMrKfJrkQPmhNNSYdpxk1t4WejDu1H+YRfqQN/sLbDB4wfPeWx9Iy5ju7Dkc+jZcAKKuyWD3cRalctyPYd/NbVoOpbzXowo6lJq4oFOmNZbz6HeQlx9THwnvljAr4/rh4rzrWA7Wa+DO+0HW6bJXGlIfKgV7ddAd1OWKF3sOsjhalt/J8j41AIG+W2F7KQ+6yJrFt1LO64rcNNtfq+fab8dNwf6giFvTF5h9/M+vKZXuA==",
  "p": 74,
  "livre": true,
- "txt": "Bichos, monstros e piratas: agora eles aparecem, atacam, atiram e caem. Dá para lutar com todos, até com o polvo do mar aberto"
+ "txt": "Arco e flecha: toque para atirar, segure para mirar. Vara de pescar, com a boia, a linha e o peixe na mão. Cardumes no mar raso, para pegar com a mão. O botão de ataque mostra o que está na mão."
 }
