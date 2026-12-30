@@ -387,6 +387,12 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - Teste: servidor com `TEMPESTADE=2`, `ferramentas/teste/ensaios/tem1.gd`.
 - Falta: a música de perigo, a pessoa reagir ao tempo, o texto "a chuva apagou o fogo" na janela da fogueira, e medir o peso no celular.
 
+**Ilhas de evento (30/12, chat B).** Conferido no computador; não visto em celular.
+- `proj/enfeites.gd` (`main.enf`): o meteoro caindo (bola de fogo, rabo, faíscas, tremor e estrondo), a pedra da cratera em brasa (`sh/meteoro.gdshader`), o navio fantasma aceso (`sh/navio_f.gdshader`), a neblina e as lanternas dele (`sh/nevoa_f.gdshader`) e as faíscas das duas ilhas. Na Leve não há faíscas.
+- Os materiais são desenhados atrás da tela de carregar (`enf.aquece`): nenhum programa novo quando a ilha surge.
+- O conversor das ilhas cortou o `aG` negativo do navio: as velas não balançam nem têm rasgos, como no navegador.
+- Teste: servidor com `EVENTO=3 EVK=meteoro` (ou `fantasma`), `ferramentas/teste/ensaios/evento.gd`.
+
 ## 5b. Como publicar uma atualização
 
 ```
