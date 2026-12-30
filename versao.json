@@ -1,12 +1,12 @@
 {
- "n": 576,
- "nome": "0.58.1",
+ "n": 577,
+ "nome": "0.59.0",
  "base": 5,
- "arq": "pacotes/576.pck",
- "tam": 25314308,
- "sha": "3abab0f702007c97a4994b3e4f84a45c2b940ffccbbf08c8dda2db48680923e1",
- "ass": "MPykZaXKpqAmHZoOoDJmNj/5SWOW7CAxkZyGrL4HNNtPll48RTKfkC4tpD+9Oeb3tFoWiHO5PxCBFCBdg6ht5rbgasIBe1VuAPeEqLxC/1/TWV5PtQ1DWCQuowRwSRssDwEBOMk1j1Cyj8WYeEiCpE8ZWscHQhAoXct2W1mA2EfG+cjXYrtDQYLBiYYyiN4gUzt3CPcICFMqXz56J/cwGelFtJkooCtNAZw0ji1+/etoOs/V8o3jzzY6g/HSNO0gO7leFUk9yEXzrwhkmsTVRPAegZApAX1TKPJ7Fw5t5hpKesVqOQRT4u0HpQ8auYB7kwblPVkmGofCPZpSsivD5g==",
+ "arq": "pacotes/577.pck",
+ "tam": 25315652,
+ "sha": "e36cda747535a1ca6bdeeaf7ef7f9a7af2744c550e05f4300b87a4da13932454",
+ "ass": "xAIK3sphuKBZ9oy1do47GqXiO164HRHb2zzQT/6r+yJo0FAh5s1sXpJtCOkT5T8QviK2LX7w4T1RzFD60L4UkFg0S2UniKv/JEj20Ii5zpfyW6HnjXVfBpa9HBfWh+g2wveKo2xnzLfQIFAx0In2AMOzpCI5+2WJpyECv51wh6eK/hi5NnUXKk3aF6ZYnb3XKtK150Uv/MkXoOQ0vuG8KDdpPPogIJekcduakk4GF+eRZ4St/FgTlvRgYbfaEhKCnu71vtYR67h0OkdJpeIR+RhO7pvU3Q0+L5RRbh+cB6KoU+dvgrHBER+pa3opTsUfDI3y46gMszsc6mSfszFRSQ==",
  "p": 74,
  "livre": true,
- "txt": "Arrumado: os animais voltaram a aparecer"
+ "txt": "Corda agora é item, e dá para puxar até 4 animais"
 }
