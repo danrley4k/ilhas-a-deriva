@@ -1,10 +1,5 @@
 [
 {
-"n": "0.15.0",
-"d": "29/12",
-"t": "Bichos, monstros e piratas: agora eles aparecem, atacam, atiram e caem. Dá para lutar com todos, até com o polvo do mar aberto"
-},
-{
 "n": "0.16.0",
 "d": "30/12",
 "t": "Arco e flecha: toque para atirar, segure para mirar. Vara de pescar, com a boia, a linha e o peixe na mão. Cardumes no mar raso, para pegar com a mão. O botão de ataque mostra o que está na mão."
@@ -198,5 +193,10 @@
 "n": "0.53.0",
 "d": "30/12",
 "t": "Balde de água: encha no tanque de chuva e jogue onde quiser"
+},
+{
+"n": "0.54.0",
+"d": "30/12",
+"t": "Baús por nível, com quadrados iguais aos da mochila"
 }
 ]
