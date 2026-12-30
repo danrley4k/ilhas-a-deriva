@@ -781,8 +781,8 @@ func recebe(t:String,d:Dictionary)->void:
 		"eqg":
 			var k=str(d.k);var r=int(n1(d.get("r",0)));if MAO=="soco" and T.EQUIP.has(k) and T.EQUIP[k].f in["espada","lanca","machado","especial"]:MAO="";guarda()
 			jogo.som("raro" if r else "pega");jogo.ui.ganha(ico_e({"k":k,"r":r}),"+"+nome_k(k,r));if r:jogo.ui.avisa(nome_e({"k":k,"r":r,"u":1,"m":0}),"Estava na caixa! Dura muito mais." if d.get("cx") else "",3.2)
-		"qp":var n=T.OBRAS[d.k].n;jogo.som("alerta");jogo.ui.avisa(n+" quase quebrando","%s: se acabar, quebra de vez. Conserte na bigorna ou faça %s."%["Ela é comum" if femi(n) else "Ele é comum","outra" if femi(n) else "outro"],3.6)
-		"qb":var n=nome_k(d.k,int(n1(d.get("r",0))));jogo.som("quebrou");jogo.ui.avisa(n+quebr(n),"O reserva da mochila já entrou no lugar." if d.get("o") else "Quebrou de vez. Faça %s."%("outra" if femi(n) else "outro") if d.get("s") else "Está na mochila. Conserte na bigorna: na forja ou no Navio Mercante.",4.2)
+		"qp":var n=T.OBRAS[d.k].n;jogo.som("alerta");jogo.ui.avisa(n+" quase quebrando","Se chegar a zero, quebra de vez. Conserte na bigorna antes.",3.6)
+		"qb":var n=nome_k(d.k,int(n1(d.get("r",0))));jogo.som("quebrou");jogo.ui.avisa(n+quebr(n),"O reserva da mochila já entrou no lugar." if d.get("o") else "Quebrou de vez. Faça %s. Da próxima, conserte antes de chegar a zero."%("outra" if femi(n) else "outro") if d.get("s") else "Está na mochila. Conserte na bigorna: na forja ou no Navio Mercante.",4.2)
 		"bo":poe_bolsa(d.b)
 		"bx":tira_bolsa(int(d.id))
 		"c":

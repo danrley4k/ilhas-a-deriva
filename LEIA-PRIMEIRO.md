@@ -447,6 +447,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Portão da muralha novo (30/12, chat B).** O dono achava a porta feia e pequena, abrindo dentro do muro. Publicado na `main` (autorizado por ele) e no app: torres com telhado, arco, telhado de duas águas, folhas em arco que ficam 31 cm para dentro (`MURO.dob`) e abrem 87°. A passagem agora depende do trecho: `MURO.vao(L)` em `mundo.js` (1,15 a 1,7 m) e `Obras.vao(L)` no app; quem muda um muda o outro. Na `main` foi junto o Auto do navegador, que corria contra a muralha (`muroNoMeio`). Visto no navegador (Leve e Média) e no app (Ultra, muralha de pedra); **não visto em celular**. O `ferramentas/js.sh` precisa do `tira.js` junto dos `node_modules`: rode com uma cópia de `motor/tira.js` em `/home/claude/motor`.
 
+**Equipamento quebra no zero e cai na morte (30/12, chat B)**: qualquer raridade que chega a 1 quebra de vez (os que já estavam quebrados na mochila continuam, para consertar). Ao morrer, cada equipamento que gasta tem 50% (`CAI`, em `servidor/equipo.js`, `caiEq`) de ir para a mochila no chão; o que fica não gasta. `SO_DONO` (`servidor/mar.js`): no 1º minuto só o dono pega. Cada golpe gasta uma peça só. O `'mo'` leva `cai:[[k,r]]`. Se a pessoa sai do jogo e não volta, só cai o material, como antes. Visto no navegador (morrer, pegar de volta) e no app (tela da morte), não em celular. Falta das armaduras: bônus sorteado, registro de como cada item raro saiu, conjuntos e cobre/diamante.
+
 ## 5b. Como publicar uma atualização
 
 ```

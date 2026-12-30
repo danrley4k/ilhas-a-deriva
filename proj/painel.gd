@@ -53,6 +53,7 @@ func monta()->void:
 		if ls.is_empty():txt.call("Nada por aqui ainda.")
 	elif modo=="msg":
 		txt.call(msg.p,15.5);Y+=12
+		if msg.has("d"):txt.call(msg.d,13.5);Y+=10
 		if msg.b!="":linha.call([{"k":"bt","t":msg.b,"on":true,"f":func():msg.f.call()}])
 		if msg.has("c"):linha.call([{"k":"bt","t":"Cancelar","on":false,"f":func():msg.c.call()}])
 		elif ui.tl=="ini" and not ui.trava:linha.call([{"k":"bt","t":"Voltar","on":false,"f":func():g.fecha_msg()}])

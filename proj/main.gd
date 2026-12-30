@@ -598,13 +598,16 @@ func ilha(r)->void:
 	elif d0!=null and d0.get("o") and not(mesmo and d.get("o")):ui.avisa(str(d0.n)+" saiu do jogo","",2.2)
 const MORTE={"raio":"Um raio caiu em você.","canhaop":"O canhão dos piratas derrubou você.","pirata":"Um pirata derrubou você.","capitao":"O capitão pirata derrubou você.","caranguejo":"Um caranguejo gigante derrubou você.","gelado":"Um caranguejo de gelo derrubou você.","brasa":"Um caranguejo de brasa derrubou você.","rei":"O rei caranguejo venceu a luta.","tubarao":"Um tubarão pegou você no mar aberto.","lobo":"Os lobos pegaram você.","alfa":"O lobo alfa derrubou você.","colosso":"O colosso esmagou você.","fantasma":"Um pirata fantasma derrubou você.","almirante":"O almirante fantasma derrubou você.","urso":"O urso polar derrubou você.","cobra":"Uma cobra derrubou você.","gosma":"Uma gosma derrubou você.","morcego":"Um morcego derrubou você.","esqueleto":"Um esqueleto derrubou você.","arqueiro":"A flecha de um esqueleto derrubou você.","sapo":"Um sapo venenoso derrubou você.","bruxo":"O fogo de um bruxo derrubou você.","golem":"Um golem esmagou você.","guardiao":"O guardião da caverna derrubou você.","veneno":"O veneno da cobra venceu. Coma uma fruta para cortar.","polvo":"O polvo gigante esmagou você.","lava":"A lava do Vulcão Negro queimou você.","sede":"A sede venceu.","fome":"A fome venceu."}
 func morreu(d:Dictionary)->void:
-	tut.morreu(co.carga()>0)
+	var cai:Array=d.cai if d.get("cai") is Array else []
+	tut.morreu(co.carga()>0 or cai.size()>0)
 	qd.comeca()
 	fur.agacha(false);au.liga(false,"")
 	if mo.ab:mo.fecha()
 	mp.fecha()
 	cr.corta();ct.fecha()
-	br.solta_leme(true);br.bordo=false;br.car=null;br.sb=null;hp=100;fome=maxf(fome,60);sede=maxf(sede,60);golpe=-1;var q=str(d.get("q",""));ui.pn.msg={"t":"Você não voltou","p":Rede.limpa(str(d.get("n","")))+" venceu a luta." if q=="jogador" else MORTE.get(q,"Você caiu."),"b":"Acordar na sua ilha","f":func():ui.pn.abre("")};ui.pn.abre("msg")
+	br.solta_leme(true);br.bordo=false;br.car=null;br.sb=null;hp=100;fome=maxf(fome,60);sede=maxf(sede,60);golpe=-1;var q=str(d.get("q",""));ui.pn.msg={"t":"Você não voltou","p":Rede.limpa(str(d.get("n","")))+" venceu a luta." if q=="jogador" else MORTE.get(q,"Você caiu."),"b":"Acordar na sua ilha","f":func():ui.pn.abre("")}
+	if cai.size()>0:ui.pn.msg.d="Caiu junto com a mochila: "+", ".join(cai.map(func(q):return Coleta.nome_k(str(q[0]),int(Coleta.n1(q[1])))))+". Fica 5 minutos no lugar."
+	ui.pn.abre("msg")
 # o servidor manda a pessoa para outro lugar: voltou para casa, ou andou mais do que podia
 func volta(d:Dictionary)->void:
 	if d.get("cv"):cvn.leva(d);return
