@@ -523,7 +523,9 @@
   const RACAO = { fibra: 1, coco: 2, fruta: 2, cenoura: 3, batata: 3, milho: 4, mandioca: 4, melancia: 4, abobora: 6 }, COCHO = { cabe: 200, gole: 10, T: 600, vez: 10 };
   /* pasto (servidor/pasto.js). fome: segundos até a fome ou a sede do animal zerar; vida: daí até morrer; sara: quanto leva para a vida voltar; cheia: quanto da fome um quadrado cheio de grama mata; racao: quanto vale 1 de comida ou água do cocho;
      volta: segundos de chuva forte para a grama crescer do zero; rega: com a água do tanque; enche e seca: as poças; cocho: segundos de chuva para encher o lado da água; poca e tanque: quantos goles cabem; q: lado do quadrado, em metros */
-  const PASTO = { fome: 21600, vida: 21600, sara: 7200, cheia: 20, racao: 12, volta: 7200, rega: 5400, enche: 240, seca: 5400, cocho: 3600, poca: 60, tanque: 150, q: 3 };
+  const PASTO = { fome: 21600, vida: 21600, sara: 7200, cheia: 20, racao: 12, volta: 7200, rega: 5400, enche: 240, seca: 5400, cocho: 3600, poca: 60, tanque: 150, q: 3,
+    balde: 60, raio: 3.2,      // o balde do tanque: quanta água põe no cocho, e até onde molha quando é jogado
+    molha: 180, secaA: 7200, morreA: 43200, arvore: 4800 };      // árvore plantada. molha: segundos de chuva até a terra encher de água; secaA: até secar; morreA: seca de vez, até morrer; arvore: segundos crescendo que gastam um quadrado cheio de solo
   const quadPasto = (x, z) => (floor(x / PASTO.q) + 40) * 81 + floor(z / PASTO.q) + 40, celPasto = k => [(floor(k / 81) - 39.5) * PASTO.q, (k % 81 - 39.5) * PASTO.q];
   // onde a chuva junta: até 8 lugares planos da ilha, sempre os mesmos. As da parte que cresceu ficam no fim
   const POCAS = new WeakMap(), pocas = m => { const b = m.bs || m; let l = POCAS.get(b); if (l) return l; l = []; for (let i = 0; i < 400 && l.length < 8; i++) { const a = hash(i * 1.7 + 3.1, 9.2) * 6.2832, d = (.2 + .6 * hash(i * 2.3 + 1.9, 4.4)) * b.r, x = Math.round(Math.cos(a) * d * 10) / 10, z = Math.round(Math.sin(a) * d * 10) / 10, h = altM(b, x, z); if (h < 1 || h > 6 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(q => abs(altM(b, x + q[0] * 1.1, z + q[1] * 1.1) - h) > .16) || b.plantas.some(p => p.r > .3 && hypot(p.x - x, p.z - z) < p.r + 1.2) || l.some(q => hypot(q[0] - x, q[1] - z) < 6)) continue; l.push([x, z]); } POCAS.set(b, l); return l; };
@@ -574,7 +576,7 @@
   const COISAS = {      // o canteiro de madeira saiu do jogo em 25/12: contas.js troca cada um por terra arada, no mesmo lugar
     arado: { n: 'Terra arada', g: 'horta', l: 1.15, f: .8, t: .8, q: 1.1, p: .9, c: {}, max: 30, horta: 1, rap: 1 },
     // tanque: enche: segundos de chuva forte para encher; gole: quanto gasta para regar uma planta ou matar a sede; rg: até onde rega; col: não dá para atravessar; ceu: não vai embaixo de telhado
-    tanque: { n: 'Tanque de chuva', g: 'horta', l: .95, f: 1, t: 1.4, q: 1.5, p: 1.3, c: { madeira: 12, fibra: 6, metal: 4, pano: 2 }, max: 4, rg: 5.5, beb: 1, gole: 1 / 24, enche: 300, col: .82, ceu: 1 },
+    tanque: { n: 'Tanque de chuva', g: 'horta', l: .95, f: 1, t: 1.4, q: 1.5, p: 1.3, c: { madeira: 12, fibra: 6, metal: 4, pano: 2 }, max: 4, rg: 5.5, gole: 1 / 40, enche: 1200, col: .82, ceu: 1 },
     // cerca (1) e porteira (2): peças soltas na terra, em qualquer ângulo. g de cada uma é o comprimento, em metros
     cerca: { n: 'Cerca', g: 'cerca', l: 1.5, f: .1, t: .1, q: .3, p: .3, c: { madeira: 3, fibra: 1 }, max: 70, cerca: 1, vai: [.8, 4.3] },
     porteira: { n: 'Porteira', g: 'cerca', l: 1, f: .1, t: .1, q: .4, p: .4, c: { madeira: 5, fibra: 2 }, max: 8, cerca: 2, vai: [1.6, 2.6] },

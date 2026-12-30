@@ -528,6 +528,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"mc":minha=int(d.i) if d.get("i")!=null else -1;br.eu_mudou()
 		"ilha":ilha(d.r)
 		"pst":pas.poe(M.L[int(d.i)],d.get("s"))
+		"bal":pas.encheu(d)
 		"det":
 			var I=M.L[int(d.i)];if I.m==null:return
 			I.det=true;I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];I.qb=d.qb if d.get("qb") is Array else [];co.oficinas(I,d);cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));cav.poe(I,d.get("cv"));pas.poe(I,d.get("pst"));var h={};for e in d.h:h[int(e[0])]=float(e[1])

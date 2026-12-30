@@ -3,6 +3,7 @@ class_name Pasto extends Node3D
 var jogo
 var D:={}      # ilha → {"c": quadrado → quanto resta de grama, "p": [[x, z, água]…], "no": a malha}
 func limpa()->void:
+	balde=false
 	for k in D:if D[k].no:D[k].no.queue_free()
 	D={}
 static func quad(x:float,z:float)->int:return (floori(x/3.0)+40)*81+floori(z/3.0)+40
@@ -60,4 +61,27 @@ func malha(I,C:Dictionary,poc:Array):
 static func estado(a)->Array:return [a.es%21*5,(a.es/21)%21*5,a.es/441*5]      # fome, sede e vida
 static func frase(f:int,s:int)->String:
 	if f<=0 or s<=0:return "Está morrendo de %s!"%("sede" if s<=0 else "fome")
-	return "Com fome e com sede." if f<30 and s<30 else "Com fome: precisa de grama ou cocho." if f<30 else "Com sede: precisa de poça, tanque ou cocho." if s<30 else "Está bem."
+	return "Com fome e com sede." if f<30 and s<30 else "Com fome: precisa de grama ou cocho." if f<30 else "Com sede: precisa de poça ou água no cocho." if s<30 else "Está bem."
+# ───────── o balde do tanque de chuva: cheio na mão direita até jogar a água
+var balde:=false;var bN:MeshInstance3D=null
+func encheu(d:Dictionary)->void:
+	balde=int(d.get("v",0))==1
+	if balde:jogo.ui.avisa("Balde cheio","Jogue a água na grama, na horta, nas árvores ou no cocho.",2.4)
+	elif not d.get("co"):
+		var p:Vector3=jogo.pos;jogo.br.ag.solta(p.x+sin(jogo.yaw)*.9,p.y+.5,p.z+cos(jogo.yaw)*.9,Color("8fd6ea"),16 if int(jogo.cfg.q)==0 else 34,{"f":2.6,"vy":1.6,"g":-9,"s":.045,"v":.7})
+func _balde()->ArrayMesh:
+	var p:=PackedVector3Array();var n:=PackedVector3Array();var c:=PackedColorArray()
+	var anel:=func(r0:float,y0:float,r1:float,y1:float,k:Color)->void:
+		for i in 12:
+			var a:=i/12.0*TAU;var b:=(i+1)/12.0*TAU;var A:=Vector3(cos(a)*r0,y0,sin(a)*r0);var B:=Vector3(cos(b)*r0,y0,sin(b)*r0);var C:=Vector3(cos(b)*r1,y1,sin(b)*r1);var E:=Vector3(cos(a)*r1,y1,sin(a)*r1)
+			var m:=Vector3.UP if is_equal_approx(y0,y1) else Vector3(cos((a+b)/2),.1,sin((a+b)/2)).normalized()
+			for v in[A,C,B,A,E,C] if (C-A).cross(B-A).dot(m)>0 else[A,B,C,A,C,E]:p.append(v);n.append(m);c.append(cor(k))
+	anel.call(.10,-.24,.135,-.02,Color("9a6538"));anel.call(.139,-.065,.143,-.035,Color("5d7f8e"));anel.call(.110,-.205,.115,-.175,Color("5d7f8e"));anel.call(.0,-.035,.128,-.035,Color("53c9dd"))
+	var A_:=[];A_.resize(Mesh.ARRAY_MAX);A_[Mesh.ARRAY_VERTEX]=p;A_[Mesh.ARRAY_NORMAL]=n;A_[Mesh.ARRAY_COLOR]=c;var g:=ArrayMesh.new();g.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A_);return g
+func _process(_dt:float)->void:
+	var ve:bool=balde and jogo.estado=="jogo" and not jogo.nada and not jogo.br.bordo and jogo.P.visible
+	if not ve:
+		if bN:bN.visible=false
+		return
+	if bN==null:bN=MeshInstance3D.new();bN.mesh=_balde();bN.material_override=load("res://g/lambert_0.tres");add_child(bN)
+	var P:Pessoa=jogo.P;var h:Vector3=P.global_transform*(P.sk.transform*P.sk.get_bone_global_pose(30).origin);bN.global_position=h+Vector3(0,-.10,0);bN.visible=true

@@ -35,6 +35,7 @@ func recado(r)->String:
 	if r.get("afundou"):return "%s estava com o seu barco e ele afundou. Conserte na ponta do píer."%Rede.limpa(str(r.afundou))
 	if r.get("caiu"):return "Você ficou tempo demais fora do ar longe de casa e a mochila se perdeu."
 	if r.get("bi"):return "%s matou %s na sua ilha."%[q,str(r.bi)]
+	if r.get("sa"):var n_:=int(r.sa);var r2_:Dictionary=r.duplicate();r2_.erase("sa");return ("%d árvores secaram sem água."%n_ if n_>1 else "Uma árvore secou sem água.")+(" "+recado(r2_) if r.get("fm") else "")
 	if r.get("fm"):return "Morreram de fome ou sede: %s."%", ".join(PackedStringArray(r.fm.map(func(e):return "%d %s%s"%[int(e[1]),Coleta.T.GADO[int(e[0])].n,"s" if int(e[1])>1 else ""])))
 	if r.get("ro"):return "%s roubou %s da sua ilha."%[q,str(r.ro)]
 	if r.get("g") is Dictionary and q!="":return q+(" arrombou o baú do seu barco e levou " if r.get("bo") else " levou ")+g.call(r.g)+"."

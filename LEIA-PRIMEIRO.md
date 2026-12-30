@@ -457,6 +457,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Animais com fome, sede e vida, e grama que acaba (30/12, chat B)**: regras e simulação em `servidor/pasto.js` (o começo do arquivo explica; números em `PASTO`, em `mundo.js`). Conta com o dono fora do jogo (`alcanca`, quando a ilha volta ao mar). Mensagem `pst` (e `pst` dentro do `det`): quadrados de 3 m com pouca grama e as poças. No app: `proj/pasto.gd` (mancha de terra, poças e as frases do painel), o mato some em `casas.gd` (`corta`), e o painel do animal tocado é desenhado em `turma.gd` (`BIC`, `_animal`). O 18º número da linha do animal (`gd`) leva fome, sede e vida juntos (`estadoG`; no app, `Pasto.estado`). O tanque de chuva é bebedouro e irrigador (`beb`). Visto no computador, não em celular.
 
+**Árvore plantada, balde e tanque manual (30/12, chat B)**: árvore plantada cresce só com água (`o.h`), sol e solo bom (`cresceArv`, em `servidor/pasto.js`); `o.fa` diz o que falta. O tanque de chuva não rega mais sozinho: `tq` enche um balde (`j.bal`), `bj` joga (`jogaBalde`): perto do cocho enche a água, senão molha grama, horta e árvores em volta. O cantil só serve para beber (`rg` e `rw` respondem "Agora é com o balde"). No app: `Pasto.balde`, a malha do balde na mão e as ações em `coleta.gd`. Os outros jogadores ainda não veem o balde na mão de quem leva. Visto no computador (navegador), não em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```

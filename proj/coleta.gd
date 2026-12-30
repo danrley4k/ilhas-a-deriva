@@ -410,6 +410,10 @@ func acao()->Variant:
 		var o=de(pt[0][1],pt[0][2]);var i=T.TIPOS[o.t].item
 		L.append({"q":pt[0][0]*.8,"r":"Pegar","i":i,"a":1.0,"p":lugar(o.x,o.z),"f":func():if o.I.vivo[o.k]:pega(o.x,o.z);jogo.rd.manda({"a":"b","i":o.I.i,"n":o.k});jogo.som("pega")})
 	for q in coisas(p,no_b):L.append(q)
+	# com o balde cheio do tanque: no cocho, enche a água; senão, joga em volta
+	if jogo.pas.balde and not jogo.nada and not no_b:
+		var J_=jogo.M.L[jogo.minha] if jogo.minha>=0 else null;var lc=J_.lg.get("cocho") if J_!=null else null;var dc:=Vector2(p.x-J_.x-float(lc[0]),p.z-J_.z-float(lc[1])).length() if lc else 9.0;var f_:=Vector2(sin(jogo.yaw),cos(jogo.yaw))
+		L.append({"q":.05 if dc<3.6 else 1.3,"r":"Encher" if dc<3.6 else "Jogar","i":"sede","a":9.0,"p":lugar(p.x+f_.x*.8,p.z+f_.y*.8),"f":com("rega",p.x+f_.x*.8,p.z+f_.y*.8,func():jogo.rd.manda({"a":"bj"});jogo.som("agua"))})
 	jogo.pi.acoes(L);jogo.nm.acoes(L)
 	jogo.arb.acoes(L)
 	jogo.so.acoes(L)
@@ -422,9 +426,7 @@ func acao()->Variant:
 		var o=de(pt[1][1],pt[1][2])
 		if o.o and o.o.jov:
 			var f=Mudas.falta(o.I.m.pl[o.k]);var nn=str(T.MUDAI[o.t].n)
-			if not o.o.w and f>5 and F().get("cantil") and nossa(o.I):
-				if conta("cantil")>0:return {"q":9.0,"r":"Regar","i":"cantil","a":1.2,"p":lugar(o.x,o.z),"f":com("rega",o.x,o.z,func():jogo.rd.manda({"a":"rg","i":o.I.i,"n":o.k}))}
-				return {"q":9.0,"r":"Regar","i":"cantil","fa":"Cantil vazio","fb":"Encha no coletor de chuva da sua ilha."}
+			if not o.o.w and f>5 and nossa(o.I) and not jogo.pas.balde:return {"q":9.0,"r":"Com sede","i":"sede","fa":nn+" com sede","fb":"Encha o balde no tanque de chuva e jogue aqui."}
 			return {"q":9.0,"r":"Crescendo","i":"m"+o.t,"fa":nn+(": fica pronta em "+tempo(f) if f>0 else ": quase pronta"),"fb":""}
 		var c=T.CORTE[T.TIPOS[o.t].item];var fa=falta(o.t)
 		if fa!="":return {"q":9.0,"r":c[0],"i":c[1],"fa":fa,"fb":"Faça em Criar."}
@@ -505,8 +507,8 @@ func das_oficinas(I,p:Vector3,L:Array)->void:
 		var l=I.lg.cocho;var x=I.x+float(l[0]);var z=I.z+float(l[1]);var d=Vector2(x-p.x,z-p.z).length();if d<2.4:
 			var rc=jogo.J.get("rc");if not rc is Array:rc=[0,0]
 			var k="";for r in T.RACAO:if k=="" and inv(r)>0:k=r
-			var n=mini(inv(k),mini(int(T.COCHO.vez),ceili((T.COCHO.cabe-rc[0])/float(T.RACAO[k])))) if k!="" else 0;var ag=mini(maxi(0,conta("cantil")),ceili((T.COCHO.cabe-rc[1])/float(T.COCHO.gole)));var q=.1 if d<2 else d-.4
-			if ag>0 and(rc[1]<=rc[0] or n<=0):L.append({"q":q,"r":"Água","i":"sede","a":1.5,"p":lugar(x,z),"f":com("rega",x,z,func():jogo.rd.manda({"a":"rw"});jogo.som("agua"))})
+			var n=mini(inv(k),mini(int(T.COCHO.vez),ceili((T.COCHO.cabe-rc[0])/float(T.RACAO[k])))) if k!="" else 0;var q=.1 if d<2 else d-.4
+			if n<=0 and not jogo.pas.balde and rc[1]<T.COCHO.cabe*.5:L.append({"q":q+50.0,"r":"Água","i":"sede","fa":"Falta água no cocho","fb":"Encha o balde no tanque de chuva e traga aqui."})
 			elif n>0:L.append({"q":q,"r":"Comida","i":k,"a":1.5,"p":lugar(x,z),"f":com("racao",x,z,func():jogo.rd.manda({"a":"ra"});jogo.som("pega"),k)})
 # consertar o que quebrou na própria ilha: a casa, o cercado e a muralha
 var queb:=[null,null,[]]
@@ -648,8 +650,9 @@ func coisas(p:Vector3,no_b:bool)->Array:
 				if o[1]!="tanque":continue
 				var x=I.x+float(o[2]);var z=I.z+float(o[3]);var d=Vector2(x-p.x,z-p.z).length();if d>2.4:continue
 				var g=float(n1(o[6])) if o.size()>6 else 0.0
-				if g>=.05 and jogo.sede<97:L.append({"q":d,"r":"Beber","i":"sede","a":2.0,"p":lugar(x,z),"f":com("cuia",x,z,func():jogo.rd.manda({"a":"tq"});jogo.som("bebe"))})
-				else:L.append({"q":d+50.6,"r":"Tanque","i":"chuva","fa":"Tanque vazio" if g<.05 else "Tanque com %d%% de água"%roundi(g*100),"fb":"Ele enche quando chove."})
+				if jogo.pas.balde:continue
+				if g>=.025:L.append({"q":d,"r":"Balde","i":"chuva","a":2.0,"p":lugar(x,z),"f":com("cuia",x,z,func():jogo.rd.manda({"a":"tq"});jogo.som("agua"))})
+				else:L.append({"q":d+50.6,"r":"Balde","i":"chuva","fa":"Tanque vazio","fb":"Ele enche quando chove."})
 	return L
 # ───────── os animais: corda, leite, lã, ovos e trufas
 var cur:={};var curC=null
@@ -762,9 +765,8 @@ func horta(I,p:Vector3,L:Array)->void:
 			if tem:L.append({"q":d,"r":"Plantar","i":"horta","a":2.0,"p":lu,"f":func():jogo.rg.faz(["sem",id])})
 			else:L.append({"q":d,"r":"Plantar","i":"horta","fa":"Sem sementes","fb":"Arranque arbustos ou compre no Navio Mercante."})
 		elif fa[0]>=1:L.append({"q":d*.8,"r":"Colher","i":str(o[5]),"a":2.0,"p":lu,"f":func():if not cheia():pega(x,z);jogo.rd.manda({"a":"hc","id":id});jogo.som("fibra")})
-		elif not(o.size()>7 and o[7]) and F().get("cantil"):
-			if conta("cantil")>0:L.append({"q":d,"r":"Regar","i":"cantil","a":2.0,"p":lu,"f":com("rega",x,z,func():jogo.rd.manda({"a":"rg","id":id}))})
-			else:L.append({"q":d,"r":"Regar","i":"cantil","fa":"Cantil vazio","fb":"Encha no coletor de chuva da sua ilha."})
+		elif not(o.size()>7 and o[7]):
+			if not jogo.pas.balde:var Q_=T.PLANTA.get(o[5],str(o[5]));L.append({"q":d+50.4,"r":"Com sede","i":"sede","fa":"%s com sede: pronto em %s"%[Q_,tempo(fa[1])],"fb":"Com água cresce duas vezes mais rápido. Encha o balde no tanque de chuva e jogue aqui."})
 		else:var P_=T.PLANTA.get(o[5],str(o[5]));L.append({"q":d+50.5,"r":"Crescendo","i":str(o[5]),"fa":"%s: pronto em %s"%[P_,tempo(fa[1])],"fb":""})
 	if camas.size()>1:
 		var cm=int(n1(jogo.J.get("cm",0)));var at=camas[0];for c in camas:if int(c[0][0])==cm:at=c
