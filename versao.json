@@ -1,12 +1,12 @@
 {
- "n": 554,
- "nome": "0.37.0",
+ "n": 555,
+ "nome": "0.38.0",
  "base": 5,
- "arq": "pacotes/554.pck",
- "tam": 21262716,
- "sha": "5eb03ed008684bfdf726f8214b2cd847ade183ce5a7fb9f06e4c37659f326eaa",
- "ass": "Q02X6wfPJaXvOg6yJUrO+EaLQ7BIeQEB699lmb8G1bB4RY/tErxT/IR28bieCXnAxHo3VfCsUY/BzgGgeek8lOUy1WBx9i1cNYrGbg+bdF4c8JL0S06SpvQJhA0B6agHzrBXISKV2YwT8gkeyFR/K0xV5QehRtRMH5OBoqEiMJWJJeAbMeC2HyurS3shckTT7VnGa/D8eDNSVMrR4JzR6ujJdcUoHuh8p9ydiss+jkwL6EWWF6PKnParYzQveU7++Dz33HrCyetXew6fNk8CcgOa57n9z/w/reKoj6n0QlIxtmJc7eK6WQ1j8yLvJetNc1yEpLY7DcLfXxmaD3hDLQ==",
+ "arq": "pacotes/555.pck",
+ "tam": 21280948,
+ "sha": "74ece21aac8f83232aca00e56e5ad1a1dfa9dc5d9c9fdaec0809c3d55cd5ecee",
+ "ass": "yXHARP0oIcDA+ZkQKFkoxDmWPEhzmSL3IyAiO/h7sldPk1B/4hqAXWkftVL21u7zfxZ4Nmo+b8MVfNjQy/OaWl0tvm3CTQzcqhbllUFsv7IKEQmQsXU9h4HTJgpR/QXmNoWQNohyGjEIf+s1CVQChD/w/9DyuaMied8zDeg0nM7Q8EOe7Vxpk1y6CBC7ksW65zjWqvkrPC84OcMySq5sewJe8B8ulAEqH1stfZlRAk6UUjlYHAhxz9sLmx16937FnQXiN7ZUOmXhT7HtNIGPnusctdH5nismAdOPw1kkcqspEmEQZqAo0oWQ+LygQCXbsx8XU8b51dlgDShw61cOag==",
  "p": 74,
  "livre": true,
- "txt": "A arma aprimorada agora brilha, com uma cor para cada nível."
+ "txt": "As armas dos chefes agora soltam fogo, água, gelo e raio, e os bichos atingidos ficam em chamas."
 }
