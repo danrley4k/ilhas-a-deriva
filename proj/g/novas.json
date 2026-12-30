@@ -1,10 +1,5 @@
 [
 {
-"n": "0.8.3",
-"d": "29/12",
-"t": "Ultra mais leve para girar, sem perder beleza. Nuvens mais lisas e mar mais real."
-},
-{
 "n": "0.8.4",
 "d": "29/12",
 "t": "Conserto da espuma do barco, que aparecia como um quadrado branco, e da borda da sombra na Ultra."
@@ -198,5 +193,10 @@
 "n": "0.37.0",
 "d": "30/12",
 "t": "A arma aprimorada agora brilha, com uma cor para cada nível."
+},
+{
+"n": "0.38.0",
+"d": "30/12",
+"t": "As armas dos chefes agora soltam fogo, água, gelo e raio, e os bichos atingidos ficam em chamas."
 }
 ]
