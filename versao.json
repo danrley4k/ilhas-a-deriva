@@ -1,12 +1,12 @@
 {
- "n": 538,
- "nome": "0.22.0",
+ "n": 539,
+ "nome": "0.23.0",
  "base": 5,
- "arq": "pacotes/538.pck",
- "tam": 19515900,
- "sha": "2c053068665bcacba17a0ed551bd86f609bf619e9f593943101b3786fb53c629",
- "ass": "GNGzodAH2juQRx8XJDRB3DGVOT51mQYDwtNVloChxYXXHHP1wH8INXpO4YjigT2IRFFpDRLOcDLp6zXdko9kAr3St6x3p/OEN/5L6dzGOmfxTpfuYDETvAXjWSWTjcr17gn7fI5a7KqyOfPYIg0wAJPB2BIo9cqkzAY4L+ncvIPotwh3A4/JcHVSJOL+VQcI8qQjg1sbtH80Uf+6HeSqTZwd4kxQTzWrOZovIsmaXuRoEMbz3WI+iF/Tqx5oAyCqGytZ2C/PLm9IMrX/U6sum3V9M6CNNQ+OVWVggOin8hy/QxrWNaywkprtUed6ghlfDWx6KnUgSnNq12xEbOmajg==",
+ "arq": "pacotes/539.pck",
+ "tam": 19533692,
+ "sha": "041cabf6287a9419dd4a58f044ef5b26f1abd873ff343a0fb1cded79935156c9",
+ "ass": "YbG97xm1rEd+CyW5KkeYE159DFudSmDETJkMioQ+u76ZwSvdejoLAEE6PyYGhoWLYN/f+8fYnd0qBNEUCgYDQlv46K7jxLQX8WcEbgFDFutgW4Hs1berP8Lh1Uxu7ISSFnic5QsUELb20WcRCrxyXATSoqzBkBHJNuyom+oC+ScgkDSMhnrSiUzMGLkb09Q3KkoZ7M2iBbqygbkBcszXu1ceU2rpqrbx+yc1I3qXISIcn7OidJzkafvPYy0hTHcB+eG2Gyr/fV++p4jwwoKGac3pttn3/TtJqLbKNtoxzq0cKFye4zJWZMKp2B5Ana3D8Y9Lc8Mg2hJUCVy0j8i9wg==",
  "p": 74,
  "livre": true,
- "txt": "Tempestade no mar aberto: ondas grandes, raios e aviso na tela. Vire a proa para as ondas! E a chuva apaga a fogueira sem telhado."
+ "txt": "O meteoro agora cai do céu em chamas, a pedra da cratera fica em brasa e o Navio Fantasma brilha no meio da neblina."
 }
