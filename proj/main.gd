@@ -20,7 +20,7 @@ var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var 
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"sem":true,"dcava":false,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"aaq":4,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"sem":true,"dcava":false,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var fr:=Feras.new();var pi:=Piratas.new();var efx:=Efeitos.new();var lt:=Luta.new();var arq:=Arco.new();var psc:=Pesca.new();var px:=Peixes.new();var cn:=Canhao.new();var nf:=Naufragio.new();var nm:=Mercante.new();var mp:=Mapa.new();var tu:=Turma.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rg:=Regras.new();var cr:=Oficio.new();var ct:=Construir.new();var cav:=Cava.new();var md:=Mudas.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -190,7 +190,7 @@ var dtR:=.016;var fez:="";var fezT:=-99999
 func fiz(t:String)->void:fez=t;fezT=Time.get_ticks_msec()
 func pontos()->String:var v=get_viewport().get_visible_rect().size*ui.esm;return "%dx%d"%[roundi(v.x),roundi(v.y)]
 func ajusta()->void:
-	rit.limita(lim60(),ultra());AudioServer.set_bus_mute(0,not cfg.som);volumes();get_viewport().msaa_3d=Viewport.MSAA_4X if cfg.aa else Viewport.MSAA_DISABLED
+	rit.limita(lim60(),ultra());AudioServer.set_bus_mute(0,not cfg.som);volumes();get_viewport().msaa_3d=msaa()
 	var s=nsom();sombra=s>0;sol.shadow_enabled=sombra;RenderingServer.directional_shadow_atlas_set_size([512,1024 if cel else 2048,2048 if celq() or junta else 4096][s],true);RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if s==2 and ultra() else RenderingServer.SHADOW_QUALITY_SOFT_LOW if s==2 else RenderingServer.SHADOW_QUALITY_HARD)
 	# na Ultra a sombra é feita em dois pedaços: até 17 m, com pontos de 2 cm, e o resto
 	var dois=s==2 and ultra();sol.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if dois else DirectionalLight3D.SHADOW_ORTHOGONAL;sol.directional_shadow_split_1=.19;sol.directional_shadow_blend_splits=false
@@ -201,8 +201,10 @@ func ajusta()->void:
 	for n in il.nos.values():if n.perto:il.sombras(n.perto)
 	cs.sombras();P.sombra(sombra)
 	if mar.material_override:(mar.material_override as ShaderMaterial).set_shader_parameter("uRl",0.0);espN=0
+# bordas lisas: quantas vezes a placa olha cada ponto da borda (4, ou 2 para quem quiser mais fps). Vale o que a pessoa escolher no menu
+func msaa()->int:return Viewport.MSAA_DISABLED if not cfg.aa else Viewport.MSAA_2X if int(cfg.aaq)==2 else Viewport.MSAA_4X
 func sobre()->String:
-	var v=get_viewport().get_visible_rect().size*ui.esm;return "Versão %s. "%VER.get("nome","")+"Nitidez %s, %d x %d, densidade %.1f, distância %d%%. %s."%[["menor","automática","máxima"][cfg.nit],roundi(v.x),roundi(v.y),ui.dpr(),int(cfg.dist),RenderingServer.get_video_adapter_name()]
+	var v=get_viewport().get_visible_rect().size*ui.esm;return "Versão %s. Bordas %s. "%[VER.get("nome",""),"sem alisar" if not cfg.aa else "%dx"%int(cfg.aaq)]+"Nitidez %s, %d x %d, densidade %.1f, distância %d%%. %s."%[["menor","automática","máxima"][cfg.nit],roundi(v.x),roundi(v.y),ui.dpr(),int(cfg.dist),RenderingServer.get_video_adapter_name()]
 # distâncias em que cada coisa troca de modelo e some: as contas de enquadra(), do jogo
 func pxd()->float:
 	var h=get_viewport().get_visible_rect().size.y*ui.esm;var f=70.0 if ui.LW<ui.LH else 58.0;return h/(2.0*tan(deg_to_rad(f/2)))/(1080.0/(2.0*tan(deg_to_rad(29.0))))
@@ -720,7 +722,7 @@ func exame()->void:
 		gd.visible=on;if on:des.erase("bichos")
 		else:des.bichos=1
 	var viz=[];for n in il.nos.values():if area==null or n.I!=area:viz.append(n.raiz)
-	var A=[["a sombra",func(on):sol.shadow_enabled=on and sombra],["as bordas lisas",func(on):vp.msaa_3d=Viewport.MSAA_4X if on and cfg.aa else Viewport.MSAA_DISABLED],["o reflexo no mar",func(on):cfg.re=er and on;reflexo(true)],["o mar",func(on):mar.visible=on],["o preparo das nuvens",func(on):nvs.parado=not on],["o céu e as nuvens",func(on):ceu.visible=on;nuv.visible=on and not nvs.on;nvs.parado=not on],["o chão",func(on):vis_.call(ch,on)],["o capim, as plantas e as árvores",func(on):vis_.call(pl,on)],["as casas",func(on):vis_.call(nos_.call(cs.ob),on)],["as obras",func(on):vis_.call(nos_.call(cs.ob_.ob),on)],["as coisas da casa",func(on):vis_.call(nos_.call(cs.ob_.co),on)],["a muralha",func(on):vis_.call(nos_.call(cs.ob_.mu),on)],["as ilhas vizinhas",func(on):vis_.call(viz,on)],["os animais",bi_],["os barcos",func(on):br.visible=on],["as outras pessoas",func(on):gt.visible=on],["os nomes",func(on):ui.nomes.visible=on],["os botões",func(on):ui.pai.visible=on],["o medidor",func(on):ui.mc.visible=on]]
+	var A=[["a sombra",func(on):sol.shadow_enabled=on and sombra],["as bordas lisas",func(on):vp.msaa_3d=msaa() if on else Viewport.MSAA_DISABLED],["o reflexo no mar",func(on):cfg.re=er and on;reflexo(true)],["o mar",func(on):mar.visible=on],["o preparo das nuvens",func(on):nvs.parado=not on],["o céu e as nuvens",func(on):ceu.visible=on;nuv.visible=on and not nvs.on;nvs.parado=not on],["o chão",func(on):vis_.call(ch,on)],["o capim, as plantas e as árvores",func(on):vis_.call(pl,on)],["as casas",func(on):vis_.call(nos_.call(cs.ob),on)],["as obras",func(on):vis_.call(nos_.call(cs.ob_.ob),on)],["as coisas da casa",func(on):vis_.call(nos_.call(cs.ob_.co),on)],["a muralha",func(on):vis_.call(nos_.call(cs.ob_.mu),on)],["as ilhas vizinhas",func(on):vis_.call(viz,on)],["os animais",bi_],["os barcos",func(on):br.visible=on],["as outras pessoas",func(on):gt.visible=on],["os nomes",func(on):ui.nomes.visible=on],["os botões",func(on):ui.pai.visible=on],["o medidor",func(on):ui.mc.visible=on]]
 	var R_=[];var bas=await mede_.call(1.2,.6);var b0=bas;var i=0
 	for x in A:
 		if exa.has("fim"):break
@@ -755,7 +757,7 @@ func raio_x()->String:
 				s+=(Time.get_ticks_usec()-t0)/1000.0;n+=7
 			return s/n
 		var vis_=func(l:Array,on:bool):for c in l:c.visible=on
-		var dd=[100];await mede_.call();var tudo=await mede_.call();var P_=[["sombra",func(on):sol.shadow_enabled=on],["bordas lisas",func(on):vp.msaa_3d=Viewport.MSAA_4X if on and cfg.aa else Viewport.MSAA_DISABLED],["mar",func(on):mar.visible=on],["céu",func(on):ceu.visible=on;nuv.visible=on and not nvs.on;nvs.parado=not on],["chão",func(on):vis_.call(ch,on)],["plantas",func(on):vis_.call(pl,on)],["distância pela metade",func(on):dd[0]=cfg.dist if not on else dd[0];cfg.dist=dd[0] if on else 50;lod()]]
+		var dd=[100];await mede_.call();var tudo=await mede_.call();var P_=[["sombra",func(on):sol.shadow_enabled=on],["bordas lisas",func(on):vp.msaa_3d=msaa() if on else Viewport.MSAA_DISABLED],["mar",func(on):mar.visible=on],["céu",func(on):ceu.visible=on;nuv.visible=on and not nvs.on;nvs.parado=not on],["chão",func(on):vis_.call(ch,on)],["plantas",func(on):vis_.call(pl,on)],["distância pela metade",func(on):dd[0]=cfg.dist if not on else dd[0];cfg.dist=dd[0] if on else 50;lod()]]
 		var r=[];var i=0
 		for p in P_:p[1].call(false);r.append("%s %.1f"%[p[0],tudo-await mede_.call()]);p[1].call(true);i+=1;ui.cg.poe(float(i)/(P_.size()+2))
 		if q==2:cfg.re=false;reflexo();r.append("reflexo %.1f"%(tudo-await mede_.call()));cfg.re=true

@@ -151,7 +151,8 @@ func menu(g,c,tit:Callable,seg:Callable,txt:Callable,linha:Callable,L:float,b:bo
 			tit.call("Sombras");seg.call(["Baixa","Média","Alta"],g.nsom(),func(i):g.muda("s",i));Y+=12
 			tit.call("Nitidez");seg.call(["Menor","Automática","Máxima"],c.nit,func(i):g.muda("nit",i));Y+=6;txt.call("Automática: igual à do navegador. Baixa sozinha se o jogo pesar e volta quando sobra." if c.nit==1 else "Máxima: todos os pontos da tela. É a que mais pesa." if c.nit==2 else "Menor: a mais leve, com a imagem menos nítida.");Y+=10
 			var vd=g.DIST.find(c.dist);tit.call("Distância de renderização: %d%%"%c.dist);its.append({"k":"sl","v":vd,"n":g.DIST.size(),"r":Rect2(0,Y,L,44),"f":func(i,fim):g.muda_dist(i,fim)});Y+=48;txt.call(g.txt_dist());Y+=10
-			linha.call([{"k":"ch","t":"Bordas lisas","s":"Tira o serrilhado (antialiasing)","on":c.aa,"f":func():g.muda("aa",not c.aa)},{"k":"ch","t":"Reflexo na água","s":"As ilhas aparecem no mar" if c.q==2 else "Só existe na qualidade Alta","on":c.re and c.q==2,"no":c.q!=2,"f":func():g.muda("re",not c.re)}])
+			tit.call("Bordas lisas");seg.call(["Desligado","2x","4x"],0 if not c.aa else 1 if c.aaq==2 else 2,func(i):c.aaq=2 if i==1 else 4;g.muda("aa",i>0));Y+=6;txt.call("Tiram o serrilhado das bordas. 4x é o mais liso. 2x pesa menos.");Y+=10
+			linha.call([{"k":"ch","t":"Reflexo na água","s":"As ilhas aparecem no mar" if c.q==2 else "Só existe na qualidade Alta","on":c.re and c.q==2,"no":c.q!=2,"f":func():g.muda("re",not c.re)}])
 			if g.ultra():txt.call("A Ultra roda a 60 fps, no ritmo da tela.");Y+=8
 			else:linha.call([{"k":"ch","t":"Limite de 60 fps","s":"Gasta menos bateria e esquenta menos","on":g.lim60(),"f":func():g.muda("lim",not g.lim60())}])
 			Y+=4;tit.call("Medidor de fps");seg.call(["Desligado","Simples","Completo"],0 if not c.fps else 2 if c.cmp else 1,func(i):g.muda_med(i));Y+=8

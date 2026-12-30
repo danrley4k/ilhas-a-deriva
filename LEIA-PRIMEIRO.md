@@ -437,6 +437,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Muralha dos outros e botão Organizar (30/12, chat B).** Faltavam no app duas coisas do navegador. 1) Bater na muralha de outra pessoa (`mwb`): `alvo_muro` e `bate_muro` em `proj/coleta.gd`; quem decide se vale é o servidor. 2) Botão **Organizar** no alto do baú, com dois baús ou mais (`og` 1, 2 e 3), em `proj/mochila.gd`; a dica do baú agora cabe em tela baixa. Testado no servidor local, deitado e em pé. Não visto em celular nem contra um jogador de verdade.
 
+**Bordas lisas com 2x (30/12, chat B).** Exame do dono na 0.40.0 (Adreno 825, Ultra, celular quente, processador em 1,2 de 3,2 GHz): 43 fps; as bordas lisas tomam 7 ms e o capim, plantas e árvores outros 7. O dono aprovou pôr a opção **2x** em Gráfico, Bordas lisas (Desligado, 2x, 4x; o padrão continua 4x), para ele comparar no celular: `cfg.aaq` e `main.msaa()`. Falta o número dele com 2x.
+
 ## 5b. Como publicar uma atualização
 
 ```
