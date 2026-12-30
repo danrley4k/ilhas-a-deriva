@@ -1,10 +1,5 @@
 [
 {
-"n": "0.17.0",
-"d": "30/12",
-"t": "Canhões dos navios: mire, atire e veja o coice. O barco agora mostra o estrago e racha ao afundar. Tubarões desenhados e a tela Seu barco, na ponta do píer"
-},
-{
 "n": "0.18.0",
 "d": "30/12",
 "t": "O Navio Mercante chegou ao aplicativo: loja, comida, Pó de Estrela, venda, tripulação e o Mestre Bigorna, que conserta, aprimora e forja armas especiais"
@@ -198,5 +193,10 @@
 "n": "0.55.0",
 "d": "30/12",
 "t": "Arrumado: dá para pegar o leme do barco de quem mora com você"
+},
+{
+"n": "0.56.0",
+"d": "30/12",
+"t": "Cadeado na mochila: o que você trancar não vai no Guardar tudo"
 }
 ]
