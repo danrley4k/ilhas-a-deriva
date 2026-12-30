@@ -159,7 +159,7 @@ func _pinta()->void:
 	var ob_:bool=jogo.ct.on();for k in(["menuB","joy"] if ob_ else["menuB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):_quad(k,.92 if aperta==k else 1.0)
 	if jogo.nova!="":var z=(E.menuB.r.position+Vector2(E.menuB.r.size.x-5,5))*esc;pai.draw_circle(z,6.5*esc,Color.WHITE);pai.draw_circle(z,5*esc,Color("f0693f"))
 	if not ob_:pinta_ac();pinta_barra(pai)
-	pinta_ganhos()
+	pinta_ganhos();_pir()
 	if E.has("bola"):
 		var e=E.bola;pai.draw_texture_rect_region(tex,Rect2((e.c.position+Vector2(joy.x,-joy.y)*36.0)*esc,e.c.size*esc),e.a)
 	if jogo.dor>0:pai.draw_rect(Rect2(0,0,LW*esc,LH*esc),Color(.75,.05,.02,clampf(jogo.dor,0,1)*.28))
@@ -261,8 +261,27 @@ func _pinta_nomes()->void:
 		if a.hp>=100 or a.D>32 or a.no==null or not a.no.visible:continue
 		var p=Vector3(a.x,a.y+Gado.VIDA[a.k]*(.75 if a.fi else 1.0),a.z);if cam.is_position_behind(p):continue
 		var q=cam.unproject_position(p);var w=cam.unproject_position(p+cam.basis.x*.77).distance_to(q);nomes.draw_rect(Rect2(q.x-w/2,q.y-w*.09,w,w*.18),Color("1a1012"));nomes.draw_rect(Rect2(q.x-w*.455,q.y-w*.052,w*.91*a.hp/100.0,w*.104),Color("ff6b4a"))
+	briga(cam)
 	for P in l:placa(P.n,P.slot,P.alto,alt-4.0*Mundo.ss(20,90,P.dc),P.rub>ag,P.imu>ag,P.st,P.lv,.5 if P.f&4 else 1.0)
 	if jogo.J.get("n"):placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
+# a vida dos inimigos e o aviso de quem vai atacar
+func briga(cam:Camera3D)->void:
+	for L in[jogo.fr.l,jogo.pi.l]:for a in L.values():
+		if not a.bv or a.D>70 or cam.is_position_behind(a.bp):continue
+		var q=cam.unproject_position(a.bp);var u=cam.unproject_position(a.bp+cam.basis.x).distance_to(q);var w=(a.bw+.08)*u;nomes.draw_rect(Rect2(q.x-w/2,q.y-.085*u,w,.17*u),Color("1a1012"));nomes.draw_rect(Rect2(q.x-a.bw*u/2,q.y-.05*u,a.bw*u*maxf(.001,a.hp/100.0),.1*u),Color("ff6b4a"))
+	var S=[];for s in jogo.fr.si:S.append(s)
+	var c=cam.position
+	for e in jogo.pi.l.values():
+		if e.avT<=0 or e.cai>0 or e.p==null:continue
+		var k=1-e.avT/e.avM;var d=Vector2(e.x-c.x,e.z-c.z).length();if d<70:S.append([e.x,e.y+float(e.F.get("ht",1.85))+.75,e.z,clampf(d*.055,.55,2.2)*(1+.16*sin(e.avT*(9+k*22))*(.4+k)),1-.62*k,1-.75*k])
+	for s in S:
+		var p=Vector3(s[0],s[1],s[2]);if cam.is_position_behind(p):continue
+		var q=cam.unproject_position(p);var u=cam.unproject_position(p+cam.basis.x*s[3]).distance_to(q)/128.0;var cor=Color(1,s[4],s[5]);var t=PackedVector2Array([q+Vector2(0,-54)*u,q+Vector2(56,48)*u,q+Vector2(-56,48)*u]);var f=t.duplicate();f.append(t[0]);nomes.draw_polyline(f,Color("2a0d08"),14*u,true);nomes.draw_colored_polygon(t,Color("ffce3a")*cor);nomes.draw_polyline(f,Color("fff3c4")*cor,5*u,true);nomes.draw_rect(Rect2(q+Vector2(-8,-22)*u,Vector2(16,38)*u),Color("8d1a10"));nomes.draw_circle(q+Vector2(0,31)*u,9*u,Color("8d1a10"))
+# o quadro dos piratas, no alto
+func _pir()->void:
+	var o=jogo.pi.pir;if o==null or tl!="jogo":return
+	var w=maxf(larg(ft,o[0],17),larg(fb,o[1],13))+30+9+32;var h=48.0 if o[3]>0 else 42.0;var y=62.0 if LW>LH else 196.0;var r=Rect2((LW-w)/2,y,w,h);caixa(pai,r,Color("a02a14",.94) if o[2] else Color("5a1c12",.90),16,Color("ffd98a") if o[2] else Color(1,1,1,.16),1.5);poe_ico(pai,"lanca",Rect2(r.position.x+16,r.position.y+6,30,30));var x=r.position.x+55;texto(pai,ft,Vector2(x,r.position.y+20),o[0],17,Color("ffd9c9"));texto(pai,fb,Vector2(x,r.position.y+35),o[1],13,Color("fdf3e0"))
+	if o[3]>0:caixa(pai,Rect2(x,r.end.y-9,w-71,6),Color(0,0,0,.53),3);caixa(pai,Rect2(x,r.end.y-9,maxf(6,(w-71)*o[3]),6),Color("ffcf6b"),3)
 # ───────── o balão de quem falou no chat local. id 0: eu
 var falas:=[]
 func balao(id:int,t:String)->void:

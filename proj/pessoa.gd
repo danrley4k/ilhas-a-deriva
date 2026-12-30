@@ -28,7 +28,7 @@ static func le()->void:
 static func q4(f)->Quaternion:return Quaternion(f[0],f[1],f[2],f[3]).normalized()
 # ───────── o que vai na mão. DP: quanto o braço direito muda quando ela segura algo; DESC: como cada ferramenta descansa; ARC: o braço do arco. OF: em que osso mora cada uma
 static var DP:Array[Quaternion]=[];static var DESC={};static var ARC:Array[Quaternion]=[];static var MF={}
-const OF={"machado":13,"machado2":13,"espada":13,"espada2":13,"picareta":14,"picareta2":14,"picareta3":14,"enxada":14,"pa":14,"lanca":15,"martelo":16,"arco":17}
+const OF={"machado":13,"machado2":13,"espada":13,"espada2":13,"picareta":14,"picareta2":14,"picareta3":14,"enxada":14,"pa":14,"lanca":15,"martelo":16,"arco":17,"facao":15,"cutelo":15}
 var fer:="";var fo:=-1;var fq:=Quaternion.IDENTITY;var mf:MeshInstance3D=null;var fA:=Quaternion.IDENTITY;var esc:=false;var me_:MeshInstance3D=null
 static func ferr(n:String,q:int)->Mesh:
 	var c="%s_%d"%[n,q];if not MF.has(c):MF[c]=load("res://g/fer/%s.res"%c)
@@ -49,7 +49,7 @@ func poe_fer()->void:
 	var q=0 if longe else mini(Q,2)
 	if fer!="" and mf==null:mf=peca_()
 	if mf:
-		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=ms[0].material_override if not longe or pir else tinta(0,vis,slot);mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if esc and me_==null:me_=peca_()
 	if me_:
 		me_.visible=esc;if esc:me_.mesh=ferr("escudo",q);me_.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);me_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -150,6 +150,24 @@ func veste(f:int,v:Array,s:int,q:int,lg:=false)->void:
 	var c="%d%s%d%d%s"%[f,str(v),s,q,"L" if lg else ""]
 	if c==ch:return
 	ch=c;fem=f;vis=v;slot=s;Q=q;longe=lg;ms[0].mesh=malha("L" if lg else str(q),f,v[2]);ms[1].mesh=malha("L",f,v[2]);ms[0].material_override=tinta(1 if lg and q>1 else q,v,s);ms[1].material_override=load("res://g/sombra.tres");poe_fer()
+# ───────── piratas e fantasmas. pi: de 1 a 4 a tripulação, 5 o capitão, 6 o que atira (PIC, em jogo.js). fan: fantasma
+static var PIC=null;var pir:=0
+static func _ap(pi:int,nv:int)->String:
+	if PIC==null:PIC=JSON.parse_string(FileAccess.get_file_as_string("res://g/piratas.json"))
+	return "res://g/gente/p%s%s.res"%[PIC[pi-1].m,"L" if nv==0 else str(nv)]
+# já está na memória? Se não, começa a ler em outra linha
+static func tem_pi(pi:int,nv:int)->bool:
+	var a=_ap(pi,nv);if MC.has(a):return true
+	var st=ResourceLoader.load_threaded_get_status(a);if st==ResourceLoader.THREAD_LOAD_LOADED:MC[a]=ResourceLoader.load_threaded_get(a);return true
+	if st!=ResourceLoader.THREAD_LOAD_IN_PROGRESS:ResourceLoader.load_threaded_request(a)
+	return false
+static func tinta_pi(q:int,pi:int,fan:bool)->ShaderMaterial:
+	var c="pi%d.%d.%s"%[q,pi,fan];if MT.has(c):return MT[c]
+	var p=PackedVector3Array();for v in PIC[pi-1].p:p.append(Vector3(v[0],v[1],v[2]))
+	var m:ShaderMaterial=load("res://g/pessoa_f.tres" if fan else "res://g/pessoa_%d.tres"%q).duplicate();m.set_shader_parameter("pal",p);MT[c]=m;return m
+func veste_pi(pi:int,q:int,lg:bool,fan:=false)->void:
+	var c="p%d%d%s%s"%[pi,q,lg,fan];if c==ch:return
+	ch=c;pir=pi;Q=q;longe=lg;var L=MC[_ap(pi,0)];ms[0].mesh=L if lg else MC[_ap(pi,q)];ms[1].mesh=L;ms[0].material_override=tinta_pi(mini(q,1) if lg else q,pi,fan);ms[1].material_override=load("res://g/sombra.tres");poe_fer()
 func sombra(on:bool)->void:
 	if ms[1].visible!=on:ms[1].visible=on;poe_fer()
 var _q:Array[Quaternion]=[];var _h:=Vector3.ZERO

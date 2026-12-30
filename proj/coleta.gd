@@ -225,6 +225,11 @@ func lavra(n):
 # quem o golpe acerta: bicho ou pessoa que não é do grupo, na frente de quem bate
 func escolhe():
 	var p:Vector3=jogo.pos;var fx=sin(jogo.yaw);var fz=cos(jogo.yaw);var al=1.3 if arma()=="lanca" else .4;var m=null;var md=1e9;var ag=Time.get_unix_time_from_system()
+	for L in[jogo.fr.l,jogo.pi.l]:
+		for e in L.values():
+			if L==jogo.fr.l and(e.cai or e.esc or not e.tem) or L==jogo.pi.l and e.cai>0:continue
+			var r=float(e.F.r)*(e.tam if L==jogo.fr.l else 1.0);var dx=e.x-p.x;var dz=e.z-p.z;var d=sqrt(dx*dx+dz*dz);if d>r+2.1+al:continue
+			var s=d-(dx*fx+dz*fz)/maxf(d,.01)*1.5-2.2;if s<md:md=s;m={"e":e,"pi":L==jogo.pi.l,"x":e.x,"z":e.z,"r":r}
 	for P in jogo.gt.l.values():
 		if not P.on or P.p==null or P.modo==1 or P.ini or P.n in jogo.grupo or P.imu>ag or float(jogo.J.get("xp",0))<T.INICIANTE:continue
 		var dx=P.x-p.x;var dz=P.z-p.z;var d=sqrt(dx*dx+dz*dz);if d>2.5+al:continue
@@ -253,6 +258,13 @@ func acerta()->void:
 	elif a.has("g"):
 		var g=a.g;if not jogo.gd.l.has(g.id) or Vector2(g.x-p.x,g.z-p.z).length()>3.8:return
 		jogo.rd.manda({"a":"gb","id":g.id,"w":arma()});jogo.som("acerto_carne");g.dor=.22;jogo.gd.voz(g,1.0);ag.solta(g.x,g.y+[.35,.55,.55,.6,.95,.3,.2][g.k],g.z,Color("fff1c9"),6,{"f":2.6,"s":.05});colhi=[Vector3(g.x,g.y+.5,g.z),g.y+.1,jogo.uT]
+	elif a.has("e"):
+		var e=a.e;if Vector2(e.x-p.x,e.z-p.z).length()>a.r+3.6:return
+		if a.pi:
+			if e.cai>0:return
+			var I=e.i;jogo.rd.manda({"a":"e","i":I,"e":e.id,"w":arma()});e.dor=maxf(e.dor,.22);jogo.som("acerto_fantasma" if e.fan else "acerto_espada" if ferG.begins_with("espada") else "acerto_carne");ag.solta(e.x,e.y+.9,e.z,Color("fff1c9"),7)
+		elif not e.cai:jogo.fr.apanha(e)
+		colhi=[Vector3(e.x,e.y+.6,e.z),e.y+.1,jogo.uT]
 	elif a.has("P"):
 		var P=a.P;if Vector2(P.x-p.x,P.z-p.z).length()>3.6:return
 		jogo.rd.manda({"a":"p","id":P.id,"w":arma()});jogo.som("acerto_carne");ag.solta(P.x,P.y+1.2,P.z,Color("fff1c9"),7)
@@ -302,6 +314,7 @@ func acao()->Variant:
 		var o=de(pt[0][1],pt[0][2]);var i=T.TIPOS[o.t].item
 		L.append({"q":pt[0][0]*.8,"r":"Pegar","i":i,"a":1.0,"p":lugar(o.x,o.z),"f":func():if o.I.vivo[o.k]:pega(o.x,o.z);jogo.rd.manda({"a":"b","i":o.I.i,"n":o.k});jogo.som("pega")})
 	for q in coisas(p,no_b):L.append(q)
+	jogo.pi.acoes(L)
 	animais(p,L)
 	m=null;for o in L:if m==null or o.q<m.q:m=o
 	if (m==null or m.get("f")==null) and pt[1] and not jogo.nada:
@@ -550,7 +563,7 @@ func animais(p:Vector3,L:Array)->void:
 			de_=jogo.M.ilha(a.x,a.z);if de_==null or de_.d==null or nossa(de_) or float(jogo.J.get("xp",0))<T.INICIANTE or de_.d.get("c"):continue
 		if a.lt>0:L.append({"q":q+.2,"r":"Tosquiar" if a.k==3 else "Ordenhar" if a.k==4 else "Pegar","i":g.res,"a":1.6,"p":bicho_em(a),"f":func():if not cheia():minha_lida(a);jogo.rd.manda({"a":"gl","id":a.id})})
 		elif lev==null:
-			var D=q*.6 if a.mas else q+(1.4 if a.dn else .2);var com_=bool(F_.get("corda"));if D>(.85 if a.mas else 4.2 if com_ else 2.6):continue
+			var D=q*.6 if a.mas else q+(1.4 if a.dn else .2);var com_=(true if F_.get("corda") else false);if D>(.85 if a.mas else 4.2 if com_ else 2.6):continue
 			var r="Soltar" if a.mas else "Roubar" if de_ else "Amarrar"
 			if com_:L.append({"q":D,"r":r,"i":"corda","a":2.4,"p":bicho_em(a),"f":func():laca(a);jogo.rd.manda({"a":"gp","id":a.id});jogo.som("pega")})
 			else:L.append({"q":D+50,"r":"Amarrar","i":"corda","fa":"Precisa de uma corda","fb":"Faça em Criar."})

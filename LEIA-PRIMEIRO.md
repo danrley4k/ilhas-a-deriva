@@ -374,6 +374,15 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - Este chat não tem permissão para criar "releases" no GitHub; por isso o ramo.
 - Teste do pacote como no celular: `ferramentas/teste/ata.sh NOME SEGUNDOS at=http://127.0.0.1:4000/ serv=127.0.0.1:3000 conta=x toque cel q=0 robo fala ate=16`.
 
+**Bichos, piratas e brigas (0.15.0, 29/12/2026).** Conferido no computador, em servidor local; ainda não visto em celular.
+
+- **Inimigos sem corpo de gente** (caranguejos, lobos, alfa, urso, cobra, polvo, colosso e os monstros novos): `feras.gd`. O movimento, os golpes, a queda, os tiros e o abraço do polvo **são o código do navegador sem reescrever**: `ferramentas/js.sh` tira tudo para `js/feras_.js` e `js/monstros_.js`, e `js/feras.js` é a ponte, em um motor à parte (`Poses` com `arq="feras"`), que só liga quando há inimigo perto. A cada ~15 ms entra o que o servidor mandou e a altura do chão embaixo de cada um; voltam matrizes dos ossos, lugar de cada corpo, tiros no ar e eventos (partícula, som, anel de impacto, aviso). As malhas saem do mesmo `app_bicho`, com `mo:1`.
+- **Piratas e fantasmas:** `piratas.gd`, com o corpo das pessoas (`Pessoa.veste_pi`; malhas `g/gente/p*.res`, cores `g/piratas.json`, armas `facao` e `cutelo`: `bash ferramentas/piratas.sh` refaz). Lutas `lutaP0..2` e quedas `queda0, 1, 2d, 2e` em `pose.json` (`pose5.js`). O chapéu, a pistola e o saco do roubo vêm de `app_item` (`pi:0..2`). A balsa e o navio deles são barcos comuns (`Barcos.Barco`), dentro de `br.todos()`. As jangadas soltas (`sj`) também ficam ali.
+- **Efeitos:** `luta.gd` tem o risco da lâmina, o anel de impacto e o círculo vermelho no chão. Barra de vida e triângulo de aviso: `interface.briga`. Quadro dos piratas: `interface._pir`.
+- `main.machuca` cuida do golpe levado (tremor, empurrão, som). `solidos()` é o que era o miolo de `anda()`.
+- **Teste:** `NODE_OPTIONS="-r ferramentas/teste/bichos_servidor.js"` no servidor local faz nascer qualquer bicho (arquivo `/tmp/pedido.json`); ensaios `feras`, `piratas` e `polvo`. `POLVO=4`, `CORSARIO`, `PIRATAS` e `EVK` são do próprio servidor.
+- **Falta:** arrombar o baú da balsa, a parede caindo em pedaços (só solta lascas), o corpo de quem cai em combate e o socorro do grupo (`tb`), o golpe nas costas e o botão Furtivo, armas de chefe com modelo e brilho próprios, pirata em terra firme não foi visto de perto (no teste eles foram embora).
+
 ## 6. Como fazer sem reescrever o que não precisa
 
 **Servidor: não muda.** O aplicativo é só mais um cliente. Conecta em `wss://<endereço>/ws` e troca mensagens em JSON.

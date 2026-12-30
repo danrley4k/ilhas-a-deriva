@@ -19,7 +19,7 @@ func de(id:int)->Par:
 # quem é: nome, cor, homem ou mulher, visual
 func quem(d:Dictionary)->void:
 	var P=de(int(d.id));P.n=Rede.limpa(str(d.get("n","")));if P.n=="":P.n="Náufrago"
-	P.slot=clampi(int(d.get("s",0)),0,3);P.fem=1 if int(d.get("fe",0)) else 0;P.vis=Pessoa.vis_ok(d.get("vi"),P.slot);P.nv=int(d.get("v",1));P.h=int(d.get("h",100));P.fu=int(d.get("fu",0));P.st=d.get("st")!=null;P.lv=d.get("lv")!=null;var t=Time.get_unix_time_from_system();P.rub=t+float(d.rb) if d.get("rb") else 0.0;P.imu=t+float(d.im) if d.get("im") else 0.0;P.ini=bool(d.get("c"));P.sabe=true
+	P.slot=clampi(int(d.get("s",0)),0,3);P.fem=1 if int(d.get("fe",0)) else 0;P.vis=Pessoa.vis_ok(d.get("vi"),P.slot);P.nv=int(d.get("v",1));P.h=int(d.get("h",100));P.fu=int(d.get("fu",0));P.st=d.get("st")!=null;P.lv=d.get("lv")!=null;var t=Time.get_unix_time_from_system();P.rub=t+float(d.rb) if d.get("rb") else 0.0;P.imu=t+float(d.im) if d.get("im") else 0.0;P.ini=(true if d.get("c") else false);P.sabe=true
 	if P.p:veste(P)
 	else:pronto(P)
 func lugares(v:Array)->void:

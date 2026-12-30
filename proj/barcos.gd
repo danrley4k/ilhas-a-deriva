@@ -111,7 +111,7 @@ func todos()->Array:
 	var l=[meu]
 	for P in jogo.gt.l.values():if P.bar:l.append(P.bar)
 	for i in par:l.append_array(par[i])
-	return l
+	l.append_array(jogo.pi.barcos());return l
 # põe o modelo no lugar
 func poe(b:Barco)->void:b.raiz.transform=Transform3D(Basis.from_euler(Vector3(b.rx,b.yaw,b.rz),EULER_ORDER_YXZ)*Basis.from_scale(Vector3.ONE*b.K.e),Vector3(b.x,b.y,b.z))
 # onde o pé de quem está em pé no barco aparece: o convés inclina, e no alto da cabine isso leva a pessoa junto para o lado. h: a altura contada do casco
@@ -238,6 +238,7 @@ func remar(b:Barco,dt:float,f:float,s:float)->void:
 	b.s=s;b.mao=absf(f)+absf(s)>.1;var F=b.F;var na=b.K.nau;var ve=cos(vento-b.yaw);var vm=vel_n(na)*(.94+.1*ve) if na else vel_j(F,ve)
 	if b.meu and jogo.minha>=0:
 		var I=jogo.M.L[jogo.minha];if I.m and I.m.pier:var pt=porto(nv_cais(I));if pt[0] and Vector2(b.x-I.x,b.z-I.z-I.m.pier.z0).length()<pt[0]:vm*=pt[1] if na else 1.1
+	if b.meu and jogo.fr.presa_:vm*=.18      # o polvo está segurando
 	b.v=lerpf(b.v,vm*f if f>0 else vm*.35*f,1-exp(-dt*(.42 if na else .9 if f else .55)))
 	b.yaw-=s*dt*((.10+.42*minf(1,absf(b.v)/4))*(1.2 if na>=12 else 1.0) if na else(.55+.35*minf(1,absf(b.v)/6))*(1.25 if F.get("casco") else 1.0)*(1.35 if F.get("leme") else 1.0));b.inc=lerpf(b.inc,-s*minf(1,b.v/8)*.13,1-exp(-dt*3));move_b(b,dt);jorra(b,dt,1.6)
 # a água que a proa levanta
@@ -892,7 +893,7 @@ func minha_pose(dt:float)->bool:
 	return true
 # ───────── entrar no mar e o que o servidor manda
 func entrou(p:Dictionary)->void:
-	limpa();vaga=null;poe_vaga();meu.fn=-1;meu.v=0;meu.K=Casco.feitos(feitos());var I=jogo.M.L[jogo.minha] if jogo.minha>=0 else null;bordo=bool(p.get("b")) and pronto()
+	limpa();vaga=null;poe_vaga();meu.fn=-1;meu.v=0;meu.K=Casco.feitos(feitos());var I=jogo.M.L[jogo.minha] if jogo.minha>=0 else null;bordo=(true if p.get("b") else false) and pronto()
 	var casa=I and I.m and Vector2(p.x-I.x,p.z-I.z).length()<I.m.r*1.35;var v=vaga if vaga!=null else Vector3(p.x,p.z,p.y)
 	if p.get("b"):v=Vector3(p.x,p.z,p.y)
 	elif p.get("j"):v=Vector3(p.j[0],p.j[1],p.j[2])
