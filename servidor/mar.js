@@ -41,7 +41,7 @@ class Mar {
   poeCasa(i, conta, online) {
     const il = this.ils[i], ag = Date.now(); il.m = null; il.mz = undefined; il.conta = conta; il.online = online; conta.lugar = { mar: this, i }; if (conta.lg !== i) { conta.lg = i; this.jogo.contas.suja(conta); } this.arvores(il);
     for (const k in conta.cortes) { const f = (conta.cortes[k] - ag) / 1000; if (f > 0) { il.hp[k] = 0; il.volta.set(+k, f); } else delete conta.cortes[k]; }
-    il.ini = []; il.atq = null; il.pc = M.mapaCasa(conta.casa); this.poeSolo(il); for (const p of il.m.plantas) if (il.hp[p.idx] > 0 && M.ocupada(il.pc, conta.mv, mascara(conta), p, conta.co)) { il.hp[p.idx] = 0; il.volta.set(p.idx, 20); }      // nada nasce embaixo do piso
+    il.ini = []; il.atq = null; il.pc = M.mapaCasa(conta.casa); il.pc.corte = this.corteC(il); this.poeSolo(il); for (const p of il.m.plantas) if (il.hp[p.idx] > 0 && M.ocupada(il.pc, conta.mv, mascara(conta), p, conta.co)) { il.hp[p.idx] = 0; il.volta.set(p.idx, 20); }      // nada nasce embaixo do piso
     // a fogueira que ficou em cima de madeira (valeu por uns minutos em 26/12) vai para o lugar livre mais perto
     { const f = M.lugarDe(conta.mv, 'fogueira'); if (conta.feitos.fogueira && M.emMadeira(il.pc, f[0], f[1])) { const l = M.vagaPara(il.m, il.pc, n => il.hp[n] > 0, 'fogueira', M.presentes(conta.mv, mascara(conta), conta.co), bauDe(conta), 1, f); if (l) { conta.mv = { ...conta.mv, fogueira: l }; this.jogo.contas.suja(conta); } } }
     this.gadoDeCasa(il); this.avisaIlha(il); return il;
@@ -613,7 +613,7 @@ class Mar {
     for (const o of c.co || []) if (o.a && !M.COISAS[o.k].par) { const a = f(o.x, o.z, o.a); if (a !== o.a) { if (a) o.a = a; else delete o.a; n++; } } if (n) this.mandaCo(il); if (m && j) this.mudou(j, true);
   }
   casaMudou(j, il) {
-    const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa); il.pc.solo = il.solo; this.desceCoisas(j.conta.dc === c ? j : null, il);
+    const c = il.conta, tinha = !!c.feitos.lar; il.pc = M.mapaCasa(c.casa); il.pc.corte = this.corteC(il); il.pc.solo = il.solo; this.desceCoisas(j.conta.dc === c ? j : null, il);
     if (M.temLar(il.pc) !== tinha) {
       if (tinha) delete c.feitos.lar; else c.feitos.lar = 1; for (const o of this.jogo.gente(c)) { o.corpo.v = tinha ? min(maxV(o), o.corpo.v) : o.corpo.v + 40; if (o.j && o.j.mar) { this.jogo.conta(o.j); o.j.mar.mostraCorpo(o.j); o.j.mar.vidaMudou(o.j); } }
       if (j.conta.dc === c) manda(j, tinha ? { t: 'av', a: 'A casa ficou aberta', b: 'Feche o telhado, as paredes e a porta para ter 140 de vida de novo.' } : { t: 'av', a: 'Sua casa está pronta', b: 'Sua vida máxima subiu para 140.' });

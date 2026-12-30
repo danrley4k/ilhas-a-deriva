@@ -73,7 +73,7 @@ module.exports = {
       G.cu[q] = k;
     }
     for (const p of m.plantas) if (il.hp[p.idx] > 0 && p.tipo !== 'arbusto' && !M.TIPOS[p.tipo].mao) { const r = p.r * .9 + .3; for (let b = floor(p.z - r + R); b <= p.z + r + R; b++) for (let a = floor(p.x - r + R); a <= p.x + r + R; a++) if (a >= 0 && b >= 0 && a < N && b < N && hypot(a - R + .5 - p.x, b - R + .5 - p.z) < r) G.cu[b * N + a] = Infinity; }
-    for (const [k, [t, i, j, r, , , an]] of il.pc) if (M.naBorda(t) && !an) for (let q = 0; q < M.LADO; q++) r ? G.vx.set((j * 3 + q + R) * N + i * 3 + R, k) : G.vz.set((j * 3 + R) * N + i * 3 + q + R, k);
+    for (const [k, [t, i, j, r, , , an]] of il.pc) if (M.naBorda(t) && !an) for (let q = 0; q < M.LADO; q++) if (!M.semParede(il.pc, [t, i, j, r], i * 3 + (r ? 0 : q + .5), j * 3 + (r ? q + .5 : 0))) r ? G.vx.set((j * 3 + q + R) * N + i * 3 + R, k) : G.vz.set((j * 3 + R) * N + i * 3 + q + R, k);
     // a muralha: os quadrados por onde cada trecho de pé passa
     for (const s in c.mu || {}) { const [x0, z0, x1, z1] = M.trecho(m, +s), n = ceil(hypot(x1 - x0, z1 - z0) / .2); let u = -1; for (let i = 0; i <= n; i++) { const v = this.cel(G, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); if (v === u) continue; if (u >= 0 && !this.lado(G, u, v)) G.mu.set(floor(u / N) * N + v % N, +s); G.mu.set(v, +s); u = v; } }
     return G;

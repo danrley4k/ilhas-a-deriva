@@ -15,6 +15,8 @@ module.exports = {
   fotoMuro(c) { if (!c || !c.mu && !c.mq) return undefined; return { l: Object.entries(c.mu || {}).map(([s, p]) => [+s, p[0], p[1], ceil(p[2]), p[4] | 0]), q: c.mq ? Object.entries(c.mq).map(([s, p]) => [+s, p[0], p[1], p[2] || 0, p[3] | 0]) : undefined }; },
   mandaMuro(il) { const f = this.fotoMuro(il.conta) || { l: [] }; this.quemVe(il.i, { t: 'mw', i: il.i, ...f }); if (il.atq) il.atq.suja = true; il.muT = 0; },
   // o trecho s pode ser levantado agora? Devolve o motivo ou ''
+  // onde a casa desta ilha encosta na muralha (corteDe, em mundo.js)
+  corteC(il) { return M.corteDe(il.m, s => { const c = il.conta; return !!(c && (c.mu && c.mu[s] || c.mq && c.mq[s])); }); },
   vagaMuro(il, s) {
     const c = il.conta, ag = Date.now(); if (il.mwG && ag - (il.mwG[s] || 0) < ESPERA) return 'Acabou de levar um golpe: espere alguns segundos'; const r = M.podeMuro(il.m, il.pc, n => il.hp[n] > 0, M.presentes(c.mv, mascara(c)), c.co, s); if (r.e) return r.e;
     const T = M.trecho(il.m, s); for (const o of this.js.values()) if (o.modo === 0 && hypot(o.x - il.x, o.z - il.z) < il.m.r * 1.4 && M.ateSeg(o.x - il.x, o.z - il.z, T) < .75) return 'Tem alguém em cima do lugar'; return '';
