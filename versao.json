@@ -1,12 +1,12 @@
 {
- "n": 552,
- "nome": "0.35.0",
+ "n": 553,
+ "nome": "0.36.0",
  "base": 5,
- "arq": "pacotes/552.pck",
- "tam": 20820796,
- "sha": "8837d0b101a315d4295994d51e537c79c96271e6a9318e2d887a7362a3fd1788",
- "ass": "nLz3gwJAgkvnBRqrSRMykYR0x/ij8g5HGpdnzKNlxqPQYh6uH35WXzbmjMvEu+CXTHxAGQrVEqcX4pbQ+2Shkz9rZeJqiZf00vzZ3jOn1H9fRb8h8qPelLt/w4ScvdVTRBzNiHb6YIX+f8OuAB3DSrOeLEb/yArzqHQrOMKuF95B8WqRTrbhM/n3gcgB4q46/80vvoJuASWmGM3Fqc563WsJzlS0rYwDeT3FNw9QJin4993IAX973MRHIINvj+Pz66X1ZwQUCTzupYPGtza884Y+Yh60SH2fOk58HzguP5/vPNygLkcav/EPRQR1MyjlcahEFaW1byOgvzkGcwPKoQ==",
+ "arq": "pacotes/553.pck",
+ "tam": 21258908,
+ "sha": "4872a53be6333e60ea33ecfc6c96ad40729ab71bcec2880787e89616fb45ac9e",
+ "ass": "RBkuwFgV28jVsTTp7I9dx4S3EGiN38vE9kJpsAot6gvkASeOOAE5guQzdMiIzSGqK4WlW/FrtFijx1s+edxwdecjZy7i/qDNQPsUWfY+bHWIJRLplVL+W5lVklW4EUry5Jhp2KBZRUU2NSLR71VNpWHshMn+QnI985Dy05GVcs2WyXmomcqNHzrUh3WjbTT0bim+7SQVxGEjUJ0Jj2lKtQGiuQ9sWGWA/UkIkuaFJucBTeF5K3yym7exvvqndFxbhtCVbzoSpiaaS1uAp5FX3PKw2dm6t+83ZmcQGaDUIoZdoXZvFHYtdwPcO6wRof4FdqEgYjWxp4qdo0AbGtoFcw==",
  "p": 74,
  "livre": true,
- "txt": "Ao morrer, o personagem agora cai no chão antes de acordar na ilha."
+ "txt": "As armas dos chefes agora aparecem na mão com o próprio desenho."
 }
