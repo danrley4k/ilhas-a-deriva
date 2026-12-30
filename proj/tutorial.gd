@@ -165,7 +165,7 @@ func tutor()->Variant:
 			if prim=="" and tem(x)<int(c[x]):prim=x
 			a+=mini(int(c[x]),tem(x));b+=int(c[x])
 		var o=onde_.call(prim);return fim.call(falta_tx(c)+". "+o[0],o[1],0,k,a,b)
-	if s.k=="animal" and fam("corda"):
+	if s.k=="animal" and(fam("corda") or levando()):
 		if levando():return fim.call("Leve até a sua ilha e solte",null if em or che else p_pier() if bor else p_B())
 		var m=null;var md=1e9
 		for a in jogo.gd.l.values():
@@ -203,7 +203,7 @@ func tutor()->Variant:
 				return fim.call("Arranque arbustos: com %d fibras você faz 1 pano na bancada"%fb,perto("arbusto"),0,"",tem("pano"),int(c.pano))
 			if tem("tabua")<int(c.tabua):return fim.call("Serre os troncos na bancada de carpinteiro",p_bancada("carp") if F().get("carp") else null,0,"",tem("tabua"),int(c.tabua))
 			return fim.call("Na ponta do píer, "+usa.call("Evoluir"),p_evo())
-		"animal":return passo.call(T.OBRAS.corda.c,"corda",T.OBRAS.corda.get("mao")!=null)
+		"animal":return passo.call(T.FEITIO.corda,"corda",false)
 	if not T.OBRAS.has(s.k):return null
 	return passo.call(T.OBRAS[s.k].c,str(s.k),T.OBRAS[s.k].get("mao")!=null)
 # ───────── as dicas de sempre

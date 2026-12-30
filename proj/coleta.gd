@@ -134,7 +134,7 @@ func cheia()->bool:
 func usa_barra(i:int)->void:
 	var k=BAR[i];if jogo.estado!="jogo":return
 	if k==null or k=="":jogo.mo.abre();return
-	if k in T.FERRA:pega_fer(k)
+	if k in T.FERRA or k=="corda":pega_fer(k)
 	elif T.COME.has(k) or T.CRU.has(k):come(k)
 	elif str(k).begins_with("m_"):jogo.rg.faz(["po",k])
 	else:jogo.mo.abre()
@@ -658,6 +658,9 @@ var cur:={};var curC=null
 func leva():
 	for a in jogo.gd.l.values():if a.jp==jogo.rd.eu and a.m==0:return a
 	return null
+func n_leva()->int:
+	var n=0;for a in jogo.gd.l.values():if a.jp==jogo.rd.eu and a.m==0:n+=1
+	return n
 func bicho_em(a)->Callable:return func():return Vector2(a.x,a.z) if jogo.gd.l.get(a.id)==a else Vector2.INF
 func laca(a)->void:tarefa("lacob" if a.k<2 or a.k>4 or a.fi else "laco",Vector2(a.x,a.z));jogo.yaw=atan2(a.x-jogo.pos.x,a.z-jogo.pos.z)
 func animais(p:Vector3,L:Array)->void:
@@ -672,8 +675,8 @@ func animais(p:Vector3,L:Array)->void:
 		elif a.dn==2:
 			de_=jogo.M.ilha(a.x,a.z);if de_==null or de_.d==null or nossa(de_) or float(jogo.J.get("xp",0))<T.INICIANTE or de_.d.get("c"):continue
 		if a.lt>0:L.append({"q":q+.2,"r":"Tosquiar" if a.k==3 else "Ordenhar" if a.k==4 else "Pegar","i":g.res,"a":1.6,"p":bicho_em(a),"f":func():if not cheia():minha_lida(a);jogo.rd.manda({"a":"gl","id":a.id})})
-		elif lev==null:
-			var D=q*.6 if a.mas else q+(1.4 if a.dn else .2);var com_=(true if F_.get("corda") else false);if D>(.85 if a.mas else 4.2 if com_ else 2.6):continue
+		elif lev==null or not a.mas and de_==null and F_.get("corda") and n_leva()<4:
+			var D=q*.6 if a.mas else q+(1.4 if a.dn or lev else .2);var com_:bool=F_.get("corda") or a.mas;if D>(.85 if a.mas else 4.2 if com_ else 2.6):continue
 			var r="Soltar" if a.mas else "Roubar" if de_ else "Amarrar"
 			if com_:L.append({"q":D,"r":r,"i":"corda","a":2.4,"p":bicho_em(a),"f":func():laca(a);jogo.rd.manda({"a":"gp","id":a.id});jogo.som("pega")})
 			else:L.append({"q":D+50,"r":"Amarrar","i":"corda","fa":"Precisa de uma corda","fb":"Faça em Criar."})

@@ -469,6 +469,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Fogueira gasta madeira (30/12, chat B)**: `servidor/fogo.js` (o começo do arquivo explica). `c.lh` = madeira de cada fogueira; `M.LENHA` = 6 minutos cada, cabem 20, começa com 10, 5 por toque (ação `le`). Conta pelo relógio, também com todo mundo fora; na chuva sem teto apaga e não gasta. Sem madeira, o que assava e a panela (`forno.js`) param e voltam de onde estavam. O 5º número do `fg` é quantas madeiras restam; no aplicativo, `I.fgo[id].le` e `sem_lenha`, em `proj/obras.gd`. **Gesto de pegar:** sumia quando a pessoa estava correndo (passava de 3 m/s); agora só o corpo de cima se curva. Visto no computador; em celular, não.
 
+**Corda vira item e vários cantis (30/12, chat B)**: `corda` saiu de `EQUIP` e `OBRAS` e entrou em `ITENS` e `FEITIO` (8 fibras, na bancada). Quem tinha a antiga recebeu uma (`contas.js`). Cada animal amarrado gasta uma (`a.cd`, em `servidor/gado.js`), que volta para quem solta (`voltaCorda`); dá para puxar até 4 (`PUXA`), e soltar ou prender vale para todos de uma vez. `feitos.corda` é só um aviso para a página de que há corda. Cantil: quantos quiser, 3 goles cada, e pode cair na morte. **Dois erros meus deste dia, já consertados:** (1) o app 0.56 a 0.58 não mostrava animais (`ef` sem declarar em `Bicho`, de `gado.gd`: a conferência não pega isso, só um teste com bicho perto); (2) as caixas do tesouro não abriam (`trancado` já existia em `caverna.js`: as funções dos arquivos do servidor entram todas na mesma classe `Mar`). **Regra:** antes de publicar o servidor, rodar `node ferramentas/teste/choque.js /home/claude/ilhas-a-deriva/`.
+
 ## 5b. Como publicar uma atualização
 
 ```
