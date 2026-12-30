@@ -233,7 +233,7 @@ func parede(x:float,z:float)->bool:
 				var g=t_.t;var a:=Vector2(g[0],g[1]);var c:=Vector2(g[2],g[3]);var h=Geometry2D.segment_intersects_segment(A,B,a,c)
 				if h==null:continue
 				# o portão deixa passar pelo vão, para quem pode abrir
-				if int(t_.g) and(I.mua.has(int(t_.s)) or jogo.cs.dono(I) or A.length()<Vector2(t_.x,t_.z).length()) and absf(h.distance_to(a)-a.distance_to(c)/2)<1.0:continue
+				if int(t_.g) and(I.mua.has(int(t_.s)) or jogo.cs.dono(I) or A.length()<Vector2(t_.x,t_.z).length()) and absf(h.distance_to(a)-a.distance_to(c)/2)<Obras.vao(a.distance_to(c))-.15:continue
 				return true
 		if alto<=.95:
 			for g in I.seg:

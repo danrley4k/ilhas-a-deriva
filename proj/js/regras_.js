@@ -203,7 +203,7 @@ function colocaObra(){if(!OBR)return;if(OBR.l===OBSR){colocaMuro();return}miraOb
 function mudaMat(){if(OBR&&OBR.l===OBSR){matM=matMu()%3+1;miraMuro();return}if(OBR&&OBR.t=='x'){mudaLugar();return}if(OBR&&PECAS[OBR.t]){matO=matO%4+1;miraObra()}}
 function mudaAndar(){if(!OBR||!MINHA)return;if(OBR.l===OBSR){altuM=(altuM+1)%(MURO.ALTO+1);ultOb='';miraMuro();return}const m=OBR.I.pl.reduce((s,p)=>max(s,p[6]|0),0);OBR.an=((OBR.an|0)+1)%min(ANDARES,m+2);OBR.al=null;miraObra()}
 for(const[k,f]of[['obOk',colocaObra],['obG',()=>{if(OBR)OBR.r=(OBR.r+1)%voltaO();miraObra()}],['obX',()=>OBR&&OBR.mudo?voltaEdita():fechaObra()],['obN',mudaMat],['obD',mudaAndar],['obA',()=>abreObra()],['fazB',abreCriacao]])$(k).onpointerdown=e=>{e.preventDefault();f()};
-const {MURO,trecho,trechoPerto,podeMuro,custoMuro,consertoMuro,altMuro,mudaMuro}=Mundo;
+const {MURO,trecho,trechoPerto,cruzaMuro,podeMuro,custoMuro,consertoMuro,altMuro,mudaMuro}=Mundo;
 const listaM=mu=>Object.fromEntries([...mu].filter(([,q])=>q.h<100).map(([s,q])=>[s,[q.nv,q.g,q.h,0,q.a]]));
 const OBSR=[['>casa','parede','Casa'],['mur1','madeira','Madeira'],['mur2','bloco','Pedra'],['mur3','muro3','Pedra 2'],['murg','porteira','Portão'],['murt','muralha','Volta toda'],['murc','martelo','Reparar'],['murx','lixo','Remover']];
 let matM=0;

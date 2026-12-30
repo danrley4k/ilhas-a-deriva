@@ -1039,8 +1039,10 @@
   /* ── a muralha da ilha ── (regras em servidor/muralha.js, desenho em public/muralha.js)
      A volta da ilha é dividida em MURO.N trechos, sempre nos mesmos lugares: um anel dentro da praia, que desvia das árvores e das pedras do molde (anel). O trecho 0 fica de frente para o píer, e os outros seguem em volta.
      Na conta do dono, c.mu = { trecho: [material (1 madeira, 2 pedra, 3 pedra nível 2), portão (0 ou 1), vida em %, 1 se foi de graça, altura (0 normal, 1 alta, 2 muito alta)] } e c.mq = { trecho: [material, portão, de graça, altura] }, os que caíram.
-     v: vida do trecho; P: quanto da vida tem o portão; VAO: meia largura da passagem dele; canhao: quanto tira cada bala; H: altura normal; SOBE: quanto cada altura soma, em metros; mais: quanto cada altura soma no custo; forte: e na vida; E: meia grossura */
-  const MURO = { N: 60, H: 2.6, SOBE: 1, ALTO: 2, mais: .5, forte: .25, E: .34, VAO: 1.15, P: .8, canhao: 1000, nv: [null, { n: 'madeira', c: { madeira: 8 }, v: 800 }, { n: 'pedra', c: { bloco: 6 }, v: 2000 }, { n: 'pedra nível 2', c: { bloco: 10, barra: 2 }, v: 4500 }], por: [null, { madeira: 6, tabua: 4 }, { bloco: 5, tabua: 4, barra: 1 }, { bloco: 8, tabua: 6, barra: 4 }] };
+     v: vida do trecho; P: quanto da vida tem o portão; VAO: a menor meia largura da passagem dele (vao(L) dá a do trecho); canhao: quanto tira cada bala; H: altura normal; SOBE: quanto cada altura soma, em metros; mais: quanto cada altura soma no custo; forte: e na vida; E: meia grossura */
+  const MURO = { N: 60, H: 2.6, SOBE: 1, ALTO: 2, mais: .5, forte: .25, E: .34, VAO: 1.15, dob: .31, P: .8, canhao: 1000, nv: [null, { n: 'madeira', c: { madeira: 8 }, v: 800 }, { n: 'pedra', c: { bloco: 6 }, v: 2000 }, { n: 'pedra nível 2', c: { bloco: 10, barra: 2 }, v: 4500 }], por: [null, { madeira: 6, tabua: 4 }, { bloco: 5, tabua: 4, barra: 1 }, { bloco: 8, tabua: 6, barra: 4 }] };
+  // meia largura da passagem do portão em um trecho de L metros: nos trechos compridos o portão é maior. dob: quanto as folhas ficam para dentro da linha
+  MURO.vao = L => min(1.7, max(MURO.VAO, L / 2 - .5));
   const custoMuro = (nv, g, a = 0) => { const c = g ? MURO.por[nv] : MURO.nv[nv].c, t = {}; for (const k in c) t[k] = Math.ceil(c[k] * (1 + a * MURO.mais)); return t; }, vidaMuro = p => MURO.nv[p[0]].v * (p[1] ? MURO.P : 1) * (1 + (p[4] | 0) * MURO.forte), altMuro = a => MURO.H + (a | 0) * MURO.SOBE;
   /* o que muda ao pedir material nv, portão g e altura a em um trecho que está como p (ou vazio): nunca piora, e portão continua portão. { nv, g, a, c: quanto custa, troca: é outra peça (o material da antiga volta) }, ou null se já está assim. Só subir a altura custa a diferença */
   const mudaMuro = (p, nv, g, a) => { if (!p) return { nv, g, a, c: custoMuro(nv, g, a), troca: false }; const n = max(p[0], nv), q = g || p[1] ? 1 : 0, h = max(p[4] | 0, a); if (n === p[0] && q === (p[1] ? 1 : 0) && h === (p[4] | 0)) return null; const c = custoMuro(n, q, h); if (n !== p[0] || q !== (p[1] ? 1 : 0)) return { nv: n, g: q, a: h, c, troca: true }; const e = custoMuro(n, q, p[4] | 0), d = {}; for (const k in c) if (c[k] > e[k]) d[k] = c[k] - e[k]; return { nv: n, g: q, a: h, c: d, troca: false }; };
@@ -1061,7 +1063,7 @@
     if (!mu) return null; const A = anel(m), r = hypot(x0, z0), R = hypot(x1, z1); if (r > A.r1 && R > A.r1 && hypot(x1 - x0, z1 - z0) < A.r0) return null; if (r < A.r0 - 5 && R < A.r0 - 5) return null; let b = null;
     for (const k in mu) {
       const [a, c, d, e] = trecho(m, +k), ux = d - a, uz = e - c, vx = x1 - x0, vz = z1 - z0, D = vx * uz - vz * ux; if (abs(D) < 1e-9) continue; const t = ((a - x0) * uz - (c - z0) * ux) / D, w = ((a - x0) * vz - (c - z0) * vx) / D; if (t < 0 || t > 1 || w < 0 || w > 1 || b && t >= b[1]) continue;
-      if (mu[k][1] && abs(w - .5) * hypot(ux, uz) < MURO.VAO && abre && abre(+k)) continue; b = [+k, t];
+      if (mu[k][1] && abs(w - .5) * hypot(ux, uz) < MURO.vao(hypot(ux, uz)) && abre && abre(+k)) continue; b = [+k, t];
     }
     return b;
   };

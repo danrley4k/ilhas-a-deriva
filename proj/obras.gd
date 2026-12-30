@@ -256,7 +256,7 @@ func andares(c:Coisas,pos:Vector3)->void:
 		var on=not den or b.a==A or b.a==A+1 and esc.has(A) or b.a==A-1 and esc.has(A-1)
 		if on!=b.on:b.on=on;b.n.visible=on and(b.t!=5 or jogo.sombra)
 # ───────── porteiras da cerca e portões da muralha
-static func gira(p:Dictionary)->void:p.n.rotation.y=(p.r+p.la*p.ab*1.75) if p.e==0 else p.r-p.ab*1.6 if p.e<0 else p.r+PI+p.ab*1.6
+static func gira(p:Dictionary)->void:p.n.rotation.y=(p.r+p.la*p.ab*1.75) if p.e==0 else p.r-p.ab*1.52 if p.e<0 else p.r+PI+p.ab*1.52
 func porteiras(c:Coisas,pos:Vector3,dt:float)->void:
 	var I=c.I;if Vector2(pos.x-I.x,pos.z-I.z).length()>100:return
 	for p in c.po:
@@ -276,6 +276,8 @@ static func chega_p(p:Dictionary,dx:float,dz:float,cz:float,sz:float,v:float)->f
 	if dx*dx+dz*dz>2.1*2.1:return 0.0
 	var n=dx*cz+dz*sz;var u=dx*sz-dz*cz;if p.ab<.04:p.la=1.0 if n>0 else -1.0
 	return Lar.alvo(n*p.la,u,v,.95,1.25,p.ab)
+# meia largura da passagem do portão em um trecho de L metros (a mesma conta de MURO.vao, em mundo.js)
+static func vao(L:float)->float:return clampf(L/2-.5,1.15,1.7)
 # o portão está aberto? O servidor diz; para quem é de casa, e para quem está do lado de dentro, a própria tela já abre quando a pessoa chega perto
 func aberto(I,t:Dictionary,pos:Vector3)->bool:
 	if I.mua.has(int(t.s)):return true
@@ -327,7 +329,7 @@ func anda(I,p:Vector3,o:Vector3,chaoY:float,pos:Vector3)->Vector3:
 			var g=t.t;var cx=(g[0]+g[2])/2;var cz=(g[1]+g[3])/2;if absf(p.x-cx)>9 or absf(p.z-cz)>9 or p.y-chaoY>2.6+t.a-.35:continue
 			var L2=Vector2(g[2]-g[0],g[3]-g[1]);var L=L2.length();var u=L2/L;var k=(p.x-g[0])*u.x+(p.z-g[1])*u.y;var R=.76 if t.nv>1 else .60
 			if int(t.g) and aberto(I,t,pos):
-				var f=L/2-1.15;p=empurra(p,o,g[0],g[1],u,f,k,R,.42,1.5);p=empurra(p,o,g[2]-u.x*f,g[3]-u.y*f,u,f,k-(L-f),R,.42,1.5)
+				var f=L/2-vao(L);p=empurra(p,o,g[0],g[1],u,f,k,R,.42,1.5);p=empurra(p,o,g[2]-u.x*f,g[3]-u.y*f,u,f,k-(L-f),R,.42,1.5)
 			else:p=empurra(p,o,g[0],g[1],u,L,k,R,R,1.5)
 	return p
 # segura do lado de que a pessoa veio. R: distância; rp: nas pontas; F: até quanto para dentro ainda puxa de volta
