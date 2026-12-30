@@ -1,12 +1,12 @@
 {
- "n": 566,
- "nome": "0.49.0",
+ "n": 567,
+ "nome": "0.50.0",
  "base": 5,
- "arq": "pacotes/566.pck",
- "tam": 25166464,
- "sha": "11af3f27908d5c037e6cdada5ea541c930cdf604d846235a144d01d40bac0abe",
- "ass": "gv8s4pTlDWz69bkJJuWFyN4g91autAde4MtKqTbcfhr3BpAIQ41QBS/TGaLGedfqtePMc9/J+m6WirBR2MikiHRrr17/qfLOtF/A/TSZ62Rny+vZUwJ+fDKImUsVBeSKiNG4Tf5ogjcwihB4VDMmEaT+emN1n01tcVUFTYoKRkI8Bd0k3jf0jvLqzg7a8ketUlbFl2rH5c7SQX/SuHr/WT9lg8KVl73tzkVpIwvrG93BS6GZrkQ9pw9vQhyXdx18wPAdd6HqXitbaFxzdGj/COG7DcY8gFCXnENKfg8MAdiiww5BLaT1yo2HJUVoSIv+zANFKtAQk/Mlp77fedVOxw==",
+ "arq": "pacotes/567.pck",
+ "tam": 25168032,
+ "sha": "6f7de77bf3e2b35b7e928f8f1ef81cd7dc82c222aa5884dd938a05b25cee4605",
+ "ass": "LbIjT8IZIvWNmIguQr7gLSggr05z6njB5v3FHWYDL3ZYTBTIrEEZ7+65xMwihwmw9OeoqS+HiqeAuHbVEBu1LNNoEEVxTrfsIWSg39GzqrOSuPAqbgYWenPBk5WwdIxWupzafXiRLAA29C/U2lHHZAFxT/FfgTTWiEiqthwvu/rTsgj2fZ8/50k5bQfh8o3oImp9de/X2ApdlKry/jd9OIqRuj+A9mHNiEmX/0ve2BeHxZpqWE1PvsqTuWLSUrDBPg6ODYLb1BEehwnaQDofpiYTaaiBZnmvjGj/TzghuT/V8jVvZzEqlCYVykjErEPZJ95+Z/KpsQTV1Vgh/h3vyw==",
  "p": 74,
  "livre": true,
- "txt": "Itens podem vir Boa, Ótima ou Perfeita, com bônus de dano, vida, corrida, coleta ou duração"
+ "txt": "O Auto continua com a mochila ou as configurações abertas, e conjuntos completos dão bônus"
 }
