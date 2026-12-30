@@ -1,10 +1,5 @@
 [
 {
-"n": "0.6.6",
-"d": "29/12",
-"t": "O Exame completo agora mede também o reforço do processador: com e sem, para ver se ajuda no seu aparelho. E diz em qual qualidade foi feito."
-},
-{
 "n": "0.7.0",
 "d": "29/12",
 "t": "Os barcos chegaram: jangada e navio, remar, navegar, andar no convés, subir pela borda e ir de carona. Falta atirar com os canhões e evoluir."
@@ -198,5 +193,10 @@
 "n": "0.32.0",
 "d": "30/12",
 "t": "Seu personagem agora sente o clima: treme no frio, se protege da chuva, sai da água pingando e faz gestos quando parado."
+},
+{
+"n": "0.33.0",
+"d": "30/12",
+"t": "Parede destruída pelos piratas agora desaba em pedaços."
 }
 ]
