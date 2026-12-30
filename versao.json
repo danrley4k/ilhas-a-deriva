@@ -1,12 +1,12 @@
 {
- "n": 545,
- "nome": "0.28.0",
+ "n": 546,
+ "nome": "0.29.0",
  "base": 5,
- "arq": "pacotes/545.pck",
- "tam": 19820404,
- "sha": "94e7b943b417ef53a3163733761ca5be6403b62966455263c7f271c359cda1d1",
- "ass": "XWmA8T3QdC5XmVJ8lX+Vs+hBve9ACilssI+4jLQfQsPNYEGwo2rj1O3+/qySWodRZiqwJcBjgs4fm/9oP74+pXJopEmCPOOlshoHSoZBymhJNHv5aClcHuDKBKXUS2jNzmzE1DbyUrJaYIZ1/IwV17lXzK3f5KrpUkELwIhb1c03mtqtYeutGrHpxMY0KQyC55uAq27OcCt7xeM8bWx39+JwSz0qKhQG1IZfu+oNS2b4K5OeqMxP0r1VKaJOql6cnztjso+bEHil0jbImgT/3K86I1I4RBnrfdimSgPrxX+LIs9AgiSPS1tW3mk5T2wzUkvj3d3X+phgiIA2VJTebw==",
+ "arq": "pacotes/546.pck",
+ "tam": 20437484,
+ "sha": "f87c91300dba2cf553ac09199eadf004e868e08a59c2186699ef5da5e30408e3",
+ "ass": "LP8oW4y5XV+J4vC4WakFaM6asYPDzHpUsTeuq7QftedyFR2UkvqZ4jvxT4UI1Gb4j8lH4HY2X0dzxFrafUsEM8vL6AuXat3HBqvnnKhtX2QSQFarRgWJBcRp4Na/13s67wdxgbh1kmwTQqQ5dBAGfwKpafyxE0/4vg2Qm+Rt7J+cv+ImkrpTSaSlx/sDvD8ilXEhb9wvrVBtlysz0K2fdTDSTx9EV+ywbz+LNLutYmpn35N/mKE2VmoKw+dCdKT8a2Y7Gde79Cli9pswe79uPKdC1IOZhXndX6VvMbHypb2Z/scWmqtQQ24cul2TlW1IVNTgojuTmQYMSqbbCQxpmg==",
  "p": 74,
  "livre": true,
- "txt": "Chegou o botão Auto: luta, coleta e come sozinho, sem correr contra a muralha."
+ "txt": "Agora toca música de perigo quando há pirata ou chefe por perto."
 }
