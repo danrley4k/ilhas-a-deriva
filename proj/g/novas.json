@@ -1,10 +1,5 @@
 [
 {
-"n": "0.6.5",
-"d": "29/12",
-"t": "Mais leve: a Alta deve voltar aos 120 quadros, com o mesmo visual. O exame completo ficou mais preciso"
-},
-{
 "n": "0.6.6",
 "d": "29/12",
 "t": "O Exame completo agora mede também o reforço do processador: com e sem, para ver se ajuda no seu aparelho. E diz em qual qualidade foi feito."
@@ -198,5 +193,10 @@
 "n": "0.31.0",
 "d": "30/12",
 "t": "Ao subir de nível, seu personagem agora pula e comemora."
+},
+{
+"n": "0.32.0",
+"d": "30/12",
+"t": "Seu personagem agora sente o clima: treme no frio, se protege da chuva, sai da água pingando e faz gestos quando parado."
 }
 ]
