@@ -1,12 +1,12 @@
 {
- "n": 530,
- "nome": "0.14.0",
+ "n": 531,
+ "nome": "0.15.0",
  "base": 5,
- "arq": "pacotes/530.pck",
- "tam": 14671168,
- "sha": "c15f0876dfb05b0ace92d6009049625933bf99512d66f2b238e4bdedf61d815a",
- "ass": "d58xpeRftOg1Y5YbMgVULtToMfb+k3jJsGCDiTlmxbuIOkJMkO9zUG6HssJ2Vmh0G7eO3cbCLwkF7C2etG8CIR0wQmhC+kab2A8qcXqqQxOmRIRxKasxihRwsBV+sCsYbPy+ZgnG8XZOXku3fPnikCRyIJVB9IWRmr/diDjpmHJ2y8kC3IAnErNpHWxQ9JUVSphB9axOCltSm0dEoZA86KbaslpN1NJHsCY/QcIoPFSrkX93qcswszdDhlfL+BHgjQI2ipQ32hgIS08qnNB4nhGhzyR2J1sYeN+6nZd3TyaWoKczGMJ+wtp1AXTtYOvIhFeYzNeFYvuCSr+PQlDcQg==",
+ "arq": "pacotes/531.pck",
+ "tam": 16810804,
+ "sha": "a566fdd496b71e3c034e7a1711efd596e13178d5d3688d23f1fed4ef39429f1b",
+ "ass": "cIlPprLrHYph9Q5zteWYAasUdZm+yy6KCt6ImbCys1xSEf5e05AiLO/YMMINeNOBPJOmu9cc2RDSKHjWMTyRI7NKj8EhPpxvjr87DBmISO/g5FpcT5iy63h6MWjjsTVFOCQ0x8t/Cy+Tzbzx/G+ndnN6JRzq1233mDXz9qmBNrVJinbUilm1dwzuMxoVwL1roUAqHt3tJjOe+0J8PacKGQZtTHoR7w60Vw4uovSm66YytqNJiq2NYM2xWLHXFDcigbdpPsgl0UbIFP3m3z6OPtguFuqbZ8pY/ZKpSV4NE5CKnapH1eRLmwCAXNCEXOBrVsaTLTBFgBN8kKBdJCfJlg==",
  "p": 74,
  "livre": true,
- "txt": "Os animais: leve com a corda, tire leite, tosquie a ovelha, pegue ovos e trufas e colha tudo do cercado de uma vez. No barco, prenda o animal no mastro para levar embora."
+ "txt": "Bichos, monstros e piratas: agora eles aparecem, atacam, atiram e caem. Dá para lutar com todos, até com o polvo do mar aberto"
 }
