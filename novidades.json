@@ -1,10 +1,10 @@
 {
-  "id": "2026-12-30-saque-raro",
+  "id": "2026-12-30-muralha5",
   "t": [
-    "Agora também dá para roubar itens raros e equipamentos dos baús",
-    "Sai metade, sorteada na hora de arrombar. Se tiver um só, ele tem 50% de chance de aparecer",
-    "O botão Ataques, no Mapa, mostra quais equipamentos levaram",
-    "Sementes e mudas continuam protegidas",
-    "Dica: divida o que é valioso entre os baús. Só dá para abrir 3 por ataque"
+    "A muralha agora tem 5 níveis: madeira, pedra, bloco de pedra, ferro e ferro reforçado",
+    "Cada nível aguenta bem mais que o anterior e pede mais material",
+    "Ferro reforçado é para poucos: cada trecho leva 30 placas de aço e 2 diamantes lapidados",
+    "Consertar o ferro reforçado não gasta diamante",
+    "A muralha que você já tem continua de pé, com a mesma vida"
   ]
 }
