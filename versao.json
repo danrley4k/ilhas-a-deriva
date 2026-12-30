@@ -1,12 +1,12 @@
 {
- "n": 539,
- "nome": "0.23.0",
+ "n": 540,
+ "nome": "0.23.1",
  "base": 5,
- "arq": "pacotes/539.pck",
- "tam": 19533692,
- "sha": "041cabf6287a9419dd4a58f044ef5b26f1abd873ff343a0fb1cded79935156c9",
- "ass": "YbG97xm1rEd+CyW5KkeYE159DFudSmDETJkMioQ+u76ZwSvdejoLAEE6PyYGhoWLYN/f+8fYnd0qBNEUCgYDQlv46K7jxLQX8WcEbgFDFutgW4Hs1berP8Lh1Uxu7ISSFnic5QsUELb20WcRCrxyXATSoqzBkBHJNuyom+oC+ScgkDSMhnrSiUzMGLkb09Q3KkoZ7M2iBbqygbkBcszXu1ceU2rpqrbx+yc1I3qXISIcn7OidJzkafvPYy0hTHcB+eG2Gyr/fV++p4jwwoKGac3pttn3/TtJqLbKNtoxzq0cKFye4zJWZMKp2B5Ana3D8Y9Lc8Mg2hJUCVy0j8i9wg==",
+ "arq": "pacotes/540.pck",
+ "tam": 19533660,
+ "sha": "e98269030b64f114131cc562405699942e8ab2e2abb41e6c22f9905297c49df4",
+ "ass": "W7DaIcO6bWsvf3Vzj+gvY4mKB9viOBXFHMBE7buoMUX+YQslFA45KkvH+0McEbFMVg29ncUm3DXttk7MLmGZBw02BaSfReWC+HAl5tMeVIP9f7pEHrD7pe1zFfdNpDr3fUGRAh3PrUQB7VSME1FdBzUtFqu00nh10PcvDdeBeRvcx33kHZEAu5XchAPlYM/PlBvFair/o5fkQXJHRvqe21vxyZQUyvnv9BDSDVmxtQpmFIqqR9255PsjsOiTA6Q0DLnYkGKJiOZUfRyUZTWCmzLEHabjTyrpbUle/aiZJSx9QFNEGBtb7pSptW3asxtG6VqJV3NEGV5t3XeLh025Gg==",
  "p": 74,
  "livre": true,
- "txt": "O meteoro agora cai do céu em chamas, a pedra da cratera fica em brasa e o Navio Fantasma brilha no meio da neblina."
+ "txt": "Consertado: no menu, a aba que você toca agora aparece na hora."
 }
