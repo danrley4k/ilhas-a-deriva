@@ -1,9 +1,8 @@
 {
-  "id": "2026-12-29-moveis",
+  "id": "2026-12-30-portao",
   "t": [
-    "Móveis agora são itens: crie, leve na mochila e toque para colocar na ilha",
-    "Ao mudar um móvel de lugar, ele fica perto de você, até na escada",
-    "Dá para remover parede com coisas em cima: elas caem no chão como itens",
-    "Com a corda, dá para roubar animais de quem não é amigo nem do grupo"
+    "Portão da muralha maior e mais bonito, com torres, arco e telhado",
+    "As folhas do portão abrem por dentro, sem bater no muro",
+    "O Auto não corre mais contra a muralha para pegar o que está do outro lado"
   ]
 }

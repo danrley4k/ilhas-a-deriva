@@ -90,5 +90,5 @@ module.exports = {
     for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!il.m || !c || !c.mu || hypot(x - il.x, z - il.z) > il.m.r * 1.3) continue; const q = M.cruzaMuro(il.m, c.mu, j.x - il.x, j.z - il.z, x - il.x, z - il.z, s => { if (this.portaoAberto(il, s) || this.daCasaM(j, c)) return true; const T = M.trecho(il.m, s); return this.dentroM(il, j, il.x + (T[0] + T[2]) / 2, il.z + (T[1] + T[3]) / 2); }); if (q && y < this.alt(x, z) + M.altMuro(c.mu[q[0]][4]) - .4) return true; } return false;
   },
   // as linhas que os animais não atravessam. O portão deixa a passagem livre
-  linhasMuro(il) { const c = il.conta, l = []; if (c && c.mu) for (const s in c.mu) { const [a, b, d, e] = M.trecho(il.m, +s); if (!c.mu[s][1]) { l.push([a, b, d, e]); continue; } const L = hypot(d - a, e - b), k = (L / 2 - M.MURO.VAO) / L; l.push([a, b, a + (d - a) * k, b + (e - b) * k], [d - (d - a) * k, e - (e - b) * k, d, e]); } return l; }
+  linhasMuro(il) { const c = il.conta, l = []; if (c && c.mu) for (const s in c.mu) { const [a, b, d, e] = M.trecho(il.m, +s); if (!c.mu[s][1]) { l.push([a, b, d, e]); continue; } const L = hypot(d - a, e - b), k = (L / 2 - M.MURO.vao(L)) / L; l.push([a, b, a + (d - a) * k, b + (e - b) * k], [d - (d - a) * k, e - (e - b) * k, d, e]); } return l; }
 };
