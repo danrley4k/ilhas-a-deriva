@@ -1,5 +1,7 @@
 # Ilhas à Deriva em Godot: notas para continuar o porte
 
+**Dois chats trabalham aqui: ler também o `OUTRO-CHAT.md`.**
+
 Escrito em 28/12/2026 pelo chat do servidor, que chegou ao fim. Quem continua é o chat do gráfico.
 
 ## 1. O pedido do dono
@@ -480,6 +482,6 @@ Rodar o teste de FPS do menu no fim de cada parte e comparar com a tabela do ite
 
 ## 9. Cuidado com dois chats
 
-- Este ramo é de um chat só por vez. Antes de começar: `git fetch` e conferir se está em dia.
+- Desde 30/12/2026 dois chats trabalham neste ramo, com o combinado do `OUTRO-CHAT.md`: juntar (`git merge origin/godot`) antes de publicar, e a trava do `atualiza.sh` não deixa esquecer.
 - A `main` continua recebendo atualizações do jogo do navegador. A cada parte do porte, ver o que mudou lá desde a versão anotada no topo do `MAPA.md` (conferido até `92024b2`, 29/12/2026, que transforma os móveis em itens da mochila (`m_` + a chave, `servidor/moveis.js`), deixa o móvel perto da pessoa ao mudar de lugar e permite roubar animais: nada disso mexe no que o aplicativo já tem, mas entra nas partes 3 e 4, e então é preciso rodar o `ferramentas/js.sh` de novo. Até `9b18dad`: nada que mude a parte 1; mudaram as regras de chão e parede da casa em `mundo.js`, que entram na parte 4) e trazer para o Godot.
 - No fim de cada parte, atualizar o item 5 destas notas, com data. Se o chat acabar, o próximo continua daqui.

@@ -1,0 +1,1 @@
+cd /home/claude/godot/proj; for f in ${@:-mundo dia pessoa rede ilhas gente painel interface main}; do ../godot --headless --path . --check-only --script $f.gd 2>&1 | grep -v "^   \|^Godot\|^$" | head -8 | cut -c1-240 | sed "s/^/$f: /"; done
