@@ -94,6 +94,7 @@ func mede()->void:
 		else:x0=v.position.x+206+8;y0=v.end.y+6
 	if pe and ui.jogo.tu.SEL!=null:y0+=ui.jogo.tu.alt_alvo()+4
 	var tb:Rect2=ui.jogo.tut.onde;if not aberta and tb.size.y>0 and x0<tb.end.x:y0=maxf(y0,tb.end.y+6)
+	var rm:Rect2=ui.mr.ret();if not aberta and rm.size.y>0 and rm.position.x<x0+232 and x0<rm.end.x:y0=maxf(y0,rm.end.y+6)
 	if aberta:
 		var w=minf(316,W-12) if pe else 300.0 if not pc else clampf(W*.5-308,292,370);var h=minf(262,H*.42) if pe else H-128 if not pc else minf(310,H*.56);var y=y0 if pe else 5.0 if not pc else H-12-h
 		if not pe and not pc:x0=maxf(5.0,v.end.x+8.0) if W>640 else 5.0

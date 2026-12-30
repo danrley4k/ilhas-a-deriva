@@ -19,7 +19,7 @@ func perto_():
 	for L in[jogo.fr.l,jogo.pi.l]:
 		var pi=L==jogo.pi.l
 		for e in L.values():
-			if pi and e.cai>0 or not pi and(e.cai or e.esc or not e.tem):continue
+			if pi and e.cai>0 or not pi and(e.cai or e.esc or not e.tem or not jogo.cvn.ve_em(e.x,e.z)):continue
 			var dx=e.x-p.x;var dz=e.z-p.z;var d=sqrt(dx*dx+dz*dz);if d>ALC:continue
 			var f=(dx*fx+dz*fz)/maxf(d,.01);if f<.72 and d>4:continue
 			var q=d*(2.2-f*1.2);if q<md:md=q;m={"m":{"a":"ar","i":e.i,"e":e.id},"o":e,"h":e.y+(1.05 if pi else float(e.F.ht)*.55 if e.F.get("ht") else .5*float(e.F.get("e",1.0)))}

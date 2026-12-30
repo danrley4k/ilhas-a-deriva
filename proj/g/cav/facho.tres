@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/caverna_facho.gdshader" id="1_yty6g"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_yty6g")
+shader_parameter/uF = null

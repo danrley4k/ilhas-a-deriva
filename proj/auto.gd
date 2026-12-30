@@ -95,7 +95,7 @@ func _luta(ag:float)->bool:
 			var r:float=float(e.F.r)*(1.0 if pi_ else float(e.tam));var n_:String=("P%d" if pi_ else "F%d")%e.id
 			if float(ig.get(n_,0.0))>ag or absf(e.y-p.y)>3.2:continue
 			var d:float=Vector2(e.x-p.x,e.z-p.z).length()-r
-			if d<(15.0 if e.F.get("longe") else 9.0) and d<md and jogo.M.alt(e.x,e.z)>-.8 and not parede(e.x,e.z):md=d;m=e;nome=n_;pirata=pi_;raio=r
+			if d<(15.0 if e.F.get("longe") else 9.0) and d<md and jogo.M.alt(e.x,e.z)>-.8 and jogo.cvn.ve_em(e.x,e.z) and not parede(e.x,e.z):md=d;m=e;nome=n_;pirata=pi_;raio=r
 	if m==null:return false
 	if al.get("nome","")!=nome:al={"nome":nome,"m":true,"hp":m.hp,"t":ag};para();mao()
 	if al.hp!=m.hp:al.hp=m.hp;al.t=ag
@@ -144,9 +144,9 @@ func _escolhe_coisa(ag:float,I)->void:
 		if o.get("eu",false) or o.eq.size() and not(o.eq.size()==1 and o.l.is_empty()):continue
 		var q:=Vector2(o.x-p.x,o.z-p.z).length();if q<longe and absf(o.y-p.y)<2.6:c.append([q-(6.0 if o.cx else 3.0),"b%d"%o.id,o.x,o.z,"b",o])
 	if I and I.m and not dele:
-		if I.sink<1.2:
+		if I.sink<1.2 or I.m.get("cava",false):
 			for o in I.cxs:
-				if o.ab:continue
+				if o.ab or o.get("tr",false) and jogo.cvn.guardiao() or I.altura(I.x+o.x,I.z+o.z)-I.sink<-1.2:continue
 				var x:float=I.x+o.x;var z:float=I.z+o.z;var q:=Vector2(x-p.x,z-p.z).length();if q<longe:c.append([q-6.0,"c%d_%d"%[I.i,o.i],x,z,"c",o])
 		var minha:bool=I.i==jogo.minha
 		if minha or I.d is Dictionary and I.d.get("n") and jogo.br.perto_grupo(Rede.limpa(str(I.d.n))):
@@ -206,7 +206,7 @@ func passa(x:float,z:float,I)->bool:
 	var p:Vector3=jogo.pos;var n:=ceili(Vector2(x-p.x,z-p.z).length()/1.2);var y:float=p.y
 	for i in range(1,n+1):
 		var X:=lerpf(p.x,x,float(i)/n);var Z:=lerpf(p.z,z,float(i)/n);var h:float=jogo.M.chao_de(X,Z,y,y)
-		if h<-.5 or h-y>1.7 or y-h>2.4:return false
+		if h<-.5 or h-y>1.7 or y-h>2.4 or not jogo.cvn.livre(X,Z):return false
 		if I and I.m and I.m.get("b")=="vulcao" and jogo.M.has_method("lava_em") and jogo.M.lava_em(I,X,Z):return false
 		y=h
 	return true

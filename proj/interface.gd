@@ -3,6 +3,8 @@ class_name Interface extends CanvasLayer
 var jogo;var LW:=360.0;var LH:=658.0;var arr:=false;var joy:=Vector2.ZERO;var pula:=false;var toque:=true
 var D:Dictionary;var fmt:="";var tl:="ini";var E:Dictionary={};var esc:=1.0;var tex:Texture2D;var fundo:Texture2D
 var mc:=Medidor.new();var cg:=Carregando.new();var pn:=Painel.new();var ch:=Conversa.new();var fr:FontFile;var fb:FontFile;var pai:=Control.new();var med:=Control.new();var fn:FontFile;var ft:FontFile
+var mr:=Mare.new()      # o relógio da maré (mare.gd)
+var avn:=Control.new()      # onde os avisos são desenhados
 var ded:={};var aperta:="";
 var av:="";var avP:="";var avT:=0.0;var esm:=1.0;var trava:=false;var rec:="";var nomes:=Control.new();var IC={};var TI={};var tHud:=0.0;var hud:=""
 const FIXO=["bolsa","auB","onJ","bInt"]
@@ -11,6 +13,8 @@ var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=
 func _ready()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;ch.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
 	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;jogo.so.jogo=jogo;add_child(nomes);add_child(pai);add_child(jogo.mp);add_child(jogo.tu);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(jogo.so);add_child(jogo.arb);add_child(jogo.fur);add_child(ch);jogo.tut.jogo=jogo;jogo.tut.ui=self;add_child(jogo.tut);jogo.add_child(jogo.tut.rastro);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mr.jogo=jogo;add_child(mr)
+	avn.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(avn);avn.draw.connect(_pinta_avn)      # os avisos, por cima do tutorial e da maré
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
 	tl=m;falas=[];ch.fecha();ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
@@ -50,7 +54,7 @@ func mede()->void:
 		E[k]={"a":Rect2(e.a[0],e.a[1],e.a[2],e.a[3]),"c":Rect2(c[0]+dx,c[1]+dy,c[2],c[3]),"r":Rect2(r[0]+dx,r[1]+dy,r[2],r[3])}
 	# no computador, os botões de criar e construir não ficam em cima da conversa: ela sobe
 	if fmt=="pc" and E.has("cht") and E.has("fazB") and E.cht.r.end.x>E.fazB.r.position.x-4:var d_=E.cht.r.end.y-(E.fazB.r.position.y-8);E.cht.r.position.y-=d_;E.cht.c.position.y-=d_
-	if fmt=="deitado" and E.has("auB") and E.auB.r.grow(2).intersects(E.obA.r):E.erase("auB")      # tela mais quadrada: não cabe
+	if fmt=="deitado" and E.has("auB") and E.auB.r.grow(2).intersects(E.obA.r):var qa:=Rect2(E.fazB.r.end.x+8,E.fazB.r.get_center().y-2,34,34);E.auB.r=qa;E.auB.c=qa.grow(8)      # tela mais quadrada: ao lado do botão de criar, como no navegador
 	if tl=="ini":
 		var b=E.beta.r;var j=E.jogar.r;jogo.livre=Rect2(0,b.end.y+6,LW,maxf(40,j.position.y-10-b.end.y-6)) if pe else Rect2(j.end.x,0,LW-j.end.x,LH)
 	nitidez()
@@ -264,9 +268,17 @@ static func nivel(x:float)->Array:
 static func base(n:int)->float:return 50.0*(n-1)*(n-1)
 var rO:=Rect2();var rT:=Rect2(268,96,86,34)
 func _tempo()->Rect2:
-	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu=("Navio Mercante" if jogo.nm.a_bordo() else "Área segura" if jogo.nm.na_zona() else "Mar aberto") if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(clampf(a.get_center().x-w/2,0,LW-w-6),a.end.y+4,w,38);caixa(pai,r,Color("04202c",.45),11)
-	var x=r.get_center().x-wh/2;poe_ico(pai,"solz" if jogo.dia.d<.67 else "lua",Rect2(x,r.position.y+4,15,15));texto(pai,ft,Vector2(x+19,r.position.y+17),h,16,Color("ffe3ae"));texto(pai,fb,Vector2(r.get_center().x-wl/2,r.position.y+31),lu,12,Color("fdf3e0"));return r
-const NOMES={"mata":"Mata Fechada","naufragio":"Naufrágio","gelo":"Ilha Gelada","vulcao":"Vulcão Negro","meteoro":"Ilha do Meteoro","fantasma":"Navio Fantasma","colosso":"Ilha do Colosso","lua":"Meia-Lua","atol":"Atol","gemeas":"Ilhas Gêmeas","canion":"Cânion","geleira":"Geleira","garra":"A Garra","abismo":"Abismo"}
+	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu=("Navio Mercante" if jogo.nm.a_bordo() else "Área segura" if jogo.nm.na_zona() else "Mar aberto") if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(clampf(a.get_center().x-w/2,0,LW-w-6),a.end.y+4,w,38);var ln:=[lu]
+	# de pé, um nome comprido ficava por baixo do botão de atualizações: passa para duas linhas, ao lado dele
+	if E.has("atzH") and r.intersects(E.atzH.r):
+		ln=quebra(fb,lu,12,LW-4-E.atzH.r.end.x-12);w=wh+10
+		for l in ln:w=maxf(w,larg(fb,l,12)+10)
+		r=Rect2(LW-4-w,r.position.y,w,24+14*ln.size())
+	caixa(pai,r,Color("04202c",.45),11)
+	var x=r.get_center().x-wh/2;poe_ico(pai,"solz" if jogo.dia.d<.67 else "lua",Rect2(x,r.position.y+4,15,15));texto(pai,ft,Vector2(x+19,r.position.y+17),h,16,Color("ffe3ae"));
+	for i in ln.size():texto(pai,fb,Vector2(r.get_center().x-larg(fb,ln[i],12)/2,r.position.y+31+i*14),ln[i],12,Color("fdf3e0"))
+	return r
+const NOMES={"mata":"Ilha da Mata","naufragio":"Praia do Naufrágio","gelo":"Ilha Gelada","vulcao":"Vulcão Negro","meteoro":"Cratera do Meteoro","fantasma":"Navio Fantasma","colosso":"Ilha do Colosso","lua":"Ilha Meia-Lua","atol":"Atol das Pérolas","gemeas":"Ilhas Gêmeas","canion":"Cânion Vermelho","geleira":"Geleira Partida","garra":"Garra do Vulcão","abismo":"Ilha do Abismo","cava1":"Caverna do Abismo","cava2":"Caverna do Abismo"}      # os mesmos nomes do navegador
 # ───────── nomes em cima de cada pessoa e de cada ilha: desenhados por cima da imagem, no tamanho da tela
 const CORES=["ff7f61","62b0ff","c9a2ff","6fe09b"]
 func _pinta_nomes()->void:
@@ -364,10 +376,13 @@ func pinta_raro()->void:
 	var x=q.position.x+k+28;texto(med,fb,Vector2(x,q.position.y+24),"Item raro!",13,Color("ffd23f",o));texto(med,ft,Vector2(x,q.position.y+28+zt),RAR[1],zt,Color(Color("ffe3ae"),o));for i in L.size():texto(med,fr,Vector2(x,q.position.y+32+zt+17*(i+1)),L[i],13,Color(Color("fdf3e0"),o))
 func pinta_av()->void:
 	if RAR!=null:pinta_raro()
+	avn.queue_redraw()
+func _pinta_avn()->void:
 	if avT<=0 or av=="":return
 	var L=quebra(fb,avP,13.5,minf(LW-60,380)) if avP!="" else [];var w=larg(ft,av,19);for l in L:w=maxf(w,larg(fb,l,13.5))
-	var o=clampf(avT/.35,0,1);var q=Rect2(LW/2-w/2-18,maxf(LH*.26,ret_med().end.y+8.0 if jogo.cfg.fps else 0.0) if fmt=="pe" and tl=="jogo" else maxf(LH*.17,jogo.tu.baixo()+8),w+36,34+L.size()*18.0);caixa(med,q,Color("04202c",.82*o),14,Color(1,1,1,.14*o));texto(med,ft,Vector2(LW/2-larg(ft,av,19)/2,q.position.y+23),av,19,Color(Color("ffe3ae"),o))
-	for i in L.size():texto(med,fb,Vector2(LW/2-larg(fb,L[i],13.5)/2,q.position.y+41+i*18),L[i],13.5,Color(Color("fdf3e0"),o))
+	var o=clampf(avT/.35,0,1);var q=Rect2(LW/2-w/2-18,maxf(LH*.26,ret_med().end.y+8.0 if jogo.cfg.fps else 0.0) if fmt=="pe" and tl=="jogo" else maxf(LH*.17,jogo.tu.baixo()+8),w+36,34+L.size()*18.0);var rm:=mr.ret();if rm.size.y>0:q.position.y=maxf(q.position.y,rm.end.y+8)
+	caixa(avn,q,Color("04202c",.82*o),14,Color(1,1,1,.14*o));texto(avn,ft,Vector2(LW/2-larg(ft,av,19)/2,q.position.y+23),av,19,Color(Color("ffe3ae"),o))
+	for i in L.size():texto(avn,fb,Vector2(LW/2-larg(fb,L[i],13.5)/2,q.position.y+41+i*18),L[i],13.5,Color(Color("fdf3e0"),o))
 var cx:=StyleBoxFlat.new()
 func ret_med()->Rect2:
 	cx.bg_color=Color("04202c",.72);cx.set_corner_radius_all(int(10*esc))

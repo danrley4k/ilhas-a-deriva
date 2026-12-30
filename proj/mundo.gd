@@ -41,6 +41,13 @@ static func le()->void:
 	for m in JSON.parse_string(FileAccess.get_file_as_string("res://g/ilhas.json")):
 		m.N=int(m.N);m.H=B.slice(int(m.H),int(m.H)+m.N*m.N*4).to_float32_array();m.ml=int(m.ml);m.mn=int(m.mn);m.D=B.slice(int(m.D),int(m.D)+m.ml*m.ml*2);m.i=int(m.i);m.casa=str(m.id).begins_with("casa");ML[m.i]=m
 	LG=JSON.parse_string(FileAccess.get_file_as_string("res://g/lugares.json"))
+	# as cavernas (monta_cava.gd): H é o chão com a parede, CD a distância até ela e Y o chão sem a parede
+	var fc=FileAccess.open_compressed("res://g/cavas.bin",FileAccess.READ,FileAccess.COMPRESSION_ZSTD);var C=fc.get_buffer(fc.get_length());var J=JSON.parse_string(FileAccess.get_file_as_string("res://g/cavas.json"))
+	for m in J.cavas:
+		m.i=int(m.i);m.N=int(m.N)
+		for k in ["H","CD","Y"]:m[k]=C.slice(int(m[k]),int(m[k])+m.N*m.N*4).to_float32_array()
+		ML[m.i]=m
+	for b in J.bocas:if ML.has(int(b[0])):ML[int(b[0])].boca=b[1]
 static func ss(a:float,b:float,v:float)->float:
 	var t=clampf((v-a)/(b-a),0.0,1.0);return t*t*(3.0-2.0*t)
 # hora do dia, de 0 a 1, pelo relógio do servidor em segundos (a noite começa em .67)
@@ -50,7 +57,7 @@ var L:Array=[];var viz:Array=[];var isl:Array=[];var uma:=0.82;var MH:=115.2;var
 func _init()->void:
 	le()
 	for i in LG.size():var I=Ilha.new();I.i=i;I.x=LG[i][0];I.z=LG[i][1];L.append(I)
-# o molde da receita que o servidor manda. As cavernas ficam para a parte 6
+# o molde da receita que o servidor manda
 static func molde(r)->int:
 	var m=int(r.m);if m<0:return -1
 	var g=mini(3,int(r.get("g",0)));if g>0 and ML.has(m) and ML[m].casa:m=100+m*4+g
@@ -70,7 +77,7 @@ func perto(x:float,z:float)->void:
 func costas(x:float,z:float)->void:
 	var l=[]
 	for I in L:
-		if I.m:
+		if I.m and not I.m.get("cava",false):
 			var D=Vector2(I.x-x,I.z-z).length()-I.m.forma[0];if D<430:l.append([D,I])
 	l.sort_custom(func(a,b):return a[0]<b[0]);isl=[]
 	for k in mini(4,l.size()):var I=l[k][1];isl.append([I.x,I.z,I.m.forma,1.0-ss(.5,I.m.topo*.7+1.0,I.sink)])
@@ -125,7 +132,7 @@ func fundo()->ImageTexture:
 	if im==null:im=Image.create_empty(TX,TX,false,Image.FORMAT_RH)
 	im.fill(Color(-12,0,0));var F=[]
 	for I in L:
-		if I.m:
+		if I.m and not I.m.get("cava",false):
 			var t=tile(I);var b=Image.create_from_data(t[2],t[2],false,Image.FORMAT_RH,I.m.D);im.blit_rect(b,Rect2i(0,0,t[2],t[2]),Vector2i(t[0],t[1]))
 			for f in F:      # duas ilhas com as beiradas uma por cima da outra: vale a mais alta
 				var x0=maxi(t[0],f[0]);var x1=mini(t[0]+t[2],f[0]+f[2]);var z0=maxi(t[1],f[1]);var z1=mini(t[1]+t[2],f[1]+f[2])

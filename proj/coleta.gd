@@ -574,9 +574,19 @@ func coisas(p:Vector3,no_b:bool)->Array:
 		if I.m==null or Vector2(p.x-I.x,p.z-I.z).length()>I.m.r*1.9:continue
 		if not jogo.nada:
 			das_oficinas(I,p,L);if I.i==jogo.minha and not jogo.ct.on() and leva()==null:reparos(I,p,L)
+		# a caverna do Abismo: a boca, na ilha, e a saída, lá embaixo. Quem leva e traz é o servidor
+		if I.m.get("boca")!=null and I.sink<4:
+			var x:float=I.x+float(I.m.boca[0]);var z:float=I.z+float(I.m.boca[1]);var d:=Vector2(x-p.x,z-p.z).length()
+			if d*.4<=1.5:L.append({"q":d*.4,"r":"Descer","i":"caverna","a":2.6,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"cvd","i":I.i})})
+		var cava:bool=I.m.get("cava",false)
+		if cava:
+			var x:float=I.x+float(I.m.saida[0]);var z:float=I.z+float(I.m.saida[1]);var d:=Vector2(x-p.x,z-p.z).length()
+			if d*.5<=1.5:L.append({"q":d*.5,"r":"Subir","i":"caverna","a":2.2,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"cvs"})})
 		for c in I.cxs:
 			if c.ab:continue
-			var x=I.x+c.x;var z=I.z+c.z;var d=Vector2(x-p.x,z-p.z).length();if d<2.1 and I.sink<1.2:L.append({"q":d,"r":"Abrir","i":"bau","a":1.2,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"c","i":I.i,"c":c.i});jogo.som("abre");jogo.br.ag.solta(x,I.altura(x,z)-I.sink+.9,z,Color("ffd35c"),14,{"vy":4})})
+			var x=I.x+c.x;var z=I.z+c.z;var d=Vector2(x-p.x,z-p.z).length()
+			if d<2.1 and c.get("tr",false) and jogo.cvn.guardiao():L.append({"q":d+50,"r":"Abrir","i":"cadeado","fa":"Baú trancado","fb":"Vença o Guardião da caverna para abrir."})
+			elif d<2.1 and(I.altura(x,z)-I.sink>-1.2 if cava else I.sink<1.2):L.append({"q":d,"r":"Abrir","i":"bau","a":1.2,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"c","i":I.i,"c":c.i});jogo.som("abre");jogo.br.ag.solta(x,I.altura(x,z)-I.sink+.9,z,Color("ffd35c"),14,{"vy":4})})
 		var lg=I.lg.get("chuva");if lg:
 			var x=I.x+float(lg[0]);var z=I.z+float(lg[1]);var d=Vector2(x-p.x,z-p.z).length()
 			if d<2.6 and absf(float(lg[3])-I.sink-p.y)<2.6:L.append({"q":d,"r":"Beber","i":"sede","a":1.8,"p":lugar(x,z),"f":com("enche" if I.i==jogo.minha and F().get("cantil") and conta("cantil")<int(T.GOLES) else "cuia",x,z,func():jogo.rd.manda({"a":"ag"});jogo.som("agua"))})

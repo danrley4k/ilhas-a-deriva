@@ -167,6 +167,8 @@ func _aro()->void:
 	aro.draw_circle(o,Q*k,Color("0f6f86"),true,-1,true)
 func _mini()->void:
 	var u=ui();if not u.E.has("mapaB") or jogo.M==null:return
+	# lá embaixo da caverna o mapinha é a planta dela (caverna.gd)
+	if jogo.cvn.I:jogo.cvn.mapinha(mini,Vector2(sv.size)/2,sv.size.x/300.0,self);return
 	var c=mini;var o:=Vector2(sv.size)/2;var k:=sv.size.x/300.0;var P:Vector3=jogo.pos;var e=QA/ALC;var C=cos(jogo.cy)*e;var S=sin(jogo.cy)*e;var uT:float=jogo.uT
 	var pr=func(x,z):
 		var dx=x-P.x;var dz=z-P.z;var q=Vector2(-dx*C+dz*S,-dx*S-dz*C);var d=sqrt(dx*dx+dz*dz);return q if d<=ALC else q*((QA+(Q-9-QA)*(1-exp((ALC-d)/480)))/(d*e))
@@ -222,6 +224,7 @@ func _mini()->void:
 # ───────── o mapa grande: o mar inteiro, com o norte para cima
 func abre()->void:
 	if jogo.estado!="jogo" or jogo.carr or ab:return
+	if jogo.cvn.I:jogo.ui.avisa("Aqui embaixo só o mapinha funciona","As salas claras ficam perto da saída. As escuras, no fundo.",3.2);return
 	ab=true;OLHA=DEST;jogo.ui.joy=Vector2.ZERO;jogo.som("abreJ");tC=0;jogo.ui.pai.queue_redraw();jogo.ui.med.queue_redraw();fun.visible=true;fun.queue_redraw()
 func fecha()->void:
 	if not ab:return
@@ -243,7 +246,7 @@ func _carta()->void:
 		var l=[me];if AU and same(AU.I,DEST):for i in range(AU.p.size()-1,-1,-1):l.append(pr.call(AU.p[i].x,AU.p[i].y))
 		else:l.append(o+pos_de(DEST)*e)
 		for i in l.size()-1:c.draw_dashed_line(l[i],l[i+1],Color("ff8cc4"),2.5*k,7*k)
-	var L=jogo.M.L.filter(func(I):return I.m!=null)
+	var L=jogo.M.L.filter(func(I):return I.m!=null and not I.m.get("cava",false))      # as cavernas não são ilhas do mar
 	for I in L:
 		var p=pr.call(I.x,I.z);if same(I,OLHA):var q=I.m.r*1.5*e+5*k;c.draw_circle(p,q,Color(1,1,1,.19));c.draw_arc(p,q,0,TAU,40,Color.WHITE,2*k,true)
 		ilha(c,I,p,e,0)
@@ -332,7 +335,7 @@ func toca(p:Vector2)->void:
 		return
 	var q=(p-rC.get_center())/(rC.size.x/2)*(NB+34);var m=null;var md=maxf(75,34/rC.size.x*2*(NB+34));if jogo.nm.f in[1,2] and q.length()<md:md=q.length();m="navio"
 	for I in jogo.M.L:
-		if I.m==null:continue
+		if I.m==null or I.m.get("cava",false):continue
 		var d=Vector2(I.x-q.x,I.z-q.y).length()-I.m.r*.4;if d<md:md=d;m=I
 	OLHA=m;jogo.som("clique");fun.queue_redraw()
 # ───────── o barco vai sozinho: o caminho mais curto em uma grade de 14 m, longe da terra, dos píeres e do Navio Mercante. Procurado em outra linha

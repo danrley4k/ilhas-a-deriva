@@ -5,7 +5,7 @@ var S:Dictionary
 func p(o)->PackedByteArray:return B.slice(int(o[0]),int(o[0])+int(o[1]))
 func _init()->void:
 	S=JSON.parse_string(FileAccess.get_file_as_string("res://dados/pac3.json"));B=FileAccess.get_file_as_bytes("res://dados/pac3.bin");DirAccess.make_dir_recursive_absolute("res://g/il")
-	for f in DirAccess.get_files_at("res://g/il"):DirAccess.remove_absolute("res://g/il/"+f)
+	for f in DirAccess.get_files_at("res://g/il"):if not(f.begins_with("20_") or f.begins_with("21_") or f.begins_with("cv_")):DirAccess.remove_absolute("res://g/il/"+f)      # as das cavernas são do monta_cava.gd
 	var malhas={}
 	for m in S.mesh:
 		var a=[];a.resize(Mesh.ARRAY_MAX);a[Mesh.ARRAY_VERTEX]=p(m.P).to_vector3_array();if m.N:a[Mesh.ARRAY_NORMAL]=p(m.N).to_vector3_array()

@@ -71,6 +71,12 @@ func sob_teto()->bool:
 # ───────── os valores de agora. Chamado antes da luz ─────────
 func tempo(dt:float)->void:
 	var M=jogo.M;var fora:bool=jogo.estado!="jogo" or M==null
+	# dentro da caverna não chove, não neva e nada fica molhado
+	if jogo.cvn.I:
+		nu=0.0;c=0.0;neve=0.0;cinza=0.0;piscava=false;clarao=0.0;raio=0
+		if gA!=Vector4.ZERO:gA=Vector4.ZERO;RenderingServer.global_shader_parameter_set("g_mol",gA)
+		if gB!=Vector4.ZERO:gB=Vector4.ZERO;RenderingServer.global_shader_parameter_set("g_tmp",gB)
+		return
 	var t:float=jogo.rd.agora()
 	var c_:float=0.0 if fora else(forca if forca>=0 else chuva_em(t))
 	var tp_:float=0.0 if fora else tp
@@ -118,7 +124,7 @@ func aquece(on:bool)->void:
 # ───────── o que aparece. Chamado depois da câmera ─────────
 func quadro(dt:float)->void:
 	var M=jogo.M
-	if M==null or jogo.estado!="jogo":
+	if M==null or jogo.estado!="jogo" or jogo.cvn.I:
 		for no in[gotas,cortina,pingos,raio_no,brm]:no.visible=false
 		return
 	var Q:=int(jogo.cfg.q)

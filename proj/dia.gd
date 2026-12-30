@@ -32,6 +32,13 @@ func poe(h:float,visual:=false,nb:=0.0)->void:
 	var g=RenderingServer.global_shader_parameter_set
 	g.call("g_sol",sol);g.call("g_ace",1.0-ss(.3,.84,luz));aceso=ss(.3,.84,luz)<.98;g.call("g_solc",cor*fo);g.call("g_solu",solu);g.call("g_ceuc",ceu);g.call("g_chaoc",chao);g.call("g_hor",hor);g.call("g_top",top);g.call("g_ast",A);g.call("g_luz",Vector4(luz,po,mn,(1.12 if visual else 1.12+.125*ss(.6,.15,luz))/.6));g.call("g_poe",Vector4(pe.x,pe.y,lua,0.0 if noite else 1.0));g.call("g_nev",Vector4(n0,n1,uPe,lerpf(.55,.15,luz)))
 	var f=lin("58a79c")*(.10+.72*luz*(1-.45*nu));fundo=Color(f.x,f.y,f.z).linear_to_srgb()
+# dentro da caverna (climaCava, no navegador): sem sol, a luz do céu fraca e azulada, o escuro fechando dos 9 aos 40 m e a claridade de 1,25
+# h: a hora de verdade, que o relógio do alto continua mostrando
+func cava(h:float)->void:
+	d=fposmod(h,1.0);luz=.12;noite=true;aceso=true;sol=Vector3(0,1,0);var f:=Vector3(.008,.010,.018)
+	var g=RenderingServer.global_shader_parameter_set
+	g.call("g_sol",sol);g.call("g_ace",1.0);g.call("g_solc",Vector3.ZERO);g.call("g_solu",Vector3.ZERO);g.call("g_ceuc",lin("8fa2d8")*.62);g.call("g_chaoc",lin("4a3c38")*.62);g.call("g_hor",f);g.call("g_top",f);g.call("g_ast",sol);g.call("g_luz",Vector4(luz,0,0,1.25/.6));g.call("g_poe",Vector4(1,0,0,0));g.call("g_nev",Vector4(9,40,lerpf(.2,.05,luz),lerpf(.55,.15,luz)))
+	fundo=Color(f.x,f.y,f.z).linear_to_srgb()
 # a hora em palavras: 06:00 quando clareia, 19:00 quando escurece
 func relogio()->String:
 	var h=fmod(6.0+d/.67*13.0 if d<.67 else 19.0+(d-.67)/.33*11.0,24.0);return "%02d:%d0"%[int(h),int(fmod(h,1.0)*6)]

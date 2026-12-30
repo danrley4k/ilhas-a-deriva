@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://sh/caverna1.gdshader" id="1_73stc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_73stc")
+shader_parameter/uPl = null
+shader_parameter/uPc = null
+shader_parameter/uF = null

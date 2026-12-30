@@ -31,6 +31,9 @@ func poe(I)->void:
 	tira(I.i)
 	if I.m==null:return
 	var n=No.new();n.I=I;n.raiz=Node3D.new();n.raiz.position=Vector3(I.x,-I.sink,I.z);n.longe=cena(cam(I.id,Q,false));n.raiz.add_child(n.longe);add_child(n.raiz);nos[I.i]=n;if I.pmS!="":jogo.md.monta(I)
+	# a caverna por dentro (pedra, tochas e fachos de luz) e, na Ilha do Abismo, a boca dela
+	if I.m.get("cava",false):n.raiz.add_child(cena("res://g/cav/%d_%d.scn"%[I.id,Q]))
+	elif I.m.get("boca")!=null:var b:=cena("res://g/cav/boca.scn");b.position=Vector3(I.m.boca[0],1.55,I.m.boca[1]);b.rotation.y=float(I.m.boca[2]);n.raiz.add_child(b)
 	# o píer e o baú fazem parte da ilha de quem mora nela
 # grupos de plantas em pedaços menores: a placa só recebe o pedaço que aparece na tela. Divide ao meio, pelo lado maior, enquanto o pedaço tiver muito triângulo. As plantas mostradas são as mesmas de antes
 var pic:={}
