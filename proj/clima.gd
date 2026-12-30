@@ -7,6 +7,7 @@ var c:=0.0;var nu:=0.0;var neve:=0.0;var cinza:=0.0      # quanto chove aqui, qu
 var clarao:=0.0;var raio:=0;var tp:=0.0;var mo:=-1.0     # o relâmpago, a tempestade do mar aberto, o quanto está molhado
 var seco:=0.0;var teto_:=false;var piscava:=false
 var forca:=-1.0;var forca_mo:=-1.0                       # nos testes: chuva=0.8 e molhado=1 na linha de comando
+var caiu:=[];var caiuK:=0;var caiuF:=Vector2.ZERO        # o raio que acabou de cair perto (tempestade.gd): x, z, qual, há quanto tempo
 
 var gotas:=MultiMeshInstance3D.new();var cortina:=MeshInstance3D.new();var pingos:=MultiMeshInstance3D.new();var raio_no:=MeshInstance3D.new();var brm:=MultiMeshInstance3D.new()
 const NGO=700;const NPI=[20,64,110];const NBM=[11,22,38];const RBM=[36.0,50.0,66.0];const CBM=15.0;const NSR=110
@@ -107,7 +108,7 @@ func tempo(dt:float)->void:
 				for mt in jogo.aguas():mt.set_shader_parameter("uMa",Vector4(u,0,0,Mundo.calmo))
 
 func limpa()->void:
-	mo=-1.0;mA=null;trovoes.clear();brC.clear();brU.z=-1;tPi=0;seco=0.0
+	caiu=[];mo=-1.0;mA=null;trovoes.clear();brC.clear();brU.z=-1;tPi=0;seco=0.0
 	for n in[gotas,cortina,pingos,raio_no,brm]:n.visible=false
 # atrás da tela de carregar: deixa tudo à mostra para a placa preparar os programas
 func aquece(on:bool)->void:
@@ -221,8 +222,16 @@ func _raios(dt:float)->void:
 		raioD=raio;_desenha(raio%100000)
 		var cp:Vector3=jogo.cam.global_position;var a:=h(raio*.77+.2,5.5)*TAU
 		raio_no.transform=Transform3D(Basis(Vector3.UP,a+PI).scaled_local(Vector3(170,165,1)),Vector3(cp.x+sin(a)*430,-4,cp.z+cos(a)*430));raio_no.visible=true
-	if raio_no.visible:
-		if clarao<=0:raio_no.visible=false
+	# o da tempestade cai num lugar de verdade, com a ponta na água
+	if caiu:
+		var x:float=caiu[0];var z:float=caiu[1];var q:float=caiu[3]
+		if int(caiu[2])!=caiuK:caiuK=int(caiu[2]);caiuF=_desenha(caiuK)
+		var cp:Vector3=jogo.cam.global_position;var D:=Vector2(x-cp.x,z-cp.z).length();var a:=atan2(cp.x-x,cp.z-z);var l:=clampf(D*.45,26,120);var al:=clampf(D*1.6,70,165)
+		var y:float=jogo.M.onda(x,z,jogo.uT) if jogo.M.alt(x,z)<0 else jogo.M.chao(x,z)
+		raio_no.transform=Transform3D(Basis(Vector3.UP,a).scaled_local(Vector3(l,al,1)),Vector3(x-cos(a)*caiuF.x*l,y-caiuF.y*al-.4,z+sin(a)*caiuF.x*l));raio_no.visible=true
+		raio_no.material_override.set_shader_parameter("uK",1.5 if q<.09 or q>.17 else .5);raioD=0
+	elif raio_no.visible:
+		if clarao<=0 or raio==0 and raioD==0:raio_no.visible=false
 		else:raio_no.material_override.set_shader_parameter("uK",.45+1.1*minf(1,clarao))
 
 # ───────── a neblina da manhã: farrapos em lugares sorteados numa grade presa ao mundo ─────────

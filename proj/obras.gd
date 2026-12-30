@@ -2,8 +2,9 @@ class_name Obras extends Node
 # o que a pessoa fez na ilha, fora a casa: obras (píer, bancada, forja, farol…), coisas (baús, camas, luzes, plantas, cercas) e a muralha. A malha vem do código do navegador (js/app.js app_obra e app_muro), em blocos por lugar e por andar
 var jogo;var of:Oficina
 class Coisas extends RefCounted:
-	var I;var raiz:Node3D;var no:Node3D=null;var velho:Node3D=null;var bl:=[];var so:=[];var po:=[];var cl=null;var viva:=false;var poe:=[];var pede:=0;var q:=-1;var r={};var sig:="";var prox:=0.0;var troca:=false;var muro:=false;var obra:=false;var f={}
+	var I;var raiz:Node3D;var no:Node3D=null;var velho:Node3D=null;var bl:=[];var so:=[];var po:=[];var cl=null;var viva:=false;var poe:=[];var pede:=0;var q:=-1;var r={};var sig:="";var prox:=0.0;var cha:=[];var troca:=false;var muro:=false;var obra:=false;var f={}
 var ob={};var co={};var mu={}      # por ilha: as obras, as coisas e a muralha
+var apg:={};var tApg:=0.0      # as fogueiras que a chuva apagou
 static var PL=null
 static var HT={};static var CL:ShaderMaterial=null;static var FO:ShaderMaterial=null;static var SO:Material=null
 static func ht(q:int)->ShaderMaterial:
@@ -88,7 +89,7 @@ func chegou(c:Coisas,r:Dictionary)->void:
 	if not is_instance_valid(c.raiz):return
 	if c.velho and is_instance_valid(c.velho):c.no.queue_free()
 	else:c.velho=c.no
-	c.no=Node3D.new();c.no.visible=false;c.raiz.add_child(c.no);c.bl=[];c.so=[];c.cl=null;c.q=int(jogo.cfg.q);c.r=r;c.troca=bool(r.get("troca",0))
+	c.no=Node3D.new();c.no.visible=false;c.raiz.add_child(c.no);c.cha=[];c.bl=[];c.so=[];c.cl=null;c.q=int(jogo.cfg.q);c.r=r;c.troca=bool(r.get("troca",0))
 	var K={};for p in r.p:
 		if p.has("k"):K[p.k]=K.get(p.k,[]);K[p.k].append(p)
 	# o de perto e o de longe do mesmo bloco têm a mesma caixa: um sai no exato metro em que o outro entra
@@ -130,7 +131,7 @@ func poe(c:Coisas)->void:
 	for p in r.get("po",[]):
 		var x=r.p[int(p[5])];var n=mi(c,x.malha,Casas.mt(c.q),x.ab,GeometryInstance3D.SHADOW_CASTING_SETTING_ON);n.position=Vector3(p[1],p[2],p[3])
 		var o={"id":int(p[0]),"n":n,"r":float(p[4]),"x":float(p[6]),"z":float(p[7]),"ab":era.get(int(p[0]),0.0),"la":1.0,"so":false,"e":int(p[8]) if p.size()>8 else 0};c.po.append(o);gira(o)
-	for p in r.get("fo",[]):var n=mi(c,load("res://g/quad.res"),fogo(),AABB(Vector3(-2,-1,-2),Vector3(4,4,4)));n.position=Vector3(p[0],p[1],p[2])
+	for p in r.get("fo",[]):var n=mi(c,load("res://g/quad.res"),fogo(),AABB(Vector3(-2,-1,-2),Vector3(4,4,4)));n.position=Vector3(p[0],p[1],p[2]);n.visible=not apg.has(chave_f(c,p));c.cha.append(n)
 	if r.has("lg"):c.I.lg=r.lg
 	c.viva=false
 	if r.has("clm"):c.viva=bool(r.clv);c.cl=mi(c,r.clm,claro(),r.clab)
@@ -187,6 +188,7 @@ func brasa(pos:Vector3,dt:float,ve:bool)->void:
 		var md=70.0;var dP=99.0;var m=null
 		for c in ob.values()+co.values():
 			for p in c.f.get("fo",[]):
+				if apg.has(chave_f(c,p)):continue
 				var q=Vector3(c.I.x+p[0],p[1]+1.3-c.I.sink,c.I.z+p[2]);var e=Vector2(pos.x-q.x,pos.z-q.z).length()
 				if fg!=null and Vector2(fg.x-q.x,fg.z-q.z).length()<.1:dP=e;fg=q
 				if e<md:md=e;m=q
@@ -197,7 +199,31 @@ func brasa(pos:Vector3,dt:float,ve:bool)->void:
 	var v=Vector4.ZERO;var u=jogo.dia.luz;var k=clampf((.9-u)*12,0,1)
 	if fg!=null and k>0:var t=jogo.uT;v=Vector4(fg.x,fg.y,fg.z,fgK*36.0*(1.0+sin(t*11)*.09+sin(t*23)*.07+sin(t*4.3+sin(t*1.7)*2)*.10)*(1.25-u)*k)
 	if v!=fgs:fgs=v;RenderingServer.global_shader_parameter_set("g_bra",v)
+# a chuva apaga a fogueira a céu aberto (fogoChuva, em jogo.js); um telhado por cima protege. Ela volta sozinha quando a chuva passa
+static func chave_f(c,p)->String:return "%d,%d,%d"%[c.I.i,roundi(p[0]*10),roundi(p[2]*10)]
+func molha_fogo()->bool:
+	if jogo.cl.forca>=0:return jogo.cl.forca>.1
+	var t:float=jogo.rd.agora();var k:=t/480.0-floorf(t/480.0);return(k>.06 and k<.94 and Clima.chuva_em(t)>0) or jogo.mau.molha()
+func fogos(dt:float)->void:
+	tApg-=dt;if tApg>0:return
+	tApg=.4;var chove:bool=jogo.estado=="jogo" and molha_fogo()
+	for c in ob.values()+co.values():
+		var l=c.f.get("fo",[])
+		for i in l.size():
+			var p=l[i];var k:=chave_f(c,p)
+			var v:bool=chove and not(c.I.lar and c.I.lar.tem_teto(c.I.lar.cel(p[0]),c.I.lar.cel(p[2])))
+			if i<c.cha.size() and is_instance_valid(c.cha[i]):c.cha[i].visible=not v
+			if v==apg.has(k):continue
+			if v:apg[k]=true
+			else:apg.erase(k)
+			var x:float=c.I.x+p[0];var z:float=c.I.z+p[2];var D:=Vector2(x-jogo.pos.x,z-jogo.pos.z).length()
+			if D<30 and jogo.estado=="jogo":
+				var q:=int(jogo.cfg.q);jogo.som("chia")
+				jogo.br.ag.solta(x,p[1]+.45-c.I.sink,z,Color("e6e6e3" if v else "ffb04a"),(9 if q else 5) if v else(12 if q else 6),{"e":.5,"f":.5,"vy":1.5,"g":.5,"s":.07,"c":2,"v":1.5,"a":.45} if v else{"e":.35,"f":.9,"vy":2.4,"g":-1.0,"s":.03,"v":1.0})
+			if v and c.I.i==jogo.minha and D<60 and(c.I.fgo.values().any(func(g):return g.n>0) or c.I.ofi.has("cz") and c.I.ofi.cz.l):
+				jogo.ui.avisa("A chuva apagou a fogueira","Ela continua sozinha quando a chuva passar. Um telhado por cima protege.",4.2)
 func quadro(pos:Vector3,dt:float,t0:int)->void:
+	fogos(dt)
 	tA-=dt;var ve=tA<=0;if ve:tA=.2
 	var ace=1.0-Mundo.ss(.3,.84,jogo.dia.luz);brasa(pos,dt,ve)
 	for D in[ob,co,mu]:

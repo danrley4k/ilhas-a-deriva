@@ -6,6 +6,7 @@ static func _static_init()->void:
 		if not ProjectSettings.has_setting("shader_globals/"+n):RenderingServer.global_shader_parameter_add(n,RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D,null)
 var cam:=Camera3D.new();var sol:=DirectionalLight3D.new();var P:=Pessoa.new();var mar:=MeshInstance3D.new();var ceu:=MeshInstance3D.new();var muro:=MeshInstance3D.new();var nuv:=MultiMeshInstance3D.new();var agt:=Agito.new();var nvs:=Nuvens.new();var pe:=MultiMeshInstance3D.new()
 var cl:=Clima.new()      # o tempo: chuva, neve, neblina (clima.gd)
+var mau:=Tempestade.new()      # a tempestade no mar aberto (tempestade.gd)
 var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
@@ -47,7 +48,7 @@ func _ready()->void:
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
-	cl.jogo=self;add_child(cl);cl.forca=float(args.get("chuva",-1));cl.forca_mo=float(args.get("molhado",-1))
+	cl.jogo=self;add_child(cl);mau.jogo=self;add_child(mau);cl.forca=float(args.get("chuva",-1));cl.forca_mo=float(args.get("molhado",-1))
 	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);nm.jogo=self;mp.jogo=self;tu.jogo=self;cr.lis.add_child(tu.campo);add_child(nm);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
@@ -448,7 +449,8 @@ func chega_mar(d:Dictionary)->void:
 	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
 	if W==null:W=Mundo.new();W.MH=mh();mundos.jogo=W
 	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fr.limpa();pi.limpa();lt.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tu.limpa();co.limpa();tub=[]
-	cl.limpa()
+	cl.limpa();mau.limpa()
+	if d.get("tm") is Dictionary:mau.chega(d.tm,true)
 	for b in d.get("bo",[]):co.poe_bolsa(b)
 	if d.get("nv") is Dictionary:nm.chega(d.nv,true)
 	if d.get("ev") is Dictionary and not d.ev.is_empty():mp.evento(d.ev,true)
@@ -530,6 +532,9 @@ func recebe(t:String,d:Dictionary)->void:
 		"ct","cp":cn.recebe(t,d)
 		"nv","lj","bg","mel","esp":nm.recebe(t,d)
 		"vg","nvp","amp","ev":mp.recebe(t,d)
+		"tm":mau.chega(d)
+		"on":mau.onda(d)
+		"rz":mau.raio(d)
 		"mf":rg.faz(["mfim",str(d.d)])
 		"mr":rg.faz(["mrec",{"mo":int(d.mo),"po":int(d.get("po",0) if d.get("po") else 0)}])
 		"ra":if str(d.k)!="po":rg.faz(["achou",str(d.k),int(d.n)])
@@ -789,7 +794,7 @@ func _process(dt:float)->void:
 	if carr:mar_ceu();return
 	mede_p=ui.mc.liga() or exa!=null;pb();olha_nova(dt)
 	roda_teste(dt);if estado=="jogo" and exa==null:auto_nit(dt)
-	if M!=null:cl.tempo(minf(dt,.05))
+	if M!=null:cl.tp=mau.forca(estado!="jogo");cl.tempo(minf(dt,.05));cl.clarao=maxf(cl.clarao,mau.luz())
 	var dr=dt;dt=minf(dt,.05);luz();pa("luz e hora")
 	if vis!=null:cam_visual(dt);fundo_som(dt)
 	elif estado=="ini":cam_ini(dt);fundo_som(dt)
@@ -802,7 +807,7 @@ func _process(dt:float)->void:
 		arq.quadro(dt);psc.quadro(dt);cn.quadro(dt);nf.quadro(dt);nm.quadro(dt);mp.quadro(dt);tu.quadro(dt)
 		pa("bichos");manchas();pa("manchas no chão");rd.transmite(dr,pos,yaw,vel,nada and br.sb==null,ui.janela() or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt);pa("rede")
 	mar_ceu();pa("mar e céu");nvs.quadro(dt);pa("nuvens");reflexo();pa("reflexo");if dor>0:dor-=dt*1.8
-	cl.quadro(dt);pa("tempo")
+	cl.quadro(dt);mau.quadro(dt);pa("tempo")
 	ve=Vector2(sin(br.vento),cos(br.vento)) if estado=="jogo" else Vector2(-.1035,-.9946);venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(ve.x,ve.y,sin(yaw),cos(yaw)));pa("vento")
 # a ilha do tesouro que está afundando desce aos poucos até onde o servidor disse
 var tAf:=0.0;var afA:=Vector4.ZERO

@@ -15,8 +15,8 @@ func aquece(on:bool)->void:
 # anel de impacto. cor: 0 claro, 1 dano em gente, 2 gelo
 func impacto(x:float,y:float,z:float,tam:=.7,cor:=0)->void:if imp.size()<9:imp.append([Vector3(x,y,z),tam,cor,0.0])
 # um golpe vai cair aqui, daqui a T segundos: quem sai do círculo escapa
-func aviso(x:float,z:float,r:float,T:float)->void:
-	if Vector2(x-jogo.pos.x,z-jogo.pos.z).length()>45 or av.size()>=NA:return
+func aviso(x:float,z:float,r:float,T:float,longe:=45.0)->void:
+	if Vector2(x-jogo.pos.x,z-jogo.pos.z).length()>longe or av.size()>=NA:return
 	var M:Mundo=jogo.M;var c=func(a,b):return maxf(M.chao(a,b),0.0)
 	var h=M.chao(x,z);var o=M.onda(x,z,jogo.uT);var N=Vector3((c.call(x-.7*r,z)-c.call(x+.7*r,z))/(1.4*r),1,(c.call(x,z-.7*r)-c.call(x,z+.7*r))/(1.4*r)).normalized()
 	av.append({"p":Vector3(x,maxf(h,o)+.12,z),"N":N,"r":r,"T":maxf(.15,T),"t":0.0,"ag":o>h})

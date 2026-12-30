@@ -380,6 +380,13 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - Não visto em celular: nada. No computador (sem placa de vídeo): chuva nas qualidades Leve, Média, Alta e Ultra, neve, cinzas (só a conta, sem olhar), neblina e arco-íris; nenhum programa novo depois do carregamento (Média). **Falta medir o custo da chuva no aparelho do dono** (gotas, cortina da Alta e poças).
 - Ainda não tem: tempestade no mar aberto, a pessoa reagir ao tempo, e o som ouvido.
 
+**Tempestade no mar aberto (30/12, chat B).** Conferido no computador, em servidor local; não visto em celular.
+- `proj/tempestade.gd` (`main.mau`): mensagens `tm`, `on` e `rz`; a força vai para `cl.tp` (mar, céu, vento, chuva); onda batendo no barco; raios com círculo na água, clarão, trovão, risco e borrifo; borrifo nas cristas; painel com o tempo que falta e a seta da onda. As caixas boiando o app já mostrava.
+- `mundo.gd onda()` passou a ter as ondas de tempestade (os materiais do mar já tinham): barco e quem nada sobem com o mar desenhado.
+- A chuva apaga a fogueira sem telhado (`obras.gd fogos`), com vapor, chiado e aviso se havia comida assando.
+- Teste: servidor com `TEMPESTADE=2`, `ferramentas/teste/ensaios/tem1.gd`.
+- Falta: a música de perigo, a pessoa reagir ao tempo, o texto "a chuva apagou o fogo" na janela da fogueira, e medir o peso no celular.
+
 ## 5b. Como publicar uma atualização
 
 ```
