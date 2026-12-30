@@ -461,6 +461,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Baús por nível (30/12, chat B)**: cada baú tem 20 quadrados por nível (1 a 5), 20 de cada item por quadrado, e cada equipamento ocupa um. `c.bl` guarda o nível de cada um e `c.blg` o dos baús guardados na mochila (`servidor/baus.js`); custos em `BAU_NV` (`mundo.js`, copiado em `proj/mochila.gd`: mudou um, mude o outro). `bnv` sobe o nível. Até 30 por ilha (`BAUS`); só muda de lugar vazio. Baú antigo com mais do que cabe não perde nada, só não entra mais. Visto no computador, não em celular.
 
+**Leme do barco de quem mora junto (30/12, chat B)**: eram dois erros. No servidor, a ação `bp` leva `p` (qual morador) e a mensagem era lida como posição; agora só é posição quando `p` é lista (`server.js`). No aplicativo, em `acao()` de `proj/barcos.gd`, `nav.f=func():...;poe_.call(...)` na mesma linha punha o `poe_` DENTRO da função, e o botão nunca aparecia com o dono do barco no jogo. **Regra:** função de uma linha seguida de `;` vai entre parênteses. Visto no computador nos dois casos (dono do barco no jogo e fora); em celular, não.
+
 ## 5b. Como publicar uma atualização
 
 ```

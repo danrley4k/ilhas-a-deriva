@@ -825,7 +825,7 @@ func acao()->Variant:
 		var alto=na and K.ass.y>0 and y<K.a+K.cab.h-.5;var w=K.ass.z;var D=d.call(aq.ponto(0,w));var nav={"r":"Leme" if na else "Remar","i":"barco" if na else "vela","a":.8 if na else .35,"p":em.call(0.0,w)}
 		if alto:pass
 		elif aq.meu:nav.f=pega_remo;poe_.call(D*(.95 if na else .8),1.6 if na else 9.0,nav)
-		elif not(car.modo==1 or car.pl) and perto_grupo(car.n):var id=car.id;nav.f=func():jogo.rd.manda({"a":"lp","id":id});poe_.call(D*(.95 if na else .8),1.6 if na else 3.2,nav)
+		elif not(car.modo==1 or car.pl) and perto_grupo(car.n):var id=car.id;nav.f=(func():jogo.rd.manda({"a":"lp","id":id}));poe_.call(D*(.95 if na else .8),1.6 if na else 3.2,nav)
 		if na and y>K.a-.4 and y<K.a+.9:
 			for s in[-1.0,1.0]:var q=desce_n(aq,s);if q and q.D<1:poe_.call(q.D*.8+.35,1.7,{"r":"Descer","i":"botas","a":.4,"f":func():comeca_ds(aq,q)})
 		# o baú do barco: o meu, ou o de quem é do grupo
