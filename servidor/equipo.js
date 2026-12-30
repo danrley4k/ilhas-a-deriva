@@ -26,7 +26,7 @@ module.exports = {
   },
   // o que está em uso gasta n
   gasta(j, k, n = 1) {
-    const c = j.conta, e = c.eq && c.eq.find(e => e.on && e.k === k); if (!e || e.u === undefined) return; if (!M.EQUIP[k].v && random() < M.LUVA[M.roupa(c.feitos, 1)]) return; if (e.bn && e.bn[0] === 'u') { const v = M.BONUS[e.bn[1]].u; if (random() < v / (100 + v)) return; } const era = e.u, lim = ceil(M.durMax(e.k, e.r) * .1); e.u = max(1, e.u - n); j.sujo = true; this.jogo.contas.suja(c); if (e.u <= 1) this.quebra(j, e); else if (era > lim && e.u <= lim) manda(j, { t: 'qp', k: e.k, u: e.u });
+    const c = j.conta, e = c.eq && c.eq.find(e => e.on && e.k === k); if (!e || e.u === undefined) return; if (!M.EQUIP[k].v && random() < M.LUVA[M.roupa(c.feitos, 1)]) return; if (e.bn && e.bn[0] === 'u') { const v = M.BONUS[e.bn[1]].u; if (random() < v / (100 + v)) return; } if (random() < M.GASTA_CAL * this.calorDe(j, Date.now())) n++; const era = e.u, lim = ceil(M.durMax(e.k, e.r) * .1); e.u = max(1, e.u - n); j.sujo = true; this.jogo.contas.suja(c); if (e.u <= 1) this.quebra(j, e); else if (era > lim && e.u <= lim) manda(j, { t: 'qp', k: e.k, u: e.u });
   },
   quebra(j, e) { const c = j.conta, f = M.EQUIP[e.k].f; e.u = 1; e.on = 0; c.eq.splice(c.eq.indexOf(e), 1); const o = c.eq.find(o => o !== e && M.EQUIP[o.k].f === f && inteiro(o)); if (o && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f)) poe(c, o); else sinc(c); manda(j, { t: 'qb', k: e.k, o: o ? 1 : undefined, s: 1, r: e.r || undefined }); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j); },
   // qual equipamento de verdade está fazendo o serviço

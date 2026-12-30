@@ -150,7 +150,7 @@ class Mar {
   }
   corpo(j, dt, ag) {
     if (j.tom) return this.passoTombo(j, ag); const b = j.conta.corpo, mx = maxV(j.conta); if (b.v > mx) b.v = mx; if (j.imo) { b.v = mx; b.f = b.s = 100; j.ven = 0; return; } if (j.h && ag - j.mexeu > 1500) return;                  // menu aberto e parado: o tempo do corpo para
-    b.f = max(0, b.f - dt * (100 / M.CORPO.fome + (j.d && (j.modo === 0 && j.d[5] > M.ANDA.corre * .8 || j.modo === 2 && j.d[5] > M.ANDA.nado * 1.3) ? M.CORPO.corre : 0)) * M.BOTA[M.roupa(j.conta.feitos, 4)]); b.s = max(0, b.s - dt * 100 / M.CORPO.sede);
+    b.f = max(0, b.f - dt * (100 / M.CORPO.fome + (j.d && (j.modo === 0 && j.d[5] > M.ANDA.corre * .8 || j.modo === 2 && j.d[5] > M.ANDA.nado * 1.3) ? M.CORPO.corre : 0)) * M.BOTA[M.roupa(j.conta.feitos, 4)]); b.s = max(0, b.s - dt * 100 / M.CORPO.sede * this.sedeCal(j, ag));
     if (j.ven > 0) { j.ven -= dt; b.v -= dt * M.VENENO; if (b.v <= 0) { j.ven = 0; return this.morre(j, 'veneno'); } if (j.ven <= 0) this.mostraCorpo(j); }
     if (b.f <= 0 || b.s <= 0) { b.v -= dt * 1.6; if (b.v <= 0) return this.morre(j, b.s <= 0 ? 'sede' : 'fome'); } else if (b.f > 45 && b.s > 45 && !(j.ven > 0)) b.v = min(mx, b.v + dt * 1.1);
     if (j.modo !== 0) return; if (this.aBordo(j)) b.v = min(mx, b.v + dt * 3); const il = this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); if (!il) return;
@@ -159,6 +159,12 @@ class Mar {
   }
   // conjunto de obsidiana: os primeiros segundos na lava não queimam. Depois de 10 s fora dela, vale de novo
   aguentaLava(j, ag) { if (M.conjunto(j.conta.feitos) !== 'obsidiana') return false; if (!j.lvIni || ag - j.lvFim > 10e3) j.lvIni = ag; j.lvFim = ag; return ag - j.lvIni < M.LAVA_AG; }
+  // o calor onde a pessoa está (0 a 1): na Ilha Gelada e na caverna, nada. cal e tet ficam guardados por um segundo
+  calorDe(j, ag) {
+    if (ag > (j.calP || 0)) { j.calP = ag + 1000; const k = M.calorEm(ag / 1000), il = k > 0 && this.ils.find(i => i.m && hypot(j.x - i.x, j.z - i.z) < i.m.r * 1.3); j.cal = !(k > 0) || il && il.m.b === 'gelo' || M.naCava(j.x, j.z) >= 0 ? 0 : k; j.tet = j.cal > 0 && !!il && il.pc.size > 0 && M.tetoCasa(il.pc, floor((j.x - il.x) / 3), floor((j.z - il.z) / 3)); }
+    return j.cal;
+  }
+  sedeCal(j, ag) { return M.sedeX(this.calorDe(j, ag), j.tet, j.modo === 2); }
   // bônus da arma: uma parte do dano que ela causa volta como vida
   curaDe(c, w) { return M.bonusV(c.feitos, M.armaDe(c.feitos, w), 'c'); }
   // a flecha também devolve vida (bônus do arco), só pelo que ela tirou mesmo
@@ -229,7 +235,11 @@ class Mar {
         else if (t.item === 'pedra') { g.pedra = q + (fim ? 1 : 0); if (fim && p.tipo === 'negra') { if (random() < .4) g.metal = 1; if (random() < .6) g.enxofre = 1; } }
         else if (t.pic) { if (fim || random() < t.rende) g[t.item] = 1; else g.pedra = 1; }
         else { g.fibra = 2; g.fruta = 1; }
-        if (fim) { il.volta.set(d.n, t.volta); this.marcaCorte(il, d.n, t.volta); }
+        if (fim) {
+          const v = M.voltaDe(t, !!il.conta); il.volta.set(d.n, v); this.marcaCorte(il, d.n, v); if (p.o && v === M.NUNCA) il.tocos = ag + 8000;      // a plantada sai do lugar depois de cair
+          if (lenha && M.MUDA[p.tipo] && random() < M.MUDA_C) this.daSemente(j, p.tipo);
+          if (v === M.NUNCA && !c.avArv) { c.avArv = 1; nao('Esta árvore não volta sozinha', 'Plante mudas na sua ilha. Às vezes a árvore deixa uma quando cai.'); }
+        }
         if (um && random() * 100 < um) for (const k in g) { g[k]++; break; }      // bônus da ferramenta: um a mais
         this.quemVe(il.i, { t: 'n', i: il.i, n: d.n, h: il.hp[d.n], y: r2(atan2(x - j.x, z - j.z)), q: j.id }); this.da(j, g); this.colheu(j, g); if (t.item === 'fibra' && !t.mao) this.achaSemente(j, M.SEM_ARB, .08); if (t.mato && random() < .5) this.daSemente(j, t.mato, 1); if (fim && t.pic && il.m.id === 'meteoro') this.raro(j, 'meteoro'); this.xp(c, 1); return;
       }
@@ -614,6 +624,7 @@ class Mar {
     for (const j of [...this.js.values()]) { this.corpo(j, dt, ag); if (j.mar !== this) continue; if (j.modo === 2 && this.alt(j.x, j.z) < -2.6) j.fundo += dt; else j.fundo = max(0, j.fundo - dt * 2); if (j.arr) { if (j.modo !== 0 || !(j.arr.b ? this.noBauB(j, j.arr.b) : this.noBauDe(j, j.arr.il, j.arr.q))) this.paraArrombar(j); else if (ag >= j.arr.ate) this.conclui(j); } }
     for (const il of this.ils) {
       if (!il.m) continue; if (il.conta && ag > (il.boP || 0)) { il.boP = ag + 4000; this.bota(il, ag); } if (il.conta && il.conta.co && ag > (il.tqP || 0)) { il.tqP = ag + 1000; this.passoTanques(il, ag); } if (il.conta && (il.conta.fg || il.conta.fgs) && ag > (il.fgP || 0)) { il.fgP = ag + 1000; this.passoFogo(il, ag); } if (il.conta && (il.conta.fn || il.conta.cp || il.conta.pd || il.conta.cz || il.conta.of) && ag > (il.fnP || 0)) { il.fnP = ag + 1000; this.passoForno(il, ag); }
+      if (il.tocos && Date.now() > il.tocos) { il.tocos = 0; if (il.conta) this.mudouArv(il); }
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && M.ocupada(il.pc, il.conta.mv, mascara(il.conta), p, il.conta.co) || il.solo && il.solo.perto(p.x, p.z, .6) || il.conta && il.conta.mu && M.trechoPerto(il.m, p.x, p.z, s => il.conta.mu[s])[1] < p.r + .5) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; this.marcaCorte(il, n, 0); this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
       if (il.i >= CASAS) { if (il.i >= CAVAS) this.mareCava(il, dt); else if (il.i >= EVENTOS) this.mareEvento(il, dt); else this.mare(il, dt); if (!il.m) continue; if (il.ini.length) this.bichos(il, dt); } else if (il.atq) this.passoPiratas(il, dt, ag);
     }

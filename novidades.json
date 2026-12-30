@@ -1,10 +1,10 @@
 {
-  "id": "2026-12-30-conjuntos",
+  "id": "2026-12-30-calor",
   "t": [
-    "O Auto continua trabalhando com a mochila, o mapa ou as configurações abertas",
-    "Caixas e mochilas no chão ele pega quando você fecha a janela",
-    "Cinco peças de couro: corre 5% mais",
-    "Cinco peças de ferro: +20 de vida",
-    "Cinco peças de obsidiana: aguenta a lava por 5 segundos"
+    "Na sua ilha, árvore cortada não volta mais sozinha: plante mudas",
+    "Cada árvore que cai tem 25% de chance de deixar uma muda",
+    "Na sua ilha, pedra e arbusto agora demoram 2 horas para voltar",
+    "Clima novo: onda de calor. A sede cai mais rápido e as coisas gastam mais",
+    "No calor, fique embaixo de um telhado ou entre na água"
   ]
 }

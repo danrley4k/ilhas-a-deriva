@@ -1,6 +1,6 @@
 'use strict';
 /* árvores plantadas pela pessoa. Com a pá, cada árvore dá uma muda de tempos em tempos; a muda fica em c.sem (junto das sementes, não se perde na morte) e é plantada em um buraco raso na própria ilha (plantaMuda, em cavar.js).
-   c.pm = [{ k (qual árvore, em M.MUDA), x, z, r, s (tamanho), ate (quando fica do tamanho certo), w (1: já regada), c (cortada: quando cresce de novo) }]. É da ilha: quem mora junto usa a mesma.
+   c.pm = [{ k (qual árvore, em M.MUDA), x, z, r, s (tamanho), ate (quando fica do tamanho certo), w (1: já regada), c (cortada: não volta mais, some do lugar) }]. É da ilha: quem mora junto usa a mesma.
    Elas entram no fim de il.m.plantas (M.arvoredo), então cortar, crescer de novo, bater e desviar funcionam como nas outras. A posição delas na lista muda quando a ilha cresce ou uma é tirada: arvores() refaz tudo e guarda o estado de cada uma.
    HORTA=vezes mais rápido, no ambiente, é para testar. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { hypot, random, max, ceil, round } = Math, r2 = v => round(v * 100) / 100, RAPIDO = +process.env.HORTA || 1;
@@ -13,7 +13,7 @@ module.exports = {
   // monta (ou refaz) as plantas da ilha de alguém, sem perder o que já estava cortado
   arvores(il) {
     const c = il.conta, ag = Date.now(), st = new Map(), hp = il.hp || []; if (il.m && il.volta) il.m.plantas.forEach((p, n) => st.set(p.o || n, [hp[n], il.volta.get(n)]));
-    c.pm = (c.pm || []).filter(o => o && M.MUDA[o.k]); const b = M.grande(c.molde, c.tam | 0); il.m = c.pm.length ? M.arvoredo(b, c.pm) : b; il.hp = []; il.volta = new Map();
+    c.pm = (c.pm || []).filter(o => o && M.MUDA[o.k] && !(o.c > ag + 1e10)); const b = M.grande(c.molde, c.tam | 0); il.m = c.pm.length ? M.arvoredo(b, c.pm) : b; il.hp = []; il.volta = new Map();
     il.m.plantas.forEach((p, n) => { const s = st.get(p.o || n), T = M.TIPOS[p.tipo].hp; il.hp[n] = s && s[0] !== undefined ? s[0] : T; if (s && s[1] !== undefined) il.volta.set(n, s[1]); else if (!s && p.o && p.o.c > ag) { il.hp[n] = 0; il.volta.set(n, (p.o.c - ag) / 1000); } });
     for (const k in c.cortes) if (!(k < b.plantas.length)) delete c.cortes[k];
   },
@@ -28,12 +28,13 @@ module.exports = {
   },
   // rega as mudas que ainda crescem perto da pessoa: o que falta passa na metade do tempo. Uma vez por muda. Devolve quantas
   regaMudas(j, il) { const ag = Date.now(); let n = 0; for (const o of il.conta.pm || []) if (!o.w && o.ate > ag && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 4.5) { o.w = 1; o.ate = ag + (o.ate - ag) / 2; n++; } if (n) { this.jogo.contas.suja(il.conta); this.avisaIlha(il); } return n; },
-  // a pá em uma árvore: { i: ilha, n: planta }. A árvore dá uma muda e continua em pé, também a plantada. Só a plantada que ainda cresce, ou que está cortada, sai do lugar e volta a ser muda
+  // a pá em uma árvore: { i: ilha, n: planta }. A árvore dá uma muda e continua em pé, também a plantada. Só a plantada que ainda cresce sai do lugar e volta a ser muda
   tiraMuda(j, d) {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = Number.isInteger(d.i) && this.ils[d.i]; if (j.modo !== 0 || !c.feitos.pa || ag - j.golpe < 900 || !il || !il.m || !Number.isInteger(d.n) || !il.m.plantas[d.n]) return;
     const p = il.m.plantas[d.n], T = M.MUDA[p.tipo], dona = il.conta; if (hypot(j.x - il.x - p.x, j.z - il.z - p.z) > p.r + 3.4) return; if (!T) return nao('Desta árvore não sai muda');
     if (dona && dona !== c.dc && (p.o || !this.jogo.noGrupo(c, dona))) return nao('Esta árvore é de ' + dona.n); if (!p.o && il.hp[d.n] <= 0) return; j.golpe = ag;
-    if (p.o && (p.o.ate > ag || il.hp[d.n] <= 0)) { this.gasta(j, 'pa'); dona.pm.splice(p.pm, 1); this.mudouArv(il); this.daSemente(j, p.tipo); return manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); }
+    if (p.o && il.hp[d.n] <= 0) return nao('Só sobrou o toco', 'Ele some sozinho.');
+    if (p.o && p.o.ate > ag) { this.gasta(j, 'pa'); dona.pm.splice(p.pm, 1); this.mudouArv(il); this.daSemente(j, p.tipo); return manda(j, { t: 'cv', k: 'muda', n: 1, x: il.x + p.x, z: il.z + p.z }); }
     il.mz = il.mz || new Map(); const ch = p.o || d.n, f = il.mz.get(ch); if (f > ag) { nao('Você já mexeu nesta árvore', `Tente outra, ou volte em ${M.tempoM(f - ag)}.`); j.golpe = 0; return this.cava(j, d); }      // cava a terra do lado, como em qualquer lugar
     il.mz.set(ch, ag + M.MUDA_V * 1000 / RAPIDO); this.gasta(j, 'pa');
     if (c.jm && random() >= M.MUDA_S[p.tipo]) { manda(j, { t: 'cv', x: il.x + p.x, z: il.z + p.z }); return nao('Não saiu muda desta vez', 'Tente em outra árvore.'); }      // a primeira muda da pessoa sai sempre
