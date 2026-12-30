@@ -1,10 +1,5 @@
 [
 {
-"n": "0.16.0",
-"d": "30/12",
-"t": "Arco e flecha: toque para atirar, segure para mirar. Vara de pescar, com a boia, a linha e o peixe na mão. Cardumes no mar raso, para pegar com a mão. O botão de ataque mostra o que está na mão."
-},
-{
 "n": "0.17.0",
 "d": "30/12",
 "t": "Canhões dos navios: mire, atire e veja o coice. O barco agora mostra o estrago e racha ao afundar. Tubarões desenhados e a tela Seu barco, na ponta do píer"
@@ -198,5 +193,10 @@
 "n": "0.54.0",
 "d": "30/12",
 "t": "Baús por nível, com quadrados iguais aos da mochila"
+},
+{
+"n": "0.55.0",
+"d": "30/12",
+"t": "Arrumado: dá para pegar o leme do barco de quem mora com você"
 }
 ]
