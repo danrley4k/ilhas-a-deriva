@@ -8304,7 +8304,7 @@ for(const[k,f]of[['obOk',colocaObra],['obG',()=>{if(OBR)OBR.r=(OBR.r+1)%voltaO()
 /* ───────── a muralha em volta da ilha: as regras estão em servidor/muralha.js, os lugares em mundo.js (MURO, trecho) e o desenho em public/muralha.js.
    I.mu: trecho -> { nv, g, h, a (altura) }, os que estão de pé; I.mq: trecho -> [material, portão, de graça, altura], os que caíram; I.mua: os portões que o servidor diz que estão abertos.
    I.mus: seis pedaços da volta, com 10 trechos cada. Cada um tem a malha da qualidade em uso (hi, só de perto) e a da Leve (lo, de longe), e só o que mudou é refeito ───────── */
-const{MURO,trecho,trechoPerto,podeMuro,custoMuro,consertoMuro,altMuro,mudaMuro}=Mundo,MUS=10;let MMU=null,MUB=null;const mMu=()=>MMU=MMU||MODELO_MURALHA({forja,qN,MURO,ruido}),estM=h=>h<34?2:h<67?1:0;
+const{MURO,trecho,trechoPerto,cruzaMuro,podeMuro,custoMuro,consertoMuro,altMuro,mudaMuro}=Mundo,MUS=10;let MMU=null,MUB=null;const mMu=()=>MMU=MMU||MODELO_MURALHA({forja,qN,MURO,ruido}),estM=h=>h<34?2:h<67?1:0;
 function poeMuro(I,d,ab){if(!I||!I.m)return;const f=d||{l:[]};I.mu=new Map(f.l.map(([s,nv,g,h,a])=>[s,{nv,g,h,a:a|0}]));I.mq=new Map((f.q||[]).map(([s,nv,g,o,a])=>[s,[nv,g,o,a|0]]));if(ab||!d)I.mua=new Set(ab||[]);I.mua=I.mua||new Set();refazMuro(I)}
 const aTras=(I,s)=>{const p=I.mu.get((s+MURO.N-1)%MURO.N);return p?p.a:0},listaM=mu=>Object.fromEntries([...mu].filter(([,q])=>q.h<100).map(([s,q])=>[s,[q.nv,q.g,q.h,0,q.a]]));
 const chMuro=(I,k)=>{let t='';for(let s=k*MUS;s<(k+1)*MUS;s++){const p=I.mu.get(s);if(p)t+=s+'.'+p.nv+p.g+estM(p.h)+p.a+aTras(I,s)+(I.mu.has((s+1)%MURO.N)?'':'f')+';'}return t&&QL+'|'+t};
@@ -9010,8 +9010,11 @@ function mapaCava(){const mu='c'+[round(PL.x*2),round(PL.z*2),round(cy*40),round
 let ROB=null;
 function roboL(v,t='Auto desligado',s=''){if(!!v===!!ROB)return;if(v){if(estado!='jogo'||morto)return;if(PL.bordo||PIL||MC){aviso('Auto é para usar em terra','Largue o leme primeiro.',2200);return}ROB={t:0,p:0,co:0,av:0,lg:0,vz:0,ig:new Map(),al:null,ir:null,ult:null,ch:0,nd:0};aviso('Auto ligado','Luta, coleta, bebe e come sozinho. Andar com o direcional pausa.',3200)}else{if(ROB.ir&&IR===ROB.ir)IR=null;ROB=null;aviso(t,s,s?3400:1400)}
  SOM.clique();$('auB').classList.toggle('on',!!ROB);$('auB').setAttribute('aria-pressed',!!ROB)}
-// dá para ir a pé em linha reta? Sem água funda, lava, degrau alto nem buraco
-function passaR(x,z,I){const n=ceil(hypot(x-PL.x,z-PL.z)/1.2);let y=PL.y;for(let i=1;i<=n;i++){const X=lerp(PL.x,x,i/n),Z=lerp(PL.z,z,i/n),h=chaoEm(X,Z,y,y);if(h<-.5||h-y>1.7||y-h>2.4||NAC&&cavD(NAC.m,X-NAC.x,Z-NAC.z)>-.45||I&&I.m.b=='vulcao'&&lavaEm(I,X,Z))return false;y=h}return true}
+// há muralha em pé entre a pessoa e o ponto? O portão só deixa passar quem consegue abri-lo (como em abertoM). Sem isto o Auto corria contra o muro atrás do que está do outro lado
+function muroNoMeio(x,z){for(const I of ISL){if(!I.mu||!I.mu.size||hypot(I.x-PL.x,I.z-PL.z)>I.m.r*2+80)continue;const mu={};for(const[s,p]of I.mu)mu[s]=[p.nv,p.g];const ax=PL.x-I.x,az=PL.z-I.z;
+  if(cruzaMuro(I.m,mu,ax,az,x-I.x,z-I.z,s=>{if(I.mua&&I.mua.has(s))return true;const t=trecho(I.m,s);return hypot(ax,az)<hypot((t[0]+t[2])/2,(t[1]+t[3])/2)||nossaF(I)}))return true}return false}
+// dá para ir a pé em linha reta? Sem muralha, água funda, lava, degrau alto nem buraco
+function passaR(x,z,I){if(muroNoMeio(x,z))return false;const n=ceil(hypot(x-PL.x,z-PL.z)/1.2);let y=PL.y;for(let i=1;i<=n;i++){const X=lerp(PL.x,x,i/n),Z=lerp(PL.z,z,i/n),h=chaoEm(X,Z,y,y);if(h<-.5||h-y>1.7||y-h>2.4||NAC&&cavD(NAC.m,X-NAC.x,Z-NAC.z)>-.45||I&&I.m.b=='vulcao'&&lavaEm(I,X,Z))return false;y=h}return true}
 // a melhor comida para agora: a que mata a sede, a que cura ou a que enche sem sobrar
 function comidaR(){const l=Object.keys(COME).filter(k=>J.inv[k]>0),q=f=>l.length?l.reduce((a,b)=>f(b)>f(a)?b:a):0,mx=maxV();if(J.sede<45){const k=q(k=>COME[k].s);if(k&&COME[k].s>=20)return k}if(J.hp<mx*.6){const k=q(k=>COME[k].v);if(k&&COME[k].v>=Mundo.CURA)return k}if(J.fome<50){const k=q(k=>-abs(100-J.fome-COME[k].f));if(k)return k}return 0}
 // com a vara, a enxada ou a pá na mão (ou o arco sem flecha), volta para a melhor arma
@@ -9026,7 +9029,7 @@ function robo(dt){const R=ROB,ag=performance.now();if(morto||estado=='tombo'||es
  // caiu na água: volta para a areia
  if(PL.nada){if(I&&!IR){const d=hypot(PL.x-I.x,PL.z-I.z)||1,k=min(1,I.m.r*.6/d);vai({x:I.x+(PL.x-I.x)*k,z:I.z+(PL.z-I.z)*k},1.5)}return}
  // 2. o bicho mais perto; quem atira conta de mais longe
- let m=null,md=1e9;for(const e of BI.values()){if(e.cai||e.esc||e.f.mol||e.x===null||R.ig.get(e)>ag||abs(e.y-PL.y)>3.2)continue;const d=hypot(e.x-PL.x,e.z-PL.z)-e.f.r;if(d<(e.f.longe?15:9)&&d<md&&alt(e.x,e.z)>-.8&&veEm(e.x,e.z)){md=d;m=e}}
+ let m=null,md=1e9;for(const e of BI.values()){if(e.cai||e.esc||e.f.mol||e.x===null||R.ig.get(e)>ag||abs(e.y-PL.y)>3.2)continue;const d=hypot(e.x-PL.x,e.z-PL.z)-e.f.r;if(d<(e.f.longe?15:9)&&d<md&&alt(e.x,e.z)>-.8&&veEm(e.x,e.z)&&!muroNoMeio(e.x,e.z)){md=d;m=e}}
  if(m){let a=R.al;if(!a||a.e!==m){a=R.al={e:m,hp:m.hp,t:ag};para();maoR()}if(a.hp!==m.hp){a.hp=m.hp;a.t=ag}if(ag-a.t>12e3){R.ig.set(m,ag+9e3);para();return}
   const D=hypot(m.x-PL.x,m.z-PL.z),al=ARMA?ARCO.alcance*.7:m.f.r+1.3+Mundo.alcA(J.feitos,arma());if(D<=al){para();if(PL.cd<=0)golpe({alvo:{e:m},rob:1})}else if(!IR)vai({x:m.x,z:m.z,em:()=>m.cai?null:[m.x,m.z]},al-.3);return}
  if(R.al&&R.al.e){R.al=null;para()}
