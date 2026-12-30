@@ -1,12 +1,12 @@
 {
- "n": 559,
- "nome": "0.42.0",
+ "n": 560,
+ "nome": "0.43.0",
  "base": 5,
- "arq": "pacotes/559.pck",
- "tam": 25144320,
- "sha": "865320cd46dce045cffce315338a2416001c1767785f4b52e8e877e0102aa774",
- "ass": "T4us9g/h8VOpronpDnWl8S8W8aMII5NAdb7Qg/7qoHw5xZ/Hkty5Hz8622vx5jA8zTa4UgBTiY5WgkBBdcbjmPxsmBDZTI2FRw5jD41me2H3xndLeHD5VBUxi7tu1PTlXI83XeECj+xJ7njW1zaekXIe8t9AwdNMHC0uzzpYVjqmbf0q52iUcAnKcHSP5b2iIggPf5Kra3OdVjI3q6miY1gBPth+bXFkUc2qUVKrIEZxCYG9R3JYTpcab+JmjG/8152I8+m/yeIIva2ru/QguVqDew5K8uzij0FDYs7TDsp/4rec70H7btf822n/qu1Ay0pNHGOKT+3S3SGBoikndQ==",
+ "arq": "pacotes/560.pck",
+ "tam": 25149644,
+ "sha": "5fb3a308e2fba52d658f8e7df706a5366f53eca784e3d03e93e33be3aefd1309",
+ "ass": "uS1qmTPW7XdXqzDTU0VZmBqoZprUvybImI79l36cb9zDIDPQY0nD3E5G3yOwpyL61TE479vVBhPERzqp7nVZ1IkXZ+4ehn2UBVsksRgxU+f5RwMoTykNL/esI/GMOP2GSbl+8vNjHpnqI78OpBeSNOEkkuEAKSnFWGuhbD35rtnjD7PHNimNyZzE+5A6X4ktNcSCKJJuOuZn/oED5BKDRcqRpzN25//FZ+rjCefWLSLrCD9M+YZAxWLccoIiOcjB6/+wZP+76aQDYqHujuaNEsFKnjN2hDkHz0T6ZzcTprtvf4vTaQkxhByIDhgKBY9eYp8rpMVwBfm0bfCaSULo/g==",
  "p": 74,
  "livre": true,
- "txt": "Nas bordas lisas agora dá para escolher 2x, que pesa menos."
+ "txt": "As árvores e plantas agora trocam de modelo suavemente, sem pular."
 }
