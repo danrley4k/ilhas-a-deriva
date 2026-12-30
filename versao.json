@@ -1,12 +1,12 @@
 {
- "n": 561,
- "nome": "0.44.0",
+ "n": 562,
+ "nome": "0.45.0",
  "base": 5,
- "arq": "pacotes/561.pck",
- "tam": 25153396,
- "sha": "5a48d9aab11d0a348489f5f196c9dc4eb1bc7b547114a016e0f22dc37d35d5b8",
- "ass": "jV8pthooHRuA6TgvvTgFcbdJunOVRcob01HVF9U919PqWFwEczM87uMA4okB8jR0Xi++gdgLoyJWS19rF9Bgd1iAS81qUox8zBqgghcsrfLhixz1cOL+h//pKfaNt56SRNENB2vTomhsQatn1eMLd2RijWgPqs+HVwmiwXGR7vlWVFmljG480Qm28q/hhSy5dfULGrFiydWFNh3I7wZIAf6k82MZEp/9b+SsD6VXAEtzG/3P4a8Ix0gukk1cO3o+6+HShz556my8Y34vlablMbmrqPVf/3WASvkRlfq3fNfhs20OBaFCDvtXndk152w0xZ/i1qCESbWC9UZCC6WCtw==",
+ "arq": "pacotes/562.pck",
+ "tam": 25153364,
+ "sha": "c1b864b035229bf76d970eb04f6bcbbb414c7fcc0cf1b01196e6dc3c5a760b92",
+ "ass": "Ebo45aOHA0SaVzVpDScG9yW3D531qxS7eJm/J1cn6cQCZ7DZwToPKcRHs97BHYMGXNCrX9K1pDYMZy1HFRwq1M4uqj+IEEEKQ3tNIhO00IYVsHyTWAuSP72oIm5fabA2ZbxNKxntZbmGKbbPGgkZNm08tUST4AYVfMaL0DSEOwHqUqlRXsatEJHfMp+rA6htRAGXAewe3cfVVEwFik/K3dV0Z6s9JCa3dCW8QCxvKYF8mX8A8N2wtmnfQmM15eLOYon7j8yqyoa2hy6E3sWCdnX+bLjC1Do+38/0d1wg/7pWjbfBHdJAqqCqvJr3KWYpdvJvONTt5kRk2Cino1hv0g==",
  "p": 74,
  "livre": true,
- "txt": "Perto das casas, o jogo deixa de desenhar o que está escondido atrás das paredes."
+ "txt": "Ajuste de desempenho perto das casas."
 }
