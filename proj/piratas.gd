@@ -195,7 +195,7 @@ func racha(d:Dictionary)->void:
 	if p==null:return
 	var x=I.x+p[1]*3+(0.0 if p[3] else 1.5);var y=float(p[4])-I.sink;var z=I.z+p[2]*3+(1.5 if p[3] else 0.0);var D=Vector2(x-jogo.pos.x,z-jogo.pos.z).length();var era=estagio(I.lar.dn);var dn=I.lar.dn.duplicate()
 	if h>0:dn[k]=h
-	else:dn.erase(k)
+	else:dn.erase(k);if D<55 and jogo.estado!="inicio":jogo.dsb.cai(I,p)
 	if D<55:
 		var ag=jogo.br.ag;var n=(5 if jogo.cfg.q else 3)*(1 if h>0 else 4);for c in["a8713f","e0b075"]:ag.solta(x,y+1.2,z,Color(c),n,{"e":.7 if h>0 else 2.0,"f":2.6,"vy":2.4,"g":-10,"s":.06,"v":.9})
 		if h<=0:ag.solta(x,y+.5,z,Color("cbb690"),12,{"e":2.2,"f":1.6,"vy":1,"g":-1.5,"s":.12,"c":1.2})

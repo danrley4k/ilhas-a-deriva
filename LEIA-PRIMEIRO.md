@@ -417,6 +417,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **A pessoa sente o clima (30/12, chat B).** `proj/sente.gd`: treme e se encolhe no frio e na chuva, solta bafo, pinga ao sair da água e fica com a roupa escura até onde molhou (cópia molhada do material só da própria pessoa; `instance uniform` não funcionou no Compatibility). Parada, faz os gestos `ocio` (esfregar os braços, soprar as mãos, mão na testa, abanar o rosto, sacudir a água e os quatro de sempre), gravados com `ferramentas/gd/grava.js` + `pose11.js`. **Falta:** os outros jogadores fazerem o mesmo (turma.gd) e segurar o chapéu na rajada. Não visto: celular de verdade, neve/vulcão de verdade, bafo e gotas de perto.
 
+**Parede que cai (30/12, chat B).** `proj/desaba.gd`: quando os piratas acabam com uma peça da casa, ela se parte em blocos da cor do nível, que caem para fora, quicam, levantam poeira e somem uns 10 s depois; o que se apoiava nela cai junto (`dsb.confere` na mensagem `pc`). Os blocos são caixas lisas, sem a textura do navegador. Testado só forçando a pancada; não visto com piratas de verdade nem em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```
