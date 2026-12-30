@@ -1,10 +1,5 @@
 [
 {
-"n": "0.4.2",
-"d": "29/12",
-"t": "A tela não pisca mais: a nitidez automática se acerta na tela de carregar."
-},
-{
 "n": "0.5.0",
 "d": "29/12",
 "t": "Muralha, móveis, baús, plantação, cercas e o píer completo, agora com colisão. Dá para escrever na conversa pelo celular. Noite com as cores certas."
@@ -198,5 +193,10 @@
 "n": "0.24.0",
 "d": "30/12",
 "t": "Com alguém do seu grupo jogando, você não morre na hora: cai no chão e o amigo pode levantar você."
+},
+{
+"n": "0.25.0",
+"d": "30/12",
+"t": "Agora dá para entrar no farol (nível 2 em diante), subir a escada em caracol e ver a ilha lá do alto."
 }
 ]
