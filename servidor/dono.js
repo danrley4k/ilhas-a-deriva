@@ -21,7 +21,7 @@ module.exports = {
       case 'ze': return J.doZero(j);
       case 'vo': return J.voltaDoTeste(j);
       case 'it': {
-        if (!M.ITENS.includes(d.k)) return; const n = inteiro(d.n, 1, 500), q = min(n, max(0, cabe(c, d.k))), bp = bauDe(c), b = bp ? min(n - q, max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau))) : 0; c.inv[d.k] += q; c.bau[d.k] += b; if (!q && !b) return av('Não cabe', 'A mochila e o baú estão cheios.');
+        if (!M.ITENS.includes(d.k)) return; const n = inteiro(d.n, 1, 500), q = min(n, max(0, cabe(c, d.k))), bp = bauDe(c), b = bp ? min(n - q, require('./baus.js').cabeK(c, d.k)) : 0; c.inv[d.k] += q; c.bau[d.k] += b; if (!q && !b) return av('Não cabe', 'A mochila e o baú estão cheios.');
         this.mudou(j); return manda(j, { t: 'adk', k: d.k, q, b, f: n - q - b });
       }
       case 'eq': { if (typeof d.k !== 'string' || !Object.hasOwn(M.EQUIP, d.k) || c.eq.length >= 60) return; const r = inteiro(d.r, 0, 2); if (M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos)) return av('Mochila cheia', 'Libere um lugar para o equipamento.'); const e = sorteia(novo(c, d.k, r)); this.ganhaEq(j, e); raros.eq(c, e, 'pegou no painel do dono'); return manda(j, { t: 'adk', e: d.k, r }); }

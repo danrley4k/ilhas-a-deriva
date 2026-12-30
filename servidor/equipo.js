@@ -4,7 +4,7 @@
    Qualquer um que chega a 1 quebra de vez e some: conserte antes. (Os incomuns e raros que já estavam quebrados na mochila antes dessa regra continuam lá, para consertar.) Bigorna: a forja de qualquer ilha (paga com material) ou o Mestre Bigorna, no Navio Mercante (paga com moedas).
    Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
-const { sinc, poe, novo, sorteia, linha, inteiro } = require('./eqbase.js'), raros = require('./raros.js'), { EQ_B, EQ_T } = require('./baus.js'), { hypot, random, ceil, max, floor } = Math, CAI = .5;
+const { sinc, poe, novo, sorteia, linha, inteiro } = require('./eqbase.js'), raros = require('./raros.js'), { EQ_T, vagos, acerta } = require('./baus.js'), { hypot, random, ceil, max, floor } = Math, CAI = .5;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cheia = c => M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos);
 
@@ -51,7 +51,7 @@ module.exports = {
   vazioOuMostra(v) { const o = v.o, vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length) && !(o.sem && Object.keys(o.sem).length); if (v.caixa) return; if (vazia) this.tiraBolsa(o); else { if (o.s) this.todos({ t: 'bo', b: this.desenho(o) }); this.mostra(o); } },
   // d: 1 guarda no baú b da ilha, 0 pega dele. Quem mora junto conta os equipamentos à parte: número repetido ganha outro
   bauEq(j, id, d, b) {
-    const c = j.conta, de = d ? c.eq : c.be, i = de.findIndex(e => e.id === id && (d || (e.b | 0) === b)); if (i < 0) return; if (!d && cheia(c)) return manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); if (d && (c.be.length >= EQ_T || c.be.filter(e => (e.b | 0) === b).length >= EQ_B)) return manda(j, { t: 'av', a: 'Baú cheio de equipamento', b: `Cabem ${EQ_B} em cada um.` }); const [e] = de.splice(i, 1), pa = d ? c.be : c.eq; e.on = 0; delete e.b; if (d && b) e.b = b; while (pa.some(o => o.id === e.id)) e.id = c.eqN = max(c.eqN || 0, ...pa.map(o => o.id)) + 1;
+    const c = j.conta, de = d ? c.eq : c.be, i = de.findIndex(e => e.id === id && (d || (e.b | 0) === b)); if (i < 0) return; if (!d && cheia(c)) return manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); if (d && (c.be.length >= EQ_T || (acerta(c), vagos(c, b) < 1))) return manda(j, { t: 'av', a: 'Baú cheio', b: 'Use outro, ou suba o nível deste.' }); const [e] = de.splice(i, 1), pa = d ? c.be : c.eq; e.on = 0; delete e.b; if (d && b) e.b = b; while (pa.some(o => o.id === e.id)) e.id = c.eqN = max(c.eqN || 0, ...pa.map(o => o.id)) + 1;
     if (d) { c.be.push(e); const f = M.EQUIP[e.k].f, o = !c.eq.some(q => q.on && M.EQUIP[q.k].f === f) && c.eq.find(o => M.EQUIP[o.k].f === f && inteiro(o)); if (o) poe(c, o); else sinc(c); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j); } else this.ganhaEq(j, e);
   },
   // às vezes uma caixa do tesouro guarda um equipamento melhor que o comum

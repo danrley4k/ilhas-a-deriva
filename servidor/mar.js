@@ -220,7 +220,7 @@ class Mar {
     const perto = (x, z, r) => hypot(j.x - x, j.z - z) < r, pe = j.modo === 0;
     const naOf = (il, k, r) => !!il.conta && !!il.m && perto(il.x, il.z, il.m.r * 1.5) && M.todasDe(il.conta.mv, il.conta.feitos[k], il.conta.co, k).some(l => perto(il.x + l[1], il.z + l[2], r)), naMesa = !!casa && naOf(casa, 'mesa', 3.8), emCasa = !!casa && perto(casa.x, casa.z, casa.m.r * 1.35),
       // qualquer bancada serve, a própria ou a dos outros. Longe da própria ilha só vale o que está na mochila
-      emMesa = naMesa || this.ils.some(il => naOf(il, 'mesa', 3.8)), naForja = this.ils.some(il => naOf(il, 'forja', 4.4)), pertoBig = () => this.ils.some(il => il.conta && il.m && (il.conta.co || []).some(o => o.k === 'bigorna' && perto(il.x + o.x, il.z + o.z, 3.4))), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), bq = this.qualBau(j, casa, d.b), noBau = bq >= 0, livreB = () => max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau)), cheioB = () => nao('Baú cheio', `Cabem ${M.BAU_CABE} itens em cada um. Use outro, ou ponha mais: até ${M.limBaus(this.jogo.gente(c).length)} por ilha.`), nao = (a, b = '') => manda(j, { t: 'av', a, b });
+      emMesa = naMesa || this.ils.some(il => naOf(il, 'mesa', 3.8)), naForja = this.ils.some(il => naOf(il, 'forja', 4.4)), pertoBig = () => this.ils.some(il => il.conta && il.m && (il.conta.co || []).some(o => o.k === 'bigorna' && perto(il.x + o.x, il.z + o.z, 3.4))), paga = custo => this.paga(c, custo, !emCasa), bp = casa && bauDe(c), bq = this.qualBau(j, casa, d.b), noBau = bq >= 0, cheioB = () => nao('Baú cheio', `Suba o nível dele, ou ponha outro: até ${M.BAUS} por ilha.`), nao = (a, b = '') => manda(j, { t: 'av', a, b });
     const emAtaque = !!casa && !!casa.atq && (casa.atq.f === 2 || casa.atq.f === 3);
     switch (d.a) {
       case 'cs': { if (casa && pe && perto(casa.x, casa.z, casa.m.r * 1.35)) this.conserta(j, casa); return; }      // consertar a casa
@@ -350,7 +350,7 @@ class Mar {
       case 'mt': return this.trocaMissao(j, d.d);
       case 'tu': return tutor.pula(this, j, d.v === 2);              // tutorial: pular o passo (1) ou tudo (2)
       case 'g': {                                                   // guardar tudo no baú
-        if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; if (c.comSaque) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else { let L = livreB(); for (const k of M.ITENS) { const n = min(L, c.inv[k]); c.bau[k] += n; c.inv[k] -= n; L -= n; } } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
+        if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; if (c.comSaque) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else for (const k of M.ITENS) { const n = c.inv[k] > 0 ? min(baus.cabeK(c, k), c.inv[k]) : 0; if (n > 0) { c.bau[k] += n; c.inv[k] -= n; } } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
       case 'tj': {                                                  // chamar o barco de volta para a ponta do píer: do píer (nível 2) ou de qualquer praia da ilha (nível 3)
         if (c.emp && c.emp.so && pe && casa && c.feitos.cais2) { const e = this.jangadaDe(j); if (!(e && e.k === j)) this.largaSolta(j); }
@@ -359,10 +359,11 @@ class Mar {
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
         if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return;
-        baus.acerta(c); const L = baus.livre(c, bq), n = d.d ? min(d.n, c.inv[d.k], L) : min(d.n, c.bs[bq].i[d.k] || 0, cabe(c, d.k)); if (d.d && !L) return cheioB(); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; this.noBauN(c, bq, d.k, d.d ? n : -n); if (d.d && c.comSaque) c.sg = 1;      // tutorial: já guardou parte do saque
+        baus.acerta(c); const L = baus.livre(c, bq, d.k), n = d.d ? min(d.n, c.inv[d.k], L) : min(d.n, c.bs[bq].i[d.k] || 0, cabe(c, d.k)); if (d.d && !L) return cheioB(); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; this.noBauN(c, bq, d.k, d.d ? n : -n); if (d.d && c.comSaque) c.sg = 1;      // tutorial: já guardou parte do saque
         if (d.d && c.comSaque && !carga(c)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, !!d.d); return;
       }
       case 'adm': return this.adm(j, d);      // painel do dono do jogo (servidor/dono.js)
+      case 'bnv': return noBau && !this.arrombado(casa) ? this.sobeBau(j, bq) : undefined;      // subir o nível do baú
       case 'og': return noBau ? this.organiza(j, d.v, bq) : undefined;      // organizar os baús (servidor/baus.js)
       case 'ms': return noBau ? this.bauSem(j, bq, d.k, !!d.d, d.n) : undefined;      // sementes e mudas
       case 'r': { if (!noBau) return; baus.acerta(c); for (const k of ['assada', 'coco', 'fruta']) { const n = max(0, min(c.bs[bq].i[k] || 0, 4, cabe(c, k))); if (n) { this.noBauN(c, bq, k, -n); c.inv[k] += n; } } this.mudou(j); return; }
@@ -406,8 +407,8 @@ class Mar {
       }
       case 'bm': {                                                  // levar o baú para outro lugar, ou pôr um novo
         if (!casa || !pe || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return; if (this.arrombado(casa)) return nao('Estão arrombando seu baú!'); if (emAtaque) return nao('Os piratas estão na ilha!', 'Defenda o baú onde ele está.');
-        const q = this.regraO(c, () => M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, 'bau', d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co), undefined, 1, d.n === 1 || d.n === 2 ? d.n : 0)); if (q.e) return nao(q.e); if (!bp && !this.paga(c, { m_bau2: 1 }) && !this.eDono(c) && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 troncos.');
-        c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2)), ...(d.n === 1 || d.n === 2 ? [d.n] : [])]; this.mudou(j, true); return;
+        if (bp && !baus.vazioB(c, 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de mudar de lugar.'); const q = this.regraO(c, () => M.lugarMovel(casa.m, casa.pc, n => casa.hp[n] > 0, 'bau', d.x, d.z, d.r, M.presentes(c.mv, mascara(c), c.co), undefined, 1, d.n === 1 || d.n === 2 ? d.n : 0)); if (q.e) return nao(q.e); if (!bp && !this.paga(c, { m_bau2: 1 }) && !this.eDono(c) && !this.paga(c, M.DEVOLVE_BAU)) return nao('Falta material', 'Um baú novo leva 6 troncos.');
+        if (!bp) this.voltaNivel(c, 0); c.bp = [r2(d.x), r2(d.z), r2(d.r % (PI * 2)), ...(d.n === 1 || d.n === 2 ? [d.n] : [])]; this.mudou(j, true); return;
       }
       case 'mo': {                                                  // mudar de lugar a bancada, a forja, a fogueira, o coletor de chuva, o farol ou o cercado
         if (!casa || !pe || !['mesa', 'forja', 'fogueira', 'chuva', 'carp', 'pedr', 'farol', 'cocho'].includes(d.k) || !c.feitos[d.k] || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !Number.isFinite(d.r) || !perto(casa.x + d.x, casa.z + d.z, 16)) return;
@@ -416,7 +417,7 @@ class Mar {
       }
       case 'b-': {                                                  // guardar o baú: só vazio
         if (!noBau) return; if (this.arrombado(casa) || emAtaque) return nao('Estão atrás do seu baú!');
-        if (!baus.vazioB(c, 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de remover.'); const mais = this.tiraBau1(c); this.da(j, { m_bau2: 1 }); this.mudou(j, true); if (mais) this.mandaCo(casa); return;
+        if (!baus.vazioB(c, 0)) return nao('O baú tem coisas dentro', 'Esvazie antes de remover.'); this.guardaNivel(c, 0); const mais = this.tiraBau1(c); this.da(j, { m_bau2: 1 }); this.mudou(j, true); if (mais) this.mandaCo(casa); return;
       }
       case 't': { const n = min(5, M.TRONCOS - c.troncos, c.inv.madeira + c.bau.madeira); if (!casa || n <= 0 || !this.naVaga(j, casa) || !this.paga(c, { madeira: n })) return; c.troncos += n; this.mudou(j); return; }      // até 5 troncos por vez
       case 'a': { if (!casa || c.amarrada || c.troncos < M.TRONCOS || !this.naVaga(j, casa) || !this.paga(c, { fibra: M.AMARRA })) return; c.amarrada = true; sincN(c); this.xp(c, 20); this.mudou(j, true); return; }
@@ -482,7 +483,7 @@ class Mar {
   noCais(j, il) { const p = il.m.pier; return (abs(j.x - il.x) < p.w + 1.6 && j.z - il.z > p.z0 - 7 && j.z - il.z < p.z0 + 9 || M.noDeque(il.m, M.nvCais(mascara(il.conta)), j.x - il.x, j.z - il.z, 1.6) && j.z - il.z < p.z0 + 9) && !!j.jg && hypot(j.jg[0] - il.x, j.jg[1] - il.z - p.z0) < this.raioP(j.conta) - 2; }      // no píer de casa, com a jangada encostada
   // na água, em cima de uma jangada ou com o mar a até 4 metros
   // cais de carga: o que está no baú do barco parado no píer vai para o baú da ilha. ver: só diz se tem o que levar
-  descarrega(j, il, ver) { const c = j.conta; if (!il || !j.jg || M.nvCais(mascara(c)) < M.PORTOS.carga || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > this.raioP(c)) return false; const l = M.ITENS.filter(k => c.bj && c.bj[k] > 0); if (ver || !l.length) return l.length > 0; let L = max(0, M.cabeBau(c.co, bauDe(c)) - M.somaBau(c.bau)); for (const k of l) { const n = min(L, c.bj[k]); c.bau[k] += n; c.bj[k] -= n; L -= n; } return true; }
+  descarrega(j, il, ver) { const c = j.conta; if (!il || !j.jg || M.nvCais(mascara(c)) < M.PORTOS.carga || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > this.raioP(c)) return false; const l = M.ITENS.filter(k => c.bj && c.bj[k] > 0); if (ver || !l.length) return l.length > 0; for (const k of l) { const n = min(baus.cabeK(c, k), c.bj[k]); if (n > 0) { c.bau[k] += n; c.bj[k] -= n; } } return true; }
   naVaga(j, il) { const v = this.vagaB(j, il); return hypot(j.x - v[0], j.z - v[1]) < 9.5; }
   // so: gasta só da mochila, sem tocar no baú
   // o dono do jogo constrói na ilha em que mora em qualquer lugar e sem material. Vale pelo número da conta dele (dono.json), nunca pelo que a página diz. O que saiu de graça fica marcado (`ob` na casa, `gr` nas coisas) e não devolve material a quem remover, para não virar uma fonte de recurso

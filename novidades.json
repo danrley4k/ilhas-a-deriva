@@ -1,10 +1,10 @@
 {
-  "id": "2026-12-30-balde",
+  "id": "2026-12-30-baus",
   "t": [
-    "O tanque de chuva agora é manual: encha o balde nele e jogue a água onde quiser",
-    "O balde molha a grama, a horta e as árvores em volta, ou enche a água do cocho",
-    "O tanque leva 40 baldes e demora mais para encher. Ele não rega mais nada sozinho",
-    "O cantil agora é só para beber",
-    "O coletor de chuva continua igual: beber e encher o cantil"
+    "Os baús agora têm quadrados, como a mochila: 20 de cada item em cada um",
+    "O nível 1 tem 20 quadrados, e cada nível soma mais 20, até 100 no nível 5",
+    "Para subir o nível, abra o baú. Do nível 3 para cima pede bordo e itens raros",
+    "Cabem até 30 baús por ilha. Só dá para mudar de lugar o baú vazio",
+    "Se o seu baú tinha mais do que cabe, nada se perdeu: só não entra mais até você subir o nível ou tirar coisas"
   ]
 }
