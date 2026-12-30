@@ -1,10 +1,5 @@
 [
 {
-"n": "0.8.11",
-"d": "29/12",
-"t": "Nuvens da Ultra mais naturais: base macia, bordas que se desfazem e as de longe na névoa. Vento mais calmo."
-},
-{
 "n": "0.9.0",
 "d": "29/12",
 "t": "Ultra: todas as árvores novas, folha por folha. O brilho da lua no mar some quando a nuvem passa na frente. Corrigido o buraco no mar em volta da ilha que afunda."
@@ -198,5 +193,10 @@
 "n": "0.45.0",
 "d": "30/12",
 "t": "Ajuste de desempenho perto das casas."
+},
+{
+"n": "0.46.0",
+"d": "30/12",
+"t": "O Exame completo agora mostra de onde vêm os triângulos."
 }
 ]
