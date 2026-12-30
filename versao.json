@@ -1,12 +1,12 @@
 {
- "n": 570,
- "nome": "0.53.0",
+ "n": 571,
+ "nome": "0.54.0",
  "base": 5,
- "arq": "pacotes/570.pck",
- "tam": 25181900,
- "sha": "3fc1efa38680ea8e899fafbab34630237418f31c83fd13a1a1f865ffdd1d73e8",
- "ass": "Zbj6Rrb5KEDvlcP6HyMlpHY7WM9Ab2U+lOjq96bKkvE5vSO1Yc8fU7QDp/fGHHIqW5tQy1Nlye8/PTnEsXLCBHAmQPVgXV2NkTPFJe77hcDkX1N8NKlFxw6NXw1eIoLyDP2x1wOvV5qGTZKahmqeBV9Dus6X8LD1GOpbZDUKyfHDycnxOF6cYeY09luG0qdy80tW5I/FLoqKiHpwE3rRIHywr9Ekdd8pZ8OaQW+WZcKHEcuQ19jbZYGsRTS+SVTLGPIGEwdMn3/uaYL4DU4dwqAEokKU3wfeMkawr/d2WBkZZAugiQ4ttSjvTHMviP6s5+qWNY6x17pesSMS3ABa+g==",
+ "arq": "pacotes/571.pck",
+ "tam": 25183116,
+ "sha": "efeb13ed8f2906d4a09be130d3634fb86ad8da756fa8471a08b9b8d37fdc526c",
+ "ass": "j07KsZPCze4o68xMW1k/vZbWo2ZfNDr81kL7jt8xNJX1Vgp09lMMTHgiXAupljJUyx0qY+Rp8seeIHHTM9vMBpK7SXzF9+xsp+j88KZ4vJoztlODcwey4Ay38R9qbkAcrIXs5eTUP1YKXzSTdD9a9zS+li6wn3+CMJ7DCYE9/GDuSwB+B+BV6CfEmH5riokIPbNJ3NkP9PrKNfxZmsPiuiVK0wp7U37x7GwPHJlE5MGYwAAVaWRcPe4pXdwMsnrQ5JWjDf5CPn+g0GenuiCFMoPBhvKGlknbrohgkTfHibK7kQ34xWLSysfIA7SY7qMSGm4ZEc2wimai87kAyyyR9g==",
  "p": 74,
  "livre": true,
- "txt": "Balde de água: encha no tanque de chuva e jogue onde quiser"
+ "txt": "Baús por nível, com quadrados iguais aos da mochila"
 }
