@@ -30,8 +30,9 @@ const pontas = (K, e) => { const P = K.por, E = K.esc; if (e < 0) return [[P.u, 
 // na lista que vai para a página, o 17º número é a altura dos pés, só para quem está em um navio
 const noNavio = (a, v) => { if (a.jan && a.hb !== undefined) { while (v.length < 16) v.push(null); v.push(r2(a.hb)); } return v; }, comEstado = (a, v, e) => { if (a.dono && !a.jan) { while (v.length < 17) v.push(null); v.push(...e); } return v; };      // o 18º: fome, sede e vida (estadoG, em pasto.js). O 19º é o mesmo de 1 em 1% (finoG)
 const LUGARES = [[1.15, 1.35], [-1.15, 1.35], [0, 1.95], [1.3, .3], [-1.3, .3]];      // em volta do mastro
+const PUXA = 4;      // quantos animais uma pessoa puxa ao mesmo tempo, um em cada corda
 // a cor (0 a 2). naNav: tipo e cor em um número só, para c.nav (antes era só o tipo)
-const corDe = a => a.id % 3, naNav = a => a.k + 10 * (corDe(a) + 1);
+const corDe = a => a.id % 3, naNav = a => a.k + 10 * (corDe(a) + 1) + (a.cd ? 100 : 0);      // + 100: a corda que o prende foi gasta, e volta quando ele for solto
 module.exports = {
   /* a cor sai do número do animal (id % 3, na página). O número muda quando o servidor reinicia, então a cor é guardada (v, corDe) e o animal volta com um número que dá a mesma */
   novoGado(k, x, z, mais = {}) { const { v, ...resto } = mais; if (v >= 0 && v < 3) while (this.prox % 3 !== v) this.prox++; const a = { id: this.prox++, k, x, z, yaw: random() * 6, vs: 0, i: -1, dono: null, jp: 0, mas: null, jan: 0, u: 0, w: 0, t: random() * 4, tx: x, tz: z, foge: 0, p: Date.now(), ...resto }; this.gado.push(a); return a; },
@@ -55,7 +56,7 @@ module.exports = {
   },
   gadoDeCasa(il) { for (const g of il.conta.gado || []) if (M.GADO[g.k]) { const [gx, gz] = this.foraDeCasa(il, g.x, g.z); this.novoGado(g.k, il.x + gx, il.z + gz, { i: il.i, dono: il.conta.id, p: g.p || Date.now(), n: g.n, v: g.v, f: g.f ?? 100, s: g.s ?? 100, vd: g.vd ?? 100 }); } this.alcanca(il); },
   salvaGado(c) { if (!c) return; const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null; if (il) c.gado = this.gado.filter(a => a.dono === c.dc.id && a.i === il.i && !a.jp && !a.mas).map(a => ({ k: a.k, x: r2(a.x - il.x), z: r2(a.z - il.z), p: a.p, n: a.n, v: corDe(a), f: r2(a.f ?? 100), s: r2(a.s ?? 100), vd: r2(a.vd ?? 100) })); if (c.j && c.j.mar === this) c.nav = this.gado.filter(a => a.mas === c.id).map(naNav); this.jogo.contas.suja(c); },
-  gadoEntra(j) { for (const e of j.conta.nav || []) { const k = e % 10; if (M.GADO[k]) this.novoGado(k, j.x, j.z, { mas: j.conta.id, jan: j.id, v: e > 9 ? floor(e / 10) - 1 : undefined }); } j.gUlt = ''; },
+  gadoEntra(j) { for (const e of j.conta.nav || []) { const k = e % 10; if (M.GADO[k]) this.novoGado(k, j.x, j.z, { mas: j.conta.id, jan: j.id, v: e > 9 ? floor(e % 100 / 10) - 1 : undefined, cd: e > 99 ? 1 : undefined }); } j.gUlt = ''; },
   gadoSai(j) { const c = j.conta; for (const a of [...this.gado]) if (a.jp === j.id) this.escapa(a, true); c.nav = this.gado.filter(a => a.mas === c.id).map(naNav); this.gado = this.gado.filter(a => a.mas !== c.id); this.jogo.contas.suja(c); },
   // a ilha em que está pisando
   terraDe(x, z) { for (const il of this.ils) if (il.m && hypot(x - il.x, z - il.z) < il.m.r * 1.45 && M.altI(il, x, z) - il.sink > .1) return il; return null; },
@@ -64,11 +65,13 @@ module.exports = {
     let k = null; if (j.modo === 1) k = j; else if (j.car) k = this.js.get(j.car); else if (j.jg && j.d && j.modo === 0) { const [u, w] = dentro(j.jg, j.d[10], j.x, j.z); if (M.noCasco(cascoJ(j), u, w, .25)) k = j; }
     return k && k.jg && k.d ? { k, jg: k.jg, yaw: k.d[10], K: cascoJ(k) } : null;
   },
+  // o animal foi solto: a corda dele (a.cd) volta para quem soltou. Quem foi amarrado antes de 30/12 não gastou corda e não devolve
+  voltaCorda(j, a) { if (!a.cd) return; delete a.cd; if (!j) return; const c = j.conta; if (cabe(c, 'corda') > 0) { c.inv.corda++; this.mudou(j); } else this.derruba(j, { corda: 1 }); },
   // a corda soltou sem a pessoa querer: na jangada fica preso nela, em terra fica onde está, na água se perde
   escapa(a, quieto) {
     const j = this.js.get(a.jp), antes = a.dono; a.jp = 0; const k = a.jan && this.js.get(a.jan); if (k) { a.mas = k.conta.id; if (antes && k.conta.dc.id !== antes) { a.dono = null; a.i = -1; this.levado(j, a, antes); } this.arruma(a, k); this.salvaGado(k.conta); return; }
     const il = this.terraDe(a.x, a.z); if (!il) { this.gado.splice(this.gado.indexOf(a), 1); this.levado(j, a, antes); if (!quieto && j) manda(j, { t: 'av', a: Nome(a) + ' escapou', b: 'A corda soltou no mar.' }); return; }
-    if (il.pc && il.pc.size) { const [x, z] = this.foraDeCasa(il, a.x - il.x, a.z - il.z); a.x = a.tx = il.x + x; a.z = a.tz = il.z + z; } a.jan = 0; a.i = il.i; a.dono = il.conta && j && il.conta === j.conta.dc ? il.conta.id : a.dono && il.conta && il.conta.id === a.dono ? a.dono : null; if (il.conta && a.dono === il.conta.id && this.gado.filter(o => o !== a && o.dono === a.dono && o.i === il.i && !o.jp && !o.mas).length >= M.CASTRO(this.jogo.gente(il.conta).length)) a.dono = null; if (antes && a.dono !== antes) this.levado(j, a, antes); if (il.i < CASAS && !a.dono) { this.gado.splice(this.gado.indexOf(a), 1); return; } if (a.dono) this.salvaGado(il.conta); if (!quieto && j) manda(j, { t: 'av', a: 'A corda soltou', b: Nome(a) + ' ficou para trás.' });
+    this.voltaCorda(j, a); if (il.pc && il.pc.size) { const [x, z] = this.foraDeCasa(il, a.x - il.x, a.z - il.z); a.x = a.tx = il.x + x; a.z = a.tz = il.z + z; } a.jan = 0; a.i = il.i; a.dono = il.conta && j && il.conta === j.conta.dc ? il.conta.id : a.dono && il.conta && il.conta.id === a.dono ? a.dono : null; if (il.conta && a.dono === il.conta.id && this.gado.filter(o => o !== a && o.dono === a.dono && o.i === il.i && !o.jp && !o.mas).length >= M.CASTRO(this.jogo.gente(il.conta).length)) a.dono = null; if (antes && a.dono !== antes) this.levado(j, a, antes); if (il.i < CASAS && !a.dono) { this.gado.splice(this.gado.indexOf(a), 1); return; } if (a.dono) this.salvaGado(il.conta); if (!quieto && j) manda(j, { t: 'av', a: 'A corda soltou', b: Nome(a) + ' ficou para trás.' });
   },
   // o que as cercas da ilha fecham (M.currais), guardado enquanto nenhuma muda
   curral(il) { const l = (il.conta && il.conta.co || []).filter(M.ehCerca), ch = l.map(o => o.id).join(); if (il.curS !== ch || !il.cur) { il.curS = ch; il.cur = M.currais(l); } return il.cur; },
@@ -135,11 +138,13 @@ module.exports = {
             const nau = R.K.nau, [eu, ew] = nau ? dentro(R.jg, R.yaw, a.x, a.z) : [0, 0];
             if (nau ? M.noCasco(R.K, eu, ew, 4) : hypot(a.x - R.jg[0], a.z - R.jg[1]) < 7.5) { [a.u, a.w] = dentro(R.jg, R.yaw, a.x, a.z); a.jan = R.k.id; a.lv = 0; a.esc = a.hb = undefined; } }
           // entrando: vai da terra até dentro da borda andando, sem pular de um lugar para outro
-          if (a.jan === R.k.id) { const nv = !!R.K.nau && (a.lv || a.esc !== undefined), gu = max(-l, min(l, a.u)) - a.u, gw = max(-c, min(c, a.w)) - a.w, g = hypot(gu, gw); if (g > .05 && !nv) { const s = min(1, dt * 7 / g); a.u += gu * s; a.w += gw * s; a.vs = 5; [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const [ju, jw] = dentro(R.jg, R.yaw, j.x, j.z); if (R.K.nau) { const K = R.K, le = j.modo === 1 || !!j.pil, h = le ? K.a + K.ass[2] : j.bh ? j.bh[0] : K.a, po = K.por && h < K.a - .7 ? -1 : K.esc && h > K.a + 1.2 ? 1 : 0, q = a.id * 2.4; this.andaNau(a, K, po, (le ? K.ass[0] : ju) + cos(q) * .3, (le ? K.ass[1] : jw) + sin(q) * .3, dt, 1.2); a.yaw = R.yaw + (a.yr || 0); [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const du = ju - a.u, dw = jw - a.w, d = hypot(du, dw); if (d > 1.3) { const v = min(d - 1.2, dt * 2.6); a.u = max(-l, min(l, a.u + du / d * v)); a.w = max(-c, min(c, a.w + dw / d * v)); a.vs = v / dt; a.yaw = atan2(du, dw); } [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; }
+          if (a.jan === R.k.id) { const nv = !!R.K.nau && (a.lv || a.esc !== undefined), gu = max(-l, min(l, a.u)) - a.u, gw = max(-c, min(c, a.w)) - a.w, g = hypot(gu, gw); if (g > .05 && !nv) { const s = min(1, dt * 7 / g); a.u += gu * s; a.w += gw * s; a.vs = 5; [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const [ju, jw] = dentro(R.jg, R.yaw, j.x, j.z); if (R.K.nau) { const K = R.K, le = j.modo === 1 || !!j.pil, h = le ? K.a + K.ass[2] : j.bh ? j.bh[0] : K.a, po = K.por && h < K.a - .7 ? -1 : K.esc && h > K.a + 1.2 ? 1 : 0, q = a.id * 2.4; this.andaNau(a, K, po, (le ? K.ass[0] : ju) + cos(q) * .6, (le ? K.ass[1] : jw) + sin(q) * .6, dt, 1.2); a.yaw = R.yaw + (a.yr || 0); [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; } const du = ju - a.u, dw = jw - a.w, d = hypot(du, dw); if (d > 1.3) { const v = min(d - 1.2, dt * 2.6); a.u = max(-l, min(l, a.u + du / d * v)); a.w = max(-c, min(c, a.w + dw / d * v)); a.vs = v / dt; a.yaw = atan2(du, dw); } [a.x, a.z] = fora(R.jg, R.yaw, a.u, a.w); continue; }
         } else if (a.jan) { const k = this.js.get(a.jan); if (k && k.jg && hypot(j.x - k.jg[0], j.z - k.jg[1]) > 18) { this.escapa(a); continue; } if (k && k.jg && k.d && (a.lv || a.esc !== undefined)) { const K = cascoJ(k); if (K.nau) { this.andaNau(a, K, 0, 0, K.c * .3, dt, .3); a.yaw = k.d[10] + (a.yr || 0); [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue; } }      // estava no porão ou na cabine: primeiro volta para o convés
           a.yaw = atan2(j.x - a.x, j.z - a.z); a.jan = 0; }
         const dx = j.x - a.x, dz = j.z - a.z, d = hypot(dx, dz); if (d > 20) { this.escapa(a); continue; }
-        if (d > 1.9) { const v = min(9, (d - 1.7) * 3.2), s = min(d - 1.7, v * dt); a.x += dx / d * s; a.z += dz / d * s; a.vs = v; a.yaw = atan2(dx, dz); } continue;
+        if (d > 1.9) { const v = min(9, (d - 1.7) * 3.2), s = min(d - 1.7, v * dt); a.x += dx / d * s; a.z += dz / d * s; a.vs = v; a.yaw = atan2(dx, dz); }
+        for (const o of this.gado) if (o !== a && o.jp === a.jp && o.id < a.id) { const ex = a.x - o.x, ez = a.z - o.z, e = hypot(ex, ez); if (e < 1.1) { const f = min(1.1 - e, 3 * dt), q = e > .05 ? 0 : a.id * 2.4; a.x += (e > .05 ? ex / e : sin(q)) * f; a.z += (e > .05 ? ez / e : cos(q)) * f; } }      // vários na corda: lado a lado, sem um entrar no outro
+        continue;
       }
       // solto na ilha: pasta, passeia e foge de quem chega correndo
       const il = this.ils[a.i]; if (!il || !il.m) { this.gado.splice(this.gado.indexOf(a), 1); continue; } if (M.altI(il, a.x, a.z) - il.sink < -.6) { this.gado.splice(this.gado.indexOf(a), 1); continue; }
@@ -203,7 +208,7 @@ module.exports = {
     const n = Object.values(g).reduce((s, v) => s + v, 0); if (falta) manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); if (!n) return falta ? -1 : 0; this.da(j, g); this.colheu(j, g); this.xp(c, n); this.jogo.contas.suja(o); this.quemVe(il.i, { t: 'cg', i: il.i, l: o.chg }); return n;
   },
   acaoGado(j, d) {
-    const c = j.conta, nao = (a, b) => manda(j, { t: 'av', a, b: b || '' }), meu = this.gado.find(a => a.jp === j.id); if (j.modo !== 0) return;
+    const c = j.conta, dito = new Set(), nao = (a, b) => { if (!dito.has(a)) { dito.add(a); manda(j, { t: 'av', a, b: b || '' }); } }, meus = this.gado.filter(a => a.jp === j.id), meu = meus[0]; if (j.modo !== 0) return;
     if (d.a === 'gt') {      // colher tudo de quem está na mesma cerca que a pessoa
       const il = c.lugar && c.lugar.mar === this ? this.ils[c.lugar.i] : null, Q = il && this.curral(il), kc = Q ? Q.em(j.x - il.x, j.z - il.z) : 0; if (!kc) return; const doChao = this.catado(j, il, 0, kc), g = {}; let s = 0, falta = 0;
       for (const a of this.gado) { if (a.dono !== c.dc.id || a.i !== il.i || Q.em(a.x - il.x, a.z - il.z) !== kc) continue; const t = this.leiteDe(a); if (!t) continue; const k = M.GADO[a.k].res, n = min(t, cabe(c, k) - (g[k] || 0)); if (n < t) falta += t - max(0, n); if (n <= 0) continue; s += n; g[k] = (g[k] || 0) + n; a.p = n < t ? a.p + n * TEMPO(a) : Date.now(); }
@@ -213,11 +218,15 @@ module.exports = {
     if (d.a === 'gp' || d.a === 'gl') {
       const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || hypot(a.x - j.x, a.z - j.z) > 5) return;
       if (d.a === 'gl') { const k = M.GADO[a.k].res, n = min(this.leiteDe(a), cabe(c, k)); if (a.dono !== c.dc.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = n < this.leiteDe(a) ? a.p + n * TEMPO(a) : Date.now(); this.da(j, { [k]: n }); this.colheu(j, { [k]: n }); this.mudou(j); this.salvaGado(c); return; }
-      if (!c.feitos.corda) return nao('Falta a corda', 'Faça na mesa de trabalho, com 8 fibras.'); if (meu) return nao('A corda já está ocupada'); if (!this.crescido(a)) return nao('Ainda é filhote', 'Espere crescer para levar.'); const roubo = a.dono && a.dono !== c.dc.id; if (roubo && (a.mas || !this.podeCacar(j, a))) return;
+      if (!a.mas && !(c.inv.corda > 0)) return nao('Falta corda', 'Faça na bancada, com 8 fibras. Cada animal usa uma.'); if (meu && a.mas) return nao('Solte ou prenda o que você está levando'); if (meus.length >= PUXA) return nao(`Você já leva ${PUXA} animais`); if (!this.crescido(a)) return nao('Ainda é filhote', 'Espere crescer para levar.'); const roubo = a.dono && a.dono !== c.dc.id; if (roubo && meu) return nao('Um roubo de cada vez', 'Leve primeiro o que você já puxa.'); if (roubo && (a.mas || !this.podeCacar(j, a))) return;
       if (a.mas) { const R = this.jangadaDe(j); if (!R || R.k.id !== a.jan) return; const k = this.js.get(a.jan); a.mas = null; a.lug = undefined; a.jp = j.id; if (k) this.salvaGado(k.conta); return; }
-      a.jp = j.id; a.foge = 0; if (roubo) { this.avisaRoubo(j, a); nao('Leve ' + nome(a) + ' embora', M.GADO[a.k].o === 'a' ? 'Presa no seu barco, ela passa a ser sua.' : 'Preso no seu barco, ele passa a ser seu.'); this.salvaGado(this.jogo.contas.m.get(a.dono)); } else if (a.dono) this.salvaGado(c); return;
+      a.jp = j.id; a.foge = 0; a.cd = 1; c.inv.corda--; this.mudou(j); if (roubo) { this.avisaRoubo(j, a); nao('Leve ' + nome(a) + ' embora', M.GADO[a.k].o === 'a' ? 'Presa no seu barco, ela passa a ser sua.' : 'Preso no seu barco, ele passa a ser seu.'); this.salvaGado(this.jogo.contas.m.get(a.dono)); } else if (a.dono) this.salvaGado(c); return;
     }
-    if (!meu) return; const R = this.jangadaDe(j), a = meu;
+    // quem leva vários prende ou solta todos de uma vez; o aviso repetido não aparece duas vezes
+    const R = this.jangadaDe(j); for (const a of meus) this.acaoCorda(j, d, a, R, nao);
+  },
+  acaoCorda(j, d, a, R, nao) {
+    const c = j.conta;
     if (d.a === 'gm') {
       if (!R || a.jan !== R.k.id) return nao('Espere ' + nome(a) + ' subir'); if (!R.k.conta.feitos.vela && !R.K.nau) return nao('Precisa da vela', 'A corda é presa no mastro dela.'); if (this.gado.filter(o => o.mas === R.k.conta.id).length >= M.CONVES(R.k.conta.feitos)) return nao('Jangada cheia', `Cabem ${M.CONVES(R.k.conta.feitos)} animais.`);
       const de = a.dono; a.jp = 0; a.mas = R.k.conta.id; a.dono = null; a.i = -1; this.arruma(a, R.k); this.salvaGado(R.k.conta); if (de !== R.k.conta.dc.id) this.levado(j, a, de); return;
@@ -226,7 +235,7 @@ module.exports = {
       if (R || a.jan) return nao('Prenda na vela', 'Ou leve ' + nome(a) + ' para terra firme.'); const il = this.terraDe(a.x, a.z); if (!il) return nao('Leve para terra firme'); if (il.pc && il.pc.size && M.pisoDe(il.pc, a.x - il.x, a.z - il.z) !== null) return nao('Animal não fica dentro de casa', 'Solte no quintal ou na cerca.');
       if (il.conta && il.conta !== c.dc && !this.jogo.contas.saoAmigos(c, il.conta) && !this.jogo.noGrupo(c, il.conta)) if (a.dono !== il.conta.id) return nao('Esta ilha é de ' + il.conta.n, 'Só dá para soltar na sua ilha, na de um amigo ou nas do tesouro.');
       if (il.conta && this.gado.filter(o => o.dono === il.conta.id && o.i === il.i && o !== a).length >= M.CASTRO(this.jogo.gente(il.conta).length)) return nao('Não cabe mais animal', `O limite é ${M.CASTRO(this.jogo.gente(il.conta).length)} por ilha. Dê de presente a um amigo.`);
-      const antes = a.dono; a.jp = 0; a.i = il.i; a.tx = a.x; a.tz = a.z; a.dono = il.conta ? il.conta.id : null; const preso = il.conta === c.dc && this.curral(il).em(a.x - il.x, a.z - il.z) > 0; if (antes !== a.dono) a.p = Date.now() - (a.k === 3 ? M.LEITE * 4000 : 0);      // a ovelha chega com a lã que tinha
+      this.voltaCorda(j, a); const antes = a.dono; a.jp = 0; a.i = il.i; a.tx = a.x; a.tz = a.z; a.dono = il.conta ? il.conta.id : null; const preso = il.conta === c.dc && this.curral(il).em(a.x - il.x, a.z - il.z) > 0; if (antes !== a.dono) a.p = Date.now() - (a.k === 3 ? M.LEITE * 4000 : 0);      // a ovelha chega com a lã que tinha
       if (il.conta) this.salvaGado(il.conta); if (antes && antes !== a.dono) { this.salvaGado(c); this.levado(j, a, antes); } if (antes && antes !== c.dc.id && antes === a.dono) return nao(Nome(a) + ' ficou na ilha', 'Continua de ' + il.conta.n + '.');
       if (preso) nao(Nome(a) + ' ficou na cerca', 'Com comida e água no cocho lá dentro, dois do mesmo tipo dão filhote.'); else if (il.conta === c.dc && antes !== c.dc.id) nao(Nome(a) + ' mora na sua ilha', c.feitos.curral ? 'Está solto. Leve para dentro da cerca com a corda, ou ponha comida e água no cocho.' : M.GADO[a.k].res ? `Volte de vez em quando para pegar ${M.GADO[a.k].da}.` : 'Dois juntos na cerca do cocho têm filhote bem depressa.'); else if (il.conta && il.conta !== c.dc) { nao('Presente para ' + il.conta.n); if (il.conta.j) manda(il.conta.j, { t: 'av', a: c.n + ' trouxe um presente', b: Nome(a) + ' agora mora na sua ilha.' }); }
     }

@@ -33,6 +33,8 @@ class Contas {
     // o celeiro de peças saiu do jogo (24/12): tudo o que foi gasto nele volta para o baú
     { const l = c.casa.filter(M.ehCel), q = c.qb.filter(M.ehCel), v = {}; if (l.length || q.length) { for (const p of [...l, ...q]) { const o = M.custoPeca(p[0], M.CELEIRO); for (const i in o) { c.bau[i] += o[i]; v[i] = (v[i] || 0) + o[i]; } } c.casa = c.casa.filter(p => !M.ehCel(p)); c.qb = c.qb.filter(p => !M.ehCel(p)); c.dn = {}; c.recados.push({ cel: v, em: Date.now() }); } delete c.feitos.celeiro; }
     require('./tutor.js').comeca(c);
+    // a corda deixou de ser equipamento e virou item (30/12)
+    { const tira = l => { if (!Array.isArray(l)) return 0; let n = 0; for (let i = l.length - 1; i >= 0; i--) if (l[i] && l[i].k === 'corda') { l.splice(i, 1); n++; } return n; }, e = tira(c.eq), b = tira(c.be); if (e) c.inv.corda += e; else if (!Array.isArray(c.eq) && c.feitos.corda) c.inv.corda++; if (b) c.bau.corda += b; }
     migra(c);      // equipamento: c.eq e c.be
     require('./nau.js').sincN(c);
     c.mv = c.mv && typeof c.mv === 'object' ? c.mv : {};

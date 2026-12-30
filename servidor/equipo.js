@@ -37,7 +37,7 @@ module.exports = {
   gastaCorpo(j) { for (const e of (j.conta.eq || []).filter(e => e.on && M.EQUIP[e.k].v && e.u !== undefined)) this.gasta(j, e.k); },
   // morreu: cada equipamento que gasta (arma, ferramenta, roupa) é sorteado sozinho para cair. Devolve os que saíram, para irem para a mochila no chão. O que estava em uso dá lugar ao reserva
   caiEq(j) {
-    const c = j.conta, cai = (c.eq || []).filter(e => e.u !== undefined && random() < CAI); if (!cai.length) return cai;
+    const c = j.conta, cai = (c.eq || []).filter(e => (e.u !== undefined || e.k === 'cantil') && random() < CAI); if (!cai.length) return cai;
     c.eq = c.eq.filter(e => !cai.includes(e)); for (const e of cai) { const f = M.EQUIP[e.k].f; if (e.on && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f)) { const o = c.eq.find(o => M.EQUIP[o.k].f === f && inteiro(o)); if (o) poe(c, o); } e.on = 0; e.dn = c.n; }
     sinc(c); this.mudou(j, true); this.veste(j); this.jogo.contas.suja(c); return cai;
   },

@@ -99,7 +99,7 @@
   /* móveis que cabem na mochila (28/12): cada um é um item 'm_' + a chave dele em COISAS. Criar faz o item; Colocar (ou Construir, Móveis) põe na ilha e gasta o item, ou o material se não houver nenhum; remover devolve o item.
      O móvel que perde o piso ou a parede cai no chão como item */
   const MOVI = ['bau2', 'cama', 'mesa2', 'forja2', 'carp2', 'pedr2', 'fogueira2', 'bigorna', 'lampiao', 'tocha', 'lampPar', 'poste', 'moradores', 'tanque'];
-  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana', 'milho', 'mandioca', 'melancia', 'abobora', 'sardinha', 'robalo', 'baiacu', 'atum', 'dourado', 'peixea', 'cenoura', 'batata', 'barra', 'barrao', 'aco', 'bordo', 'tbordo', 'bloco', 'enxofre', 'polvora', 'bala', 'la', 'prego', 'ovo', 'leite', 'trufa', 'queijo', 'ovof', 'omelete', 'sopa', 'jantar', 'torta', 'bolo',
+  const ITENS = ['madeira', 'fibra', 'pedra', 'coco', 'fruta', 'metal', 'perola', 'tabua', 'pano', 'carne', 'assada', 'couro', 'ferro', 'ouro', 'obsidiana', 'milho', 'mandioca', 'melancia', 'abobora', 'sardinha', 'robalo', 'baiacu', 'atum', 'dourado', 'peixea', 'cenoura', 'batata', 'barra', 'barrao', 'aco', 'bordo', 'tbordo', 'bloco', 'enxofre', 'polvora', 'bala', 'la', 'prego', 'corda', 'ovo', 'leite', 'trufa', 'queijo', 'ovof', 'omelete', 'sopa', 'jantar', 'torta', 'bolo',
     // itens raros (RAROS): ficam na mochila e no baú como os outros. O nome é 'r_' + a chave deles
     'r_coracao', 'r_bussola', 'r_olho', 'r_presa', 'r_garra', 'r_veneno', 'r_negra', 'r_po', 'r_meteoro', 'r_lagrima', 'r_amuleto', ...MOVI.map(k => 'm_' + k)];
   // mao: dá para fazer em qualquer lugar da própria ilha, sem a bancada
@@ -107,12 +107,12 @@
     machado: { n: 'Machado', d: 'Corta palmeiras: muito mais troncos, fibra e coco.', c: { madeira: 3, pedra: 2 }, p: 0, mao: 1 },
     picareta: { n: 'Picareta', d: 'Quebra as pedras grandes.', c: { madeira: 3, pedra: 3 }, p: 0, mao: 1 },
     mesa: { n: 'Bancada', d: 'Perto de qualquer bancada, sua ou dos outros, dá para fazer o resto.', c: { madeira: 8, pedra: 4 }, p: 0, m: 16, mao: 1 },
-    cantil: { n: 'Cantil', d: 'Encha no coletor de chuva da sua ilha e beba até 3 vezes.', c: { coco: 1, fibra: 3 }, p: 0 },
+    cantil: { n: 'Cantil', d: 'Encha no coletor de chuva da sua ilha e beba até 3 vezes. Pode ter mais de um: cada um guarda 3 goles.', c: { coco: 1, fibra: 3 }, p: 0 },
     vela: { n: 'Vela', d: 'Nível 2. A jangada cresce, fica bem mais rápida e pode levar animais.', c: { tabua: 8, pano: 8 }, p: 12 },
     fogueira: { n: 'Fogueira', d: 'Assa a carne e recupera a vida de quem fica por perto. A chuva apaga o fogo a céu aberto; com telhado em cima, não apaga. Vai na terra ou em piso de pedra, nunca em cima de madeira.', c: { madeira: 5, pedra: 4 }, p: 5, m: 1 },
     mochila: { n: 'Mochila grande', d: 'Mochila de 30 quadrados em vez de 20.', c: { fibra: 10, metal: 4 }, p: 10, mao: 1 },
     lanca: { n: 'Lança de metal', d: 'Quase o dobro do dano e mais alcance.', c: { madeira: 4, metal: 8 }, p: 20 },
-    arco: { n: 'Arco', d: 'Toque rápido: atira sozinho no alvo, mas pode errar. Segure para mirar: o dano é bem maior. Vem com 8 flechas.', c: { madeira: 8, fibra: 12, metal: 2 }, p: 15 },
+    arco: { n: 'Arco', d: 'Toque rápido: atira sozinho no alvo, mas pode errar. Segure para mirar: o dano é bem maior. Vem com 8 flechas.', c: { madeira: 8, corda: 1, fibra: 4, metal: 2 }, p: 15 },
     // armas especiais (esp): só com o Mestre Bigorna, no Navio Mercante. O preço em moedas, o item raro e o poder estão em ESPEC
     espfogo: { n: 'Espada de Fogo', d: 'O bicho continua queimando por 3 segundos depois do golpe.', c: { obsidiana: 10, barra: 6, enxofre: 8 }, p: 50, esp: 1 },
     martelof: { n: 'Martelo de Fogo', d: 'Lento e pesado. O golpe pega todos os bichos em volta.', c: { obsidiana: 12, aco: 6, enxofre: 6 }, p: 60, esp: 1 },
@@ -122,17 +122,16 @@
     machadog: { n: 'Machado do Trovão', d: 'Pesado. O raio pula para outro bicho por perto.', c: { aco: 10, tbordo: 4 }, p: 55, esp: 1 },
     lancav: { n: 'Lança Envenenada', d: 'O veneno continua machucando por 5 segundos.', c: { aco: 5, tbordo: 4 }, p: 45, esp: 1 },
     lamina: { n: 'Lâmina Negra', d: 'A mais forte do jogo. Cada golpe devolve um pouco da sua vida.', c: { obsidiana: 20, aco: 10, barrao: 6 }, p: 80, esp: 1 },
-    corda: { n: 'Corda', d: 'Amarra um animal para levar. Na jangada, prenda na vela.', c: { fibra: 8 }, p: 6 },
     enxada: { n: 'Enxada', d: 'Ara a terra da sua ilha para plantar. Cada pedaço de terra arada recebe uma semente.', c: { madeira: 4, pedra: 3 }, p: 3, mao: 1 },
     pa: { n: 'Pá', d: 'Cava até 2 vezes em cada lugar. Sai pedra e, com sorte, minério, pérola ou um baú enterrado. Também tira muda de árvore, para plantar onde você cavou.', c: { madeira: 4, pedra: 4 }, p: 3, mao: 1 },
-    vara: { n: 'Vara de pescar', d: 'Pesque na praia, no cais ou na jangada. Os maiores peixes estão no mar fundo.', c: { madeira: 4, fibra: 6 }, p: 6 },
-    colete: { n: 'Colete de couro', d: 'Cada golpe que você leva tira um quinto a menos de vida.', c: { couro: 6, fibra: 8 }, p: 10 },
+    vara: { n: 'Vara de pescar', d: 'Pesque na praia, no cais ou na jangada. Os maiores peixes estão no mar fundo.', c: { madeira: 4, corda: 1 }, p: 6 },
+    colete: { n: 'Colete de couro', d: 'Cada golpe que você leva tira um quinto a menos de vida.', c: { couro: 6, corda: 1 }, p: 10 },
     capacete: { n: 'Capacete de couro', d: 'Protege a cabeça: cada golpe tira um pouco menos.', c: { couro: 4, fibra: 6 }, p: 6 },
-    calca: { n: 'Calça de couro', d: 'Protege as pernas: cada golpe tira um pouco menos.', c: { couro: 5, fibra: 6 }, p: 6 },
+    calca: { n: 'Calça de couro', d: 'Protege as pernas: cada golpe tira um pouco menos.', c: { couro: 5, corda: 1 }, p: 6 },
     luvas: { n: 'Luvas de couro', d: 'Ferramentas e armas gastam menos. Também protege um pouco.', c: { couro: 2, fibra: 4 }, p: 4 },
-    botas: { n: 'Botas de couro', d: 'A fome cai mais devagar. Também protege um pouco.', c: { couro: 3, fibra: 4 }, p: 4 },
+    botas: { n: 'Botas de couro', d: 'A fome cai mais devagar. Também protege um pouco.', c: { couro: 3, corda: 1 }, p: 4 },
     chuva: { n: 'Coletor de chuva', d: 'Água à vontade na sua ilha. É o único lugar que enche o cantil.', c: { madeira: 6, fibra: 4, metal: 2 }, p: 8, m: 4 },
-    cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Chame daqui a jangada ou o navio, de onde ele estiver.', c: { madeira: 30, pedra: 20, fibra: 10 }, p: 6, m: 512 },
+    cais2: { n: 'Cais reforçado', d: 'Nível 2. Com lanternas e portal. Chame daqui a jangada ou o navio, de onde ele estiver.', c: { madeira: 30, pedra: 20, corda: 2 }, p: 6, m: 512 },
     cercado: { n: 'Cercado', d: 'Nível 1. Os animais ficam presos nele e a ilha passa a ter lugar para 12. Dois do mesmo tipo dão filhote.', c: { madeira: 30, fibra: 12 }, p: 8, m: 4096, fora: 1 },
     casco: { n: 'Casco reforçado', d: 'Nível 3. Mais veloz, aguenta mais batidas e vem com um baú de 20 quadrados para o saque.', c: { tabua: 20, metal: 12, barra: 4 }, p: 15 },
     leme: { n: 'Leme e proa', d: 'Nível 4. Vira mais depressa, anda ainda mais, é a mais resistente, leva 5 animais e o baú passa a ter 30 quadrados.', c: { tabua: 25, pano: 14, barra: 8, aco: 4, perola: 3 }, p: 22 },
@@ -192,7 +191,7 @@
     protege = f => Math.max(TETO_P, PROT.reduce((s, p, i) => s * p[roupa(f, i)], f.escudo ? .87 : 1) * (1 - bonusSoma(f, 'p') / 100));
   /* forja: o que ela faz, de quê e em quantos segundos cada uma. da: o que sai, quando não é o próprio nome. Trabalha uma de cada vez, até FILA_F guardadas entre as que esperam e as prontas (servidor/forno.js) */
   const FORNO = { barra: { c: { ferro: 2, madeira: 2 }, T: 60 }, sucata: { da: 'barra', c: { metal: 3, madeira: 2 }, T: 60 }, barrao: { c: { ouro: 2, madeira: 3 }, T: 90 }, aco: { c: { barra: 2, madeira: 5 }, T: 180 }, bala: { c: { barra: 1, madeira: 1 }, T: 30, q: 2 }, polvora: { c: { enxofre: 2, madeira: 1 }, T: 30, q: 2 }, prego: { c: { barra: 1 }, T: 20, q: 6 } }, FILA_F = 60;
-  const NOME_F = { barra: ['barra de ferro', 'barras de ferro'], barrao: ['barra de ouro', 'barras de ouro'], aco: ['placa de aço', 'placas de aço'], tabua: ['tábua', 'tábuas'], tbordo: ['tábua de bordo', 'tábuas de bordo'], bloco: ['bloco de pedra', 'blocos de pedra'], bala: ['bala de canhão', 'balas de canhão'], polvora: ['pólvora', 'pólvoras'], prego: ['prego', 'pregos'], la: ['lã', 'lãs'], queijo: ['queijo', 'queijos'], ovof: ['ovo frito', 'ovos fritos'], omelete: ['omelete', 'omeletes'], sopa: ['sopa', 'sopas'], jantar: ['prato com trufas', 'pratos com trufas'], torta: ['torta de abóbora', 'tortas de abóbora'], bolo: ['bolo', 'bolos'] };
+  const NOME_F = { barra: ['barra de ferro', 'barras de ferro'], barrao: ['barra de ouro', 'barras de ouro'], aco: ['placa de aço', 'placas de aço'], tabua: ['tábua', 'tábuas'], tbordo: ['tábua de bordo', 'tábuas de bordo'], bloco: ['bloco de pedra', 'blocos de pedra'], bala: ['bala de canhão', 'balas de canhão'], polvora: ['pólvora', 'pólvoras'], prego: ['prego', 'pregos'], corda: ['corda', 'cordas'], la: ['lã', 'lãs'], queijo: ['queijo', 'queijos'], ovof: ['ovo frito', 'ovos fritos'], omelete: ['omelete', 'omeletes'], sopa: ['sopa', 'sopas'], jantar: ['prato com trufas', 'pratos com trufas'], torta: ['torta de abóbora', 'tortas de abóbora'], bolo: ['bolo', 'bolos'] };
   /* oficinas: o que trabalha sozinho na ilha, com fila e tempo (servidor/forno.js). ob: qual construção é; R: receitas; fila: quantas cabem entre as que esperam e as prontas. Na conta do dono: c[k] */
   const OFICINA = { fn: { ob: 'forja', n: 'Forja', R: FORNO, fila: FILA_F }, cp: { ob: 'carp', n: 'Bancada de carpinteiro', fila: 120, R: { tabua: { c: { madeira: 1 }, T: 10 }, tbordo: { c: { bordo: 1 }, T: 180 } } }, pd: { ob: 'pedr', n: 'Bancada de pedra', fila: 120, R: { bloco: { c: { pedra: 3 }, T: 20 } } },
     // cozinha: na fogueira. As comidas estão em COME
@@ -252,8 +251,8 @@
   // jangada: quantos troncos e fibras para ficar pronta, e a ordem das melhorias (cada uma pede a anterior)
   const TRONCOS = 20, AMARRA = 8, NIVEIS = ['vela', 'casco', 'leme'], ANTES = { farol2: 'farol', farol3: 'farol2', farol4: 'farol3', farol5: 'farol4', cais3: 'cais2', cais4: 'cais3', cais5: 'cais4', cais6: 'cais5', cais7: 'cais6', cais8: 'cais7', cais9: 'cais8', cais10: 'cais9', cais11: 'cais10', cais12: 'cais11', cercado2: 'cercado', picareta2: 'picareta', picareta3: 'picareta2', machado2: 'machado', espada2: 'espada', armadura2: 'armadura', forja: 'mesa' }, podeNivel = (k, f, pronta) => { if (ANTES[k]) return !!f[ANTES[k]]; const i = NIVEIS.indexOf(k); return i < 0 || pronta && (!i || !!f[NIVEIS[i - 1]]); };
   // peças feitas na mesa ou no cais: do que são feitas
-  const FEITIO = { pano: { fibra: 4 } };
-  const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'enxada', 'pa', 'cantil', 'lanca', 'espada', 'arco', 'corda', 'vara', 'especial'], quadrados = f => f.mochila ? 30 : 20;
+  const FEITIO = { pano: { fibra: 4 }, corda: { fibra: 8 } };      // corda (30/12): item que junta 20 por quadrado; cada animal amarrado gasta uma, e ela volta quando ele é solto (gado.js)
+  const PILHA = 20, GOLES = 3, FERRA = ['machado', 'picareta', 'enxada', 'pa', 'cantil', 'lanca', 'espada', 'arco', 'vara', 'especial'], quadrados = f => f.mochila ? 30 : 20;
   const usados = (inv, f) => ITENS.reduce((s, k) => s + Math.ceil((inv[k] || 0) / PILHA), 0) + (f && f.eqn || 0);      // eqn: quadrados ocupados por equipamento (servidor/eqbase.js)
   const cabeMais = (inv, k, total, f) => max(0, total - usados(inv, f)) * PILHA + (PILHA - (inv[k] || 0) % PILHA) % PILHA;      // quantos deste item ainda entram
   /* ── missões e itens raros ── */
@@ -321,7 +320,7 @@
     // mt: o metal da peça (1 ferro, 2 obsidiana)
     capacetef: { f: 'cabeca', u: 220, nv: 2, v: 1, mt: 1 }, luvasf: { f: 'maos', u: 220, nv: 2, v: 1, mt: 1 }, calcaf: { f: 'pernas', u: 220, nv: 2, v: 1, mt: 1 }, botasf: { f: 'pes', u: 220, nv: 2, v: 1, mt: 1 },
     capaceteo: { f: 'cabeca', u: 360, nv: 3, v: 1, mt: 2 }, luvaso: { f: 'maos', u: 360, nv: 3, v: 1, mt: 2 }, calcao: { f: 'pernas', u: 360, nv: 3, v: 1, mt: 2 }, botaso: { f: 'pes', u: 360, nv: 3, v: 1, mt: 2 },
-    cantil: { f: 'cantil' }, corda: { f: 'corda' },
+    cantil: { f: 'cantil' },
     espfogo: { f: 'especial', u: 300, nv: 3 }, martelof: { f: 'especial', u: 280, nv: 3 }, sabre: { f: 'especial', u: 340, nv: 3 }, arpao: { f: 'especial', u: 300, nv: 3 }, adaga: { f: 'especial', u: 420, nv: 3 }, machadog: { f: 'especial', u: 280, nv: 3 }, lancav: { f: 'especial', u: 300, nv: 3 }, lamina: { f: 'especial', u: 360, nv: 4 } };
   /* armas especiais. d: dano em bicho e em gente; t: segundos de cada golpe (o comum é .54); al: metros a mais de alcance; m: moedas; r: itens raros; ef: o efeito que se mexe na arma (efeE, em jogo.js). O poder de cada uma está em servidor/especiais.js */
   const ESPEC = { espfogo: { d: [100, 46], t: .54, m: 1500, r: { meteoro: 3, po: 5 }, ef: 'fogo' }, martelof: { d: [125, 50], t: .85, m: 1500, r: { coracao: 1 }, ef: 'fogo' }, sabre: { d: [92, 46], t: .42, m: 1200, r: { bussola: 1 }, ef: 'fantasma' }, arpao: { d: [98, 44], t: .60, al: 1.3, m: 1200, r: { olho: 1 }, ef: 'agua' }, adaga: { d: [58, 30], t: .32, m: 1000, r: { presa: 1 }, ef: 'gelo' }, machadog: { d: [118, 50], t: .68, m: 1200, r: { garra: 1 }, ef: 'raio' }, lancav: { d: [78, 38], t: .54, al: .6, m: 1000, r: { veneno: 1 }, ef: 'veneno' }, lamina: { d: [135, 56], t: .54, m: 2500, r: { negra: 1 }, ef: 'fumaca' } }, ESPK = Object.keys(ESPEC);

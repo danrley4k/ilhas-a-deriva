@@ -34,12 +34,12 @@ module.exports = {
       if (hypot(s.tx - s.x, s.tz - s.z) < 1.2 || (s.em -= dt) < 0) { s.em = 6 + random() * 9; const a = s.il ? atan2(s.z - s.il.z, s.x - s.il.x) + (random() - .5) * .9 : random() * 6.28, l = s.il ? this.lugarPeixe(s.il, a) : [s.x + cos(a) * 26, s.z + sin(a) * 26]; if (l) { s.tx = l[0]; s.tz = l[1]; } }
       let dx = s.tx - s.x, dz = s.tz - s.z, l = hypot(dx, dz) || 1; dx = dx / l + fx * 3.2; dz = dz / l + fz * 3.2; l = hypot(dx, dz) || 1; const alvo = s.p > .12 ? 1.2 + 4.2 * s.p : s.il ? .55 : 1.5; s.v += (alvo - s.v) * (1 - exp(-dt * (alvo > s.v ? 5 : .9))); s.y += M.dif(s.y, atan2(dx, dz)) * (1 - exp(-dt * (s.p > .12 ? 6 : 1.4)));
       // nunca vai para a areia: no raso ele escorre de lado, pela praia
-      const lim = s.il ? RAZO : -5; for (const g of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, PI]) { const y = s.y + g, x = s.x + sin(y) * s.v * dt, z = s.z + cos(y) * s.v * dt; if (this.alt(x + sin(y) * 1.1, z + cos(y) * 1.1) < lim && this.livreP(x, z)) { if (g) s.y += g * min(1, dt * 7); s.x = x; s.z = z; break; } if (g === PI) { s.tx = s.x; s.tz = s.z; } }
+      const lim = s.il ? RAZO : -5; for (const g of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, PI]) { const y = s.y + g, x = s.x + sin(y) * s.v * dt, z = s.z + cos(y) * s.v * dt; if (this.alt(x + sin(y) * 1.1, z + cos(y) * 1.1) < lim && this.livrePx(x, z)) { if (g) s.y += g * min(1, dt * 7); s.x = x; s.z = z; break; } if (g === PI) { s.tx = s.x; s.tz = s.z; } }
       if (s.viv !== (1 << s.n) - 1 && (s.volta -= dt) < 0) { s.volta = VOLTA_P; for (let i = 0; i < s.n; i++) if (!(s.viv & 1 << i)) { s.viv |= 1 << i; break; } }
     }
   },
   naAguaP(j) { if (!j.d || j.modo === 1) return false; const y = j.d[2]; return j.modo === 2 || this.alt(j.x, j.z) < -.25 && y < -.1 && !this.noConves(j.x, j.z); },
-  livreP(x, z) { return !(this.nv.f && hypot(x - M.NAVIO.x, z - M.NAVIO.z) < 24); },
+  livrePx(x, z) { return !(this.nv.f && hypot(x - M.NAVIO.x, z - M.NAVIO.z) < 24); },
   fotoPeixes() {
     if (!this.pxs || !this.pxs.size) { for (const j of this.js.values()) if (j.pxN) { j.pxN = 0; manda(j, { t: 'px', l: [] }); } return; }
     for (const j of this.js.values()) { const l = []; for (const s of this.pxs.values()) { const d = hypot(s.x - j.x, s.z - j.z); if (d < VE_P) l.push([d, s]); } l.sort((a, b) => a[0] - b[0]); l.length = min(l.length, 3); if (l.length || j.pxN) manda(j, { t: 'px', l: l.map(([, s]) => [s.id, M.PXS.indexOf(s.k), r2(s.x), r2(s.z), r2(s.y), s.viv, r2(s.p), r2(s.v)]) }); j.pxN = l.length; }

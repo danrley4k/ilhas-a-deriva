@@ -1,8 +1,10 @@
 {
-  "id": "2026-12-30-caixas",
+  "id": "2026-12-30-corda",
   "t": [
-    "Arrumado: os baús do tesouro das ilhas voltaram a abrir",
-    "A fogueira agora gasta madeira: cabem 20, e cada uma queima 6 minutos",
-    "Sem madeira ela apaga, e o que estava assando espera. Chegue perto e ponha mais para acender"
+    "Corda agora é um item: junta 20 por quadrado, e você pode fazer quantas quiser na bancada",
+    "Cada animal amarrado usa uma corda, e ela volta quando você solta. Dá para puxar até 4 animais de uma vez",
+    "Colete, calça e botas de couro, arco, vara e o cais nível 2 agora usam corda",
+    "Dá para ter vários cantis: cada um guarda 3 goles. Ao morrer, o cantil também pode cair",
+    "Arrumado: os baús do tesouro das ilhas voltaram a abrir"
   ]
 }

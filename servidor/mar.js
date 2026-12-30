@@ -430,7 +430,7 @@ class Mar {
         c.inv[d.k]--; b.f = min(100, b.f + H.f); b.s = min(100, b.s + H.s); if (b.v < mx) { b.v = min(mx, b.v + H.v); this.vidaMudou(j); } this.mostraCorpo(j); this.mudou(j); return;
       }
       case 'ag': {                                                  // beber no coletor de chuva de qualquer ilha
-        if (!pe) return; for (const il of this.ils) if (il.conta && il.conta.feitos.chuva && perto(il.x + M.lugarDe(il.conta.mv, 'chuva')[0], il.z + M.lugarDe(il.conta.mv, 'chuva')[1], 3.8)) { c.corpo.s = 100; if (c.feitos.cantil && il === casa) { c.agua = M.GOLES; this.mudou(j); } return this.mostraCorpo(j); } return;
+        if (!pe) return; for (const il of this.ils) if (il.conta && il.conta.feitos.chuva && perto(il.x + M.lugarDe(il.conta.mv, 'chuva')[0], il.z + M.lugarDe(il.conta.mv, 'chuva')[1], 3.8)) { c.corpo.s = 100; if (c.feitos.cantil && il === casa) { c.agua = M.GOLES * c.eq.filter(e => e.k === 'cantil').length; this.mudou(j); } return this.mostraCorpo(j); } return;
       }
       case 'bk': { const b = c.corpo; if (!c.feitos.cantil || !((c.agua | 0) > 0) || b.s > 97) return this.mudou(j); c.agua--; b.s = min(100, b.s + 35); this.mostraCorpo(j); this.mudou(j); return; }
       case 'x': return this.arromba(j, d.i, d.b);
