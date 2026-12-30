@@ -1,10 +1,5 @@
 [
 {
-"n": "0.8.8",
-"d": "29/12",
-"t": "Ultra: nuvens muito mais reais, com o contorno aceso pelo sol e pela lua, sol e lua novos, noite mais bonita. A onda quebra, vira espuma, sobe na areia e se desfaz. Mais leve também."
-},
-{
 "n": "0.8.9",
 "d": "29/12",
 "t": "Coqueiros novos na Ultra, folha por folha, com a sombra da palma no chão. A onda agora vai até o fim da areia. Sombras mais firmes. A Ultra anda no ritmo da tela."
@@ -198,5 +193,10 @@
 "n": "0.42.0",
 "d": "30/12",
 "t": "Nas bordas lisas agora dá para escolher 2x, que pesa menos."
+},
+{
+"n": "0.43.0",
+"d": "30/12",
+"t": "As árvores e plantas agora trocam de modelo suavemente, sem pular."
 }
 ]
