@@ -1,10 +1,11 @@
 {
-  "id": "2026-12-30-cadeado",
+  "id": "2026-12-30-pocas",
   "t": [
-    "Cadeado na mochila: o que você trancar não vai para o baú",
-    "Guardar tudo agora leva tudo: ferramentas, cantil, corda, sementes e mudas. Tranque o que quer manter com você",
-    "Para trancar vários de uma vez, toque no cadeado no alto da janela",
-    "Painel do animal: fome, sede e vida mudam de 1 em 1%, e a vida baixa na hora do golpe",
-    "Arrumado: dá para pegar o leme da jangada ou do navio de quem mora com você"
+    "Os animais agora bebem nas poças que a chuva deixa no chão, e elas vão secando depois que a chuva para",
+    "Chove menos: mais ou menos uma chuva por hora. A grama comida demora mais para voltar",
+    "Atenção: sem comida e água, um animal morre em 6 horas, com você dentro ou fora do jogo. No calor, ou com muitos juntos, é mais rápido",
+    "Árvore plantada também morre com 6 horas sem água",
+    "O balde fica sozinho na mão, derrama de verdade, e a terra molhada fica mais escura",
+    "Com o cantil, você bebe no coletor usando o cantil"
   ]
 }
