@@ -102,6 +102,14 @@ function poeIt(st,k){const b=bcDe(st),le=temLenha(st)&&k=='madeira';if(b.s.inclu
 function tiraIt(st,k){const b=bcDe(st);b.s=b.s.filter(i=>i!=k);b.r='';SOM.fibra();pintaB(st)}
 const custoJ=()=>{const m=pronta()?TRONCOS:TRONCOS-J.troncos,c={fibra:AMARRA};return m>0?{madeira:m,...c}:c};
 function qualB(st,op){const b=bcDe(st);if(b.r){const c=custoB(st,b.r);if(c&&!Object.keys(c).every(i=>b.s.includes(i))||!c&&b.s.length)b.r=''}return b.v=b.r||(b.s.length&&op.length?op[0].k:'')}
+const TMI=Mundo.MI;
+const DMI=Object.keys(TMI);
+const RARO=Mundo.RAROS;
+const MSN={fruta:['fruta','frutas'],assada:['carne','carnes'],animal:['animal','animais'],caranguejo:['caranguejo','caranguejos'],lobo:['lobo','lobos'],cobra:['cobra','cobras'],urso:['urso','ursos'],chefe:['chefe','chefes'],bicho:['monstro','monstros'],caixa:['caixa','caixas'],flecha:['flecha','flechas'],peixe:['peixe','peixes']};
+const MSI={peixe:'sardinha',animal:'pata',lobo:'pata',urso:'pata',chefe:'coroa',bicho:'caveira',caixa:'bau'};
+const MSO={c:{madeira:'Gravetos e árvores',pedra:'Pedras do chão e rochas',fibra:'Arbustos e palmeiras',fruta:'Arbustos',coco:'Palmeiras derrubadas',metal:'Caixas, pedra negra e piratas',perola:'Caixas e chefes',couro:'Animais, lobos e ursos',ferro:'Ilhas do tesouro, com picareta de ferro',ouro:'Ilha Gelada e Vulcão Negro',obsidiana:'Vulcão Negro, com picareta de ouro',caixa:'Ilhas do tesouro',milho:'Na sua horta',mandioca:'Na sua horta',melancia:'Na sua horta',abobora:'Na sua horta',cenoura:'Na sua horta ou nas ilhas do tesouro',batata:'Na sua horta ou nas ilhas do tesouro',peixe:'Praia, cais ou jangada, com a vara',atum:'Mar fundo, longe das ilhas'},
+  m:{animal:'Qualquer animal sem dono, nas ilhas do tesouro',caranguejo:'Ilhas do tesouro',lobo:'Ilha da Mata, menos as fáceis',cobra:'Praia do Naufrágio, menos as fáceis',urso:'Ilha Gelada',chefe:'Rei caranguejo, polvo, capitão ou evento',bicho:'Qualquer um vale'},f:{tabua:'Na bancada de carpinteiro',pano:'Na bancada',flecha:'Na bancada',assada:'Na fogueira',barra:'Na forja, com minério de ferro',aco:'Na forja, com barras de ferro'}};
+const textoMis=q=>(q.a=='caixa'?'Abra ':q.a=='peixe'||PEIXE[q.a]?'Pesque ':q.t=='c'?'Colete ':q.t=='m'?q.a=='animal'?'Cace ':'Derrote ':q.a=='assada'?'Asse ':q.a=='barra'?'Derreta ':'Faça ')+(MSN[q.a]?q.m+' '+MSN[q.a][q.m!=1?1:0]:nomeN(q.a,q.m));
 const comumE=k=>J.eq.find(e=>e.k==k&&!e.r&&inteiroE(e));
 const mlE=k=>NRO[k]?` Na bigorna, com ${Object.entries(Mundo.melhoraEq(k,0).c).map(([i,n])=>nomeN(i,n)).join(' e ')}, vira ${NRO[k][1]}. Depois, com panos, ouro e moedas, ${NRO[k][2]}.`:` ${FEMI.test(OBRAS[k].n)?'A':'O'} incomum dura ${Mundo.durMax(k,1)} e é ${FEMI.test(OBRAS[k].n)?'feita da':'feito do'} comum, na bigorna, com ${Object.entries(Mundo.melhoraEq(k,0).c).map(([i,n])=>nomeN(i,n)).join(' e ')}.`;
 const NOMO={mesa:'bancada',carp:'bancada de carpinteiro',pedr:'bancada de pedra',forja:'forja'};
@@ -223,6 +231,7 @@ const semTodos=()=>le('ilhas-sem')!='0';
 const vaziosPerto=o=>{const I=area;return I?[o,...I.co.filter(q=>q!==o&&COISAS[q.k].horta&&!q.p&&hypot(I.x+q.x-PL.x,I.z+q.z-PL.z)<6.5)]:[o]};
 function planta_(k){const o=SEMO;if(o.cv){const cv=o.cv;if(estado=='sem')abre(null);manda({a:'pm',k,x:r2(cv.x),z:r2(cv.z)});PL.yaw=atan2(cv.x-PL.x,cv.z-PL.z);comecaTarefa('muda',{p:{x:cv.x,y:PL.y,z:cv.z}});return}const l=vaziosPerto(o).slice(0,semTodos()?(J.sem||{})[k]|0:1);for(const q of l)manda({a:'pl',id:q.id,s:k});SOM.fibra();if(estado=='sem')abre(null);if(area&&!PL.bordo){PL.yaw=atan2(area.x+o.x-PL.x,area.z+o.z-PL.z);comecaTarefa('semeia',{i:0,k})}}
 function abreSem(o){SEMO=o;const l=(o.cv?TMU:Object.keys(PLANTA)).filter(k=>(J.sem||{})[k]>0);if(l.length==1){planta_(l[0]);return}abre('sem');pintaSem()}
+const kgT=v=>v<1?round(v*1000)+' g':v.toFixed(1).replace('.',',')+' kg';
 let IR=null;
 const moram_=()=>J.mr?J.mr.l.length:1;
 const junto_=n=>!!grNome(n)||!!(J.mr&&J.mr.l.some(o=>o[1]===n));

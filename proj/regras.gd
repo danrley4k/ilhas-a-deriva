@@ -1,7 +1,7 @@
 class_name Regras extends Node
 # as regras de criar e construir: roda o código do jogo do navegador (js/regras_.js, com a ponte js/regras.js) em um motor só dele, em outra linha. Entra o que mudou no jogo e o que a pessoa fez; sai o que a janela mostra (oficio.gd), o que o modo construir mostra (construir.gd) e o que aconteceu (pedidos ao servidor, avisos, sons)
 var jogo;var th:Thread=null;var sem:=Semaphore.new();var mu:=Mutex.new();var fila:=[];var prontos:=[];var fim:=false;var ok:=true
-var voo:=0;var suja:=false;var visto:={};var tP:=0.0;var tE:=-1.0;var us:=0;var obra:=false;var tO:=0.0
+var voo:=0;var suja:=false;var visto:={};var tP:=0.0;var tE:=-1.0;var us:=0;var obra:=false;var tO:=0.0;var tMi:=0
 func liga()->void:
 	if th==null and Oficina.tem():
 		th=Thread.new();th.start(roda,Thread.PRIORITY_NORMAL)
@@ -36,6 +36,7 @@ func _process(dt:float)->void:
 	# a primeira vez leva um instante: fica pronto antes de a pessoa abrir
 	if tE<0:tE=0.0
 	elif th==null:tE+=dt;if tE>6 and jogo.minha>=0:liga()
+	if jogo.cr.ab and jogo.cr.v.get("a")=="mism" and Time.get_ticks_msec()-tMi>1000:tMi=Time.get_ticks_msec();if voo==0 and jogo.J.get("mi",[]).any(func(q):return not q is Array and q>=0):visto.erase("J");suja=true
 	if suja and voo==0 and(jogo.cr.ab or obra):suja=false;faz()
 	if obra:
 		tO-=dt;if tO<=0 and voo==0:tO=.07;faz(["passo"])
@@ -67,16 +68,19 @@ func efeito(f:Array)->void:
 			var k={"ilhas-sem":"sem","ilhas-dcava":"dcava"}.get(f[1],"");if k!="":jogo.cfg[k]=f[2]!=null and str(f[2])!="0" if k=="dcava" else str(f[2])!="0";jogo.guarda()
 		"tr":jogo.M.L[int(f[1])].trs=f[2]
 		"fer":jogo.co.pega_fer(str(f[1]))
+		"rar":jogo.ui.raro(str(f[1]),str(f[2]))
 		"j":jogo.ui.avisa(str(f[1]),str(f[2]),5.0)
 		"erro":printerr("regras: ",f[1])
 # ───────── o que as regras precisam saber: só vai de novo o que mudou
-const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se","jv","ve","lj"]
+const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se","jv","ve","lj","az","pz"]
 func conta(tudo:bool)->Dictionary:
 	var p:Vector3=jogo.pos;var br=jogo.br;var e={"pl":[p.x,p.y,p.z,1 if br.bordo or br.pil or br.sb else 0,1 if jogo.nada else 0,jogo.yaw],"cy":jogo.cy,"tq":1 if jogo.ui.toque else 0}
 	if not jogo.ui.toque and obra:e.merge(camera());var q=jogo.get_viewport().get_mouse_position();var s=jogo.get_viewport().get_visible_rect().size;e.rato=[q.x/s.x*2-1,1-q.y/s.y*2]
 	if not is_same(visto.get("J"),jogo.J) or visto.get("inv")!=jogo.J.get("inv",{}).hash():
 		visto.J=jogo.J;visto.inv=jogo.J.get("inv",{}).hash();var d={}
 		for k in CHJ:if jogo.J.get(k)!=null:d[k]=jogo.J[k]
+		# a espera da próxima missão chega em tempo que falta: conta desde que chegou
+		if jogo.J.get("mi") is Array:var pas=Time.get_ticks_msec()-jogo.miT;d.mi=jogo.J.mi.map(func(q):return q if q is Array or q<0 else maxf(0,q-pas))
 		e.J=d
 	var I=jogo.M.L[jogo.minha] if jogo.minha>=0 and jogo.M.L[jogo.minha].m else null
 	if I==null:

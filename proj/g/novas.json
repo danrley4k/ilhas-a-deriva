@@ -1,10 +1,5 @@
 [
 {
-"n": "0.3.3",
-"d": "28/12",
-"t": "Mais leve no celular: a nitidez agora se ajusta sozinha, igual ao navegador."
-},
-{
 "n": "0.3.4",
 "d": "29/12",
 "t": "Medidor completo, com a lista das quedas. Distância de renderização para regular no menu."
@@ -198,5 +193,10 @@
 "n": "0.18.0",
 "d": "30/12",
 "t": "O Navio Mercante chegou ao aplicativo: loja, comida, Pó de Estrela, venda, tripulação e o Mestre Bigorna, que conserta, aprimora e forja armas especiais"
+},
+{
+"n": "0.19.0",
+"d": "30/12",
+"t": "Mapa pequeno e mapa grande do mar, o barco vai sozinho ate a ilha marcada, ilhas de evento, vigia do farol e as missoes"
 }
 ]

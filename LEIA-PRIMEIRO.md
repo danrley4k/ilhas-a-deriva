@@ -337,6 +337,14 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 **Queda de 120 para 50 perto da casa (0.4.0, corrigida na 0.4.1):** `load()` de um material que ninguém usava, chamado em todo quadro: o Godot solta o recurso e lê o arquivo de novo. **Regra: nada de `load()` em código que roda todo quadro; guardar em variável.** Achado com `ferramentas/teste/casas/grade.sh`, que mede o tempo do código em cada ponto da ilha: rodar antes de publicar coisa nova.
 
+**Mapa, navegação automática e missões (0.19.0, 30/12):**
+
+- `mapa.gd` (`main.mp`): o mapinha, o mapa grande (tecla M ou toque no mapinha), o destino, a vigia do farol (`vg`), os navios piratas (`nvp`), as ilhas de evento (`ev`, e `d.ev` no `mar`) e onde estão amigos e grupo (`amp`, `ams`, `gr`). O que cada ilha tem vem de `g/mapa.json`, feito por `ferramentas/js.sh`.
+- O mapinha é pintado em uma folha à parte (`sv`, um SubViewport), até 15 vezes por segundo e só quando algo muda. Na tela vai uma figura só. O desenho de cada ilha sai do relevo (`carimbo`), em outra linha, uma vez por tipo de ilha.
+- Barco que vai sozinho: `vai_so(I)` marca o destino e `rota()` procura o caminho (A* em grade de 14 m) em outra linha; `leme(dt,f,s)` devolve o que o leme faz e é chamado em `main.anda()`. Mexer no controle devolve o leme. Funciona com janela aberta.
+- Missões, itens raros e peixes: `telaMis()` em `js/regras.js`, desenhada pela lista de `oficio.gd` (`hd`: etiqueta e prêmio em cima do cartão; `pt`: "3 de 10"; `li:2`: linha com um número à direita; `c3`: três colunas). Botão `misB` (tecla J), com o número de prontas. `main.mis_mudou()` conta as prontas e mostra o avanço; `ui.raro()` é a faixa de item raro.
+- Não visto: a vigia do farol com inimigo de verdade, receber uma missão pronta e amigos no mapa (faltam os botões de adicionar, na 0.20.0).
+
 **Regra do dono (28/12): "a placa não gastar nada à toa".** Combinado para a parte 4: casa em pedaços; móveis e baús de cada andar juntos com o andar, e só desenhados quando dá para ver (dentro, perto da escada, ou de fora e perto); piso desenhado antes da terra; capim embaixo do piso removido. Ainda à toa hoje: 10% do chão fica tão fundo que a água esconde.
 
 **Mergulho (pedido do dono, 29/12, para depois dos barcos):** botão de mergulhar, barra de fôlego contada no servidor, câmera e cor de fundo do mar, algo para achar lá embaixo, tubarão pega quem mergulha. Vale para o navegador também.
@@ -346,12 +354,12 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 **Falta:** o resto do jogo, uma atualização por parte (APK novo só quando o item 5b pedir):
 
 1. ~~Entrar no servidor de verdade.~~
-2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, minimapa e mapa grande. Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
+2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, ~~minimapa e mapa grande~~ (0.19.0). Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
 3. **Sobreviver.** Vida, fome, sede, árvores e pedras, itens no chão, mochila, equipar, criar, bancadas, forja, fogueira, baú.
 4. **A ilha da pessoa.** ~~Casa com andares, portas, móveis, cerca, plantação, farol, cais, muralha, animais~~ (ver, ouvir e andar; construir e mexer ainda não), cavar.
 5. **Barcos.** ~~Jangada e navio do nível 1 ao 20, leme, cabine e porão, vagas do píer, leme do amigo~~ (0.7.0), ~~canhões, estrago, naufrágio, evoluir~~ (0.17.0). Falta o que está em "Falta nos barcos".
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
-7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.
+7. **Gente e progresso.** ~~Conversa, missões, Navio Mercante, pesca~~, amigos, grupo, morar junto, ranking, tutorial, ajuda, novidades, painel do dono.
 8. **Fechar.** Todos os sons, vida pequena e partículas, revisão das três qualidades.
 
 Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele. Até lá os dois convivem no mesmo servidor.

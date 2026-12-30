@@ -174,7 +174,7 @@ func lista(q:Rect2)->void:
 		var nn=int(v.dg[1]);var g_=4.0;var cl=10 if q.size.x<560 else nn;var w_=(q.size.x-g_*(cl-1))/cl;var hd=24.0 if not bai() else 20.0;for i in nn:fx.append({"tp":"dg","r":Rect2(q.position.x+(i%cl)*(w_+g_),y0+(i/cl)*(hd+4),w_,hd),"t":str(i+1),"e":2 if i<int(v.dg[0]) else 1 if i==int(v.dg[0]) else 0})
 		y0+=ceili(nn/float(cl))*(hd+4)+4
 	var y=tex(fx,u.fr,v.f,14.0 if not bai() else 12.5,Vector2(q.position.x,y0),q.size.x,TX)+(8 if v.f!="" else 0);rol=Rect2(q.position.x,y,q.size.x,q.end.y-y);if v.vz!="":tex(rl,u.fr,v.vz,14.0,Vector2(10,10),rol.size.x-20,Color(TX,.8),4,true);return
-	var n=1 if rol.size.x<600 else 2;var g=8.0;var w=(rol.size.x-4-g*(n-1))/n;var Y=0.0
+	var n=1 if rol.size.x<600 else 3 if v.get("c3") else 2;var g=8.0;var w=(rol.size.x-4-g*(n-1))/n;var Y=0.0
 	var ini=0
 	# o primeiro de todos pode tomar a largura inteira
 	if v.l.size() and v.l[0].get("la"):
@@ -195,11 +195,18 @@ func custo_h(c:Array,w:float)->int:
 func cartao(o:Dictionary,w:float)->Dictionary:
 	var u=ui();var L=[]
 	# em linha (a loja): o botão fica do lado, e cabem mais coisas na tela
+	if o.get("li")==2:
+		var k=40.0 if not bai() else 32.0;var X=k+23;var wn=u.larg(u.fb,str(int(o.q)),19)+22;var ap=.6 if o.qb else 1.0;var y=tex(L,u.fb,o.n,15.5 if not bai() else 14.0,Vector2(X,8),w-X-wn,Color(AR,ap),2,false,1.2);y=tex(L,u.fr,o.s,12.5 if not bai() else 11.5,Vector2(X,y+1),w-X-wn,Color(TX,.88*ap),6,false,1.28)+9;var h=maxf(y,k+16)
+		L.append({"tp":"ic","r":Rect2(12,h/2-k/2,k,k),"i":o.i,"o":.35 if o.qb else 1.0});L.append({"tp":"tx","r":Rect2(w-wn+8,h/2-12,wn-20,24),"f":u.fb,"l":[str(int(o.q))],"z":19.0,"c":Color("ffd23f") if not o.qb else Color(TX,.5),"m":true,"e":24.0});return {"l":L,"h":h}
 	if o.get("li"):
 		var k=40.0 if not bai() else 34.0;var wb=92.0;var X=k+23;var y=tex(L,u.fb,o.n,15.5 if not bai() else 14.5,Vector2(X,8),w-X-wb-16,TX,2,false,1.16);y=tex(L,u.fr,o.s,12.5,Vector2(X,y+1),w-X-wb-16,Color(TX,.85),3,false,1.22)+9;var h=maxf(y,58);L.append({"tp":"ic","r":Rect2(12,h/2-k/2,k,k),"i":o.i,"o":.5 if o.get("qb") else 1.0});var b=o.bt[0];L.append({"tp":"bc","r":Rect2(w-wb-8,h/2-22,wb,44),"l":[b[0]],"cu":b[3],"nc":1,"e":int(b[2]),"ac":b[1].split(":") if b[1]!="" else null,"nao":b[4]});return {"l":L,"h":h}
-	var ic=44.0 if not bai() else 36.0;var x=14+ic+10;var i=str(o.get("i","")) if not o.has("e") else Coleta.ico_e({"k":o.e[0],"r":int(o.e[1])});L.append({"tp":"ic","r":Rect2(12,11,ic,ic),"i":i,"o":.5 if o.get("qb") else 1.0});var y=tex(L,u.fb,o.n,16.0,Vector2(x,8),w-x-10,TX,2,false,1.2)
-	y=tex(L,u.fr,o.s,13.0,Vector2(x,y+1),w-x-10,Color(TX,.85),4,false,1.25);if o.has("p"):L.append({"tp":"us","r":Rect2(x,y+5,w-x-12,7),"p":float(o.p[0]),"c":int(o.p[1])});y+=14
-	y=maxf(y,11+ic)+8;var n=o.bt.size();if n==0:return {"l":L,"h":y+4}
+	# a etiqueta da dificuldade e o prêmio, em cima (missões)
+	var Y0=0.0;if o.has("hd"):
+		var wt=u.larg(u.fb,o.hd[0],13.5)+22;Y0=30.0;L.append({"tp":"cx","r":Rect2(12,10,wt,24),"c":Color(str(o.hd[1])),"ra":9.0});L.append({"tp":"tx","r":Rect2(12,13,wt,18),"f":u.fb,"l":[o.hd[0]],"z":13.5,"c":Color("06303f"),"m":true,"e":18.0});var X=w-12.0;for e in([["r_po",o.hd[3]]] if o.hd[3] else[])+[["moeda",o.hd[2]]]:var t=str(int(e[1]));var z=u.larg(u.fb,t,15);X-=z;L.append({"tp":"tx","r":Rect2(X,13,z+2,18),"f":u.fb,"l":[t],"z":15.0,"c":TX,"m":false,"e":18.0});X-=25;L.append({"tp":"ic","r":Rect2(X,11.5,21,21),"i":e[0]});X-=7
+	var ic=44.0 if not bai() else 36.0;var x=14+ic+10;var i=str(o.get("i","")) if not o.has("e") else Coleta.ico_e({"k":o.e[0],"r":int(o.e[1])});L.append({"tp":"ic","r":Rect2(12,11+Y0,ic,ic),"i":i,"o":.5 if o.get("qb") else 1.0});var y=tex(L,u.fb,o.n,16.0,Vector2(x,8+Y0),w-x-10,TX,2,false,1.2)
+	y=tex(L,u.fr,o.s,13.0,Vector2(x,y+1),w-x-10,Color(TX,.85),4,false,1.25);var wq=u.larg(u.fb,o.pt,13)+9 if o.has("pt") else 0.0;if o.has("pt"):y=maxf(y,11+Y0+ic)+4;x=12;L.append({"tp":"tx","r":Rect2(w-wq-3,y,wq,17),"f":u.fb,"l":[o.pt],"z":13.0,"c":TX,"m":false,"e":17.0})
+	if o.has("p"):L.append({"tp":"us","r":Rect2(x,y+5,w-x-12-wq,7),"p":float(o.p[0]),"c":int(o.p[1])});y+=14
+	y=maxf(y,11+Y0+ic)+8;var n=o.bt.size();if n==0:return {"l":L,"h":y+4}
 	var wb=(w-24-8*(n-1))/n;var hb=38.0;var M=[]
 	for b in o.bt:var ls=lin(u.fb,b[0],14.5,wb-14);var lc=custo_h(b[3],wb-12);M.append([ls,lc]);hb=maxf(hb,10+ls.size()*16.7+(lc*19+2 if lc else 0))
 	for k in n:var b=o.bt[k];L.append({"tp":"bc","r":Rect2(12+k*(wb+8),y,wb,hb),"l":M[k][0],"cu":b[3],"nc":M[k][1],"e":int(b[2]),"ac":b[1].split(":") if b[1]!="" else null,"nao":b[4]})
