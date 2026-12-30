@@ -1,12 +1,12 @@
 {
- "n": 560,
- "nome": "0.43.0",
+ "n": 561,
+ "nome": "0.44.0",
  "base": 5,
- "arq": "pacotes/560.pck",
- "tam": 25149644,
- "sha": "5fb3a308e2fba52d658f8e7df706a5366f53eca784e3d03e93e33be3aefd1309",
- "ass": "uS1qmTPW7XdXqzDTU0VZmBqoZprUvybImI79l36cb9zDIDPQY0nD3E5G3yOwpyL61TE479vVBhPERzqp7nVZ1IkXZ+4ehn2UBVsksRgxU+f5RwMoTykNL/esI/GMOP2GSbl+8vNjHpnqI78OpBeSNOEkkuEAKSnFWGuhbD35rtnjD7PHNimNyZzE+5A6X4ktNcSCKJJuOuZn/oED5BKDRcqRpzN25//FZ+rjCefWLSLrCD9M+YZAxWLccoIiOcjB6/+wZP+76aQDYqHujuaNEsFKnjN2hDkHz0T6ZzcTprtvf4vTaQkxhByIDhgKBY9eYp8rpMVwBfm0bfCaSULo/g==",
+ "arq": "pacotes/561.pck",
+ "tam": 25153396,
+ "sha": "5a48d9aab11d0a348489f5f196c9dc4eb1bc7b547114a016e0f22dc37d35d5b8",
+ "ass": "jV8pthooHRuA6TgvvTgFcbdJunOVRcob01HVF9U919PqWFwEczM87uMA4okB8jR0Xi++gdgLoyJWS19rF9Bgd1iAS81qUox8zBqgghcsrfLhixz1cOL+h//pKfaNt56SRNENB2vTomhsQatn1eMLd2RijWgPqs+HVwmiwXGR7vlWVFmljG480Qm28q/hhSy5dfULGrFiydWFNh3I7wZIAf6k82MZEp/9b+SsD6VXAEtzG/3P4a8Ix0gukk1cO3o+6+HShz556my8Y34vlablMbmrqPVf/3WASvkRlfq3fNfhs20OBaFCDvtXndk152w0xZ/i1qCESbWC9UZCC6WCtw==",
  "p": 74,
  "livre": true,
- "txt": "As árvores e plantas agora trocam de modelo suavemente, sem pular."
+ "txt": "Perto das casas, o jogo deixa de desenhar o que está escondido atrás das paredes."
 }
