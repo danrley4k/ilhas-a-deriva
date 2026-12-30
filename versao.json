@@ -1,12 +1,12 @@
 {
- "n": 571,
- "nome": "0.54.0",
+ "n": 572,
+ "nome": "0.55.0",
  "base": 5,
- "arq": "pacotes/571.pck",
- "tam": 25183116,
- "sha": "efeb13ed8f2906d4a09be130d3634fb86ad8da756fa8471a08b9b8d37fdc526c",
- "ass": "j07KsZPCze4o68xMW1k/vZbWo2ZfNDr81kL7jt8xNJX1Vgp09lMMTHgiXAupljJUyx0qY+Rp8seeIHHTM9vMBpK7SXzF9+xsp+j88KZ4vJoztlODcwey4Ay38R9qbkAcrIXs5eTUP1YKXzSTdD9a9zS+li6wn3+CMJ7DCYE9/GDuSwB+B+BV6CfEmH5riokIPbNJ3NkP9PrKNfxZmsPiuiVK0wp7U37x7GwPHJlE5MGYwAAVaWRcPe4pXdwMsnrQ5JWjDf5CPn+g0GenuiCFMoPBhvKGlknbrohgkTfHibK7kQ34xWLSysfIA7SY7qMSGm4ZEc2wimai87kAyyyR9g==",
+ "arq": "pacotes/572.pck",
+ "tam": 25182924,
+ "sha": "27b55519796e9b5594f28865f3539e4069d9bb5380b788d60da2783a9021f10d",
+ "ass": "mcn3jIQVmT31ozqmBZyHzw1AJhA1wG51NQP96ecVdyCGqZMwVxq9T4aNcItDQrRXbGdup0it0CkgxUjVquK64n+Vn6F/YF9z6iFnk4eum65EpdUhrb4CJ4qZnKxRcomIs1PXEgttRCPL6X/M8yEG0eCsCYq0qzL7b4QSiQUyxGDsOHfUAj3iVWi4AJqsrmjUTnynPQ2WIr5qN0ZJq5j2AMXP0RFmweDpHgkppE1vtgKzx4dZABZbpTK3x/FPoxDN0oeOXpO4/CKvEosk/xVOWqJ0j/9+uY5meEud91vQhBIdQpKjsksu1U54nolH/rQK4RUXx0OlyC6xY2sjjgTCPg==",
  "p": 74,
  "livre": true,
- "txt": "Baús por nível, com quadrados iguais aos da mochila"
+ "txt": "Arrumado: dá para pegar o leme do barco de quem mora com você"
 }
