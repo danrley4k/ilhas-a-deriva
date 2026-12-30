@@ -30,13 +30,14 @@ func perto_():
 		var f=(dx*fx+dz*fz)/maxf(d,.01);if f<.94 and d>3:continue
 		var q=d*(3-f*2);if q<md:md=q;m={"m":{"a":"ar","g":a.id},"o":a,"h":a.y+.5}
 	return m
+func recarga()->float:return 1.02/(1.0+Coleta.bn_v(jogo.co.F(),"arco","a")/100.0)
 func puxa(alvo:Dictionary,yaw:float,cd:float)->void:
 	var co=jogo.co;jogo.golpe=0.0;jogo.pega=-1.0;co.gn="arco";co.gT=.8;co.ferG="arco";co.guard=2.2;co.mart=-1.0;co.bateu=false;co.soou=true;co.cd=cd;co.alvo=alvo;jogo.yaw=yaw;jogo.som("puxa")
 # o toque rápido: atira sozinho em quem está na frente, ou reto para onde a câmera olha
 func toque()->void:
 	if n_fl()<=0:sem();jogo.co.cd=.4;return
-	var a=perto_();if a:puxa({"arq":a.m,"o":a.o},atan2(a.o.x-jogo.pos.x,a.o.z-jogo.pos.z),1.02);return
-	puxa({"arq":{"a":"at","v":[sin(jogo.cy)*.998,.06,cos(jogo.cy)*.998],"ra":1}},jogo.cy,1.02)
+	var a=perto_();if a:puxa({"arq":a.m,"o":a.o},atan2(a.o.x-jogo.pos.x,a.o.z-jogo.pos.z),recarga());return
+	puxa({"arq":{"a":"at","v":[sin(jogo.cy)*.998,.06,cos(jogo.cy)*.998],"ra":1}},jogo.cy,recarga())
 # a corda soltou: pede ao servidor
 func atira(a:Dictionary)->void:
 	var o=a.get("o");if o!=null:

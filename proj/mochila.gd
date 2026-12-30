@@ -196,6 +196,7 @@ func quad(o:Dictionary,r:Rect2)->void:
 		var e=o.e;var cor=[Color("ffcf6b"),Color("7fe07a"),Color("5fbcff")][clampi(e.r,0,2)];var bom=Coleta.inteiro(e);u.caixa(self,r,Color(cor,.22),ra,Color("ff6b4a") if not bom else Color(cor,.62),1.5);u.poe_ico(self,ico(o),Rect2(c-Vector2(k,k)/2,Vector2(k,k)),1.0 if bom and not ap_ else .42)
 		if o.l==1 and e.on and not o.get("v"):draw_circle((r.position+Vector2(9,9))*u.esc,5.2*u.esc,Color("2b1606"));draw_circle((r.position+Vector2(9,9))*u.esc,4*u.esc,Color("ffcf6b"))
 		if e.u>=0:u.barra_uso(self,r,e)
+		var bq=Coleta.bn_q(e.get("bn"));if bq:var tq="★";u.texto(self,u.fb,Vector2(r.end.x-3-u.larg(u.fb,tq,13),r.position.y+(25 if e.m else 13)),tq,13,Color(Coleta.BN_COR[bq]))
 		if e.m:var t="+%d"%e.m;u.texto(self,u.fb,Vector2(r.end.x-4-u.larg(u.fb,t,12),r.position.y+13),t,12,Color(["ffffff","ffffff","8fc7ff","7ff0d2","dba6ff","ffd84d"][mini(5,e.m)]))
 	else:
 		u.caixa(self,r,Color("7bc96a",.32) if o.has("m") else Color(1,1,1,.15),ra);u.poe_ico(self,ico(o),Rect2(c-Vector2(k,k)/2,Vector2(k,k)),.35 if ap_ else 1.0);var t="%dk"%(o.n/1000) if o.n>9999 else str(o.n);var z=clampf(s*.27,11,15);var w=u.larg(u.fb,t,z)+7;u.caixa(self,Rect2(r.end.x-2-w,r.end.y-3-z*1.15,w,z*1.15),Color("031d27",.65),5);u.texto(self,u.fb,Vector2(r.end.x-2-w+3.5,r.end.y-3-z*.24),t,z,Color.WHITE)
@@ -212,9 +213,9 @@ func mao(o:Dictionary,r:Rect2)->void:
 		u.texto(self,u.fr,Vector2(x,y),t2,11.5,TX)
 	if e and e.u>=0:var b=Rect2(r.position.x+9,r.end.y-6,r.size.x-18,3);var p=clampf(e.u/maxf(1,Coleta.dur(e.k,e.r)),0,1);u.caixa(self,b,Color("00161f",.7),2);u.caixa(self,Rect2(b.position,Vector2(maxf(4,b.size.x*p),4)),Color("8fe06a") if p>.5 else Color("ffcf4a") if p>.2 else Color("ff6b4a"),2)
 func dano(w:String)->int:
-	var f=co().F();if w=="especial":return int(Coleta.T.ESPEC.get(str(f.get("especial")),{"d":[60,36]}).d[0])
+	var f=co().F();if w=="especial":return roundi(Coleta.T.ESPEC.get(str(f.get("especial")),{"d":[60,36]}).d[0]*(1.0+Coleta.bn_v(f,"especial","d")/100.0))
 	if w in["arco","vara"]:return 48
-	return 95 if w=="espada" and f.get("espada2") else 30 if w=="machado" and f.get("machado2") else int(Coleta.T.DANO[w][0])
+	return roundi((95 if w=="espada" and f.get("espada2") else 30 if w=="machado" and f.get("machado2") else int(Coleta.T.DANO[w][0]))*(1.0+Coleta.bn_v(f,w,"d")/100.0))
 # ───────── o quadro com o que dá para fazer com o item
 static func mesmo(a:Dictionary,b:Dictionary)->bool:return a.get("k")==b.get("k") and a.get("m")==b.get("m") and(a.e.id==b.e.id if a.get("e") and b.get("e") else not a.get("e") and not b.get("e")) and a.l==b.l
 func raro(o:Dictionary)->bool:return (o.e.r>1 or Coleta.T.ESPEC.has(o.e.k)) if o.get("e") else str(o.get("k","")).begins_with("r_")
@@ -233,7 +234,7 @@ func op(o:Dictionary)->Array:
 		elif f=="cantil":l=[["mo","Beber",C.conta("cantil")>0,true]]
 		elif f=="corda":l=[]
 		else:l=[["sm","Desequipar",true,true]] if e.on and C.segura(f) else [["mo","Equipar",bom,true]]
-		return [Coleta.nome_e(e),Coleta.usos(e)+("" if bom else ": conserte na bigorna"),l+([] if v or not f in Coleta.T.FERRA else bar.call(f))+[["ed","Jogar fora",true,false]]]
+		return [Coleta.nome_e(e),Coleta.usos(e)+("" if bom else ": conserte na bigorna")+("" if Coleta.bn_q(e.get("bn"))==0 else ". "+Coleta.bn_t(e.bn)),l+([] if v or not f in Coleta.T.FERRA else bar.call(f))+[["ed","Jogar fora",true,false]]]
 	var n=C.inv(o.k);if n<=0:return []
 	if o.k.begins_with("m_"):var k_=o.k;return [Coleta.maiusc(Coleta.T.nome.get(k_,k_)),"Você tem %d"%n+("" if jogo.ui.em_casa() else ". Coloque na sua ilha"),[["po","Colocar",jogo.ui.em_casa(),true]]+bar.call(k_)+[["j1","Jogar 1 fora" if n>1 else "Jogar fora",true,false]]+([["jt","Jogar tudo fora",true,false]] if n>1 else [])]
 	var c=Coleta.T.COME.get(o.k);var cru=Coleta.T.CRU.has(o.k);var t=Coleta.maiusc(Coleta.nome(o.k,n).get_slice(" ",1)+Coleta.nome(o.k,n).substr(str(n).length()+1+Coleta.nome(o.k,n).get_slice(" ",1).length()));var d="Você tem %d"%n;var l=[]

@@ -606,7 +606,7 @@ func morreu(d:Dictionary)->void:
 	mp.fecha()
 	cr.corta();ct.fecha()
 	br.solta_leme(true);br.bordo=false;br.car=null;br.sb=null;hp=100;fome=maxf(fome,60);sede=maxf(sede,60);golpe=-1;var q=str(d.get("q",""));ui.pn.msg={"t":"Você não voltou","p":Rede.limpa(str(d.get("n","")))+" venceu a luta." if q=="jogador" else MORTE.get(q,"Você caiu."),"b":"Acordar na sua ilha","f":func():ui.pn.abre("")}
-	if cai.size()>0:ui.pn.msg.d="Caiu junto com a mochila: "+", ".join(cai.map(func(q):return Coleta.nome_k(str(q[0]),int(Coleta.n1(q[1])))))+". Fica 5 minutos no lugar."
+	if cai.size()>0:ui.pn.msg.d="Caiu junto com a mochila: "+", ".join(cai.map(func(q):return Coleta.nome_k(str(q[0]),int(Coleta.n1(q[1])))+Coleta.bn_n(q[2] if q.size()>2 else null)))+". Fica 5 minutos no lugar."
 	ui.pn.abre("msg")
 # o servidor manda a pessoa para outro lugar: voltou para casa, ou andou mais do que podia
 func volta(d:Dictionary)->void:
@@ -973,7 +973,7 @@ func anda(dt:float)->void:
 		else:
 			var q=br.vai_ate(dt);if br.bordo:return
 			if q!=null:l=1.0;mx=q[0];mz=q[1];cor=q[2]
-	var v=((4.3 if cor else 2.6) if nada else(Furto.V if fur.on else 6.3 if cor else 4.0))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0)*(.55 if Time.get_ticks_msec()<lento else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
+	var v=((4.3 if cor else 2.6) if nada else(Furto.V if fur.on else(6.3 if cor else 4.0)*co.corrida()))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0)*(.55 if Time.get_ticks_msec()<lento else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
 	if chao:yc=pos.y
 	var o_=pos
 	if l>.1:
@@ -1161,7 +1161,7 @@ func fundo_som(dt:float)->void:
 	var vj=absf(br.meu.v) if br.bordo else 0.0;var vu=0.0
 	for i in M.viz:if str(i.m.get("b",""))=="vulcao":vu=maxf(vu,Mundo.ss(i.m.r+75,i.m.r+8,Vector2(i.x-pos.x,i.z-pos.z).length()))
 	var fo=Vector2(cs.ob_.fg.x-pos.x,cs.ob_.fg.z-pos.z).length() if cs.ob_.fg!=null and cs.ob_.fgK>.3 else 99.0
-	sn.ambiente({"praia":.25 if mar_ else Mundo.ss(4.2,.7,h),"aberto":1 if mar_ else 0,"chuva":cl.c,"abrigo":1 if cl.c>.05 and cl.teto_ else 0,"vento":clampf(.12+.55*cl.nu+.4*cl.tp+(.45 if b=="gelo" else 0.0)+(.2 if mar_ else 0.0)+vj*.03,0,1),"alto":Mundo.ss(7,24,pos.y),"fogo":Mundo.ss(13,1.6,fo),"casco":minf(1,vj/13),"vulcao":vu,"noite":dia.luz<.45,"vivo":b=="tropical" or b=="mata","mata":2 if b=="mata" else 1 if b=="tropical" else 0,"vida":hp/(140.0 if J.get("lar") else 100.0)},d)
+	sn.ambiente({"praia":.25 if mar_ else Mundo.ss(4.2,.7,h),"aberto":1 if mar_ else 0,"chuva":cl.c,"abrigo":1 if cl.c>.05 and cl.teto_ else 0,"vento":clampf(.12+.55*cl.nu+.4*cl.tp+(.45 if b=="gelo" else 0.0)+(.2 if mar_ else 0.0)+vj*.03,0,1),"alto":Mundo.ss(7,24,pos.y),"fogo":Mundo.ss(13,1.6,fo),"casco":minf(1,vj/13),"vulcao":vu,"noite":dia.luz<.45,"vivo":b=="tropical" or b=="mata","mata":2 if b=="mata" else 1 if b=="tropical" else 0,"vida":hp/co.vida_max()},d)
 # o tipo de chão em (x, z), para o som do passo
 func chao_som(x:float,z:float)->String:
 	var h=M.alt(x,z);if h<.12:return "agua"

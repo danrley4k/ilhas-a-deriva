@@ -251,7 +251,7 @@ func disco(c:Control,im:Texture2D,m:Vector2,r:float)->void:
 	for i in 40:var a=i*TAU/40;p.append(m+Vector2(cos(a),sin(a))*r);u.append(Vector2(.5+cos(a)*.5,.5+sin(a)*.5))
 	c.draw_colored_polygon(p,Color.WHITE,u,im)
 func _vida()->void:
-	var r=E.vida.r;caixa(pai,r,Color("04202c",.58),13,Color(1,1,1,.12));var pd=8.0 if fmt!="pc" else 11.0;var x=r.position.x+pd;var y=r.position.y+pd-1;var h=(r.size.y-pd*2+2)/4.0;var it=13.0 if fmt!="pc" else 15.0;var s=11.0 if fmt!="pc" else 13.0;var wn=24.0 if fmt!="pc" else 30.0;var mx=140.0 if J("lar") else 100.0
+	var r=E.vida.r;caixa(pai,r,Color("04202c",.58),13,Color(1,1,1,.12));var pd=8.0 if fmt!="pc" else 11.0;var x=r.position.x+pd;var y=r.position.y+pd-1;var h=(r.size.y-pd*2+2)/4.0;var it=13.0 if fmt!="pc" else 15.0;var s=11.0 if fmt!="pc" else 13.0;var wn=24.0 if fmt!="pc" else 30.0;var mx:float=jogo.co.vida_max()
 	for o in[["vida",jogo.hp,mx,"e8402c"],["fome",jogo.fome,100.0,"ee8b26"],["sede",jogo.sede,100.0,"3a9be0"]]:
 		var m=y+h/2;poe_ico(pai,o[0],Rect2(x,m-it/2,it,it));var bx=x+it+6;var bw=r.end.x-pd-wn-bx;var hb=7.0 if fmt!="pc" else 9.0;caixa(pai,Rect2(bx,m-hb/2,bw,hb),Color("00161f",.62),hb/2);var k=clampf(o[1]/o[2],0,1);if k>.02:caixa(pai,Rect2(bx,m-hb/2,maxf(hb,bw*k),hb),Color(o[3]),hb/2);caixa(pai,Rect2(bx+1,m-hb/2+1,maxf(hb,bw*k)-2,hb*.3),Color(1,1,1,.22),hb*.15)
 		var t=str(roundi(o[1]));texto(pai,fb,Vector2(r.end.x-pd-larg(fb,t,s),m+s*.36),t,s,Color("fdf3e0"));y+=h

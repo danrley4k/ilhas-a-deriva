@@ -15,14 +15,33 @@ static func maiusc(t:String)->String:return t.substr(0,1).to_upper()+t.substr(1)
 const FEMI=["Picareta","Espada","Lança","Lâmina","Adaga","Enxada","Pá","Vara","Armadura","Corda","Luvas","Calça","Botas"]
 static func femi(n:String)->bool:return n.get_slice(" ",0) in FEMI
 static func eqs(l)->Array:
-	var r=[];if l is Array:for e in l:if T.EQUIP.has(e[1]):r.append({"id":int(e[0]),"k":str(e[1]),"r":int(e[2]),"u":int(e[3]),"on":bool(e[4]),"m":int(n1(e[5])) if e.size()>5 else 0,"s":int(n1(e[6])) if e.size()>6 else 0,"b":int(n1(e[7])) if e.size()>7 else 0})
+	var r=[];if l is Array:for e in l:if T.EQUIP.has(e[1]):r.append({"id":int(e[0]),"k":str(e[1]),"r":int(e[2]),"u":int(e[3]),"on":bool(e[4]),"m":int(n1(e[5])) if e.size()>5 else 0,"s":int(n1(e[6])) if e.size()>6 else 0,"b":int(n1(e[7])) if e.size()>7 else 0,"bn":e[8] if e.size()>8 and e[8] is Array else null})
 	return r
 static func fam(e:Dictionary)->String:return T.EQUIP[e.k].f
+# bônus sorteado no item (as mesmas contas de mundo.js): bn = [tipo, nível]; o que está em uso vem em feitos.bn, por família
+const BN_N=["","Boa","Ótima","Perfeita"];const BN_V=[0,3,6,10];const BN_U=[0,10,25,50];const BN_COR=["ffffff","7fe07a","c98bff","ffc94d"]
+static func bn_q(b)->int:return clampi(int(b[1]),0,3) if b is Array and b.size()>1 else 0
+static func bn_v(f:Dictionary,f_:String,t:String)->float:
+	var m=f.get("bn");if not m is Dictionary:return 0.0
+	var b=m.get(f_);if not b is Array or str(b[0])!=t:return 0.0
+	return float((BN_U if t=="u" else BN_V)[bn_q(b)])
+static func bn_soma(f:Dictionary,t:String)->float:
+	var s=0.0;var m=f.get("bn");if m is Dictionary:for f_ in m:s+=bn_v(f,str(f_),t)
+	return s
+static func bn_n(b)->String:return " · "+BN_N[bn_q(b)] if bn_q(b)>0 else ""
+static func bn_t(b)->String:
+	var q=bn_q(b);if q==0:return ""
+	var v=BN_V[q];return BN_N[q]+": "+str({"d":"+%d%% de dano"%v,"a":"golpes %d%% mais rápidos"%v,"c":"%d%% do dano volta como vida"%v,"p":"%d%% menos dano recebido"%v,"h":"+%d%% de vida"%v,"r":"corre %d%% mais"%v,"g":"coleta %d%% mais rápido"%v,"m":"%d%% de chance de tirar um a mais"%v,"u":"dura %d%% mais"%BN_U[q]}.get(str(b[0]),""))
+func corrida()->float:return 1.0+minf(25.0,bn_soma(F(),"r"))/100.0
+# a ferramenta que a coisa pede (a conta do servidor)
+func fer_no(t:String)->String:
+	var d=T.TIPOS[t];if d.get("mao"):return ""
+	return "machado" if d.item in ["madeira","bordo"] else "picareta" if d.item=="pedra" or d.get("pic") else ""
 static func dur(k:String,r:int)->int:return roundi(float(T.EQUIP[k].get("u",0))*float(T.RARO[r].x))
 static func inteiro(e:Dictionary)->bool:return e.u<0 or e.u>1
 static func nome_k(k:String,r:int)->String:return T.NOMES_R[k][r] if T.NOMES_R.has(k) else T.OBRAS[k].n if T.OBRAS.has(k) else k
 static func raro_n(k:String,r:int)->String:return (["comum","incomum","rara"] if femi(T.OBRAS[k].n) else["comum","incomum","raro"])[r]
-static func nome_e(e:Dictionary)->String:return nome_k(e.k,e.r) if T.NOMES_R.has(e.k) else T.OBRAS[e.k].n+("" if e.u<0 else " "+raro_n(e.k,e.r))+(" +%d"%e.m if e.m else "")
+static func nome_e(e:Dictionary)->String:return (nome_k(e.k,e.r) if T.NOMES_R.has(e.k) else T.OBRAS[e.k].n+("" if e.u<0 else " "+raro_n(e.k,e.r))+(" +%d"%e.m if e.m else ""))+bn_n(e.get("bn"))
 static func quebr(n:String)->String:return " quebrad"+("a" if femi(n) else "o")+("s" if n.begins_with("Luvas") or n.begins_with("Botas") else "")
 static func usos(e:Dictionary)->String:return "" if e.u<0 else "%d de %d usos"%[e.u,dur(e.k,e.r)] if inteiro(e) else quebr(T.OBRAS[e.k].n).substr(1)
 static func ico_e(e:Dictionary)->String:var k="%s_%d"%[e.k,e.r];return k if e.r and Interface.tem_ico(k) else e.k
@@ -132,7 +151,7 @@ func pega_fer(k:String)->void:
 func solta_mao()->void:esp="";guard=-1.0;MAO="soco";guarda();jogo.som("pega");arruma()
 # ───────── comer e beber
 var bo=null
-func vida_max()->float:return 140.0 if F().get("lar") else 100.0
+func vida_max()->float:return roundf((140.0 if F().get("lar") else 100.0)*(1.0+bn_soma(F(),"h")/100.0))
 func come(k:String)->void:
 	if inv(k)<=0:return
 	if T.CRU.has(k):jogo.ui.avisa("Carne crua" if k=="carne" else "Peixe cru","Asse na fogueira antes de comer.",2.2);return
@@ -227,7 +246,7 @@ func bate(no=null,muda=null,em=null)->void:
 	var w=arma()
 	if no:
 		var q=falta(no.t);if q!="":jogo.ui.avisa(q,"Faça em Criar.",2.2);return
-		var i=T.TIPOS[no.t].item;gn=GOL[i];gT=T.LIDA;cd=T.LIDA+.1;alvo=no;ferG=desenho("machado") if gn=="lenha" else desenho("picareta") if gn=="pedra" else ""
+		var i=T.TIPOS[no.t].item;gn=GOL[i];gT=T.LIDA/(1.0+bn_v(F(),fer_no(no.t),"g")/100.0);cd=gT+.1;alvo=no;ferG=desenho("machado") if gn=="lenha" else desenho("picareta") if gn=="pedra" else ""
 	else:
 		alvo=em if em!=null else escolhe() if muda==null else null
 		if w=="pa" and(alvo==null or alvo.has("g")):
@@ -236,7 +255,7 @@ func bate(no=null,muda=null,em=null)->void:
 			var q=ara;if q==null:jogo.som("erro");jogo.ui.avisa("Are a terra da sua ilha","A enxada só trabalha na sua ilha.",2.6);return
 			if q[4]!="":jogo.som("erro");jogo.ui.avisa(q[4],"Procure um pedaço de terra livre.",2.2);return
 			var I=jogo.M.L[jogo.minha];alvo={"lav":"az","lx":q[0],"lz":q[2],"ry":q[3],"x":I.x+q[0],"z":I.z+q[2]}
-		gT=.48;cd=.62 if w=="enxada" else 1.0 if w=="pa" else .54;ferG=desenho(w);var o=Pessoa.OF.get(ferG,-1)
+		var ra=1.0+bn_v(F(),w,"a")/100.0;gT=.48/ra;cd=.62 if w=="enxada" else 1.0 if w=="pa" else .54/ra;ferG=desenho(w);var o=Pessoa.OF.get(ferG,-1)
 		comb=(comb+1)%3 if jogo.uT-tG<1.7 else 0;tG=jogo.uT
 		gn="estoca" if o==15 else "pedra" if w=="enxada" else "cava" if w=="pa" else("lutaM%d"%comb if o==13 and(ferG.begins_with("machado") or ferG in PESADAS) else "lutaE%d"%comb if o>=0 else["soco","soco1","soco2"][comb])
 		if w=="pa":
@@ -780,7 +799,7 @@ func recebe(t:String,d:Dictionary)->void:
 					var x=I.x+float(o[2]);var z=I.z+float(o[3]);if Vector2(x-jogo.pos.x,z-jogo.pos.z).length()<4.5:jogo.br.ag.solta(x,alto_co(I,o)+1,z,Color("bfefff"),14,{"e":1.0,"vy":.6,"g":-5,"s":.05,"v":.6})
 		"eqg":
 			var k=str(d.k);var r=int(n1(d.get("r",0)));if MAO=="soco" and T.EQUIP.has(k) and T.EQUIP[k].f in["espada","lanca","machado","especial"]:MAO="";guarda()
-			jogo.som("raro" if r else "pega");jogo.ui.ganha(ico_e({"k":k,"r":r}),"+"+nome_k(k,r));if r:jogo.ui.avisa(nome_e({"k":k,"r":r,"u":1,"m":0}),"Estava na caixa! Dura muito mais." if d.get("cx") else "",3.2)
+			var bn=d.get("bn");jogo.som("raro" if r or bn else "pega");jogo.ui.ganha(ico_e({"k":k,"r":r}),"+"+nome_k(k,r)+bn_n(bn));if r or bn:jogo.ui.avisa(nome_e({"k":k,"r":r,"u":1,"m":0,"bn":bn}),("Estava na caixa! Dura muito mais. " if d.get("cx") else "")+bn_t(bn),3.6)
 		"qp":var n=T.OBRAS[d.k].n;jogo.som("alerta");jogo.ui.avisa(n+" quase quebrando","Se chegar a zero, quebra de vez. Conserte na bigorna antes.",3.6)
 		"qb":var n=nome_k(d.k,int(n1(d.get("r",0))));jogo.som("quebrou");jogo.ui.avisa(n+quebr(n),"O reserva da mochila já entrou no lugar." if d.get("o") else "Quebrou de vez. Faça %s. Da próxima, conserte antes de chegar a zero."%("outra" if femi(n) else "outro") if d.get("s") else "Está na mochila. Conserte na bigorna: na forja ou no Navio Mercante.",4.2)
 		"bo":poe_bolsa(d.b)
@@ -799,6 +818,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"ob":
 			var k=str(d.k);if MAO=="soco" and T.EQUIP.has(k) and T.EQUIP[k].f in["espada","lanca","machado","especial"]:MAO="";guarda()
 			jogo.rg.faz(["pronto",k,int(n1(d.get("r",0)))])
+			if d.get("bn") is Array:jogo.som("raro");get_tree().create_timer(.9).timeout.connect(func():jogo.ui.avisa(T.OBRAS[k].n+bn_n(d.bn),bn_t(d.bn),3.6))
 		"rs":ressaca(int(d.get("s",0)),int(n1(d.get("n",0))))
 var tCh:=-99.0
 func ressaca(s:int,n:int)->void:

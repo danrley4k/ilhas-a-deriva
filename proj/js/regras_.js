@@ -31,7 +31,7 @@ const inteiroE=e=>e.u<0||e.u>1;
 const rarN=(k,r)=>FEMI.test(OBRAS[k].n)?{Comum:'comum',Incomum:'incomum',Raro:'rara'}[RQ[r].n]:RQ[r].n.toLowerCase();
 const nomeE=e=>NRO[e.k]?nomeK(e.k,e.r):OBRAS[e.k].n+(e.u<0?'':' '+rarN(e.k,e.r))+(e.m?' +'+e.m:'');
 const usosE=e=>e.u<0?'':inteiroE(e)?`${e.u} de ${Mundo.durMax(e.k,e.r)} usos`:quebR(OBRAS[e.k].n).slice(1);
-function eqs(l){return(l||[]).map(([id,k,r,u,on,m,s,b])=>({id,k,r,u,on:!!on,m:m|0,s:s|0,b:b|0})).filter(e=>EQ[e.k])}
+function eqs(l){return(l||[]).map(([id,k,r,u,on,m,s,b,bn])=>({id,k,r,u,on:!!on,m:m|0,s:s|0,b:b|0,bn:bn||null})).filter(e=>EQ[e.k])}
 function poeMovel(k){if(!(temMv(k.slice(2))>0))return;if(!emCasaA()||PL.nada||PL.bordo){aviso('Coloque na sua ilha','',1800);return}if(estado!='jogo')abre(null);const t=k.slice(2);abreObra(t=='bau2'&&!MINHA.bau?'bau':t);if(OBR){OBR.dm=1;ultOb='';miraObra()}}
 const vazioB=q=>{const b=J.bs.get(q);return!b||!Object.keys(b.i).length&&!Object.keys(b.s).length&&!J.be.some(e=>e.b===q)};
 let CAIS=0;

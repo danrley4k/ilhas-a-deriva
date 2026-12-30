@@ -449,6 +449,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Equipamento quebra no zero e cai na morte (30/12, chat B)**: qualquer raridade que chega a 1 quebra de vez (os que já estavam quebrados na mochila continuam, para consertar). Ao morrer, cada equipamento que gasta tem 50% (`CAI`, em `servidor/equipo.js`, `caiEq`) de ir para a mochila no chão; o que fica não gasta. `SO_DONO` (`servidor/mar.js`): no 1º minuto só o dono pega. Cada golpe gasta uma peça só. O `'mo'` leva `cai:[[k,r]]`. Se a pessoa sai do jogo e não volta, só cai o material, como antes. Visto no navegador (morrer, pegar de volta) e no app (tela da morte), não em celular. Falta das armaduras: bônus sorteado, registro de como cada item raro saiu, conjuntos e cobre/diamante.
 
+**Bônus nos itens e registro dos raros (30/12, chat B)**: ao criar, achar em caixa ou forjar, o item sorteia `bn = [tipo, nível]` (70% sem, 23% Boa, 6% Ótima, 1% Perfeita; arma especial e forjada vêm no mínimo Boa). Contas e tabela em `public/mundo.js` (`BONUS`, `sorteiaBonus`), copiadas em `proj/coleta.gd` (`BN_V`, `bn_v`, `bn_t`): mudou um, mude o outro. Vale o que está equipado (`c.feitos.bn`, por família, feito em `sinc`). Tetos: defesa 70%, corrida 25%. No app o `bn` é o 9º campo do item. `servidor/raros.js` grava em `raros.log` (pasta de dados) como cada item raro saiu; o dono vê em /admin, aba Raros (só no navegador). Não posto em novidades. Não visto em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```
