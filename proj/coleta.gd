@@ -147,7 +147,12 @@ func boca(n:String,k:String)->void:
 # a boca e o gesto, por cima da passada. Chamado por main.pose antes de P.poe
 # o aceno de quem cumprimenta: -1 quando não há
 var ace:=-1.0
+# a festa de quem subiu de nível: agacha, salta com os braços para cima e comemora com os punhos. -1 quando não há
+var fes:=-1.0
 func pose(P:Pessoa,dt:float)->void:
+	if fes>=0:
+		fes+=dt/1.9;if fes>=1 or jogo.golpe>=0 or jogo.pega>=0 or mart>=0 or jogo.nada or jogo.ar>.05 or jogo.vel>2.5:fes=-1.0
+		else:ace=-1.0;bo=null;P.larga_boca();P.mistura("festa",fes,(1.0-Mundo.ss(.4,2.5,jogo.vel))*Mundo.ss(0,.04,fes)*(1.0-Mundo.ss(.93,1.0,fes)),false)
 	if ace>=0:
 		ace+=dt/1.55;if ace>=1 or jogo.golpe>=0 or jogo.pega>=0 or mart>=0 or jogo.nada:ace=-1.0
 		else:P.mistura("acenoE" if P.fer!="" and P.fer!="arco" else "aceno",ace,1.0,false)
@@ -188,9 +193,10 @@ func veste(P:Pessoa)->void:
 	elif bo!=null:bo=null;P.larga_boca()
 	P.mao(n,bool(F().get("escudo",0)) and not jogo.nada and n!="arco");P.aljava(esp=="arco");if n=="arco":P.corda(jogo.golpe if gn=="arco" else -1.0,true)
 # ───────── bater
-# subiu de nível: o chafariz dourado do navegador (comecaFesta); a pose de comemorar ainda não veio
+# subiu de nível: a comemoração e o chafariz dourado do navegador (comecaFesta)
 func _festa()->void:
 	if jogo.estado!="jogo" or jogo.br.bordo or jogo.br.pil!=null or jogo.nada:return
+	fes=0.0
 	var p:Vector3=jogo.pos;var q:=clampi(int(jogo.cfg.q),0,2);var ag=jogo.br.ag
 	ag.solta(p.x,p.y+1.9,p.z,Color("ffd84d"),[10,20,34][q],{"e":.35,"f":2.6,"vy":3.4,"g":-5.5,"s":.034,"v":1.0});ag.solta(p.x,p.y+.3,p.z,Color("ffe9a0"),[5,10,16][q],{"e":.7,"f":.5,"vy":2.2,"g":-.4,"s":.024,"v":1.3})
 var cd:=0.0;var alvo=null;var gn:="soco";var gT:=.48;var bateu:=true;var soou:=true;var comb:=0;var tG:=-9.0;var sg=null

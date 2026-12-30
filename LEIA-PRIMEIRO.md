@@ -413,6 +413,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Botão de Atualizações na tela (30/12, chat B).** Como o `atzH` do navegador: abre direto a janela e mostra uma bolinha com quantas versões a pessoa ainda não viu (`user://atz.txt`). Fechar volta para o jogo. Não visto em celular de verdade nem deitado.
 
+**Comemoração ao subir de nível (30/12, chat B).** `coleta.gd` agora usa o gesto `festa` junto com o brilho dourado (salta com os braços para cima; para se andar rápido, bater ou nadar). Não visto em celular de verdade.
+
 ## 5b. Como publicar uma atualização
 
 ```
