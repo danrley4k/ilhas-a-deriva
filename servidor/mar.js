@@ -321,7 +321,7 @@ class Mar {
       }
       case 'gj': { const v = this.dentro(j); if (!v || !v.jan) return this.janela(j); return this.noBauJ(j, v.jan, Object.fromEntries(M.ITENS.filter(k => !cad.preso(c, k)).map(k => [k, c.inv[k]])), 1); }          // guardar tudo no baú da jangada
       case 'wj': { const R = this.jangadaDe(j); if (!R || j.modo !== 0 || !R.k.conta.feitos.casco && !R.k.conta.feitos.nau) return; if (R.k !== j && !this.jogo.noGrupo(c, R.k.conta)) return nao('Este baú é de ' + R.k.conta.n, 'Só quem está no grupo pode abrir.'); j.ver = { jan: R.k.conta }; return this.janela(j); }
-      case 'ct': { const v = this.dentro(j); if (!v) return this.janela(j); if (v.sq) return this.levaSaque(j, v, v.it); if (v.jan) return this.noBauJ(j, v.jan, v.it, 0); const g = this.quantoCabe(c, v.it), eq = v.o && v.o.eq ? v.o.eq.map(e => e.id) : []; if (Object.keys(g).length) this.pega(j, v, g); else if (!eq.length) this.janela(j); for (const id of eq) if (this.dentro(j) && !this.apanhaEq(j, id)) break; { const q = this.dentro(j); if (q && q.o === v.o) this.apanhaSems(j, q); } return; }
+      case 'ct': { const v = this.dentro(j); if (!v) return this.janela(j); if (v.sq) { const l = v.eq.map(e => e.id); if (Object.keys(v.it).length) this.levaSaque(j, v, v.it); for (const id of l) { const q = this.dentro(j); if (!q || !q.sq || !this.levaEq(j, q, id)) break; } return; } if (v.jan) return this.noBauJ(j, v.jan, v.it, 0); const g = this.quantoCabe(c, v.it), eq = v.o && v.o.eq ? v.o.eq.map(e => e.id) : []; if (Object.keys(g).length) this.pega(j, v, g); else if (!eq.length) this.janela(j); for (const id of eq) if (this.dentro(j) && !this.apanhaEq(j, id)) break; { const q = this.dentro(j); if (q && q.o === v.o) this.apanhaSems(j, q); } return; }
       case 'cd': {                                                  // arrastou para fora da janela: cai no chão
         if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; const n = min(d.n, c.inv[d.k]); if (n <= 0) return; c.inv[d.k] -= n; if (!carga(c)) c.comSaque = false; this.mudou(j); this.derruba(j, { [d.k]: n }); return;
       }
@@ -332,7 +332,7 @@ class Mar {
       case 'eu': return this.usaEq(j, d.id);                         // equipamento: usar ou tirar, largar, pegar do chão, baú, bigorna
       case 'nm': { const e = d.id && c.eq.find(e => e.id === d.id), n = e && e.on && M.NA_MAO.includes(M.EQUIP[e.k].f) ? e.id : 0; if (n === (c.nmao | 0)) return; c.nmao = n; eqb.sinc(c); return this.mudou(j, true); }      // o que está na mão não ocupa a mochila (eqbase.js, sinc)
       case 'ed': return this.largaEq(j, d.id);
-      case 'ep': return void this.apanhaEq(j, d.id);
+      case 'ep': { const v = this.dentro(j); return v && v.sq ? void this.levaEq(j, v, d.id) : void this.apanhaEq(j, d.id); }
       case 'em': return noBau && !(d.d && this.comCadeado(j, 'e' + d.id)) ? this.bauEq(j, d.id, !!d.d, bq) : undefined;
       case 'bz': return this.bigorna(j, d.id, naForja || pertoBig(), !!d.s);
       case 'esp': return this.forjaEsp(j, d.k);      // forjar uma arma especial
@@ -563,7 +563,7 @@ class Mar {
     const v = j.ver, perto = (x, z) => hypot(j.x - x, j.z - z) < 4.2; if (!v) return null; if (v.sq) return this.dentroSq(j, v.sq); if (v.jan) { const R = this.jangadaDe(j); return R && R.k.conta === v.jan && j.modo === 0 ? { o: null, it: v.jan.bj, n: v.jan.feitos.nau ? 'Baú do navio' : 'Baú da jangada', jan: v.jan } : null; } if (v.k) return !v.k.ab && v.il.cxs[v.c] === v.k && perto(v.il.x + v.k.x, v.il.z + v.k.z) ? { o: v.k, it: v.k.loot, n: 'Caixa', caixa: v } : null;
     if (v.b && (!this.bolsas.includes(v.b) || !perto(v.b.x, v.b.z))) { if (!v.chao) return null; v.b = null; } if (v.b) return { o: v.b, it: v.b.itens, n: v.b.s ? 'Chão' : 'Mochila de ' + v.b.n }; return v.chao ? { o: null, it: {}, n: 'Chão' } : null;
   }
-  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, mo: j.ver.chao || undefined, it: v.it, eq: v.o && v.o.eq && v.o.eq.length ? v.o.eq.map(e => e.bn ? [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0, 0, 0, e.bn] : [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined, sq: v.sq ? 1 : undefined, sm: v.o && temSem(v.o) ? v.o.sem : undefined }); }
+  janela(j) { const v = this.dentro(j); if (!v) { j.ver = null; manda(j, { t: 'cx', x: 1 }); } else manda(j, { t: 'cx', n: v.n, mo: j.ver.chao || undefined, it: v.it, eq: (v.o ? v.o.eq : v.eq) && (v.o ? v.o.eq : v.eq).length ? (v.o ? v.o.eq : v.eq).map(e => e.bn ? [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0, 0, 0, e.bn] : [e.id, e.k, e.r, e.u ?? -1, 0, e.m | 0]) : undefined, m: v.jan ? M.BAUJ(v.jan.feitos) : undefined, sq: v.sq ? 1 : undefined, sm: v.o && temSem(v.o) ? v.o.sem : undefined }); }
   mostra(o) { for (const j of this.js.values()) if (j.ver && (j.ver.k === o || j.ver.b === o)) this.janela(j); }
   // põe (guarda) ou tira do baú da jangada, até onde couber
   noBauJ(j, dona, itens, guarda) {

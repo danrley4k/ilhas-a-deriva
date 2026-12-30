@@ -1,7 +1,10 @@
 {
-  "id": "2026-12-30-defesa",
+  "id": "2026-12-30-saque-raro",
   "t": [
-    "A defesa das armaduras mudou. Com as cinco peças: couro 10%, cobre 20%, ferro 30%, ouro 40%, obsidiana 45%, diamante 50% e Colosso 60%",
-    "Os bichos e os piratas ficaram mais perigosos por causa disso: conserte e melhore a sua armadura"
+    "Agora também dá para roubar itens raros e equipamentos dos baús",
+    "Sai metade, sorteada na hora de arrombar. Se tiver um só, ele tem 50% de chance de aparecer",
+    "O botão Ataques, no Mapa, mostra quais equipamentos levaram",
+    "Sementes e mudas continuam protegidas",
+    "Dica: divida o que é valioso entre os baús. Só dá para abrir 3 por ataque"
   ]
 }
