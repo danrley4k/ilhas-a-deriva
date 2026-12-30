@@ -1,12 +1,12 @@
 {
- "n": 557,
- "nome": "0.40.0",
+ "n": 558,
+ "nome": "0.41.0",
  "base": 5,
- "arq": "pacotes/557.pck",
- "tam": 25140896,
- "sha": "36777a903f0b0a3f248071248be4ae448568b33c983da4e3d65ec24315b3ed40",
- "ass": "ivnav+uflhZFkpY+Bh8sTL8bM1vT7MO4c/fih+HhFkYDVNpdkNc6ENLfokdeIvw3KGL+Drv/8TElCL36DtGeiFScOOv8bqHpvvegZQlFlxgoQaCSOeboRwgmO6YNyB3qgtamzIDeKN1W6VZMTxM2ggW4jA4UKnbVxe8Yiz9HGMDhEurYIkemBWNKJZSy5WsMPI489j5b3Vi04G6pEnJT8esFEt7pKmjM2lHYJczKEF0JyVfaNTS53z8HK9sYqTFgxXIai20AMFywkf8KUdskmj58aAdgEJiprJwP95jkvfQDSJChmsKB8t5VSSUjIbXYEZdkVgt5jOLLSiueJ6d3Bg==",
+ "arq": "pacotes/558.pck",
+ "tam": 25144160,
+ "sha": "2dac9fc01f4c562809a29919b4c521ead2cb85da7ea6fffd6925ab05e64f087d",
+ "ass": "AvVrWYjvFZL44dqaRmxaL3WREFRspvmbqOzkmxjrYRVvKT8s5l73/toeS8c/zgDKMX+TOIt2oXVfOnGiyqcOpRaSgIUFmdwxko8gJL3Q53YlNmnfne9B9MWAu2l9KsHY6oi/PfNZBWJHcHTdSSMNinvcViSnVhRQv4fYk0NkVZHZVW30z2irUfcY7VieJmA7U82Zv5SjNAxvKj4ZIRdA31sL6lWA773AmUDMRtnxasfJjJB7todCh5NRJtZYFukrFxCxK2Dgt/b+vTcyDDbcU6avhoTrU/A50IAWdZsuZWQSPoWFYGDe+ToWPhtzdR5DL/fb5GuJHFPpY2gZOdLSQw==",
  "p": 74,
  "livre": true,
- "txt": "Cavernas do Abismo: desça pela boca, com mapinha, baús e o Guardião. E agora o relógio da maré fica no alto da tela."
+ "txt": "Agora dá para bater na muralha dos outros e organizar os baús."
 }
