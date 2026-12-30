@@ -197,7 +197,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 - Gestos: `ferramentas/gd/pose3.js` → `junta_pose.js` → `g/pose.json`. `Pessoa.gesto()` mistura a parte de cima inteira e as pernas só em quem está parado; `braco()` é o braço de quem anda segurando algo; `boca()` é comer e beber, preso ao tronco.
 - Árvore que cai: `monta_corte.gd` → `g/corte/TIPO_Q.res` (Q 3 é a Ultra), a malha de perto cortada a 30 cm com a tampa clara. Cai em um grupo de uma só, com o mesmo material: nenhum programa novo na placa.
 - **Tropeço do GDScript:** em `if a:x;if b:y` seguido de `elif`/`else` na linha de baixo, o `else` gruda no `if` **de dentro**. Assim a câmera dentro do navio, a volta ao jogo e o barco depois de mudar de lugar estavam com a conta errada; acertados na 0.10.0. Vale também com `for` no meio.
-- Ainda falta aqui: arco, vara e corda na mão (só avisa), arar e cavar, mudas crescendo, arrombar baú dos outros, a foto da pessoa no painel Equipado e o próprio desenho das armas dos chefes. **Bichos e piratas das ilhas ainda não aparecem, mas já machucam** (parte 6): quem for coletar longe de casa pode cair sem ver quem bateu.
+- Ainda falta aqui: arrombar baú dos outros, a foto da pessoa no painel Equipado e o próprio desenho das armas dos chefes. **Bichos e piratas das ilhas ainda não aparecem, mas já machucam** (parte 6): quem for coletar longe de casa pode cair sem ver quem bateu.
 
 **Menu com as abas do navegador e todos os sons (0.9.1, 29/12/2026).**
 - **Menu (`painel.gd menu()`):** Jogo (ficha, Personagem, Ranking, Atualizações, Tela inicial, ilhas do mar), Gráfico, Som, Controles e Conta. O Ranking e "Jogando agora" vêm de `/ranking`. As Atualizações são as do aplicativo: `g/novas.json`, que o `atualiza.sh` aumenta sozinho com a frase de cada versão (**não escrever ali nada que seja só do dono**). Prova: `ferramentas/teste/ensaios/menu.gd`.
@@ -382,6 +382,17 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - `main.machuca` cuida do golpe levado (tremor, empurrão, som). `solidos()` é o que era o miolo de `anda()`.
 - **Teste:** `NODE_OPTIONS="-r ferramentas/teste/bichos_servidor.js"` no servidor local faz nascer qualquer bicho (arquivo `/tmp/pedido.json`); ensaios `feras`, `piratas` e `polvo`. `POLVO=4`, `CORSARIO`, `PIRATAS` e `EVK` são do próprio servidor.
 - **Falta:** arrombar o baú da balsa, a parede caindo em pedaços (só solta lascas), o corpo de quem cai em combate e o socorro do grupo (`tb`), o golpe nas costas e o botão Furtivo, armas de chefe com modelo e brilho próprios, pirata em terra firme não foi visto de perto (no teste eles foram embora).
+
+**Arco, pesca e cardumes (0.16.0, 29/12/2026).** Conferido no computador, em servidor local; ainda não visto em celular.
+- `coleta.gd esp`: `"arco"`, `"vara"` ou `""`. É o que está na mão por cima da arma escolhida (`MAO`), como `ARMA` e `VARA` no navegador; não fica guardado. O botão de atacar é desenhado por `interface.gd pinta_bate()` com o desenho e o nome do que está na mão (Atirar, Pescar, Recolher, Puxar!, Arar, Cavar, Atacar); só o soco usa a figura pronta.
+- `arco.gd` (`main.arq`): toque rápido (`perto_` escolhe o alvo e pede `ar`; sem alvo, `at` com `ra:1`), mira de quem segura 0,17 s (`mira`, `olho_`: a câmera vai para o olho, `near` .09, a cabeça some), pontos, anel e cruz em 2D por cima de tudo (`pinta`, chamado por `interface.gd _pinta_nomes`), flechas no ar (`fl`, `fh`). Pular desiste. No computador o rato fica preso enquanto mira.
+- Corpo: o gesto `arco` leva em cada quadro a corda, as pontas e a flecha encaixada (`cd` em `g/pose.json`, de `ferramentas/gd/pose6.js`); `pessoa.gd corda()` e `aljava()` (malha `g/fer/aljava_*`, no osso 22, que troca de lugar com o rolo, 23). Com o arco na mão o escudo não aparece.
+- `pesca.gd` (`main.psc`): vara, linha, boia e o peixe na mão, minha e dos outros (`ps`, `pz`, `pp`). Gestos `pesca` e `fisga`. A vara entorta na placa: material `pesca_0..2` = o das casas com `#define PESCA` (`casa.gdshaderinc` e `casa2.gdshaderinc`), valor por instância `dob`.
+- `peixes.gd` (`main.px`): os cardumes (`px`), com a mesma conta de `Mundo.peixeNo`; uma chamada de desenho por espécie, a cauda batida na placa pelo mesmo material (`INSTANCE_CUSTOM`). O que a câmera não vê não é calculado. Pegar com a mão pelo botão de ação.
+- O fio da vara e o risco da flecha usam o material `voo_*`, tipo 3 em `voo.gdshaderinc`. `Pesca.aquece` prepara tudo na tela de carregar.
+- Modelos novos em `js/app.js app_item`: `vara:0`, `vara:1` (boia), `flecha`, `card:robalo` (peixe do cardume).
+- Testes: `ferramentas/teste/ensaios/{arc1,pes1,pei1,tq1,programas_arco,arqueiro}.gd` e `ferramentas/teste/arqueiro.js` (outro jogador que atira e pesca). Servidor com `PESCA=2` morde em 2 segundos.
+- **Falta:** atirar em pessoa escolhida com um toque (a seleção de pessoa vem com amigos e perfil), a flecha em muralha com pedaços caindo, tubarão desenhado.
 
 ## 6. Como fazer sem reescrever o que não precisa
 

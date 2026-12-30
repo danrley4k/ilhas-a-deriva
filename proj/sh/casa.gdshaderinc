@@ -27,7 +27,15 @@ vec3 batJ(vec3 p,int b,float w){float t=g_t*4.6;if(b==2){float k=w*1.53*uVp,a=p.
 #endif
 
 varying mediump float vFg;VARNU 
+#ifdef PESCA
+instance uniform float dob=0.0;
+#endif
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vG=COLOR.a*2.0;vNy=NORMAL.y;
+#ifdef PESCA
+	// a vara entorta para o lado da linha (dob: quantos metros a ponta anda). O peixe do cardume bate a cauda (INSTANCE_CUSTOM: a batida, a força, a curva e o comprimento dele)
+	if(INSTANCE_CUSTOM.w>0.0){vec4 n=INSTANCE_CUSTOM;float z=VERTEX.z/n.w,k=1.0-smoothstep(-0.60,0.34,z),q=z-0.1;VERTEX.x+=n.w*(n.y*sin(n.x+z*4.6)*k*k+n.z*q*q*sign(q)*1.1);NORMAL.z-=NORMAL.x*(n.y*4.6*cos(n.x+z*4.6)*k*k+n.z*2.2*abs(q));NORMAL=normalize(NORMAL);}
+	else if(VERTEX.y>0.1&&dob!=0.0){float t=VERTEX.y/2.15,e=t*t*dob;VERTEX.y-=0.64*e*e/2.15;VERTEX.z+=e;}
+#endif
 #ifdef HORTA
 	// UV.x: luz, ou, abaixo de 0, quanto o vento leva a folha
 	{float aG=UV.x;vG=max(aG,0.0);vPl=min(1.0,-aG*40.0);if(aG<0.0){vec3 m=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;float w=sin(g_t*1.5+m.x*1.3+m.z*0.9)*0.7+sin(g_t*3.7+m.x*3.1-m.z*2.3+m.y*2.0)*0.3;VERTEX.x-=aG*(w+0.35);VERTEX.z-=aG*(w*0.6+0.25*sin(g_t*2.3+m.x*2.0));VERTEX.y+=aG*abs(w)*0.25;}}

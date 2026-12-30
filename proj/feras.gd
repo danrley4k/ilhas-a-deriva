@@ -179,7 +179,7 @@ func voam(J:PackedFloat32Array,n:int)->void:
 	for i in maxi(n,PJ.size()):
 		if i>=n:PJ[i].visible=false;continue
 		if i>=PJ.size():var w=MeshInstance3D.new();w.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(w);PJ.append(w)
-		var o=i*9;var k=VOA[int(J[o])];var m=PJ[i];if k in["fogo","veneno","bala"]:m.mesh=voo(k);m.material_override=load("res://g/voo_%d.tres"%mini(Q,1))
+		var o=i*9;var k=VOA[int(J[o])];var m=PJ[i];if k in["fogo","veneno","bala"]:m.mesh=voo(k);m.material_override=vt(Q)
 		else:
 			var g=jogo.cs.ob_.item("tiro:"+k,Q);if g==null:m.visible=false;continue
 			m.mesh=g;m.material_override=Casas.mt(Q)
@@ -195,6 +195,12 @@ func vulto(v)->void:
 	vul.position=Vector3(v[0],0,v[1]);vul.scale=Vector3(v[2],1,v[2]);vul.rotation.y=v[3];vul.material_override.set_shader_parameter("uA",v[4]);vul.material_override.set_shader_parameter("uTi",v[5]);vul.visible=true
 func faz_vulto()->void:
 	vul=MeshInstance3D.new();vul.mesh=Agua.grade(12,12,func(a,b):return Vector3(a*2-1,0,b*2-1));vul.material_override=load("res://g/vulto.tres");vul.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;vul.custom_aabb=AABB(Vector3(-1,-4,-1),Vector3(2,8,2));vul.visible=false;add_child(vul)
+# guardados para sempre: solto, o material sai da memória e a placa prepara o programa dele de novo, no meio do jogo
+static var VT={}
+static func vt(q:int)->ShaderMaterial:return guarda_("voo_%d"%mini(q,1))
+static func guarda_(n:String)->ShaderMaterial:
+	if not VT.has(n):VT[n]=load("res://g/%s.tres"%n)
+	return VT[n]
 # atrás da tela de carregar: a placa prepara tudo isto antes, e não na primeira briga
 var aq:=[]
 func aquece(on:bool)->void:
@@ -202,7 +208,7 @@ func aquece(on:bool)->void:
 	vul.visible=on;if on:vul.position=Vector3(jogo.cam.position.x,0,jogo.cam.position.z)
 	for n in aq:n.queue_free()
 	aq=[];if on:
-		for m in["voo_%d"%mini(int(jogo.cfg.q),1),"pessoa_f"]:var w=MeshInstance3D.new();w.mesh=voo("bala");w.material_override=load("res://g/%s.tres"%m);w.position=jogo.cam.position+Vector3(0,-1,2);w.layers=3;w.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(w);aq.append(w)
+		for m in["voo_%d"%mini(int(jogo.cfg.q),1),"pessoa_f"]:var w=MeshInstance3D.new();w.mesh=voo("bala");w.material_override=guarda_(m);w.position=jogo.cam.position+Vector3(0,-1,2);w.layers=3;w.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(w);aq.append(w)
 # ───────── o golpe da pessoa
 const CASCA=[0,1,2,3,11,17,18,21,22]
 static func som_de(k:int)->String:return "acerto_casca" if k in CASCA else "acerto_mole" if k in[9,10,15] else "acerto_carne"

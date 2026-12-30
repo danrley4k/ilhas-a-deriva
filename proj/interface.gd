@@ -156,13 +156,33 @@ func _pinta()->void:
 	_vida();var q=_tempo();var d=Vector2(q.position.x-8-E.menuB.r.size.x,q.position.y)-E.menuB.r.position;E.menuB.r.position+=d;E.menuB.c.position+=d
 	var n=maxi(jogo.rd.on,1);var t="%d jogando"%n;var o=E.onJ.r;var w=larg(fb,t,13)+34;var x0=E.vida.r.end.x+6;var x1=E.menuB.r.position.x-6;if w>x1-x0:t=str(n);w=larg(fb,t,13)+34
 	var b=Rect2(clampf(LW/2-w/2,x0,maxf(x0,x1-w)),o.position.y,w,22);caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
-	var ob_:bool=jogo.ct.on();for k in(["menuB","joy"] if ob_ else["menuB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):_quad(k,.92 if aperta==k else 1.0)
+	var ob_:bool=jogo.ct.on();for k in(["menuB","joy"] if ob_ else["menuB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):
+		if k=="bBate":pinta_bate()
+		else:_quad(k,.92 if aperta==k else 1.0)
 	if jogo.nova!="":var z=(E.menuB.r.position+Vector2(E.menuB.r.size.x-5,5))*esc;pai.draw_circle(z,6.5*esc,Color.WHITE);pai.draw_circle(z,5*esc,Color("f0693f"))
 	if not ob_:pinta_ac();pinta_barra(pai)
 	pinta_ganhos();_pir()
 	if E.has("bola"):
 		var e=E.bola;pai.draw_texture_rect_region(tex,Rect2((e.c.position+Vector2(joy.x,-joy.y)*36.0)*esc,e.c.size*esc),e.a)
 	if jogo.dor>0:pai.draw_rect(Rect2(0,0,LW*esc,LH*esc),Color(.75,.05,.02,clampf(jogo.dor,0,1)*.28))
+# o botão de atacar mostra a arma que está na mão, e diz o que ela faz
+func pinta_bate()->void:
+	if not E.has("bBate"):return
+	var co=jogo.co;var c=jogo.psc.c;var w=co.esp if co.esp!="" else co.arma();var ja=c!=null and c.f==2 and not c.p;var r=E.bBate.r;var m=r.get_center();var R=r.size.x/2*(.92 if aperta=="bBate" else 1.0)*(1.065+.065*sin(jogo.uT*22.4) if ja else 1.0);var i=w
+	if w=="especial":i=str(co.F().get("especial"));if not tem_ico(i):i="espada"
+	elif co.esp=="":i=co.desenho(w);if i=="" or not tem_ico(i):i=w
+	if w=="soco":_quad("bBate",.92 if aperta=="bBate" else 1.0);return
+	var t="Atirar" if w=="arco" else("Puxar!" if ja else "Recolher" if c else "Pescar") if w=="vara" else "Arar" if w=="enxada" else "Cavar" if w=="pa" else "Atacar"
+	pai.draw_circle(m*esc+Vector2(0,2*esc),(R+3)*esc,Color(0,0,0,.18),true,-1,true);pai.draw_circle(m*esc,R*esc,Color("c9402a",.90) if ja else Color("a83d1a",.62),true,-1,true);pai.draw_circle(m*esc,(R-1.5)*esc,Color("ffd23f") if ja else Color("ffb45c"),false,3*esc,true)
+	var k=36.0*R/37.0;var s=12.5*R/37.0;var l=larg(fb,t,s);if l>2*R-12:s*=(2*R-12)/l;l=larg(fb,t,s)
+	poe_ico(pai,i,Rect2(m.x-k/2,m.y-k/2-8*R/37.0,k,k));_sombreado(pai,fb,Vector2(m.x-l/2,m.y+R*.60),t,s,Color("fff1d2"))
+	if fmt=="pc":caixa(pai,Rect2(r.end.x-13,r.position.y-3,18,18),Color("04202c",.9),5,Color(1,1,1,.25));texto(pai,fb,Vector2(r.end.x-7.5,r.position.y+10),"F",11,Color("fdf3e0"))
+# a pesca: o aviso de esperar e o de puxar
+func _pesca()->void:
+	var c=jogo.psc.c;if c==null or c.p or tl!="jogo" or janela():return
+	if c.f<2:
+		var t="Espere a boia afundar";var w=larg(fb,t,14)+30;var r=Rect2((LW-w)/2,LH*.64,w,30);caixa(nomes,r,Color("04202c",.6),13);texto(nomes,fb,Vector2(r.position.x+15,r.position.y+20),t,14,Color("fdf3e0"));return
+	var t="Puxe agora!"+("  F" if fmt=="pc" else "");var s=28.0*(1.03+.03*sin(jogo.uT*22.4));var w=larg(ft,t,s)+48;var r=Rect2((LW-w)/2,LH*.30-s*.2,w,s*1.2+18);caixa(nomes,r,Color("c9402a",.95),17,Color("ffd23f"),2.5);texto(nomes,ft,Vector2(r.position.x+24,r.position.y+r.size.y/2+s*.36),t,s,Color("fff6dd"))
 # o botão da ação que dá para fazer aqui (subir, remar, descer…)
 var ac=null;var acS:="";var tAc:=0.0
 func pinta_ac()->void:
@@ -261,9 +281,10 @@ func _pinta_nomes()->void:
 		if a.hp>=100 or a.D>32 or a.no==null or not a.no.visible:continue
 		var p=Vector3(a.x,a.y+Gado.VIDA[a.k]*(.75 if a.fi else 1.0),a.z);if cam.is_position_behind(p):continue
 		var q=cam.unproject_position(p);var w=cam.unproject_position(p+cam.basis.x*.77).distance_to(q);nomes.draw_rect(Rect2(q.x-w/2,q.y-w*.09,w,w*.18),Color("1a1012"));nomes.draw_rect(Rect2(q.x-w*.455,q.y-w*.052,w*.91*a.hp/100.0,w*.104),Color("ff6b4a"))
-	briga(cam)
+	briga(cam);_pesca()
 	for P in l:placa(P.n,P.slot,P.alto,alt-4.0*Mundo.ss(20,90,P.dc),P.rub>ag,P.imu>ag,P.st,P.lv,.5 if P.f&4 else 1.0)
-	if jogo.J.get("n"):placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
+	if jogo.J.get("n") and not jogo.arq.pri:placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
+	jogo.arq.pinta(nomes,esc,LW,LH)
 # a vida dos inimigos e o aviso de quem vai atacar
 func briga(cam:Camera3D)->void:
 	for L in[jogo.fr.l,jogo.pi.l]:for a in L.values():
@@ -340,8 +361,16 @@ func ret_med()->Rect2:
 func em_casa()->bool:return jogo.minha>=0 and jogo.area!=null and jogo.area.i==jogo.minha and not jogo.br.bordo and jogo.br.pil==null
 func janela()->bool:return pn.modo!="" or jogo.mo.ab or jogo.cr.ab
 func avisa(t:String,p:="",s:=2.6)->void:av=t;avP=p;avT=s;med.queue_redraw()
+var tF=null      # há quanto tempo a tecla F está segura, com o arco na mão
 func _process(dt:float)->void:
 	jogo.pb();tP-=dt
+	if tF!=null and tF>0:
+		tF-=dt;if tF<=0:jogo.arq.seg=true
+	for i in ded:
+		var d=ded[i];if d.has("arq") and d.arq>0:
+			d.arq-=dt;if d.arq<=0:
+				if d.k!="" or d.m<7:jogo.arq.seg=true
+				else:d.erase("arq")
 	if ign>0:ign-=minf(dt,.1)      # os primeiros 2 segundos, ainda carregando, não contam
 	else:tq[iq]=jogo.dtR;iq=(iq+1)%tq.size();nq=mini(nq+1,tq.size())
 	if avT>0:avT-=dt;if avT<.4:med.queue_redraw()
@@ -398,7 +427,10 @@ func _abaixa(id:int,q:Vector2)->void:
 	var k=_acha(p);ded[id]={"p":p,"k":k,"m":0.0};if k!="" and k!="joy":aperta=k;pai.queue_redraw()
 	if k=="joy":_joy(p)
 	elif k=="bPula":pula=true
-	elif k=="bBate":jogo.bate()
+	elif k=="bBate":
+		# com o arco, o toque rápido atira sozinho e segurar abre a mira
+		if jogo.arq.pode():ded[id].arq=.17
+		else:jogo.bate()
 	elif k=="moc":jogo.mo.abre()
 	elif k=="fazB":jogo.cr.abre("criar")
 	elif k=="obA":jogo.som("clique");jogo.rg.faz(["obra"])
@@ -406,10 +438,16 @@ func _abaixa(id:int,q:Vector2)->void:
 	elif k.length()==2 and k[0]=="s" and tl=="jogo":jogo.co.usa_barra(int(k[1]))
 	elif k=="bInt":jogo.co.usa();tAc=0
 	elif k==""and tl=="ini":arr=true
+	elif k=="" and not toque and not ch.aberta and jogo.arq.pode():ded[id].arq=.18
 	elif k=="" and ch.aberta:ch.fecha()
 func _solta(id:int)->void:
 	if not ded.has(id):return
 	var d=ded[id];ded.erase(id);arr=false
+	if d.has("arq"):
+		if d.k==aperta:aperta="";pai.queue_redraw()
+		if d.arq<=0:jogo.arq.larga()
+		elif d.k!="" or d.m<5:jogo.bate()
+		return
 	if d.k=="pn":pn.sobe(d.p);return
 	if d.k=="mo":jogo.mo.sobe(d.p);return
 	if d.k=="cr":jogo.cr.sobe(d.p);return
@@ -445,6 +483,7 @@ func _move(id:int,q:Vector2)->void:
 	if d.k=="cr":jogo.cr.move(p);return
 	if d.k=="joy":_joy(p);return
 	if d.k=="ch":ch.arrasta(v);return
+	if d.k=="bBate" and d.get("arq",1.0)<=0:jogo.olha(v,2.0 if toque else 1.6);return
 	if d.k!="":return
 	if tl=="ini":jogo.gir+=v.x*.012;return
 	var o=null
@@ -454,6 +493,9 @@ func _move(id:int,q:Vector2)->void:
 		return
 	jogo.olha(v,2.0 if toque else 1.6)
 func _input(e:InputEvent)->void:
+	if e is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+		if jogo.arq.M:jogo.olha(e.relative/esc,1.6)
+		return
 	if e is InputEventScreenTouch:
 		if e.pressed:_abaixa(e.index,e.position)
 		else:_solta(e.index)
@@ -472,6 +514,10 @@ func _input(e:InputEvent)->void:
 			else:_solta(99)
 	elif e is InputEventMouseMotion and ded.has(99):_move(99,e.position)
 	elif e is InputEventKey and not e.pressed and e.physical_keycode==KEY_E:jogo.co.sg=null
+	elif e is InputEventKey and not e.pressed and e.physical_keycode==KEY_F and tF!=null:
+		if tF<=0:jogo.arq.larga()
+		else:jogo.bate()
+		tF=null
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if jogo.carr:return
 		if jogo.tst!=null:
@@ -496,7 +542,9 @@ func _input(e:InputEvent)->void:
 			else:ch.abre()
 			get_viewport().set_input_as_handled();return
 		if tl=="jogo" and jogo.ct.on() and jogo.ct.tecla(e.physical_keycode):return
-		if e.physical_keycode==KEY_F:jogo.bate()
+		if e.physical_keycode==KEY_F:
+			if tl=="jogo" and jogo.arq.pode():tF=.18
+			else:jogo.bate()
 		elif e.physical_keycode==KEY_C and tl=="jogo":jogo.cr.abre("criar")
 		elif e.physical_keycode==KEY_B and tl=="jogo":jogo.rg.faz(["obra"])
 		elif e.physical_keycode==KEY_E and tl=="jogo":jogo.co.usa();tAc=0

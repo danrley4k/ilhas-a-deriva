@@ -16,6 +16,7 @@ static func le()->void:
 		if k.has("fer"):
 			var l:Array[Quaternion]=[];for f in k.fer[1]:l.append(q4(f))
 			C[n].fo=int(k.fer[0]);C[n].fer=l
+		if k.has("cd"):C[n].cd=k.cd
 		if k.has("it"):
 			# onde está o que a pessoa come ou bebe, contado do tronco: assim acompanha quem come andando
 			var l=[];var P1=Vector3(D.pos[3],D.pos[4],D.pos[5])
@@ -41,8 +42,21 @@ func mao(n:String,com:=false)->void:
 		if o!=fo:
 			if fo>=0:sk.set_bone_pose_scale(fo,Vector3.ONE*.0001)
 			if o>=0:sk.set_bone_pose_scale(o,Vector3.ONE);fA=DESC[o];sk.set_bone_pose_rotation(o,fA)
-		fer=n;fo=o
+		fer=n;fo=o;cor_=-2.0;if o==17:corda(-1.0,false)
 	esc=com;poe_fer()
+# a corda e as pontas do arco seguem a mão que puxa; na soltura a corda estala, passa do ponto e treme (corda, em jogo.js, quadro a quadro em pose.json). f: a fase do tiro, ou -1. eu: só em quem joga a flecha encaixada aparece
+var cor_:=-2.0
+func corda(f:float,eu:bool)->void:
+	if fo!=17 or f<0 and cor_==-1.0:return
+	cor_=f;var e=[0,.207,0,0,0,0,0,0,0,1]
+	if f>=0:
+		var l=C.arco.cd;var t=clampf(f,0,.9999)*(l.size()-1);var a=l[int(t)];var b=l[mini(int(t)+1,l.size()-1)];e=a.duplicate();for i in 5:e[i]=lerpf(a[i],b[i],t-int(t))
+	sk.set_bone_pose_position(20,Vector3(e[0],e[1],e[2]));sk.set_bone_pose_rotation(18,Quaternion(Vector3.RIGHT,e[3]));sk.set_bone_pose_rotation(19,Quaternion(Vector3.RIGHT,e[4]));var on=eu and e[5]>.5;sk.set_bone_pose_scale(21,Vector3.ONE*(1.0 if on else .0001));if on:sk.set_bone_pose_rotation(21,Quaternion(e[6],e[7],e[8],e[9]).normalized())
+# com o arco na mão, a aljava fica nas costas, no lugar do rolo
+var alj:=false;var mA:MeshInstance3D=null
+func aljava(on:bool)->void:
+	if on==alj or pir:return
+	alj=on;sk.set_bone_pose_scale(22,Vector3.ONE*(1.0 if on else .0001));sk.set_bone_pose_scale(23,Vector3.ONE*(.0001 if on else 1.0));poe_fer()
 # a malha e a cor do que está na mão, na qualidade do corpo
 func poe_fer()->void:
 	if Q<0:return
@@ -50,6 +64,9 @@ func poe_fer()->void:
 	if fer!="" and mf==null:mf=peca_()
 	if mf:
 		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=ms[0].material_override if not longe or pir else tinta(0,vis,slot);mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if alj and mA==null:mA=peca_()
+	if mA:
+		mA.visible=alj;if alj:mA.mesh=ferr("aljava",q);mA.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);mA.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if esc and me_==null:me_=peca_()
 	if me_:
 		me_.visible=esc;if esc:me_.mesh=ferr("escudo",q);me_.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);me_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

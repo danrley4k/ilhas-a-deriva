@@ -13,5 +13,6 @@ void fragment(){vec3 N=normalize(NORMAL);float f=abs(dot(N,VIEW)),a,o=1.0;vec3 c
   c+=vec3(0.9,1.0,0.8)*pow(max(0.0,dot(N,normalize(vec3(0.35,0.75,0.55)))),26.0);
 #endif
   a=0.92;}
+ else if(vT.x>2.5){a=1.0-vT.y;c=vec3(0.96,0.97,0.975);}      // o fio da vara e o risco da flecha
  else{a=1.0-vT.y;a*=a*f;c=vec3(1.0,0.74,0.34);o=0.80;}
  if(a<0.01)discard;ALBEDO=paraS(c)*a;ALPHA=a*o;}

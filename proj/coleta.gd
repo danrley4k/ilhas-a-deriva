@@ -1,7 +1,8 @@
 class_name Coleta extends Node3D
 # coletar: cortar árvore, quebrar pedra, pegar do chão, bater, o que vai na mão, comer e beber, a barra de cinco lugares e as coisas soltas no chão. As mesmas contas do jogo no navegador; quem decide é o servidor
 static var T:={}      # nomes, comidas, ferramentas (ferramentas/itens.js)
-var jogo;var MAO:="";var BAR:=[null,null,null,null,null];var NAB:={};var eq:=[];var lido:="";var visto:=false
+var jogo;var esp:="";var MAO:="";      # esp: o arco ou a vara na mão, por cima da arma escolhida (MAO)
+var BAR:=[null,null,null,null,null];var NAB:={};var eq:=[];var lido:="";var visto:=false
 static func le()->void:if T.is_empty():T=JSON.parse_string(FileAccess.get_file_as_string("res://g/itens.json"))
 func _init()->void:le()
 func F()->Dictionary:var f=jogo.J.get("f");return f if f is Dictionary else {}
@@ -47,7 +48,7 @@ func desenho(w:String)->String:
 		"lanca","enxada","pa":return w
 	return ""
 func na_mao_e():
-	var w=arma();if w=="soco":return null
+	var w=esp if esp!="" else arma();if w=="soco":return null
 	var e=em_uso(w);return e if e and e.on and inteiro(e) else null
 # ───────── a conta mudou: a barra, o que está na mão, o nível
 var ultNM:=-1;var tNM:=-9.0
@@ -88,7 +89,7 @@ func precisa(k:String)->bool:
 	if k=="cantil":return conta(k)>0 and jogo.sede<60
 	if inv(k)<=0:return false
 	return jogo.sede<60 if k in["coco","melancia"] else T.COME.has(k) and jogo.fome<60
-func segura(k:String)->bool:return k in T.FERRA and k==arma()
+func segura(k:String)->bool:return k in T.FERRA and k==(esp if esp!="" else arma())
 func usados()->int:
 	var s=int(n1(F().get("eqn",0)));for k in T.ITENS:s+=ceili(inv(k)/20.0)
 	return s
@@ -109,9 +110,21 @@ func pega_fer(k:String)->void:
 		if tem_fam(k):var e=em_uso(k);var n=T.OBRAS[e.k].n;jogo.som("erro");jogo.ui.avisa(n+quebr(n),"Conserte na bigorna: na forja ou no Navio Mercante.",2.6)
 		return
 	if k=="cantil":bebe();return
-	if k in["arco","vara","corda"]:jogo.ui.avisa({"arco":"O arco","vara":"A vara","corda":"A corda"}[k]+" ainda não está no aplicativo","Chega em uma das próximas atualizações.",2.6);return
-	MAO=k;guarda();jogo.som("pega");arruma()
-func solta_mao()->void:MAO="soco";guarda();jogo.som("pega");arruma()
+	if k=="arco":
+		# tocar de novo no arco guarda ele
+		if esp==k:solta_mao();return
+		esp=k;guard=-1.0;jogo.som("pega");arruma();jogo.ui.avisa("Arco na mão","Segure para mirar: fere mais. O toque rápido atira sozinho, mas pode errar." if n1(jogo.J.get("fl",0))>0 else "Faltam flechas: faça em Criar.",2.6);return
+	if k=="vara":
+		if esp==k:jogo.psc.joga();return
+		esp=k;guard=-1.0;jogo.som("pega");arruma();jogo.ui.avisa("Vara na mão","Vire-se para a água e use o botão de ataque para jogar a linha.",3.2);return
+	if k=="corda":
+		var o=null;if not jogo.br.bordo and jogo.br.pil==null:
+			var L=[];animais(jogo.pos,L);for q in L:if q.get("f")!=null and q.get("i")=="corda" and(o==null or q.q<o.q):o=q
+		if o:o.f.call()
+		else:jogo.ui.avisa("Corda","Chegue perto de um animal para amarrar.",2.0)
+		return
+	esp="";guard=-1.0;MAO=k;guarda();jogo.som("pega");arruma()
+func solta_mao()->void:esp="";guard=-1.0;MAO="soco";guarda();jogo.som("pega");arruma()
 # ───────── comer e beber
 var bo=null
 func vida_max()->float:return 140.0 if F().get("lar") else 100.0
@@ -145,7 +158,7 @@ func pose(P:Pessoa,dt:float)->void:
 		if mart>=1 or jogo.nada or jogo.br.bordo:mart=-1.0
 # quanto o corpo dá um passo até o alvo, para a ferramenta encostar nele (só no desenho)
 func avanco()->float:
-	var t=jogo.golpe if jogo.golpe>=0 else jogo.pega;var a=alvo if jogo.golpe>=0 else pegaEm;if t<0 or a==null or a.has("lav"):return 0.0
+	var t=jogo.golpe if jogo.golpe>=0 else jogo.pega;var a=alvo if jogo.golpe>=0 else pegaEm;if t<0 or a==null or a.has("lav") or not a.has("x") and not a.has("t") or a.has("arq") or a.has("mira"):return 0.0
 	var d=Vector2(a.x-jogo.pos.x,a.z-jogo.pos.z).length();var r=a.r;var D=.98+r*.4 if gn=="lenha" else r*.84+1.2 if gn=="pedra" else r*.75+.62 if gn=="fruta" else .98
 	if jogo.golpe<0:D=.98
 	return clampf(d-D,-.3,.95)*Mundo.ss(.04,.42,t)*(1-Mundo.ss(.68,1,t))
@@ -164,9 +177,11 @@ func veste(P:Pessoa)->void:
 		elif jogo.golpe>=0 or guard>0:n=ferG
 		elif mart>=0:n="martelo"
 		elif jogo.ct.on():n=""
+		elif esp=="arco":n="arco"
+		elif esp=="vara":n=""
 		elif jogo.pega<0:n=desenho(arma())
 	elif bo!=null:bo=null;P.larga_boca()
-	P.mao(n,bool(F().get("escudo",0)) and not jogo.nada)
+	P.mao(n,bool(F().get("escudo",0)) and not jogo.nada and n!="arco");P.aljava(esp=="arco");if n=="arco":P.corda(jogo.golpe if gn=="arco" else -1.0,true)
 # ───────── bater
 var cd:=0.0;var alvo=null;var gn:="soco";var gT:=.48;var bateu:=true;var soou:=true;var comb:=0;var tG:=-9.0;var sg=null
 const GOL={"madeira":"lenha","bordo":"lenha","pedra":"pedra","ferro":"pedra","ouro":"pedra","obsidiana":"pedra","fibra":"fruta"}
@@ -182,6 +197,10 @@ func falta(t:String)->String:
 var corT:=Color("6f4f34")
 func bate(no=null,muda=null)->void:
 	var b=jogo.br;if jogo.estado!="jogo" or jogo.golpe>=0 or jogo.nada or cd>0 or b.bordo or b.pil or b.sb:return
+	if no==null and muda==null and esp!="":
+		if esp=="vara":jogo.psc.joga()
+		else:jogo.arq.toque()
+		return
 	var w=arma()
 	if no:
 		var q=falta(no.t);if q!="":jogo.ui.avisa(q,"Faça em Criar.",2.2);return
@@ -242,7 +261,8 @@ func escolhe():
 		if d-f*1.5<md:md=d-f*1.5;m={"g":a,"x":a.x,"z":a.z,"r":.4}
 	return m
 func acerta()->void:
-	var a=alvo;if a==null:return
+	var a=alvo;if a==null or a.has("mira"):return
+	if a.has("arq"):jogo.arq.atira(a);return
 	var p:Vector3=jogo.pos;var ag=jogo.br.ag
 	if a.has("lav"):
 		var h=jogo.M.chao_de(a.x,a.z,p.y+.3);var m={"a":a.lav,"x":Rede.r2(a.lx),"z":Rede.r2(a.lz)};if a.lav=="az":m.r=a.ry
@@ -315,6 +335,7 @@ func acao()->Variant:
 		L.append({"q":pt[0][0]*.8,"r":"Pegar","i":i,"a":1.0,"p":lugar(o.x,o.z),"f":func():if o.I.vivo[o.k]:pega(o.x,o.z);jogo.rd.manda({"a":"b","i":o.I.i,"n":o.k});jogo.som("pega")})
 	for q in coisas(p,no_b):L.append(q)
 	jogo.pi.acoes(L)
+	var pe_=jogo.px.perto;if pe_:L.append({"q":pe_[0]*.6,"r":"Pegar","i":Peixes.ESP[pe_[1].e],"a":.4,"p":lugar(pe_[3],pe_[5]),"f":jogo.px.pega})
 	animais(p,L)
 	m=null;for o in L:if m==null or o.q<m.q:m=o
 	if (m==null or m.get("f")==null) and pt[1] and not jogo.nada:
@@ -599,7 +620,7 @@ func minha_lida(a)->void:
 	for i in["tesoura"] if a.k==3 else["balde","leiteb"]:jogo.cs.ob_.item(i,int(jogo.cfg.q))
 func faz_lida(P:Pessoa,dt:float)->bool:
 	var f=lida;var a=f.a;var L=LDA[f.k];var p:Vector3=jogo.pos
-	if jogo.gd.l.get(a.id)!=a or a.na or a.jan and f.fa<2 or jogo.vel>.6 or jogo.nada or not jogo.chao or jogo.golpe>=0 or mart>=0 or jogo.pega>=0:lida=null;some_lida();return false
+	if jogo.gd.l.get(a.id)!=a or a.na or a.jan and f.fa<2 or jogo.vel>.6 or jogo.nada or not jogo.chao or jogo.golpe>=0 or mart>=0 or jogo.pega>=0 or jogo.psc.c or jogo.psc.fis:lida=null;some_lida();return false
 	var c=cos(a.yaw);var s=sin(a.yaw);var tx=a.x+c*f.l*L.D+s*L.w;var tz=a.z-s*f.l*L.D+c*L.w;f.t+=dt;var al=atan2(-f.l*c,f.l*s);var k=-1.0
 	var vai=func(X:float,Z:float,vm:float)->float:
 		var dx=X-f.x;var dz=Z-f.z;var d=sqrt(dx*dx+dz*dz);f.v=lerpf(f.v,minf(vm,d*4.5+.25),1-exp(-dt*12));var q=minf(d,f.v*dt);if d>1e-4:f.x+=dx/d*q;f.z+=dz/d*q

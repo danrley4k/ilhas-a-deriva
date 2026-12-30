@@ -6,7 +6,7 @@ cp $J/mundo.js $GD/proj/js/mundo.js;(cat $J/three.min.js;echo;echo 'var T=global
 node $GD/ferramentas/cava.js $J/jogo.js /tmp/jogo_c.js
 FORA=G,T,QL,Mundo,R,MOVEL,JUNTA,PLACA,AA,cv,'$',le,mS,mTo,mD,mSI,ESPL,MODELO_HORTA,MODELO_MONSTRO,mClaro,soAqui,U,uT,uAce,terreno,nosDoChao,mCava JOGO=/tmp/jogo_c.js node tira.js $GD/proj/js/jogo.js larPassos telhaPassos sombraCasa folhaG doAndar novoK \
  casaGeo casaPassos lugares clarao luzCo LUZC hortaP cercaP3 porteiraN yCo nvPar torre torreQP CAISES faseC meiosH forja qN ruido LADO duroCais ALAPO moldeGP filhoteP peleB TEG FAMG COLEIRA itemP dentroCN portaG GG GGF fatiaG tudo CLAROS CASAS MOVC \
- moldeJP enxugaJ nauP canP tampaG nauLuz cabinaP poraoP luzN lemeK moveisC chaoNo pedacoC sujaCava moldeBP pistolaG chapeuG sacoR tiroG VOA GBI
+ moldeJP enxugaJ nauP canP tampaG nauLuz cabinaP poraoP luzN lemeK moveisC chaoNo pedacoC sujaCava moldeBP pistolaG chapeuG sacoR tiroG VOA GBI varaG pFlecha PXC GAN_P peixeG pecaP
 # as poses dos bichos, sozinhas: rodam em outro motor, em toda a partida (js/bichos.js)
 NAO=V,S,cam,document,R,window FORA=T,QL,Mundo,R,MOVEL,PL,PAR,GD,S,U,uT,solta,estado,SOM,cam,VIZ,SPA,jg,GADO,CG,V,G,P,M4,QT,EU,rr,sem,junta,galho JOGO=$J/jogo.js node tira.js $GD/proj/js/pose.js poseG cedeG pernasG TEG FAMG
 (cat $J/horta.js $J/muralha.js $J/monstros.js;echo)>$GD/proj/js/horta.js

@@ -167,8 +167,8 @@ func quad(o:Dictionary,r:Rect2)->void:
 		u.caixa(self,r,Color("7bc96a",.32) if o.has("m") else Color(1,1,1,.15),ra);u.poe_ico(self,ico(o),Rect2(c-Vector2(k,k)/2,Vector2(k,k)),.35 if ap_ else 1.0);var t="%dk"%(o.n/1000) if o.n>9999 else str(o.n);var z=clampf(s*.27,11,15);var w=u.larg(u.fb,t,z)+7;u.caixa(self,Rect2(r.end.x-2-w,r.end.y-3-z*1.15,w,z*1.15),Color("031d27",.65),5);u.texto(self,u.fb,Vector2(r.end.x-2-w+3.5,r.end.y-3-z*.24),t,z,Color.WHITE)
 	if esc:u.caixa(self,r.grow(1),Color(0,0,0,0),ra+1,Color("ffcf6b"),3)
 func mao(o:Dictionary,r:Rect2)->void:
-	var u=ui();var c=r.get_center();var e=o.e;var C=co();var w=C.arma();var t=Coleta.nome_e(e) if e else "Mãos livres";var d=dano(w)
-	var t2="Dano %d"%d;u.caixa(self,r,Color(1,1,1,.10),10,Color("ffcf6b") if e else Color(1,1,1,.16),2 if e else 1.5);var k=minf(r.size.y,r.size.x)*(.5 if o.pe else .8);var i=Coleta.ico_e(e) if e else "mao"
+	var u=ui();var c=r.get_center();var e=o.e;var C=co();var w=C.esp if C.esp!="" else C.arma();var t=Coleta.nome_e(e) if e else "Mãos livres";var d=dano(w)
+	var fl_=int(Coleta.n1(jogo.J.get("fl",0)));var t2="Dano 48 · %d flecha%s"%[fl_,"" if fl_==1 else "s"] if w=="arco" else "Para pescar" if w=="vara" else "Dano %d"%d;u.caixa(self,r,Color(1,1,1,.10),10,Color("ffcf6b") if e else Color(1,1,1,.16),2 if e else 1.5);var k=minf(r.size.y,r.size.x)*(.5 if o.pe else .8);var i=Coleta.ico_e(e) if e else "mao"
 	if o.pe:
 		var l=u.quebra(u.fb,t,12,r.size.x-8).slice(0,2);var h=k+l.size()*13+13;var y=c.y-h/2;u.poe_ico(self,i,Rect2(c.x-k/2,y,k,k));y+=k+10
 		for q in l:u.texto(self,u.fb,Vector2(c.x-u.larg(u.fb,q,12)/2,y),q,12,Color("ffe9bd"));y+=13
@@ -179,6 +179,7 @@ func mao(o:Dictionary,r:Rect2)->void:
 	if e and e.u>=0:var b=Rect2(r.position.x+9,r.end.y-6,r.size.x-18,3);var p=clampf(e.u/maxf(1,Coleta.dur(e.k,e.r)),0,1);u.caixa(self,b,Color("00161f",.7),2);u.caixa(self,Rect2(b.position,Vector2(maxf(4,b.size.x*p),4)),Color("8fe06a") if p>.5 else Color("ffcf4a") if p>.2 else Color("ff6b4a"),2)
 func dano(w:String)->int:
 	var f=co().F();if w=="especial":return int(Coleta.T.ESPEC.get(str(f.get("especial")),{"d":[60,36]}).d[0])
+	if w in["arco","vara"]:return 48
 	return 95 if w=="espada" and f.get("espada2") else 30 if w=="machado" and f.get("machado2") else int(Coleta.T.DANO[w][0])
 # ───────── o quadro com o que dá para fazer com o item
 static func mesmo(a:Dictionary,b:Dictionary)->bool:return a.get("k")==b.get("k") and a.get("m")==b.get("m") and(a.e.id==b.e.id if a.get("e") and b.get("e") else not a.get("e") and not b.get("e")) and a.l==b.l
@@ -196,7 +197,7 @@ func op(o:Dictionary)->Array:
 		o.e=e;var bom=Coleta.inteiro(e);var f=Coleta.fam(e);var v=Coleta.T.EQUIP[e.k].get("v");var l
 		if v:l=[["eu","Desequipar" if e.on else "Equipar",bom or e.on,true]]
 		elif f=="cantil":l=[["mo","Beber",C.conta("cantil")>0,true]]
-		elif f in["arco","vara","corda"]:l=[]
+		elif f=="corda":l=[]
 		else:l=[["sm","Desequipar",true,true]] if e.on and C.segura(f) else [["mo","Equipar",bom,true]]
 		return [Coleta.nome_e(e),Coleta.usos(e)+("" if bom else ": conserte na bigorna"),l+([] if v or not f in Coleta.T.FERRA else bar.call(f))+[["ed","Jogar fora",true,false]]]
 	var n=C.inv(o.k);if n<=0:return []
@@ -241,7 +242,8 @@ func escolhe(a:String)->void:
 			if not e.on:jogo.rd.manda({"a":"eu","id":e.id});jogo.som("pega")
 			if not C.segura(k):
 				if e.on or C.F().get(k):C.pega_fer(k)
-				else:C.MAO=k;C.guarda()
+				elif k in["arco","vara"]:C.esp=k
+				else:C.esp="";C.MAO=k;C.guarda()
 			men=null
 	monta()
 func larga(o:Dictionary)->void:
@@ -255,7 +257,7 @@ func move_e(e:Dictionary,l:int)->void:
 	var v=Coleta.T.EQUIP[e.k].get("v");if CX==null and not(e.on and v):R.manda({"a":"em","id":e.id,"d":1,"b":BQ});jogo.som("pega");return
 	if not Coleta.inteiro(e):jogo.som("erro");fala(Coleta.T.OBRAS[e.k].n+" "+Coleta.usos(e)+": conserte na bigorna.");return
 	if not e.on or v:R.manda({"a":"eu","id":e.id});jogo.som("pega");return
-	var f=Coleta.fam(e);if not f in["cantil","corda","arco","vara"]:co().pega_fer(f)
+	var f=Coleta.fam(e);if not f in["cantil","corda"] and not co().segura(f):co().pega_fer(f)
 func move_i(o:Dictionary)->void:
 	var C=co();if o.l==0 and C.cabe_mais(o.k)<=0:jogo.som("erro");fala("Mochila cheia");return
 	if o.l==1 and CX==null and soma(outro())>=Coleta.T.BAU_CABE:jogo.som("erro");fala("Baú cheio");return
@@ -334,7 +336,10 @@ func solta_(d:Dictionary,p:Vector2)->void:
 			if q==1 or noV:move_e(d.e,0)
 		elif noV and not d.v and not d.mo:
 			if not d.e.on:jogo.rd.manda({"a":"eu","id":d.e.id})
-			if bk in Coleta.T.FERRA and not Coleta.T.EQUIP[d.e.k].get("v") and not bk in["cantil","corda","arco","vara"]:C.MAO=bk;C.guarda();C.arruma()
+			if bk in Coleta.T.FERRA and not Coleta.T.EQUIP[d.e.k].get("v") and not bk in["cantil","corda"]:
+				if bk in["arco","vara"]:C.esp=bk
+				else:C.esp="";C.MAO=bk;C.guarda()
+				C.arruma()
 			jogo.som("pega")
 		elif q==1 and d.v:jogo.rd.manda({"a":"eu","id":d.e.id});jogo.som("pega")
 		elif q==1 and d.mo:C.solta_mao()
