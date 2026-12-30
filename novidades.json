@@ -1,6 +1,10 @@
 {
-  "id": "2026-12-30-leme-morador",
+  "id": "2026-12-30-cadeado",
   "t": [
-    "Arrumado: agora dá para pegar o leme da jangada ou do navio de quem mora com você"
+    "Cadeado na mochila: o que você trancar não vai para o baú",
+    "Guardar tudo agora leva tudo: ferramentas, cantil, corda, sementes e mudas. Tranque o que quer manter com você",
+    "Para trancar vários de uma vez, toque no cadeado no alto da janela",
+    "Painel do animal: fome, sede e vida mudam de 1 em 1%, e a vida baixa na hora do golpe",
+    "Arrumado: dá para pegar o leme da jangada ou do navio de quem mora com você"
   ]
 }

@@ -77,5 +77,7 @@ module.exports = {
     }
   },
   // fome, sede e vida em um número só, de 5 em 5: vai no fim da linha do animal
+  // o mesmo, de 1 em 1%: f + 101 s + 10201 vd
+  finoG(a) { const v = k => ceil(max(0, min(100, a[k] ?? 100))); return v('f') + 101 * v('s') + 10201 * v('vd'); },
   estadoG(a) { const v = k => ceil(max(0, min(100, a[k] ?? 100)) / 5); return v('f') + 21 * v('s') + 441 * v('vd'); }
 };

@@ -5,7 +5,7 @@
    Baú com mais do que cabe (os de antes de 30/12) não perde nada: só não entra mais.
    acerta(c) põe as duas contas de acordo: o que saiu de c.bau por outro caminho (fabricar, roubo) sai dos baús, e o que entrou (material devolvido, jangada descarregada) vai para o baú que já tem aquilo, ou para o primeiro com espaço.
    Quem mexe em um baú só (as ações daqui) muda c.bs e c.bau juntos. Mar entra na classe Mar. */
-const M = require('../public/mundo.js');
+const M = require('../public/mundo.js'), { preso } = require('./cadeado.js');
 const { hypot, min, max, ceil } = Math, EQ_T = 200;      // equipamentos nos baús da ilha toda
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const bauDe = c => c.bp === 0 ? null : c.bp || M.BAU, cresce = k => Object.hasOwn(M.PLANTA, k) || Object.hasOwn(M.MUDA, k);
@@ -64,7 +64,7 @@ const Mar = {
   organiza(j, v, b) {
     const c = j.conta, bs = acerta(c), l = ids(c), diz = (a, b_) => manda(j, { t: 'av', a, b: b_ || '' }); if (l.length < 2) return diz('Você só tem um baú', 'Ponha outro em Construir, Móveis.');
     if (v === 1) {
-      let n = 0, fica = 0; const foi = new Set(); for (const k of M.ITENS) { let q = c.inv[k] || 0; if (!q) continue; const g = GRUPOS[grupoDe(k)].l, tem = (b, l_) => l_.reduce((s, k) => s + (bs[b].i[k] || 0), 0), ord = [...l.filter(b => bs[b].i[k] > 0).sort((x, y) => tem(y, [k]) - tem(x, [k])), ...l.filter(b => !bs[b].i[k] && tem(b, g) > 0).sort((x, y) => tem(y, g) - tem(x, g))];
+      let n = 0, fica = 0; const foi = new Set(); for (const k of M.ITENS) { let q = preso(c, k) ? 0 : c.inv[k] || 0; if (!q) continue; const g = GRUPOS[grupoDe(k)].l, tem = (b, l_) => l_.reduce((s, k) => s + (bs[b].i[k] || 0), 0), ord = [...l.filter(b => bs[b].i[k] > 0).sort((x, y) => tem(y, [k]) - tem(x, [k])), ...l.filter(b => !bs[b].i[k] && tem(b, g) > 0).sort((x, y) => tem(y, g) - tem(x, g))];
         for (const b of ord) { const m = min(q, livre(c, b, k)); if (m <= 0) continue; this.noBauN(c, b, k, m); c.inv[k] -= m; q -= m; n += m; foi.add(b); } fica += q; }
       if (!n) return diz(fica ? 'Nenhum baú tem isso ainda' : 'A mochila está vazia', fica ? 'Guarde um de cada no baú que você quiser. Depois eles vão sozinhos.' : '');
       if (c.comSaque) { c.sg = 1; if (!M.ITENS.some(k => c.inv[k] > 0)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } } diz('Guardado no lugar certo', `${n} ${n === 1 ? 'item' : 'itens'} em ${foi.size} ${foi.size === 1 ? 'baú' : 'baús'}.${fica ? ' O resto não tem baú certo ou não coube.' : ''}`);
@@ -86,7 +86,7 @@ const Mar = {
   },
   // põe (n > 0) ou tira (n < 0) de um baú
   noBauN(c, b, k, n) { const q = c.bs[b].i; q[k] = (q[k] || 0) + n; c.bau[k] = (c.bau[k] || 0) + n; if (q[k] <= 0) delete q[k]; },
-  guardaTudo(c, b) { acerta(c); for (const k of M.ITENS) { const n = min(livre(c, b, k), c.inv[k] || 0); if (n > 0) { this.noBauN(c, b, k, n); c.inv[k] -= n; } } },
+  guardaTudo(c, b) { acerta(c); for (const k of M.ITENS) { const n = preso(c, k) ? 0 : min(livre(c, b, k), c.inv[k] || 0); if (n > 0) { this.noBauN(c, b, k, n); c.inv[k] -= n; } } },
   // subir o nível do baú aberto. O material sai da mochila e dos baús da ilha
   sobeBau(j, b) {
     const c = j.conta, nv = nivelB(c, b) + 1, custo = M.BAU_NV[nv]; if (!custo) return manda(j, { t: 'av', a: 'Este baú já está no nível máximo', b: '' }); if (!this.eDono(c) && !this.paga(c, custo)) return manda(j, { t: 'av', a: 'Falta material', b: `Nível ${nv}: ${Object.entries(custo).map(([k, n]) => n + ' ' + (M.NOME_F[k] ? M.NOME_F[k][n > 1 ? 1 : 0] : k)).join(', ')}.` });

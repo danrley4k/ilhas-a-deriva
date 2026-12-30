@@ -2,7 +2,7 @@
 // Um mar: até 8 ilhas de jogadores e 12 de tesouro. Tudo que acontece nele é decidido aqui e avisado a quem está por perto.
 const M = require('../public/mundo.js');
 const { codigoN, codigoB, sincN } = require('./nau.js');
-const { vazio, mascara, carga, cabe, corDe, bauDe, maxV, nomeLimpo } = require('./contas.js'), baus = require('./baus.js');
+const { vazio, mascara, carga, cabe, corDe, bauDe, maxV, nomeLimpo } = require('./contas.js'), baus = require('./baus.js'), cad = require('./cadeado.js');
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random, exp } = Math;
 const r2 = v => Math.round(v * 100) / 100, ri = (a, b) => a + floor(random() * (b - a + 1));
 const tutor = require('./tutor.js'), eqb = require('./eqbase.js');
@@ -313,12 +313,12 @@ class Mar {
         const a = (d.v === 0 || d.v === 1) && this.jogo.contas.personagem(c, d.v), b = this.jogo.contas.visual(c, d.vi); if (!a && !b) return; for (const o of this.js.values()) if (o !== j && o.ve.has(j.id)) manda(o, this.quem(j)); return;
       }
       case 'cm': {                                                  // mover um item na janela aberta (d: 1 tira da mochila, 0 põe nela)
-        const v = this.dentro(j); if (!v) return this.janela(j); if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; if (v.jan) return this.noBauJ(j, v.jan, { [d.k]: d.n }, d.d);
+        const v = this.dentro(j); if (!v) return this.janela(j); if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; if (v.jan) return d.d && this.trancado(j, d.k) ? undefined : this.noBauJ(j, v.jan, { [d.k]: d.n }, d.d);
         const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, v.it[d.k] || 0, cabe(c, d.k)); if (n <= 0) return this.janela(j); if (!d.d) return this.pega(j, v, { [d.k]: n });
         c.inv[d.k] -= n; if (!carga(c)) c.comSaque = false; this.mudou(j); if (!v.o || v.o.s) { return this.derruba(j, { [d.k]: n }, v.o); }
         v.it[d.k] = (v.it[d.k] || 0) + n; const p = v.o.postos || (v.o.postos = {}); p[d.k] = (p[d.k] || 0) + n; this.mostra(v.o); return;
       }
-      case 'gj': { const v = this.dentro(j); if (!v || !v.jan) return this.janela(j); return this.noBauJ(j, v.jan, c.inv, 1); }          // guardar tudo no baú da jangada
+      case 'gj': { const v = this.dentro(j); if (!v || !v.jan) return this.janela(j); return this.noBauJ(j, v.jan, Object.fromEntries(M.ITENS.filter(k => !cad.preso(c, k)).map(k => [k, c.inv[k]])), 1); }          // guardar tudo no baú da jangada
       case 'wj': { const R = this.jangadaDe(j); if (!R || j.modo !== 0 || !R.k.conta.feitos.casco && !R.k.conta.feitos.nau) return; if (R.k !== j && !this.jogo.noGrupo(c, R.k.conta)) return nao('Este baú é de ' + R.k.conta.n, 'Só quem está no grupo pode abrir.'); j.ver = { jan: R.k.conta }; return this.janela(j); }
       case 'ct': { const v = this.dentro(j); if (!v) return this.janela(j); if (v.jan) return this.noBauJ(j, v.jan, v.it, 0); const g = this.quantoCabe(c, v.it), eq = v.o && v.o.eq ? v.o.eq.map(e => e.id) : []; if (Object.keys(g).length) this.pega(j, v, g); else if (!eq.length) this.janela(j); for (const id of eq) if (this.dentro(j) && !this.apanhaEq(j, id)) break; { const q = this.dentro(j); if (q && q.o === v.o) this.apanhaSems(j, q); } return; }
       case 'cd': {                                                  // arrastou para fora da janela: cai no chão
@@ -332,7 +332,7 @@ class Mar {
       case 'nm': { const e = d.id && c.eq.find(e => e.id === d.id), n = e && e.on && M.NA_MAO.includes(M.EQUIP[e.k].f) ? e.id : 0; if (n === (c.nmao | 0)) return; c.nmao = n; eqb.sinc(c); return this.mudou(j, true); }      // o que está na mão não ocupa a mochila (eqbase.js, sinc)
       case 'ed': return this.largaEq(j, d.id);
       case 'ep': return void this.apanhaEq(j, d.id);
-      case 'em': return noBau ? this.bauEq(j, d.id, !!d.d, bq) : undefined;
+      case 'em': return noBau && !(d.d && this.trancado(j, 'e' + d.id)) ? this.bauEq(j, d.id, !!d.d, bq) : undefined;
       case 'bz': return this.bigorna(j, d.id, naForja || pertoBig(), !!d.s);
       case 'esp': return this.forjaEsp(j, d.k);      // forjar uma arma especial
       case 'mel': return this.aprimora(j, d);        // de +1 a +5, com o Mestre Bigorna
@@ -349,23 +349,26 @@ class Mar {
       case 'mr': return this.recebe(j, d.d);                        // prêmio de uma missão completa
       case 'mt': return this.trocaMissao(j, d.d);
       case 'tu': return tutor.pula(this, j, d.v === 2);              // tutorial: pular o passo (1) ou tudo (2)
-      case 'g': {                                                   // guardar tudo no baú
-        if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1)) || !(carga(c) || this.descarrega(j, casa, 1))) return; if (c.comSaque) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else for (const k of M.ITENS) { const n = c.inv[k] > 0 ? min(baus.cabeK(c, k), c.inv[k]) : 0; if (n > 0) { c.bau[k] += n; c.inv[k] -= n; } } this.descarrega(j, casa); if (carga(c)) cheioB(); else if (c.comSaque) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
+      case 'g': {                                                   // guardar tudo no baú. t: 1, o botão: leva também ferramentas, sementes… (servidor/cadeado.js)
+        const td = d.t === 1 && noBau; if (!(noBau || bp && pe && c.feitos.cais2 && M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1))) return; if (!(cad.solto(c) || this.descarrega(j, casa, 1) || td && (cad.eqSolto(c).length || cad.semSolto(c).length))) { if (d.t === 1 && c.cad) nao('Está tudo com cadeado', 'Tire o cadeado do que você quer guardar.'); return; }
+        const tinha = cad.solto(c); if (c.comSaque && tinha) c.sg = 1; if (noBau) this.guardaTudo(c, bq); else for (const k of M.ITENS) { const n = c.inv[k] > 0 && !cad.preso(c, k) ? min(baus.cabeK(c, k), c.inv[k]) : 0; if (n > 0) { c.bau[k] += n; c.inv[k] -= n; } } const re = td ? this.guardaResto(j, bq, baus.vagos, baus.EQ_T) : [0, false];
+        this.descarrega(j, casa); if (cad.solto(c) || re[1]) cheioB(); else if (c.comSaque && tinha) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, true); return;
       }
+      case 'cad': return this.poeCadeado(j, d);                      // trancar ou destrancar um item da mochila
       case 'tj': {                                                  // chamar o barco de volta para a ponta do píer: do píer (nível 2) ou de qualquer praia da ilha (nível 3)
         if (c.emp && c.emp.so && pe && casa && c.feitos.cais2) { const e = this.jangadaDe(j); if (!(e && e.k === j)) this.largaSolta(j); }
         if (!casa || !pe || !c.feitos.cais2 || !j.jg || !M.noDeque(casa.m, M.nvCais(mascara(c)), j.x - casa.x, j.z - casa.z, 1.2) && !(c.feitos.cais3 && perto(casa.x, casa.z, casa.m.r * 1.5))) return; if ([...this.js.values()].some(o => o.car === j.id)) return nao(c.feitos.nau ? 'Tem gente no seu navio' : 'Tem gente na sua jangada', 'Espere descerem.');
         const [x, z] = this.vagaB(j, casa); j.jg = [x, z]; manda(j, { t: 'tj', x: r2(x), z: r2(z) }); return;
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
-        if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return;
+        if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1 || d.d && this.trancado(j, d.k)) return;
         baus.acerta(c); const L = baus.livre(c, bq, d.k), n = d.d ? min(d.n, c.inv[d.k], L) : min(d.n, c.bs[bq].i[d.k] || 0, cabe(c, d.k)); if (d.d && !L) return cheioB(); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; this.noBauN(c, bq, d.k, d.d ? n : -n); if (d.d && c.comSaque) c.sg = 1;      // tutorial: já guardou parte do saque
         if (d.d && c.comSaque && !carga(c)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, !!d.d); return;
       }
       case 'adm': return this.adm(j, d);      // painel do dono do jogo (servidor/dono.js)
       case 'bnv': return noBau && !this.arrombado(casa) ? this.sobeBau(j, bq) : undefined;      // subir o nível do baú
       case 'og': return noBau ? this.organiza(j, d.v, bq) : undefined;      // organizar os baús (servidor/baus.js)
-      case 'ms': return noBau ? this.bauSem(j, bq, d.k, !!d.d, d.n) : undefined;      // sementes e mudas
+      case 'ms': return noBau && !(d.d && this.trancado(j, 's:' + d.k)) ? this.bauSem(j, bq, d.k, !!d.d, d.n) : undefined;      // sementes e mudas
       case 'r': { if (!noBau) return; baus.acerta(c); for (const k of ['assada', 'coco', 'fruta']) { const n = max(0, min(c.bs[bq].i[k] || 0, 4, cabe(c, k))); if (n) { this.noBauN(c, bq, k, -n); c.inv[k] += n; } } this.mudou(j); return; }
       case 'o': {                                                   // construir
         if (typeof d.k === 'string' && Object.hasOwn(M.EQUIP, d.k)) { if (M.OBRAS[d.k].fo && !naForja) return nao('Precisa de uma forja', 'Chegue perto de uma.'); return this.fazEq(j, d.k); }      // equipamento: em qualquer lugar
@@ -743,5 +746,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './pasto.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./caverna.js'), require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./moveis.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./corsario.js'), require('./tempestade.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./saque.js'), require('./muralha.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./caverna.js'), cad.Mar, require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./moveis.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./corsario.js'), require('./tempestade.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./saque.js'), require('./muralha.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };
