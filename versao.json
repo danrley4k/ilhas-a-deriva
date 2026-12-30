@@ -1,12 +1,12 @@
 {
- "n": 547,
- "nome": "0.30.0",
+ "n": 548,
+ "nome": "0.31.0",
  "base": 5,
- "arq": "pacotes/547.pck",
- "tam": 20438444,
- "sha": "72cd3c4b8b0fc6cd4f9808cdb87bf3d1eedec126b380e5e29bb8202ac171b72a",
- "ass": "jBFsBHs9NwhF4v2JnUz9rkUupAkaF/vVlc70yeIMwFJlwmlw0OJl7fph2ELmumM6gLkuEh9iN2Xp3OiGUUbqHJf8FPzo1gxWFC1HhDvg0LrUCnWZ0qJVrJ3bfsmSro0ra6VsIo//Xd49Gc98macU4dDI2o+fxU+3CTJWeQzuTI/E0rItlLikHKyE9YqRAejPEspD9zde0T8Wj3IsETXyT9+vBy+Eg6ZMDKpbQPWO30ljouIAc6dWxfQ85glyWQickiXk5GzPsq6O1/q5ytcY0n4SXFT8VzRZYIH/wWVdTpFCGrQEm8NRvsXrFnOee7GRuoD+KxFlSgJzKLA/wf099w==",
+ "arq": "pacotes/548.pck",
+ "tam": 20438380,
+ "sha": "b61f96512ba283cb4ec1dbd17979cf3a3aef09098b2d4d81baa4bee6d1a4ab4d",
+ "ass": "G51GVt8BJaOKUeXZtpf1xXV3Gj9ilc7L3R5Fopsss2bORAoW1dvfUPHD9xDGLSTw5NXO+RJfOP9+46AsqNWnAO0p1YRoNPIir5D5OzNWpeZ04iN4rPK6u57friZcYsT7/wXb30WgLeeppXWpSwwZi2EP0w+qmKkrAP+ViefOezr1/fOjv476FzhWpUf604Uf76ZIrsE4jc3LjmbZ7gf2gLq/0KiBLtm2f9ZbM+CAuWN+jFo9iQwhVmE6uibReS0S7HFznB0kF/rCkBknAAGWmwHIYqXov3FWoMYIXTO4mzrxqLFT4n6Z8lTpCxIGn5rMrK59Hc5nDlNJ33RxXuOHpw==",
  "p": 74,
  "livre": true,
- "txt": "Novo na tela: o botão de Atualizações, com o número do que você ainda não viu."
+ "txt": "Ao subir de nível, seu personagem agora pula e comemora."
 }
