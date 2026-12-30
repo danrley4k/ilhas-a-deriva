@@ -1,12 +1,12 @@
 {
- "n": 544,
- "nome": "0.27.0",
+ "n": 545,
+ "nome": "0.28.0",
  "base": 5,
- "arq": "pacotes/544.pck",
- "tam": 19807884,
- "sha": "c8aab318e648f212cda2506d29123c23ed7ff6902a4d53edf15143411ce1f670",
- "ass": "Kdfj6FLpSt2qYgpZEHD6M8yVUGl2AoKLS+HNjLEuLf5pxekuAoU78wvEBHoGXBKz+2zSqgsta5oZdQ7GFF6rMbvi3s8Ri5Tf1vKe8ygnHZq1dCbHAHTFRIRqulcn9hkhWLyfKf0MOYmeOk9qbXp5jQh+zwDsGP3u/5jHN3/UPXPjrR4wrDPa2p5Bydxu6t/wyWqeFgZE5ymRwCTDvnGX51MnRuY29PW3c+crt6J0prns+wIm6wyDXPUgtKfQXuv/uCw7r8wAd6NTDkHTBSCd9lV07nye6MZNkkVyxzfY2d9M2avXtusPzJW+ebL0eOhWkl2H8HrCvGvmB7vEioUOaQ==",
+ "arq": "pacotes/545.pck",
+ "tam": 19820404,
+ "sha": "94e7b943b417ef53a3163733761ca5be6403b62966455263c7f271c359cda1d1",
+ "ass": "XWmA8T3QdC5XmVJ8lX+Vs+hBve9ACilssI+4jLQfQsPNYEGwo2rj1O3+/qySWodRZiqwJcBjgs4fm/9oP74+pXJopEmCPOOlshoHSoZBymhJNHv5aClcHuDKBKXUS2jNzmzE1DbyUrJaYIZ1/IwV17lXzK3f5KrpUkELwIhb1c03mtqtYeutGrHpxMY0KQyC55uAq27OcCt7xeM8bWx39+JwSz0qKhQG1IZfu+oNS2b4K5OeqMxP0r1VKaJOql6cnztjso+bEHil0jbImgT/3K86I1I4RBnrfdimSgPrxX+LIs9AgiSPS1tW3mk5T2wzUkvj3d3X+phgiIA2VJTebw==",
  "p": 74,
  "livre": true,
- "txt": "Agora dá para andar escondido (botão Furtivo) e dar o golpe pelas costas."
+ "txt": "Chegou o botão Auto: luta, coleta e come sozinho, sem correr contra a muralha."
 }
