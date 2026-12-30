@@ -5,7 +5,7 @@
    Tipos: c coletar, m matar, f fabricar. Só conta o que a pessoa colheu, caçou, fez ou achou em caixa: tirar do baú ou pegar do chão não conta.
    Para testar: MISSAO=segundos de espera entre as missões, SORTE=quantas vezes mais fácil é achar item raro.
    As funções de Mar entram na classe Mar. */
-const M = require('../public/mundo.js');
+const M = require('../public/mundo.js'), raros = require('./raros.js');
 const { random, floor, min, max } = Math, ESPERA = +process.env.MISSAO || 0, SORTE = +process.env.SORTE || 1;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const tem = (c, k) => k === 'horta' ? !!c.co && c.co.some(o => M.COISAS[o.k].horta) : k === 'jangada' ? c.troncos >= M.TRONCOS && !!c.amarrada : !!c.feitos[k];
@@ -37,7 +37,7 @@ module.exports = {
     raro(j, k, w = 1) { const c = j.conta, R = M.RAROS[k], z = c.az || (c.az = {}), n = Math.round(((z[k] || 0) + w) * 100) / 100; if (random() * R.em < SORTE * w || n >= R.g) { delete z[k]; this.acha(j, k); } else { z[k] = n; this.jogo.contas.suja(c); j.sujo = true; } },
     acha(j, k, n = 1) {
       const c = j.conta; c.inv['r_' + k] = (c.inv['r_' + k] || 0) + n;      // entra mesmo com a mochila cheia: não se perde
-      this.jogo.contas.suja(c); j.sujo = true; manda(j, { t: 'ra', k, n }); if (!M.RAROS[k].grito) return;
+      this.jogo.contas.suja(c); j.sujo = true; manda(j, { t: 'ra', k, n }); raros.poe(c, M.RAROS[k].n + (n > 1 ? ' ×' + n : ''), 'achou'); if (!M.RAROS[k].grito) return;
       console.log('item raro:', c.n, k); const s = JSON.stringify({ t: 'av', a: `${c.n} achou um item raro!`, b: M.RAROS[k].n + '.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s);
     },
     recebe(j, d) {

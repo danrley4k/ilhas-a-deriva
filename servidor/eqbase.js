@@ -6,7 +6,7 @@ const BASE = { machado2: ['machado'], picareta2: ['picareta'], picareta3: ['pica
 const inteiro = e => e.u === undefined || e.u > 1;
 function sinc(c) {
   if (!c.eq) return;
-  const f = c.feitos, rp = [0, 0, 0, 0, 0]; for (const k in M.EQUIP) delete f[k]; delete f.especial; let n = 0; const ml = M.MELF.map(() => 0); for (const e of c.eq) { if (e.on && inteiro(e)) { f[e.k] = 1; if (M.EQUIP[e.k].f === 'especial') f.especial = e.k; const s = M.ROUPAF.indexOf(M.EQUIP[e.k].f); if (s >= 0) rp[s] = M.EQUIP[e.k].mt ? 3 + M.EQUIP[e.k].mt : e.r + 1; const q = M.MELF.indexOf(M.EQUIP[e.k].f); if (q >= 0) ml[q] = e.m | 0; for (const b of BASE[e.k] || []) f[b] = 1; } if (!(M.EQUIP[e.k].v && e.on)) n++; }
+  const f = c.feitos, rp = [0, 0, 0, 0, 0]; for (const k in M.EQUIP) delete f[k]; delete f.especial; delete f.bn; let n = 0; const ml = M.MELF.map(() => 0); for (const e of c.eq) { if (e.on && inteiro(e)) { f[e.k] = 1; if (M.EQUIP[e.k].f === 'especial') f.especial = e.k; const s = M.ROUPAF.indexOf(M.EQUIP[e.k].f); if (e.bn) (f.bn = f.bn || {})[M.EQUIP[e.k].f] = e.bn; if (s >= 0) rp[s] = M.EQUIP[e.k].mt ? 3 + M.EQUIP[e.k].mt : e.r + 1; const q = M.MELF.indexOf(M.EQUIP[e.k].f); if (q >= 0) ml[q] = e.m | 0; for (const b of BASE[e.k] || []) f[b] = 1; } if (!(M.EQUIP[e.k].v && e.on)) n++; }
   if (rp.some(x => x)) f.rp = rp.join(''); else delete f.rp; if (ml.some(x => x)) f.ml = ml.join(''); else delete f.ml;      // o que está vestido e a raridade de cada peça (roupa, em mundo.js)
   { const e = c.nmao && c.eq.find(e => e.id === c.nmao), na = e && e.on && inteiro(e) && M.NA_MAO.includes(M.EQUIP[e.k].f); if (na) { f.mao = e.id; n--; } else delete f.mao; }      // c.nmao: a arma ou ferramenta que está na mão agora (o navegador avisa: 'nm', em mar.js). Também não ocupa (28/12, aviso do CaBriTo)
   if (n) f.eqn = n; else delete f.eqn;      // quantos quadrados da mochila o equipamento ocupa: o que está vestido não ocupa
@@ -19,5 +19,7 @@ function migra(c) {
   c.be = Array.isArray(c.be) ? c.be : []; if (Array.isArray(c.eq)) { c.eq = c.eq.filter(e => M.EQUIP[e.k]); return sinc(c); } const tinha = Object.keys(M.EQUIP).filter(k => c.feitos[k]).sort((a, b) => (M.EQUIP[b].nv || 0) - (M.EQUIP[a].nv || 0)); c.eq = [];
   for (const k of tinha) { const e = novo(c, k), ja = c.eq.some(o => M.EQUIP[o.k].f === M.EQUIP[k].f); if (ja) c.be.push(e); else { e.on = 1; c.eq.push(e); } } if (c.feitos.arco) c.arcoJa = 1; c.eqF = Object.fromEntries(tinha.map(k => [k, 1])); sinc(c);
 }
-const linha = e => e.m || e.s ? [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0, e.m | 0, e.s | 0] : [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0];
-module.exports = { sinc, poe, novo, migra, linha, inteiro };
+// o bônus sorteado (M.sorteiaBonus) vai no item, em bn, e na lista que vai para a tela é o 9º campo
+const sorteia = (e, min) => { const b = M.sorteiaBonus(e.k, min); if (b) e.bn = b; return e; };
+const linha = e => e.bn ? [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0, e.m | 0, e.s | 0, 0, e.bn] : e.m || e.s ? [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0, e.m | 0, e.s | 0] : [e.id, e.k, e.r, e.u ?? -1, e.on ? 1 : 0];
+module.exports = { sinc, poe, novo, sorteia, migra, linha, inteiro };

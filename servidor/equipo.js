@@ -4,7 +4,7 @@
    Qualquer um que chega a 1 quebra de vez e some: conserte antes. (Os incomuns e raros que já estavam quebrados na mochila antes dessa regra continuam lá, para consertar.) Bigorna: a forja de qualquer ilha (paga com material) ou o Mestre Bigorna, no Navio Mercante (paga com moedas).
    Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
-const { sinc, poe, novo, linha, inteiro } = require('./eqbase.js'), { EQ_B, EQ_T } = require('./baus.js'), { hypot, random, ceil, max, floor } = Math, CAI = .5;
+const { sinc, poe, novo, sorteia, linha, inteiro } = require('./eqbase.js'), raros = require('./raros.js'), { EQ_B, EQ_T } = require('./baus.js'), { hypot, random, ceil, max, floor } = Math, CAI = .5;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cheia = c => M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos);
 
@@ -17,7 +17,7 @@ module.exports = {
     const c = j.conta, o = M.OBRAS[k], E = M.EQUIP[k], nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.modo === 2 || o.esp) return; const l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.35;
     const f = E.f, veste = E.v && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f); const inv = { ...c.inv }; for (const i in o.c) { if (inv[i] + (em ? c.bau[i] : 0) < o.c[i]) return nao('Falta material'); inv[i] = max(0, inv[i] - o.c[i]); }
     if (!veste && M.usados(inv, c.feitos) >= M.quadrados(c.feitos)) return nao('Mochila cheia', 'Libere um lugar para o equipamento novo.'); this.paga(c, o.c, !em);      // o lugar que o material deixou já conta
-    const r = 0; c.eqF = c.eqF || {}; this.xp(c, c.eqF[k] ? 3 : 25); c.eqF[k] = 1; if (k === 'arco' && !c.arcoJa) { c.arcoJa = 1; c.fl = Math.min(M.FLECHA.max, c.fl + 8); } this.ganhaEq(j, novo(c, k, r)); manda(j, { t: 'ob', k, r });
+    const r = 0; c.eqF = c.eqF || {}; this.xp(c, c.eqF[k] ? 3 : 25); c.eqF[k] = 1; if (k === 'arco' && !c.arcoJa) { c.arcoJa = 1; c.fl = Math.min(M.FLECHA.max, c.fl + 8); } const e = sorteia(novo(c, k, r)); this.ganhaEq(j, e); raros.eq(c, e, 'criou'); manda(j, { t: 'ob', k, r, bn: e.bn });
   },
   // equipar, ou tirar do corpo
   usaEq(j, id) {
@@ -26,7 +26,7 @@ module.exports = {
   },
   // o que está em uso gasta n
   gasta(j, k, n = 1) {
-    const c = j.conta, e = c.eq && c.eq.find(e => e.on && e.k === k); if (!e || e.u === undefined) return; if (!M.EQUIP[k].v && random() < M.LUVA[M.roupa(c.feitos, 1)]) return; const era = e.u, lim = ceil(M.durMax(e.k, e.r) * .1); e.u = max(1, e.u - n); j.sujo = true; this.jogo.contas.suja(c); if (e.u <= 1) this.quebra(j, e); else if (era > lim && e.u <= lim) manda(j, { t: 'qp', k: e.k, u: e.u });
+    const c = j.conta, e = c.eq && c.eq.find(e => e.on && e.k === k); if (!e || e.u === undefined) return; if (!M.EQUIP[k].v && random() < M.LUVA[M.roupa(c.feitos, 1)]) return; if (e.bn && e.bn[0] === 'u') { const v = M.BONUS[e.bn[1]].u; if (random() < v / (100 + v)) return; } const era = e.u, lim = ceil(M.durMax(e.k, e.r) * .1); e.u = max(1, e.u - n); j.sujo = true; this.jogo.contas.suja(c); if (e.u <= 1) this.quebra(j, e); else if (era > lim && e.u <= lim) manda(j, { t: 'qp', k: e.k, u: e.u });
   },
   quebra(j, e) { const c = j.conta, f = M.EQUIP[e.k].f; e.u = 1; e.on = 0; c.eq.splice(c.eq.indexOf(e), 1); const o = c.eq.find(o => o !== e && M.EQUIP[o.k].f === f && inteiro(o)); if (o && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f)) poe(c, o); else sinc(c); manda(j, { t: 'qb', k: e.k, o: o ? 1 : undefined, s: 1, r: e.r || undefined }); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j); },
   // qual equipamento de verdade está fazendo o serviço
@@ -37,15 +37,15 @@ module.exports = {
   // morreu: cada equipamento que gasta (arma, ferramenta, roupa) é sorteado sozinho para cair. Devolve os que saíram, para irem para a mochila no chão. O que estava em uso dá lugar ao reserva
   caiEq(j) {
     const c = j.conta, cai = (c.eq || []).filter(e => e.u !== undefined && random() < CAI); if (!cai.length) return cai;
-    c.eq = c.eq.filter(e => !cai.includes(e)); for (const e of cai) { const f = M.EQUIP[e.k].f; if (e.on && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f)) { const o = c.eq.find(o => M.EQUIP[o.k].f === f && inteiro(o)); if (o) poe(c, o); } e.on = 0; }
+    c.eq = c.eq.filter(e => !cai.includes(e)); for (const e of cai) { const f = M.EQUIP[e.k].f; if (e.on && !c.eq.some(q => q.on && M.EQUIP[q.k].f === f)) { const o = c.eq.find(o => M.EQUIP[o.k].f === f && inteiro(o)); if (o) poe(c, o); } e.on = 0; e.dn = c.n; }
     sinc(c); this.mudou(j, true); this.veste(j); this.jogo.contas.suja(c); return cai;
   },
   /* ── chão e baú ── */
-  largaEq(j, id) { const c = j.conta, i = c.eq.findIndex(e => e.id === id); if (i < 0 || j.modo === 1) return; const [e] = c.eq.splice(i, 1); e.on = 0; if (inteiro(e)) { const o = c.eq.find(o => M.EQUIP[o.k].f === M.EQUIP[e.k].f && inteiro(o)); if (o && !c.eq.some(q => q.on && M.EQUIP[q.k].f === M.EQUIP[e.k].f)) poe(c, o); } sinc(c); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j); this.derruba(j, {}, undefined, e); },
+  largaEq(j, id) { const c = j.conta, i = c.eq.findIndex(e => e.id === id); if (i < 0 || j.modo === 1) return; const [e] = c.eq.splice(i, 1); e.on = 0; e.dn = c.n; if (inteiro(e)) { const o = c.eq.find(o => M.EQUIP[o.k].f === M.EQUIP[e.k].f && inteiro(o)); if (o && !c.eq.some(q => q.on && M.EQUIP[q.k].f === M.EQUIP[e.k].f)) poe(c, o); } sinc(c); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j); this.derruba(j, {}, undefined, e); },
   // pega do chão. id: o número que ele tem lá
   apanhaEq(j, id) {
     const v = this.dentro(j), c = j.conta; if (!v || !v.o || !v.o.eq) return this.janela(j); const i = v.o.eq.findIndex(e => e.id === id); if (i < 0) return this.janela(j); if (cheia(c)) { manda(j, { t: 'av', a: 'Mochila cheia', b: '' }); return false; }
-    const [e] = v.o.eq.splice(i, 1); this.ganhaEq(j, Object.assign(novo(c, e.k, e.r, e.u), e.m || e.s ? { m: e.m, s: e.s } : {})); manda(j, { t: 'eqg', k: e.k, r: e.r, m: e.m || undefined }); this.vazioOuMostra(v); return true;
+    const [e] = v.o.eq.splice(i, 1); const n = Object.assign(novo(c, e.k, e.r, e.u), e.m || e.s ? { m: e.m, s: e.s } : {}, e.bn ? { bn: e.bn } : {}); this.ganhaEq(j, n); if (e.dn && e.dn !== c.n) raros.eq(c, n, 'pegou do chão (era de ' + e.dn + ')'); manda(j, { t: 'eqg', k: e.k, r: e.r, m: e.m || undefined, bn: e.bn }); this.vazioOuMostra(v); return true;
   },
   vazioOuMostra(v) { const o = v.o, vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length) && !(o.sem && Object.keys(o.sem).length); if (v.caixa) return; if (vazia) this.tiraBolsa(o); else { if (o.s) this.todos({ t: 'bo', b: this.desenho(o) }); this.mostra(o); } },
   // d: 1 guarda no baú b da ilha, 0 pega dele. Quem mora junto conta os equipamentos à parte: número repetido ganha outro
@@ -54,7 +54,7 @@ module.exports = {
     if (d) { c.be.push(e); const f = M.EQUIP[e.k].f, o = !c.eq.some(q => q.on && M.EQUIP[q.k].f === f) && c.eq.find(o => M.EQUIP[o.k].f === f && inteiro(o)); if (o) poe(c, o); else sinc(c); this.mudou(j, true); if (M.EQUIP[e.k].v) this.veste(j); } else this.ganhaEq(j, e);
   },
   // às vezes uma caixa do tesouro guarda um equipamento melhor que o comum
-  achaEq(j) { const c = j.conta, l = ['machado', 'picareta', 'enxada', 'pa', 'lanca', 'arco', 'machado2', 'picareta2', 'espada', 'escudo', 'colete', 'capacete', 'calca', 'luvas', 'botas'], e = novo(c, l[floor(random() * l.length)], random() < .2 ? 2 : 1); manda(j, { t: 'eqg', k: e.k, r: e.r, cx: 1 }); if (cheia(c)) this.derruba(j, {}, undefined, e); else this.ganhaEq(j, e); },
+  achaEq(j) { const c = j.conta, l = ['machado', 'picareta', 'enxada', 'pa', 'lanca', 'arco', 'machado2', 'picareta2', 'espada', 'escudo', 'colete', 'capacete', 'calca', 'luvas', 'botas'], e = sorteia(novo(c, l[floor(random() * l.length)], random() < .2 ? 2 : 1)); raros.eq(c, e, 'achou em caixa do tesouro'); manda(j, { t: 'eqg', k: e.k, r: e.r, cx: 1, bn: e.bn }); if (cheia(c)) this.derruba(j, {}, undefined, e); else this.ganhaEq(j, e); },
   /* ── bigorna ── na: a forja por perto; se não, precisa estar a bordo do navio ── */
   bigorna(j, id, na, sobe) {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), e = c.eq.find(e => e.id === id), nv = !na && this.aBordo(j); if (!e || e.u === undefined || !na && !nv) return; const mx = M.durMax(e.k, e.r), l = c.lugar, casa = l && l.mar === this ? this.ils[l.i] : null, em = !!casa && hypot(j.x - casa.x, j.z - casa.z) < casa.m.r * 1.35;
@@ -68,7 +68,7 @@ module.exports = {
     if (!e.r) return nao('Arma comum não se aprimora', 'Melhore para incomum antes.'); if (!inteiro(e)) return nao('Está quebrada', 'Conserte antes de aprimorar.'); if ((c.moedas | 0) < A.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); for (const k in A.r) if (this.temRaro(c, k, true) < A.r[k]) return nao('Falta ' + M.RAROS[k].n, M.RAROS[k].o + '.');
     const l = !!d.l && M.chanceM(e, false) < 1 && this.temRaro(c, 'lagrima', true) > 0, p = M.chanceM(e, l); c.moedas -= A.m; for (const k in A.r) this.tiraRaro(c, k, A.r[k], true); if (l) this.tiraRaro(c, 'lagrima', 1, true); const deu = random() < p; let am;
     if (deu) { e.m = n; delete e.s; this.xp(c, 15 * n); } else { e.s = (e.s | 0) + 1; if (A.cai) { if (d.t && this.temRaro(c, 'amuleto', true) > 0) { this.tiraRaro(c, 'amuleto', 1, true); am = 1; } else e.m = n - 2; } }
-    sinc(c); manda(j, { t: 'mel', id: e.id, k: e.k, r: e.r, n: e.m | 0, ok: deu ? 1 : 0, am }); this.mudou(j, true); this.jogo.contas.suja(c); this.veste(j); console.log('aprimorou:', c.n, e.k, '+' + n, deu ? 'deu certo' : 'deu errado');
+    sinc(c); if (deu && n >= 4) raros.poe(c, M.OBRAS[e.k].n + ' +' + n, 'aprimorou no Mestre Bigorna'); manda(j, { t: 'mel', id: e.id, k: e.k, r: e.r, n: e.m | 0, ok: deu ? 1 : 0, am }); this.mudou(j, true); this.jogo.contas.suja(c); this.veste(j); console.log('aprimorou:', c.n, e.k, '+' + n, deu ? 'deu certo' : 'deu errado');
     if (deu && n === 5) { const s = JSON.stringify({ t: 'av', a: `${c.n} fez uma arma +5!`, b: M.OBRAS[e.k].n + ', no Mestre Bigorna.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s); }
   },
   /* ── enxada (a pá está em cavar.js) ── */

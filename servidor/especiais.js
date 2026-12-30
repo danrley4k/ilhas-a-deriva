@@ -3,7 +3,7 @@
    c.feitos.especial: qual está em uso (sinc, em eqbase.js). Já nascem raras (r 2), então têm conserto e podem ser aprimoradas.
    O poder só vale contra bicho e pirata; em gente é só o dano. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { hypot, random, min, max, round } = Math;
-const { novo } = require('./eqbase.js'), { maxV } = require('./contas.js');
+const { novo, sorteia } = require('./eqbase.js'), raros = require('./raros.js'), { maxV } = require('./contas.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const MAR = new Set(['tentaculo', 'polvo', 'caranguejo', 'gelado', 'brasa', 'rei', 'colosso']);
 
@@ -13,7 +13,7 @@ module.exports = {
     const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (typeof k !== 'string' || !Object.hasOwn(M.ESPEC, k) || !this.aBordo(j)) return; const E = M.ESPEC[k], O = M.OBRAS[k];
     for (const r in E.r) if (this.temRaro(c, r, true) < E.r[r]) return nao('Falta ' + M.RAROS[r].n, M.RAROS[r].o + '.'); if ((c.moedas | 0) < E.m) return nao('Faltam moedas', 'Faça missões ou venda no Navio Mercante.'); for (const i in O.c) if (c.inv[i] < O.c[i]) return nao('Falta material', 'Traga tudo na mochila.');
     const inv = { ...c.inv }; for (const i in O.c) inv[i] -= O.c[i]; if (M.usados(inv, c.feitos) >= M.quadrados(c.feitos)) return nao('Mochila cheia', 'Libere um lugar para a arma nova.');
-    this.paga(c, O.c, true); c.moedas -= E.m; for (const r in E.r) this.tiraRaro(c, r, E.r[r], true); this.xp(c, 150); this.ganhaEq(j, novo(c, k, 2)); this.veste(j); manda(j, { t: 'esp', k }); this.mudou(j, true); this.jogo.contas.suja(c); console.log('arma especial:', c.n, k);
+    this.paga(c, O.c, true); c.moedas -= E.m; for (const r in E.r) this.tiraRaro(c, r, E.r[r], true); this.xp(c, 150); const e = sorteia(novo(c, k, 2), 1); this.ganhaEq(j, e); raros.eq(c, e, 'forjou no Mestre Bigorna'); this.veste(j); manda(j, { t: 'esp', k }); this.mudou(j, true); this.jogo.contas.suja(c); console.log('arma especial:', c.n, k);
     const s = JSON.stringify({ t: 'av', a: `${c.n} forjou uma arma especial!`, b: O.n + ', com o Mestre Bigorna.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s);
   },
   /* o golpe acertou um bicho: devolve o dano, já com o poder da arma, e deixa marcado o que continua depois (fogo, veneno, gelo) */

@@ -99,7 +99,7 @@ Object.assign(Contas.prototype, require('./teste.js').Contas);
 const chaveNome = n => String(n || '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 // apelido é obrigatório; "Náufrago 12" era dado sozinho a quem deixava em branco
 const nomeVale = n => chaveNome(n).length >= 2 && !/^Náufrago \d+$/.test(n);
-const maxV = c => c.feitos.lar ? 140 : 100;        // corpo: v vida, f fome, s sede
+const maxV = c => M.vidaMax(c.feitos);        // corpo: v vida, f fome, s sede
 const bauDe = c => c.bp === 0 ? null : c.bp || M.BAU;
 const mascara = c => { let f = 0; for (const k in M.OBRAS) if (M.OBRAS[k].m && c.feitos[k]) f |= M.OBRAS[k].m; return f; };
 const carga = c => M.ITENS.reduce((s, k) => s + c.inv[k], 0), cabe = (c, k) => M.cabeMais(c.inv, k, M.quadrados(c.feitos), c.feitos);      // cabe: quantos deste item ainda entram na mochila

@@ -42,6 +42,7 @@ const leNovidades = () => { try { const n = JSON.parse(fs.readFileSync(path.join
 // proximas.json: o que vem por aí, na ordem. [{ n: nome, d: o que é, f: 1 se já está sendo feito }]. Quem publica tira da lista o que acabou de chegar
 const PROX = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(__dirname, 'proximas.json'), 'utf8')); return JSON.stringify(l.slice(0, 20).map(p => ({ n: String(p.n).slice(0, 60), d: String(p.d || '').slice(0, 160), f: p.f ? 1 : 0 }))); } catch (e) { return '[]'; } })();
 const HIST = historico(DADOS, NOV, versao); NOV.t = soNovas(NOV.t);
+require('./servidor/raros.js').abre(DADOS);
 const contas = new Contas(DADOS), jogo = new Jogo(contas), google = new Google(GOOGLE_ID), aplicativo = new Aplicativo(google), porta = new Porta(DADOS, contas), porIp = new Map(), novas = new Map(); jogo.dono = porta.dono;
 require('./servidor/pedidos.js').pedidos(contas, porta.dono); const aparelhos = new Aparelhos(DADOS, versao);
 let total = 0, prox = 1, gastoMs = 0, desde = Date.now();
@@ -79,7 +80,7 @@ const servidor = http.createServer((req, res) => {
 const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
 // quantos metros por segundo dá para andar em cada modo, com folga para a internet oscilar. TESTE_VEL só serve para os robôs de teste
 const VEL = +process.env.TESTE_VEL || 1;
-const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], pt = il && il.m && M.porto(M.nvCais(mascara(j.conta))), porto = pt && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < pt[0] + 30 ? f.nau ? pt[1] : M.PORTO_J : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * (f.nau ? M.VELN(f.nau) * 1.12 : M.VELJ(f, 1)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35); };
+const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], pt = il && il.m && M.porto(M.nvCais(mascara(j.conta))), porto = pt && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < pt[0] + 30 ? f.nau ? pt[1] : M.PORTO_J : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * (f.nau ? M.VELN(f.nau) * 1.12 : M.VELJ(f, 1)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35 * M.corrida(f)); };
 function posicao(j, d) {
   if (j.graca && d.e === j.ep) { j.graca = 0; j.imune = Math.max(j.imune || 0, Date.now() + 8000); }      // voltou de uma atualização: 8 segundos sem levar dano, contados de quando a tela dela abriu
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;

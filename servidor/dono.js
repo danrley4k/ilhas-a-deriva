@@ -1,7 +1,7 @@
 'use strict';
 /* painel do dono (/admin no chat). Só entra quem passa em eDono: a conta guardada pelo número em dono.json (servidor/porta.js). A página só mostra os botões; quem decide é sempre daqui.
    Pedido { a: 'adm', o }: l lista de quem joga · ir { id } vai até a pessoa · tz { id } traz a pessoa até o dono · il { id } vai à ilha dela · lv { id } põe e tira o LIVE em cima do nome dela · casa · it { k, n } item · eq { k, r } equipamento · mo { n } moedas · sm { k, n } semente · fl flechas · vi vida, fome e sede cheias · im liga e desliga não levar dano · bc conserta o barco · tp chama a tempestade neste mar, ou para a que está tendo · dl { c, em } exclui uma mensagem do chat · tx { x } aviso para todo mundo · ze começa um jogo do zero, para testar · vo volta ao progresso de antes (servidor/teste.js) */
-const M = require('../public/mundo.js'), { novo } = require('./eqbase.js'), { cabe, bauDe, maxV } = require('./contas.js');
+const M = require('../public/mundo.js'), { novo, sorteia } = require('./eqbase.js'), raros = require('./raros.js'), { cabe, bauDe, maxV } = require('./contas.js');
 const { hypot, sin, cos, atan2, min, max, abs, PI } = Math, r2 = v => Math.round(v * 100) / 100, manda = (j, o) => { if (j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const inteiro = (v, a, b) => Number.isInteger(v) ? min(b, max(a, v)) : a;
 module.exports = {
@@ -9,6 +9,7 @@ module.exports = {
     const c = j.conta, J = this.jogo, av = (a, b = '') => manda(j, { t: 'av', a, b }), quem = id => typeof id === 'string' && id !== c.id && J.contas.m.get(id); if (!this.ehDoDono(c)) return;
     switch (d.o) {
       case 'l': return this.admLista(j);
+      case 'rr': return manda(j, { t: 'adr', l: raros.ultimos() });
       case 'ir': { const o = quem(d.id), k = o && o.j; if (!k || !k.mar) return av('Esta pessoa saiu do jogo'); this.admVai(j, k.mar, this.admLado(k), k); return av('Você está ao lado de ' + o.n); }
       case 'tz': {
         const o = quem(d.id), k = o && o.j; if (!k || !k.mar || !k.d) return av('Esta pessoa saiu do jogo'); if (j.tom || !j.d) return; if (k.tom) return av(o.n + ' caiu no chão', 'Espere a pessoa se levantar.');
@@ -23,7 +24,7 @@ module.exports = {
         if (!M.ITENS.includes(d.k)) return; const n = inteiro(d.n, 1, 500), q = min(n, max(0, cabe(c, d.k))), bp = bauDe(c), b = bp ? min(n - q, max(0, M.cabeBau(c.co, bp) - M.somaBau(c.bau))) : 0; c.inv[d.k] += q; c.bau[d.k] += b; if (!q && !b) return av('Não cabe', 'A mochila e o baú estão cheios.');
         this.mudou(j); return manda(j, { t: 'adk', k: d.k, q, b, f: n - q - b });
       }
-      case 'eq': { if (typeof d.k !== 'string' || !Object.hasOwn(M.EQUIP, d.k) || c.eq.length >= 60) return; const r = inteiro(d.r, 0, 2); if (M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos)) return av('Mochila cheia', 'Libere um lugar para o equipamento.'); this.ganhaEq(j, novo(c, d.k, r)); return manda(j, { t: 'adk', e: d.k, r }); }
+      case 'eq': { if (typeof d.k !== 'string' || !Object.hasOwn(M.EQUIP, d.k) || c.eq.length >= 60) return; const r = inteiro(d.r, 0, 2); if (M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos)) return av('Mochila cheia', 'Libere um lugar para o equipamento.'); const e = sorteia(novo(c, d.k, r)); this.ganhaEq(j, e); raros.eq(c, e, 'pegou no painel do dono'); return manda(j, { t: 'adk', e: d.k, r }); }
       case 'mo': c.moedas = min(1e6, (c.moedas | 0) + inteiro(d.n, 1, 1e4)); this.mudou(j); return manda(j, { t: 'adk', m: c.moedas });
       case 'sm': if (typeof d.k !== 'string' || !Object.hasOwn(M.PLANTA, d.k) && !Object.hasOwn(M.MUDA, d.k)) return; return this.daSemente(j, d.k, inteiro(d.n, 1, 99));
       case 'fl': c.fl = M.FLECHA.max; this.mudou(j); return av('Aljava cheia');
