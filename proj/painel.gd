@@ -10,7 +10,9 @@ func _init()->void:
 		var n=Rede.limpa(t);if ui.jogo.vis!=null:ui.jogo.vis.n=n
 		livre=null;falta=false;tN=.45;ui.rec="";monta());campo.text_submitted.connect(func(_t):campo.release_focus())
 func abre(m:String)->void:
-	atz="";modo=m;rol=0;visible=m!="";dn=null;campo.max_length=6 if m=="cod" else 14;campo.placeholder_text="Ex.: ABC234" if m=="cod" else "Seu nome no jogo"
+	atz="";modo=m;rol=0;visible=m!="";if m!="atz":daTela=false
+	elif not novas().is_empty():vista(str(novas()[-1].n))
+	dn=null;campo.max_length=6 if m=="cod" else 14;campo.placeholder_text="Ex.: ABC234" if m=="cod" else "Seu nome no jogo"
 	if m=="cod":campo.release_focus();campo.text="";livre=null;falta=false
 	elif m!="criar":campo.release_focus();campo.visible=false
 	else:campo.text=ui.jogo.vis.n;livre=null;falta=false
@@ -22,7 +24,7 @@ func volta()->void:
 		return
 	if modo=="cod":ui.jogo.rd.larga_g();ui.jogo.fecha_msg();return
 	if modo=="criar":ui.jogo.fecha_visual(false)
-	elif modo in["rank","atz"]:ui.jogo.som("fechaJ");abre("cfg")
+	elif modo in["rank","atz"]:ui.jogo.som("fechaJ");abre("" if modo=="atz" and daTela else "cfg")
 	else:ui.jogo.som("fechaJ");abre("")
 func monta()->void:
 	if not visible or not ui or modo=="criar" and ui.jogo.vis==null:return
@@ -112,6 +114,21 @@ var abaM:="jogo"
 const ABAS=[["jogo","Jogo"],["graf","Gráfico"],["som","Som"],["ctrl","Controles"],["conta","Conta"]]
 static func novas()->Array:
 	var l=JSON.parse_string(FileAccess.get_file_as_string("res://g/novas.json")) if FileAccess.file_exists("res://g/novas.json") else null;return l if l is Array else []
+# o botão de Atualizações da tela: quantas chegaram desde a última vez que a pessoa abriu a janela
+var daTela:=false;var vistaV:="?";var nAtz:=-1
+func novas_n()->int:
+	if nAtz<0:nAtz=_conta_novas()
+	return nAtz
+func _conta_novas()->int:
+	var ls=novas();if ls.is_empty():return 0
+	if vistaV=="?":
+		vistaV=FileAccess.get_file_as_string("user://atz.txt") if FileAccess.file_exists("user://atz.txt") else ""
+		if vistaV=="":vista(str(ls[-1].n))
+	for k in range(ls.size()-1,-1,-1):
+		if str(ls[k].n)==vistaV:return ls.size()-1-k
+	return 0
+func vista(v:String)->void:
+	vistaV=v;nAtz=0;var f=FileAccess.open("user://atz.txt",FileAccess.WRITE);if f:f.store_string(v)
 func menu(g,c,tit:Callable,seg:Callable,txt:Callable,linha:Callable,L:float,b:bool)->void:
 	var em=ui.tl=="jogo";var ab=ABAS if em else ABAS.slice(1);var n=ab.map(func(x):return x[0]).find(abaM);if n<0:n=0;abaM=ab[0][0]
 	seg.call(ab.map(func(x):return x[1]),n,func(i):abaM=ab[i][0];rol=0);Y+=8 if b else 12

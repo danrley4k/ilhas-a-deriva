@@ -411,6 +411,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Música de perigo e festa de nível (30/12, chat B).** `sons.musica()` toca `som/tensa.bin` (os pedaços de `musica.pac` juntados numa volta só por `ferramentas/musica.py`; precisa de ffmpeg) quando há pirata, fantasma, chefe ou jangada pirata por perto, ou tempestade no mar aberto; dura 9 s depois. Ao subir de nível sai o chafariz dourado; **a pose de comemorar ainda não veio**. O aviso de chuva apagando a fogueira já existia. Testado no computador com um chefe perto (não ouvido). **Não visto:** som em celular de verdade.
 
+**Botão de Atualizações na tela (30/12, chat B).** Como o `atzH` do navegador: abre direto a janela e mostra uma bolinha com quantas versões a pessoa ainda não viu (`user://atz.txt`). Fechar volta para o jogo. Não visto em celular de verdade nem deitado.
+
 ## 5b. Como publicar uma atualização
 
 ```
