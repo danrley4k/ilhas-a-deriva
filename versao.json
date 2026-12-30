@@ -1,12 +1,12 @@
 {
- "n": 546,
- "nome": "0.29.0",
+ "n": 547,
+ "nome": "0.30.0",
  "base": 5,
- "arq": "pacotes/546.pck",
- "tam": 20437484,
- "sha": "f87c91300dba2cf553ac09199eadf004e868e08a59c2186699ef5da5e30408e3",
- "ass": "LP8oW4y5XV+J4vC4WakFaM6asYPDzHpUsTeuq7QftedyFR2UkvqZ4jvxT4UI1Gb4j8lH4HY2X0dzxFrafUsEM8vL6AuXat3HBqvnnKhtX2QSQFarRgWJBcRp4Na/13s67wdxgbh1kmwTQqQ5dBAGfwKpafyxE0/4vg2Qm+Rt7J+cv+ImkrpTSaSlx/sDvD8ilXEhb9wvrVBtlysz0K2fdTDSTx9EV+ywbz+LNLutYmpn35N/mKE2VmoKw+dCdKT8a2Y7Gde79Cli9pswe79uPKdC1IOZhXndX6VvMbHypb2Z/scWmqtQQ24cul2TlW1IVNTgojuTmQYMSqbbCQxpmg==",
+ "arq": "pacotes/547.pck",
+ "tam": 20438444,
+ "sha": "72cd3c4b8b0fc6cd4f9808cdb87bf3d1eedec126b380e5e29bb8202ac171b72a",
+ "ass": "jBFsBHs9NwhF4v2JnUz9rkUupAkaF/vVlc70yeIMwFJlwmlw0OJl7fph2ELmumM6gLkuEh9iN2Xp3OiGUUbqHJf8FPzo1gxWFC1HhDvg0LrUCnWZ0qJVrJ3bfsmSro0ra6VsIo//Xd49Gc98macU4dDI2o+fxU+3CTJWeQzuTI/E0rItlLikHKyE9YqRAejPEspD9zde0T8Wj3IsETXyT9+vBy+Eg6ZMDKpbQPWO30ljouIAc6dWxfQ85glyWQickiXk5GzPsq6O1/q5ytcY0n4SXFT8VzRZYIH/wWVdTpFCGrQEm8NRvsXrFnOee7GRuoD+KxFlSgJzKLA/wf099w==",
  "p": 74,
  "livre": true,
- "txt": "Agora toca música de perigo quando há pirata ou chefe por perto."
+ "txt": "Novo na tela: o botão de Atualizações, com o número do que você ainda não viu."
 }
