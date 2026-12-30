@@ -10,7 +10,7 @@ var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var 
 var cy:=3.14;var cp:=.42;var cDz:=10.5;var cD:=10.5;var alv:=Vector3.ZERO;var giro:=0.0;var olhou:=0.0
 var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
-var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
+var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"sem":true,"dcava":false,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
 var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rg:=Regras.new();var cr:=Oficio.new();var ct:=Construir.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
@@ -24,7 +24,8 @@ func _ready()->void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED);cel=OS.has_feature("mobile")or args.has("cel");var pl=RenderingServer.get_video_adapter_name();junta=not cel and(pl.contains("Intel")and not pl.contains("Arc")or pl.contains("Radeon(TM)")or pl.contains("Vega "))
 	var c_=JSON.parse_string(FileAccess.get_file_as_string("user://ajustes.json")) if FileAccess.file_exists("user://ajustes.json") and not args.has("foto") and not args.has("dedos") else null
 	if c_ is Dictionary:
-		for k in cfg:if c_.has(k):cfg[k]=int(c_[k]) if cfg[k] is int else bool(c_[k])
+		for k in cfg:if c_.has(k) and c_[k]!=null:cfg[k]=int(c_[k]) if cfg[k] is int else str(c_[k]) if cfg[k] is String else bool(c_[k])
+	if not cfg.tam in["p","a","g"]:cfg.tam="a"
 	if not cfg.dist in DIST:cfg.dist=100
 	# 0.4.2: a automática não desce mais no meio do jogo para buscar 120. Quem ficou com a imagem baixa por causa disso recomeça da mais nítida
 	if int(cfg.mig)<1:cfg.mig=1;for k in 4:cfg["nv%d"%k]=0
@@ -878,7 +879,11 @@ func pose(dt:float)->void:
 	P.passada(vel,passo,tid,vy,ar>.05)
 	co.pose(P,dt)
 	if pega>=0:
-		pega+=dt/.7;P.mistura("pega",pega,1.0,false);if pega>=1:pega=-1
+		pega+=dt/co.tT
+		if co.tn=="pega":P.mistura("pega",pega,1.0,false)
+		else:
+			P.gesto(co.tn,pega,vel);if co.tn!="chao":co.na_tarefa(P,dt)
+		if pega>=(.84 if co.tn=="enche" else 1.0) or vel>3 and co.tn!="pega":co.fim_tarefa(P)
 	if pouso>0:pouso=maxf(0,pouso-dt);P._h.y-=sin(PI*pow(pouso/.3,.6))*.12
 	P.poe(firme(52.0 if golpe>=0 else lerpf(44,78,Mundo.ss(2,8,vel)) if vel>1 else 30.0,dt))
 	var bq=br.aqui();if bq!=null:br.de_pe(P,bq,pos,yaw,vel)

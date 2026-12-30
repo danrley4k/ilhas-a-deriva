@@ -66,6 +66,7 @@ func monta()->void:
 		"recs":recs(q)
 		"big":lista(q)
 		"aj":ajuda(q)
+		"sem":sementes(q)
 	rY=clampf(rY,0,maxf(0,rH-rol.size.y));lis.position=rol.position*u.esc;lis.size=rol.size*u.esc;lis.visible=rol.size.y>4;queue_redraw();lis.queue_redraw()
 func livro(q:Rect2)->void:
 	var u=ui();var ab_=v.ab;var y=q.position.y;var x=q.position.x
@@ -154,6 +155,14 @@ func recs(q:Rect2)->void:
 	rol=Rect2(q.position.x,q.position.y+42,q.size.x,q.size.y-42);var n=1 if rol.size.x<560 else 2;var g=8.0;var w=(rol.size.x-4-g*(n-1))/n;var h=64.0 if not bai() else 54.0
 	for i in v.l.size():var o=v.l[i];rl.append({"tp":"rec","r":Rect2((i%n)*(w+g),(i/n)*(h+g),w,h),"i":o[1],"t":o[2],"cu":o[3],"da":o[4],"ac":["rec",o[0]]})
 	rH=ceili(v.l.size()/float(n))*(h+g)
+# que semente ou muda plantar
+func sementes(q:Rect2)->void:
+	var hz=0.0
+	if int(v.todos)>=0:hz=38.0 if bai() else 46.0;fx.append({"tp":"mc","r":Rect2(q.position.x,q.end.y-hz+6,q.size.x,hz-6),"on":int(v.todos)>0,"t":v.n,"ac":["todos"]})
+	rol=Rect2(q.position.x,q.position.y,q.size.x,q.size.y-hz);var g=8.0 if not bai() else 6.0;var n=maxi(1,int((rol.size.x-4+g)/(230+g)));var w=(rol.size.x-4-g*(n-1))/n;var h=60.0 if not bai() else 50.0;var u=ui();var z=12.5 if not bai() else 11.5
+	for o in v.l:h=maxf(h,(20.0 if not bai() else 18.0)+lin(u.fr,o[3],z,w-(105 if not bai() else 92),3).size()*z*1.3+16)
+	for i in v.l.size():var o=v.l[i];var tem=int(o[4])>0;rl.append({"tp":"sm","r":Rect2((i%n)*(w+g),(i/n)*(h+g),w,h),"i":o[1],"t":o[2],"s":lin(u.fr,o[3],z,w-(105 if not bai() else 92),3),"z":z,"n":str(int(o[4])) if tem else "","tem":tem,"ac":["planta",o[0]] if tem else null})
+	rH=ceili(v.l.size()/float(n))*(h+g)-g
 func lista(q:Rect2)->void:
 	var u=ui();var y=tex(fx,u.fr,v.f,14.0 if not bai() else 12.5,q.position,q.size.x,TX)+8;rol=Rect2(q.position.x,y,q.size.x,q.end.y-y);if v.vz!="":tex(rl,u.fr,v.vz,14.0,Vector2(10,10),rol.size.x-20,Color(TX,.8),4,true);return
 	var n=1 if rol.size.x<600 else 2;var g=8.0;var w=(rol.size.x-4-g*(n-1))/n;var Y=0.0
@@ -265,6 +274,15 @@ func pinta(c:Control,o:Dictionary,d:Vector2)->void:
 		"rec":
 			u.caixa(c,r,Color(OU,.18) if o.da else Color(1,1,1,.16 if ape else .08),14,Color(OU,.55) if o.da else Color(0,0,0,0),2);var k=minf(44,r.size.y-14);u.poe_ico(c,o.i,Rect2(r.position.x+11,m.y-k/2,k,k));var x=r.position.x+k+22;var z=16.0 if not bai() else 14.5;while u.larg(u.fb,o.t,z)>r.end.x-x-6 and z>10:z-=.5
 			u.texto(c,u.fb,Vector2(x,m.y-4),o.t,z,TX);custo(c,o.cu,Rect2(x,m.y+3,r.end.x-x-6,19),false,TX,1.0,VR,14.0)
+		"sm":
+			u.caixa(c,r,Color(1,1,1,(.22 if ape else .12) if o.tem else .05),14);var k=38.0 if not bai() else 30.0;var op=1.0 if o.tem else .75;u.poe_ico(c,o.i,Rect2(r.position.x+10,m.y-k/2,k,k),1.0 if o.tem else .3);var x=r.position.x+k+21;var zt=16.0 if not bai() else 14.5;var y=m.y-(zt*1.25+o.s.size()*o.z*1.3)/2+zt
+			u.texto(c,u.fb,Vector2(x,y),o.t,zt,Color(AR,op));for t in o.s:y+=o.z*1.3;u.texto(c,u.fr,Vector2(x,y+1),t,o.z,Color(TX,.9*op))
+			if o.tem:u.texto(c,u.fb,Vector2(r.end.x-13-u.larg(u.fb,o.n,19),m.y+6.5),o.n,19,Color("ffd23f"))
+		"mc":
+			var b=Rect2(r.position.x+4,m.y-11,22,22);u.caixa(c,b,Color("ffd23f") if o.on else Color(1,1,1,.12),5,Color("ffd23f") if o.on else Color(1,1,1,.5),2)
+			if o.on:c.draw_polyline(PackedVector2Array([Vector2(b.position.x+5,m.y)*u.esc,Vector2(b.position.x+9.5,m.y+5)*u.esc,Vector2(b.end.x-4.5,m.y-5)*u.esc]),ES,3.0*u.esc,true)
+			var zt=14.5 if not bai() else 13.0;while u.larg(u.fb,o.t,zt)>r.size.x-40 and zt>9:zt-=.25
+			u.texto(c,u.fb,Vector2(b.end.x+10,m.y+zt*.35),o.t,zt,TX)
 		"art":u.caixa(c,r,[Color("d5dde0"),Color("7fe07a"),Color("5fbcff")][clampi(o.ra,0,2)],15);u.caixa(c,Rect2(r.position+Vector2(4,0),r.size-Vector2(4,0)),Color("0f3a48"),13)
 		"us":u.caixa(c,r,Color("00161f",.6),3.5);if o.p>0:u.caixa(c,Rect2(r.position,Vector2(maxf(7,r.size.x*o.p),r.size.y)),[Color("8fe06a"),Color("ffcf4a"),Color("ff6b4a")][o.c],3.5)
 		"img":var t=foto(o.i);if t:c.draw_texture_rect(t,Rect2(r.position*u.esc,r.size*u.esc),false)

@@ -83,6 +83,12 @@ func boca(n:String,f:float,m:Mesh,mt:Material,raio:float)->void:
 	itm.visible=m!=null;if m==null:return
 	var t=clampf(f,0,.9999)*(k.n-1);var a=int(t);var A=k.it[a];var B=k.it[mini(a+1,k.n-1)];var ab=m.get_aabb();var R=ab.size[ab.get_longest_axis_index()]*.53;var s=(B[1] if absf(B[1]-A[1])>.15 else lerpf(A[1],B[1],t-a))*raio/maxf(R,.001);itm.visible=s>.01;if s<=.01:return
 	itm.mesh=m;itm.material_override=mt;itm.transform=sk.get_bone_global_pose(1)*(A[0] as Transform3D).interpolate_with(B[0],t-a)*Transform3D(Basis.from_scale(Vector3.ONE*s),-ab.get_center()*s)
+# um item preso a um ponto da mão, na direção do corpo (as tarefas do dia)
+func na_mao(m:Mesh,mt:Material,raio:float,p:Vector3,rx:float,rz:float)->void:
+	if itm==null:itm=MeshInstance3D.new();itm.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(itm)
+	itm.visible=m!=null and raio>.001;if not itm.visible:return
+	var ab=m.get_aabb();var s=raio/maxf(ab.size[ab.get_longest_axis_index()]*.53,.001);itm.mesh=m;itm.material_override=mt
+	itm.transform=Transform3D(sk.get_bone_global_pose(1).basis.orthonormalized()*Basis.from_euler(Vector3(rx,0,rz),EULER_ORDER_XYZ)*Basis.from_scale(Vector3.ONE*s),p)*Transform3D(Basis.IDENTITY,-ab.get_center())
 func larga_boca()->void:
 	if itm:itm.visible=false
 func _init()->void:

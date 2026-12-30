@@ -64,6 +64,9 @@ func solta(x:float,y:float,z:float,cor:Color,n:int,o:={})->void:
 		P[iP]={"p":Vector3(x+(randf()-.5)*e,y+(randf()-.5)*e*.6,z+(randf()-.5)*e),"d":Vector3(cos(a)*f*.6+float(o.get("vx",0)),float(o.get("vy",3.0))*(.6+randf()*.7),sin(a)*f*.6+float(o.get("vz",0))),"g":float(o.get("g",-11.0)),"s":float(o.get("s",.09))*(.6+randf()*.8),"c":float(o.get("c",0)),"a":float(o.get("a",1)),"v":v,"t":v,"k":k,"w":0.0,"wv":(randf()-.5)*(26.0 if k==4 else 8.0 if k==5 else 3.0),"r":randf(),"q":o.get("q")};vivas[iP]=1
 		mm.set_instance_color(iP,Color(L.r*B,L.g*B,L.b*B));iP=(iP+1)%NP
 	if q>0 and k!=0 and not o.get("c") and(k==1 and n>=8 or k==4 and n>=12 and cor.g<cor.r):solta(x,y+.12,z,Color("eefbff") if k==1 else cor.lerp(Color("d8ccb2"),.6),4 if q==2 else 3,{"k":0,"e":e*1.3,"f":float(o.get("f",3.0))*.3,"vy":1.1,"g":-1.2,"s":.10,"c":2.2,"v":.75 if k==1 else .6})
+# uma só, com o rumo certo: a gota que sai do cantil, a semente que voa da mão
+func uma(p:Vector3,d:Vector3,cor:Color,s:float,v:float,g:float,k:int)->void:
+	var L=cor.srgb_to_linear();P[iP]={"p":p,"d":d,"g":g,"s":s,"c":0.0,"a":1.0,"v":v*.94,"t":v,"k":k,"w":randf()*6,"wv":(randf()-.5)*2.4,"r":randf(),"q":null};vivas[iP]=1;var B=.92+randf()*.14;pt.multimesh.set_instance_color(iP,Color(L.r*B,L.g*B,L.b*B));iP=(iP+1)%NP
 func quadro(dt:float)->void:
 	if q!=int(jogo.cfg.q) or ul!=jogo.ultra():troca()
 	if tL>0:tL-=dt;len_.visible=tL>0

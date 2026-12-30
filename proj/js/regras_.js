@@ -19,6 +19,7 @@ const {OFMAX}=Mundo;
 const paga=c=>Object.entries(c).every(([k,n])=>tem(k)>=n);
 const tempoT=s=>{if(s>60&&s<300&&s%60>9)return floor(s/60)+' min '+floor(s%60)+' s';const m=max(1,ceil(s/60));return m<60?m+' min':floor(m/60)+' h'+(m%60?' '+m%60:'')};
 const {CAVA,VEIOS,Solo,terraAte}=Mundo;
+function covaPerto(){const I=MINHA;if(!I||area!==I||!I.sl)return null;let m=null,q=0;const x=PL.x+sin(PL.yaw)*.7-I.x,z=PL.z+cos(PL.yaw)*.7-I.z,i=round(x/CAVA.c),j=round(z/CAVA.c);for(let b=-3;b<4;b++)for(let a=-3;a<4;a++){const p=I.sl.no(i+a,j+b);if(p<CAVA.raso[0])continue;const X=(i+a)*CAVA.c,Z=(j+b)*CAVA.c,w=p-hypot(X-x,Z-z)*3;if(w>q){q=w;m={x:I.x+X,z:I.z+Z,p}}}return m&&m.p<=CAVA.raso[1]?m:null}
 const nomeN=(k,n)=>n+' '+(n!=1&&{perola:'pérolas',tabua:'tábuas',pano:'panos',madeira:'troncos',fibra:'fibras',pedra:'pedras',coco:'cocos',metal:'metais',carne:'carnes',assada:'carnes assadas',couro:'couros',ferro:'minérios de ferro',ouro:'minérios de ouro',obsidiana:'obsidianas',milho:'milhos',mandioca:'mandiocas',melancia:'melancias',abobora:'abóboras',sardinha:'sardinhas',robalo:'robalos',baiacu:'baiacus',atum:'atuns',dourado:'dourados',peixea:'peixes assados',cenoura:'cenouras',batata:'batatas',barra:'barras de ferro',barrao:'barras de ouro',aco:'placas de aço',bordo:'troncos de bordo',tbordo:'tábuas de bordo',bloco:'blocos de pedra',enxofre:'enxofres',polvora:'pólvoras',bala:'balas de canhão',la:'lãs',prego:'pregos',ovo:'ovos',leite:'leites',trufa:'trufas',queijo:'queijos',ovof:'ovos fritos',omelete:'omeletes',sopa:'sopas',jantar:'pratos com trufas',torta:'tortas de abóbora',bolo:'bolos',r_coracao:'corações do Colosso',r_bussola:'bússolas do Almirante',r_olho:'olhos do Polvo',r_presa:'presas do Lobo Branco',r_garra:'garras do Urso Ancião',r_veneno:'venenos puros',r_negra:'pérolas negras',r_po:'pós de Estrela',r_meteoro:'fragmentos de Meteoro',r_lagrima:'lágrimas de Fantasma',r_amuleto:'amuletos do Náufrago'}[k]||ehMv(k)&&PLM[k.slice(2)]||ITENS[k]);
 const EQ=Mundo.EQUIP;
 const RQ=Mundo.RARO_EQ;
@@ -123,6 +124,8 @@ const GR=new Map();
 const grNome=n=>{for(const a of GR.values())if(a.n==n)return a;return null};
 let tAvA=0;
 const avA=(a,b)=>{const t=performance.now();SOM.erro();if(t-tAvA<1500)return;tAvA=t;aviso(a,b,2200)};
+function miraAra(){const I=MINHA;if(!I||area!==I)return null;const x=PL.x+sin(PL.yaw)*1.75-I.x,z=PL.z+cos(PL.yaw)*1.75-I.z,viva=n=>!!(I.nos[n]&&I.nos[n].vivo),bau=I.bau&&[I.bau.x-I.x,I.bau.z-I.z,I.bauG.rotation.y,I.bau.a],ob=presentes(I.d&&I.d.mv,I.f,I.co),ve=(x,z,r)=>({x,z,r,...podeCoisa(I.m,I.pc,viva,ob,bau,I.co,'arado',x,z,r,undefined,0,moram_())});let m=null,md=1.5;
+ for(const o of I.co||[]){if(!COISAS[o.k].horta||hypot(o.x-x,o.z-z)>4)continue;for(const[u,w]of[[2.34,0],[-2.34,0],[0,1.64],[0,-1.64]]){const[X,Z]=doFarol([o.x,o.z,o.r],u,w),d=hypot(X-x,Z-z);if(d<md){const q=ve(X,Z,o.r);if(!q.e){md=d;m=q}}}}return m||ve(x,z,round(PL.yaw/(PI/4))*PI/4)}
 let OBR=null;
 let tOb=0;
 let ultOb='';
@@ -214,6 +217,12 @@ function colocaMuro(){miraMuro();const a=OBR.at,I=OBR.I;if(!a||a.e){SOM.erro();r
 function proxMuro(){const l=MINHA&&MINHA.mu?[...MINHA.mu.values()]:[];if(l.length<MURO.N)return;const n=min(...l.map(q=>q.nv)),a=min(...l.map(q=>q.a));if(n<3){matM=n+1;altuM=a}else{matM=3;altuM=min(MURO.ALTO,a+1)}}
 const cresceC=o=>min(PLANTA[o.p].T,o.g+(performance.now()-o.em)/1000*(o.w?1:.5)*COISAS[o.k].rap);
 const faseC=o=>{if(!o.p)return-1;const k=cresceC(o)/PLANTA[o.p].T;return k>=1?3:k>.5?2:k>.12?1:0};
+let SEMO=null;
+const temSem=()=>Object.keys(PLANTA).some(k=>(J.sem||{})[k]>0);
+const semTodos=()=>le('ilhas-sem')!='0';
+const vaziosPerto=o=>{const I=area;return I?[o,...I.co.filter(q=>q!==o&&COISAS[q.k].horta&&!q.p&&hypot(I.x+q.x-PL.x,I.z+q.z-PL.z)<6.5)]:[o]};
+function planta_(k){const o=SEMO;if(o.cv){const cv=o.cv;if(estado=='sem')abre(null);manda({a:'pm',k,x:r2(cv.x),z:r2(cv.z)});PL.yaw=atan2(cv.x-PL.x,cv.z-PL.z);comecaTarefa('muda',{p:{x:cv.x,y:PL.y,z:cv.z}});return}const l=vaziosPerto(o).slice(0,semTodos()?(J.sem||{})[k]|0:1);for(const q of l)manda({a:'pl',id:q.id,s:k});SOM.fibra();if(estado=='sem')abre(null);if(area&&!PL.bordo){PL.yaw=atan2(area.x+o.x-PL.x,area.z+o.z-PL.z);comecaTarefa('semeia',{i:0,k})}}
+function abreSem(o){SEMO=o;const l=(o.cv?TMU:Object.keys(PLANTA)).filter(k=>(J.sem||{})[k]>0);if(l.length==1){planta_(l[0]);return}abre('sem');pintaSem()}
 let IR=null;
 const moram_=()=>J.mr?J.mr.l.length:1;
 const junto_=n=>!!grNome(n)||!!(J.mr&&J.mr.l.some(o=>o[1]===n));

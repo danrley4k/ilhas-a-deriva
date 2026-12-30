@@ -3,7 +3,9 @@ class_name Regras extends Node
 var jogo;var th:Thread=null;var sem:=Semaphore.new();var mu:=Mutex.new();var fila:=[];var prontos:=[];var fim:=false;var ok:=true
 var voo:=0;var suja:=false;var visto:={};var tP:=0.0;var tE:=-1.0;var us:=0;var obra:=false;var tO:=0.0
 func liga()->void:
-	if th==null and Oficina.tem():th=Thread.new();th.start(roda,Thread.PRIORITY_NORMAL)
+	if th==null and Oficina.tem():
+		th=Thread.new();th.start(roda,Thread.PRIORITY_NORMAL)
+		mu.lock();fila.append(JSON.stringify({"e":{},"a":["pref",{"ilhas-sem":"1" if jogo.cfg.sem else "0","ilhas-dcava":"1" if jogo.cfg.dcava else null}]}));mu.unlock();voo+=1;sem.post()
 func roda()->void:
 	var m=ClassDB.instantiate("Motor");var r:String=m.call("roda","var window=globalThis,self=globalThis,module=undefined,console={log(){},error(){},warn(){}};if(typeof performance=='undefined')var performance={now:()=>Date.now()};0")
 	for t in[Oficina.codigo("mundo"),FileAccess.get_file_as_string("res://js/regras.js").replace("//REGRAS",FileAccess.get_file_as_string("res://js/regras_.js"))]:
@@ -21,7 +23,7 @@ func _exit_tree()->void:
 # a: [o que a pessoa fez, …], ou nada para só refazer o que está na tela
 func faz(a:Array=[],e:={})->void:
 	if not Oficina.tem():jogo.ui.avisa("Criar não funciona neste aparelho","",2.4);return
-	liga();var d=conta(a.is_empty() or a[0]!="passo");d.merge(e,true);var j={"e":d};if a.size():j.a=a
+	liga();var d=conta(a.is_empty() or not a[0] in["passo","ara"]);d.merge(e,true);var j={"e":d};if a.size():j.a=a
 	mu.lock();fila.append(JSON.stringify(j));mu.unlock();voo+=1;sem.post()
 # saiu da ilha, do jogo ou trocou de conta: esquece o que já contou
 func zera()->void:visto={};obra=false
@@ -44,7 +46,6 @@ func chega(r:Dictionary)->void:
 func efeito(f:Array)->void:
 	match str(f[0]):
 		"s":jogo.som(str(f[1]))
-		"a" when f[1]=="Enxada na mão":jogo.ui.avisa("Arar ainda não está no aplicativo","Chega na próxima atualização, com o plantio.",3.2)
 		"a":jogo.ui.avisa(str(f[1]),str(f[2]),float(f[3]))
 		"m":
 			var d={};for k in f[1]:if f[1][k]!=null:d[k]=f[1][k]
@@ -55,6 +56,11 @@ func efeito(f:Array)->void:
 		"g":jogo.co.martela()
 		"ir":
 			var v=Vector2(f[1],f[3]);jogo.br.usa({"r":"","i":"","a":float(f[4]),"p":func():return v,"f":func():faz(["chegou"])})
+		"tar":jogo.co.tarefa(str(f[1]),f[2],str(f[3]))
+		"yaw":jogo.yaw=float(f[1])
+		"ara":jogo.co.mira_ara(f[1])
+		"grava":
+			var k={"ilhas-sem":"sem","ilhas-dcava":"dcava"}.get(f[1],"");if k!="":jogo.cfg[k]=f[2]!=null and str(f[2])!="0" if k=="dcava" else str(f[2])!="0";jogo.guarda()
 		"tr":jogo.M.L[int(f[1])].trs=f[2]
 		"nau":jogo.som("erro");jogo.ui.avisa("Melhorar o navio","Ainda não está no aplicativo: chega em uma das próximas atualizações.",3.2)
 		"fer":jogo.co.pega_fer(str(f[1]))
@@ -63,7 +69,7 @@ func efeito(f:Array)->void:
 # ───────── o que as regras precisam saber: só vai de novo o que mudou
 const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se"]
 func conta(tudo:bool)->Dictionary:
-	var p:Vector3=jogo.pos;var br=jogo.br;var e={"pl":[p.x,p.y,p.z,1 if br.bordo or br.pil or br.sb else 0,1 if jogo.nada else 0],"cy":jogo.cy,"tq":1 if jogo.ui.toque else 0}
+	var p:Vector3=jogo.pos;var br=jogo.br;var e={"pl":[p.x,p.y,p.z,1 if br.bordo or br.pil or br.sb else 0,1 if jogo.nada else 0,jogo.yaw],"cy":jogo.cy,"tq":1 if jogo.ui.toque else 0}
 	if not jogo.ui.toque and obra:e.merge(camera());var q=jogo.get_viewport().get_mouse_position();var s=jogo.get_viewport().get_visible_rect().size;e.rato=[q.x/s.x*2-1,1-q.y/s.y*2]
 	if not is_same(visto.get("J"),jogo.J) or visto.get("inv")!=jogo.J.get("inv",{}).hash():
 		visto.J=jogo.J;visto.inv=jogo.J.get("inv",{}).hash();var d={}

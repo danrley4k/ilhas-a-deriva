@@ -5,6 +5,7 @@ const vazio_=()=>Object.fromEntries(Mundo.ITENS.map(k=>[k,0]));
 const J={n:'',inv:vazio_(),bau:vazio_(),feitos:{},eq:[],be:[],bs:new Map(),bc:[],bu:0,troncos:0,amarrada:false,sem:{},ra:{},moe:0,fl:0,so:0,mr:null,xp:0};
 const PL={x:0,y:0,z:0,yaw:0,bordo:false,nada:false};let MINHA=null,ISL=[],GD=new Map(),CAR=null,morto=false,estado='jogo',cy=0,area=null,EF=[],PRAIA=false,BEIRA=false,TOQUE=true,ARMA_='';
 const ef=(...a)=>{if(EF.length<40)EF.push(a)},SOM=new Proxy({},{get:(_,k)=>()=>ef('s',k)}),aviso=(a,b='',t=2600)=>ef('a',a,b,t/1000),manda=o=>ef('m',o),solta=(x,y,z,c,n,o)=>ef('p',+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),c,n,o||{}),martela=()=>ef('g'),abre=e=>{estado=e||'jogo';if(!e)TELA=''},abreNau=()=>ef('nau'),irAte=(p,r,f)=>{IDA=f;ef('ir',p.x,p.y,p.z,r)},ferramenta=()=>0,janela=(t,p)=>ef('j',t,p),pegaFer=k=>ef('fer',k),arma=()=>ARMA_,empunha=()=>0,comeco=()=>null,naPraia=()=>PRAIA,naBeira=()=>BEIRA;
+const PREF={},le=k=>PREF[k]??null,grava=(k,v)=>{v===null?delete PREF[k]:PREF[k]=v;ef('grava',k,v)},pintaSem=()=>0,comecaTarefa=(tp,o)=>ef('tar',tp,o&&o.p?[o.p.x,o.p.z]:null,o&&o.k||'');let CAVI=[];
 let IDA=null,TELA='',bgA='f',MLV=false;
 const pintaMesa=()=>0,pintaBig=()=>0,pintaB=()=>0,ico=k=>'§'+k+'§';
 const abreMesa=(c,livro)=>{CAIS=c|0;MLV=!!livro;AJ_=[];const b=bcDe('mesa');b.lv=MLV;if(c){OG='jang';b.s=[];b.r='';const q=NIVEIS.find(k=>fichaDe(k).da)||NIVEIS.find(k=>!fichaDe(k).f);if(q)receita_('mesa',q)}estado=TELA='mesa'};
@@ -27,7 +28,7 @@ let AJ_=[];
 const fila_=f=>f?{l:f[0],p:f[1],a:performance.now()+f[2],z:performance.now()+f[3]}:null;
 let chM='';function estado_(e){
  if(e.J){const d=e.J;Object.assign(J,{mr:d.mr||null,agua:d.ag??-1,fl:d.fl|0,n:d.n,inv:{...vazio_(),...d.inv},bau:{...vazio_(),...d.bau},feitos:d.f||{},eq:eqs(d.eq),be:eqs((d.be||[]).map((e,i)=>[...e.slice(0,5),e[5]|0,e[6]|0,d.beb?d.beb[i]:0])),bs:new Map((d.bs||[]).map(([q,i,s])=>[q,{i,s:s||{}}])),troncos:d.tr|0,amarrada:!!d.am,bc:d.bc||[],bu:d.bu|0,so:d.so|0,xp:d.xp,moe:d.moe|0,rc:d.rc||null,sem:d.se||{}});for(const k of Object.keys(Mundo.RAROS))J.ra[k]=(J.inv['r_'+k]|0)}
- if(e.pl){const[x,y,z,b,n]=e.pl;Object.assign(PL,{x,y,z,bordo:!!b,nada:!!n})}
+ if(e.pl){const[x,y,z,b,n,w]=e.pl;Object.assign(PL,{x,y,z,bordo:!!b,nada:!!n,yaw:w||0})}
  if(e.cy!==undefined)cy=e.cy;if(e.pr){PRAIA=!!e.pr[0];BEIRA=!!e.pr[1]}if(e.gd!==undefined)GD=new Map(Array.from({length:e.gd},(_,i)=>[i,{dn:1}]));if(e.tq!==undefined)TOQUE=!!e.tq;if(e.arma!==undefined)ARMA_=e.arma;
  if(e.cam){const c=e.cam;cam.position.set(c[0],c[1],c[2]);cam.e=c.slice(3)}if(e.rato){rato.x=e.rato[0]+1;rato.y=1-e.rato[1]}
  if(e.m!==undefined){const m=e.m;if(!m)MINHA=null;else{const I=MINHA&&MINHA.i===m.i?MINHA:{i:m.i,g:{position:{y:0}}};Object.assign(I,{x:m.x,z:m.z,sink:m.sink,f:m.f|0,d:m.d,nos:m.v?Array.from(m.v,c=>({vivo:c=='1'})):I.nos||[]});I.g.position.y=-m.sink;const k=m.mm+'.'+m.mg;if(I.mk!==k){I.mk=k;I.m=Mundo.grande(m.mm,m.mg|0)}
@@ -36,7 +37,7 @@ let chM='';function estado_(e){
    I.mu=new Map((m.mu||[]).map(([s,nv,g,h,a])=>[s,{nv,g,h,a:a|0}]));I.mq=new Map((m.mq||[]).map(([s,nv,g,o,a])=>[s,[nv,g,o,a|0]]));MINHA=I}}
  if(e.am){AM.clear();e.am.forEach((n,i)=>AM.set(i,{n}))}
  if(e.L)ISL=e.L.map(d=>{let I;if(MINHA&&d.i===MINHA.i)I=MINHA;else I={i:d.i,x:d.x,z:d.z,sink:d.sink,m:{r:d.r},f:d.f|0,d:d.d||null,lg:d.lg||null,co:(d.co||[]).map(([id,k,x,z,r,p,g,w,a])=>({id,k,x,z,r,a:a|0})).filter(o=>COISAS[o.k])};for(const o of['fn','cp','pd','cz'])I[o]=fila_((d.fl||{})[o]);I.of=new Map((d.of||[]).map(([id,f])=>[id,fila_(f)]));return I});
- area=ilhaEm(PL.x,PL.z)}
+ area=ilhaEm(PL.x,PL.z)||ISL.find(I=>hypot(PL.x-I.x,PL.z-I.z)<I.m.r*1.15)||null}
 /* ───────── o que a janela mostra ───────── */
 const cu_=c=>Object.entries(c||{}).map(([i,n])=>[i,n,temA(i)<n?1:0]),qt_=q=>q>9999?floor(q/1000)+'k':''+q,ped_=(k,c)=>{const n=c&&c[k],q=temA(k);return[k,n?min(q,n)+'/'+n:qt_(q),n&&q<n?1:0,q?0:1,c&&!n?1:0]};
 function itens_(st,R){const b=bcDe(st),us=new Set(R.flatMap(o=>Object.keys(o.c))),l=KS.filter(k=>us.has(k)&&temA(k)>0&&!b.s.includes(k)),co=b.s.length&&!(vagasB(st)<2)?new Set(R.filter(o=>b.s.every(i=>o.c[i])).flatMap(o=>Object.keys(o.c))):null;return{l:l.map(k=>[k,qt_(temA(k)),co&&!co.has(k)?1:0]),limpa:b.s.length?1:0,vz:l.length?'':b.s.length?'Tudo o que serve aqui já está na mesa.':'Você não tem nada que sirva aqui. Em Receitas você vê o que juntar.'}}
@@ -69,7 +70,9 @@ function telaBig(){const fr=temFrn();if(!fr&&bgA=='f')bgA='c';else if(fr&&bgA!='
  if(bgA=='a'){const l=J.eq.filter(e=>MELF.includes(EQ[e.k].f)).sort((a,b)=>b.m-a.m||b.r-a.r||b.on-a.on);return{...cab,po:ra.po|0,f:'Só o Mestre Bigorna aprimora armas. Leve a arma até ele, no Navio Mercante.',vz:l.length?'':'Você não tem arma com você. Vale espada, lança, machado e arco.',
   l:l.map(e=>{const A=APRI[e.m+1],ch=A?round(Mundo.chanceM(e,false)*100):0,b=e.m?`+${round(MEL_B[e.m]*100)}% de dano`:'Sem aprimoramento';return{e:[e.k,e.r],r:e.r,qb:inteiroE(e)?0:1,n:nomeE(e),s:b+(A?`, vai para +${round(MEL_B[e.m+1]*100)}%`:''),bt:[!A?['Nível máximo','',0,[],'']:!e.r?['Precisa ser incomum: a comum quebra de vez','',0,[],'']:[`Aprimorar para +${e.m+1}: ${ch}% de chance`,'',0,[...mo_(A.m),...Object.entries(A.r).map(([k,n])=>['r_'+k,n,(ra[k]|0)<n?1:0])],'']]}})}}
  return{...cab,f:'Só o Mestre Bigorna forja estas armas, no Navio Mercante.',vz:'',l:Mundo.ESPK.map(k=>{const O=OBRAS[k],Q=Mundo.ESPEC[k],falta=Object.entries(Q.r).find(([r,n])=>(ra[r]|0)<n);return{i:k,r:2,n:O.n+(J.eq.some(e=>e.k==k)?' (você tem)':''),s:`Dano ${Q.d[0]}. ${O.d}`,bt:[[falta?Mundo.RAROS[falta[0]].o:'Forjar','',0,[...Object.entries(Q.r).map(([r,n])=>['r_'+r,n,(ra[r]|0)<n?1:0]),...mo_(Q.m),...Object.entries(O.c).map(([i,n])=>[i,n,(J.inv[i]|0)<n?1:0])],'']]}})}}
-const tela_=()=>TELA?AJ_.length?telaAj():TELA=='mesa'?telaMesa():telaBig():null;
+// que semente (ou muda) plantar
+function telaSem(){const cv=SEMO.cv,n=cv?0:vaziosPerto(SEMO).length,l=cv?TMU.map(k=>{const q=qMuda(k)|0,P=MUDA[k];return[k,'m'+k,P.n,q?`Pronta em ${tempoT(P.T)}. Com água, na metade do tempo`:P.onde,q]}):Object.entries(PLANTA).map(([k,P])=>{const q=(J.sem||{})[k]|0,[i,m]=Object.entries(P.da)[0];return[k,k,P.n,q?`Dá ${nomeN(i,m)} em ${tempoT(P.T)} com água`:P.onde,q]});return{tela:'sem',t:'O que plantar?',l,todos:n>1?semTodos()?1:0:-1,n:n>1?`Plantar nas ${n} terras vazias daqui de perto`:''}}
+const tela_=()=>TELA?AJ_.length?telaAj():TELA=='mesa'?telaMesa():TELA=='sem'?telaSem():telaBig():null;
 /* ───────── o modo construir ───────── */
 const tx_=k=>{const e=$(k),m=/§([^§]*)§(?:<span>([^<]*)<\/span>)?/.exec(e.innerHTML)||[];return[e.hidden?0:1,m[1]||'',(e.q&&e.q.textContent)||m[2]||'']};
 function obra_(){if(!OBR)return null;const o=OBR,a=o.at||{},f=o.fa||fanO.position,s=fanO.scale;return{b:o.l.map(([k,i,n])=>[k,i,n+(COISAS[k]&&COISAS[k].muda?' ('+qMuda(COISAS[k].muda)+')':''),k[0]=='>'?1:0,k==(o.mudo&&!o.mudo.fim?'x':o.t=='bau2'?'bau':o.t)?1:0]),t:$('obT').textContent,nao:$('obT').cl.nao?1:0,ok:tx_('obOk').slice(1),g:$('obG').hidden?0:1,n:tx_('obN'),d:tx_('obD'),
@@ -97,8 +100,12 @@ const AC={
  obra(t){abreObra(t||'p')},
  // o modo construir
  esc(k){SOM.clique();escolheObra(k)},ok(){colocaObra()},gira(){if(OBR)OBR.r=(OBR.r+1)%voltaO();miraObra()},sai(){OBR&&OBR.mudo?voltaEdita():fechaObra()},mat(){mudaMat()},andar(){mudaAndar()},solto(){if(OBR)OBR.al=null},toca(x,y){if(!OBR)return;rato.x=x+1;rato.y=1-y;OBR.al=(naMaoO(OBR)?pertoP:pontoEm)(rato.x,rato.y);miraObra()},
+ // plantar: na terra arada (o número dela) ou onde a pá passou ([x, z])
+ sem(id,cv){const o=cv?{cv:{x:cv[0],z:cv[1]}}:area&&area.co&&area.co.find(o=>o.id===id);if(!o)return;abreSem(o);if(estado=='sem')TELA='sem';ef('yaw',PL.yaw)},planta(k){planta_(k);ef('yaw',PL.yaw)},todos(){grava('ilhas-sem',semTodos()?'0':null)},pref(o){Object.assign(PREF,o)},
+ // onde a enxada vai arar
+ ara(){const q=miraAra();ef('ara',q?[q.x,q.y??altM(MINHA.m,q.x,q.z),q.z,q.r,q.e||'']:null)},
  para(){OBR=null;fanO.visible=false},
  passo(){if(!OBR)return;if(PL.bordo||PL.nada||area!==OBR.I){fechaObra();return}miraObra()}};
 const st_=()=>TELA=='mesa'?'mesa':bgO;
 // {e: o que mudou, a: [ação, …]}
-function app_regra(t){const d=JSON.parse(t);EF=[];if(d.e)estado_(d.e);try{if(d.a)AC[d.a[0]](...d.a.slice(1))}catch(x){ef('erro',d.a[0]+': '+x.message+' '+String(x.stack).slice(0,300))}if(OBR&&(!d.a||d.a[0]!='passo'))miraObra();const r={ef:EF,o:obra_()};if(!d.a||d.a[0]!='passo')r.v=tela_();return JSON.stringify(r)}
+function app_regra(t){const d=JSON.parse(t);EF=[];if(d.e)estado_(d.e);try{if(d.a)AC[d.a[0]](...d.a.slice(1))}catch(x){ef('erro',d.a[0]+': '+x.message+' '+String(x.stack).slice(0,300))}const so=d.a&&(d.a[0]=='passo'||d.a[0]=='ara');if(OBR&&!so)miraObra();const r={ef:EF,o:obra_()};if(!so)r.v=tela_();return JSON.stringify(r)}
