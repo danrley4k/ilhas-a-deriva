@@ -202,6 +202,7 @@ class Jogo {
   posicoes() { for (const m of this.mares.values()) if (m.js.size) { m.posicoes(); for (const j of m.js.values()) if (j.sujo) this.conta(j); } }
   bichos() { for (const m of this.mares.values()) if (m.js.size) m.bichosFoto(); }
   lento() {
+    for (const m of this.mares.values()) m.semFantasma();
     const ag = Date.now(); for (const g of this.grupos) for (const c of g.m) if (!c.j && ag - c.visto > 300e3) { this.deixa(c); break; }      // 5 minutos fora: sai do grupo
     for (const c of this.contas.m.values()) { if (c.volta && c.volta.ate < ag) { const v = c.volta; c.volta = null; if (!v.livre) this.perdeu(c, v); } if (c.emp && !c.j && !c.volta) { fimE(this, c); const l = c.dc.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } }      // quem saiu com um barco emprestado e não voltou: ele vai para a vaga do dono
     for (const m of [...this.mares.values()]) {

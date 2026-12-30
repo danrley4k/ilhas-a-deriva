@@ -52,6 +52,8 @@ class Mar {
     for (const p of il.m.plantas) if (il.hp[p.idx] > 0 && M.ocupada(il.pc, c.mv, mascara(c), p, c.co)) { il.hp[p.idx] = 0; il.volta.set(p.idx, 20); } for (const a of this.gado) if (a.i === il.i && !a.jp && !a.mas && M.altM(il.m, a.x - il.x, a.z - il.z) < .5) { const [x, z] = this.foraDeCasa(il, 2, 5); a.x = a.tx = il.x + x; a.z = a.tz = il.z + z; }
   }
   tiraCasa(i) { const il = this.ils[i]; if (il.atq) this.somePiratas(il); this.gado = this.gado.filter(a => a.i !== i); if (il.conta) il.conta.lugar = null; il.m = null; il.conta = null; il.pc = new Map(); il.online = false; il.volta.clear(); if (this.pxs) for (const [id, p] of this.pxs) if (p.il === il) this.pxs.delete(id); for (const j of this.js.values()) { j.assin.delete(i); if (j.arr && j.arr.il === il) this.paraArrombar(j); } this.avisaIlha(il); }
+  // ilha que ficou no mar sem ser mais a casa de ninguém: a antiga de quem foi morar com outra pessoa, ou a que mudou de lugar. Aparecia no mapa e não dava para fazer nada nela (dono, 30/12)
+  semFantasma() { for (const il of this.ils.slice(0, CASAS)) { const c = il.conta, l = c && c.lugar; if (c && (c.mora || !l || l.mar !== this || l.i !== il.i)) { il.conta = null; this.tiraCasa(il.i); } } }
   avisaIlha(il) { this.todos({ t: 'ilha', r: this.receita(il) }); }
   povoa(il) {
     il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .75) { il.hp[p.idx] = 0; il.volta.set(p.idx, 900 + random() * 2700); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = il.nvF = 0;
