@@ -91,7 +91,7 @@ func quadro(dt:float)->void:
 		if P.gc>=0 and int(a[7])!=P.gc:bateu(P)
 		P.gc=int(a[7]);P.gu-=dt;if P.golpe>=0:
 			P.golpe+=dt/P.gT;if P.golpe>=1:P.golpe=-1.0
-		var pn_=floori(P.passo/PI);P.passo+=dt*Pessoa.cadencia(P.vel)
+		var pn_=floori(P.passo/PI);P.passo+=dt*Pessoa.cadencia(P.vel)*(1.0+.26*(P.p.agac if P.p else 0.0))
 		if P.on and P.modo==0 and P.vel>.6 and floori(P.passo/PI)!=pn_ and Vector2(P.x-jogo.pos.x,P.z-jogo.pos.z).length()<24:jogo.sn.em("passo_"+("madeira" if jogo.M.no_pier(P.x,P.z) and P.y>.9 or jogo.M.piso(P.x,P.z,P.y,P.y)>-50 else jogo.chao_som(P.x,P.z)),P.x,P.z,24,.9)
 		var vy=(P.y-P.yA)/maxf(dt,.004) if P.tem else 0.0;P.yA=P.y;P.tem=true;P.vy=lerpf(P.vy,vy,1-exp(-dt*14))
 		P.po=P.rk<RP[1] or(vq+P.id)%2==0 or dc>60 and(vq+P.id)%4==0;P.k=P.acum;if P.po:P.acum=0.0
@@ -116,6 +116,7 @@ func quadro(dt:float)->void:
 			P.p.position=Vector3(P.x+sin(P.yaw)*av,y,P.z+cos(P.yaw)*av);P.p.basis=Basis(Vector3.UP,P.yaw);var nm=(P.gf if P.gu>0 else na_mao(P)) if P.dc<70 and not jogo.cn.arts.has(P.id) and not jogo.so.ocupa(P.id) else "";P.p.mao(nm,P.f&1024>0 and P.dc<70 and nm!="arco");P.p.aljava(P.f&8>0 and P.dc<70);if P.p.fo==17:P.p.corda(P.golpe if P.gn=="arco" else -1.0,false)
 			if P.po and leme_de(P)==null:
 				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao_de(P.x,P.z,P.y+.3)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
+				P.p.agac=lerpf(P.p.agac,1.0 if P.fu and not ar else 0.0,firme(8,P.k));P.p.furtivo(P.passo,t,P.vel)
 				if P.golpe>=0:P.p.gesto(P.gn,P.golpe,P.vel)
 				elif jogo.psc.os.has(P.id):var o=jogo.psc.os[P.id];jogo.psc.gesto(P.p,o.c,o.fis,P.vel)
 				P.mv=jogo.cn.pose(P.p,P.id)

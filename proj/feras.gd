@@ -43,7 +43,7 @@ func chega(d:Dictionary)->void:
 		for v in e[1]:
 			var k=int(v[1]);if k<0 or k>=B.size():continue
 			if B[k].get("pir") or B[k].get("gen"):p.append(v);continue
-			var km=molde(k,float(v[8]) if v.size()>8 and v[8]!=null else 1.0);var id=int(v[0]);ult[id]=[int(e[0]),k,km,float(v[2]),float(v[3]),float(v[8]) if v.size()>8 and v[8]!=null else 1.0]
+			var km=molde(k,float(v[8]) if v.size()>8 and v[8]!=null else 1.0);var id=int(v[0]);ult[id]=[int(e[0]),k,km,float(v[2]),float(v[3]),float(v[8]) if v.size()>8 and v[8]!=null else 1.0,float(v[6]) if v.size()>6 and v[6]!=null else -1.0,float(v[7]) if v.size()>7 and v[7]!=null else 0.0]
 			if not MOL.has(km):malha(km,0);continue
 			f.append(v)
 		if f.size():F.append([int(e[0]),f])

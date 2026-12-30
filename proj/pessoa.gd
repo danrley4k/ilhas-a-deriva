@@ -17,6 +17,7 @@ static func le()->void:
 			var l:Array[Quaternion]=[];for f in k.fer[1]:l.append(q4(f))
 			C[n].fo=int(k.fer[0]);C[n].fer=l
 		for e in["cd","mv"]:if k.has(e):C[n][e]=k[e]
+		if k.has("so"):C[n].so=PackedInt32Array(k.so.map(func(b):return mex.find(int(b))))
 		if k.has("it"):
 			# onde está o que a pessoa come ou bebe, contado do tronco: assim acompanha quem come andando
 			var l=[];var P1=Vector3(D.pos[3],D.pos[4],D.pos[5])
@@ -85,12 +86,34 @@ func braco(vel:float,f:float)->void:
 			var q=doi(a,f,i);if k>.002:q=q.slerp(doi(b,f,i),k)
 			_q[5+i]=_q[5+i].slerp(q,w)
 static func doi(n:String,f:float,i:int)->Quaternion:var k=C[n];var t=fposmod(f,1.0)*k.n;var a=int(t);return k.q[a*2+i].slerp(k.q[((a+1)%k.n)*2+i],t-a)
+# andar furtivo: agachado, por cima da pose em pé. São os quadros do jogo do navegador (pose10.js): parado olhando em volta e andando devagar, com o braço de quem leva arma, escudo ou arco. agac: de 0 (em pé) a 1
+var agac:=0.0
+func furtivo(passo:float,t:float,vel:float)->void:
+	if agac<=.002:return
+	var A=Mundo.ss(.05,1.0,vel);var f=passo/TAU;var p=t/float(C.furtP.per);var g=_q.duplicate();var h=_h
+	amostra("furtP",p);if A>0:mistura("furtA",f,A)
+	if fo==17:_parte("A",p,f,A)
+	else:
+		if esc:_parte("E",p,f,A)
+		if fo>=0:
+			_parte("D",p,f,A)
+			var a=C.furtPD;var b=C.furtAD;var x:Quaternion=a.fer[int(fposmod(p,1.0)*a.n)%int(a.n)];var y:Quaternion=b.fer[int(fposmod(f,1.0)*b.n)%int(b.n)];fq=fq.slerp(x.slerp(y,A),agac)
+	for i in _q.size():_q[i]=g[i].slerp(_q[i],agac)
+	_h=h.lerp(_h,agac)
+# só alguns ossos (um braço): parado e andando misturados
+func _parte(s:String,p:float,f:float,A:float)->void:
+	var a=C["furtP"+s];var b=C["furtA"+s]
+	for i in a.so.size():
+		var q=_de(a,p,i);if A>0:q=q.slerp(_de(b,f,i),A)
+		_q[a.so[i]]=q
+static func _de(k:Dictionary,f:float,i:int)->Quaternion:var m=k.so.size();var t=fposmod(f,1.0)*k.n;var a=int(t)%int(k.n);return k.q[a*m+i].slerp(k.q[((a+1)%int(k.n))*m+i],t-int(t))
 # um gesto (cortar, minerar, colher, lutar): a parte de cima inteira; as pernas só acompanham em quem está parado
 func gesto(n:String,f:float,vel:float)->void:
 	var k=C.get(n);if k==null:return
-	var w=Mundo.ss(0,.08,f)*(1-Mundo.ss(.9,1,f));var pe=w*(1-Mundo.ss(.4,2.5,vel));var g=_q.duplicate();var h=_h;amostra(n,f,false)
+	var w=Mundo.ss(0,.08,f)*(1-Mundo.ss(.9,1,f));var pe=w*(1-Mundo.ss(.4,2.5,vel))*(1.0-agac);var g=_q.duplicate();var h=_h;amostra(n,f,false)
 	for i in _q.size():_q[i]=g[i].slerp(_q[i],pe if i==0 or i>6 and i<13 else w)
 	_h=h.lerp(_h,pe)
+	if agac>.002:_q[1]=Quaternion(Vector3.RIGHT,.16*agac*w)*_q[1];_q[2]=Quaternion(Vector3.RIGHT,-.22*agac*w)*_q[2]      # agachado, o golpe curva mais o tronco
 	if k.has("fer") and k.fo==fo:var t=clampf(f,0,.9999)*(k.n-1);var a=int(t);fq=fq.slerp(k.fer[a].slerp(k.fer[mini(a+1,k.n-1)],t-a),w)
 # comer e beber: só o braço direito e a cabeça. it: a malha do que ela segura
 var itm:MeshInstance3D=null

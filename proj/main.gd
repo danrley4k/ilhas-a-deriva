@@ -10,6 +10,7 @@ var mau:=Tempestade.new()      # a tempestade no mar aberto (tempestade.gd)
 var enf:=Enfeites.new()      # o meteoro, o navio fantasma e as faíscas das ilhas de evento (enfeites.gd)
 var fa:=Farol.new()      # o farol por dentro
 var arb:=Arromba.new()      # arrombar o baú dos outros
+var fur:=Furto.new()      # andar furtivo
 var so:=Socorro.new()      # caído e socorro
 var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
@@ -53,7 +54,7 @@ func _ready()->void:
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
 	cl.jogo=self;add_child(cl);mau.jogo=self;add_child(mau);enf.jogo=self;add_child(enf);cl.forca=float(args.get("chuva",-1));cl.forca_mo=float(args.get("molhado",-1))
-	so.jogo=self;fa.jogo=self;arb.jogo=self
+	so.jogo=self;fa.jogo=self;arb.jogo=self;fur.jogo=self
 	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);nm.jogo=self;mp.jogo=self;tu.jogo=self;cr.lis.add_child(tu.campo);add_child(nm);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
@@ -453,7 +454,7 @@ func chega(t:String,d:Dictionary)->void:
 func chega_mar(d:Dictionary)->void:
 	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
 	if W==null:W=Mundo.new();W.MH=mh();mundos.jogo=W
-	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fr.limpa();pi.limpa();lt.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tu.limpa();co.limpa();tub=[]
+	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fur.zera();fr.limpa();pi.limpa();lt.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tu.limpa();co.limpa();tub=[]
 	cl.limpa();mau.limpa();enf.limpa();so.limpa()
 	if d.get("tm") is Dictionary:mau.chega(d.tm,true)
 	for b in d.get("bo",[]):co.poe_bolsa(b)
@@ -500,6 +501,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"mo":so.acaba();morreu(d)
 		"tb":so.recebe(d)
 		"arr":arb.recebe(d)
+		"fc":fur.costas(d)
 		"tp":volta(d)
 		"mc":minha=int(d.i) if d.get("i")!=null else -1;br.eu_mudou()
 		"ilha":ilha(d.r)
@@ -573,6 +575,7 @@ func ilha(r)->void:
 	elif d0!=null and d0.get("o") and not(mesmo and d.get("o")):ui.avisa(str(d0.n)+" saiu do jogo","",2.2)
 const MORTE={"raio":"Um raio caiu em você.","canhaop":"O canhão dos piratas derrubou você.","pirata":"Um pirata derrubou você.","capitao":"O capitão pirata derrubou você.","caranguejo":"Um caranguejo gigante derrubou você.","gelado":"Um caranguejo de gelo derrubou você.","brasa":"Um caranguejo de brasa derrubou você.","rei":"O rei caranguejo venceu a luta.","tubarao":"Um tubarão pegou você no mar aberto.","lobo":"Os lobos pegaram você.","alfa":"O lobo alfa derrubou você.","colosso":"O colosso esmagou você.","fantasma":"Um pirata fantasma derrubou você.","almirante":"O almirante fantasma derrubou você.","urso":"O urso polar derrubou você.","cobra":"Uma cobra derrubou você.","gosma":"Uma gosma derrubou você.","morcego":"Um morcego derrubou você.","esqueleto":"Um esqueleto derrubou você.","arqueiro":"A flecha de um esqueleto derrubou você.","sapo":"Um sapo venenoso derrubou você.","bruxo":"O fogo de um bruxo derrubou você.","golem":"Um golem esmagou você.","guardiao":"O guardião da caverna derrubou você.","veneno":"O veneno da cobra venceu. Coma uma fruta para cortar.","polvo":"O polvo gigante esmagou você.","lava":"A lava do Vulcão Negro queimou você.","sede":"A sede venceu.","fome":"A fome venceu."}
 func morreu(d:Dictionary)->void:
+	fur.agacha(false)
 	if mo.ab:mo.fecha()
 	mp.fecha()
 	cr.corta();ct.fecha()
@@ -906,7 +909,7 @@ func anda(dt:float)->void:
 		else:
 			var q=br.vai_ate(dt);if br.bordo:return
 			if q!=null:l=1.0;mx=q[0];mz=q[1];cor=q[2]
-	var v=((4.3 if cor else 2.6) if nada else(6.3 if cor else 4.0))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0)*(.55 if Time.get_ticks_msec()<lento else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
+	var v=((4.3 if cor else 2.6) if nada else(Furto.V if fur.on else 6.3 if cor else 4.0))*minf(1,l)*(.45 if golpe>=0 or pega>=0 else 1.0)*(.55 if Time.get_ticks_msec()<lento else 1.0) if l>.1 else 0.0;vel=lerpf(vel,v,1-exp(-dt*12))
 	if chao:yc=pos.y
 	var o_=pos
 	if l>.1:
@@ -939,7 +942,7 @@ func anda(dt:float)->void:
 		# a onda subiu com a pessoa embaixo do píer: a madeira segura a cabeça dela, e ela afunda um pouco
 		pos.y=minf(lerpf(pos.y,M.onda(pos.x,pos.z,uT)-1.12,1-exp(-dt*9)),M.teto(pos.x,pos.z,pos.y)-CABECA-1.12);vy=0;chao=false
 	else:
-		if chao and(not tx and not ec and Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):vy=6.6;chao=false;som("pula")
+		if chao and(not tx and not ec and Input.is_physical_key_pressed(KEY_SPACE)or ui.pula):fur.agacha(false);vy=6.6;chao=false;som("pula")
 		if vy>0 and pos.y+1.72>minf(tN,M.forro(pos.x,pos.z,minf(pos.y,yc))):vy=0
 		vy-=17*dt;pos.y+=vy*dt;if tN<90 and pos.y+1.72>tN:pos.y=maxf(h,tN-1.72)
 		if pos.y<=h or chao and pos.y-h<(1.3 if no_b else .5) and vy<=0:
@@ -948,7 +951,7 @@ func anda(dt:float)->void:
 		else:chao=pos.y-h<.05
 	ui.pula=false;br.acha_carona()
 func pose(dt:float)->void:
-	var pn=int(floor(passo/PI));passo+=dt*P.cadencia(vel);if chao and vel>.8 and not br.bordo and br.pil==null and int(floor(passo/PI))!=pn:som("passo_"+piso(),.7+vel*.08)
+	var pn=int(floor(passo/PI));passo+=dt*P.cadencia(vel)*(1.0+.26*P.agac);if chao and vel>.8 and not fur.on and not br.bordo and br.pil==null and int(floor(passo/PI))!=pn:som("passo_"+piso(),.7+vel*.08)
 	if nada!=emNada:emNada=nada;if nada:som("agua")
 	fundo_som(dt);tid+=dt;ar=0.0 if chao or nada else ar+dt
 	co.veste(P);if br.minha_pose(dt):return
@@ -958,6 +961,7 @@ func pose(dt:float)->void:
 		fn=fposmod(fn+dt*Pessoa.ritmo(vel),1.0);P.nado(M,pos,yaw,vel,fn,uT,firme(30,dt));if fr.sac:P.basis=P.basis*Basis.from_euler(Vector3(0,float(fr.sac[0]),float(fr.sac[1])));P.position.y+=float(fr.sac[2])
 		return
 	P.passada(vel,passo,tid,vy,ar>.05)
+	P.agac=lerpf(P.agac,1.0 if fur.on and ar<=.05 else 0.0,Gente.firme(8,dt));P.furtivo(passo,tid,vel)
 	co.pose(P,dt);if golpe<0:psc.gesto(P,psc.c,psc.fis,vel)
 	if pega>=0:
 		pega+=dt/co.tT

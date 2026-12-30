@@ -405,6 +405,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Arrombar baú (30/12, chat B).** `proj/arromba.gd`: botão "Arrombar" no baú da ilha dos outros, no barco parado no píer, no barco em que se está (de quem não é do grupo) e na balsa dos piratas, com a barra "Arrombando o baú" e o gesto; `lar.tapado` não deixa o botão atravessar parede. Visto só no computador: o baú da ilha (levou 10 de 50 madeiras e a ilha ganhou escudo). **Não visto:** os três casos de barco, parede na frente e celular.
 
+**Andar furtivo e golpe pelas costas (30/12, chat B).** `proj/furto.gd`: botão Furtivo (tecla V), andar a 1,9 m/s, aviso "Escondido / quase viram / Viram você!" e a festa do "Golpe nas costas! 3x". Os movimentos agachados são os do navegador, gravados com `ferramentas/gd/pose10.js` (rodar dentro da função `jogo()` de `jogo.js`, e juntar com `junta_pose.js`); `pessoa.furtivo` mistura por cima da pose em pé, e os outros jogadores também agacham. Visto só no computador (botão também na tela de celular simulada, em pé). **Não visto:** celular de verdade, deitado, com o arco armado, pirata no aviso, e se as ferramentas apontam igual ao navegador.
+
 ## 5b. Como publicar uma atualização
 
 ```
