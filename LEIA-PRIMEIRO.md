@@ -320,7 +320,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 - `barcos.gd` (classe Barcos, `main.br`): modelo da jangada (0 a 4) e do navio (5 a 20) feito pelo motor (`js/app.js`), guardado no aparelho como as casas; boia nas ondas (`flutua`), água no casco (`agua.gd`: folha, mancha, espuma e respingos), vela e vento iguais em todos, colisão com ilha, píer e outros barcos, convés, escada, cabine, porão, subir e descer pela borda, carona no barco dos outros, leme do amigo, barcos parados nas vagas do píer, trocar de barco pelo leme do parado, chamar, consertar, montar a primeira jangada (com o fantasma no lugar) e montar longe de casa.
 - O botão de ação (`br.acao()`) aparece em cima do Pular, com o ícone e o nome curto; no computador é a tecla E.
-- **Falta nos barcos:** atirar com os canhões, o casco quebrado e o naufrágio, ir sozinho até um lugar, a tela de evoluir, o baú de bordo, animais presos no navio, as jangadas soltas no mar, piratas e o Navio Mercante.
+- **Falta nos barcos:** ir sozinho até um lugar (vem com o mapa), animais presos no navio (conferir) e o Navio Mercante.
 - **Custo:** a boia faz cinco contas de onda por barco. Só o barco em que se está é feito em todo quadro; os outros, um a cada 2 (até 25 m), 3 (90 m), 6 ou 10, e no meio seguem com a velocidade que tinham (`boia()`). O convés seco fica guardado no barco (`b.sc`), senão a água piscaria por cima dele nos quadros pulados. No computador: 0,37 ms por quadro antes, 0,17 agora, com um navio e uma jangada perto.
 - `g/plantas.json` ganhou `cais` (o bit de cada nível do píer em `I.d.f`), feito pelo `ferramentas/js.sh`. Sem isso todo píer era nível 1 e os barcos paravam no lugar errado.
 - Teste por roteiro: um script que entra no jogo e joga sozinho (teleporta, anda, aperta o botão, tira foto). O roteiro e o jeito de rodar estão em `ferramentas/teste/ensaio.sh` e `ferramentas/teste/ensaios/`. Rodar com `GALLIUM_NOOP=true` confere as regras em segundos; sem ele, tira as fotos. O servidor de teste precisa de `TESTE_VEL=40` para aceitar o teleporte.
@@ -349,7 +349,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 2. **O mar inteiro.** Colisão de tudo (as ilhas já aparecem todas), clima, neblina baixa, minimapa e mapa grande. Enfeites das ilhas do tesouro que ainda faltam: neblina do Navio Fantasma, luz da boca do Abismo, brilho do meteoro.
 3. **Sobreviver.** Vida, fome, sede, árvores e pedras, itens no chão, mochila, equipar, criar, bancadas, forja, fogueira, baú.
 4. **A ilha da pessoa.** ~~Casa com andares, portas, móveis, cerca, plantação, farol, cais, muralha, animais~~ (ver, ouvir e andar; construir e mexer ainda não), cavar.
-5. **Barcos.** ~~Jangada e navio do nível 1 ao 20, leme, cabine e porão, vagas do píer, leme do amigo~~ (0.7.0). Faltam canhões, ir sozinho, evoluir e o que está em "Falta nos barcos".
+5. **Barcos.** ~~Jangada e navio do nível 1 ao 20, leme, cabine e porão, vagas do píer, leme do amigo~~ (0.7.0), ~~canhões, estrago, naufrágio, evoluir~~ (0.17.0). Falta o que está em "Falta nos barcos".
 6. **Perigo.** Bichos, lobo alfa, tubarão, polvo, piratas, navio pirata, luta, arco, armas especiais, queda e socorro, tempestade, ilhas de evento, caverna.
 7. **Gente e progresso.** Conversa, amigos, grupo, morar junto, ranking, missões, tutorial, Navio Mercante, pesca, ajuda, novidades, painel do dono.
 8. **Fechar.** Todos os sons, vida pequena e partículas, revisão das três qualidades.
@@ -392,7 +392,17 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - O fio da vara e o risco da flecha usam o material `voo_*`, tipo 3 em `voo.gdshaderinc`. `Pesca.aquece` prepara tudo na tela de carregar.
 - Modelos novos em `js/app.js app_item`: `vara:0`, `vara:1` (boia), `flecha`, `card:robalo` (peixe do cardume).
 - Testes: `ferramentas/teste/ensaios/{arc1,pes1,pei1,tq1,programas_arco,arqueiro}.gd` e `ferramentas/teste/arqueiro.js` (outro jogador que atira e pesca). Servidor com `PESCA=2` morde em 2 segundos.
-- **Falta:** atirar em pessoa escolhida com um toque (a seleção de pessoa vem com amigos e perfil), a flecha em muralha com pedaços caindo, tubarão desenhado.
+- **Falta:** atirar em pessoa escolhida com um toque (a seleção de pessoa vem com amigos e perfil), a flecha em muralha com pedaços caindo.
+
+**Barcos: canhão, estrago e naufrágio; tubarão desenhado; janela "Seu barco" (0.17.0, 30/12/2026).** Conferido no computador, em servidor local; ainda não visto em celular.
+- `canhao.gd` (`main.cn`): "Canhão" no botão de ação perto de cada um (no convés e no porão), a pessoa presa atrás dele, mira arrastando a tela (anel e pontos em 2D, laranja enquanto recarrega), "Atirar" no botão de atacar, sai andando ou pulando. Manda `ca`; `ct` (alguém atirou) e `cp` (navio pirata) giram o cano, dão o coice (`recua`) e o clarão com fumaça (`disparo`). A bala no ar é das de `feras.gd` (`pj`). No porão a câmera fica do lado de fora do casco (`main.gd camera`).
+- O clarão é uma instância só por língua de fogo: `sh/tiro.gdshader` (`mTic`), com o rumo, o tamanho e o tipo nas colunas da matriz. O corpo de quem atira: gesto `art` (`ferramentas/gd/pose7.js`), que leva também `mv`, quanto o corpo sai do lugar.
+- `naufragio.gd` (`main.nf`): `fere` troca as malhas de perto do meu barco (e do que eu estiver conduzindo) pelas machucadas, em três estágios (70%, 45% e 22% da vida); `afunda` parte o barco (navio em dois, jangada em seis) e solta tábuas e barris boiando. Enquanto os pedaços não chegam do motor, ele desce inteiro; o meu já fica pedido abaixo de 45%. O aviso de que afundou espera 4,2 s, para não tapar a cena.
+- Os modelos saem de `js/app.js app_fere` (`fe`, `af`, `de`), função à parte de propósito: mexer em `app_barco` faria todo aparelho refazer todos os barcos guardados.
+- Tubarão: o corpo é `app_bicho` com `k:90` (`moldeTuP`), animado por `js/feras.js` com os outros bichos; a mordida sacode quem nada (`sa`).
+- "Seu barco" (Evoluir, na ponta do píer): tela `nau` de `js/regras.js`, desenhada por `oficio.gd` com `sg` (abas em segmento), `dg` (degraus do nível) e cartões de largura inteira (`la`).
+- Testes: `ferramentas/teste/ensaios/{can1,fer2,art2,programas_canhao,tub1,nau1}.gd` e `ferramentas/teste/artilheiro.js` (outro jogador que atira do navio dele).
+- **Falta:** o naufrágio visto num celular de verdade e o tempo que ele leva para partir em aparelho fraco.
 
 ## 6. Como fazer sem reescrever o que não precisa
 

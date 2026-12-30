@@ -171,7 +171,7 @@ func martela()->void:
 # ───────── o que aparece na mão agora
 var guard:=-1.0;var ferG:=""
 func veste(P:Pessoa)->void:
-	var b=jogo.br;var livre=jogo.nada or b.bordo or b.pil!=null or b.sb!=null or b.aqui()!=null and b.pul.size()>0;var n=""
+	var b=jogo.br;var livre=jogo.cn.M!=null or jogo.nada or b.bordo or b.pil!=null or b.sb!=null or b.aqui()!=null and b.pul.size()>0;var n=""
 	if not livre:
 		if bo!=null or lida!=null:pass
 		elif jogo.golpe>=0 or guard>0:n=ferG

@@ -5,7 +5,7 @@ var jogo;var M:Mundo;var l:={};var vq:=0
 class Par extends RefCounted:
 	var id:=0;var p:Pessoa=null;var buf:=[];var clk:=0.0;var n:="";var slot:=0;var fem:=0;var vis:=[];var sabe:=false;var nv:=1;var h:=100;var fu:=0;var f:=0;var rub:=0.0;var imu:=0.0;var st:=false;var lv:=false
 	var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vel:=0.0;var modo:=0;var passo:=0.0;var fn:=0.0;var golpe:=-1.0;var gc:=-1;var gn:="soco";var gT:=.48;var gu:=-1.0;var gf:="";var no=null;var comb:=0;var tG:=-9.0;var ini:=false;var vy:=0.0;var yA:=0.0;var tem:=false;var on:=false;var dc:=0.0;var rk:=0;var bar=null;var na:=0;var vj:=0.0;var pl=null;var em:={};var jv:=false;var cr=null;var bh=null;var sb=null;var pul:={};var mA:=-1;var cu=null;var cg:=0.0;var ch:=0.0;var vy_:=0.0;var po:=true;var k:=0.0;var acum:=0.0
-	var nado:=false;var alto:=Vector3.ZERO
+	var nado:=false;var alto:=Vector3.ZERO;var mv:=Vector2.ZERO
 func limpa()->void:for id in l.keys():sai(id)
 func sai(id:int)->void:
 	if l.has(id):
@@ -112,11 +112,12 @@ func quadro(dt:float)->void:
 			if cr!=null or bh!=null:y=M.onda(P.x,P.z,t)+(float(bh[0]) if bh!=null else .5)
 			else:y=maxf(P.y,M.chao_de(P.x,P.z,P.y+.3)-.4) if M.viz.size() else P.y
 			var av=0.0;if P.golpe>=0 and P.no:av=clampf(Vector2(P.no.x-P.x,P.no.z-P.z).length()-(.98+P.no.r*.4 if P.gn=="lenha" else P.no.r*.84+1.2 if P.gn=="pedra" else P.no.r*.75+.62),-.3,.95)*Mundo.ss(.04,.42,P.golpe)*(1-Mundo.ss(.68,1,P.golpe))
-			P.p.position=Vector3(P.x+sin(P.yaw)*av,y,P.z+cos(P.yaw)*av);P.p.basis=Basis(Vector3.UP,P.yaw);var nm=(P.gf if P.gu>0 else na_mao(P)) if P.dc<70 else "";P.p.mao(nm,P.f&1024>0 and P.dc<70 and nm!="arco");P.p.aljava(P.f&8>0 and P.dc<70);if P.p.fo==17:P.p.corda(P.golpe if P.gn=="arco" else -1.0,false)
+			P.p.position=Vector3(P.x+sin(P.yaw)*av,y,P.z+cos(P.yaw)*av);P.p.basis=Basis(Vector3.UP,P.yaw);var nm=(P.gf if P.gu>0 else na_mao(P)) if P.dc<70 and not jogo.cn.arts.has(P.id) else "";P.p.mao(nm,P.f&1024>0 and P.dc<70 and nm!="arco");P.p.aljava(P.f&8>0 and P.dc<70);if P.p.fo==17:P.p.corda(P.golpe if P.gn=="arco" else -1.0,false)
 			if P.po and leme_de(P)==null:
 				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao_de(P.x,P.z,P.y+.3)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
 				if P.golpe>=0:P.p.gesto(P.gn,P.golpe,P.vel)
 				elif jogo.psc.os.has(P.id):var o=jogo.psc.os[P.id];jogo.psc.gesto(P.p,o.c,o.fis,P.vel)
+				P.mv=jogo.cn.pose(P.p,P.id)
 				P.p.poe(firme(40.0,P.k))
 		P.alto=P.p.position+Vector3(0,2.32,0) if P.modo!=2 else Vector3(P.x,M.onda(P.x,P.z,t)-1.45+2.32,P.z)
 	jogo.br.leva();carona(dt)
@@ -161,5 +162,6 @@ func carona(dt:float)->void:
 		if leme_de(P)==b:P.cu=null;no_barco(P,b,P.vel>.1,dt);P.x=P.p.position.x;P.z=P.p.position.z;P.alto=P.p.position+Vector3(0,2.32,0);continue
 		if P.cu==null:var q=b.u(P.p.position.x,P.p.position.z);P.cu=Vector2(clampf(q.x,-14,14),clampf(q.y,-14,14));P.cg=float(c[3]);P.ch=float(P.bh[0]) if P.bh!=null else 0.0
 		P.cu.x=lerpf(P.cu.x,float(c[1]),f);P.cu.y=lerpf(P.cu.y,float(c[2]),f);P.cg+=dif(P.cg,float(c[3]))*f;var p=b.ponto(P.cu.x,P.cu.y);var inc=-P.cu.y*sin(b.rx)+P.cu.x*sin(b.rz);var y=b.y+b.K.a+inc;if P.bh!=null:P.ch=lerpf(P.ch,float(P.bh[0]),firme(20,dt))
-		P.x=p.x;P.z=p.y;P.p.position=Vector3(p.x,b.y+P.ch+inc if P.bh!=null else P.y if P.y-y>.45 else y,p.y);jogo.br.de_pe(P.p,b,P.p.position,b.yaw+P.cg,P.vel,P.po);P.alto=P.p.position+Vector3(0,2.32,0)
+		P.x=p.x;P.z=p.y;P.p.position=Vector3(p.x,b.y+P.ch+inc if P.bh!=null else P.y if P.y-y>.45 else y,p.y);if P.mv!=Vector2.ZERO:var y_=b.yaw+P.cg;P.p.position+=Vector3(P.mv.x*cos(y_)+P.mv.y*sin(y_),0,-P.mv.x*sin(y_)+P.mv.y*cos(y_))
+		jogo.br.de_pe(P.p,b,P.p.position,b.yaw+P.cg,P.vel,P.po);jogo.cn.mao(P.p,P.id);P.alto=P.p.position+Vector3(0,2.32,0)
 static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)

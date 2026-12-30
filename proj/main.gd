@@ -12,7 +12,7 @@ var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
 var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"sem":true,"dcava":false,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
-var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var fr:=Feras.new();var pi:=Piratas.new();var lt:=Luta.new();var arq:=Arco.new();var psc:=Pesca.new();var px:=Peixes.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rg:=Regras.new();var cr:=Oficio.new();var ct:=Construir.new();var cav:=Cava.new();var md:=Mudas.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
+var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var fr:=Feras.new();var pi:=Piratas.new();var lt:=Luta.new();var arq:=Arco.new();var psc:=Pesca.new();var px:=Peixes.new();var cn:=Canhao.new();var nf:=Naufragio.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rg:=Regras.new();var cr:=Oficio.new();var ct:=Construir.new();var cav:=Cava.new();var md:=Mudas.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
 var J:={};var hp:=100.0;var fome:=100.0;var sede:=100.0;var minha:=-1;var marN:=0;var fila:=[];var marq=null;var area=null;var vis=null;var dor:=0.0;var tub:=[];var tTub:=0.0;var tD:=0.0;var hora:=-1.0
 func mi(n:MeshInstance3D,m:String)->void:
@@ -46,7 +46,7 @@ func _ready()->void:
 	esp.transparent_bg=true;esp.render_target_update_mode=SubViewport.UPDATE_DISABLED;esp.size=Vector2i(64,64);esp.positional_shadow_atlas_size=0;add_child(esp);esp.world_3d=get_viewport().find_world_3d();esp.add_child(camR);camR.cull_mask=2;camR.current=true;ambR=e.duplicate();ambR.background_color=Color(0,0,0);camR.environment=ambR
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
-	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
@@ -263,10 +263,10 @@ func vai(m:String,txt:="")->void:
 	else:nvs.desliga();agt.desliga()
 	estado=m;rg.zera();cr.corta();ct.fecha();an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
 	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora. Um segundo boneco e a jangada passam por aqui também, por causa de quem ainda vai chegar
-	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);br.ag.aquece(true);fr.aquece(true);psc.aquece(true);ct.aquece(o+Vector3(0,-.5,6));luz(true)
+	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);br.ag.aquece(true);fr.aquece(true);psc.aquece(true);cn.aquece(true);ct.aquece(o+Vector3(0,-.5,6));luz(true)
 	for i in 8:
 		var a=i*PI/4;cam.position=o+(Vector3(0,5,0) if i%2 else Vector3.ZERO);cam.look_at(cam.position+Vector3(sin(a),-.18,cos(a)));ex.position=cam.position+Vector3(sin(a)*6,-1,cos(a)*6);jg.position=cam.position+Vector3(sin(a)*9,-1.5,cos(a)*9);il.quadro(cam.position,0,true);mar_ceu();reflexo(true);ui.cg.poe(.68+.03*i);await quadros(1)
-	ex.queue_free();jg.queue_free();br.ag.aquece(false);fr.aquece(false);psc.aquece(false);ct.aquece(null);lod();sol.directional_shadow_max_distance=smd;ajusta()
+	ex.queue_free();jg.queue_free();br.ag.aquece(false);fr.aquece(false);psc.aquece(false);cn.aquece(false);ct.aquece(null);lod();sol.directional_shadow_max_distance=smd;ajusta()
 	if not ini:
 		await acha_nit()
 		# as casas que o servidor já mandou são montadas aqui, atrás da tela de carregar, por até três linhas ao mesmo tempo. Na primeira vez isso demora; depois fica guardado no aparelho e é só ler. As ilhas de longe são montadas quando a pessoa chega perto delas
@@ -432,7 +432,7 @@ func chega(t:String,d:Dictionary)->void:
 func chega_mar(d:Dictionary)->void:
 	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
 	if W==null:W=Mundo.new();W.MH=mh();mundos.jogo=W
-	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fr.limpa();pi.limpa();lt.limpa();arq.limpa();psc.limpa();px.limpa();co.limpa();tub=[]
+	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fr.limpa();pi.limpa();lt.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();co.limpa();tub=[]
 	for b in d.get("bo",[]):co.poe_bolsa(b)
 	var tem={};var muda=[];for r in d.ils:
 		tem[int(r.i)]=true;var I=W.L[int(r.i)];var era=I.id;W.poe(r);if era!=I.id:muda.append(I)
@@ -508,6 +508,7 @@ func recebe(t:String,d:Dictionary)->void:
 		"fl","fh":arq.recebe(t,d)
 		"ps","pz","pp":psc.recebe(t,d)
 		"px":px.chega(d)
+		"ct","cp":cn.recebe(t,d)
 		"sj":pi.soltas(d.get("l",[]))
 		"pv":pi.racha(d)
 		"ui":sn.em("uivo",d.x,d.z,170)
@@ -772,7 +773,7 @@ func _process(dt:float)->void:
 		cs.of.limite(100.0 if em_casa(pos) else PERTO_C)
 		il.quadro(pos,dt);capim_agora();il.poda(cam.position);pa("ilhas e capim");cs.quadro(pos,dt);pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
 		if not des.has("bichos"):gd.quadro(pos,dt);fr.quadro(pos,dt);pi.quadro(dt);lt.quadro(dt);px.quadro(dt)
-		arq.quadro(dt);psc.quadro(dt)
+		arq.quadro(dt);psc.quadro(dt);cn.quadro(dt);nf.quadro(dt)
 		pa("bichos");manchas();pa("manchas no chão");rd.transmite(dr,pos,yaw,vel,nada and br.sb==null,ui.janela() or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt);pa("rede")
 	mar_ceu();pa("mar e céu");nvs.quadro(dt);pa("nuvens");reflexo();pa("reflexo");if dor>0:dor-=dt*1.8
 	ve=Vector2(sin(br.vento),cos(br.vento)) if estado=="jogo" else Vector2(-.1035,-.9946);venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(ve.x,ve.y,sin(yaw),cos(yaw)));pa("vento")
@@ -788,9 +789,12 @@ func mares(dt:float)->void:
 		if I.m and I.sink>.01:var d=Vector2(I.x-pos.x,I.z-pos.z).length();if d<bd:bd=d;b=I
 	var v=Vector4(b.x,b.z,b.m.r*1.76,b.sink) if b else Vector4.ZERO
 	if v.distance_to(afA)>.004:afA=v;for m in aguas():m.set_shader_parameter("uAf",v)
-# os bichos ainda não aparecem (parte 6), mas o servidor já manda onde estão os tubarões: avisa quem está nadando
+# tubarão chegando perto de quem está nadando: avisa e faz o som
+var tTubS:=0.0
 func perigo(dt:float)->void:
-	tTub-=dt;if not nada or tTub>0:return
+	tTub-=dt;tTubS-=dt;if tTubS<=0 and nada:
+		for a in fr.tb.values():if Vector2(a.x-pos.x,a.z-pos.z).length()<24:tTubS=3.4;sn.em("tubarao",a.x,a.z,40);break
+	if not nada or tTub>0:return
 	for t in tub:if Vector2(float(t[1])-pos.x,float(t[2])-pos.z).length()<48:tTub=6.0;ui.avisa("Tubarão por perto!","Volte para a praia.",2.6);som("meta");return
 func mar_ceu()->void:
 	var c=cam.position;var q=7.2 if celq() else 5.2;var cx=roundf(c.x/q)*q;var cz=roundf(c.z/q)*q
@@ -831,6 +835,7 @@ func solidos(o_:Vector3)->void:
 # levou um golpe: a vida, o clarão, o tremor e o empurrão, que vai aos poucos e para no que é duro
 func machuca(d:Dictionary)->void:
 	var q=str(d.get("q",""));if q=="jogador":empurrao(float(d.get("y",0)),.8)
+	elif q=="tubarao":fr.ms.append(["tb",0])
 	if d.get("p"):empurrao(float(d.get("y",0)),float(d.p))
 	hp=float(d.h);dor=1.0;br.tremor=maxf(br.tremor,.3);sn.toca("dano_m" if rd.fem else "dano_h");if float(d.get("d",0))>1.5 and q!="lava":lt.impacto(pos.x-sin(cy)*.3,pos.y+1.2,pos.z-cos(cy)*.3,.8,1)
 var lento:=0;var lentoA:=-99999
@@ -852,6 +857,7 @@ func anda(dt:float)->void:
 		if br.bordo:br.navega(dt,f,s)
 		else:br.conduz(dt,f,s)
 		return
+	if cn.M and cn.anda(dt,f,s):return
 	if br.sb:br.sobe(dt);ui.pula=false;return
 	var l=sqrt(f*f+s*s);var fx=sin(cy);var fz=cos(cy);var mx=fx*f-fz*s;var mz=fz*f+fx*s;var cor=not ec and Input.is_physical_key_pressed(KEY_SHIFT)or j.length()>.86
 	if br.ir!=null:
@@ -906,7 +912,9 @@ func pose(dt:float)->void:
 	co.veste(P);if br.minha_pose(dt):return
 	if co.lida!=null and co.faz_lida(P,dt):return
 	var av=co.avanco();P.rotation=Vector3(0,yaw,0);P.position=pos+Vector3(sin(yaw)*av,0,cos(yaw)*av)
-	if nada:fn=fposmod(fn+dt*Pessoa.ritmo(vel),1.0);P.nado(M,pos,yaw,vel,fn,uT,firme(30,dt));return
+	if nada:
+		fn=fposmod(fn+dt*Pessoa.ritmo(vel),1.0);P.nado(M,pos,yaw,vel,fn,uT,firme(30,dt));if fr.sac:P.basis=P.basis*Basis.from_euler(Vector3(0,float(fr.sac[0]),float(fr.sac[1])));P.position.y+=float(fr.sac[2])
+		return
 	P.passada(vel,passo,tid,vy,ar>.05)
 	co.pose(P,dt);if golpe<0:psc.gesto(P,psc.c,psc.fis,vel)
 	if pega>=0:
@@ -915,9 +923,11 @@ func pose(dt:float)->void:
 		else:
 			P.gesto(co.tn,pega,vel);if co.tn!="chao":co.na_tarefa(P,dt)
 		if pega>=(.84 if co.tn=="enche" else 1.0) or vel>3 and co.tn!="pega":co.fim_tarefa(P)
+	var mv_=cn.pose(P,0)
 	if pouso>0:pouso=maxf(0,pouso-dt);P._h.y-=sin(PI*pow(pouso/.3,.6))*.12
 	P.poe(firme(52.0 if golpe>=0 else lerpf(44,78,Mundo.ss(2,8,vel)) if vel>1 else 30.0,dt))
-	var bq=br.aqui();if bq!=null:br.de_pe(P,bq,pos,yaw,vel)
+	var bq=br.aqui();if bq!=null:br.de_pe(P,bq,pos+Vector3(mv_.x*cos(yaw)+mv_.y*sin(yaw),0,-mv_.x*sin(yaw)+mv_.y*cos(yaw)),yaw,vel)
+	cn.mao(P,0)
 # a mancha escura embaixo de cada pessoa: com sombra de verdade é só o encosto dos pés; na Leve ela é a sombra
 var incl:=[]
 func manchas()->void:
@@ -947,9 +957,13 @@ func olha(d:Vector2,q:float)->void:
 	arq.cpV=null;cy-=d.x*.0027*q;cp=clampf(cp+d.y*(.0027 if mi_ else .0022)*q,-1.45 if mi_ else -.12,1.35 if mi_ else 1.25);olhou=1.6
 var cvq:=0;var cvD:=0.0;var cvd:=1e9
 func camera(dt:float)->void:
+	# mirando com o canhão do porão: a câmera fica do lado de fora do casco
+	if cn.M and cn.M.po and cn.M.b:
+		var b=cn.M.b;var K_=b.K;var c=K_.can[cn.M.i];var o=b.ponto((-1.0 if c[0]<0 else 1.0)*(K_.meia(c[1])+.30),c[1]);var yo=b.y+K_.a+2.3;var qo=lerpf(.07,.40,clampf((cp+.04)/.72,0,1));olhou=1;alv=Vector3(pos.x,pos.y+1.45,pos.z);cL=99;var tr=Vector3.ZERO;var k=maxf(0,br.tremor)*.2;if k>0:tr=Vector3(cos(cy)*sin(uT*67)*k,sin(uT*53+1)*k,-sin(cy)*sin(uT*67)*k)
+		P.visible=true;cam.set_perspective(70.0 if ui.LW<ui.LH else 58.0,.2,1800);cam.position=Vector3(o.x,yo,o.y)+tr;cam.look_at(Vector3(o.x+sin(cy)*20,yo-20*qo,o.y+cos(cy)*20));return
 	if ui.toque and not br.bordo and br.pil==null:
-		var q=sin(dif(cy,yaw))*1.05*minf(1,vel/4.0) if olhou<=0 and vel>1 and golpe<0 else 0.0;giro=lerpf(giro,q,firme(5,dt));if absf(giro)>.002:cy+=giro*dt
-	olhou-=dt;var bo=br.bordo or br.pil!=null;var B=br.pil.P.bar if br.pil else br.meu;var mW=arq.w;cD=lerpf(cD,cDz+(5.5 if bo else 3.5 if br.car and br.car.bar and br.car.bar.v>1 else 0.0),1-exp(-dt*4));br.desv*=exp(-dt*5);var y=B.y*.55+1.7 if bo else pos.y+(1.25 if nada else 1.45);var al_=(Vector3(B.x,y,B.z) if bo else Vector3(pos.x,y,pos.z))+br.desv;alv=al_ if bo else alv.lerp(al_,firme(24,dt));var d=lerpf(cD,3.1,mW);var cp=maxf(self.cp,.12) if bo else self.cp;var LO=Vector3(-cos(cy)*Arco.LADO,.3,sin(cy)*Arco.LADO)*mW;if alv.distance_to(al_)>12:alv=al_
+		var q=sin(dif(cy,yaw))*1.05*minf(1,vel/4.0) if olhou<=0 and vel>1 and golpe<0 and co.esp!="arco" else 0.0;giro=lerpf(giro,q,firme(5,dt));if absf(giro)>.002:cy+=giro*dt
+	olhou-=dt;var bo=br.bordo or br.pil!=null;var B=br.pil.P.bar if br.pil else br.meu;var mW=arq.w;cD=lerpf(cD,4.4 if cn.M else cDz+(5.5 if bo else 3.5 if br.car and br.car.bar and br.car.bar.v>1 else 0.0),1-exp(-dt*4));br.desv*=exp(-dt*5);var y=B.y*.55+1.7 if bo else pos.y+(1.25 if nada else 1.45);var al_=(Vector3(B.x,y,B.z) if bo else Vector3(pos.x,y,pos.z))+br.desv;alv=al_ if bo else alv.lerp(al_,firme(24,dt));var d=lerpf(cD,3.1,mW);var cp=maxf(self.cp,.12) if bo else self.cp;var LO=Vector3(-cos(cy)*Arco.LADO,.3,sin(cy)*Arco.LADO)*mW;if alv.distance_to(al_)>12:alv=al_
 	var em=func(q):return Vector3(alv.x+LO.x-sin(cy)*cos(cp)*q,alv.y+LO.y+sin(cp)*q,alv.z+LO.z-cos(cy)*cos(cp)*q)
 	cvq+=1;if cvq%2 or absf(cD-cvD)>.5:
 		var r=1.5;cvD=cD;cvd=1e9
@@ -1032,6 +1046,7 @@ func piso()->String:
 	if br.aqui()!=null or M.no_pier(pos.x,pos.z)and pos.y>.9 or M.piso(pos.x,pos.z,pos.y,pos.y)>-50:return "madeira"
 	return chao_som(pos.x,pos.z)
 func bate()->void:
+	if cn.M:cn.atira();return
 	if estado!="jogo" or golpe>=0 or nada:return
 	co.bate()
 func mede_cpu()->void:

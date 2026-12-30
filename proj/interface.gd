@@ -171,6 +171,7 @@ func pinta_bate()->void:
 	var co=jogo.co;var c=jogo.psc.c;var w=co.esp if co.esp!="" else co.arma();var ja=c!=null and c.f==2 and not c.p;var r=E.bBate.r;var m=r.get_center();var R=r.size.x/2*(.92 if aperta=="bBate" else 1.0)*(1.065+.065*sin(jogo.uT*22.4) if ja else 1.0);var i=w
 	if w=="especial":i=str(co.F().get("especial"));if not tem_ico(i):i="espada"
 	elif co.esp=="":i=co.desenho(w);if i=="" or not tem_ico(i):i=w
+	if jogo.cn.M:w="arco";i="bala"
 	if w=="soco":_quad("bBate",.92 if aperta=="bBate" else 1.0);return
 	var t="Atirar" if w=="arco" else("Puxar!" if ja else "Recolher" if c else "Pescar") if w=="vara" else "Arar" if w=="enxada" else "Cavar" if w=="pa" else "Atacar"
 	pai.draw_circle(m*esc+Vector2(0,2*esc),(R+3)*esc,Color(0,0,0,.18),true,-1,true);pai.draw_circle(m*esc,R*esc,Color("c9402a",.90) if ja else Color("a83d1a",.62),true,-1,true);pai.draw_circle(m*esc,(R-1.5)*esc,Color("ffd23f") if ja else Color("ffb45c"),false,3*esc,true)
@@ -284,7 +285,7 @@ func _pinta_nomes()->void:
 	briga(cam);_pesca()
 	for P in l:placa(P.n,P.slot,P.alto,alt-4.0*Mundo.ss(20,90,P.dc),P.rub>ag,P.imu>ag,P.st,P.lv,.5 if P.f&4 else 1.0)
 	if jogo.J.get("n") and not jogo.arq.pri:placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
-	jogo.arq.pinta(nomes,esc,LW,LH)
+	jogo.arq.pinta(nomes,esc,LW,LH);jogo.cn.pinta(nomes,esc)
 # a vida dos inimigos e o aviso de quem vai atacar
 func briga(cam:Camera3D)->void:
 	for L in[jogo.fr.l,jogo.pi.l]:for a in L.values():

@@ -164,9 +164,21 @@ func sementes(q:Rect2)->void:
 	for i in v.l.size():var o=v.l[i];var tem=int(o[4])>0;rl.append({"tp":"sm","r":Rect2((i%n)*(w+g),(i/n)*(h+g),w,h),"i":o[1],"t":o[2],"s":lin(u.fr,o[3],z,w-(105 if not bai() else 92),3),"z":z,"n":str(int(o[4])) if tem else "","tem":tem,"ac":["planta",o[0]] if tem else null})
 	rH=ceili(v.l.size()/float(n))*(h+g)-g
 func lista(q:Rect2)->void:
-	var u=ui();var y=tex(fx,u.fr,v.f,14.0 if not bai() else 12.5,q.position,q.size.x,TX)+8;rol=Rect2(q.position.x,y,q.size.x,q.end.y-y);if v.vz!="":tex(rl,u.fr,v.vz,14.0,Vector2(10,10),rol.size.x-20,Color(TX,.8),4,true);return
+	var u=ui();var y0=q.position.y
+	# qual dos dois barcos, e os níveis dele
+	if v.has("sg"):
+		var hs=38.0 if not bai() else 32.0;var ws=minf(q.size.x,440.0);fx.append({"tp":"cx","r":Rect2(q.position.x,y0,ws,hs),"c":Color("00161f",.42),"ra":12.0});var w_=(ws-8)/v.sg.size();for i in v.sg.size():var s=v.sg[i];fx.append({"tp":"seg","r":Rect2(q.position.x+4+i*w_,y0+4,w_,hs-8),"t":s[1],"on":s[2],"ac":["nn",s[0]]})
+		y0+=hs+8
+	if v.has("dg"):
+		var nn=int(v.dg[1]);var g_=4.0;var cl=10 if q.size.x<560 else nn;var w_=(q.size.x-g_*(cl-1))/cl;var hd=24.0 if not bai() else 20.0;for i in nn:fx.append({"tp":"dg","r":Rect2(q.position.x+(i%cl)*(w_+g_),y0+(i/cl)*(hd+4),w_,hd),"t":str(i+1),"e":2 if i<int(v.dg[0]) else 1 if i==int(v.dg[0]) else 0})
+		y0+=ceili(nn/float(cl))*(hd+4)+4
+	var y=tex(fx,u.fr,v.f,14.0 if not bai() else 12.5,Vector2(q.position.x,y0),q.size.x,TX)+(8 if v.f!="" else 0);rol=Rect2(q.position.x,y,q.size.x,q.end.y-y);if v.vz!="":tex(rl,u.fr,v.vz,14.0,Vector2(10,10),rol.size.x-20,Color(TX,.8),4,true);return
 	var n=1 if rol.size.x<600 else 2;var g=8.0;var w=(rol.size.x-4-g*(n-1))/n;var Y=0.0
-	for i in range(0,v.l.size(),n):
+	var ini=0
+	# o primeiro de todos pode tomar a largura inteira
+	if v.l.size() and v.l[0].get("la"):
+		var o=v.l[0];var m=cartao(o,rol.size.x-4);rl.append({"tp":"art","r":Rect2(0,0,rol.size.x-4,m.h),"ra":int(o.r)});rl.append_array(m.l);Y=m.h+g;ini=1
+	for i in range(ini,v.l.size(),n):
 		var hm=0.0;var P=[];for k in range(i,mini(i+n,v.l.size())):var o=v.l[k];var m=cartao(o,w);P.append(m);hm=maxf(hm,m.h)
 		for k in P.size():
 			var m=P[k];var X=k*(w+g);var o=v.l[i+k];rl.append({"tp":"art","r":Rect2(X,Y,w,hm),"ra":int(o.r)});for e in m.l:var b=e.duplicate();b.r=Rect2(e.r.position+Vector2(X,Y),e.r.size);rl.append(b)
@@ -182,7 +194,8 @@ func custo_h(c:Array,w:float)->int:
 func cartao(o:Dictionary,w:float)->Dictionary:
 	var u=ui();var L=[];var ic=44.0 if not bai() else 36.0;var x=14+ic+10;var i=str(o.get("i","")) if not o.has("e") else Coleta.ico_e({"k":o.e[0],"r":int(o.e[1])});L.append({"tp":"ic","r":Rect2(12,11,ic,ic),"i":i,"o":.5 if o.get("qb") else 1.0});var y=tex(L,u.fb,o.n,16.0,Vector2(x,8),w-x-10,TX,2,false,1.2)
 	y=tex(L,u.fr,o.s,13.0,Vector2(x,y+1),w-x-10,Color(TX,.85),4,false,1.25);if o.has("p"):L.append({"tp":"us","r":Rect2(x,y+5,w-x-12,7),"p":float(o.p[0]),"c":int(o.p[1])});y+=14
-	y=maxf(y,11+ic)+8;var n=o.bt.size();var wb=(w-24-8*(n-1))/n;var hb=38.0;var M=[]
+	y=maxf(y,11+ic)+8;var n=o.bt.size();if n==0:return {"l":L,"h":y+4}
+	var wb=(w-24-8*(n-1))/n;var hb=38.0;var M=[]
 	for b in o.bt:var ls=lin(u.fb,b[0],14.5,wb-14);var lc=custo_h(b[3],wb-12);M.append([ls,lc]);hb=maxf(hb,10+ls.size()*16.7+(lc*19+2 if lc else 0))
 	for k in n:var b=o.bt[k];L.append({"tp":"bc","r":Rect2(12+k*(wb+8),y,wb,hb),"l":M[k][0],"cu":b[3],"nc":M[k][1],"e":int(b[2]),"ac":b[1].split(":") if b[1]!="" else null,"nao":b[4]})
 	return {"l":L,"h":y+hb+10}
@@ -236,6 +249,7 @@ func pinta(c:Control,o:Dictionary,d:Vector2)->void:
 		"seg":
 			if o.on:u.caixa(c,r,AR,10)
 			u.texto(c,u.fb,Vector2(m.x-u.larg(u.fb,o.t,15)/2,m.y+5.3),o.t,15,ES if o.on else TX)
+		"dg":u.caixa(c,r,Color("8fe06a") if o.e==2 else Color("ffdd9a") if o.e==1 else Color(1,1,1,.11),7,Color("ff9a3a") if o.e==1 else Color(0,0,0,0),2);var zd=minf(12.5,r.size.x*.62);u.texto(c,u.fb,Vector2(m.x-u.larg(u.fb,o.t,zd)/2,m.y+zd*.36),o.t,zd,Color("12350a") if o.e==2 else Color("3a2200") if o.e==1 else Color(1,1,1,.72))
 		"ab":
 			u.caixa(c,r,AR if o.on else Color(1,1,1,.16 if ape else .08),13);u.poe_ico(c,o.i,Rect2(m.x-13.5,r.position.y+7,27,27));var z=13.0;while u.larg(u.fb,o.t,z)>r.size.x-6 and z>9:z-=.25
 			u.texto(c,u.fb,Vector2(m.x-u.larg(u.fb,o.t,z)/2,r.end.y-8.5),o.t,z,ES if o.on else TX);if o.n:bola(c,Vector2(r.end.x-11,r.position.y+11))

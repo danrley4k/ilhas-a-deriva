@@ -65,12 +65,11 @@ func efeito(f:Array)->void:
 		"grava":
 			var k={"ilhas-sem":"sem","ilhas-dcava":"dcava"}.get(f[1],"");if k!="":jogo.cfg[k]=f[2]!=null and str(f[2])!="0" if k=="dcava" else str(f[2])!="0";jogo.guarda()
 		"tr":jogo.M.L[int(f[1])].trs=f[2]
-		"nau":jogo.som("erro");jogo.ui.avisa("Melhorar o navio","Ainda não está no aplicativo: chega em uma das próximas atualizações.",3.2)
 		"fer":jogo.co.pega_fer(str(f[1]))
 		"j":jogo.ui.avisa(str(f[1]),str(f[2]),5.0)
 		"erro":printerr("regras: ",f[1])
 # ───────── o que as regras precisam saber: só vai de novo o que mudou
-const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se"]
+const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se","jv","ve"]
 func conta(tudo:bool)->Dictionary:
 	var p:Vector3=jogo.pos;var br=jogo.br;var e={"pl":[p.x,p.y,p.z,1 if br.bordo or br.pil or br.sb else 0,1 if jogo.nada else 0,jogo.yaw],"cy":jogo.cy,"tq":1 if jogo.ui.toque else 0}
 	if not jogo.ui.toque and obra:e.merge(camera());var q=jogo.get_viewport().get_mouse_position();var s=jogo.get_viewport().get_visible_rect().size;e.rato=[q.x/s.x*2-1,1-q.y/s.y*2]
@@ -103,7 +102,7 @@ func conta(tudo:bool)->Dictionary:
 				else:o.of.append([k,F])
 			L.append(o)
 		e.L=L;e.am=am;e.pr=[1 if praia() else 0,1 if br.na_beira() else 0];var n=0;for g in jogo.gd.l.values():if g.dn==1 and g.jp==0 and g.mas==0:n+=1
-		e.gd=n;e.arma=jogo.co.arma()
+		e.gd=n;e.arma=jogo.co.arma();e.bl=1 if br.vaga!=null and br.meu.on and Vector2(br.meu.x-br.vaga.x,br.meu.z-br.vaga.y).length()>(52 if I and I.d is Dictionary and I.d.get("mo") else 26) else 0
 	return e
 # a câmera, para achar o ponto do chão embaixo do mouse ou do dedo
 func camera()->Dictionary:

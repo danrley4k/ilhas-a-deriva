@@ -16,7 +16,7 @@ static func le()->void:
 		if k.has("fer"):
 			var l:Array[Quaternion]=[];for f in k.fer[1]:l.append(q4(f))
 			C[n].fo=int(k.fer[0]);C[n].fer=l
-		if k.has("cd"):C[n].cd=k.cd
+		for e in["cd","mv"]:if k.has(e):C[n][e]=k[e]
 		if k.has("it"):
 			# onde está o que a pessoa come ou bebe, contado do tronco: assim acompanha quem come andando
 			var l=[];var P1=Vector3(D.pos[3],D.pos[4],D.pos[5])

@@ -8,7 +8,7 @@ class Barco extends RefCounted:
 	# a boia: altura, proa e lado, com a velocidade de cada um, e o que a água pedia no quadro anterior
 	var fn:=-1;var fx:=0.0;var fz:=0.0;var fy:=0.0;var fp:=0.0;var fr:=0.0;var vy:=0.0;var vp:=0.0;var vr:=0.0;var aY:=0.0;var aP:=0.0;var aR:=0.0;var dy:=0.0;var dp:=0.0;var dr:=0.0;var qa:=[0.0,0.0,0.0];var ft:=1.5;var acu:=0.0;var sc=null;var ap:=0.0;var ar:=0.0
 	var esp:=.3;var gl:=0.0;var gi:=0.0;var yA:=1e9
-	var lem:=[];var velas:=[];var can:=[];var poco:Node3D=null;var porta:Node3D=null;var luz:Node3D=null;var cabi:Node3D=null;var pora:Node3D=null;var clara:=false;var aberta:=false;var intS:=""
+	var lem:=[];var velas:=[];var can:=[];var poco:Node3D=null;var porta:Node3D=null;var luz:Node3D=null;var cabi:Node3D=null;var pora:Node3D=null;var clara:=false;var aberta:=false;var intS:="";var px:=[];var pD:=0.0;var fe=null;var naf:=0      # px: as malhas de perto (casco e velas), que trocam quando ele está machucado; fe: o estrago à mostra; naf: acabou de afundar
 	func u(px:float,pz:float)->Vector2:return Casco.em(x,z,yaw,px,pz)
 	func ponto(a:float,b:float)->Vector2:return Casco.do(x,z,yaw,a,b)
 var meu:=Barco.new();var par:={};var viz:=[]
@@ -34,13 +34,15 @@ func modelo(a:Dictionary,pr:=0.0)->Variant:
 	var c=JSON.stringify(a)
 	if ME.has(c):return ME[c]
 	if not ped.has(c):
-		ped[c]=1;of.pede("barco"+c,"app_barco",a,func(r):
+		ped[c]=1;of.pede("barco"+c,"app_fere" if a.t in["fe","af","de"] else "app_barco",a,func(r):
 			ped.erase(c);if r is Dictionary:
 				var d={};for p in r.get("p",[]):d[p.k]=p.malha
 				if r.has("clm"):d.luz=r.clm
 				ME[c]=d
 		,pr)
 	return null
+# larga da memória um modelo que não vai mais ser usado: o aparelho guarda
+func esquece(a:Dictionary)->void:ME.erase(JSON.stringify(a))
 func kd()->float:return maxf(.5,jogo.kD())
 # os pedaços de que um barco é feito, do simples ao caprichado
 func partes(code:int,ve:int,cr:int,K:Casco)->Array:
@@ -78,19 +80,21 @@ func mi(pai:Node3D,m:Mesh,mat:Material,de:=0.0,ate:=0.0,cam:=1,som:=0)->MeshInst
 	n.extra_cull_margin=1.2;pai.add_child(n);return n
 func monta(b:Barco)->void:
 	if b.mod:b.mod.queue_free()
-	var m=Node3D.new();b.mod=m;b.raiz.add_child(m);b.lem=[];b.velas=[];b.can=[];b.poco=null;b.porta=null;b.luz=null;b.cabi=null;b.pora=null;b.clara=false;var Q=int(jogo.cfg.q);var ul=jogo.ultra();var k=kd()
+	var m=Node3D.new();b.mod=m;b.raiz.add_child(m);b.lem=[];b.velas=[];b.can=[];b.poco=null;b.porta=null;b.luz=null;b.cabi=null;b.pora=null;b.clara=false;b.px=[];b.pD=0.0;var Q=int(jogo.cfg.q);var ul=jogo.ultra();var k=kd()
 	for q in 3:for o in[false,true]:bm(q,o).set_shader_parameter("uPano",1.0 if Q else 0.0)
 	if b.code==0:
 		var a=ME.get(JSON.stringify({"t":"j","s":b.cr,"v":b.ve,"q":0}));var c=ME.get(JSON.stringify({"t":"j","s":b.cr,"v":b.ve,"q":Q})) if Q else a;var D=(60.0 if ul else 34.0)*k
 		if a==null:mi(m,load("res://g/jang_%d_%d.res"%[b.cr,b.ve&1]),load("res://g/lambert_%d.tres"%Q),0,0,3);return
-		if c and Q:mi(m,c.perto,bm(Q,b.meu),0,D)
-		mi(m,a.perto,bm(0,b.meu),D if c and Q else 0.0,85.0*k);mi(m,a.fim,bm(0,b.meu),85.0*k);if Q==2:mi(m,a.perto,bm(0,b.meu),0,0,2)
+		if c and Q:b.px=[mi(m,c.perto,bm(Q,b.meu),0,D)];b.pD=D
+		var y=mi(m,a.perto,bm(0,b.meu),D if c and Q else 0.0,85.0*k);mi(m,a.fim,bm(0,b.meu),85.0*k);if Q==0:b.px=[y];b.pD=85.0*k
+		if Q==2:mi(m,a.perto,bm(0,b.meu),0,0,2)
 		mi(m,a.sombra,bs() if b.meu else Obras.sombra(),0,70,1,1);return
 	var a=ME.get(JSON.stringify({"t":"n","code":b.code,"s":b.cr,"q":0}));var c=ME.get(JSON.stringify({"t":"n","code":b.code,"s":b.cr,"q":Q})) if Q else a;if a==null:return
 	var D=(80.0 if ul else 46.0)*k;var K=b.K;var M0=Casas.mt(mini(Q,1));var MQ=Casas.mt(Q);var p=c!=null and Q>0;var n=b.code&31
 	if p:
-		mi(m,c.casco,MQ,0,D);b.velas.append([mi(m,c.vela,bm(Q),0,D),bm(Q)]);if c.has("leme"):b.lem.append(mi(m,c.leme,MQ,0,D))
-	var de=D if p else 0.0;mi(m,a.casco,M0,de);b.velas.append([mi(m,a.vela,bm(0),de),bm(0)]);if a.has("leme"):var l=mi(m,a.leme,M0,de);if not p:b.lem.append(l)
+		b.px=[mi(m,c.casco,MQ,0,D),mi(m,c.vela,bm(Q),0,D)];b.pD=D;b.velas.append([b.px[1],bm(Q)]);if c.has("leme"):b.lem.append(mi(m,c.leme,MQ,0,D))
+	var de=D if p else 0.0;var y0=mi(m,a.casco,M0,de);var y1=mi(m,a.vela,bm(0),de);b.velas.append([y1,bm(0)]);if Q==0:b.px=[y0,y1]
+	if a.has("leme"):var l=mi(m,a.leme,M0,de);if not p:b.lem.append(l)
 	if Q==2:mi(m,a.casco,M0,0,0,2);mi(m,a.vela,bm(0),0,0,2)
 	mi(m,a.cascoS,Obras.sombra(),0,80,1,1);mi(m,a.velaS,Obras.sombra(),0,80,1,1)
 	for i in b.code>>5&7:
@@ -603,7 +607,7 @@ func quadro(dt:float,pos:Vector3)->void:
 					var d=Vector2(b.x-I.x,b.z-I.z).normalized()*dt*4;b.x+=d.x;b.z+=d.y;tE=0.0
 			if em:var d=Vector3(b.x-o.x,0,b.z-o.y);jogo.pos+=d;jogo.alv+=d
 		b.D=Vector2(b.x-pos.x,b.z-pos.z).length();if b.D<400 or bordo:
-			if boia(b,dt,true,bordo or em_ or b.v!=0):b.rx=b.fp+b.ap-maxf(0,b.v)*.004;b.rz=b.fr+b.ar+b.inc*(.45 if b.K.nau else 1.0);poe(b);b.raiz.visible=true
+			if boia(b,dt,true,bordo or em_ or b.v!=0):b.rx=b.fp+b.ap-maxf(0,b.v)*.004;b.rz=b.fr+b.ar+b.inc*(.45 if b.K.nau else 1.0)+jogo.nf.fr;b.y-=jogo.nf.fy;poe(b);b.raiz.visible=true
 		else:b.raiz.visible=false
 		if not bordo:b.inc=0;b.s=0.0
 		else:jogo.pos=Vector3(b.x,b.y+.2,b.z);jogo.yaw=b.yaw
@@ -633,6 +637,9 @@ func ossos(dt:float)->void:
 # ───────── o barco dos outros (gente.gd chama com o lugar já calculado)
 func outro(P,code:int,ve:int,cr:int,x:float,z:float,yaw:float,v:float,dt:float,leva_:bool,meu_leme:bool)->void:
 	var b=P.bar;if b==null:b=Barco.new();b.P=P;nasce(b);P.bar=b
+	if b.naf:
+		if Time.get_ticks_msec()<b.naf:b.raiz.visible=false;b.on=false;return
+		b.naf=0
 	b.D=Vector2(x-jogo.pos.x,z-jogo.pos.z).length();b.soq-=1;if b.soq<=0 or b.mod==null and b.soq%6==0:b.soq=30;veste(b,code,ve,cr)
 	b.on=true;if dt>0:var w=0.0 if b.yA>1e8 else -wrapf(yaw-b.yA,-PI,PI)/dt;b.yA=yaw;b.gi=lerpf(b.gi,clampf(w*3.2,-1,1)*(1.0 if leva_ else 0.0),1-exp(-dt*5))
 	b.x=x;b.z=z;b.yaw=yaw;b.v=v;boia(b,dt,b.D<60,car==P or pil!=null and pil.P==P);b.rx=b.fp+b.ap-maxf(0,v)*.004;b.rz=b.fr+b.ar;poe(b);b.raiz.visible=true;if not meu_leme and b.D<120:jorra(b,dt,1.0)
@@ -800,8 +807,9 @@ func acao()->Variant:
 		# puxando um animal: primeiro se prende a corda no mastro
 		var id=jogo.rd.eu if aq.meu else int(car.id) if car else 0;var ve=bool(aq.K.nau>0 or F.get("vela") if aq.meu else true)
 		if lev.jan==id:poe_.call(.05,9.0,{"r":"Prender","i":"corda","fa":"Precisa da vela para prender a corda","fb":"","f":(func():jogo.rd.manda({"a":"gm"});jogo.som("madeira")) if ve else null})
+	elif aq and jogo.cn.M:return {"r":"Largar","i":"canhao","f":jogo.cn.larga}
 	elif aq:
-		var K=aq.K;var na=K.nau>0;var y=p.y-aq.y;var em=func(u,w):var o=aq;return func():return Vector2.INF if aqui()!=o else o.ponto(u,w)
+		jogo.cn.acoes(L);var K=aq.K;var na=K.nau>0;var y=p.y-aq.y;var em=func(u,w):var o=aq;return func():return Vector2.INF if aqui()!=o else o.ponto(u,w)
 		var alto=na and K.ass.y>0 and y<K.a+K.cab.h-.5;var w=K.ass.z;var D=d.call(aq.ponto(0,w));var nav={"r":"Leme" if na else "Remar","i":"barco" if na else "vela","a":.8 if na else .35,"p":em.call(0.0,w)}
 		if alto:pass
 		elif aq.meu:nav.f=pega_remo;poe_.call(D*(.95 if na else .8),1.6 if na else 9.0,nav)
@@ -821,6 +829,9 @@ func acao()->Variant:
 		for o in par.get(jogo.minha,[]):
 			var e=o.u(p.x,p.z);if not o.K.dentro(e.x,e.y) or p.y<o.K.a-.3:continue
 			var na=o.K.nau>0;poe_.call(d.call(o.ponto(0,o.K.ass.z))*(.95 if na else .8),2.4 if na else 9.0,{"r":"Leme" if na else "Remar","i":"barco" if na else "vela","f":func():jogo.rd.manda({"a":"bp","i":o.i,"p":o.p});jogo.som("madeira")})
+		# a ponta do píer: evoluir o barco, construir peças e escolher qual usar
+		var bc=J.get("bc",[]);if I0.m.pier!=null and(pr or bc.size()>1 or bc.size()>0 and bc[0].get("q")) and absf(p.y-float(I0.m.pier.y))<.7:
+			var e=Vector2(I0.x,I0.z+float(I0.m.pier.z0)+1.3);if M.no_pier(p.x,p.z) or Vector2(p.x-I0.x,p.z-I0.z-float(I0.m.pier.z0)).length()<10.5:poe_.call(d.call(e)*.6+.6,2.0,{"r":"Evoluir","i":"martelo","a":1.4,"p":func():return e,"f":func():jogo.cr.abre("nau")})
 		# chamar o barco: do píer (nível 2) ou da beira do mar na própria ilha (nível 3), quando ele não está na vaga
 		var nv=nv_cais(I0);if nv>1 and pr and vaga!=null and Vector2(b.x-vaga.x,b.z-vaga.y).length()>b.K.c+6:
 			var no=M.no_pier(p.x,p.z) and p.y>.7;if no or nv>2 and jogo.area==I0 and na_beira():poe_.call(1.0 if no else 2.1,9.0,{"r":"Chamar","i":"barco" if F.get("nau") else "vela","f":func():jogo.rd.manda({"a":"tj"});jogo.som("madeira")})
@@ -940,13 +951,16 @@ var avJ:=-99999
 func naufragou(d:Dictionary)->void:
 	var eu=int(d.id)==jogo.rd.eu;var x=float(d.x);var z=float(d.z);var D=Vector2(x-jogo.pos.x,z-jogo.pos.z).length()
 	if D<160:
+		if eu:jogo.cn.larga();jogo.nf.afunda(meu);meu.naf=0
+		elif jogo.gt.l.has(int(d.id)):jogo.nf.afunda(jogo.gt.l[int(d.id)].bar)
 		for i in 3:ag.solta(x+(randf()-.5)*3,.6,z+(randf()-.5)*3,Color(["a8713f","7a553a","d9ae74"][i]),16,{"e":2.6,"f":4.4,"vy":4.6,"g":-9.0,"s":.13,"v":1.3})
 		ag.solta(x,.2,z,Color("f2fffd"),30,{"e":2.8,"f":3.0,"vy":5.0,"s":.08});var v=1-D/160;jogo.som("quebra",v);jogo.som("agua",v)
 	if not eu:return
 	bordo=false;sb=null;car=null;pul={};jogo.pos=Vector3(x,-.6,z);jogo.vy=2;jogo.vel=0;jogo.nada=true;jogo.chao=false;tremor=.7;meu.v=0;jogo.J.jv=null;if vaga!=null:meu.x=vaga.x;meu.z=vaga.y;meu.yaw=vaga.z
-	if d.get("so"):jogo.ui.avisa("A jangada afundou!","Ela não estava salva. Na praia de qualquer ilha dá para montar outra: 20 madeiras e 8 fibras.",7)
-	elif d.get("nau"):jogo.ui.avisa("O navio afundou!","Nade até a sua ilha. Ele espera conserto na ponta do píer, e tem outro barco para você usar lá." if vaga!=null else "Você está em outro mar, sem navio. Peça carona ou nade até alguém.",7)
-	else:jogo.J.am=false;jogo.ui.avisa("A jangada quebrou!","Nade até a sua ilha e monte de novo no píer: faltam 10 troncos e a corda." if vaga!=null else "Você está em outro mar, sem jangada. Peça carona ou nade até alguém.",7)
+	# o aviso espera a cena: antes ele tapava o barco afundando
+	if d.get("so"):jogo.nf.depois(4.2,jogo.ui.avisa.bind("A jangada afundou!","Ela não estava salva. Na praia de qualquer ilha dá para montar outra: 20 madeiras e 8 fibras.",7))
+	elif d.get("nau"):jogo.nf.depois(4.2,jogo.ui.avisa.bind("O navio afundou!","Nade até a sua ilha. Ele espera conserto na ponta do píer, e tem outro barco para você usar lá." if vaga!=null else "Você está em outro mar, sem navio. Peça carona ou nade até alguém.",7))
+	else:jogo.J.am=false;jogo.nf.depois(4.2,jogo.ui.avisa.bind("A jangada quebrou!","Nade até a sua ilha e monte de novo no píer: faltam 10 troncos e a corda." if vaga!=null else "Você está em outro mar, sem jangada. Peça carona ou nade até alguém.",7))
 # a vida do barco no lugar da linha do nível: [quanto, máximo], ou nada
 func barra()->Variant:
 	if pil:return [pil.jv,maxf(1,pil.mx)]

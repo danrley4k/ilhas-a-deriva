@@ -1,7 +1,7 @@
 class_name Feras extends Node3D
 # os inimigos: caranguejos, lobos, urso, cobra, polvo e os monstros novos. O servidor manda onde estão; o movimento, os golpes e a queda são os do navegador e rodam em outra linha (js/feras.js). Aqui ficam os corpos, os tiros no ar, a vida e o que o golpe da pessoa acerta. Piratas e fantasmas: piratas.gd
 const NE=22;const VOA=["bomba","pedra","rocha","gelo","fogo","veneno","flecha","bala"]
-var jogo;var of:Oficina;var po:=Poses.new();var l:={};var ms:=[];var acum:=0.0;var dA:=0.0;var tT:=0.0;var per:=.017;var vq:=0;var MOL:={};var ini:=false;var tiros:=0;var pol:=false;var presa_:=false
+var jogo;var of:Oficina;var po:=Poses.new();var l:={};var ms:=[];var acum:=0.0;var dA:=0.0;var tT:=0.0;var per:=.017;var vq:=0;var MOL:={};var ini:=false;var tiros:=0;var pol:=false;var presa_:=false;var tb:={};var ut:=[];var sac=null      # tb: os tubarões (id -> Fera); ut: os que o servidor mandou; sac: quanto o corpo de quem foi mordido sacode
 static var B:=[]      # as regras de cada um (BICHOS, em mundo.js), na ordem de k
 class Fera extends RefCounted:
 	var id:=0;var i:=0;var k:=0;var km:=0;var F:Dictionary;var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var hp:=100.0;var cai:=false;var esc:=false;var tam:=1.0;var li:=-1;var fl:=-1;var det:=-1
@@ -15,6 +15,8 @@ func _ready()->void:
 	le();po.arq="feras";po.mais=2;add_child(po);MA={};for q in[-1,0,1,2]:mat(q)
 func limpa()->void:
 	for id in l.keys():tira(l[id])
+	for a in tb.values():if a.no:a.no.queue_free();a.so.queue_free()
+	tb={};ut=[];sac=null
 	ms=[];tiros=0;ini=false;si=[];if vul:vul.visible=false
 	for n in PJ:n.visible=false
 	if po.th:po.manda("app_limpa","")
@@ -34,7 +36,8 @@ static func molde(k:int,tam:float)->int:return 66 if k==14 else k+60 if tam>1.15
 # ───────── do servidor: [ilha, [[id, qual, x, z, rumo, vida %, golpe, velocidade, tamanho ou altura, estado, …]]]
 var ult:={}
 func chega(d:Dictionary)->void:
-	var F=[];var P=[];ult={}
+	var F=[];var P=[];ult={};ut=d.get("u",[]);if ut.size() and not MOL.has(90):malha(90,0);ut=[]
+	for q in ut:q.resize(4)
 	for e in d.get("l",[]):
 		var f=[];var p=[]
 		for v in e[1]:
@@ -45,9 +48,9 @@ func chega(d:Dictionary)->void:
 			f.append(v)
 		if f.size():F.append([int(e[0]),f])
 		if p.size():P.append([int(e[0]),p])
-	if F.size() or l.size() or po.th!=null and pend("i"):
+	if F.size() or l.size() or ut.size() or tb.size() or po.th!=null and pend("i"):
 		for i in range(ms.size()-1,-1,-1):if ms[i][0]=="i":ms.remove_at(i)
-		ms.append(["i",F])
+		ms.append(["i",F,ut])
 	jogo.pi.chega(P,d.get("n",[]))
 func pend(k:String)->bool:
 	for m in ms:if m[0]==k:return true
@@ -69,11 +72,11 @@ func recebe(t:String,d:Dictionary)->void:
 var ql:=-1
 func quadro(pos:Vector3,dt:float)->void:
 	vq+=1;var r=po.pega();if r is Dictionary:volta(r)
-	acum+=dt;tT+=dt;var tem=ms.size()>0 or l.size()>0 or tiros>0 or pol
+	acum+=dt;tT+=dt;var tem=ms.size()>0 or l.size()>0 or tb.size()>0 or tiros>0 or pol
 	if tem and po.livre and acum>=.0145:manda(pos)
-	if l.is_empty() and not PJ.size():return
+	if l.is_empty() and tb.is_empty() and not PJ.size():return
 	var k=clampf(tT/per,0,1);var cam:Camera3D=jogo.cam;var cp=cam.position;var Q=int(jogo.cfg.q);var AL=120.0 if Q else 75.0
-	for a in l.values():
+	for a in l.values()+tb.values():
 		if a.no==null:continue
 		a.D=Vector2(a.x-cp.x,a.z-cp.z).length();var v=a.tem and a.D<AL;if a.no.visible!=v:a.no.visible=v
 		var sv=v and jogo.sombra and a.D<45;if a.so.visible!=sv:a.so.visible=sv
@@ -102,8 +105,11 @@ func manda(pos:Vector3)->void:
 			if h<.25:o=M.onda(x,z,t)
 			if I.m.b=="vulcao" and a and a.D<35 and M.has_method("lava_em"):lv=int(M.lava_em(I,x,z))
 		H.append("[%d,%.2f,%.2f,%.3f,%.3f,%.3f,%.3f,%d,%.2f,%.2f]"%[id,x,z,h,gx,gz,o,lv,bo[0],bo[1]])
+	var tw=[];var nd=[];if ut.size() or tb.size():
+		for q in ut:var a=tb.get(-1000-int(q[0]));var x=a.x if a else q[1];var z=a.z if a else q[2];tw.append("[%d,%.3f]"%[int(q[0]),M.onda(x,z,t)])
+		for O in jogo.gt.l.values():if O.on and O.modo==2 and Vector2(O.x-pos.x,O.z-pos.z).length()<90:nd.append("[%d,%.2f,%.2f]"%[O.id,O.x,O.z])
 	var c=cam.position;var f=-cam.global_basis.z;var ab=cos(minf(1.45,deg_to_rad(cam.fov)*.5*maxf(1.0,jogo.ui.LW/maxf(1.0,jogo.ui.LH))*1.15+.12))
-	po.pede("{\"t\":%.3f,\"dt\":%.4f,\"q\":%d,\"D\":%.1f,\"p\":[%.2f,%.2f,%.2f,%.2f],\"c\":[%.2f,%.2f,%.2f,%.3f,%.3f,%.3f,%.3f],\"ms\":%s,\"h\":[%s]}"%[t,minf(.12,acum),Q,28.0 if jogo.ultra() else jogo.gente_d(),pos.x,pos.y,pos.z,jogo.vel,c.x,c.y,c.z,f.x,f.y,f.z,ab,JSON.stringify(ms,"",false),",".join(H)])
+	po.pede("{\"t\":%.3f,\"dt\":%.4f,\"q\":%d,\"D\":%.1f,\"p\":[%.2f,%.2f,%.2f,%.2f],\"c\":[%.2f,%.2f,%.2f,%.3f,%.3f,%.3f,%.3f],\"ms\":%s,\"h\":[%s],\"na\":%d,\"tw\":[%s],\"nd\":[%s]}"%[t,minf(.12,acum),Q,28.0 if jogo.ultra() else jogo.gente_d(),pos.x,pos.y,pos.z,jogo.vel,c.x,c.y,c.z,f.x,f.y,f.z,ab,JSON.stringify(ms,"",false),",".join(H),1 if jogo.nada and not jogo.br.bordo else 0,",".join(tw),",".join(nd)])
 	dA=acum;acum=0.0;ms=[]
 # onde a borda do barco está, para o tentáculo que vai abraçar: a que distância dele e a que altura
 func beira(a:Fera)->void:
@@ -118,7 +124,9 @@ func volta(r:Dictionary)->void:
 	var ag=jogo.br.ag;var E:PackedFloat32Array=po.ex[0];var n=int(r.n);var vi={};var Q=int(jogo.cfg.q);per=clampf(tT,.008,.05);tT=0.0;pol=false;presa_=false
 	for j in n:
 		var o=j*NE;var id=int(E[o]);var km=int(E[o+20]);vi[id]=1;var a=l.get(id);var fl=int(E[o+12])
-		if a==null:
+		if km==90:
+			a=tb.get(id);if a==null:a=Fera.new();a.id=id;a.km=90;a.F={"r":.6,"e":1.0};tb[id]=a
+		elif a==null:
 			var u=ult.get(id);if u==null:continue
 			a=Fera.new();a.id=id;a.i=u[0];a.k=u[1];a.km=km;a.tam=maxf(1.0,u[5]) if u[1] in[9,10] else 1.0;a.F=B[a.k];l[id]=a
 		a.x=E[o+2];a.y=E[o+3];a.z=E[o+4];a.yaw=E[o+19];a.hp=E[o+17];a.cai=fl&4>0;a.esc=fl&8>0;a.li=int(E[o+1]);pass
@@ -136,7 +144,11 @@ func volta(r:Dictionary)->void:
 			elif a.no.mesh==null:a.no.mesh=ME["%d.0"%km];a.no.material_override=mat(mini(Q,1))
 		var br=float(fl&1);if br!=a.br:a.br=br;a.no.set_instance_shader_parameter("dor",br)
 	for id in l.keys():if not vi.has(id):tira(l[id])
-	eventos(r.get("ev",[]));si=r.get("si",[]);if r.has("tr"):jogo.br.tremor=maxf(jogo.br.tremor,float(r.tr))
+	for id in tb.keys():
+		if not vi.has(id):
+			if tb[id].no:tb[id].no.queue_free();tb[id].so.queue_free()
+			tb.erase(id)
+	sac=r.get("sa");eventos(r.get("ev",[]));si=r.get("si",[]);if r.has("tr"):jogo.br.tremor=maxf(jogo.br.tremor,float(r.tr))
 	voam(po.ex[1],int(r.j));vulto(r.get("vu"))
 var si:=[]      # os avisos em cima da cabeça de quem vai atacar: [x, y, z, tamanho, verde, azul]
 func eventos(ev:Array)->void:
