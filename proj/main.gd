@@ -11,6 +11,7 @@ var enf:=Enfeites.new()      # o meteoro, o navio fantasma e as faíscas das ilh
 var fa:=Farol.new()      # o farol por dentro
 var arb:=Arromba.new()      # arrombar o baú dos outros
 var fur:=Furto.new()      # andar furtivo
+var au:=Robo.new()      # o botão Auto
 var so:=Socorro.new()      # caído e socorro
 var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
@@ -54,7 +55,7 @@ func _ready()->void:
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
 	cl.jogo=self;add_child(cl);mau.jogo=self;add_child(mau);enf.jogo=self;add_child(enf);cl.forca=float(args.get("chuva",-1));cl.forca_mo=float(args.get("molhado",-1))
-	so.jogo=self;fa.jogo=self;arb.jogo=self;fur.jogo=self
+	so.jogo=self;fa.jogo=self;arb.jogo=self;fur.jogo=self;au.jogo=self;add_child(au)
 	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);nm.jogo=self;mp.jogo=self;tu.jogo=self;cr.lis.add_child(tu.campo);add_child(nm);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
@@ -454,7 +455,7 @@ func chega(t:String,d:Dictionary)->void:
 func chega_mar(d:Dictionary)->void:
 	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
 	if W==null:W=Mundo.new();W.MH=mh();mundos.jogo=W
-	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fur.zera();fr.limpa();pi.limpa();lt.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tu.limpa();co.limpa();tub=[]
+	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fur.zera();au.liga(false,"");fr.limpa();pi.limpa();lt.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tu.limpa();co.limpa();tub=[]
 	cl.limpa();mau.limpa();enf.limpa();so.limpa()
 	if d.get("tm") is Dictionary:mau.chega(d.tm,true)
 	for b in d.get("bo",[]):co.poe_bolsa(b)
@@ -575,7 +576,7 @@ func ilha(r)->void:
 	elif d0!=null and d0.get("o") and not(mesmo and d.get("o")):ui.avisa(str(d0.n)+" saiu do jogo","",2.2)
 const MORTE={"raio":"Um raio caiu em você.","canhaop":"O canhão dos piratas derrubou você.","pirata":"Um pirata derrubou você.","capitao":"O capitão pirata derrubou você.","caranguejo":"Um caranguejo gigante derrubou você.","gelado":"Um caranguejo de gelo derrubou você.","brasa":"Um caranguejo de brasa derrubou você.","rei":"O rei caranguejo venceu a luta.","tubarao":"Um tubarão pegou você no mar aberto.","lobo":"Os lobos pegaram você.","alfa":"O lobo alfa derrubou você.","colosso":"O colosso esmagou você.","fantasma":"Um pirata fantasma derrubou você.","almirante":"O almirante fantasma derrubou você.","urso":"O urso polar derrubou você.","cobra":"Uma cobra derrubou você.","gosma":"Uma gosma derrubou você.","morcego":"Um morcego derrubou você.","esqueleto":"Um esqueleto derrubou você.","arqueiro":"A flecha de um esqueleto derrubou você.","sapo":"Um sapo venenoso derrubou você.","bruxo":"O fogo de um bruxo derrubou você.","golem":"Um golem esmagou você.","guardiao":"O guardião da caverna derrubou você.","veneno":"O veneno da cobra venceu. Coma uma fruta para cortar.","polvo":"O polvo gigante esmagou você.","lava":"A lava do Vulcão Negro queimou você.","sede":"A sede venceu.","fome":"A fome venceu."}
 func morreu(d:Dictionary)->void:
-	fur.agacha(false)
+	fur.agacha(false);au.liga(false,"")
 	if mo.ab:mo.fecha()
 	mp.fecha()
 	cr.corta();ct.fecha()

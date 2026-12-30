@@ -407,6 +407,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Andar furtivo e golpe pelas costas (30/12, chat B).** `proj/furto.gd`: botão Furtivo (tecla V), andar a 1,9 m/s, aviso "Escondido / quase viram / Viram você!" e a festa do "Golpe nas costas! 3x". Os movimentos agachados são os do navegador, gravados com `ferramentas/gd/pose10.js` (rodar dentro da função `jogo()` de `jogo.js`, e juntar com `junta_pose.js`); `pessoa.furtivo` mistura por cima da pose em pé, e os outros jogadores também agacham. Visto só no computador (botão também na tela de celular simulada, em pé). **Não visto:** celular de verdade, deitado, com o arco armado, pirata no aviso, e se as ferramentas apontam igual ao navegador.
 
+**Botão Auto (30/12, chat B).** `proj/auto.gd` (classe `Robo`), botão ao lado da barra e tecla L: come, bebe, luta, pega o que está no chão, abre caixa, colhe, corta e minera, como o `robo()` do navegador. Uma diferença de propósito: não vai atrás do que a muralha, a cerca, a grade do píer ou uma parede separam (`parede()`), porque o dono viu o Auto correndo sem parar contra a muralha; **no navegador o defeito continua** (mexe na `main`, só depois de o dono aprovar). Dentro de casa ele quase não acha nada fora, e avisa para sair. Testado no computador: coleta, comida, urso, muralha em volta, tela de celular em pé simulada. **Não visto:** celular de verdade, deitado, arco, plantação, caixa e mochila no chão, portão da muralha, maré cobrindo a ilha.
+
 ## 5b. Como publicar uma atualização
 
 ```

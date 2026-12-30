@@ -200,9 +200,9 @@ func falta(t:String)->String:
 	if int(k.get("pic",0))>nv_pic(f):return "Precisa da picareta de ouro" if int(k.pic)>2 else "Precisa da picareta de ferro"
 	return ""
 var corT:=Color("6f4f34")
-func bate(no=null,muda=null)->void:
+func bate(no=null,muda=null,em=null)->void:
 	var b=jogo.br;if jogo.estado!="jogo" or jogo.golpe>=0 or jogo.nada or cd>0 or b.bordo or b.pil or b.sb:return
-	if no==null and muda==null and esp!="":
+	if no==null and muda==null and em==null and esp!="":
 		if esp=="vara":jogo.psc.joga()
 		else:jogo.arq.toque()
 		return
@@ -211,7 +211,7 @@ func bate(no=null,muda=null)->void:
 		var q=falta(no.t);if q!="":jogo.ui.avisa(q,"Faça em Criar.",2.2);return
 		var i=T.TIPOS[no.t].item;gn=GOL[i];gT=T.LIDA;cd=T.LIDA+.1;alvo=no;ferG=desenho("machado") if gn=="lenha" else desenho("picareta") if gn=="pedra" else ""
 	else:
-		alvo=escolhe() if muda==null else null
+		alvo=em if em!=null else escolhe() if muda==null else null
 		if w=="pa" and(alvo==null or alvo.has("g")):
 			alvo=lavra(muda if muda else na_pa());if alvo==null:return
 		if w=="enxada" and(alvo==null or alvo.has("g")):
@@ -763,6 +763,7 @@ func nat(d:Dictionary)->void:
 	if d.get("v"):
 		if not I.vivo[k]:jogo.il.planta(I,k,true);if D<120:an.append({"m":"nas","t":0.0,"a":a})
 		return
+	if int(n1(d.get("q",0)))==jogo.rd.eu:jogo.au.acertou(I,k)
 	if int(n1(d.get("q",0)))!=jogo.rd.eu and D<70 and not solto:
 		sacode(I,k);if D<45:jogo.sn.em(SOMP[i],a.x,a.z,45)
 		if a.t!="arbusto":ag.solta(a.x,a.y+1,a.z,Color(T.COR[a.t]),7)
@@ -900,7 +901,7 @@ func poe_bolsa(b:Array)->void:
 	if it:for k in it:if k.begins_with("s:") and int(n1(it[k]))>0:l.append(k)
 	var eq_=b[6] if b.size()>6 and b[6] is Array else [];if l.is_empty() and eq_.size():l=[]
 	var x=float(b[1]);var z=float(b[2]);var h=float(b[5]) if b.size()>5 and b[5]!=null else null
-	BOL[id]={"id":id,"x":x,"z":z,"y":h if h!=null else 0.0,"h":h,"n":Rede.limpa(str(b[3])),"it":it,"l":l,"eq":eq_,"cx":b.size()>7 and bool(b[7]),"no":null,"q":-1,"c":0.0,"tc":-99.0}
+	BOL[id]={"id":id,"x":x,"z":z,"y":h if h!=null else 0.0,"h":h,"n":Rede.limpa(str(b[3])),"it":it,"l":l,"eq":eq_,"cx":b.size()>7 and bool(b[7]),"eu":jogo.estado=="jogo" and Vector2(x-jogo.pos.x,z-jogo.pos.z).length()<4,"no":null,"q":-1,"c":0.0,"tc":-99.0}
 func tira_bolsa(id:int)->void:
 	if BOL.has(id):
 		if BOL[id].no:BOL[id].no.queue_free()
