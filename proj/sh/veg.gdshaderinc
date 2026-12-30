@@ -66,6 +66,7 @@ void vertex(){
 #endif
 }
 void fragment(){
+	TROCA_CORTE
 	ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;
 #ifdef DUPLA
 	if(!FRONT_FACING)NORMAL=-NORMAL;

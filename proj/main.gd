@@ -5,6 +5,7 @@ static func _static_init()->void:
 	for n in["g_ceu","g_som"]:
 		if not ProjectSettings.has_setting("shader_globals/"+n):RenderingServer.global_shader_parameter_add(n,RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D,null)
 var cam:=Camera3D.new();var sol:=DirectionalLight3D.new();var P:=Pessoa.new();var mar:=MeshInstance3D.new();var ceu:=MeshInstance3D.new();var muro:=MeshInstance3D.new();var nuv:=MultiMeshInstance3D.new();var agt:=Agito.new();var nvs:=Nuvens.new();var pe:=MultiMeshInstance3D.new()
+var tro:=Troca.new()      # troca suave entre os modelos das plantas (troca.gd)
 var cl:=Clima.new()      # o tempo: chuva, neve, neblina (clima.gd)
 var mau:=Tempestade.new()      # a tempestade no mar aberto (tempestade.gd)
 var enf:=Enfeites.new()      # o meteoro, o navio fantasma e as faíscas das ilhas de evento (enfeites.gd)
@@ -242,6 +243,7 @@ func lod_de(raiz:Node3D,todos:=false,de_:=0,ate_:=1<<30)->void:
 		if ul and o[0]=="capim" and o[1]>=0:
 			var rb=n.multimesh.get_aabb().size;var rr=Vector2(rb.x,rb.z).length()/2+1;n.material_override=baix[o[1]];de=[0.0,27*fm-rr,72*fm-rr][o[1]];ate=[44*fm+rr,94*fm+rr,gd+rr][o[1]]
 		n.visibility_range_begin=0.0 if todos else de;n.visibility_range_end=0.0 if todos or ate>=1e8 else ate
+		if n.has_meta("tr"):Troca.solta(n)
 		if o[2]>0 and cel and not n.has_meta("mm0"):n.multimesh.visible_instance_count=quantas(o,n.multimesh.instance_count)
 	gdA=-1.0;poe_gd(gd,-1.0 if ul else T.arbusto[2]*kd)
 	if Q==2:
@@ -713,7 +715,7 @@ func exame()->void:
 	var lem={};var vis_=func(l:Array,on:bool):
 		for c in l:
 			if not is_instance_valid(c):continue
-			if on:c.visible=lem.get(c,true)
+			if on:c.visible=lem.get(c,true);il.pdV=true
 			else:lem[c]=c.visible;c.visible=false
 	var nos_=func(D:Dictionary)->Array:
 		var l=[];for o in D.values():if o.no:l.append(o.no)
@@ -838,10 +840,13 @@ func _process(dt:float)->void:
 		M.perto(pos.x,pos.z);cvn.vigia();mares(dt);arq.antes();anda(dt);co.quadro(dt);arq.mira(dt);cav.quadro(dt);md.quadro(dt);pa("andar e bater");br.quadro(dt,pos);agt.quadro(dt);pa("barcos e água");pose(dt);pa("meu corpo");camera(dt);pa("câmera")
 	if estado=="jogo":
 		cs.of.limite(100.0 if em_casa(pos) else PERTO_C)
-		il.quadro(pos,dt);capim_agora();il.poda(cam.position);pa("ilhas e capim");cs.quadro(pos,dt);fa.quadro();pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
+		il.quadro(pos,dt);capim_agora()
+		var nv_:bool=il.pdV;if nv_:tro.toma(il,cfg.q==2)
+		il.poda(cam.position);tro.quadro(cam.position,dt,nv_);pa("ilhas e capim");cs.quadro(pos,dt);fa.quadro();pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
 		if not des.has("bichos"):gd.quadro(pos,dt);fr.quadro(pos,dt);pi.quadro(dt);lt.quadro(dt);efx.quadro(dt);px.quadro(dt)
 		arq.quadro(dt);psc.quadro(dt);cn.quadro(dt);nf.quadro(dt);nm.quadro(dt);mp.quadro(dt);tu.quadro(dt)
 		pa("bichos");manchas();pa("manchas no chão");rd.transmite(dr,pos,yaw,vel,nada and br.sb==null,ui.janela() or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt);pa("rede")
+	elif tro.l.size():tro.larga();il.pdV=true
 	mar_ceu();pa("mar e céu");nvs.quadro(dt);pa("nuvens");reflexo();pa("reflexo");if dor>0:dor-=dt*1.8
 	cl.quadro(dt);mau.quadro(dt);enf.quadro(dt);pa("tempo")
 	cvn.quadro(dt)
@@ -1122,6 +1127,10 @@ func casa_teste(Q:int)->Node3D:
 	# as plantas da horta (com a folha que balança), o brilho das luzes e a chama
 	a[Mesh.ARRAY_TEX_UV]=PackedVector2Array([Vector2.ZERO,Vector2(.1,0),Vector2.ZERO]);var c=a.duplicate();c[Mesh.ARRAY_CUSTOM0]=PackedFloat32Array([0,0,1,0,.5,0,1,0,0,.5,1,0])
 	for i in 3:var n=MeshInstance3D.new();n.mesh=m if i==2 else Oficina.malha(a) if i==0 else Oficina.malha(c,null,true);n.material_override=[Obras.ht(Q),Obras.claro(),Obras.fogo()][i];n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(i*.4,-1.1,0);r.add_child(n)
+	# as cópias que fazem a troca suave das plantas (troca.gd)
+	if Q==2:
+		var k_:=0
+		for m_ in Troca.aquece():var n=MultiMeshInstance3D.new();var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true;mm.mesh=m;mm.instance_count=1;n.multimesh=mm;n.material_override=m_;n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(k_*.4,2.4,0);n.layers=3;r.add_child(n);k_+=1
 	# desenhados mesmo fora da vista: o que conta é a placa preparar o programa deles
 	for n in r.get_children():if n is GeometryInstance3D:n.extra_cull_margin=60
 	return r

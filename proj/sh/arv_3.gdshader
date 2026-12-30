@@ -22,7 +22,8 @@ void vertex(){
 	vC=COLOR.rgb*COLOR.rgb*1.3;vU=UV;PONU(p)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(p,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);
 	vCe=clamp((p.y-cen.y)*0.35+0.6,0.0,1.0);
 	VERTEX=(VIEW_MATRIX*(MODEL_MATRIX*vec4(p,1.0))).xyz;NORMAL=normalize((VIEW_MATRIX*(MODEL_MATRIX*vec4(NORMAL,0.0))).xyz);}
-void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vec3 n=normalize(NORMAL),dc=vC;float d=length(VERTEX),pt=1.0-smoothstep(6.0,30.0,d);
+void fragment(){TROCA_CORTE
+	ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vec3 n=normalize(NORMAL),dc=vC;float d=length(VERTEX),pt=1.0-smoothstep(6.0,30.0,d);
 	if(vT<0.5){// casca: cor, risco e cicatriz da folha caída; o relevo sai da altura guardada no a
 		vec4 c=texture(uCa,vec2(vU.x,vU.y*0.5));dc*=c.rgb*c.rgb*2.6;if(pt>0.0){float e=0.004;float hx=texture(uCa,vec2(vU.x+e,vU.y*0.5)).a-c.a,hy=texture(uCa,vec2(vU.x,vU.y*0.5+e)).a-c.a;vec3 up=(VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz,tx=normalize(cross(up,n)+1e-4),ty=cross(n,tx);n=normalize(n-(tx*hx+ty*hy)*3.2*pt);}
 		float mu=smoothstep(0.55,0.78,texture(uN,vec2(vU.x*1.0,vU.y*0.35+0.6)).a)*smoothstep(1.6,0.1,vU.y);dc=mix(dc,vec3(0.10,0.15,0.05),mu*0.55);}

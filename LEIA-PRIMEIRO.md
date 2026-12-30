@@ -439,6 +439,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Bordas lisas com 2x (30/12, chat B).** Exame do dono na 0.40.0 (Adreno 825, Ultra, celular quente, processador em 1,2 de 3,2 GHz): 43 fps; as bordas lisas tomam 7 ms e o capim, plantas e árvores outros 7. O dono aprovou pôr a opção **2x** em Gráfico, Bordas lisas (Desligado, 2x, 4x; o padrão continua 4x), para ele comparar no celular: `cfg.aaq` e `main.msaa()`. Falta o número dele com 2x.
 
+**Plantas trocam de modelo sem salto (30/12, chat B).** O dono viu as coisas trocarem de visual de repente, mesmo em celular forte. Na Alta e na Ultra, `proj/troca.gd` mistura os dois modelos por 0,45 s (cada um fica com uma parte dos pontos: `TROCA_CORTE`, em `sh/comum.gdshaderinc`) em árvores, coqueiros, pedras, coisas de pegar, arbustos e flores. Fora desse instante o material é o mesmo de antes. Só `arv_3`, `pedra_2`, `moita_2` e `baixa_2` sabem cortar: material novo de planta precisa de `TROCA_CORTE` no `fragment` e entrar em `Troca.FEITOS`. Muralha, casas e ilhas vizinhas continuam trocando de uma vez. Testado aqui na Ultra; não visto em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```

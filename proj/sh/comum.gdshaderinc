@@ -73,3 +73,10 @@ mediump vec3 fechaM(mediump vec3 alb,mediump vec3 emi,mediump float nl,mediump f
 	if(f>0.0)c=paraL(mix(paraS(c),paraS(HOR),f));
 	return c;
 }
+// troca suave entre dois modelos (troca.gd): só a cópia com TROCA corta. troca de 0 a 1: este modelo aparece; de 0 a -1: este some. Os dois usam o mesmo desenho de pontos, um fica com o que o outro larga
+#ifdef TROCA
+uniform float troca=1.0;
+#define TROCA_CORTE {float nt_=fract(52.9829189*fract(dot(FRAGCOORD.xy,vec2(0.06711056,0.00583715))));if(troca>=0.0?nt_>troca:nt_<=-troca)discard;}
+#else
+#define TROCA_CORTE
+#endif

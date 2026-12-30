@@ -23,7 +23,8 @@ uniform sampler2D uN:repeat_enable,filter_linear_mipmap;uniform float lr_=24.0;v
   return vec4(0.10*texture(uN,u*0.8).r,0.0,0.0,0.0);}
 varying mediump float vFg;VARNU 
 void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;PONU(VERTEX)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
-void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vec3 dc=vC,normal=NORMAL;
+void fragment(){TROCA_CORTE
+	ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vec3 dc=vC,normal=NORMAL;
  vec2 des_=vec2(0.0);int tS=int(vSu.z+0.5);vec2 uS=vSu.xy;float dS=length(VERTEX),pS=max(1.0-smoothstep(16.0,46.0,dS),tS==1?0.5:0.0),hS=0.0,brS=0.0;vec3 a3=dc;
  if(tS==0&&pS>0.01){vec4 g1=texture(uN,uS*0.21),g2=texture(uN,uS*0.693+0.4);dc*=1.0+((g1.a-0.5)*0.9+(g2.r-0.5)*0.5-g1.b*g2.b*0.35)*0.42*pS;}
  else if(tS!=5&&pS>0.01){vec4 nz=texture(uN,uS*0.12);des_=(nz.rg-0.5)*0.03+(nz.a-0.5)*0.09;vec4 hh=relevo(des_,tS,uS);hS=hh.x;
