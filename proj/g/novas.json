@@ -1,10 +1,5 @@
 [
 {
-"n": "0.19.0",
-"d": "30/12",
-"t": "Mapa pequeno e mapa grande do mar, o barco vai sozinho ate a ilha marcada, ilhas de evento, vigia do farol e as missoes"
-},
-{
 "n": "0.20.0",
 "d": "30/12",
 "t": "Amigos, grupo, perfil, ranking e morar junto. Toque em uma pessoa para escolher"
@@ -198,5 +193,10 @@
 "n": "0.57.0",
 "d": "30/12",
 "t": "Os animais bebem nas poças da chuva, e o balde derrama de verdade"
+},
+{
+"n": "0.58.0",
+"d": "30/12",
+"t": "A fogueira agora gasta madeira: cabem 20"
 }
 ]
