@@ -10,7 +10,7 @@ const FIXO=["bolsa","auB","onJ","bInt"]
 var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=0;var fP:=0;var tP:=0.0
 func _ready()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;ch.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
-	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;jogo.so.jogo=jogo;add_child(nomes);add_child(pai);add_child(jogo.mp);add_child(jogo.tu);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(jogo.so);add_child(jogo.arb);add_child(jogo.fur);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;jogo.so.jogo=jogo;add_child(nomes);add_child(pai);add_child(jogo.mp);add_child(jogo.tu);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(jogo.so);add_child(jogo.arb);add_child(jogo.fur);add_child(ch);jogo.tut.jogo=jogo;jogo.tut.ui=self;add_child(jogo.tut);jogo.add_child(jogo.tut.rastro);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
 	tl=m;falas=[];ch.fecha();ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
@@ -448,6 +448,7 @@ func _abaixa(id:int,q:Vector2)->void:
 		ded[id]={"p":p,"k":"cr","m":0.0};jogo.cr.desce(p);return
 	if jogo.mp.ab:ded[id]={"p":p,"k":"mp","m":0.0};jogo.mp.toca(p);return
 	var ht=jogo.tu.acha(p);if ht!=null:ded[id]={"p":p,"k":"tu","m":0.0,"h":ht};return
+	if jogo.tut.toca(p):ded[id]={"p":p,"k":"nada","m":0.0};return
 	if ch.dentro(p):ded[id]={"p":p,"k":"ch","m":0.0};return
 	var k=_acha(p)
 	if jogo.so.caido() and not k in["menuB","chatB","med"]:ded[id]={"p":p,"k":"nada" if jogo.so.toque(p) else "","m":99.0};return

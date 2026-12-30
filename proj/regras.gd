@@ -74,7 +74,7 @@ func efeito(f:Array)->void:
 # ───────── o que as regras precisam saber: só vai de novo o que mudou
 const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se","jv","ve","lj","az","pz"]
 func conta(tudo:bool)->Dictionary:
-	var p:Vector3=jogo.pos;var br=jogo.br;var e={"pl":[p.x,p.y,p.z,1 if br.bordo or br.pil or br.sb else 0,1 if jogo.nada else 0,jogo.yaw],"cy":jogo.cy,"tq":1 if jogo.ui.toque else 0}
+	var p:Vector3=jogo.pos;var br=jogo.br;var e={"tu":jogo.tut.obra_k,"pl":[p.x,p.y,p.z,1 if br.bordo or br.pil or br.sb else 0,1 if jogo.nada else 0,jogo.yaw],"cy":jogo.cy,"tq":1 if jogo.ui.toque else 0}
 	if not jogo.ui.toque and obra:e.merge(camera());var q=jogo.get_viewport().get_mouse_position();var s=jogo.get_viewport().get_visible_rect().size;e.rato=[q.x/s.x*2-1,1-q.y/s.y*2]
 	if not is_same(visto.get("J"),jogo.J) or visto.get("inv")!=jogo.J.get("inv",{}).hash():
 		visto.J=jogo.J;visto.inv=jogo.J.get("inv",{}).hash();var d={}

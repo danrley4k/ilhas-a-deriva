@@ -111,6 +111,8 @@ func mis_mudou(era:Dictionary)->void:
 		var o=v[i] if v is Array and i<v.size() else null;if o is Array and o[0]==q[0] and o[1]==q[1] and q[3]>o[3] and estado=="jogo":ui.ganha("missao","%d de %d"%[q[3],q[2]],1.9,"ffe08a")
 func ui_novo()->Interface:
 	ui=Interface.new();ui.jogo=self;return ui
+# o tutorial e a dica do que fazer (tutorial.gd)
+var tut:=Tutorial.new()
 # ───────── ajustes: os mesmos do menu do jogo
 func guarda()->void:
 	var f=FileAccess.open("user://ajustes.json",FileAccess.WRITE);if f:f.store_string(JSON.stringify(cfg))
@@ -290,9 +292,10 @@ func vai(m:String,txt:="")->void:
 	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);br.ag.aquece(true);fr.aquece(true);psc.aquece(true);cn.aquece(true);ct.aquece(o+Vector3(0,-.5,6));luz(true)
 	cl.aquece(true);enf.aquece(true)
 	efx.aquece(true)
+	tut.rastro.aquece(cam)
 	for i in 8:
 		var a=i*PI/4;cam.position=o+(Vector3(0,5,0) if i%2 else Vector3.ZERO);cam.look_at(cam.position+Vector3(sin(a),-.18,cos(a)));ex.position=cam.position+Vector3(sin(a)*6,-1,cos(a)*6);jg.position=cam.position+Vector3(sin(a)*9,-1.5,cos(a)*9);il.quadro(cam.position,0,true);mar_ceu();reflexo(true);ui.cg.poe(.68+.03*i);await quadros(1)
-	ex.queue_free();jg.queue_free();br.ag.aquece(false);fr.aquece(false);psc.aquece(false);cn.aquece(false);ct.aquece(null);lod();sol.directional_shadow_max_distance=smd;ajusta()
+	ex.queue_free();jg.queue_free();br.ag.aquece(false);fr.aquece(false);psc.aquece(false);cn.aquece(false);ct.aquece(null);tut.rastro.aquece(null);lod();sol.directional_shadow_max_distance=smd;ajusta()
 	cl.aquece(false);enf.aquece(false)
 	efx.aquece(false)
 	if not ini:
@@ -461,7 +464,7 @@ func chega_mar(d:Dictionary)->void:
 	qd.larga()
 	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
 	if W==null:W=Mundo.new();W.MH=mh();mundos.jogo=W
-	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fur.zera();au.liga(false,"");fr.limpa();pi.limpa();lt.limpa();efx.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tu.limpa();co.limpa();tub=[]
+	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fur.zera();au.liga(false,"");fr.limpa();pi.limpa();lt.limpa();efx.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tut.limpa();tu.limpa();co.limpa();tub=[]
 	cl.limpa();mau.limpa();enf.limpa();so.limpa()
 	if d.get("tm") is Dictionary:mau.chega(d.tm,true)
 	for b in d.get("bo",[]):co.poe_bolsa(b)
@@ -533,6 +536,7 @@ func recebe(t:String,d:Dictionary)->void:
 				if float(d.h)>0:I.mu[k].h=float(d.h)
 				else:I.mu.erase(k)
 				cs.ob_.pede_muro(I)
+		"tu":tut.chega(d)
 		"mg":
 			var I=M.L[int(d.i)];if int(d.o):I.mua[int(d.s)]=1
 			else:I.mua.erase(int(d.s))
@@ -582,6 +586,7 @@ func ilha(r)->void:
 	elif d0!=null and d0.get("o") and not(mesmo and d.get("o")):ui.avisa(str(d0.n)+" saiu do jogo","",2.2)
 const MORTE={"raio":"Um raio caiu em você.","canhaop":"O canhão dos piratas derrubou você.","pirata":"Um pirata derrubou você.","capitao":"O capitão pirata derrubou você.","caranguejo":"Um caranguejo gigante derrubou você.","gelado":"Um caranguejo de gelo derrubou você.","brasa":"Um caranguejo de brasa derrubou você.","rei":"O rei caranguejo venceu a luta.","tubarao":"Um tubarão pegou você no mar aberto.","lobo":"Os lobos pegaram você.","alfa":"O lobo alfa derrubou você.","colosso":"O colosso esmagou você.","fantasma":"Um pirata fantasma derrubou você.","almirante":"O almirante fantasma derrubou você.","urso":"O urso polar derrubou você.","cobra":"Uma cobra derrubou você.","gosma":"Uma gosma derrubou você.","morcego":"Um morcego derrubou você.","esqueleto":"Um esqueleto derrubou você.","arqueiro":"A flecha de um esqueleto derrubou você.","sapo":"Um sapo venenoso derrubou você.","bruxo":"O fogo de um bruxo derrubou você.","golem":"Um golem esmagou você.","guardiao":"O guardião da caverna derrubou você.","veneno":"O veneno da cobra venceu. Coma uma fruta para cortar.","polvo":"O polvo gigante esmagou você.","lava":"A lava do Vulcão Negro queimou você.","sede":"A sede venceu.","fome":"A fome venceu."}
 func morreu(d:Dictionary)->void:
+	tut.morreu(co.carga()>0)
 	qd.comeca()
 	fur.agacha(false);au.liga(false,"")
 	if mo.ab:mo.fecha()
@@ -827,6 +832,7 @@ func _process(dt:float)->void:
 		pa("bichos");manchas();pa("manchas no chão");rd.transmite(dr,pos,yaw,vel,nada and br.sb==null,ui.janela() or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt);pa("rede")
 	mar_ceu();pa("mar e céu");nvs.quadro(dt);pa("nuvens");reflexo();pa("reflexo");if dor>0:dor-=dt*1.8
 	cl.quadro(dt);mau.quadro(dt);enf.quadro(dt);pa("tempo")
+	tut.quadro(dt)
 	ve=Vector2(sin(br.vento),cos(br.vento)) if estado=="jogo" else Vector2(-.1035,-.9946);venta();RenderingServer.global_shader_parameter_set("g_pl",Vector4(P.position.x,P.position.y,P.position.z,vel) if estado!="ini" else Vector4(0,-99,0,0));RenderingServer.global_shader_parameter_set("g_vt",Vector4(ve.x,ve.y,sin(yaw),cos(yaw)));pa("vento")
 # a ilha do tesouro que está afundando desce aos poucos até onde o servidor disse
 var tAf:=0.0;var afA:=Vector4.ZERO

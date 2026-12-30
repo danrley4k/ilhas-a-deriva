@@ -91,6 +91,10 @@ func precisa(k:String)->bool:
 	if inv(k)<=0:return false
 	return jogo.sede<60 if k in["coco","melancia"] else T.COME.has(k) and jogo.fome<60
 func segura(k:String)->bool:return k in T.FERRA and k==(esp if esp!="" else arma())
+# quantas coisas vão na mochila (quem cai deixa tudo no mar)
+func carga()->int:
+	var n=0;var i=jogo.J.get("inv");if i is Dictionary:for k in i:n+=int(i[k])
+	return n
 func usados()->int:
 	var s=int(n1(F().get("eqn",0)));for k in T.ITENS:s+=ceili(inv(k)/20.0)
 	return s
