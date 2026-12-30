@@ -1,10 +1,5 @@
 [
 {
-"n": "0.5.0",
-"d": "29/12",
-"t": "Muralha, móveis, baús, plantação, cercas e o píer completo, agora com colisão. Dá para escrever na conversa pelo celular. Noite com as cores certas."
-},
-{
 "n": "0.6.0",
 "d": "29/12",
 "t": "Animais nas ilhas: galinha, porco, cabra, ovelha, vaca, pato e coelho, com filhotes, vozes e ovos no chão. A fogueira ilumina tudo em volta à noite."
@@ -198,5 +193,10 @@
 "n": "0.25.0",
 "d": "30/12",
 "t": "Agora dá para entrar no farol (nível 2 em diante), subir a escada em caracol e ver a ilha lá do alto."
+},
+{
+"n": "0.26.0",
+"d": "30/12",
+"t": "Agora dá para arrombar o baú dos outros: na ilha, no barco e na balsa dos piratas."
 }
 ]
