@@ -1,10 +1,6 @@
 {
-  "id": "2026-12-30-baus",
+  "id": "2026-12-30-leme-morador",
   "t": [
-    "Os baús agora têm quadrados, como a mochila: 20 de cada item em cada um",
-    "O nível 1 tem 20 quadrados, e cada nível soma mais 20, até 100 no nível 5",
-    "Para subir o nível, abra o baú. Do nível 3 para cima pede bordo e itens raros",
-    "Cabem até 30 baús por ilha. Só dá para mudar de lugar o baú vazio",
-    "Se o seu baú tinha mais do que cabe, nada se perdeu: só não entra mais até você subir o nível ou tirar coisas"
+    "Arrumado: agora dá para pegar o leme da jangada ou do navio de quem mora com você"
   ]
 }

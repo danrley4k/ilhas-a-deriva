@@ -121,7 +121,7 @@ const Mar = {
   },
   // c passa a usar o barco i de D, que mora na mesma ilha
   pegaEmp(c, D, i) {
-    const b = D.barcos[i]; if (!b || b.q || !(b.n >= 1) || c.dc !== D.dc) return []; if (!(c.barcos[c.bu | 0].n >= 1)) return ['Monte a sua jangada antes', 'Depois você pode usar os barcos de quem mora com você.']; const q = cabeBj(c, b); if (q) return q;
+    const b = D.barcos[i]; if (b && b.q) return ['Este barco está quebrado', 'Conserte antes de usar.']; if (!b || !(b.n >= 1) || c.dc !== D.dc) return ['Este barco não pode ser usado agora']; if (!(c.barcos[c.bu | 0].n >= 1)) return ['Monte a sua jangada antes', 'Depois você pode usar os barcos de quem mora com você.']; const q = cabeBj(c, b); if (q) return q;
     if (c.emp) this.fimE(c); empresta(c, D, i); this.jogo.contas.suja(D); return null;
   },
   /* o empréstimo acaba: o barco volta para a vaga do dono, e a pessoa fica com o dela. Se estava em cima dele, o dela aparece no mesmo lugar, com ela no leme se era o caso */
