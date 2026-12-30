@@ -1,12 +1,12 @@
 {
- "n": 533,
- "nome": "0.17.0",
+ "n": 534,
+ "nome": "0.18.0",
  "base": 5,
- "arq": "pacotes/533.pck",
- "tam": 17056192,
- "sha": "b65ca43fcf7cede9605e5fc86afcc51278dc731c2761e88f16cbe41e633b1397",
- "ass": "G81j6AST/F/IGd34dZcuUhgMHW4kU58L+/kQz6kLIygz6iUMk8S4f/dakcEDGdhEz+fKT4MvqoZAV1OnZODwtA5NiETtLunIwZpJi8aHVLA3OOamT95viZsEB566sJo5ecUrTTBWivpyhOJURZjl2jEoioWhnuPoQsi9aKyWBAVdyaJMd4RzLZNaqRVSfztTYYSzYFVKJOWe66TwW0/wRMOsK+DC4Nn8t4oGXJ+6+T2Fta3Sf9SHIb0Luk2FTWZwRIKOVkNewpxFvFM2CmgyK3Z+Jp0PFyMAYhMYxOSmZgPqL/3j2qTbyaNglsOHemYTj8/cbHKFn4E/Xmrrbs/GdQ==",
+ "arq": "pacotes/534.pck",
+ "tam": 19382416,
+ "sha": "53f58e60ba6275615ef2c1a2d023d1e0cdff87e237f65d77071b042c2ab7f01e",
+ "ass": "Mx+cqkq1ROiUEXtrYRKj/SK7e+ejSzVmDHYqhQd870y1llRqf2Mv25OrZmIN0VkvqngCd5YHrhky46cYnc0NQl4+0Wp7JFQaBmRBgv+OTWVS2ydHT3NRWn1hyxhhJAQSlfuuMzXCUZS2wip1pZRilHsKfV3CGJCNYw8F09iXTslLQaWLQsN0RhIDhtACdizcugTpI8RFEylmhDNEQMZj5D4voZGgu7DMjcETgz1/kcgT3glOuBxnoaWGNxfRCIKbbcj2UCiZPIz10mPoHYsv3ZSG8Supfd6jmBQRWCxfdpf0jihoaR1jbtkZ6Kyx9WptGJBTxh0FhRSCZz5WBWPCtQ==",
  "p": 74,
  "livre": true,
- "txt": "Canhões dos navios: mire, atire e veja o coice. O barco agora mostra o estrago e racha ao afundar. Tubarões desenhados e a tela Seu barco, na ponta do píer"
+ "txt": "O Navio Mercante chegou ao aplicativo: loja, comida, Pó de Estrela, venda, tripulação e o Mestre Bigorna, que conserta, aprimora e forja armas especiais"
 }
