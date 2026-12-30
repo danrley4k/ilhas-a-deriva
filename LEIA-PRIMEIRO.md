@@ -415,6 +415,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Comemoração ao subir de nível (30/12, chat B).** `coleta.gd` agora usa o gesto `festa` junto com o brilho dourado (salta com os braços para cima; para se andar rápido, bater ou nadar). Não visto em celular de verdade.
 
+**A pessoa sente o clima (30/12, chat B).** `proj/sente.gd`: treme e se encolhe no frio e na chuva, solta bafo, pinga ao sair da água e fica com a roupa escura até onde molhou (cópia molhada do material só da própria pessoa; `instance uniform` não funcionou no Compatibility). Parada, faz os gestos `ocio` (esfregar os braços, soprar as mãos, mão na testa, abanar o rosto, sacudir a água e os quatro de sempre), gravados com `ferramentas/gd/grava.js` + `pose11.js`. **Falta:** os outros jogadores fazerem o mesmo (turma.gd) e segurar o chapéu na rajada. Não visto: celular de verdade, neve/vulcão de verdade, bafo e gotas de perto.
+
 ## 5b. Como publicar uma atualização
 
 ```

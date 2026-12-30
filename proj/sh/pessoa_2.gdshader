@@ -5,9 +5,11 @@ varying mediump vec3 vC;varying mediump float vH;varying float vD;varying medium
 uniform sampler2D uN:repeat_enable,filter_linear_mipmap;varying vec3 vGr;varying float vTp;varying vec3 vA;
 // a peça de cada ponto (pele, cabelo, camisa, calça, lenço, chapéu, boca, rosto) vem no alfa da cor, e as cores desta pessoa em pal
 uniform vec3 pal[9];
+// quem saiu da água: quanto está molhado e até que altura
+uniform vec2 mo=vec2(0.0);
 varying mediump float vFg;VARNU 
 void vertex(){int tg_=int(COLOR.a*15.9375+0.5);vC=tg_>0?min(pal[tg_]*(COLOR.r*1.5),vec3(1.0)):COLOR.rgb*COLOR.rgb*1.3;// molhado: o cabelo e a roupa escurecem
-	if(g_mol.x>0.004&&tg_>=2&&tg_<=6)vC*=1.0-(tg_==2?0.38:0.36)*g_mol.x;vGr=CUSTOM0.xyz;vTp=CUSTOM0.w;PONU(VERTEX)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
+	float mp_=max(g_mol.x,mo.x*(1.0-smoothstep(mo.y-0.07,mo.y+0.07,VERTEX.y)));if(mp_>0.004&&tg_>=2&&tg_<=6)vC*=1.0-(tg_==2?0.38:0.36)*mp_;vGr=CUSTOM0.xyz;vTp=CUSTOM0.w;PONU(VERTEX)vFg=0.0;if(g_bra.w>0.0)vFg=fogo_((MODEL_MATRIX*vec4(VERTEX,1.0)).xyz,(MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
 void fragment(){ALBEDO=vec3(1.0);ROUGHNESS=1.0;SPECULAR=0.0;vH=dot(NORMAL,VIEW_MATRIX[1].xyz);vD=-VERTEX.z;vec3 dc=vC;
  float dP=length(VERTEX),lP=1.0-smoothstep(7.0,30.0,dP),pP=1.0-smoothstep(1.3,4.2,dP);int tP=int(vTp+0.5);
  if(lP>0.01){float an=atan(vGr.x,vGr.z+0.004);
