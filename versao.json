@@ -1,12 +1,12 @@
 {
- "n": 537,
- "nome": "0.21.0",
+ "n": 538,
+ "nome": "0.22.0",
  "base": 5,
- "arq": "pacotes/537.pck",
- "tam": 19504328,
- "sha": "0b36ee9a23c876da8667cde0107c68cfe41d435be81f2c52967f3e1919214d9a",
- "ass": "Qx+9MhrwV59cunT7gZcccZnUjv1WzjOK46Y29S8XTPkYss6egtoRPgwQKUoq3opY9MwLwrpsLfhy9qKqfSGUOjg2gbBGA73i8rkk/8+JykBr9PWg3ABPhcv1g86VkL6GBANjJqu3PG4rjFAZwjhrQz3G4+3CmTo1SW2m97smcqHfGKs9vBbJMgx9Fxc5QdZsvtXR2ppPeXjYaVAacE5ti80m2cSfmk0Cvp85wQ3TIk5xk+q8caUwC+KtmN3b4dqpkrYUp27+Z5YNhWWxP6wsjQfmQr55P8zgH8xoBtww8AOyZZ21l+szLfLCguMbkislf2aIqDifBR0llITaTeZdbQ==",
+ "arq": "pacotes/538.pck",
+ "tam": 19515900,
+ "sha": "2c053068665bcacba17a0ed551bd86f609bf619e9f593943101b3786fb53c629",
+ "ass": "GNGzodAH2juQRx8XJDRB3DGVOT51mQYDwtNVloChxYXXHHP1wH8INXpO4YjigT2IRFFpDRLOcDLp6zXdko9kAr3St6x3p/OEN/5L6dzGOmfxTpfuYDETvAXjWSWTjcr17gn7fI5a7KqyOfPYIg0wAJPB2BIo9cqkzAY4L+ncvIPotwh3A4/JcHVSJOL+VQcI8qQjg1sbtH80Uf+6HeSqTZwd4kxQTzWrOZovIsmaXuRoEMbz3WI+iF/Tqx5oAyCqGytZ2C/PLm9IMrX/U6sum3V9M6CNNQ+OVWVggOin8hy/QxrWNaywkprtUed6ghlfDWx6KnUgSnNq12xEbOmajg==",
  "p": 74,
  "livre": true,
- "txt": "Chegou o tempo: chuva, neve na ilha gelada, cinzas no vulcão, chão e roupa molhados, poças, arco-íris, raios ao longe e neblina de manhã."
+ "txt": "Tempestade no mar aberto: ondas grandes, raios e aviso na tela. Vire a proa para as ondas! E a chuva apaga a fogueira sem telhado."
 }
