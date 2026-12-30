@@ -313,7 +313,7 @@ class Mar {
         const a = (d.v === 0 || d.v === 1) && this.jogo.contas.personagem(c, d.v), b = this.jogo.contas.visual(c, d.vi); if (!a && !b) return; for (const o of this.js.values()) if (o !== j && o.ve.has(j.id)) manda(o, this.quem(j)); return;
       }
       case 'cm': {                                                  // mover um item na janela aberta (d: 1 tira da mochila, 0 põe nela)
-        const v = this.dentro(j); if (!v) return this.janela(j); if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; if (v.jan) return d.d && this.trancado(j, d.k) ? undefined : this.noBauJ(j, v.jan, { [d.k]: d.n }, d.d);
+        const v = this.dentro(j); if (!v) return this.janela(j); if (!M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1) return; if (v.jan) return d.d && this.comCadeado(j, d.k) ? undefined : this.noBauJ(j, v.jan, { [d.k]: d.n }, d.d);
         const n = d.d ? min(d.n, c.inv[d.k]) : min(d.n, v.it[d.k] || 0, cabe(c, d.k)); if (n <= 0) return this.janela(j); if (!d.d) return this.pega(j, v, { [d.k]: n });
         c.inv[d.k] -= n; if (!carga(c)) c.comSaque = false; this.mudou(j); if (!v.o || v.o.s) { return this.derruba(j, { [d.k]: n }, v.o); }
         v.it[d.k] = (v.it[d.k] || 0) + n; const p = v.o.postos || (v.o.postos = {}); p[d.k] = (p[d.k] || 0) + n; this.mostra(v.o); return;
@@ -332,7 +332,7 @@ class Mar {
       case 'nm': { const e = d.id && c.eq.find(e => e.id === d.id), n = e && e.on && M.NA_MAO.includes(M.EQUIP[e.k].f) ? e.id : 0; if (n === (c.nmao | 0)) return; c.nmao = n; eqb.sinc(c); return this.mudou(j, true); }      // o que está na mão não ocupa a mochila (eqbase.js, sinc)
       case 'ed': return this.largaEq(j, d.id);
       case 'ep': return void this.apanhaEq(j, d.id);
-      case 'em': return noBau && !(d.d && this.trancado(j, 'e' + d.id)) ? this.bauEq(j, d.id, !!d.d, bq) : undefined;
+      case 'em': return noBau && !(d.d && this.comCadeado(j, 'e' + d.id)) ? this.bauEq(j, d.id, !!d.d, bq) : undefined;
       case 'bz': return this.bigorna(j, d.id, naForja || pertoBig(), !!d.s);
       case 'esp': return this.forjaEsp(j, d.k);      // forjar uma arma especial
       case 'mel': return this.aprimora(j, d);        // de +1 a +5, com o Mestre Bigorna
@@ -361,14 +361,14 @@ class Mar {
         const [x, z] = this.vagaB(j, casa); j.jg = [x, z]; manda(j, { t: 'tj', x: r2(x), z: r2(z) }); return;
       }
       case 'mv': {                                                  // mover um item entre a mochila e o baú (d: 1 guarda, 0 pega)
-        if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1 || d.d && this.trancado(j, d.k)) return;
+        if (!noBau || !M.ITENS.includes(d.k) || !Number.isInteger(d.n) || d.n < 1 || d.d && this.comCadeado(j, d.k)) return;
         baus.acerta(c); const L = baus.livre(c, bq, d.k), n = d.d ? min(d.n, c.inv[d.k], L) : min(d.n, c.bs[bq].i[d.k] || 0, cabe(c, d.k)); if (d.d && !L) return cheioB(); if (n <= 0) return; c.inv[d.k] += d.d ? -n : n; this.noBauN(c, bq, d.k, d.d ? n : -n); if (d.d && c.comSaque) c.sg = 1;      // tutorial: já guardou parte do saque
         if (d.d && c.comSaque && !carga(c)) { c.comSaque = false; c.saques = (c.saques || 0) + 1; this.xp(c, 15); } this.mudou(j, !!d.d); return;
       }
       case 'adm': return this.adm(j, d);      // painel do dono do jogo (servidor/dono.js)
       case 'bnv': return noBau && !this.arrombado(casa) ? this.sobeBau(j, bq) : undefined;      // subir o nível do baú
       case 'og': return noBau ? this.organiza(j, d.v, bq) : undefined;      // organizar os baús (servidor/baus.js)
-      case 'ms': return noBau && !(d.d && this.trancado(j, 's:' + d.k)) ? this.bauSem(j, bq, d.k, !!d.d, d.n) : undefined;      // sementes e mudas
+      case 'ms': return noBau && !(d.d && this.comCadeado(j, 's:' + d.k)) ? this.bauSem(j, bq, d.k, !!d.d, d.n) : undefined;      // sementes e mudas
       case 'r': { if (!noBau) return; baus.acerta(c); for (const k of ['assada', 'coco', 'fruta']) { const n = max(0, min(c.bs[bq].i[k] || 0, 4, cabe(c, k))); if (n) { this.noBauN(c, bq, k, -n); c.inv[k] += n; } } this.mudou(j); return; }
       case 'o': {                                                   // construir
         if (typeof d.k === 'string' && Object.hasOwn(M.EQUIP, d.k)) { if (M.OBRAS[d.k].fo && !naForja) return nao('Precisa de uma forja', 'Chegue perto de uma.'); return this.fazEq(j, d.k); }      // equipamento: em qualquer lugar

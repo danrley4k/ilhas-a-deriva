@@ -17,7 +17,7 @@ const Mar = {
     c.cad = (c.cad || []).filter(o => o !== k && (o[0] !== 'e' || !/^e\d+$/.test(o) || c.eq.some(e => 'e' + e.id === o))); if (d.v) c.cad.push(k); if (!c.cad.length) delete c.cad; this.mudou(j);
   },
   // está trancado: avisa e devolve true
-  trancado(j, k) { if (!preso(j.conta, k)) return false; manda(j, { t: 'av', a: 'Está com cadeado', b: 'Tire o cadeado para guardar.' }); return true; },
+  comCadeado(j, k) { if (!preso(j.conta, k)) return false; manda(j, { t: 'av', a: 'Está com cadeado', b: 'Tire o cadeado para guardar.' }); return true; },
   // ferramentas, cantil, corda, sementes e mudas para o baú b. Devolve [quantos foram, se faltou lugar]
   guardaResto(j, b, vagos, teto) {
     const c = j.conta; let n = 0, cheio = false; const s = c.bs[b].s, F = new Set();

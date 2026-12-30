@@ -1,10 +1,8 @@
 {
-  "id": "2026-12-30-lenha",
+  "id": "2026-12-30-caixas",
   "t": [
+    "Arrumado: os baús do tesouro das ilhas voltaram a abrir",
     "A fogueira agora gasta madeira: cabem 20, e cada uma queima 6 minutos",
-    "Sem madeira ela apaga, e o que estava assando espera. Chegue perto e ponha mais para acender",
-    "Na chuva, a fogueira a céu aberto apaga e não gasta madeira",
-    "Todas as fogueiras começam com 10 madeiras",
-    "Pegar do chão correndo agora mostra o movimento de pegar"
+    "Sem madeira ela apaga, e o que estava assando espera. Chegue perto e ponha mais para acender"
   ]
 }
