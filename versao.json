@@ -1,12 +1,12 @@
 {
- "n": 568,
- "nome": "0.51.0",
+ "n": 569,
+ "nome": "0.52.0",
  "base": 5,
- "arq": "pacotes/568.pck",
- "tam": 25169824,
- "sha": "9155932c8691695f5732acaac991ca81af3f747b1391828096ec1d7bc11586dc",
- "ass": "ddWgA8gXVWxs0W31q1oww7pRuQ/R79Ed8EsIgy1zhV2hyQkVzPXStuHP7s5em+d/C2kZPnjFIKh0xAPFo2GZDJuvMzxIxpDqvb6xQUf3KO1rwSnDEnTU4K6+pDs0i0laDc9EStSfnCvcR26GwOq6/7sh5tbtXerpOsbQaQVrofLT/GYoFchUuFW5WmqJeYUAi8zsc58qcdh7d3F/WzsnGLz7hOHi1omIbnj23B1uu8uFt4YuyEWnI7k73/rzUcDHx51Cuc+8Vk7QyqP1wuc/KHWvO/Ciin1avzerpK0R+SWNG/0UFmFXKuADKJgPIOan7GwQ2YapAIP2thuKy/UiPQ==",
+ "arq": "pacotes/569.pck",
+ "tam": 25178892,
+ "sha": "06d61e5696be52c99cca365b69ce1c59b9cbc07b62407f81747be801e34e8ad7",
+ "ass": "vewjhwuiuCt/dEOuSeNChegIg0J62fqvcnwTO3D7kEZu/wK/bthDaXyfv8EsjGsPkSjwplV+YQ7roR/B86LbrqMKLYb9N1/vNXC0llSKfyvDv9H5XL4Tjsvl8dfUlzjkPLPcg5NjTEjimYGPO0WAdlMFAVATYSO7IhmvajuX7bntJVnyGzfXA3XfupexG37TjG1NcjmTlGA649sDkJpk/lHYcaKlkTzIpoui5gkRhXyzO9sNZKsuVvaw/XURlXl2+GDOjtA4VD5dIZggmn0DA/mMGq+UWsoxrBRiOEhuOhaiERpTqRpfY/jNZiV1aC1fbkCg8zs/L4Tlq+Xk3xDPGQ==",
  "p": 74,
  "livre": true,
- "txt": "Onda de calor, e na sua ilha árvore cortada só volta plantando"
+ "txt": "Seus animais agora têm fome, sede e vida: toque neles para ver"
 }
