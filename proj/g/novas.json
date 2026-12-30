@@ -1,10 +1,5 @@
 [
 {
-"n": "0.8.9",
-"d": "29/12",
-"t": "Coqueiros novos na Ultra, folha por folha, com a sombra da palma no chão. A onda agora vai até o fim da areia. Sombras mais firmes. A Ultra anda no ritmo da tela."
-},
-{
 "n": "0.8.10",
 "d": "29/12",
 "t": "Corrigido o coqueiro que piscava quando você se afastava. Ultra mais leve e com resposta mais rápida ao dedo."
@@ -198,5 +193,10 @@
 "n": "0.43.0",
 "d": "30/12",
 "t": "As árvores e plantas agora trocam de modelo suavemente, sem pular."
+},
+{
+"n": "0.44.0",
+"d": "30/12",
+"t": "Perto das casas, o jogo deixa de desenhar o que está escondido atrás das paredes."
 }
 ]
