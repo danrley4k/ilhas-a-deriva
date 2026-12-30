@@ -1,12 +1,12 @@
 {
- "n": 532,
- "nome": "0.16.0",
+ "n": 533,
+ "nome": "0.17.0",
  "base": 5,
- "arq": "pacotes/532.pck",
- "tam": 16943224,
- "sha": "0dadeb4cd6c24dd05b9b4e79095f7e0b5e608d556299751646375d2463c1eddb",
- "ass": "l8q9RqwqgKET5bmKqV3N4kZ3tjnj5Maxrn2Tl37sVu5054sZVZxAdISMd92eG/I0hAOrkgQli4iBM3yFdWLktFRSrweePsavTanpZ6J9WzMrKfJrkQPmhNNSYdpxk1t4WejDu1H+YRfqQN/sLbDB4wfPeWx9Iy5ju7Dkc+jZcAKKuyWD3cRalctyPYd/NbVoOpbzXowo6lJq4oFOmNZbz6HeQlx9THwnvljAr4/rh4rzrWA7Wa+DO+0HW6bJXGlIfKgV7ddAd1OWKF3sOsjhalt/J8j41AIG+W2F7KQ+6yJrFt1LO64rcNNtfq+fab8dNwf6giFvTF5h9/M+vKZXuA==",
+ "arq": "pacotes/533.pck",
+ "tam": 17056192,
+ "sha": "b65ca43fcf7cede9605e5fc86afcc51278dc731c2761e88f16cbe41e633b1397",
+ "ass": "G81j6AST/F/IGd34dZcuUhgMHW4kU58L+/kQz6kLIygz6iUMk8S4f/dakcEDGdhEz+fKT4MvqoZAV1OnZODwtA5NiETtLunIwZpJi8aHVLA3OOamT95viZsEB566sJo5ecUrTTBWivpyhOJURZjl2jEoioWhnuPoQsi9aKyWBAVdyaJMd4RzLZNaqRVSfztTYYSzYFVKJOWe66TwW0/wRMOsK+DC4Nn8t4oGXJ+6+T2Fta3Sf9SHIb0Luk2FTWZwRIKOVkNewpxFvFM2CmgyK3Z+Jp0PFyMAYhMYxOSmZgPqL/3j2qTbyaNglsOHemYTj8/cbHKFn4E/Xmrrbs/GdQ==",
  "p": 74,
  "livre": true,
- "txt": "Arco e flecha: toque para atirar, segure para mirar. Vara de pescar, com a boia, a linha e o peixe na mão. Cardumes no mar raso, para pegar com a mão. O botão de ataque mostra o que está na mão."
+ "txt": "Canhões dos navios: mire, atire e veja o coice. O barco agora mostra o estrago e racha ao afundar. Tubarões desenhados e a tela Seu barco, na ponta do píer"
 }
