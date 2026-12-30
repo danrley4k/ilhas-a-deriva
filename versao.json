@@ -1,12 +1,12 @@
 {
- "n": 534,
- "nome": "0.18.0",
+ "n": 535,
+ "nome": "0.19.0",
  "base": 5,
- "arq": "pacotes/534.pck",
- "tam": 19382416,
- "sha": "53f58e60ba6275615ef2c1a2d023d1e0cdff87e237f65d77071b042c2ab7f01e",
- "ass": "Mx+cqkq1ROiUEXtrYRKj/SK7e+ejSzVmDHYqhQd870y1llRqf2Mv25OrZmIN0VkvqngCd5YHrhky46cYnc0NQl4+0Wp7JFQaBmRBgv+OTWVS2ydHT3NRWn1hyxhhJAQSlfuuMzXCUZS2wip1pZRilHsKfV3CGJCNYw8F09iXTslLQaWLQsN0RhIDhtACdizcugTpI8RFEylmhDNEQMZj5D4voZGgu7DMjcETgz1/kcgT3glOuBxnoaWGNxfRCIKbbcj2UCiZPIz10mPoHYsv3ZSG8Supfd6jmBQRWCxfdpf0jihoaR1jbtkZ6Kyx9WptGJBTxh0FhRSCZz5WBWPCtQ==",
+ "arq": "pacotes/535.pck",
+ "tam": 19429228,
+ "sha": "7f082b020d0673f4d53acd87e6104e5036689b90d07dbf2d50d07691de8058f0",
+ "ass": "cCVANK3kcHB/pbRq57lH0+dQUciK9vae1ziAo8u46nHEk0CBsRoTcgrSm/jacoLzUfKfBbktQF4KWE0pHRGLjWUvPNdL8RJqFOi6fOs9eLLPcI+9prnutoFz3RvOSDoxXsA9faeNWeoVsP3MbQmBchCGK5AZHfJMIgDEL58LGW++JmXN5gcg5VS0VWLyO6rJv1FWdEc/ZTfGYV9VQljgoQmuCQglSKlH7/m7l1BRjQlnuDguJICchgqC/egbTP9eww6FtXUPzAZhJaH41XAl3ON1G87ySRhal3uMGnExMG8IG77Xl0kO7ZlgOOhAECyDB5ihimgi7/BoXi5Y/DWNMQ==",
  "p": 74,
  "livre": true,
- "txt": "O Navio Mercante chegou ao aplicativo: loja, comida, Pó de Estrela, venda, tripulação e o Mestre Bigorna, que conserta, aprimora e forja armas especiais"
+ "txt": "Mapa pequeno e mapa grande do mar, o barco vai sozinho ate a ilha marcada, ilhas de evento, vigia do farol e as missoes"
 }
