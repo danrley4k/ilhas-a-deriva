@@ -1,10 +1,5 @@
 [
 {
-"n": "0.21.0",
-"d": "30/12",
-"t": "Chegou o tempo: chuva, neve na ilha gelada, cinzas no vulcão, chão e roupa molhados, poças, arco-íris, raios ao longe e neblina de manhã."
-},
-{
 "n": "0.22.0",
 "d": "30/12",
 "t": "Tempestade no mar aberto: ondas grandes, raios e aviso na tela. Vire a proa para as ondas! E a chuva apaga a fogueira sem telhado."
@@ -198,5 +193,10 @@
 "n": "0.58.1",
 "d": "30/12",
 "t": "Arrumado: os animais voltaram a aparecer"
+},
+{
+"n": "0.59.0",
+"d": "30/12",
+"t": "Corda agora é item, e dá para puxar até 4 animais"
 }
 ]
