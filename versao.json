@@ -1,12 +1,12 @@
 {
- "n": 564,
- "nome": "0.47.0",
+ "n": 565,
+ "nome": "0.48.0",
  "base": 5,
- "arq": "pacotes/564.pck",
- "tam": 25161024,
- "sha": "1e81c8119d18c32cd69f5615f2493213f9c2178ecffe98696571b120ed7b1274",
- "ass": "Q3ZcvdVuKfTVxPakbwjC1wA9+WqcWNdfRIwdqeLazI2jCLNEPMG0j9ZN6rprOGB0h1kkwAV/fX14zWrxxw0biXpUxDRIdtqPZN/DX/mUoXycQeFIPMaTuJZVE3CHQkPxVHNN4EVoeaf0JmP/R74/W/TOBDACeQ2HkC2y2uOiROKcNivP94+srPZOfXR6wg9IIETZS6VYfDNvWaIA3ibYXYi6hBhtG/PPr8hBZDxi7qvyRMMbugRq+vKkEp30blFNHsZuLHpljBpDHO+p2QKx3deL+/dBt0dOeEbPhwLlY19j6BvvkzpPt9sd2z5x5PvycdmXb5DmhWLtqcA+Yq4sBw==",
+ "arq": "pacotes/565.pck",
+ "tam": 25161280,
+ "sha": "66ba9591597d3c9e8cadd0cab54116b3a75f26da4942f7370179e88819b96617",
+ "ass": "Md4kAf1MaokZmjV4si6mYygRAd0eJKdrZ37MB7u8Ll+3XJEwsg6hgztKvOv2B+mdtj3Tqz58TIRO1MV0qb72d0n6tP3Ahe6M0QURlgI5/12W08ycxtNq0C4Sk0NwGRMXMX/YcWQRs/xDALK6euVkr1SNsc5AwEUBemAdsAGvd0Jhlj01f5zDSuk8Pec06miA14mZevaVrMK5AJ1nSVjiJuF5Rx3D4HsMkcd3hDVfp92bPdWIF9h3IRCsXC6aiKr19MwER+rk/xn0p2nRoh3tkYK5BZjlPc70U4RPVeZlgqWdfnhO+apBip2/f02F2aozYpx/0QRjQpcij+0NLeFsvw==",
  "p": 74,
  "livre": true,
- "txt": "Portão da muralha maior e mais bonito, com torres e telhado, abrindo sem bater no muro"
+ "txt": "Equipamento quebra de vez quando chega a zero e, ao morrer, pode cair junto com a mochila"
 }
