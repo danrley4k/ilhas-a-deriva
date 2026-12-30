@@ -1,10 +1,5 @@
 [
 {
-"n": "0.6.0",
-"d": "29/12",
-"t": "Animais nas ilhas: galinha, porco, cabra, ovelha, vaca, pato e coelho, com filhotes, vozes e ovos no chão. A fogueira ilumina tudo em volta à noite."
-},
-{
 "n": "0.6.1",
 "d": "29/12",
 "t": "Entrar ficou mais rápido: casas e muralhas são montadas na tela de carregar e ficam guardadas no aparelho"
@@ -198,5 +193,10 @@
 "n": "0.26.0",
 "d": "30/12",
 "t": "Agora dá para arrombar o baú dos outros: na ilha, no barco e na balsa dos piratas."
+},
+{
+"n": "0.27.0",
+"d": "30/12",
+"t": "Agora dá para andar escondido (botão Furtivo) e dar o golpe pelas costas."
 }
 ]
