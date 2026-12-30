@@ -15,7 +15,7 @@ module.exports = {
   fotoPasto(il) { const s = il.conta && il.conta.so; if (!s) return undefined; const ag = Date.now(); return { c: Object.entries(s.g).filter(([, v]) => v < .95).map(([k, v]) => [+k, round(v * 20) / 20]), l: round((s.l || 0) * 20) / 20, m: (s.m || []).map(([x, z, t]) => [x, z, round(max(0, 1 - (ag - t) * RAPIDO / 1000 / P.secaA) * 10) / 10]).filter(q => q[2] > 0) }; },
   naCobertaP(il, x, z) { return !!(il.pc && il.pc.size && M.pisoDe(il.pc, x, z) !== null); },
   // o quadrado serve de pasto? Em terra firme e fora da casa
-  temGrama(il, k) { const [x, z] = M.celPasto(k); return M.altM(il.m, x, z) > .8 && !(il.pc && il.pc.size && M.pisoDe(il.pc, x, z) !== null); },
+  temGrama(il, k) { const [x, z] = M.celPasto(k); return M.altM(il.m, x, z) > .8 && !this.naEstrada(il.conta, x, z) && !(il.pc && il.pc.size && M.pisoDe(il.pc, x, z) !== null); },
   // passa dt segundos para os animais l (posições no mar) da ilha il. em: a hora (ms) do meio do pedaço. Devolve quem morreu
   pasta(il, l, dt, em, vivo) {
     const c = il.conta, s = this.soloDe(c), g = s.g, chu = M.chuvaEm(em / 1000), cal = M.calorEm(em / 1000), q = dt * RAPIDO, Q = c.co ? this.curral(il) : null, em_ = (x, z) => Q ? Q.em(x, z) : 0, tq = (c.co || []).filter(o => M.COISAS[o.k] && M.COISAS[o.k].beb), r = c.feitos.cocho ? c.rac || (c.rac = { c: 0, a: 0 }) : null, lc = r && M.lugarDe(c.mv, 'cocho'), dc = lc ? em_(lc[0], lc[1]) : 0, morreu = [];

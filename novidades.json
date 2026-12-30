@@ -1,9 +1,10 @@
 {
-  "id": "2026-12-30-sementes",
+  "id": "2026-12-30-estrada",
   "t": [
-    "Sementes e mudas agora ocupam lugar na mochila e no baú: 20 em cada quadrado, até as raras",
-    "Se a mochila estiver cheia, a semente cai no chão. Guarde as que sobram no baú",
-    "A corda não precisa mais de bancada: faça em qualquer lugar",
-    "No navegador, o boneco não parece mais flutuar em cima do barco"
+    "No navegador: agora dá para construir até encostar na muralha. A madeira é cortada certinho no formato dela",
+    "A muralha também serve de parede: a casa encostada nela conta como fechada",
+    "Dá para construir na ilha inteira, até a parte que cresceu com os moradores, e por cima da estrada",
+    "Novo em Construir: Estrada. É o mesmo caminho de areia do píer, por 2 pedras cada pedaço, onde você quiser",
+    "Na estrada não nasce mato nem pedra. Para tirar, use Remover: o material volta"
   ]
 }
