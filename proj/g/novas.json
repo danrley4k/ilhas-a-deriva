@@ -1,10 +1,5 @@
 [
 {
-"n": "0.4.1",
-"d": "29/12",
-"t": "Corrigida a queda de FPS perto das casas. Chat local, global e de amigos."
-},
-{
 "n": "0.4.2",
 "d": "29/12",
 "t": "A tela não pisca mais: a nitidez automática se acerta na tela de carregar."
@@ -198,5 +193,10 @@
 "n": "0.23.1",
 "d": "30/12",
 "t": "Consertado: no menu, a aba que você toca agora aparece na hora."
+},
+{
+"n": "0.24.0",
+"d": "30/12",
+"t": "Com alguém do seu grupo jogando, você não morre na hora: cai no chão e o amigo pode levantar você."
 }
 ]
