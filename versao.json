@@ -1,12 +1,12 @@
 {
- "n": 551,
- "nome": "0.34.0",
+ "n": 552,
+ "nome": "0.35.0",
  "base": 5,
- "arq": "pacotes/551.pck",
- "tam": 20819536,
- "sha": "cfe3b1bbbc4caccae2afe68a8c89b8c8e55d3ee902f028374889109fa46a57ae",
- "ass": "LH8ZrQFD5yg6XvxPAlt6jfskF/PH/OR6huo4ygi99qv6v4X9pQzmLJH9f9vndgC7jct8Fpo1Kq/oC8i61YzttB+bdDnGQHY7bsVsxnJzA9s3RVtys2vnAxX8Swzb5XH0z1Q41ARfmxn18wlfYFnMRtRrjiq5rUfA+KFHHPlhbAT6Xfdz03Dmnxy/PZa1DD7bvFSH5QXlJ9kbBfXWTBBvmBDV7MuCf/xMsK4cKq4vAexBjkgLk3OYE6IshbJ535LrR9axQpYTmp/bFC6hqdyAwAZ0Zd18lMp1KpyLHrdwtez5K09DDeCnj8mvjfx9/9eHwlcec7sLFYGMbXaC2af2gg==",
+ "arq": "pacotes/552.pck",
+ "tam": 20820796,
+ "sha": "8837d0b101a315d4295994d51e537c79c96271e6a9318e2d887a7362a3fd1788",
+ "ass": "nLz3gwJAgkvnBRqrSRMykYR0x/ij8g5HGpdnzKNlxqPQYh6uH35WXzbmjMvEu+CXTHxAGQrVEqcX4pbQ+2Shkz9rZeJqiZf00vzZ3jOn1H9fRb8h8qPelLt/w4ScvdVTRBzNiHb6YIX+f8OuAB3DSrOeLEb/yArzqHQrOMKuF95B8WqRTrbhM/n3gcgB4q46/80vvoJuASWmGM3Fqc563WsJzlS0rYwDeT3FNw9QJin4993IAX973MRHIINvj+Pz66X1ZwQUCTzupYPGtza884Y+Yh60SH2fOk58HzguP5/vPNygLkcav/EPRQR1MyjlcahEFaW1byOgvzkGcwPKoQ==",
  "p": 74,
  "livre": true,
- "txt": "Na mochila, o painel Equipado agora mostra o seu personagem."
+ "txt": "Ao morrer, o personagem agora cai no chão antes de acordar na ilha."
 }
