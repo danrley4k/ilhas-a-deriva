@@ -101,7 +101,7 @@ func luz(ja:=false)->void:
 		if ja or solA.dot(u)<.999994:solA=u;sol.look_at_from_position(u*100,Vector3.ZERO,Vector3.RIGHT);solR.global_transform=sol.global_transform
 		return
 	var nb=0.0 if estado!="jogo" else Mundo.ss(Mundo.NEBLINA-75,Mundo.NEBLINA+5,Vector2(pos.x,pos.z).length())
-	dia.nu=cl.nu;dia.tp=cl.tp if estado=="jogo" else 0.0;dia.clarao=cl.clarao;dia.poe(hora if hora>=0 else Mundo.dia(rd.agora()),vis!=null,nb);amb.background_color=dia.fundo;var d=dia.sol
+	dia.nu=cl.nu;dia.cal=cl.cal if estado=="jogo" and vis==null else 0.0;dia.tp=cl.tp if estado=="jogo" else 0.0;dia.clarao=cl.clarao;dia.poe(hora if hora>=0 else Mundo.dia(rd.agora()),vis!=null,nb);amb.background_color=dia.fundo;var d=dia.sol
 	# a sombra só anda em passos de um quinto de grau (uns 3 s): a cada passo ela é refeita em outros quadradinhos, e oito vezes por segundo a borda ficava tremendo
 	if ja or solA.dot(d)<.999994:solA=d;sol.look_at_from_position(d*100,Vector3.ZERO,Vector3.UP if absf(d.y)<.99 else Vector3.RIGHT);solR.global_transform=sol.global_transform
 	nuv.visible=nb<.5 and not nvs.on

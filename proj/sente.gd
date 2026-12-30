@@ -40,7 +40,7 @@ func tempo(dt:float)->void:
 			if Vector2(J.x-p.x,J.z-p.z).length()<J.m.r*1.1:I=J;break
 		var b:String="" if I==null or nd else str(I.m.get("b",""));var teto:bool=cl.teto_
 		fo=_fogo();ag=-p.y if not nd and jogo.chao and p.y<0 and jogo.br.aqui()==null else 0.0
-		tc=0.0 if teto or nd else cl.c;quente=b=="vulcao";var noite:bool=jogo.dia.luz<.35
+		tc=0.0 if teto or nd else cl.c;quente=b=="vulcao" or cl.cal>.35 and not teto and not nd;var noite:bool=jogo.dia.luz<.35
 		tf=maxf(maxf(1.0 if b=="gelo" else 0.0,cl.neve*.75),maxf((.7 if noite else .32)*Mundo.ss(.35,.8,m) if m>.35 else 0.0,.45 if cl.c>.3 and not teto and noite else 0.0))*(.55 if teto else 1.0)*(1.0-fo)*(0.0 if quente else 1.0)
 	f+=clampf(tf-f,-dt*.45,dt*.16);c+=clampf(tc-c,-dt*.9,dt*.9)
 	if nd:m=1.0;h=2.0;saiu=true

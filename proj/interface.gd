@@ -268,7 +268,8 @@ static func nivel(x:float)->Array:
 static func base(n:int)->float:return 50.0*(n-1)*(n-1)
 var rO:=Rect2();var rT:=Rect2(268,96,86,34)
 func _tempo()->Rect2:
-	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu=("Navio Mercante" if jogo.nm.a_bordo() else "Área segura" if jogo.nm.na_zona() else "Mar aberto") if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(clampf(a.get_center().x-w/2,0,LW-w-6),a.end.y+4,w,38);var ln:=[lu]
+	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu=("Navio Mercante" if jogo.nm.a_bordo() else "Área segura" if jogo.nm.na_zona() else "Mar aberto") if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");if jogo.cl.cal>.2:lu+=" · Calor"
+	var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(clampf(a.get_center().x-w/2,0,LW-w-6),a.end.y+4,w,38);var ln:=[lu]
 	# de pé, um nome comprido ficava por baixo do botão de atualizações: passa para duas linhas, ao lado dele
 	if E.has("atzH") and r.intersects(E.atzH.r):
 		ln=quebra(fb,lu,12,LW-4-E.atzH.r.end.x-12);w=wh+10
@@ -426,7 +427,7 @@ func _process(dt:float)->void:
 	if tl=="jogo" and tAc<=0 and not jogo.carr:
 		tAc=.16;ac=jogo.co.acao() if jogo.vis==null else null;var k=str(ac.r,ac.i,ac.get("f")!=null) if ac else "";if k!=acS:acS=k;pai.queue_redraw()
 	if tl=="jogo" and tHud<=0:
-		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on,jogo.br.barra(),jogo.nada,em_casa()]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
+		tHud=.2;var k=str([roundi(jogo.hp),roundi(jogo.fome),roundi(jogo.sede),jogo.dia.relogio(),jogo.area.i if jogo.area else -1,jogo.J.get("xp",0),jogo.rd.on,jogo.br.barra(),jogo.nada,em_casa(),jogo.cl.cal>.2]);if k!=hud or jogo.dor>0:hud=k;pai.queue_redraw()
 	jogo.pa("botões e textos")
 func _acha(p:Vector2)->String:
 	if jogo.cfg.fps and jogo.vis==null and ret_med().has_point(p):return "med"

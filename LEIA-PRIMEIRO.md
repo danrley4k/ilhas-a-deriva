@@ -453,6 +453,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Auto com janela aberta e conjuntos (30/12, chat B)**: o Auto segue com a mochila, o mapa, o menu, amigos, missões e Criar (fora de casa) abertos; para no baú, bancada, forja, loja e recado (`segue`, em `proj/auto.gd`; `roboSegue` e `comoJogo`, em `public/jogo.js`). Com janela aberta ele não abre caixa nem mochila caída. Conjunto = cinco peças do mesmo material (`conjunto`, em `mundo.js` e `proj/coleta.gd`): couro corre +5%, ferro +20 de vida, obsidiana aguenta a lava 5 s (`aguentaLava`, em `servidor/mar.js`). Não visto em celular.
 
+**Árvore que não volta e calor (30/12, chat B)**: na ilha de alguém, árvore cortada não nasce de novo (`voltaDe` e `NUNCA`, em `mundo.js`), a plantada sai do lugar 8 s depois de cair (`il.tocos`, em `servidor/mar.js`), e cada uma tem 25% de chance de deixar uma muda (`MUDA_C`). Pedra e arbusto de casa: 2 h. Ilhas do tesouro iguais. Calor: `calorEm` (`mundo.js` e `proj/clima.gd`, a mesma conta), só de dia e sem chuva, uns 8 min por dia do jogo; sede até 2,5 vezes (`sedeX`: menos na sombra, nada na água) e uso das coisas às vezes vale por dois (`GASTA_CAL`). A luz fica amarelada (`cal`, em `proj/dia.gd`). O servidor manda a sede; o app só mostra. Não visto em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```

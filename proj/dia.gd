@@ -7,7 +7,7 @@ static var C:=[]
 var d:=.3;var luz:=1.0;var sol:=Vector3(0,1,0);var fundo:=Color.BLACK;var noite:=false
 var aceso:=false
 # o tempo (clima.gd põe antes de chamar poe): céu fechado, tempestade e o clarão do relâmpago. nevoa: quanto ficou de neblina de manhã
-var nu:=0.0;var tp:=0.0;var clarao:=0.0;var nevoa:=0.0
+var cal:=0.0;var nu:=0.0;var tp:=0.0;var clarao:=0.0;var nevoa:=0.0
 static func ss(a:float,b:float,v:float)->float:
 	var t=clampf((v-a)/(b-a),0.0,1.0);return t*t*(3.0-2.0*t)
 static func lin(h:String)->Vector3:
@@ -23,6 +23,7 @@ func poe(h:float,visual:=false,nb:=0.0)->void:
 	var um=Vector3.ONE;var cz=(.1+.9*luz)*(1-.60*tp)
 	# tempo fechado: o céu fica cinzento e o sol fraco
 	if nu>0:top=top.lerp(lin("5f7688")*cz*(1-.25*tp),nu*.86);hor=hor.lerp(lin("a3b5c0")*cz,nu*(.82+.14*tp));cor=cor.lerp(um,nu*.5);fo*=1-.78*nu;he*=(1-.2*nu*luz)*(1-.30*tp)
+	if cal>0:hor=hor.lerp(lin("ffdf9c"),.42*cal);top=top.lerp(lin("7fc0e8"),.22*cal);cor=cor.lerp(lin("ffca7a"),.40*cal);fo*=1+.12*cal      # calor: horizonte amarelado e sol mais forte
 	if clarao>0:hor=hor.lerp(um,clarao*.3);top=top.lerp(um,clarao*.16);he+=clarao*1.7
 	var ceu=top.lerp(um,.55*luz+.12)*he;var chao=lin("33508a").lerp(lin("cdb98c"),ss(.1,.7,luz))*(.85+.15*luz)*he;var solu=cor*minf(1,fo/2.5)*(1-.8*nu)
 	noite=d>POR and d<NASCE;var lua=ss(POR,POR+.028,d)*ss(NASCE,NASCE-.028,d) if noite else 0.0;var an=lerpf(.45,PI-.45,(d-POR)/(NASCE-POR)) if noite else lerpf(.16,PI-.12,fposmod(d-NASCE+1.0,1.0)/(1.0-NASCE+POR));sol=Vector3(cos(an)*.85,sin(an)*lerpf(.9,.52,lua)+.08,-.42).normalized()

@@ -54,6 +54,13 @@ static func chuva_em(t:float)->float:
 	if h(s*3.7+1.3,s*.91+5.1)>=.3:return 0.0
 	return (.6+.4*h(s+9.1,2.3))*Mundo.ss(0,.13,k)*Mundo.ss(1,.87,k)
 
+# o calor de agora, de 0 a 1 (calorEm, em mundo.js): de dia, em parte dos pedaços sem chuva
+var cal:=0.0;var calAv:=false
+static func calor_em(t:float)->float:
+	var s=floorf(t/480.0);var k=t/480.0-s
+	if h(s*3.7+1.3,s*.91+5.1)<.3 or h(s*2.9+4.7,s*1.3+8.8)>=.38:return 0.0
+	var d:float=Mundo.dia(t)
+	return (.7+.3*h(s+4.4,6.1))*Mundo.ss(0,.12,k)*Mundo.ss(1,.88,k)*Mundo.ss(.05,.16,d)*Mundo.ss(.6,.48,d)
 # quanto se está perto de uma ilha deste tipo (gelo ou vulcao)
 func _perto(b:String)->float:
 	var k=0.0
@@ -73,7 +80,7 @@ func tempo(dt:float)->void:
 	var M=jogo.M;var fora:bool=jogo.estado!="jogo" or M==null
 	# dentro da caverna não chove, não neva e nada fica molhado
 	if jogo.cvn.I:
-		nu=0.0;c=0.0;neve=0.0;cinza=0.0;piscava=false;clarao=0.0;raio=0
+		cal=0.0;nu=0.0;c=0.0;neve=0.0;cinza=0.0;piscava=false;clarao=0.0;raio=0
 		if gA!=Vector4.ZERO:gA=Vector4.ZERO;RenderingServer.global_shader_parameter_set("g_mol",gA)
 		if gB!=Vector4.ZERO:gB=Vector4.ZERO;RenderingServer.global_shader_parameter_set("g_tmp",gB)
 		return
@@ -83,6 +90,9 @@ func tempo(dt:float)->void:
 	nu=maxf(c_,minf(1,tp_*2.2));var f:float=0.0 if fora else _perto("gelo");var v:float=0.0 if fora else _perto("vulcao")
 	c=maxf(c_,minf(1,maxf(0,tp_-.06)*1.8))*(1-f)*(1-v*.75);neve=f*(.35+.65*nu);cinza=v*(1-f)*(.55+.45*nu)
 	piscava=clarao>0;clarao=0.0;raio=0
+	cal=0.0 if fora else calor_em(t)*(1-f)*(1-minf(1,nu*2))
+	if cal>.25 and not calAv and not jogo.carr:calAv=true;jogo.ui.avisa("Onda de calor","Dá mais sede e as coisas gastam mais rápido. Fique na sombra ou na água.",4.2)
+	elif cal<=0:calAv=false
 	# relâmpago: com o céu bem fechado, um clarão duplo de tempos em tempos
 	if nu>.62:
 		var P:=4.5 if tp_>.2 else 9.0;var s:=floorf(t/P)
