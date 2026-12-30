@@ -1,12 +1,12 @@
 {
- "n": 543,
- "nome": "0.26.0",
+ "n": 544,
+ "nome": "0.27.0",
  "base": 5,
- "arq": "pacotes/543.pck",
- "tam": 19719520,
- "sha": "97c3c0fd985731729b7c4f0afe349d95b858cb731f677c8ab45ec7a120923804",
- "ass": "k30CdRGAZiY9hGHHMj4ctXi7aC7V42kD5InwBieNSKvOuYNqd/CMlQDq85xflARY3eEt7ASMEBb2JtZICidTVRz2xqqqu8KTMaE+V/I2DMqlwLwhqg+fsziOdu+ucBBQphEaUPu/s9yWfhc0NNZCLtdG8cLwRNtraFZDxGxYyJfnzBCANOax4PKGAAg6RgIy46q0z3XU2BXLE0VDN2S2GxJEhvuEojF6E8V83TkcYfiX4opNBc3lOdIqbZHGzhaVJRiKSRPLJRmU8AbioqGs/dnQwl6bXZFV3F9aa0nofOIDxpuyQpW+XB+ETrpkR17/yV+f9oRA40H/utS48/4YFw==",
+ "arq": "pacotes/544.pck",
+ "tam": 19807884,
+ "sha": "c8aab318e648f212cda2506d29123c23ed7ff6902a4d53edf15143411ce1f670",
+ "ass": "Kdfj6FLpSt2qYgpZEHD6M8yVUGl2AoKLS+HNjLEuLf5pxekuAoU78wvEBHoGXBKz+2zSqgsta5oZdQ7GFF6rMbvi3s8Ri5Tf1vKe8ygnHZq1dCbHAHTFRIRqulcn9hkhWLyfKf0MOYmeOk9qbXp5jQh+zwDsGP3u/5jHN3/UPXPjrR4wrDPa2p5Bydxu6t/wyWqeFgZE5ymRwCTDvnGX51MnRuY29PW3c+crt6J0prns+wIm6wyDXPUgtKfQXuv/uCw7r8wAd6NTDkHTBSCd9lV07nye6MZNkkVyxzfY2d9M2avXtusPzJW+ebL0eOhWkl2H8HrCvGvmB7vEioUOaQ==",
  "p": 74,
  "livre": true,
- "txt": "Agora dá para arrombar o baú dos outros: na ilha, no barco e na balsa dos piratas."
+ "txt": "Agora dá para andar escondido (botão Furtivo) e dar o golpe pelas costas."
 }
