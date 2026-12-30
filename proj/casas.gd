@@ -1,6 +1,6 @@
 class_name Casas extends Node
 # as casas na tela: pede a malha para a oficina, põe em blocos (só o que aparece vai para a placa), abre as portas e deixa pontilhado o que fica entre a câmera e a pessoa
-var jogo;var of:=Oficina.new();var ob_:=Obras.new();var fol:={}      # fol: a folha da porta de cada nível
+var sem_tapa:=false;var jogo;var of:=Oficina.new();var ob_:=Obras.new();var fol:={}      # fol: a folha da porta de cada nível
 class Obra extends RefCounted:
 	var I;var raiz:Node3D;var no:Node3D;var bl:=[];var som:MeshInstance3D=null;var pts:={};var ptS:="";var pede:=0;var poe:=[];var q:=-1;var velho:Node3D=null;var cx=null;var cn:=-1;var fu:=false;var tP:=0.0      # cx: a caixa da casa inteira. fu: algum bloco está pontilhado
 var ob:={}
@@ -64,7 +64,9 @@ func poe_um(o:Obra)->void:
 	if o.poe[2]!=null:
 		var s=MeshInstance3D.new();s.mesh=o.poe[2];s.material_override=load("res://g/sombra.tres");s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY;s.visible=jogo.sombra;o.no.add_child(s);o.som=s
 	else:o.som=null
-	o.poe=[];o.no.visible=true;alcance(o);if o.velho and is_instance_valid(o.velho):o.velho.queue_free()
+	o.poe=[];o.no.visible=true;alcance(o)
+	Tapa.casa(o.no,o.I.lar,o.bl)
+	if o.velho and is_instance_valid(o.velho):o.velho.queue_free()
 	o.velho=null;jogo.fiz("casa pronta: "+jogo.lugar(o.I))
 func alcance(o:Obra)->void:
 	var k=kd();for b in o.bl:
@@ -80,12 +82,15 @@ func pronta(ate:=1e9)->bool:
 	for o in ob.values():if o.poe.size():return false
 	return ob_.pronta() and capF.is_empty()
 func quadro(pos:Vector3,dt:float)->void:
-	var t0=Time.get_ticks_usec()
+	var t0=Time.get_ticks_usec();var tp:=false
 	for i in ob.keys():
 		var o=ob[i];if not is_instance_valid(o.raiz):ob.erase(i);continue
+		if absf(pos.x-o.I.x)<80 and absf(pos.z-o.I.z)<80:tp=true
 		while o.poe.size() and Time.get_ticks_usec()-t0<orc:poe_um(o)
 		portas(o,pos,dt)
 	ob_.quadro(pos,dt,t0);corta(t0)
+	# esconder atrás das paredes (tapa.gd) só perto de uma casa: longe, a conta não serve para nada
+	tp=tp and not sem_tapa;var vp_=get_viewport();if vp_.use_occlusion_culling!=tp:vp_.use_occlusion_culling=tp
 # ───────── o que fica entre a câmera e a pessoa: só esses blocos usam o material que pontilha, porque ele custa mais para a placa. uDe: 1 tudo; 2 só as paredes
 func fura(o:Obra,cam:Vector3,alvo:Vector3,uCD:float,uDe:float)->void:
 	var a=cam-o.raiz.position;var b=alvo-o.raiz.position;var F=mt(o.q,true);var M=mt(o.q)
@@ -96,9 +101,11 @@ func fura(o:Obra,cam:Vector3,alvo:Vector3,uCD:float,uDe:float)->void:
 	for x in o.bl:
 		var f=x.g.intersects_segment(a,b)!=null or x.g.has_point(a)
 		if f!=x.f:x.f=f;x.n.material_override=F if f else M
+	Tapa.fura(o,uDe)
 func solta_fura(o:Obra)->void:
 	if not o.fu:return
 	o.fu=false;var M=mt(o.q);for x in o.bl:if x.f:x.f=false;x.n.material_override=M
+	Tapa.fura(o)
 # ───────── portas
 func mora(I)->Array:return [I.d.get("n")]+(I.d.get("mo") if I.d.get("mo") else []) if I.d else []
 func dono(I)->bool:return I.i==jogo.minha or I.d==null or I.d.get("n")==null

@@ -441,6 +441,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Plantas trocam de modelo sem salto (30/12, chat B).** O dono viu as coisas trocarem de visual de repente, mesmo em celular forte. Na Alta e na Ultra, `proj/troca.gd` mistura os dois modelos por 0,45 s (cada um fica com uma parte dos pontos: `TROCA_CORTE`, em `sh/comum.gdshaderinc`) em árvores, coqueiros, pedras, coisas de pegar, arbustos e flores. Fora desse instante o material é o mesmo de antes. Só `arv_3`, `pedra_2`, `moita_2` e `baixa_2` sabem cortar: material novo de planta precisa de `TROCA_CORTE` no `fragment` e entrar em `Troca.FEITOS`. Muralha, casas e ilhas vizinhas continuam trocando de uma vez. Testado aqui na Ultra; não visto em celular.
 
+**Não desenhar o que está atrás das paredes da casa (30/12, chat B).** O dono pediu. `proj/tapa.gd`: folhas de occlusion culling feitas das peças da casa (paredes, sem os vãos; pisos de cima; o telhado simples), ligadas só a menos de 80 m de uma casa (`casas.quadro`), e desligadas nos blocos que ficam pontilhados. As folhas têm de encostar umas nas outras: com 4 cm de folga o ganho caía quase todo. Medido aqui na Ultra, com fotos iguais com e sem: olhando pela casa de fora, até 53% menos desenhos; dentro dela, 6%; de outros lados, nada. Muralha ficou de fora (4 desenhos em 490). **O tempo no celular não foi medido**: o Exame completo ganhou a linha "Esconder atrás das paredes"; se ali não poupar nada, desligar.
+
 ## 5b. Como publicar uma atualização
 
 ```
