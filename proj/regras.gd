@@ -54,6 +54,7 @@ func efeito(f:Array)->void:
 			var o={};for k in f[6]:o[k]=f[6][k]
 			jogo.br.ag.solta(f[1],f[2],f[3],Color(str(f[4])) if f[4] is String else Color("7d5433"),int(f[5]),o)
 		"g":jogo.co.martela()
+		"mb":jogo.nm.martela(int(f[1])>0)
 		"ir":
 			var v=Vector2(f[1],f[3]);jogo.br.usa({"r":"","i":"","a":float(f[4]),"p":func():return v,"f":func():faz(["chegou"])})
 		"tar":jogo.co.tarefa(str(f[1]),f[2],str(f[3]))
@@ -69,7 +70,7 @@ func efeito(f:Array)->void:
 		"j":jogo.ui.avisa(str(f[1]),str(f[2]),5.0)
 		"erro":printerr("regras: ",f[1])
 # ───────── o que as regras precisam saber: só vai de novo o que mudou
-const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se","jv","ve"]
+const CHJ=["mr","ag","fl","n","inv","bau","f","eq","be","beb","bs","tr","am","bc","bu","so","xp","moe","rc","se","jv","ve","lj"]
 func conta(tudo:bool)->Dictionary:
 	var p:Vector3=jogo.pos;var br=jogo.br;var e={"pl":[p.x,p.y,p.z,1 if br.bordo or br.pil or br.sb else 0,1 if jogo.nada else 0,jogo.yaw],"cy":jogo.cy,"tq":1 if jogo.ui.toque else 0}
 	if not jogo.ui.toque and obra:e.merge(camera());var q=jogo.get_viewport().get_mouse_position();var s=jogo.get_viewport().get_visible_rect().size;e.rato=[q.x/s.x*2-1,1-q.y/s.y*2]
@@ -102,7 +103,7 @@ func conta(tudo:bool)->Dictionary:
 				else:o.of.append([k,F])
 			L.append(o)
 		e.L=L;e.am=am;e.pr=[1 if praia() else 0,1 if br.na_beira() else 0];var n=0;for g in jogo.gd.l.values():if g.dn==1 and g.jp==0 and g.mas==0:n+=1
-		e.gd=n;e.arma=jogo.co.arma();e.bl=1 if br.vaga!=null and br.meu.on and Vector2(br.meu.x-br.vaga.x,br.meu.z-br.vaga.y).length()>(52 if I and I.d is Dictionary and I.d.get("mo") else 26) else 0
+		e.gd=n;e.arma=jogo.co.arma();e.nv=1 if jogo.nm.a_bordo() else 0;e.bl=1 if br.vaga!=null and br.meu.on and Vector2(br.meu.x-br.vaga.x,br.meu.z-br.vaga.y).length()>(52 if I and I.d is Dictionary and I.d.get("mo") else 26) else 0
 	return e
 # a câmera, para achar o ponto do chão embaixo do mouse ou do dedo
 func camera()->Dictionary:

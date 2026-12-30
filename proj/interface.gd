@@ -258,7 +258,7 @@ static func nivel(x:float)->Array:
 	return [n,clampf((x-base(n))/maxf(1,base(n+1)-base(n)),0,1)]
 static func base(n:int)->float:return 50.0*(n-1)*(n-1)
 func _tempo()->Rect2:
-	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu="Mar aberto" if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(LW-w-6,a.position.y,w,38);caixa(pai,r,Color("04202c",.45),11)
+	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu=("Navio Mercante" if jogo.nm.a_bordo() else "Área segura" if jogo.nm.na_zona() else "Mar aberto") if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(LW-w-6,a.position.y,w,38);caixa(pai,r,Color("04202c",.45),11)
 	var x=r.get_center().x-wh/2;poe_ico(pai,"solz" if jogo.dia.d<.67 else "lua",Rect2(x,r.position.y+4,15,15));texto(pai,ft,Vector2(x+19,r.position.y+17),h,16,Color("ffe3ae"));texto(pai,fb,Vector2(r.get_center().x-wl/2,r.position.y+31),lu,12,Color("fdf3e0"));return r
 const NOMES={"mata":"Mata Fechada","naufragio":"Naufrágio","gelo":"Ilha Gelada","vulcao":"Vulcão Negro","meteoro":"Ilha do Meteoro","fantasma":"Navio Fantasma","colosso":"Ilha do Colosso","lua":"Meia-Lua","atol":"Atol","gemeas":"Ilhas Gêmeas","canion":"Cânion","geleira":"Geleira","garra":"A Garra","abismo":"Abismo"}
 # ───────── nomes em cima de cada pessoa e de cada ilha: desenhados por cima da imagem, no tamanho da tela
@@ -282,7 +282,7 @@ func _pinta_nomes()->void:
 		if a.hp>=100 or a.D>32 or a.no==null or not a.no.visible:continue
 		var p=Vector3(a.x,a.y+Gado.VIDA[a.k]*(.75 if a.fi else 1.0),a.z);if cam.is_position_behind(p):continue
 		var q=cam.unproject_position(p);var w=cam.unproject_position(p+cam.basis.x*.77).distance_to(q);nomes.draw_rect(Rect2(q.x-w/2,q.y-w*.09,w,w*.18),Color("1a1012"));nomes.draw_rect(Rect2(q.x-w*.455,q.y-w*.052,w*.91*a.hp/100.0,w*.104),Color("ff6b4a"))
-	briga(cam);_pesca()
+	briga(cam);_pesca();jogo.nm.nomes(self,alt)
 	for P in l:placa(P.n,P.slot,P.alto,alt-4.0*Mundo.ss(20,90,P.dc),P.rub>ag,P.imu>ag,P.st,P.lv,.5 if P.f&4 else 1.0)
 	if jogo.J.get("n") and not jogo.arq.pri:placa(str(jogo.J.n),jogo.rd.cor%4,jogo.P.position+Vector3(0,2.32,0) if not jogo.nada else jogo.pos+Vector3(0,1.9,0),alt,false,false,false,false,1.0)
 	jogo.arq.pinta(nomes,esc,LW,LH);jogo.cn.pinta(nomes,esc)
@@ -328,6 +328,10 @@ func placa(n:String,sl:int,p:Vector3,h:float,rub:bool,imu:bool,st:bool,lv:bool,o
 	var q=cam.unproject_position(p)/esc;var k=h/56.0;var s=36*k;var w=larg(fb,n,s)+34*k;var r=Rect2(q.x-w/2,q.y-h+4*k,w,48*k);caixa(nomes,r,Color("3a0606",.9*o) if rub else Color("2a180c",.85*o),16*k,Color("ff4a35",o) if rub else Color("86e2ff",o) if imu else Color(0,0,0,0),3*k);texto(nomes,fb,Vector2(q.x-larg(fb,n,s)/2,r.get_center().y+s*.35),n,s,Color(Color("ff6a55") if rub else Color("d5f6ff") if imu else Color(CORES[sl]),o));var y=r.position.y
 	if st:var a=h*.72;texto(nomes,ft,Vector2(q.x-larg(ft,"Staff",a)/2,y-2),"Staff",a,Color("ffd23f"));y-=a+2
 	if lv:var a=h*.62;var b=larg(fb,"LIVE",a)+10;caixa(nomes,Rect2(q.x-b/2,y-a-5,b,a+3),Color("ec1622"),4);texto(nomes,fb,Vector2(q.x-larg(fb,"LIVE",a)/2,y-5.5),"LIVE",a,Color.WHITE)
+# o nome de quem trabalha no Navio Mercante
+func placa_npc(n:String,p:Vector3,h:float,cor:Color)->void:
+	var cam:Camera3D=jogo.cam;if cam.is_position_behind(p):return
+	var q=cam.unproject_position(p)/esc;var k=h/56.0;var s=36*k;var w=larg(fb,n,s)+34*k;var r=Rect2(q.x-w/2,q.y-h+4*k,w,48*k);caixa(nomes,r,Color("2a180c",.85),16*k);texto(nomes,fb,Vector2(q.x-larg(fb,n,s)/2,r.get_center().y+s*.35),n,s,cor)
 func _txt(c:Control,f:Font,p:Vector2,t:String,s:float,cor:Color)->void:c.draw_string(f,p*esc,t,HORIZONTAL_ALIGNMENT_LEFT,-1,int(s*esc),cor)
 func _pinta_med()->void:
 	if jogo.vis!=null or jogo.mo.ab or jogo.cr.ab:pinta_av();return

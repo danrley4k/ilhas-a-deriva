@@ -30,11 +30,11 @@ static func bm(q:int,ossos:=false,clara:=false)->ShaderMaterial:
 static func bs()->ShaderMaterial:
 	if not MB.has("s"):MB.s=load("res://g/barco_s.tres")
 	return MB.s
-func modelo(a:Dictionary,pr:=0.0)->Variant:
-	var c=JSON.stringify(a)
+func modelo(a:Dictionary,pr:=0.0)->Variant:return modelo_(JSON.stringify(a),"app_fere" if a.t in["fe","af","de"] else "app_barco",a,pr)
+func modelo_(c:String,fn:String,a:Dictionary,pr:float)->Variant:
 	if ME.has(c):return ME[c]
 	if not ped.has(c):
-		ped[c]=1;of.pede("barco"+c,"app_fere" if a.t in["fe","af","de"] else "app_barco",a,func(r):
+		ped[c]=1;of.pede("barco"+c,fn,a,func(r):
 			ped.erase(c);if r is Dictionary:
 				var d={};for p in r.get("p",[]):d[p.k]=p.malha
 				if r.has("clm"):d.luz=r.clm
@@ -224,6 +224,9 @@ func move_b(b:Barco,dt:float)->void:
 				d-=n*dn
 			d+=n*sai;if raso(b,x0+d.x,z0+d.y).x>maxf(RASO,h0)+.004:d=n*sai
 	var x=x0+d.x;var z=z0+d.y;var ou=outros(b)
+	if jogo.nm.f and Vector2(x,z).length()<490:
+		var sy=sin(b.yaw);var cy=cos(b.yaw);for e in K.contorno:
+			if jogo.nm.casco_em(x+e.x*cy+e.y*sy,z-e.x*sy+e.y*cy,.1) and not jogo.nm.casco_em(x0+e.x*cy+e.y*sy,z0-e.x*sy+e.y*cy,.1):x=x0;z=z0;bate=true;break
 	for i in 3:
 		var e=contato(b,x,z,ou);if e==null or e[0]<.015:break
 		var q=minf(e[0],maxf(5*dt,absf(b.v)*dt*1.7));x+=e[1]*q;z+=e[2]*q;if -(e[1]*fx+e[2]*fz)*s>.6:bate=true
@@ -273,7 +276,7 @@ func poe_vaga()->void:
 func agua_livre(b:Barco)->Variant:
 	var ou=outros(b);var p0=contato(b,b.x,b.z,ou,1);var f0=maxf(.3,p0[0]+.05 if p0 else 0.0)
 	for r in range(1,26):for i in 20:
-		var a=b.yaw+PI/2+i*PI/10;var u=Vector2(sin(a),cos(a));var x=b.x+u.x*r;var z=b.z+u.y*r;if contato(b,x,z,ou,3)!=null or raso(b,x,z).x>-.7:continue
+		var a=b.yaw+PI/2+i*PI/10;var u=Vector2(sin(a),cos(a));var x=b.x+u.x*r;var z=b.z+u.y*r;if contato(b,x,z,ou,3)!=null or raso(b,x,z).x>-.7 or jogo.nm.casco_em(x,z,b.K.c+1):continue
 		var ok=true;for q in range(1,r):var e=contato(b,b.x+u.x*q,b.z+u.y*q,ou,1);if e!=null and e[0]>=f0 or raso(b,b.x+u.x*q,b.z+u.y*q).x>=RASO:ok=false;break
 		if ok:return Vector2(x,z)+u*.5
 	return null
@@ -423,6 +426,7 @@ func zona()->Variant:
 	var K=b.K;var e=b.u(jogo.pos.x,jogo.pos.z);var y=jogo.pos.y-b.y;var c=K.cab
 	return {"b":b,"u":e.x,"w":e.y,"y":y,"z":"p" if K.por and y<K.a-.7 else "c" if absf(e.x)<c.l and e.y>c.w0 and e.y<c.w1 and y<K.a+c.h-.5 else ""}
 func agarra(ux:float,uz:float)->bool:
+	if agarra_cais(ux,uz):return true
 	if viz.is_empty():return false
 	var Z=zona();if Z and(Z.z!="" or Z.b.K.dentro(Z.u,Z.w) and Z.y<Z.b.K.a-.3):return false
 	var p=jogo.pos;var d=.2
@@ -432,6 +436,14 @@ func agarra(ux:float,uz:float)->bool:
 		var X=p.x+ux*(d+ENTRA_B);var W=p.z+uz*(d+ENTRA_B);var q=beirada(X,W);if q==null or absf(q[0]-e[0])>.35 or q[1]!=e[1]:return false
 		var c=q[1].K.cab;if c and absf(q[2])<c.l+.3 and q[3]>c.w0-.4 and q[3]<c.w1+.3:return false
 		comeca_sb(X,W,q[0],q[1],q[2],q[3]);return true
+	return false
+# no cais flutuante do Navio Mercante
+func agarra_cais(ux:float,uz:float)->bool:
+	var p=jogo.pos;if absf(p.x)>40 or absf(p.z)>40:return false
+	var d=.2;while d<1.05:
+		if not Mercante.no_cais(p.x+ux*d,p.z+uz*d):d+=.14;continue
+		var y=float(Mercante.EU.N.CAIS_N);var h=y-p.y;var X=p.x+ux*(d+ENTRA_B);var W=p.z+uz*(d+ENTRA_B);if h<(.7 if jogo.nada else .6) or h>2.5 or not Mercante.no_cais(X,W):return false
+		comeca_sb(X,W,y,null,0,0);return true
 	return false
 # do píer (só com o botão de pular, para quem quer continuar nadando por baixo dele)
 func agarra_pier(ux:float,uz:float)->bool:
@@ -520,7 +532,7 @@ func levanta()->void:
 	bordo=false;pul={};var b=meu;var K=b.K;var q=b.ponto(K.ass.x,K.ass.z-(.15 if K.ass.y else 0.0));jogo.pos=Vector3(q.x,b.y+K.a+K.ass.y+.02,q.y);jogo.yaw=b.yaw;jogo.vy=0;jogo.vel=0;jogo.nada=false;jogo.chao=true;jogo.yc=jogo.pos.y;desv=Vector3(b.x-q.x,b.y+.15-jogo.pos.y,b.z-q.y);jogo.som("madeira")
 func desliza(b:Barco,dt:float)->void:b.v*=exp(-dt*(.7 if b.K.nau else 1.3));move_b(b,dt)
 func navega(dt:float,f:float,s:float)->void:
-	remar(meu,dt,f,s);if jogo.olhou<=0:jogo.cy+=wrapf(meu.yaw-jogo.cy,-PI,PI)*(1-exp(-dt*1.5))
+	jogo.nm.empurra(meu,dt);remar(meu,dt,f,s);if jogo.olhou<=0:jogo.cy+=wrapf(meu.yaw-jogo.cy,-PI,PI)*(1-exp(-dt*1.5))
 	jogo.vel=absf(f);jogo.pos=Vector3(meu.x,meu.y+.2,meu.z);jogo.yaw=meu.yaw
 # ───────── no leme do barco de alguém do grupo: a mesma conta do meu, com o barco dele. pil: {P, b, jv, mx, m}
 func comeca_pil(d:Dictionary)->void:
@@ -539,7 +551,7 @@ func solta_leme(sabe:=false)->void:
 	if jogo.gt.l.get(P.id)!=P or P.bar==null or not P.bar.on:return
 	var r=P.bar;var w=K.ass.z-(.15 if K.ass.y else 0.0);var q=r.ponto(K.ass.x,w);jogo.pos=Vector3(q.x,r.y+K.a+K.ass.y+.02,q.y);jogo.yaw=r.yaw;jogo.vy=0;jogo.vel=0;jogo.nada=false;jogo.chao=true;jogo.yc=jogo.pos.y;car=P;cu=K.ass.x;cw=w;cyaw=r.yaw;desv=Vector3(b.x-q.x,r.y+.15-jogo.pos.y,b.z-q.y);jogo.som("madeira")
 func conduz(dt:float,f:float,s:float)->void:
-	var b=pil.b;remar(b,dt,f,s);if jogo.olhou<=0:jogo.cy+=wrapf(b.yaw-jogo.cy,-PI,PI)*(1-exp(-dt*1.5))
+	var b=pil.b;jogo.nm.empurra(b,dt);remar(b,dt,f,s);if jogo.olhou<=0:jogo.cy+=wrapf(b.yaw-jogo.cy,-PI,PI)*(1-exp(-dt*1.5))
 	jogo.vel=absf(f);pil.m=true
 func piloto(dt:float)->void:
 	if pil==null:return
@@ -599,7 +611,7 @@ func quadro(dt:float,pos:Vector3)->void:
 		else:
 			var em=na_minha();em_=em;var o=Vector2(b.x,b.z);if absf(b.v)>.15:desliza(b,dt);tE=0.0
 			else:b.v=0
-			separa(b,dt,false)
+			separa(b,dt,false);jogo.nm.empurra(b,dt)
 			# encalhado, ele escorrega de volta para a água. Parado, só confere de vez em quando
 			tE-=dt;if tE<=0:
 				tE=.5;for I in M.viz:

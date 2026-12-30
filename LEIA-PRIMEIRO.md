@@ -320,7 +320,7 @@ FPS="" /tmp/gd/f.sh /tmp/foto.png 1280x720 q=2 n=10 serv=127.0.0.1:3000 conta=x 
 
 - `barcos.gd` (classe Barcos, `main.br`): modelo da jangada (0 a 4) e do navio (5 a 20) feito pelo motor (`js/app.js`), guardado no aparelho como as casas; boia nas ondas (`flutua`), água no casco (`agua.gd`: folha, mancha, espuma e respingos), vela e vento iguais em todos, colisão com ilha, píer e outros barcos, convés, escada, cabine, porão, subir e descer pela borda, carona no barco dos outros, leme do amigo, barcos parados nas vagas do píer, trocar de barco pelo leme do parado, chamar, consertar, montar a primeira jangada (com o fantasma no lugar) e montar longe de casa.
 - O botão de ação (`br.acao()`) aparece em cima do Pular, com o ícone e o nome curto; no computador é a tecla E.
-- **Falta nos barcos:** ir sozinho até um lugar (vem com o mapa), animais presos no navio (conferir) e o Navio Mercante.
+- **Falta nos barcos:** ir sozinho até um lugar (vem com o mapa) e conferir animais presos no navio.
 - **Custo:** a boia faz cinco contas de onda por barco. Só o barco em que se está é feito em todo quadro; os outros, um a cada 2 (até 25 m), 3 (90 m), 6 ou 10, e no meio seguem com a velocidade que tinham (`boia()`). O convés seco fica guardado no barco (`b.sc`), senão a água piscaria por cima dele nos quadros pulados. No computador: 0,37 ms por quadro antes, 0,17 agora, com um navio e uma jangada perto.
 - `g/plantas.json` ganhou `cais` (o bit de cada nível do píer em `I.d.f`), feito pelo `ferramentas/js.sh`. Sem isso todo píer era nível 1 e os barcos paravam no lugar errado.
 - Teste por roteiro: um script que entra no jogo e joga sozinho (teleporta, anda, aperta o botão, tira foto). O roteiro e o jeito de rodar estão em `ferramentas/teste/ensaio.sh` e `ferramentas/teste/ensaios/`. Rodar com `GALLIUM_NOOP=true` confere as regras em segundos; sem ele, tira as fotos. O servidor de teste precisa de `TESTE_VEL=40` para aceitar o teleporte.
@@ -403,6 +403,18 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - "Seu barco" (Evoluir, na ponta do píer): tela `nau` de `js/regras.js`, desenhada por `oficio.gd` com `sg` (abas em segmento), `dg` (degraus do nível) e cartões de largura inteira (`la`).
 - Testes: `ferramentas/teste/ensaios/{can1,fer2,art2,programas_canhao,tub1,nau1}.gd` e `ferramentas/teste/artilheiro.js` (outro jogador que atira do navio dele).
 - **Falta:** o naufrágio visto num celular de verdade e o tempo que ele leva para partir em aparelho fraco.
+
+**Navio Mercante, loja e Mestre Bigorna (0.18.0, 30/12/2026).** Conferido no computador, em servidor local; ainda não visto em celular.
+- `mercante.gd` (`main.nm`): as fases do servidor (`nv`: 1 chegando, 2 ancorado, 3 indo embora), os avisos, a área segura, o piso (`Mercante.piso`, usado por `Mundo.chao`), o que é duro (`anda`), o empurrão em quem está no caminho (`empurra`, `casco_em`), a tripulação (`povo`) e os nomes. Medidas, trajetos e falas vêm de `g/navio.json`, feito por `js.sh`.
+- Modelo: `js/app.js app_mercante`. Média e Alta vêm em cinco fatias da popa à proa, para a placa pular o que está atrás da câmera; longe (85 ou 120 m) aparece a da Leve, que também faz a sombra. Os panos têm `aOs` 9 e mais o balanço (`batJ` em `casa.gdshaderinc` e `casa2.gdshaderinc`) e vêm com as duas faces, porque o material só desenha a da frente.
+- `public/navio.js` entra em `js/horta.js` como `var`, e não `window.`: assim só `app_mercante` depende dele, e o que os aparelhos já guardaram continua valendo (conferir com `marcas.js`).
+- Tripulação: `Pessoa.veste_tr`. Os arquivos `g/gente/t*.res` trazem só o que o traje muda no corpo de sempre (peças a mais, e em `tira` os triângulos que saem); quem faz é `ferramentas/tripulacao.sh`. Se o corpo mudar na `main`, refazer.
+- Janelas: em `js/regras.js`, `telaLoja` (cartões em linha, `li`) e a bigorna a bordo (`temBig()==2`): consertar por moedas, aprimorar com Lágrima e Amuleto, armas especiais. A resposta de aprimorar espera três marteladas (`melP`).
+- Gestos novos: `aceno`, `acenoE` (com algo na mão) e `festa` (`ferramentas/gd/pose8.js`); `festa` ainda não é usado.
+- A onda do mar aberto só some perto do meio do mapa quando o navio está lá (`Mundo.calmo`, `uMa.w`). Antes era sempre calmo.
+- A ferramenta na mão de quem está longe usa o material do corpo: o material próprio fazia a placa preparar seis programas no meio do jogo.
+- Testes: servidor com `NAVIO=3 NAVIO_FICA=900` (chega em 3 s); ensaios `mer1`, `mer2`, `programas_mercante`.
+- **Falta:** a coluna de luz do aprimoramento e o brilho das armas especiais (`mEfe`, no navegador).
 
 ## 6. Como fazer sem reescrever o que não precisa
 

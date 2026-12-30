@@ -55,7 +55,8 @@ func monta()->void:
 	if seg:
 		# as abas da bigorna: em cima, do lado do título; em pé, na linha de baixo
 		var wb=L if pe() else minf(L-(cx.end.x-pd-dir)-(100.0 if v.has("moe") else 0.0),420);var hs=46.0 if pe() else hb;var ys=y+hb+10 if pe() else y;fx.append({"tp":"cx","r":Rect2(x,ys,wb,hs),"c":Color("00161f",.42),"ra":13.0});var tot=0.0;for a in abas:tot+=u.larg(u.fb,a[1],15)
-		var X=x+4;var fo=(wb-8-tot)/abas.size();for a in abas:var z=u.larg(u.fb,a[1],15)+fo;fx.append({"tp":"seg","r":Rect2(X,ys+4,z,hs-8),"t":a[1],"on":a[2],"ac":["aba",a[0]]});X+=z
+		var za=15.0*minf(1,(wb-8-10*abas.size())/maxf(1,tot));tot*=za/15.0
+		var X=x+4;var fo=(wb-8-tot)/abas.size();for a in abas:var z=u.larg(u.fb,a[1],za)+fo;fx.append({"tp":"seg","z":za,"r":Rect2(X,ys+4,z,hs-8),"t":a[1],"on":a[2],"ac":["aba",a[0]]});X+=z
 		if pe():y+=hs+10
 	y+=hb+(10 if not bai() else 7)
 	var q=Rect2(x,y,L,cx.end.y-pd-y)
@@ -192,7 +193,11 @@ func custo_h(c:Array,w:float)->int:
 		x+=z
 	return n if c.size() else 0
 func cartao(o:Dictionary,w:float)->Dictionary:
-	var u=ui();var L=[];var ic=44.0 if not bai() else 36.0;var x=14+ic+10;var i=str(o.get("i","")) if not o.has("e") else Coleta.ico_e({"k":o.e[0],"r":int(o.e[1])});L.append({"tp":"ic","r":Rect2(12,11,ic,ic),"i":i,"o":.5 if o.get("qb") else 1.0});var y=tex(L,u.fb,o.n,16.0,Vector2(x,8),w-x-10,TX,2,false,1.2)
+	var u=ui();var L=[]
+	# em linha (a loja): o botão fica do lado, e cabem mais coisas na tela
+	if o.get("li"):
+		var k=40.0 if not bai() else 34.0;var wb=92.0;var X=k+23;var y=tex(L,u.fb,o.n,15.5 if not bai() else 14.5,Vector2(X,8),w-X-wb-16,TX,2,false,1.16);y=tex(L,u.fr,o.s,12.5,Vector2(X,y+1),w-X-wb-16,Color(TX,.85),3,false,1.22)+9;var h=maxf(y,58);L.append({"tp":"ic","r":Rect2(12,h/2-k/2,k,k),"i":o.i,"o":.5 if o.get("qb") else 1.0});var b=o.bt[0];L.append({"tp":"bc","r":Rect2(w-wb-8,h/2-22,wb,44),"l":[b[0]],"cu":b[3],"nc":1,"e":int(b[2]),"ac":b[1].split(":") if b[1]!="" else null,"nao":b[4]});return {"l":L,"h":h}
+	var ic=44.0 if not bai() else 36.0;var x=14+ic+10;var i=str(o.get("i","")) if not o.has("e") else Coleta.ico_e({"k":o.e[0],"r":int(o.e[1])});L.append({"tp":"ic","r":Rect2(12,11,ic,ic),"i":i,"o":.5 if o.get("qb") else 1.0});var y=tex(L,u.fb,o.n,16.0,Vector2(x,8),w-x-10,TX,2,false,1.2)
 	y=tex(L,u.fr,o.s,13.0,Vector2(x,y+1),w-x-10,Color(TX,.85),4,false,1.25);if o.has("p"):L.append({"tp":"us","r":Rect2(x,y+5,w-x-12,7),"p":float(o.p[0]),"c":int(o.p[1])});y+=14
 	y=maxf(y,11+ic)+8;var n=o.bt.size();if n==0:return {"l":L,"h":y+4}
 	var wb=(w-24-8*(n-1))/n;var hb=38.0;var M=[]
@@ -248,7 +253,7 @@ func pinta(c:Control,o:Dictionary,d:Vector2)->void:
 		"leg":u.caixa(c,Rect2(r.position.x,m.y-9,18,18),Color(OU,.18),5,Color(OU,.55),1.5);u.texto(c,u.fr,Vector2(r.position.x+26,m.y+5),o.t,14,TX)
 		"seg":
 			if o.on:u.caixa(c,r,AR,10)
-			u.texto(c,u.fb,Vector2(m.x-u.larg(u.fb,o.t,15)/2,m.y+5.3),o.t,15,ES if o.on else TX)
+			var za=float(o.get("z",15.0));u.texto(c,u.fb,Vector2(m.x-u.larg(u.fb,o.t,za)/2,m.y+za*.353),o.t,za,ES if o.on else TX)
 		"dg":u.caixa(c,r,Color("8fe06a") if o.e==2 else Color("ffdd9a") if o.e==1 else Color(1,1,1,.11),7,Color("ff9a3a") if o.e==1 else Color(0,0,0,0),2);var zd=minf(12.5,r.size.x*.62);u.texto(c,u.fb,Vector2(m.x-u.larg(u.fb,o.t,zd)/2,m.y+zd*.36),o.t,zd,Color("12350a") if o.e==2 else Color("3a2200") if o.e==1 else Color(1,1,1,.72))
 		"ab":
 			u.caixa(c,r,AR if o.on else Color(1,1,1,.16 if ape else .08),13);u.poe_ico(c,o.i,Rect2(m.x-13.5,r.position.y+7,27,27));var z=13.0;while u.larg(u.fb,o.t,z)>r.size.x-6 and z>9:z-=.25

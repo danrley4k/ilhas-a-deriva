@@ -42,7 +42,7 @@ uniform float uVp=0.8;uniform float uPano=1.0;
 uniform mat4 uJb[8];
 mat4 osJ(int b,float w){if(b==1)return uJb[1]*(1.0-w)+mat4(w);return uJb[b];}
 #endif
-vec3 batJ(vec3 p,int b,float w){float t=g_t*4.6;if(b==2){float k=w*1.53*uVp,a=p.x*2.1+p.y*1.5-t,c=p.x*4.3-p.y*2.2-t*1.7;return vec3(cos(a)*0.084+cos(c)*0.0774,cos(a)*0.06-cos(c)*0.0396,sin(a)*0.04+sin(c)*0.018)*k;}if(b==7){float a=p.x*8.0-t*1.7;return vec3(cos(a)*0.8*w,0.0,sin(a)*0.10*w);}return vec3(0.0);}
+vec3 batJ(vec3 p,int b,float w){float t=g_t*4.6;if(b==2){float k=w*1.53*uVp,a=p.x*2.1+p.y*1.5-t,c=p.x*4.3-p.y*2.2-t*1.7;return vec3(cos(a)*0.084+cos(c)*0.0774,cos(a)*0.06-cos(c)*0.0396,sin(a)*0.04+sin(c)*0.018)*k;}if(b==7){float a=p.x*8.0-t*1.7;return vec3(cos(a)*0.8*w,0.0,sin(a)*0.10*w);}if(b==9)return vec3(0.0,0.0,-0.85*w*(sin(g_t*1.25+p.y*0.35+p.z*0.6+p.x*0.25)*0.6+sin(g_t*2.9+p.x*0.9-p.y*0.5+p.z)*0.24));return vec3(0.0);}
 #endif
 
 varying mediump float vFg;VARNU 
@@ -60,7 +60,7 @@ void vertex(){vC=COLOR.rgb*COLOR.rgb*1.3;vSu=CUSTOM0.xyz;vG=COLOR.a*2.0;vNy=NORM
 	{float aG=UV.x;vG=max(aG,0.0);vPl=min(1.0,-aG*40.0);if(aG<0.0){vec3 m=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;float w=sin(g_t*1.5+m.x*1.3+m.z*0.9)*0.7+sin(g_t*3.7+m.x*3.1-m.z*2.3+m.y*2.0)*0.3;VERTEX.x-=aG*(w+0.35);VERTEX.z-=aG*(w*0.6+0.25*sin(g_t*2.3+m.x*2.0));VERTEX.y+=aG*abs(w)*0.25;}}
 #endif
 #ifdef VELA
-	{int b=int(UV.x+0.001);float w=fract(UV.x+0.001);vec3 q=batJ(VERTEX,b,w);vPl=uPano*(step(1.99,UV.x)*step(UV.x,2.999)+step(6.99,UV.x));NORMAL.xy-=q.xy*NORMAL.z;NORMAL=normalize(NORMAL);VERTEX.z+=q.z;
+	{int b=int(UV.x+0.001);float w=fract(UV.x+0.001);vec3 q=batJ(VERTEX,b,w);vPl=uPano*(step(1.99,UV.x)*step(UV.x,2.999)+step(6.99,UV.x));NORMAL.xy-=q.xy*NORMAL.z;NORMAL=normalize(NORMAL);VERTEX.z+=q.z;if(b==9)VERTEX.x+=q.z*0.53;
 #ifdef OSSOS
 	mat4 M=osJ(b,w);VERTEX=(M*vec4(VERTEX,1.0)).xyz;NORMAL=mat3(M)*NORMAL;
 #endif

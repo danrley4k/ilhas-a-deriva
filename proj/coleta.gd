@@ -145,7 +145,12 @@ func boca(n:String,k:String)->void:
 	if jogo.golpe>=0:return
 	bo={"n":n,"k":k,"t":0.0,"T":1.75 if n=="bebe" else 1.7,"b":0,"r":.128 if n=="bebe" else minf(.085,float(T.cit.get(k,["",.08])[1])*.95)}
 # a boca e o gesto, por cima da passada. Chamado por main.pose antes de P.poe
+# o aceno de quem cumprimenta: -1 quando não há
+var ace:=-1.0
 func pose(P:Pessoa,dt:float)->void:
+	if ace>=0:
+		ace+=dt/1.55;if ace>=1 or jogo.golpe>=0 or jogo.pega>=0 or mart>=0 or jogo.nada:ace=-1.0
+		else:P.mistura("acenoE" if P.fer!="" and P.fer!="arco" else "aceno",ace,1.0,false)
 	if bo!=null:
 		bo.t+=dt;var f=bo.t/bo.T;if f>=1 or jogo.golpe>=0 or jogo.pega>=0 or jogo.nada:bo=null;P.larga_boca()
 		else:
@@ -334,7 +339,7 @@ func acao()->Variant:
 		var o=de(pt[0][1],pt[0][2]);var i=T.TIPOS[o.t].item
 		L.append({"q":pt[0][0]*.8,"r":"Pegar","i":i,"a":1.0,"p":lugar(o.x,o.z),"f":func():if o.I.vivo[o.k]:pega(o.x,o.z);jogo.rd.manda({"a":"b","i":o.I.i,"n":o.k});jogo.som("pega")})
 	for q in coisas(p,no_b):L.append(q)
-	jogo.pi.acoes(L)
+	jogo.pi.acoes(L);jogo.nm.acoes(L)
 	var pe_=jogo.px.perto;if pe_:L.append({"q":pe_[0]*.6,"r":"Pegar","i":Peixes.ESP[pe_[1].e],"a":.4,"p":lugar(pe_[3],pe_[5]),"f":jogo.px.pega})
 	animais(p,L)
 	m=null;for o in L:if m==null or o.q<m.q:m=o

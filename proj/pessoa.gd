@@ -58,18 +58,19 @@ func aljava(on:bool)->void:
 	if on==alj or pir:return
 	alj=on;sk.set_bone_pose_scale(22,Vector3.ONE*(1.0 if on else .0001));sk.set_bone_pose_scale(23,Vector3.ONE*(.0001 if on else 1.0));poe_fer()
 # a malha e a cor do que está na mão, na qualidade do corpo
+# o material é sempre o do corpo: um só para a ferramenta de quem está longe fazia a placa preparar outro programa no meio do jogo
 func poe_fer()->void:
 	if Q<0:return
 	var q=0 if longe else mini(Q,2)
 	if fer!="" and mf==null:mf=peca_()
 	if mf:
-		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=ms[0].material_override if not longe or pir else tinta(0,vis,slot);mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mf.visible=fer!="";if fer!="":mf.mesh=ferr(fer,q);mf.material_override=ms[0].material_override;mf.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ms[1].visible and not longe else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if alj and mA==null:mA=peca_()
 	if mA:
-		mA.visible=alj;if alj:mA.mesh=ferr("aljava",q);mA.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);mA.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mA.visible=alj;if alj:mA.mesh=ferr("aljava",q);mA.material_override=ms[0].material_override;mA.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if esc and me_==null:me_=peca_()
 	if me_:
-		me_.visible=esc;if esc:me_.mesh=ferr("escudo",q);me_.material_override=ms[0].material_override if not longe else tinta(0,vis,slot);me_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		me_.visible=esc;if esc:me_.mesh=ferr("escudo",q);me_.material_override=ms[0].material_override;me_.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 # quem leva algo balança menos esse braço e fecha a mão
 func braco(vel:float,f:float)->void:
 	if fo<0:return
@@ -185,6 +186,22 @@ static func tinta_pi(q:int,pi:int,fan:bool)->ShaderMaterial:
 func veste_pi(pi:int,q:int,lg:bool,fan:=false)->void:
 	var c="p%d%d%s%s"%[pi,q,lg,fan];if c==ch:return
 	ch=c;pir=pi;Q=q;longe=lg;var L=MC[_ap(pi,0)];ms[0].mesh=L if lg else MC[_ap(pi,q)];ms[1].mesh=L;ms[0].material_override=tinta_pi(mini(q,1) if lg else q,pi,fan);ms[1].material_override=load("res://g/sombra.tres");poe_fer()
+# ───────── a tripulação do Navio Mercante: o corpo de sempre com o traje (g/gente/t*.res, de ferramentas/tripulacao.js), que traz as peças a mais, o cabelo e, em "tira", o que sai do corpo (a mochila)
+static func junta_tr(q:String,f:int,k:int,tr:String)->ArrayMesh:
+	var B:Mesh=load("res://g/gente/t%s%d%d_%s.res"%[tr,f,k,q]);var A=arr("res://g/gente/%s%d.res"%[q,f]).duplicate();var E=B.surface_get_arrays(0);var n=A[Mesh.ARRAY_VERTEX].size();var ti={};for i in B.get_meta("tira"):ti[i]=1
+	var bx:PackedInt32Array=A[Mesh.ARRAY_INDEX];var x=PackedInt32Array();for i in range(0,bx.size(),3):if not ti.has(i/3):x.append(bx[i]);x.append(bx[i+1]);x.append(bx[i+2])
+	for v in E[Mesh.ARRAY_INDEX]:x.append(v+n)
+	for i in A.size():if i!=Mesh.ARRAY_INDEX and A[i]!=null and E[i]!=null:A[i]=A[i]+E[i]
+	A[Mesh.ARRAY_INDEX]=x;var m=ArrayMesh.new();m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if q=="2" else 0);return m
+static func tem_tr(q:String,f:int,k:int,tr:String)->bool:
+	if tr=="":return tem(q,f,k)
+	var c="t%s%s%d.%d"%[tr,q,f,k];if MC.has(c):return true
+	if not PD.has(c):PD[c]=WorkerThreadPool.add_task(func():_guarda.call_deferred(c,junta_tr(q,f,k,tr)))
+	return false
+func veste_tr(f:int,v:Array,s:int,q:int,lg:bool,tr:String)->void:
+	if tr=="":veste(f,v,s,q,lg);return
+	var c="t%s%d%s%d%d%s"%[tr,f,str(v),s,q,lg];if c==ch:return
+	ch=c;fem=f;vis=v;slot=s;Q=q;longe=lg;var L=MC["t%s%s%d.%d"%[tr,"L",f,v[2]]];ms[0].mesh=L if lg else MC["t%s%d%d.%d"%[tr,q,f,v[2]]];ms[1].mesh=L;ms[0].material_override=tinta(1 if lg and q>1 else q,v,s);ms[1].material_override=load("res://g/sombra.tres");poe_fer()
 func sombra(on:bool)->void:
 	if ms[1].visible!=on:ms[1].visible=on;poe_fer()
 var _q:Array[Quaternion]=[];var _h:=Vector3.ZERO

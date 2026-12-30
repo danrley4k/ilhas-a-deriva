@@ -93,7 +93,7 @@ func deque(x:float,z:float)->float:
 		elif absf(x-I.x)<p.w+.1 and z-I.z>p.z0-.1 and z-I.z<p.z1+.1:return p.y
 	return -99.0
 func no_pier(x:float,z:float)->bool:return deque(x,z)>-50.0
-func chao(x:float,z:float)->float:return maxf(alt(x,z),deque(x,z))
+func chao(x:float,z:float)->float:return maxf(maxf(alt(x,z),deque(x,z)),Mercante.piso(x,z))
 # o píer tem dois lados. Quem está com os pés na altura dele (ou acima) pisa nele; quem está mais baixo está embaixo, e a madeira é o teto. GROSSA: do piso até a parte de baixo das vigas
 const GROSSA=.18;const SOBE_P=.62
 func em_cima(x:float,z:float,y:float)->bool:return y>deque(x,z)-SOBE_P
@@ -146,9 +146,11 @@ func praia(x:float,z:float,d:float)->float:
 	if k>0.0:s=lerpf(minf(s,45.0),d/.3,k)
 	ps=s;return maxf(F,k)
 # altura da água num ponto. liso: sem a onda que quebra na praia
+# calmo: 1 com o Navio Mercante no mar. Em volta dele a onda do mar aberto some
+static var calmo:=0.0
 func onda(x:float,z:float,t:float,liso:=false)->float:
 	var d=-alt(x,z);var D=Vector2(x,z).distance_to(c);var mf=1.0-ss(MH*1.4,MH*1.9,D);var k=clampf(d/4.0,.12,1.0)*lerpf(.35,1.0,ss(-.2,1.6,d))*mf;var f1=1.0-ss(MH*.6,MH*.92,D)
-	var ws=praia(x,z,d);var s=ps;var ab=uma*ss(5,11.5,d)*sqrt(maxf(0.0,1.0-ws));var G=1.0+ab*(.5+.55*sin(x*.017+z*.013-t*.13));var y=0.0;var E=0.0;var qx=x;var qz=z
+	var ws=praia(x,z,d);var s=ps;var ab=uma*lerpf(1.0,ss(45,110,Vector2(x,z).length()),calmo)*ss(5,11.5,d)*sqrt(maxf(0.0,1.0-ws));var G=1.0+ab*(.5+.55*sin(x*.017+z*.013-t*.13));var y=0.0;var E=0.0;var qx=x;var qz=z
 	if ab>0.0:
 		var b0=x*.049+z*.049-t*.825;var b=b0-.28*sin(b0);var B=.80*ab*G;E=exp(1.5*sin(b)-1.5);var g=3.0*B*3.158*cos(b)*E*(1.0-.28*cos(b0));y=B*(E-.367)*2.105;qx-=g*.049;qz-=g*.049
 	# as mesmas de OND e TEM, uma por uma: em laço custava quase o dobro
