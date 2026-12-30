@@ -63,7 +63,9 @@ func recebe(t:String,d:Dictionary)->void:
 		"ez":
 			if pi:jogo.pi.avisa(pi,d)
 			else:ms.append(["ez",d])
-		"ef":if pi==null:ms.append(["ef",d])
+		"ef":
+			if pi==null:ms.append(["ef",d])
+			else:pi.efe=[Efeitos.EFB.get(str(d.k),0),float(d.s)]
 		"pj":
 			var M:Mundo=jogo.M;var c=M.chao(d.X,d.Z);d.cy=maxf(c,M.onda(d.X,d.Z,jogo.uT));if d.k=="bomba":d.al=M.alt(d.X,d.Z)
 			if pi:d.pi=[pi.y,pi.fl]
@@ -148,7 +150,7 @@ func volta(r:Dictionary)->void:
 		if not vi.has(id):
 			if tb[id].no:tb[id].no.queue_free();tb[id].so.queue_free()
 			tb.erase(id)
-	sac=r.get("sa");eventos(r.get("ev",[]));si=r.get("si",[]);if r.has("tr"):jogo.br.tremor=maxf(jogo.br.tremor,float(r.tr))
+	jogo.efx.bichos=r.get("ef",[]);sac=r.get("sa");eventos(r.get("ev",[]));si=r.get("si",[]);if r.has("tr"):jogo.br.tremor=maxf(jogo.br.tremor,float(r.tr))
 	voam(po.ex[1],int(r.j));vulto(r.get("vu"))
 var si:=[]      # os avisos em cima da cabeça de quem vai atacar: [x, y, z, tamanho, verde, azul]
 func eventos(ev:Array)->void:

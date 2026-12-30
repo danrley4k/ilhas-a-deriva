@@ -3,7 +3,7 @@ class_name Piratas extends Node3D
 const COD=5|1<<5;const BAQ=[1.05,.62,.84];const PULA=.62;const CABECA=.885
 var jogo;var l:={};var nav:={};var vq:=0;var solt:=[]
 class Pi extends RefCounted:
-	var id:=0;var i:=0;var k:=0;var n:=0;var pi:=1;var F:Dictionary;var x:=0.0;var y:=1e9;var z:=0.0;var yaw:=0.0;var tx:=0.0;var tz:=0.0;var ty:=0.0;var v:=0.0;var vs:=0.0;var hp:=100.0;var golpe:=-1.0;var dor:=0.0;var passo:=0.0;var cai:=0.0;var fl:=0;var ay:=0.0;var nb:=0;var nu:=0.0;var nw:=0.0
+	var efe=null;var id:=0;var i:=0;var k:=0;var n:=0;var pi:=1;var F:Dictionary;var x:=0.0;var y:=1e9;var z:=0.0;var yaw:=0.0;var tx:=0.0;var tz:=0.0;var ty:=0.0;var v:=0.0;var vs:=0.0;var hp:=100.0;var golpe:=-1.0;var dor:=0.0;var passo:=0.0;var cai:=0.0;var fl:=0;var ay:=0.0;var nb:=0;var nu:=0.0;var nw:=0.0
 	var lu=null;var lw:=0.0;var gh=null;var pu:=1.0;var pa:=Vector3.ZERO;var fan:=false;var p:Pessoa=null;var D:=0.0;var im:=false;var cb:=0;var sc:MeshInstance3D=null;var pt:MeshInstance3D=null;var ch:MeshInstance3D=null;var avT:=0.0;var avM:=1.0;var bv:=false;var bp:=Vector3.ZERO;var bw:=.95;var acum:=0.0;var nv:=0
 class Nav extends RefCounted:
 	var i;var co:=false;var so:=false;var b;var f:=0;var n:=0;var n0:=0;var sq:=0;var ab:=0.0;var s:=0.0;var pg=null;var tx:=0.0;var tz:=0.0;var ty:=0.0;var sub:=0.0;var na:=0;var af:=false

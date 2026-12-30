@@ -28,9 +28,11 @@ func risco(g:float,gn:String,p:Vector3,yaw:float,cor:=0)->void:
 	var es=gn=="estoca";var lu=gn.begins_with("lutaE") or gn.begins_with("lutaM");if not es and not lu and gn!="lenha":return
 	var v=int(gn.right(1)) if lu else 0;var b=Basis.from_euler(Vector3(.04 if es else .06,yaw,0.0 if es else .10 if v==1 else -1.42 if v==2 else -.42),EULER_ORDER_YXZ);if v==1:b.x=-b.x
 	ris.multimesh.set_instance_transform(n_,Transform3D(b,p+Vector3(0,1.22 if es else 1.12,0)));ris.multimesh.set_instance_custom_data(n_,Color(1.0 if es else 0.0,(g-.34)/.4,.5 if gn=="lenha" else 1.15 if cor else .95,cor));n_+=1
+# a cor do rastro de cada arma especial (CORR)
+const CORR={"espfogo":3,"martelof":3,"sabre":6,"arpao":4,"adaga":2,"machadog":5,"lancav":6,"lamina":7}
 func quadro(dt:float)->void:
-	n_=0;if jogo.golpe>=0 and not jogo.br.bordo and not jogo.nada:risco(jogo.golpe,jogo.co.gn,jogo.P.position,jogo.yaw)
-	for P in jogo.gt.l.values():if P.golpe>=0 and P.modo==0 and P.p and P.p.visible and P.dc<60:risco(P.golpe,P.gn,P.p.position,P.yaw)
+	n_=0;if jogo.golpe>=0 and not jogo.br.bordo and not jogo.nada:risco(jogo.golpe,jogo.co.gn,jogo.P.position,jogo.yaw,CORR.get(jogo.P.fer,0))
+	for P in jogo.gt.l.values():if P.golpe>=0 and P.modo==0 and P.p and P.p.visible and P.dc<60:risco(P.golpe,P.gn,P.p.position,P.yaw,CORR.get(P.p.fer,0))
 	for i in range(imp.size()-1,-1,-1):
 		var q=imp[i];q[3]+=dt/.26;if q[3]>=1:imp.remove_at(i);continue
 		if n_<NR:ris.multimesh.set_instance_transform(n_,Transform3D(Basis.IDENTITY,q[0]));ris.multimesh.set_instance_custom_data(n_,Color(2,q[3],q[1],q[2]));n_+=1

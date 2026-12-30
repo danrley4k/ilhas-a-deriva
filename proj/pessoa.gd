@@ -84,6 +84,7 @@ func aprimora(ml:String)->void:
 func ponta(frac:float)->Vector3:
 	var ab=ferr(fer,0).get_aabb();var p=ab.get_center();p.z=ab.position.z+ab.size.z*frac
 	return sk.global_transform*(sk.get_bone_global_pose(fo)*(SK.get_bind_pose(fo)*p))
+var efA=null      # o efeito vivo da arma (efeitos.gd): onde a ponta estava
 func tinta_mel()->Material:
 	var b=ms[0].material_override as ShaderMaterial;if b==null:return ms[0].material_override
 	if b!=melB or mel!=melN:melB=b;melN=mel;melM=b.duplicate();melM.set_shader_parameter("mel",float(mel))

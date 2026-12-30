@@ -429,6 +429,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Luz do aprimoramento (30/12, chat B).** A lâmina da arma aprimorada tem a cor do nível (+1 aço, +2 azul, +3 verde-água, +4 roxo, +5 dourado) com uma onda de luz, e a brasa da marreta e da espada de fogo pulsa (`sh/brilho.gdshaderinc`; `pessoa.aprimora` e `tinta_mel`; a marca do metal vai no alfa da cor, em `monta_fer.gd`). Marreta, espada de fogo e armas +5 soltam faíscas (`sente.faiscas`). Vale para a própria pessoa e para os outros. Visto aqui no computador nas três qualidades; não visto em celular.
 
+**Efeitos das armas especiais e coluna de luz (30/12, chat B).** `proj/efeitos.gd` (`main.efx`, o `efeArmas` do navegador) com `sh/efeito.gdshader`, **convertido do `mEfe` por `ferramentas/efeito_sh.py`** (mudou na `main`: rodar de novo, não editar o shader à mão): chama, água, gelo, raio, fantasma, fumaça e veneno nas 8 armas, o clarão e a poça de luz de noite, o mesmo nos bichos e piratas atingidos (mensagem `ef`; `js/feras.js` devolve `ef` com o lugar de cada um), a coluna de luz ao aprimorar e ao subir de nível, e o rastro do golpe na cor da arma (`luta.CORR`). Visto aqui no computador (8 armas de dia; de noite e na Leve algumas; lobo com fogo e veneno). **Não visto:** celular de verdade, pirata atingido, outro jogador com arma especial e o peso em aparelho fraco.
+
 ## 5b. Como publicar uma atualização
 
 ```
@@ -487,7 +489,6 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - A onda do mar aberto só some perto do meio do mapa quando o navio está lá (`Mundo.calmo`, `uMa.w`). Antes era sempre calmo.
 - A ferramenta na mão de quem está longe usa o material do corpo: o material próprio fazia a placa preparar seis programas no meio do jogo.
 - Testes: servidor com `NAVIO=3 NAVIO_FICA=900` (chega em 3 s); ensaios `mer1`, `mer2`, `programas_mercante`.
-- **Falta:** a coluna de luz ao dar certo na bigorna (`efeitoMel`) e os efeitos animados sobre a lâmina das armas especiais (`mEfe`, no navegador).
 
 ## 6. Como fazer sem reescrever o que não precisa
 

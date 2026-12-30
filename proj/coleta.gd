@@ -200,6 +200,7 @@ func _festa()->void:
 	if jogo.estado!="jogo" or jogo.br.bordo or jogo.br.pil!=null or jogo.nada:return
 	fes=0.0
 	var p:Vector3=jogo.pos;var q:=clampi(int(jogo.cfg.q),0,2);var ag=jogo.br.ag
+	jogo.efx.coluna(p,2.7,.62,3,1.5)
 	ag.solta(p.x,p.y+1.9,p.z,Color("ffd84d"),[10,20,34][q],{"e":.35,"f":2.6,"vy":3.4,"g":-5.5,"s":.034,"v":1.0});ag.solta(p.x,p.y+.3,p.z,Color("ffe9a0"),[5,10,16][q],{"e":.7,"f":.5,"vy":2.2,"g":-.4,"s":.024,"v":1.3})
 var cd:=0.0;var alvo=null;var gn:="soco";var gT:=.48;var bateu:=true;var soou:=true;var comb:=0;var tG:=-9.0;var sg=null
 const GOL={"madeira":"lenha","bordo":"lenha","pedra":"pedra","ferro":"pedra","ouro":"pedra","obsidiana":"pedra","fibra":"fruta"}

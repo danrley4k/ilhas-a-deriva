@@ -111,6 +111,7 @@ func efeito(d:Dictionary)->void:
 	var n=clampi(int(d.get("n",0)),1,5);var m=1.0 if jogo.cfg.q else .55;var ag=jogo.br.ag
 	if d.get("ok"):
 		var c=Color(["","ffe6ae","ffe6ae","7cc4ff","c98bff","ffc93c"][n])
+		jogo.efx.coluna(Vector3(x,y-.02,z),1.5+.32*n,.34+.05*n,0 if n<3 else n-2,1.5+.12*n)
 		ag.solta(x,y,z,Color("ffd36a"),roundi((26+n*7)*m),{"e":.07,"f":2.6,"vy":4.6,"g":-8.5,"s":.030,"v":1.1});ag.solta(x,y+.05,z,c,roundi((14+n*4)*m),{"e":.30,"f":.55,"vy":1.7,"g":.2,"s":.030,"v":1.5,"k":2});ag.solta(x,y,z,c,roundi(16*m),{"e":.05,"f":4.2,"vy":.5,"g":-1.5,"s":.026,"v":.45,"k":2})
 	else:
 		ag.solta(x,y+.06,z,Color("6a625c"),roundi(8*m)+2,{"e":.42,"f":1.1,"vy":.9,"g":.15,"s":.085,"v":1.6,"c":1.2});ag.solta(x,y+.10,z,Color("3d3734"),roundi(9*m)+1,{"e":.30,"f":.7,"vy":1.7,"g":-.35,"s":.075,"v":1.9,"c":1.3});ag.solta(x,y,z,Color("ff6a2a"),roundi(9*m),{"e":.05,"f":1.6,"vy":1.9,"g":-8,"s":.022,"v":.6});ag.solta(x,y,z,Color("5b636a"),roundi(6*m),{"e":.06,"f":1.8,"vy":2.2,"g":-10,"s":.030,"v":.9})
