@@ -1,10 +1,5 @@
 [
 {
-"n": "0.10.0",
-"d": "29/12",
-"t": "Agora dá para coletar: cortar árvores, quebrar pedras, pegar coisas do chão, abrir a mochila e os baús, comer e beber. As ferramentas aparecem na mão de todos."
-},
-{
 "n": "0.11.0",
 "d": "29/12",
 "t": "Agora dá para criar e construir no aplicativo: ferramentas, armas, roupas e móveis no botão do martelo; bancada, forja, carpinteiro, pedra, cozinha e bigorna; e o modo construir inteiro, com casa de até 3 andares, cercas, muralha e mudas. As ilhas também são montadas bem mais rápido ao entrar."
@@ -198,5 +193,10 @@
 "n": "0.48.0",
 "d": "30/12",
 "t": "Equipamento quebra de vez quando chega a zero e, ao morrer, pode cair junto com a mochila"
+},
+{
+"n": "0.49.0",
+"d": "30/12",
+"t": "Itens podem vir Boa, Ótima ou Perfeita, com bônus de dano, vida, corrida, coleta ou duração"
 }
 ]
