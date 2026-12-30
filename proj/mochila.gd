@@ -64,7 +64,7 @@ func monta()->void:
 	var jb=CX!=null and CX.get("m")!=null;var vO=casas_(outro(),0,int(CX.m) if jb else 0,outro_e())+sems(CX.get("sm") if CX else bs().s,0);var nO=0 if so_ else maxi(maxi(vO.size(),int(CX.m) if jb else 0),5)
 	var bai=H<=468;var pd=10.0 if pe else 14.0;var cab=38.0 if bai else 44.0;var PT=30.0;var qe=floorf(minf(44,(W-160)/4.6)) if pe else floorf(minf(44,(H-190)/3)) if bai else 56.0;var s0=lad_b(pe,bai);var bts=bot(jb)
 	var rod=(s0+8+8+26+(44 if bts.size() else 0)) if pe else 62.0
-	var ew=qe*3+10+18;var lw=minf(W,620.0 if pe else 1180.0)-pd*2;var lh=H-20-cab-rod-(qe*2+g+16+8 if pe else 0.0);var MX=44.0 if so_ and bai else 50.0 if so_ else 62.0;var me=null
+	var fig:bool=not pe and not bai and qe*4+PT+33<=H-20-cab-rod and minf(W,1180.0)-pd*2-(qe*2+132+36)>=420;var ew=qe*2+132+36 if fig else qe*3+10+18;var lw=minf(W,620.0 if pe else 1180.0)-pd*2;var lh=H-20-cab-rod-(qe*2+g+16+8 if pe else 0.0);var MX=44.0 if so_ and bai else 50.0 if so_ else 62.0;var me=null
 	for a in range(4,13):
 		for b in([a] if pe else range(2,13)):
 			if so_ and not pe and b>2:continue
@@ -74,7 +74,7 @@ func monta()->void:
 			else:s=minf(minf(MX,(lw-ew-20-36-(a-1)*g-(b-1)*g)/(a+b)),(lh-PT-9-(maxi(ra,rb)-1)*g)/maxi(ra,rb))
 			var v=s-(ra+rb)*.01-(0.0 if pe else absi(ra-rb)*.05 if nO else absi(ra-3)*.05);if me==null or v>me[0]:me=[v,maxf(22,floorf(s*2)/2),a,b,ra,rb]
 	var s=me[1];var wM=me[2]*s+(me[2]-1)*g+18;var wO=me[3]*s+(me[3]-1)*g+18 if nO else 0.0;var hM=PT+me[4]*(s+g)-g+9;var hO=PT+me[5]*(s+g)-g+9 if nO else 0.0
-	var w=(lw if pe else maxf(ew+10+wM+(10+wO if nO else 0.0),560.0))+pd*2;w=minf(w,W);var hE=qe*3+g*2+PT+9;var hc=qe*2+g+16+8+hM+(8+hO if nO else 0.0) if pe else maxf(hE,maxf(hM,hO));var h=20+cab+hc+rod;var ex=0.0;cx=Rect2((u.LW-w)/2,maxf(4,(u.LH-h)/2),w,h);var x=cx.position.x+pd;var y=cx.position.y+10;var L=w-pd*2
+	var w=(lw if pe else maxf(ew+10+wM+(10+wO if nO else 0.0),560.0))+pd*2;w=minf(w,W);var hE=qe*4+PT+33 if fig else qe*3+g*2+PT+9;var hc=qe*2+g+16+8+hM+(8+hO if nO else 0.0) if pe else maxf(hE,maxf(hM,hO));var h=20+cab+hc+rod;var ex=0.0;cx=Rect2((u.LW-w)/2,maxf(4,(u.LH-h)/2),w,h);var x=cx.position.x+pd;var y=cx.position.y+10;var L=w-pd*2
 	its.append({"tp":"tit","r":Rect2(x,y,L,cab),"t":"Mochila" if so_ else CX.n if CX else "Baú"});its.append({"tp":"x","r":Rect2(cx.end.x-pd-40,y,40,36),"f":fecha})
 	if not so_:
 		for i in 3:its.append({"tp":"q","t":str([1,5,20][i]),"on":quanto==[1,5,20][i],"r":Rect2(cx.end.x-pd-40-10-(3-i)*40,y+2,38,32),"f":func():quanto=[1,5,20][i];jogo.som("clique");monta()})
@@ -83,8 +83,13 @@ func monta()->void:
 	var rE=Rect2(x,y,L,qe*2+g+16) if pe else Rect2(x,y,ew,hc);its.append({"tp":"pnE","r":rE});var bx=rE.end.x-8-(qe*3+g*2) if pe else x+9;var by=y+8 if pe else y+PT
 	for i in 6:
 		var e=null;for z in ve:if Coleta.fam(z)==VES[i][0]:e=z
-		its.append({"tp":"ve","r":Rect2(bx+(i%3)*(qe+g),by+(i/3)*(qe+g),qe,qe),"e":e,"i":VES[i][1],"d":VES[i]})
-	its.append({"tp":"mao","r":Rect2(x+8,y+8,bx-x-8-g,qe*2+g) if pe else Rect2(x+9,by+2*(qe+g),qe*3+g*2,qe),"e":mE,"pe":pe})
+		its.append({"tp":"ve","r":Rect2(x+9+(i%2)*(qe+132+18),by+(i/2)*(qe+8),qe,qe) if fig else Rect2(bx+(i%3)*(qe+g),by+(i/3)*(qe+g),qe,qe),"e":e,"i":VES[i][1],"d":VES[i]})
+	# a foto: no meio das peças quando há altura; em pé, do lado esquerdo
+	var lf:=minf(86.0,bx-x-8-g-90) if pe else 0.0
+	if fig:its.append({"tp":"foto","r":Rect2(x+9+qe+9,by,132,qe*3+16)})
+	elif pe and lf>=60:its.append({"tp":"foto","r":Rect2(x+8,y+8,lf,qe*2+g),"d":"%d%%"%roundi(defesa()*100)})
+	else:lf=0.0
+	its.append({"tp":"mao","r":Rect2(x+8+(lf+g if lf>0 else 0.0),y+8,bx-x-8-g-(lf+g if lf>0 else 0.0),qe*2+g) if pe else Rect2(x+9,by+3*(qe+8),ew-18,qe) if fig else Rect2(x+9,by+2*(qe+g),qe*3+g*2,qe),"e":mE,"pe":pe})
 	if not pe:its.append({"tp":"rot","r":Rect2(x+9,y,ew-18,PT),"t":"Equipado","d":"%d%%"%roundi(defesa()*100)})
 	if pe:y+=qe*2+g+16+8
 	else:x+=ew+10
@@ -102,6 +107,11 @@ func monta()->void:
 	var by_=bb.end.y+26+4 if pe else y+10;var bx_=cx.get_center().x-(bw-10)/2 if pe else cx.end.x-pd-bw+10;for b in bts:var z=u.larg(u.fb,b.t,14)+24;its.append({"tp":"bt","t":b.t,"on":b.on,"fo":b.fo,"f":b.f,"r":Rect2(bx_,by_,z,38)});bx_+=z+10
 	its.append({"tp":"dz","r":Rect2(x,bb.end.y+3,L,24) if pe else Rect2(bb.end.x+12,y+4,cx.end.x-pd-bw-bb.end.x-20,54)});if men and op(men).is_empty():men=null
 	queue_redraw()
+	for o in its:
+		if o.tp=="foto":
+			if rt==null:rt=Retrato.new();rt.jogo=jogo;add_child(rt)
+			rt.pinta(int(o.r.size.x*u.esc),int(o.r.size.y*u.esc));break
+var rt:Retrato=null
 func lad_b(pe:bool,bai:bool)->float:return minf(46,(ui().LW-78)/5.0) if pe else 42.0 if bai else 46.0
 func usados_(q:Dictionary)->int:
 	var s=0;for k in q:s+=ceili(Coleta.n1(q[k])/20.0)
@@ -148,6 +158,10 @@ func _draw()->void:
 				if o.e:quad({"e":o.e,"l":1,"v":1},r)
 				else:u.caixa(self,r,Color("00161f",.30),r.size.x*.21,Color(1,1,1,.12),1.5);var k=r.size.x*.66;u.poe_ico(self,o.i,Rect2(c-Vector2(k,k)/2,Vector2(k,k)),.28)
 			"mao":mao(o,r)
+			"foto":
+				u.caixa(self,r,Color("0e4a5b"),13,Color(1,1,1,.18),1.5)
+				if rt:draw_texture_rect(rt.get_texture(),Rect2(r.position*u.esc,r.size*u.esc),false)
+				if o.has("d"):var z=u.larg(u.fb,o.d,11)+22;u.caixa(self,Rect2(r.position.x+4,r.position.y+4,z,17),Color("00161f",.65),8);u.poe_ico(self,"escudo",Rect2(r.position.x+7,r.position.y+6,13,13));u.texto(self,u.fb,Vector2(r.position.x+21,r.position.y+16.5),o.d,11,Color("ffe3ae"))
 			"bb":u.caixa(self,r,Color("00161f",.36),17)
 			"sl":var k=co().BAR[o.i];u.pinta_sl(self,r,k,o.i,k!=null and k!="" and co().segura(k));if dr and r.has_point(pE):u.caixa(self,r,Color(0,0,0,0),r.size.x*.27,AR,3)
 			"bt":u.caixa(self,r,(CO if o.fo else Color(1,1,1,.14)) if o.on else Color(1,1,1,.07),12);u.texto(self,u.fb,c+Vector2(-u.larg(u.fb,o.t,14)/2,5),o.t,14,Color(TX,1.0 if o.on else .45))

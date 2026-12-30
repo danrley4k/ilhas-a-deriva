@@ -419,6 +419,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Parede que cai (30/12, chat B).** `proj/desaba.gd`: quando os piratas acabam com uma peça da casa, ela se parte em blocos da cor do nível, que caem para fora, quicam, levantam poeira e somem uns 10 s depois; o que se apoiava nela cai junto (`dsb.confere` na mensagem `pc`). Os blocos são caixas lisas, sem a textura do navegador. Testado só forçando a pancada; não visto com piratas de verdade nem em celular.
 
+**Foto no painel Equipado (30/12, chat B).** `proj/retrato.gd` desenha a própria pessoa (roupa e o que tem na mão) em um SubViewport com luz fixa (`sh/pessoa_foto.gdshader`), só quando muda. Aparece no meio das peças no computador e em tela alta, ou do lado esquerdo com o celular em pé; com o celular deitado não (como no navegador). Visto na tela de computador e de celular em pé simulada; não visto em celular de verdade.
+
 ## 5b. Como publicar uma atualização
 
 ```
