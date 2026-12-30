@@ -107,7 +107,7 @@ func luz(ja:=false)->void:
 	nuv.visible=nb<.5 and not nvs.on
 	if ceu.material_override:ceu.material_override.set_shader_parameter("g_neb",nb)
 func pe_novo()->void:
-	var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true;mm.mesh=load("res://g/quad.res");mm.instance_count=24;mm.visible_instance_count=0;pe.multimesh=mm;mMan=load("res://g/mancha.tres");pe.material_override=mMan;pe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;pe.custom_aabb=AABB(Vector3(-2000,-50,-2000),Vector3(4000,200,4000));add_child(pe)
+	var mm=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true;mm.use_custom_data=true;mm.mesh=load("res://g/quad.res");mm.instance_count=32;mm.visible_instance_count=0;pe.multimesh=mm;mMan=load("res://g/mancha.tres");pe.material_override=mMan;pe.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;pe.custom_aabb=AABB(Vector3(-2000,-50,-2000),Vector3(4000,200,4000));add_child(pe)
 # missões: quantas estão prontas para receber, e o "3 de 10" que sobe quando uma anda
 var miT:=0;var misN:=0
 func mis_mudou(era:Dictionary)->void:
@@ -1049,6 +1049,11 @@ func pose(dt:float)->void:
 var incl:=[]
 func manchas()->void:
 	var mm=pe.multimesh;var n=0;var l=[]
+	# a terra que recebeu água do balde fica escura até secar
+	if vis==null:for o in pas.molhada():
+		if n>=8:break
+		if absf(o[0]-pos.x)>26 or absf(o[1]-pos.z)>26:continue
+		mm.set_instance_transform(n,Transform3D(Basis.IDENTITY,Vector3(o[0],M.alt(o[0],o[1])+.03,o[1])));mm.set_instance_color(n,Color(1,1,1,.75*minf(1,.25+o[2])));mm.set_instance_custom_data(n,Color(2.5,0,o[3],o[4]));n+=1
 	if not nada and vis==null and not br.bordo and br.pil==null and br.sb==null and br.aqui()==null:l.append(pos)
 	for p in gt.l.values():if p.p and p.p.visible and p.modo==0 and p.sb==null and p.cr==null and p.dc<(26 if sombra else 44):l.append(p.p.position)
 	# os animais: só o encosto dos pés

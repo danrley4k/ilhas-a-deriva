@@ -49,16 +49,18 @@ func da_agua()->ShaderMaterial:return pingos.material_override
 # ───────── o relógio da chuva (mundo.js) ─────────
 static func h(x:float,y:float)->float:
 	var v=sin(x*127.1+y*311.7)*43758.5453;return v-floorf(v)
+const CHOVE=.12      # a chance de cada pedaço de 8 minutos ser de chuva (chove, em mundo.js)
 static func chuva_em(t:float)->float:
 	var s=floorf(t/480.0);var k=t/480.0-s
-	if h(s*3.7+1.3,s*.91+5.1)>=.3:return 0.0
+	if h(s*3.7+1.3,s*.91+5.1)>=CHOVE:return 0.0
 	return (.6+.4*h(s+9.1,2.3))*Mundo.ss(0,.13,k)*Mundo.ss(1,.87,k)
 
 # o calor de agora, de 0 a 1 (calorEm, em mundo.js): de dia, em parte dos pedaços sem chuva
 var cal:=0.0;var calAv:=false
+var poc:=0.0      # quanto as poças da ilha em que se está ainda têm de água (g_tmp.w, no chão): valem depois que a chuva para
 static func calor_em(t:float)->float:
 	var s=floorf(t/480.0);var k=t/480.0-s
-	if h(s*3.7+1.3,s*.91+5.1)<.3 or h(s*2.9+4.7,s*1.3+8.8)>=.38:return 0.0
+	if h(s*3.7+1.3,s*.91+5.1)<CHOVE or h(s*2.9+4.7,s*1.3+8.8)>=.38:return 0.0
 	var d:float=Mundo.dia(t)
 	return (.7+.3*h(s+4.4,6.1))*Mundo.ss(0,.12,k)*Mundo.ss(1,.88,k)*Mundo.ss(.05,.16,d)*Mundo.ss(.6,.48,d)
 # quanto se está perto de uma ilha deste tipo (gelo ou vulcao)
@@ -112,7 +114,7 @@ func tempo(dt:float)->void:
 	var m:float=0.0 if fora else Mundo.ss(0,1,maxf(mo,0))
 	var ch:float=0.0 if neve>.2 or cinza>.2 else c
 	var arco:float=0.0 if fora else m*(1-Mundo.ss(.12,.65,nu))*Mundo.ss(.45,.85,jogo.dia.luz)
-	var a:=Vector4(m,m if int(jogo.cfg.q)>1 else 0.0,minf(1,ch*1.3),nu);var b:=Vector4(tp_,arco,ch,0)
+	var a:=Vector4(m,m if int(jogo.cfg.q)>1 else 0.0,minf(1,ch*1.3),nu);var np:float=0.0 if fora else jogo.pas.nivel();poc=move_toward(poc,.70+.30*np if np>0 else 0.0,dt*.25);var b:=Vector4(tp_,arco,ch,poc)
 	if (a-gA).length_squared()>.000004:gA=a;RenderingServer.global_shader_parameter_set("g_mol",a)
 	if (b-gB).length_squared()>.000004:gB=b;RenderingServer.global_shader_parameter_set("g_tmp",b)
 	# a força do mar: a chuva levanta um pouco, a tempestade muito. O barco e quem nada usam a mesma conta

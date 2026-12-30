@@ -1,7 +1,11 @@
 class_name Pasto extends Node3D
-# a grama que os animais comeram e as poças de chuva (servidor/pasto.js; poePasto e pastoG, em jogo.js). O mato some aos poucos (sem) e aparece uma mancha de terra que segue o chão, com a beirada enterrada
+# a grama que os animais comeram (servidor/pasto.js; poePasto e pastoG, em jogo.js). O mato some aos poucos (sem) e aparece uma mancha de terra que segue o chão, com a beirada enterrada
 var jogo
-var D:={}      # ilha → {"c": quadrado → quanto resta de grama, "p": [[x, z, água]…], "no": a malha}
+var D:={}      # ilha → {"c": quadrado → quanto resta de grama, "l": o nível das poças, "m": [[x, z, quanto está molhada]…], "no": a malha}
+# as poças em que os animais bebem são as da chuva, no desenho do chão. Quanto resta de água na ilha em que se está
+func nivel()->float:return float(D[jogo.area.i].l) if jogo.area!=null and D.has(jogo.area.i) else 0.0
+# a terra que recebeu água do balde fica escura até secar (main.manchas): [x, z, quanto, inclinação em x, em z]
+func molhada()->Array:return D[jogo.area.i].m if jogo.area!=null and D.has(jogo.area.i) else []
 func limpa()->void:
 	balde=false
 	for k in D:if D[k].no:D[k].no.queue_free()
@@ -12,22 +16,25 @@ func tem(I)->bool:return D.has(I.i) and not D[I.i].c.is_empty()
 func sem(I,x:float,z:float)->bool:
 	var v=D[I.i].c.get(quad(x,z));return v!=null and v<.2+.6*Clima.h(x*3.1,z*2.7)
 func poe(I,s)->void:
-	var era=D.get(I.i);var c:={};var p:=[]
+	var era=D.get(I.i);var c:={};var l:=0.0;var m:=[]
 	if s is Dictionary:
 		for e in s.get("c",[]):c[int(e[0])]=float(e[1])
-		p=s.get("p",[])
-	if era==null and c.is_empty() and p.is_empty():return
+		l=Coleta.n1(s.get("l",0.0))
+		if I.m!=null:for e in s.get("m",[]):var x:float=I.x+float(e[0]);var z:float=I.z+float(e[1]);m.append([x,z,float(e[2]),(jogo.M.alt(x+.7,z)-jogo.M.alt(x-.7,z))/1.4,(jogo.M.alt(x,z+.7)-jogo.M.alt(x,z-.7))/1.4])
+	if era==null and c.is_empty() and l<=0 and m.is_empty():return
 	var a:=Vector2(1e9,1e9);var b:=-a;var mu:bool=era!=null
 	for k in c.keys()+(era.c.keys() if mu else []):
 		if mu and is_equal_approx(era.c.get(k,1.0),c.get(k,1.0)):continue
 		var q:=Vector2((k/81-40)*3.0,(k%81-40)*3.0);a=a.min(q);b=b.max(q+Vector2(3,3))
+	# só mudou a água: a malha da terra continua a mesma
+	if mu and b.x<=a.x and era.no:era.l=l;era.m=m;return
 	if mu and era.no:era.no.queue_free()
-	D[I.i]={"c":c,"p":p,"no":null};if I.m==null:return
+	D[I.i]={"c":c,"l":l,"m":m,"no":null};if I.m==null:return
 	if b.x>a.x:jogo.cs.capim(I,Rect2(a,b-a))
-	var g=malha(I,c,p);if g==null:return
+	var g=malha(I,c);if g==null:return
 	var n:=MeshInstance3D.new();n.mesh=g;n.material_override=load("res://g/lambert_0.tres");n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;n.position=Vector3(I.x,-I.sink,I.z);n.visibility_range_end=130.0;add_child(n);D[I.i].no=n
 static func cor(c:Color)->Color:var k:=c.srgb_to_linear();return Color(sqrt(k.r/1.3),sqrt(k.g/1.3),sqrt(k.b/1.3))
-func malha(I,C:Dictionary,poc:Array):
+func malha(I,C:Dictionary):
 	var p:=PackedVector3Array();var n:=PackedVector3Array();var c:=PackedColorArray();var x:=PackedInt32Array();var V:={};var L:={}
 	var alto:=func(X:float,Z:float)->float:return I.altura(I.x+X,I.z+Z)
 	var ru:=func(X:float,Z:float)->float:
@@ -49,12 +56,6 @@ func malha(I,C:Dictionary,poc:Array):
 		for a in 3:for b in 3:
 			var q:=[pt.call(X+a,Z+b),pt.call(X+a+1,Z+b),pt.call(X+a+1,Z+b+1),pt.call(X+a,Z+b+1)]
 			if q[0][0] or q[1][0] or q[2][0] or q[3][0]:x.append_array([q[0][1],q[1][1],q[3][1],q[1][1],q[2][1],q[3][1]])
-	for e in poc:
-		var X:=float(e[0]);var Z:=float(e[1]);var R:=.45+.85*sqrt(float(e[2]));var o:int=bota.call(X,alto.call(X,Z)+.045,Z,Color("9fd0e2"))
-		for r in 2:for i in 14:
-			var a:=i/14.0*TAU;var q:=R*(1.12 if r else .86)*(1.0+.16*sin(a*2+X)+.10*sin(a*3+Z));var u:=X+cos(a)*q;var w:=Z+sin(a)*q
-			bota.call(u,alto.call(u,w)+(-.03 if r else .035),w,Color("5b4a33") if r else Color("7fb6cc"))
-		for i in 14:var a:=o+1+i;var b:=o+1+(i+1)%14;x.append_array([o,a,b,a,a+14,b,b,a+14,b+14])
 	if x.is_empty():return null
 	var A:=[];A.resize(Mesh.ARRAY_MAX);A[Mesh.ARRAY_VERTEX]=p;A[Mesh.ARRAY_NORMAL]=n;A[Mesh.ARRAY_COLOR]=c;A[Mesh.ARRAY_INDEX]=x;var g:=ArrayMesh.new();g.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A);return g
 # ───────── o painel do animal (desenhado por turma.gd)
@@ -69,21 +70,30 @@ var balde:=false;var bN:MeshInstance3D=null
 func encheu(d:Dictionary)->void:
 	balde=int(d.get("v",0))==1
 	if balde:jogo.ui.avisa("Balde cheio","Jogue a água na grama, na horta, nas árvores ou no cocho.",2.4)
-	elif not d.get("co"):
-		var p:Vector3=jogo.pos;jogo.br.ag.solta(p.x+sin(jogo.yaw)*.9,p.y+.5,p.z+cos(jogo.yaw)*.9,Color("8fd6ea"),16 if int(jogo.cfg.q)==0 else 34,{"f":2.6,"vy":1.6,"g":-9,"s":.045,"v":.7})
-func _balde()->ArrayMesh:
+func _balde(agua:bool)->ArrayMesh:
 	var p:=PackedVector3Array();var n:=PackedVector3Array();var c:=PackedColorArray()
 	var anel:=func(r0:float,y0:float,r1:float,y1:float,k:Color)->void:
 		for i in 12:
 			var a:=i/12.0*TAU;var b:=(i+1)/12.0*TAU;var A:=Vector3(cos(a)*r0,y0,sin(a)*r0);var B:=Vector3(cos(b)*r0,y0,sin(b)*r0);var C:=Vector3(cos(b)*r1,y1,sin(b)*r1);var E:=Vector3(cos(a)*r1,y1,sin(a)*r1)
 			var m:=Vector3.UP if is_equal_approx(y0,y1) else Vector3(cos((a+b)/2),.1,sin((a+b)/2)).normalized()
 			for v in[A,C,B,A,E,C] if (C-A).cross(B-A).dot(m)>0 else[A,B,C,A,C,E]:p.append(v);n.append(m);c.append(cor(k))
-	anel.call(.10,-.24,.135,-.02,Color("9a6538"));anel.call(.139,-.065,.143,-.035,Color("5d7f8e"));anel.call(.110,-.205,.115,-.175,Color("5d7f8e"));anel.call(.0,-.035,.128,-.035,Color("53c9dd"))
+	anel.call(.10,-.24,.135,-.02,Color("9a6538"));anel.call(.139,-.065,.143,-.035,Color("5d7f8e"));anel.call(.110,-.205,.115,-.175,Color("5d7f8e"));if agua:anel.call(.0,-.035,.128,-.035,Color("53c9dd"))
+	else:anel.call(.0,-.215,.105,-.215,Color("3d2818"))
 	var A_:=[];A_.resize(Mesh.ARRAY_MAX);A_[Mesh.ARRAY_VERTEX]=p;A_[Mesh.ARRAY_NORMAL]=n;A_[Mesh.ARRAY_COLOR]=c;var g:=ArrayMesh.new();g.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A_);return g
-func _process(_dt:float)->void:
-	var ve:bool=balde and jogo.estado=="jogo" and not jogo.nada and not jogo.br.bordo and jogo.P.visible
+# na mão enquanto está cheio, e no gesto de derramar (a tarefa "rega", em coleta.gd): vira para a frente e a água sai de uma vez
+var bG:=[];var tB:=0.0
+func _process(dt:float)->void:
+	var co:Coleta=jogo.co;var rg:bool=jogo.pega>=0 and co.tn=="rega"
+	var ve:bool=(balde and jogo.golpe<0 or rg) and jogo.estado=="jogo" and not jogo.nada and not jogo.br.bordo and jogo.P.visible
 	if not ve:
 		if bN:bN.visible=false
 		return
-	if bN==null:bN=MeshInstance3D.new();bN.mesh=_balde();bN.material_override=load("res://g/lambert_0.tres");add_child(bN)
-	var P:Pessoa=jogo.P;var h:Vector3=P.global_transform*(P.sk.transform*P.sk.get_bone_global_pose(30).origin);bN.global_position=h+Vector3(0,-.10,0);bN.visible=true
+	if bN==null:bG=[_balde(false),_balde(true)];bN=MeshInstance3D.new();bN.material_override=load("res://g/lambert_0.tres");add_child(bN)
+	var t:float=jogo.pega if rg else 0.0;var v:float=Mundo.ss(.16,.34,t)*(1-Mundo.ss(.76,.90,t)) if rg else 0.0;bN.mesh=bG[1 if not rg or t<.30 else 0]
+	var P:Pessoa=jogo.P;var h:Vector3=P.global_transform*(P.sk.transform*P.sk.get_bone_global_pose(30).origin);var f:=Vector3(sin(jogo.yaw),0,cos(jogo.yaw))
+	bN.global_transform=Transform3D(Basis.from_euler(Vector3(1.95*v,jogo.yaw,0),EULER_ORDER_YXZ),h+Vector3(0,-.10+.10*v,0)+f*.10*v);bN.visible=true
+	if rg and t>.26 and t<.62:
+		tB-=dt;if tB>0:return
+		var q:int=int(jogo.cfg.q);tB=.016 if q else .045;var ag=jogo.br.ag;var p:=bN.global_position+f*.16-Vector3(0,.04,0);var c:float=jogo.pos.y+.04;var l:=Vector3(f.z,0,-f.x)
+		for i in(5 if q else 3):var w:=(randf()-.5)*.8;ag.uma(p+l*w*.12,f*(1.2+randf()*1.1)+l*w-Vector3(0,.1+randf()*.4,0),Color("bfeaff" if randf()<.5 else "8fd6ea"),.026+randf()*.018,sqrt(maxf(.05,p.y-c)/4.6)*.98,-9.2,1)
+		ag.solta(p.x+f.x*.75,c+.03,p.z+f.z*.75,Color("d9f4ff"),3 if q else 1,{"e":.35,"f":.9,"vy":1.1,"g":-7,"s":.018,"v":.35,"k":1})

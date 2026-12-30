@@ -220,6 +220,7 @@ func veste(P:Pessoa)->void:
 		elif jogo.golpe>=0 or guard>0:n=ferG
 		elif mart>=0:n="martelo"
 		elif jogo.ct.on():n=""
+		elif jogo.pas.balde:n=""      # com o balde na mão, a arma fica guardada
 		elif esp=="arco":n="arco"
 		elif esp=="vara":n=""
 		elif jogo.pega<0:n=desenho(arma())
@@ -544,7 +545,7 @@ func tarefa(n:String,p,k:="")->void:
 		tY=jogo.M.chao_de(p.x,p.y,jogo.pos.y+.3)+.1
 		if n!="semeia":pegaEm={"x":p.x,"z":p.y,"r":.34 if n=="rega" else .5}
 	else:tY=jogo.pos.y+.1
-	if n in["rega","enche"]:jogo.cs.ob_.item("cantil",int(jogo.cfg.q))
+	if n=="enche":jogo.cs.ob_.item("cantil",int(jogo.cfg.q))
 	elif n=="semeia":jogo.cs.ob_.item(saco(k),int(jogo.cfg.q))
 	elif k!="":jogo.cs.ob_.item(k,int(jogo.cfg.q))
 # um botão que faz a tarefa n e depois f
@@ -559,7 +560,6 @@ func na_tarefa(P:Pessoa,dt:float)->void:
 	var pas=func(v:float)->bool:return t0<v and t>=v
 	var D:Vector3=P.sk.get_bone_global_pose(6)*Vector3(0,-.33,.03);var E:Vector3=P.sk.get_bone_global_pose(4)*Vector3(0,-.33,.03);var k="";var p=D;var s=0.0;var rx=0.0;var rz=0.0
 	match tn:
-		"rega":var v=Mundo.ss(.18,.32,t)*(1-Mundo.ss(.74,.84,t));k="cantil";s=.15*Mundo.ss(.02,.14,t)*(1-Mundo.ss(.86,.98,t));rx=1.75*v+.1
 		"enche":k="cantil";s=.15*Mundo.ss(.02,.12,t);rx=1.35*Mundo.ss(.16,.34,t)*(1-Mundo.ss(.62,.76,t))-.05
 		"assa":if t<.6:k=tk;s=.12*Mundo.ss(.02,.14,t)*(1-Mundo.ss(.54,.60,t));rx=-.2
 		"racao":var u=Mundo.ss(.46,.64,t);k=tk;s=.135*Mundo.ss(.02,.14,t)*(1-Mundo.ss(.58,.66,t));p=(D+E)*.5+Vector3(0,-.45*u*u,.05*u);rx=1.1*u-.15;rz=.3*u
@@ -567,12 +567,6 @@ func na_tarefa(P:Pessoa,dt:float)->void:
 	P.na_mao(jogo.cs.ob_.item(k,q) if k!="" and s>.001 else null,Casas.mt(q),s,p,rx,rz)
 	var Q=G*p;D=G*D
 	match tn:
-		"rega":
-			tO-=dt
-			if P.itm and P.itm.visible and Mundo.ss(.18,.32,t)*(1-Mundo.ss(.74,.84,t))>.55 and tO<0:
-				tO=.009 if ml else .024;var b=P.itm.mesh.get_aabb();var B=G*(P.itm.transform*Vector3(b.get_center().x,b.end.y,b.get_center().z));var r=func():return(randf()-.5)*.12
-				ag.uma(B,Vector3(fx.x*(.75+randf()*.25)+r.call(),-.35,fx.z*(.75+randf()*.25)+r.call()),Color("bfeaff"),.016 if ml else .018,sqrt(maxf(.05,B.y-tY)/4.6)*.95,-9.2,1)
-				if randf()<.22:ag.solta(B.x+fx.x*.34+(randf()-.5)*.18,tY+.03,B.z+fx.z*.34+(randf()-.5)*.18,Color("d9f4ff"),2,{"e":.05,"f":.6,"vy":.9,"g":-7,"s":.012,"v":.28,"k":1})
 		"enche":
 			if pas.call(.34) or pas.call(.46) or pas.call(.58) or t>.64 and t<.86 and randf()<(.5 if ml else .2):
 				var a=t<.62;ag.solta(D.x+fx.x*.05,D.y+(.06 if a else -.10),D.z+fx.z*.05,Color("cfeeff"),(6 if ml else 3) if a else 1,{"e":.05,"f":.5 if a else .08,"vy":.8 if a else -.2,"g":-7,"s":.013,"v":.4,"k":1})
@@ -643,7 +637,7 @@ func coisas(p:Vector3,no_b:bool)->Array:
 			elif d<2.1 and(I.altura(x,z)-I.sink>-1.2 if cava else I.sink<1.2):L.append({"q":d,"r":"Abrir","i":"bau","a":1.2,"p":lugar(x,z),"f":func():jogo.rd.manda({"a":"c","i":I.i,"c":c.i});jogo.som("abre");jogo.br.ag.solta(x,I.altura(x,z)-I.sink+.9,z,Color("ffd35c"),14,{"vy":4})})
 		var lg=I.lg.get("chuva");if lg:
 			var x=I.x+float(lg[0]);var z=I.z+float(lg[1]);var d=Vector2(x-p.x,z-p.z).length()
-			if d<2.6 and absf(float(lg[3])-I.sink-p.y)<2.6:L.append({"q":d,"r":"Beber","i":"sede","a":1.8,"p":lugar(x,z),"f":com("enche" if I.i==jogo.minha and F().get("cantil") and conta("cantil")<int(T.GOLES) else "cuia",x,z,func():jogo.rd.manda({"a":"ag"});jogo.som("agua"))})
+			if d<2.6 and absf(float(lg[3])-I.sink-p.y)<2.6:L.append({"q":d,"r":"Beber","i":"sede","a":1.8,"p":lugar(x,z),"f":com("enche" if F().get("cantil") else "cuia",x,z,func():jogo.rd.manda({"a":"ag"});jogo.som("agua"))})
 		if jogo.area==I:
 			if leva()==null:horta(I,p,L)
 			for o in I.co:

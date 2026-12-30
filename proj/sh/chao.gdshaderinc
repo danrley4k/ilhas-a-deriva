@@ -128,10 +128,12 @@ void fragment(){
 	vec3 up=VIEW_MATRIX[1].xyz;vE=vec3(0.0);vH=dot(NORMAL,up);vD=-VERTEX.z;
 #if BIO!=1
 	// chão molhado: a areia e a terra escurecem mais que a grama. Da Média para cima, poças rasas no que é plano, que refletem o céu e abrem anéis com os pingos
-	if(g_mol.x>0.004){mediump float w=g_mol.x*(1.0-mo);dc*=mix(vec3(1.0),mix(vec3(0.60,0.565,0.55),vec3(0.74,0.76,0.78),wG),w);
+	// g_tmp.w: a água que ainda resta nas poças da ilha em que se está (clima.gd)
+	mediump float mP=max(g_mol.x,g_tmp.w);
+	if(mP>0.004){mediump float w=g_mol.x*(1.0-mo);dc*=mix(vec3(1.0),mix(vec3(0.60,0.565,0.55),vec3(0.74,0.76,0.78),wG),w);
 #if QL>0
 		mediump float po=0.0,pl=smoothstep(0.972,0.992,dot(normalize(n0_),up))*smoothstep(0.40,0.60,vY)*(1.0-smoothstep(38.0,60.0,ds));
-		if(pl>0.001){float z=texture(uN,vec2(vG.x*0.8+vG.y*0.6,vG.y*0.8-vG.x*0.6)*0.041+0.21+(texture(uN,vG*0.019+0.6).rg-0.5)*0.13).a+(texture(uN,vG*0.21).a-0.5)*0.07+(gr.g-0.5)*0.06-(1.0-wG)*0.05;po=smoothstep(0.0,0.06,g_mol.x*0.335-z)*pl;}
+		if(pl>0.001){float z=texture(uN,vec2(vG.x*0.8+vG.y*0.6,vG.y*0.8-vG.x*0.6)*0.041+0.21+(texture(uN,vG*0.019+0.6).rg-0.5)*0.13).a+(texture(uN,vG*0.21).a-0.5)*0.07+(gr.g-0.5)*0.06-(1.0-wG)*0.05;po=smoothstep(0.0,0.06,mP*0.335-z)*pl;}
 		if(po>0.003){vec3 nw=up,an=vec3(0.0);
 #if QL==2
 			if(g_tmp.z>0.02&&ds<22.0){an=(anelC(vG*3.1,uT*1.6)+anelC(vG*4.3+7.7,uT*1.9))*g_tmp.z*(1.0-smoothstep(12.0,22.0,ds));nw=normalize(up+(VIEW_MATRIX*vec4(an.x,0.0,an.y,0.0)).xyz*0.55);}
@@ -142,6 +144,8 @@ void fragment(){
 #if QL==2
 		{float f=1.0-max(dot(NORMAL,VIEW),0.0);f*=f;vE+=mix(HOR,TOP,0.35)*w*(0.02+0.30*f*f)*mix(1.0,0.35,wG)*(1.0-po);}
 #endif
+#else
+		if(g_tmp.w>0.004&&ds<42.0){mediump float po=smoothstep(0.0,0.05,g_tmp.w*0.335-texture(uN,vec2(vG.x*0.8+vG.y*0.6,vG.y*0.8-vG.x*0.6)*0.041+0.21).a)*smoothstep(0.972,0.992,dot(normalize(n0_),up))*smoothstep(0.40,0.60,vY)*(1.0-smoothstep(28.0,42.0,ds));dc*=1.0-po*0.62;vE+=HOR*0.26*po;}
 #endif
 	}
 #endif
