@@ -399,7 +399,7 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - `proj/socorro.gd` (`main.so`): o estado de quem caiu (mensagem `tb`), a ação "Levantar", o painel embaixo com o tempo e o botão "Desistir", e as poses. As poses vêm do navegador (`ferramentas/gd/pose9.js` → `g/pose.json`: `cai`, `ferido`, `levanta1/2`, `ajuda1/2`).
 - Não mudou nada no servidor: a regra já era dele (`servidor/tombo.js`).
 - **Não testado:** o botão "Desistir", o tempo acabar, a tela com o celular em pé, e nada disso em celular (o dono mandou publicar sem esperar o teste).
-- Não portado: a animação de queda na hora de morrer e a arma deitada nas costas.
+- A queda ao morrer veio depois (`queda.gd`, abaixo). Falta só a ferramenta na mão de quem está caído ficar deitada junto do corpo (`deitaArma` do navegador).
 
 **Farol por dentro (30/12, chat B).** Antes o farol do app (nível 2 em diante) era um cilindro fechado. Agora dá para entrar pela porta, subir e descer a escada em caracol e sair lá em cima, como no navegador (`proj/farol.gd`; as peças vêm de `torre()` pelo `app_obra`). Visto só no computador, no farol de nível 3, na Leve e na Alta: subir, descer, parede por fora e beirada de cima. **Não visto:** celular (em pé e deitado), Ultra, faróis de nível 2, 4 e 5, de noite e outro jogador dentro do farol. Chove lá dentro, igual no navegador.
 
@@ -422,6 +422,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 **Foto no painel Equipado (30/12, chat B).** `proj/retrato.gd` desenha a própria pessoa (roupa e o que tem na mão) em um SubViewport com luz fixa (`sh/pessoa_foto.gdshader`), só quando muda. Aparece no meio das peças no computador e em tela alta, ou do lado esquerdo com o celular em pé; com o celular deitado não (como no navegador). Visto na tela de computador e de celular em pé simulada; não visto em celular de verdade.
 
 **A queda ao morrer (30/12, chat B).** `proj/queda.gd`: o boneco tomba onde estava, o aviso "Você não voltou" aparece aos poucos e só então a pessoa vai para casa (o `tp` do servidor fica guardado). Não cai na própria ilha, no barco nem na água, como no navegador. Testado aqui imitando a mensagem do servidor, com a tela de celular em pé; não visto morrendo de verdade nem em celular.
+
+**Piratas em terra vistos de perto (30/12, chat B).** Criados à mão no servidor de teste: o esqueleto e o capitão aparecem certos, com a arma e a barra de vida. O ataque inteiro (balsa chegando e quebrando a casa) continua sem ter sido visto de perto.
 
 ## 5b. Como publicar uma atualização
 
