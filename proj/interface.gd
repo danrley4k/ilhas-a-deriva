@@ -10,7 +10,7 @@ const FIXO=["bolsa","auB","onJ","bInt"]
 var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=0;var fP:=0;var tP:=0.0
 func _ready()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;ch.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
-	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(jogo.mp);add_child(jogo.tu);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;jogo.so.jogo=jogo;add_child(nomes);add_child(pai);add_child(jogo.mp);add_child(jogo.tu);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(jogo.so);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
 	tl=m;falas=[];ch.fecha();ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
@@ -155,13 +155,13 @@ func _pinta()->void:
 	if jogo.vis!=null or jogo.mo.ab or jogo.cr.ab or jogo.mp.ab:return
 	_vida();rT=_tempo();var n=maxi(jogo.rd.on,1);var t="%d jogando"%n;var o=E.onJ.r;var w=larg(fb,t,13)+34;var x0=E.vida.r.end.x+6;var x1=E.menuB.r.position.x-6;if w>x1-x0:t=str(n);w=larg(fb,t,13)+34
 	var b=Rect2(clampf(LW/2-w/2,x0,maxf(x0,x1-w)),o.position.y,w,22);rO=b;caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
-	var ob_:bool=jogo.ct.on();for k in(["menuB","joy"] if ob_ else["menuB","misB","chatB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):
+	var ob_:bool=jogo.ct.on();for k in(["menuB","chatB"] if jogo.so.caido() else["menuB","joy"] if ob_ else["menuB","misB","chatB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):
 		if k=="bBate":pinta_bate()
 		else:_quad(k,.92 if aperta==k else 1.0)
 	if jogo.nova!="":var z=(E.menuB.r.position+Vector2(E.menuB.r.size.x-5,5))*esc;pai.draw_circle(z,6.5*esc,Color.WHITE);pai.draw_circle(z,5*esc,Color("f0693f"))
 	if not ob_ and jogo.tu.PED.size():num_bola(Vector2(E.chatB.r.end.x-3,E.chatB.r.position.y+3),str(jogo.tu.PED.size()))
 	if not ob_ and jogo.misN>0:num_bola(Vector2(E.misB.r.end.x-3,E.misB.r.position.y+3),str(jogo.misN))
-	if not ob_:pinta_ac();pinta_barra(pai)
+	if not ob_ and not jogo.so.caido():pinta_ac();pinta_barra(pai)
 	pinta_ganhos();_pir()
 	if E.has("bola"):
 		var e=E.bola;pai.draw_texture_rect_region(tex,Rect2((e.c.position+Vector2(joy.x,-joy.y)*36.0)*esc,e.c.size*esc),e.a)
@@ -446,7 +446,9 @@ func _abaixa(id:int,q:Vector2)->void:
 	if jogo.mp.ab:ded[id]={"p":p,"k":"mp","m":0.0};jogo.mp.toca(p);return
 	var ht=jogo.tu.acha(p);if ht!=null:ded[id]={"p":p,"k":"tu","m":0.0,"h":ht};return
 	if ch.dentro(p):ded[id]={"p":p,"k":"ch","m":0.0};return
-	var k=_acha(p);ded[id]={"p":p,"k":k,"m":0.0};if k!="" and k!="joy":aperta=k;pai.queue_redraw()
+	var k=_acha(p)
+	if jogo.so.caido() and not k in["menuB","chatB","med"]:ded[id]={"p":p,"k":"nada" if jogo.so.toque(p) else "","m":99.0};return
+	ded[id]={"p":p,"k":k,"m":0.0};if k!="" and k!="joy":aperta=k;pai.queue_redraw()
 	if k=="joy":_joy(p)
 	elif k=="bPula":pula=true
 	elif k=="bBate":
@@ -572,6 +574,7 @@ func _input(e:InputEvent)->void:
 		if ch.aberta:
 			if e.physical_keycode==KEY_ESCAPE:ch.fecha();return
 			if ch.escreve():return
+		if tl=="jogo" and jogo.so.caido() and not e.physical_keycode in[KEY_ENTER,KEY_KP_ENTER,KEY_ESCAPE]:return
 		if tl=="jogo" and e.physical_keycode in[KEY_ENTER,KEY_KP_ENTER]:
 			if ch.aberta:ch.campo.grab_focus()
 			else:ch.abre()

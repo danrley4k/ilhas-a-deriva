@@ -395,6 +395,12 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Menu: a aba não trocava na tela (30/12, chat B).** O dono viu no celular. O toque escolhia, mas `painel.gd sobe()` não remontava o menu: agora chama `monta()` depois de toda opção tocada. Conferido no computador com toque de mentira; não visto em celular.
 
+**Caído e socorro (30/12, chat B).** Conferido no computador nos dois sentidos (o amigo me levanta e eu levanto o amigo).
+- `proj/socorro.gd` (`main.so`): o estado de quem caiu (mensagem `tb`), a ação "Levantar", o painel embaixo com o tempo e o botão "Desistir", e as poses. As poses vêm do navegador (`ferramentas/gd/pose9.js` → `g/pose.json`: `cai`, `ferido`, `levanta1/2`, `ajuda1/2`).
+- Não mudou nada no servidor: a regra já era dele (`servidor/tombo.js`).
+- **Não testado:** o botão "Desistir", o tempo acabar, a tela com o celular em pé, e nada disso em celular (o dono mandou publicar sem esperar o teste).
+- Não portado: a animação de queda na hora de morrer e a arma deitada nas costas.
+
 ## 5b. Como publicar uma atualização
 
 ```

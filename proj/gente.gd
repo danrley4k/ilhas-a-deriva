@@ -113,12 +113,13 @@ func quadro(dt:float)->void:
 			if cr!=null or bh!=null:y=M.onda(P.x,P.z,t)+(float(bh[0]) if bh!=null else .5)
 			else:y=maxf(P.y,M.chao_de(P.x,P.z,P.y+.3)-.4) if M.viz.size() else P.y
 			var av=0.0;if P.golpe>=0 and P.no:av=clampf(Vector2(P.no.x-P.x,P.no.z-P.z).length()-(.98+P.no.r*.4 if P.gn=="lenha" else P.no.r*.84+1.2 if P.gn=="pedra" else P.no.r*.75+.62),-.3,.95)*Mundo.ss(.04,.42,P.golpe)*(1-Mundo.ss(.68,1,P.golpe))
-			P.p.position=Vector3(P.x+sin(P.yaw)*av,y,P.z+cos(P.yaw)*av);P.p.basis=Basis(Vector3.UP,P.yaw);var nm=(P.gf if P.gu>0 else na_mao(P)) if P.dc<70 and not jogo.cn.arts.has(P.id) else "";P.p.mao(nm,P.f&1024>0 and P.dc<70 and nm!="arco");P.p.aljava(P.f&8>0 and P.dc<70);if P.p.fo==17:P.p.corda(P.golpe if P.gn=="arco" else -1.0,false)
+			P.p.position=Vector3(P.x+sin(P.yaw)*av,y,P.z+cos(P.yaw)*av);P.p.basis=Basis(Vector3.UP,P.yaw);var nm=(P.gf if P.gu>0 else na_mao(P)) if P.dc<70 and not jogo.cn.arts.has(P.id) and not jogo.so.ocupa(P.id) else "";P.p.mao(nm,P.f&1024>0 and P.dc<70 and nm!="arco");P.p.aljava(P.f&8>0 and P.dc<70);if P.p.fo==17:P.p.corda(P.golpe if P.gn=="arco" else -1.0,false)
 			if P.po and leme_de(P)==null:
 				var ar=(bool(bh[1]) if bh.size()>1 else false) if bh!=null else cr==null and P.y-M.chao_de(P.x,P.z,P.y+.3)>.3 and M.chao(P.x,P.z)>-5.0;P.p.passada(P.vel,P.passo,t,P.vy,ar)
 				if P.golpe>=0:P.p.gesto(P.gn,P.golpe,P.vel)
 				elif jogo.psc.os.has(P.id):var o=jogo.psc.os[P.id];jogo.psc.gesto(P.p,o.c,o.fis,P.vel)
 				P.mv=jogo.cn.pose(P.p,P.id)
+				jogo.so.pose(P.p,P.id)
 				P.p.poe(firme(40.0,P.k))
 		P.alto=P.p.position+Vector3(0,2.32,0) if P.modo!=2 else Vector3(P.x,M.onda(P.x,P.z,t)-1.45+2.32,P.z)
 	jogo.br.leva();carona(dt)
