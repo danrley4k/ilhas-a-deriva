@@ -1,12 +1,12 @@
 {
- "n": 542,
- "nome": "0.25.0",
+ "n": 543,
+ "nome": "0.26.0",
  "base": 5,
- "arq": "pacotes/542.pck",
- "tam": 19713428,
- "sha": "aa0f30866a2e2e3c174e1d80bb1825f3fe71196508f6a15e75e676bd3aac912f",
- "ass": "iqNdbbBpWByNNPcReasHvri9KFQL92pVGMgf6lXzmKdTI8fzR6qViThhCFt6SGDPZ7QCdmQsA6OjbpyWqL0nMpwDX9fnS6AMQKyvzqhfVEdis5EjYwBuN/6X/Xbu486sM3QIiqwhEBsxaaJ2e9xnWFUVzkzihOcTFNlS7SMilmRPq790St26yQrsMIPXj7F0VNQqyiAsRdQxsAL/JXiVVUfQSR3U8X8MjI8E1Rzig6FAkg3mOEIq5qvbkWH47VQAI6Jig+Xpjvg8a1dKvVFASvlCW8jjDQJ3tgaN+KTBSB9q7F7fu/DNEu5h4O82HTcYnbESXwMLXQmzF2oeYmUc7w==",
+ "arq": "pacotes/543.pck",
+ "tam": 19719520,
+ "sha": "97c3c0fd985731729b7c4f0afe349d95b858cb731f677c8ab45ec7a120923804",
+ "ass": "k30CdRGAZiY9hGHHMj4ctXi7aC7V42kD5InwBieNSKvOuYNqd/CMlQDq85xflARY3eEt7ASMEBb2JtZICidTVRz2xqqqu8KTMaE+V/I2DMqlwLwhqg+fsziOdu+ucBBQphEaUPu/s9yWfhc0NNZCLtdG8cLwRNtraFZDxGxYyJfnzBCANOax4PKGAAg6RgIy46q0z3XU2BXLE0VDN2S2GxJEhvuEojF6E8V83TkcYfiX4opNBc3lOdIqbZHGzhaVJRiKSRPLJRmU8AbioqGs/dnQwl6bXZFV3F9aa0nofOIDxpuyQpW+XB+ETrpkR17/yV+f9oRA40H/utS48/4YFw==",
  "p": 74,
  "livre": true,
- "txt": "Agora dá para entrar no farol (nível 2 em diante), subir a escada em caracol e ver a ilha lá do alto."
+ "txt": "Agora dá para arrombar o baú dos outros: na ilha, no barco e na balsa dos piratas."
 }
