@@ -5,7 +5,7 @@
 const M = require('../public/mundo.js'), { cabe, mascara } = require('./contas.js');
 const { hypot, atan2, sin, cos, PI, min, max, abs, floor, random } = Math, r2 = v => Math.round(v * 100) / 100, CASAS = M.CASAS;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
-const CACA = 2, ESPERA = 3600e3;      // quantos animais de uma pessoa os outros conseguem matar até ela ter uma trégua, e de quanto tempo é a trégua com ela jogando (fora do jogo, 8 vezes mais)
+const CACA = 4, ESPERA = 3600e3;      // quantos animais de uma pessoa os outros conseguem matar até ela ter uma trégua, e de quanto tempo é a trégua com ela jogando (fora do jogo, 8 vezes mais)
 const cascoJ = j => M.cascoDe(j.conta.feitos), nome = a => (M.GADO[a.k].o === 'a' ? 'a ' : 'o ') + M.GADO[a.k].n, Nome = a => { const n = nome(a); return n[0].toUpperCase() + n.slice(1); };
 const dentro = (jg, yaw, x, z) => { const dx = x - jg[0], dz = z - jg[1], s = sin(yaw), c = cos(yaw); return [dx * c - dz * s, dx * s + dz * c]; }, fora = (jg, yaw, u, w) => { const s = sin(yaw), c = cos(yaw); return [jg[0] + u * c + w * s, jg[1] - u * s + w * c]; };
 const FOCINHO = [.38, .92, 1, .95, 1.3, .4, .38];      // do meio do corpo até a ponta do focinho: galinha, porco, cabra, ovelha, vaca, pato e coelho
@@ -180,7 +180,7 @@ module.exports = {
     const c = j.conta, o = this.donoG(a), ag = Date.now(), nao = (x, y) => { if (ag - (j.avG || 0) > 1500) { j.avG = ag; manda(j, { t: 'av', a: x, b: y }); } return false; }; if (!o || o === c.dc) return true; const n = nome(a);
     if (this.jogo.noGrupo(c, o)) return nao('É de ' + o.n, 'Vocês estão no mesmo grupo.'); if (this.jogo.contas.saoAmigos(c, o)) return nao('É de ' + o.n, 'Vocês são amigos.');
     if (c.xp < M.INICIANTE || o.xp < M.INICIANTE) return nao(c.xp < M.INICIANTE ? 'Você ainda é iniciante' : o.n + ' é iniciante', 'Cace nas ilhas do tesouro.'); if (this.escudoPara(c, o, ag)) return nao('Ilha com escudo', `${n[0].toUpperCase() + n.slice(1)} está sob proteção.`);
-    if (o.abate && o.abate[1] > ag && o.abate[0] >= CACA) return nao('Os animais daqui estão protegidos', `${o.n} já perdeu ${CACA}. Volte em ${this.tempo(o.abate[1] - ag)}.`); this.atacou(j, o); return true;
+    const jaL = this.gado.filter(q => q.jp && q.dono === o.id && q !== a && (this.js.get(q.jp) || {}).conta && this.js.get(q.jp).conta.dc !== o).length; if ((o.abate && o.abate[1] > ag ? o.abate[0] : 0) + jaL >= CACA) return nao('Os animais daqui estão protegidos', `${o.n} já perdeu ${CACA}. ${o.abate && o.abate[1] > ag ? `Volte em ${this.tempo(o.abate[1] - ag)}.` : ''}`); this.atacou(j, o); return true;
   },
   // dano em um animal. j: quem bateu (nulo se foi um pirata); x, z: de onde veio o golpe
   fereGado(j, a, dano, x, z, il) {
@@ -218,7 +218,7 @@ module.exports = {
     if (d.a === 'gp' || d.a === 'gl') {
       const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || hypot(a.x - j.x, a.z - j.z) > 5) return;
       if (d.a === 'gl') { const k = M.GADO[a.k].res, n = min(this.leiteDe(a), cabe(c, k)); if (a.dono !== c.dc.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = n < this.leiteDe(a) ? a.p + n * TEMPO(a) : Date.now(); this.da(j, { [k]: n }); this.colheu(j, { [k]: n }); this.mudou(j); this.salvaGado(c); return; }
-      if (!a.mas && !(c.inv.corda > 0)) return nao('Falta corda', 'Faça em Criar, com 8 fibras. Cada animal usa uma.'); if (meu && a.mas) return nao('Solte ou prenda o que você está levando'); if (meus.length >= PUXA) return nao(`Você já leva ${PUXA} animais`); if (!this.crescido(a)) return nao('Ainda é filhote', 'Espere crescer para levar.'); const roubo = a.dono && a.dono !== c.dc.id; if (roubo && meu) return nao('Um roubo de cada vez', 'Leve primeiro o que você já puxa.'); if (roubo && (a.mas || !this.podeCacar(j, a))) return;
+      if (!a.mas && !(c.inv.corda > 0)) return nao('Falta corda', 'Faça em Criar, com 8 fibras. Cada animal usa uma.'); if (meu && a.mas) return nao('Solte ou prenda o que você está levando'); if (meus.length >= PUXA) return nao(`Você já leva ${PUXA} animais`); if (!this.crescido(a)) return nao('Ainda é filhote', 'Espere crescer para levar.'); const roubo = a.dono && a.dono !== c.dc.id; if (roubo && (a.mas || !this.podeCacar(j, a))) return;
       if (a.mas) { const R = this.jangadaDe(j); if (!R || R.k.id !== a.jan) return; const k = this.js.get(a.jan); a.mas = null; a.lug = undefined; a.jp = j.id; if (k) this.salvaGado(k.conta); return; }
       a.jp = j.id; a.foge = 0; a.cd = 1; c.inv.corda--; this.mudou(j); if (roubo) { this.avisaRoubo(j, a); nao('Leve ' + nome(a) + ' embora', M.GADO[a.k].o === 'a' ? 'Presa no seu barco, ela passa a ser sua.' : 'Preso no seu barco, ele passa a ser seu.'); this.salvaGado(this.jogo.contas.m.get(a.dono)); } else if (a.dono) this.salvaGado(c); return;
     }

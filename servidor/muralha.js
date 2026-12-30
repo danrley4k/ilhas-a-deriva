@@ -3,7 +3,7 @@
    Na conta do dono da ilha: c.mu = { trecho: [material, portão, vida em %, 1 se foi de graça, altura, 1 se pagou o preço novo (de 30/12)] }, os que estão de pé; c.mq = { trecho: [material, portão, de graça, altura] }, os que caíram e podem ser levantados de novo.
    Pedidos: mw levanta ou melhora um trecho { s, v: material, g: portão, h: altura } · mwt a volta toda, com o que der para pagar { v, h } · mwx tira { s } · mwc conserta tudo · mwb bate nele { i: ilha, s, w: arma }.
    Quem quebra: qualquer pessoa que poderia saquear a ilha (podeMurar), com qualquer arma, flecha ou canhão, com o dono no jogo ou não. Os piratas também (bateMuroP). Com escudo, ninguém.
-   Portão: abre para o dono, quem mora junto, os amigos e o grupo que chegam perto (passoPortoes), e para qualquer um que chega nele por dentro, para ninguém ficar preso. Aberto, passa quem quiser. Uma volta fechada tem sempre pelo menos um.
+   Portão: abre para o dono, quem mora junto e o grupo que chegam perto (passoPortoes), e para qualquer um que chega nele por dentro, para ninguém ficar preso. Mesmo aberto, quem é de fora não entra (barraMuro). Uma volta fechada tem sempre pelo menos um.
    Ninguém atravessa um trecho de pé: a tela segura, e o servidor confere (barraMuro, na posição). Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { mascara } = require('./contas.js');
 const { hypot, max, ceil, round } = Math, r2 = v => round(v * 100) / 100, N = M.MURO.N, CASAS = M.CASAS, ESPERA = 10e3;      // ESPERA: quanto tempo depois de um golpe o trecho pode ser consertado ou levantado
@@ -52,7 +52,7 @@ module.exports = {
   // j pode bater na muralha de il? Devolve ['título', 'texto'] com o motivo, ou null se pode
   podeMurar(j, il) {
     const a = j.conta, b = il.conta, ag = Date.now(); if (!b || b === a.dc) return ['', '']; if (a.xp < M.INICIANTE) return ['Você ainda é iniciante', `Junte ${M.INICIANTE} de experiência para atacar uma ilha.`]; if (b.xp < M.INICIANTE) return [b.n + ' é iniciante', 'Ilhas de iniciantes são protegidas.'];
-    if (this.jogo.noGrupo(a, b)) return [b.n + ' é do seu grupo', 'O portão abre para você.']; if (this.jogo.contas.saoAmigos(a, b)) return [b.n + ' é seu amigo', 'O portão abre para você.']; if (this.escudoPara(a, b, ag)) return ['Ilha com escudo', `Protegida por mais ${this.tempo(b.escudo - ag)}.`]; return null;
+    if (this.jogo.noGrupo(a, b)) return [b.n + ' é do seu grupo', 'O portão abre para você.']; if (this.jogo.contas.saoAmigos(a, b)) return [b.n + ' é seu amigo', 'O portão abre se vocês estiverem no mesmo grupo.']; if (this.escudoPara(a, b, ag)) return ['Ilha com escudo', `Protegida por mais ${this.tempo(b.escudo - ag)}.`]; return null;
   },
   bateMuro(j, d) {
     const c = j.conta, ag = Date.now(); if (!inteiro(d.i, CASAS) || !inteiro(d.s, N) || j.modo !== 0 || j.tom) return; const il = this.ils[d.i]; if (!il.m || !il.conta || !il.conta.mu || !il.conta.mu[d.s] || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700) return;
@@ -78,18 +78,19 @@ module.exports = {
   },
 
   /* ── portão e passagem ── */
-  daCasaM(j, c) { return j.conta.dc === c || this.jogo.noGrupo(j.conta, c) || this.jogo.contas.saoAmigos(j.conta, c); },
-  dentroM(il, j, X, Z) { return hypot(j.x - il.x, j.z - il.z) < hypot(X - il.x, Z - il.z); },
+  // quem passa: quem mora na ilha e o grupo (dono, 30/12: amigo fora do grupo também fica de fora)
+  daCasaM(j, c) { return j.conta.dc === c || this.jogo.noGrupo(j.conta, c); },
+  dentroM(il, j, s) { return M.dentroT(M.trecho(il.m, +s), j.x - il.x, j.z - il.z); },
   portaoAberto(il, s) { return !!il.mwA && il.mwA.has(+s); },
   passoPortoes(ag) {
     for (let i = 0; i < CASAS; i++) {
       const il = this.ils[i], c = il.conta; if (!il.m || !c || !c.mu) { if (il.mwA) il.mwA = null; continue; } const g = Object.keys(c.mu).filter(s => c.mu[s][1]); if (!g.length) continue; const l = [...this.js.values()].filter(j => (j.modo === 0 || j.modo === 2) && hypot(j.x - il.x, j.z - il.z) < il.m.r * 1.5); if (!l.length && !(il.mwA && il.mwA.size)) continue;
-      for (const s of g) { const T = M.trecho(il.m, +s), X = il.x + (T[0] + T[2]) / 2, Z = il.z + (T[1] + T[3]) / 2, ab = l.some(j => hypot(j.x - X, j.z - Z) < 3.6 && (this.dentroM(il, j, X, Z) || this.daCasaM(j, c))), era = this.portaoAberto(il, s); if (ab === era) continue; il.mwA = il.mwA || new Set(); ab ? il.mwA.add(+s) : il.mwA.delete(+s); this.quemVe(il.i, { t: 'mg', i, s: +s, o: ab ? 1 : 0 }); }
+      for (const s of g) { const T = M.trecho(il.m, +s), X = il.x + (T[0] + T[2]) / 2, Z = il.z + (T[1] + T[3]) / 2, ab = l.some(j => hypot(j.x - X, j.z - Z) < 3.6 && (this.dentroM(il, j, s) || this.daCasaM(j, c))), era = this.portaoAberto(il, s); if (ab === era) continue; il.mwA = il.mwA || new Set(); ab ? il.mwA.add(+s) : il.mwA.delete(+s); this.quemVe(il.i, { t: 'mg', i, s: +s, o: ab ? 1 : 0 }); }
     }
   },
   // andou de onde estava até (x, z) atravessando uma muralha de pé? y: a altura dos pés que a tela diz. De quem mora ali o portão está sempre livre
   barraMuro(j, x, z, y) {
-    for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!il.m || !c || !c.mu || hypot(x - il.x, z - il.z) > il.m.r * 1.3) continue; const q = M.cruzaMuro(il.m, c.mu, j.x - il.x, j.z - il.z, x - il.x, z - il.z, s => { if (this.portaoAberto(il, s) || this.daCasaM(j, c)) return true; const T = M.trecho(il.m, s); return this.dentroM(il, j, il.x + (T[0] + T[2]) / 2, il.z + (T[1] + T[3]) / 2); }); if (q && y < this.alt(x, z) + M.altMuro(c.mu[q[0]][4]) - .4) return true; } return false;
+    for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!il.m || !c || !c.mu || hypot(x - il.x, z - il.z) > il.m.r * 1.3) continue; const q = M.cruzaMuro(il.m, c.mu, j.x - il.x, j.z - il.z, x - il.x, z - il.z, s => this.daCasaM(j, c) || this.dentroM(il, j, s)); if (q && y < this.alt(x, z) + M.altMuro(c.mu[q[0]][4]) - .4) return true; } return false;
   },
   // as linhas que os animais não atravessam. O portão deixa a passagem livre
   linhasMuro(il) { const c = il.conta, l = []; if (c && c.mu) for (const s in c.mu) { const [a, b, d, e] = M.trecho(il.m, +s); if (!c.mu[s][1]) { l.push([a, b, d, e]); continue; } const L = hypot(d - a, e - b), k = (L / 2 - M.MURO.vao(L)) / L; l.push([a, b, a + (d - a) * k, b + (e - b) * k], [d - (d - a) * k, e - (e - b) * k, d, e]); } return l; }
