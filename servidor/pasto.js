@@ -35,18 +35,30 @@ module.exports = {
     }
     return morreu;
   },
+  /* a árvore plantada (c.pm): enquanto cresce precisa de sol, de água (o.h: quanto a terra dela está molhada, de 0 a 1) e de solo bom (o quadrado de grama em que está, que ela mesma gasta). Faltou algo, o tempo dela para (o.ate anda junto).
+     A terra molha com a chuva, com o cantil e perto do tanque. Seca de vez por M.PASTO.morreA segundos, a árvore morre, também a crescida. Devolve quantas morreram; il.pmM: algo mudou para quem vê */
+  cresceArv(il, dt, em) {
+    const c = il.conta, l = c.pm || []; if (!l.length) return 0; const s = this.soloDe(c), q = dt * RAPIDO, chu = M.chuvaEm(em / 1000), cal = M.calorEm(em / 1000), sol = !M.noite(em), tq = (c.co || []).filter(o => M.COISAS[o.k] && M.COISAS[o.k].beb); let mortas = 0;
+    for (const o of l) {
+      if (o.c > em) continue; if (!(o.h >= 0)) o.h = 1; const era = o.h > .3, t = tq.find(t => t.g > .08 && hypot(t.x - o.x, t.z - o.z) < M.COISAS[t.k].rg + 1.5); if (chu > .05) o.h = min(1, o.h + q * chu / P.molha); else if (t) { if (o.h < .6) { o.h = 1; t.g = max(0, t.g - 1 / 60); } } else o.h = max(0, o.h - q * (1 + cal) / P.secaA);
+      const k = M.quadPasto(o.x, o.z), v = s.g[k] ?? 1; let falta = 0; if (o.ate > em) { falta = o.h <= 0 ? 1 : !sol ? 2 : v < .12 ? 3 : 0; if (falta) o.ate += dt * 1000; else s.g[k] = max(.02, v - q / P.arvore); } if ((o.fa | 0) !== falta || era !== o.h > .3) il.pmM = true; o.fa = falta;
+      if (o.h <= 0) { o.sc = (o.sc || 0) + q; if (o.sc > P.morreA) { o.c = em + M.NUNCA * 1000; mortas++; } } else o.sc = 0;
+    }
+    if (mortas) il.tocos = Date.now(); return mortas;
+  },
   comNecessidade(a) { for (const k of ['f', 's', 'vd']) if (!(a[k] >= 0)) a[k] = 100; return a; },
   // a ilha acabou de voltar ao mar: passa o tempo em que ela ficou guardada
   alcanca(il) {
     const c = il.conta, ag = Date.now(), s = this.soloDe(c, ag); let l = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas).map(a => this.comNecessidade(a)); const mortos = {}; let t = max(s.t, ag - LIMITE);
-    for (; t < ag - 1000; t += PASSO * 1000) { const dt = min(PASSO, (ag - t) / 1000); for (const a of this.pasta(il, l, dt, t + dt * 500, false)) { l = l.filter(o => o !== a); this.gado.splice(this.gado.indexOf(a), 1); mortos[a.k] = (mortos[a.k] || 0) + 1; } }
-    s.t = ag; const n = Object.values(mortos).reduce((a, b) => a + b, 0); if (!n) return; this.salvaGado(c); for (const o of this.jogo.gente(c)) { o.recados.push({ fm: Object.entries(mortos).map(([k, n]) => [+k, n]), em: ag }); if (o.recados.length > 10) o.recados.shift(); } this.jogo.contas.suja(c);
+    let secas = 0; for (; t < ag - 1000; t += PASSO * 1000) { const dt = min(PASSO, (ag - t) / 1000); secas += this.cresceArv(il, dt, t + dt * 500); for (const a of this.pasta(il, l, dt, t + dt * 500, false)) { l = l.filter(o => o !== a); this.gado.splice(this.gado.indexOf(a), 1); mortos[a.k] = (mortos[a.k] || 0) + 1; } }
+    s.t = ag; const n = Object.values(mortos).reduce((a, b) => a + b, 0); il.pmM = false; if (!n && !secas) return; this.salvaGado(c); for (const o of this.jogo.gente(c)) { o.recados.push({ fm: Object.entries(mortos).map(([k, n]) => [+k, n]), sa: secas || undefined, em: ag }); if (o.recados.length > 10) o.recados.shift(); } this.jogo.contas.suja(c);
   },
   // com a ilha no mar, de 10 em 10 segundos (Mar.lento)
   passoPasto(ag) {
     for (const il of this.ils) {
       const c = il.conta; if (!c || !il.m || ag < (il.paP || 0)) continue; il.paP = ag + 10e3; const s = this.soloDe(c, ag), dt = min(60, (ag - s.t) / 1000); s.t = ag; const l = this.gado.filter(a => a.dono === c.id && a.i === il.i && !a.jp && !a.mas).map(a => this.comNecessidade(a)), r = c.rac && [ceil(c.rac.c), ceil(c.rac.a)];
-      if (!l.length && !Object.keys(s.g).length && !s.p.some(v => v > 0) && !(M.chuvaEm(ag / 1000) > 0)) continue; const quem = this.jogo.gente(c).filter(o => o.j);
+      if (!l.length && !Object.keys(s.g).length && !s.p.some(v => v > 0) && !(M.chuvaEm(ag / 1000) > 0) && !(c.pm || []).length) continue; const quem = this.jogo.gente(c).filter(o => o.j), secas = this.cresceArv(il, dt, ag); if (secas) for (const o of quem) manda(o.j, { t: 'av', a: secas > 1 ? secas + ' árvores secaram' : 'Uma árvore secou', b: 'Regue com o cantil, ou ponha um tanque de chuva perto.', al: 1 });
+      if (il.pmM && ag > (il.pmA || 0)) { il.pmM = false; il.pmA = ag + 20e3; this.avisaIlha(il); }
       for (const a of this.pasta(il, l, dt, ag, true)) { const g = M.GADO[a.k], de = a.s <= 0 ? 'sede' : 'fome'; this.gado.splice(this.gado.indexOf(a), 1); const m = JSON.stringify({ t: 'gm', id: a.id }); for (const j of this.js.values()) if (hypot(j.x - a.x, j.z - a.z) < 125) manda(j, m); this.salvaGado(c); for (const o of quem) manda(o.j, { t: 'av', a: `${g.o === 'a' ? 'Uma' : 'Um'} ${g.n} morreu de ${de}`, b: 'Ponha comida e água no cocho, ou deixe mais espaço de grama.', al: 1 }); if (!quem.length) { c.recados.push({ fm: [[a.k, 1]], em: ag }); if (c.recados.length > 10) c.recados.shift(); } }
       this.jogo.contas.suja(c); if (r && (ceil(c.rac.c) !== r[0] || ceil(c.rac.a) !== r[1])) for (const o of quem) this.mudou(o.j);
       const fo = l.filter(a => a.f < 20).length, se = l.filter(a => a.s < 20).length; if ((fo || se) && ag > (il.avF || 0) && quem.length) { il.avF = ag + 900e3; for (const o of quem) manda(o.j, { t: 'av', a: 'Seus animais precisam de você', b: [fo && `${fo} com fome`, se && `${se} com sede`].filter(Boolean).join(' e ') + '. Olhe o cocho e a grama.', al: 1 }); }

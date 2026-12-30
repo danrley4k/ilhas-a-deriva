@@ -9,7 +9,7 @@ const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON
 
 module.exports = {
   // o que vai na receita da ilha: [qual, x, z, giro, tamanho, segundos que faltam, já regada]
-  fotoArv(c, ag = Date.now()) { const N = Object.keys(M.MUDA); return c.pm && c.pm.length ? c.pm.map(o => [N.indexOf(o.k), o.x, o.z, o.r, o.s, max(0, ceil((o.ate - ag) / 1000)), o.w ? 1 : 0]) : undefined; },
+  fotoArv(c, ag = Date.now()) { const N = Object.keys(M.MUDA); return c.pm && c.pm.length ? c.pm.map(o => [N.indexOf(o.k), o.x, o.z, o.r, o.s, max(0, ceil((o.ate - ag) / 1000)), (o.h ?? 1) > .3 ? 1 : 0]) : undefined; },
   // monta (ou refaz) as plantas da ilha de alguém, sem perder o que já estava cortado
   arvores(il) {
     const c = il.conta, ag = Date.now(), st = new Map(), hp = il.hp || []; if (il.m && il.volta) il.m.plantas.forEach((p, n) => st.set(p.o || n, [hp[n], il.volta.get(n)]));
@@ -24,10 +24,10 @@ module.exports = {
   poeMuda(j, il, k, x, z) {
     const c = j.conta, nao = (a, b = '') => { manda(j, { t: 'av', a, b }); return false; }; if (!(c.sem && c.sem[k] > 0)) return nao('Você não tem esta muda', 'Use a pá em uma árvore.'); const T = Object.keys(M.COISAS).find(n => M.COISAS[n].muda === k), ag = Date.now();
     const e = this.regraO(c, () => M.podeCoisa(il.m, il.pc, n => il.hp[n] > 0, M.presentes(c.mv, mascara(c), c.co), bauDe(c), c.co, T, x, z, 0, undefined, 0, this.jogo.gente(c).length)).e; if (e) return nao(e);
-    const [a, b] = M.MUDA[k].e; c.sem[k]--; c.pm = c.pm || []; c.pm.push({ k, x: r2(x), z: r2(z), r: r2(random() * 6.28), s: r2(a + random() * (b - a)), ate: ag + M.MUDA[k].T * 1000 / RAPIDO }); this.mudouArv(il); this.xp(c, 2); this.mudou(j); manda(j, { t: 'cv', k: 'plantou', x: r2(il.x + x), z: r2(il.z + z) }); return true;
+    const [a, b] = M.MUDA[k].e; c.sem[k]--; c.pm = c.pm || []; c.pm.push({ k, x: r2(x), z: r2(z), r: r2(random() * 6.28), s: r2(a + random() * (b - a)), ate: ag + M.MUDA[k].T * 1000 / RAPIDO, h: .5 }); this.mudouArv(il); this.xp(c, 2); this.mudou(j); manda(j, { t: 'cv', k: 'plantou', x: r2(il.x + x), z: r2(il.z + z) }); return true;
   },
-  // rega as mudas que ainda crescem perto da pessoa: o que falta passa na metade do tempo. Uma vez por muda. Devolve quantas
-  regaMudas(j, il) { const ag = Date.now(); let n = 0; for (const o of il.conta.pm || []) if (!o.w && o.ate > ag && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 4.5) { o.w = 1; o.ate = ag + (o.ate - ag) / 2; n++; } if (n) { this.jogo.contas.suja(il.conta); this.avisaIlha(il); } return n; },
+  // rega as mudas com sede perto da pessoa (cresceArv, em pasto.js). Devolve quantas
+  regaMudas(j, il) { const ag = Date.now(); let n = 0; for (const o of il.conta.pm || []) if ((o.h ?? 1) <= .3 && o.ate > ag && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 4.5) { o.h = 1; n++; } if (n) { this.jogo.contas.suja(il.conta); this.avisaIlha(il); } return n; },
   // a pá em uma árvore: { i: ilha, n: planta }. A árvore dá uma muda e continua em pé, também a plantada. Só a plantada que ainda cresce sai do lugar e volta a ser muda
   tiraMuda(j, d) {
     const c = j.conta, ag = Date.now(), nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = Number.isInteger(d.i) && this.ils[d.i]; if (j.modo !== 0 || !c.feitos.pa || ag - j.golpe < 900 || !il || !il.m || !Number.isInteger(d.n) || !il.m.plantas[d.n]) return;

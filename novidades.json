@@ -1,11 +1,9 @@
 {
-  "id": "2026-12-30-animais",
+  "id": "2026-12-30-arvores",
   "t": [
-    "Cada animal seu agora tem vida, fome e sede. Toque nele para ver",
-    "Eles comem a grama, e o chão vai virando terra. Ela só volta com chuva ou perto de um tanque de chuva",
-    "Sem comer ou sem beber por 12 horas o animal morre, mesmo com você fora do jogo. Conta a partir de agora",
-    "O cocho leva 200 de comida e 200 de água, e a chuva enche a água",
-    "Os animais também bebem nas poças e no tanque de chuva. Agora cabem 4 tanques por ilha",
-    "Cada golpe que você leva gasta 1 de toda a roupa que você veste"
+    "Árvore plantada agora precisa de água, sol e solo bom para crescer",
+    "De noite, sem água ou em solo fraco ela para. Regue com o cantil quando pedir",
+    "O tanque de chuva rega as árvores que estão perto dele",
+    "Árvore que fica 12 horas sem água seca e morre"
   ]
 }
