@@ -1,12 +1,12 @@
 {
- "n": 550,
- "nome": "0.33.0",
+ "n": 551,
+ "nome": "0.34.0",
  "base": 5,
- "arq": "pacotes/550.pck",
- "tam": 20815972,
- "sha": "358ec0eef98739ee9b6272fa63d800c3bcb78a685acac694f70f572c36909be1",
- "ass": "xM1HaSXo8kxhyZiw1aeu6kC1oSC+8l4g0n6evrnM3gxrg5M6QF5kjUt/5jVnN/fRg0PHJnLZR+VQ4z4TRkiFkyNKXyfO3ZdnGkeB672QU5y+I/Abf8nrp8i7hS/UrNjQkTvHxbeEqK1bGLL6GnPzh7d1TnFBRu5WAFkK6ayRovs8BjFaBc3C1cXVew8otslLnfzAJUs5zxV4dLfIHNcCO8iqF0QlEw4r7Ks2lOA1yQD5NpravFQgy3mP0oCtuXXmU4bpB8OU2ULoP3Zk+1UA8ByJHE8J7BttraIb/PLD/pqagS+2rsxv+OVtQmYQlZp33tMbzHNPVDj+GMyE6DPxAw==",
+ "arq": "pacotes/551.pck",
+ "tam": 20819536,
+ "sha": "cfe3b1bbbc4caccae2afe68a8c89b8c8e55d3ee902f028374889109fa46a57ae",
+ "ass": "LH8ZrQFD5yg6XvxPAlt6jfskF/PH/OR6huo4ygi99qv6v4X9pQzmLJH9f9vndgC7jct8Fpo1Kq/oC8i61YzttB+bdDnGQHY7bsVsxnJzA9s3RVtys2vnAxX8Swzb5XH0z1Q41ARfmxn18wlfYFnMRtRrjiq5rUfA+KFHHPlhbAT6Xfdz03Dmnxy/PZa1DD7bvFSH5QXlJ9kbBfXWTBBvmBDV7MuCf/xMsK4cKq4vAexBjkgLk3OYE6IshbJ535LrR9axQpYTmp/bFC6hqdyAwAZ0Zd18lMp1KpyLHrdwtez5K09DDeCnj8mvjfx9/9eHwlcec7sLFYGMbXaC2af2gg==",
  "p": 74,
  "livre": true,
- "txt": "Parede destruída pelos piratas agora desaba em pedaços."
+ "txt": "Na mochila, o painel Equipado agora mostra o seu personagem."
 }
