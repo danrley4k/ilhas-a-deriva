@@ -8,6 +8,7 @@ var cam:=Camera3D.new();var sol:=DirectionalLight3D.new();var P:=Pessoa.new();va
 var cl:=Clima.new()      # o tempo: chuva, neve, neblina (clima.gd)
 var mau:=Tempestade.new()      # a tempestade no mar aberto (tempestade.gd)
 var enf:=Enfeites.new()      # o meteoro, o navio fantasma e as faíscas das ilhas de evento (enfeites.gd)
+var fa:=Farol.new()      # o farol por dentro
 var so:=Socorro.new()      # caído e socorro
 var cena:Node3D=null;var M:Mundo;var mundos={};var estado:="";var uT:=0.0      # cena: a ilha da tela inicial; no jogo as ilhas moram em il
 var pos:=Vector3.ZERO;var yaw:=3.14;var vel:=0.0;var vy:=0.0;var chao:=true;var nada:=false;var passo:=0.0;var ar:=0.0;var pouso:=0.0;var golpe:=-1.0;var pega:=-1.0;var fn:=0.0;var tid:=0.0;var gir:=0.0
@@ -51,7 +52,7 @@ func _ready()->void:
 	add_child(cam);cam.near=.2;cam.far=1800;cam.cull_mask=1;cam.current=true
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
 	cl.jogo=self;add_child(cl);mau.jogo=self;add_child(mau);enf.jogo=self;add_child(enf);cl.forca=float(args.get("chuva",-1));cl.forca_mo=float(args.get("molhado",-1))
-	so.jogo=self
+	so.jogo=self;fa.jogo=self
 	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);nm.jogo=self;mp.jogo=self;tu.jogo=self;cr.lis.add_child(tu.campo);add_child(nm);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
@@ -807,7 +808,7 @@ func _process(dt:float)->void:
 		M.perto(pos.x,pos.z);mares(dt);arq.antes();anda(dt);co.quadro(dt);arq.mira(dt);cav.quadro(dt);md.quadro(dt);pa("andar e bater");br.quadro(dt,pos);agt.quadro(dt);pa("barcos e água");pose(dt);pa("meu corpo");camera(dt);pa("câmera")
 	if estado=="jogo":
 		cs.of.limite(100.0 if em_casa(pos) else PERTO_C)
-		il.quadro(pos,dt);capim_agora();il.poda(cam.position);pa("ilhas e capim");cs.quadro(pos,dt);pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
+		il.quadro(pos,dt);capim_agora();il.poda(cam.position);pa("ilhas e capim");cs.quadro(pos,dt);fa.quadro();pa("casas e obras");gt.quadro(minf(dr,.25));pa("outras pessoas")
 		if not des.has("bichos"):gd.quadro(pos,dt);fr.quadro(pos,dt);pi.quadro(dt);lt.quadro(dt);px.quadro(dt)
 		arq.quadro(dt);psc.quadro(dt);cn.quadro(dt);nf.quadro(dt);nm.quadro(dt);mp.quadro(dt);tu.quadro(dt)
 		pa("bichos");manchas();pa("manchas no chão");rd.transmite(dr,pos,yaw,vel,nada and br.sb==null,ui.janela() or vis!=null);area=M.ilha(pos.x,pos.z,1.25);perigo(dt);pa("rede")
@@ -883,6 +884,7 @@ func empurrao(y:float,D:float)->void:
 		var o=pos;var x=o.x+sin(y)*D/n;var z=o.z+cos(y)*D/n;var h=maxf(M.chao_de(x,z,pos.y,pos.y),br.conves(x,z,pos.y));if not nada and(absf(h-pos.y)>.6 or D>1 and h<.2):break
 		pos.x=x;pos.z=z;solidos(o);pos=br.duros(pos,o);if(pos.x-o.x)*sin(y)+(pos.z-o.z)*cos(y)<.02:break
 func anda(dt:float)->void:
+	fa.onde()
 	var tx=ui.janela() or exa!=null or so.caido();var ec=ui.ch.escreve();var j=ui.joy;var kf=(1.0 if Input.is_physical_key_pressed(KEY_W)or Input.is_physical_key_pressed(KEY_UP)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_S)or Input.is_physical_key_pressed(KEY_DOWN)else 0.0);var ks=(1.0 if Input.is_physical_key_pressed(KEY_D)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A)else 0.0)
 	if ec:kf=0.0;ks=0.0      # escrevendo, as teclas são do texto
 	if not ec and not br.bordo and br.pil==null:cy-=((1.0 if Input.is_physical_key_pressed(KEY_RIGHT)else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_LEFT)else 0.0))*dt*2.2
@@ -928,6 +930,7 @@ func anda(dt:float)->void:
 	solidos(o_)
 	if l<=.1 and nada and ui.pula and br.agarra_pier(sin(yaw),cos(yaw)):ui.pula=false;return
 	pos=nm.anda(br.duros(pos,o_),nada,dt)
+	fa.anda(o_,dt)
 	bateu_p-=dt;var h0=M.chao_de(pos.x,pos.z,pos.y,yc);var cv=br.conves(pos.x,pos.z,1e9 if nada else pos.y);var h=maxf(h0,cv);var tN=br.teto(pos.x,pos.z,pos.y);var fundo=h<-.4;var ag=M.onda(pos.x,pos.z,uT,true) if fundo else -99.0;var era=nada;var no_b=not era and chao and cv>h0+.02;nada=not no_b and h<ag-1.15 and pos.y<maxf(ag,M.onda(pos.x,pos.z,uT))+(.8 if era else -.6)
 	if nada:
 		if not era:br.ag.cai_agua(pos.x,pos.z,clampf(.35-vy*.09,.3,1.2))
@@ -1001,7 +1004,7 @@ func camera(dt:float)->void:
 		P.visible=true;cam.set_perspective(70.0 if ui.LW<ui.LH else 58.0,.2,1800);cam.position=Vector3(o.x,yo,o.y)+tr;cam.look_at(Vector3(o.x+sin(cy)*20,yo-20*qo,o.y+cos(cy)*20));return
 	if ui.toque and not br.bordo and br.pil==null:
 		var q=sin(dif(cy,yaw))*1.05*minf(1,vel/4.0) if olhou<=0 and vel>1 and golpe<0 and co.esp!="arco" else 0.0;giro=lerpf(giro,q,firme(5,dt));if absf(giro)>.002:cy+=giro*dt
-	olhou-=dt;var bo=br.bordo or br.pil!=null;var B=br.pil.P.bar if br.pil else br.meu;var mW=arq.w;cD=lerpf(cD,4.4 if cn.M else cDz+(5.5 if bo else 3.5 if br.car and br.car.bar and br.car.bar.v>1 else 0.0),1-exp(-dt*4));br.desv*=exp(-dt*5);var y=B.y*.55+1.7 if bo else pos.y+(1.25 if nada else 1.45);var al_=(Vector3(B.x,y,B.z) if bo else Vector3(pos.x,y,pos.z))+br.desv;alv=al_ if bo else alv.lerp(al_,firme(24,dt));var d=lerpf(cD,3.1,mW);var cp=maxf(self.cp,.12) if bo else self.cp;var LO=Vector3(-cos(cy)*Arco.LADO,.3,sin(cy)*Arco.LADO)*mW;if alv.distance_to(al_)>12:alv=al_
+	olhou-=dt;var bo=br.bordo or br.pil!=null;var B=br.pil.P.bar if br.pil else br.meu;var mW=arq.w;cD=lerpf(cD,4.4 if cn.M else minf(cDz,5.2) if fa.modo()==1 else cDz+(5.5 if bo else 3.5 if br.car and br.car.bar and br.car.bar.v>1 else 0.0),1-exp(-dt*4));br.desv*=exp(-dt*5);var y=B.y*.55+1.7 if bo else pos.y+(1.25 if nada else 1.45);var al_=(Vector3(B.x,y,B.z) if bo else Vector3(pos.x,y,pos.z))+br.desv;alv=al_ if bo else alv.lerp(al_,firme(24,dt));var d=lerpf(cD,3.1,mW);var cp=maxf(self.cp,.12) if bo else minf(self.cp,.4) if fa.modo()==1 else self.cp;var LO=Vector3(-cos(cy)*Arco.LADO,.3,sin(cy)*Arco.LADO)*mW;if alv.distance_to(al_)>12:alv=al_
 	var em=func(q):return Vector3(alv.x+LO.x-sin(cy)*cos(cp)*q,alv.y+LO.y+sin(cp)*q,alv.z+LO.z-cos(cy)*cos(cp)*q)
 	cvq+=1;if cvq%2 or absf(cD-cvD)>.5:
 		var r=1.5;cvD=cD;cvd=1e9
@@ -1011,12 +1014,12 @@ func camera(dt:float)->void:
 			r+=.7
 	d=minf(d,cvd)
 	# dentro de casa a câmera não atravessa parede: num cômodo apertado ela passa um pouco, e a parede fica pontilhada
-	var te=99.0 if bo else M.forro(pos.x,pos.z,pos.y);naCasa=null;if te<90:for I in M.viz:if I.lar and absf(pos.x-I.x)<72 and absf(pos.z-I.z)<72:naCasa=I;break
+	var te=99.0 if bo or fa.modo()>0 else M.forro(pos.x,pos.z,pos.y);naCasa=null;if te<90:for I in M.viz:if I.lar and absf(pos.x-I.x)<72 and absf(pos.z-I.z)<72:naCasa=I;break
 	var lv=d
 	if naCasa:
 		var b=em.call(d);var k=naCasa.lar.cruza(pos.x-naCasa.x,pos.z-naCasa.z,b.x-naCasa.x,b.z-naCasa.z,pos.y+naCasa.sink+1.3)
 		if k<=1:lv=maxf(2.1,k*d-.3)
-	elif te>90:lv=minf(d,br.cam_nau(em,d))
+	elif te>90 and fa.modo()==0:lv=minf(d,br.cam_nau(em,d))
 	cL=lv if lv<cL else lerpf(cL,lv,firme(5,dt));d=minf(d,cL)
 	var p=em.call(d);if te<90:p.y=minf(p.y,minf(te-.3,M.forro(p.x,p.z,pos.y)-.22))
 	p.y=maxf(p.y,maxf(M.alt(p.x,p.z)+.4,.55))
@@ -1081,6 +1084,7 @@ func chao_som(x:float,z:float)->String:
 	var I=M.ilha(x,z,1.7);var b=str(I.m.get("b","")) if I else ""
 	return "neve" if b=="gelo" else "cinza" if b=="vulcao" else "areia" if h<1.3 else "grama"
 func piso()->String:
+	if fa.modo()>0:return "pedra"
 	if br.aqui()!=null or nm.a_bordo() or M.no_pier(pos.x,pos.z)and pos.y>.9 or M.piso(pos.x,pos.z,pos.y,pos.y)>-50:return "madeira"
 	return chao_som(pos.x,pos.z)
 func bate()->void:

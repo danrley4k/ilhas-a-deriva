@@ -335,7 +335,7 @@ func acao()->Variant:
 	var br=jogo.br;var m=br.acao();if br.bordo or br.pil or br.sb or jogo.J.is_empty():return m
 	var L=[];if m:L.append(m)
 	var p:Vector3=jogo.pos;var no_b=br.aqui()!=null
-	var pt=perto() if not no_b else [null,null]
+	var pt=perto() if not no_b and not jogo.fa.alto() else [null,null]
 	if pt[0] and absf(p.y-(pt[0][1].m.pl[pt[0][2]][2]-pt[0][1].sink))<2.2:
 		var o=de(pt[0][1],pt[0][2]);var i=T.TIPOS[o.t].item
 		L.append({"q":pt[0][0]*.8,"r":"Pegar","i":i,"a":1.0,"p":lugar(o.x,o.z),"f":func():if o.I.vivo[o.k]:pega(o.x,o.z);jogo.rd.manda({"a":"b","i":o.I.i,"n":o.k});jogo.som("pega")})

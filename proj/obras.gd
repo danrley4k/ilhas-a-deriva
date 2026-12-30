@@ -24,6 +24,7 @@ func tira(i:int)->void:
 	for D in[ob,co,mu]:
 		var c=D.get(i);if c==null:continue
 		D.erase(i);for n in[c.no,c.velho]:if n and is_instance_valid(n):n.queue_free()
+		if D==ob:c.I.tor=null
 func limpa()->void:for i in ob.keys()+co.keys()+mu.keys():tira(i)
 func lod()->void:for c in ob.values()+co.values()+mu.values():alcance(c)
 func sombras()->void:
@@ -99,7 +100,7 @@ func chegou(c:Coisas,r:Dictionary)->void:
 	c.poe=range(r.p.size()+r.get("som",[]).size());c.poe.append(-1);var I=c.I
 	if c.muro:I.mur=r.mur;return
 	c.f=r;junta(I)
-	if c.obra:I.coc=r.get("coc");cocho(I)
+	if c.obra:I.coc=r.get("coc");cocho(I);I.tor=r.get("tw")
 	if c.obra:I.bauL=r.get("bau");if jogo.il.nos.has(I.i) and jogo.il.nos[I.i].perto:jogo.il.bau(jogo.il.nos[I.i])
 # o que segura e o que se pisa: valem assim que a conta chega. Antes das obras, o píer de fábrica
 func junta(I)->void:
@@ -118,13 +119,16 @@ func poe(c:Coisas)->void:
 	if k>=0 and k<r.p.size():
 		var p=r.p[k];var t=int(p.t)
 		if t==4:return
+		if t>=6:      # o farol (farol.gd diz o que aparece)
+			var f=mi(c,p.malha,Casas.mt(c.q),p.ab,0,1);f.name=["tf","tu","td","td0"][t-6];f.visible=t==6 or t==8;return
 		if t==5:
 			var s=mi(c,p.malha,sombra(),p.ab,SOMB);s.visible=jogo.sombra;c.so.append(s);c.bl.append({"n":s,"t":5,"a":int(p.a),"dn":int(p.dn),"on":true,"ab":p.ab});return
 		var re=p.has("re");var n=mi(c,p.malha,ht(c.q) if t==2 else Casas.mt(0 if p.has("q0") else c.q),p.ab,0,2 if re else 1)
 		if not re:c.bl.append({"n":n,"t":t,"a":int(p.get("a",0)),"dn":int(p.get("dn",0)),"v":int(p.get("v",0)),"de":float(p.get("de",0)),"ate":float(p.get("ate",0)),"on":true,"ab":p.ab})
 		return
 	if k>=0:
-		var n=mi(c,r.som[k-r.p.size()],sombra(),r.soab[k-r.p.size()],SOMB);n.visible=jogo.sombra;c.so.append(n);return
+		var n=mi(c,r.som[k-r.p.size()],sombra(),r.soab[k-r.p.size()],SOMB);n.visible=jogo.sombra;c.so.append(n);if k-r.p.size()==int(r.get("tso",-1)):n.name="tso"
+		return
 	# por último: porteiras, portões, chamas e brilhos; e a troca
 	var era={};for p in c.po:era[p.id]=p.ab
 	c.po=[]

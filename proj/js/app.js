@@ -37,7 +37,9 @@ function app_obra(t){const d=JSON.parse(t);QL=d.q;MOVEL=!!d.cel;SAI=[];const m=M
   for(const q of g.userData.ft||fatiaG(g)){const h=grade_(q[2],q[4],LADO_B);solta_(D.p,D.n,D.c,D.u,D.s,q[0],q[1],bl(G,h),D.x);if(mg&&q[9])solta_(D.p,D.n,D.c,D.u,D.s,q[8],q[9],bl(L,h),D.x)}
   for(const[h,e]of G)V.p.push(poe_(e,{t:1,k:'o'+h,ate:L.has(h)?mg[2]:0}));for(const[h,e]of L)V.p.push(poe_(e,{t:1,k:'o'+h,de:mg[2]}));
   if(sb){V.so.push(so_(D.p,D.x,sb[0],sb[1]));const e=novo_();solta_(D.p,D.n,D.c,D.u,D.s,sb[0],sb[1],e,D.x);V.p.push(poe_(e,{t:1,re:1}))}
-  if(nv>1){const[x,z,r,y]=lg.farol,F=gira_(torre(nv,QL).fora,x,y,z,r),e=novo_(),s=gira_(torre(nv,0).fora,x,y,z,r);solta_(F.p,F.n,F.c,F.u,F.s,0,F.x?F.x.length:F.p.length/3,e,F.x);V.p.push(poe_(e,{t:1}));V.so.push(so_(s.p,s.x,0,s.x?s.x.length:s.p.length/3));V.col.push([x,z,Mundo.FAROL[nv].Re,-99,99])}
+  // o farol que dá para entrar: t 6 a casca, 7 o fuste (o que fica para quem está no alto), 8 o de dentro, 9 o de dentro simples (de longe). A parede quem segura é farol.gd
+  if(nv>1){const[x,z,r,y,deg]=lg.farol,Q=torre(nv,QL),bl=(g,t,n)=>{const F=gira_(g,x,y,z,r),e=novo_();solta_(F.p,F.n,F.c,F.u,F.s,0,n||(F.x?F.x.length:F.p.length/3),e,F.x);V.p.push(poe_(e,{t}))},sb=Q.fora.userData.sb,s=gira_(torre(nv,0).fora,x,y,z,r);
+   bl(Q.fora,6,sb&&sb[0]);if(Q.fuste)bl(Q.fora,7,Q.fuste.drawRange.count);bl(Q.dentro,8);if(QL)bl(torre(nv,0).dentro,9);V.tso=V.so.length;V.so.push(so_(s.p,s.x,0,s.x?s.x.length:s.p.length/3));V.tw={x,z,r,y,deg,T:Mundo.FAROL[nv]}}
   const R={forja:[16384,.55],fogueira:[1,.8],chuva:[4,1.1],farol:[8,2.6],carp:[32768,.95],pedr:[65536,.95],cocho:[33554432,.8],mesa:[16,.85]},cp={fogueira:1,chuva:.75,carp:1.1,pedr:1.1,forja:.8,mesa:1};
   for(const k in R)if(f&R[k][0]&&!(k=='farol'&&nv>1)){const v=lg[k],h=k=='carp'||k=='pedr';V.col.push([v[0],v[1],R[k][1],h?v[3]-1.6:-99,h?v[3]+1.3:99]);if(cp[k])V.cap.push([v[0],v[1],cp[k]])}
   V.lg={};for(const k in R)if(f&R[k][0]&&lg[k])V.lg[k]=lg[k].slice(0,4);if(f&1)V.fo.push([lg.fogueira[0],lg.fogueira[3],lg.fogueira[1]]);

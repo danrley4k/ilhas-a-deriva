@@ -4,6 +4,7 @@ const CEL=1.5;const W=1550.0;const TX=2480;const NEBLINA=1475.0
 static var ML:={};static var LG:=[]       # moldes de ilha (o número do servidor; de 100 em diante, os das ilhas onde mora mais gente) e os lugares do mar
 class Ilha extends RefCounted:
 	var i:=0;var x:=0.0;var z:=0.0;var id:=-1;var m=null;var d=null;var est:=0;var t:=0.0;var sink:=0.0;var df=null;var vivo:=PackedByteArray();var det:=false;var nos:=PackedVector3Array();var no:Node3D=null;var lar:Lar=null;var co:=[];var coT:=0.0;var sol:=[];var seg:=[];var deq=null;var qd:=[];var coc=null;var cq=null;var chg:=[];var cxs:=[];var ofi:={};var fgo:={};var qb:=[];var mq:=[];var trs=null;var lg:={};var gr:=[];var cap:={};var capS:="[]";var bauL=null;var mu:={};var mua:={};var mur:=[];var rm:=0;var rg:=0;var sl=null;var sv:=0;var cvN:={};var cvH:={};var cvS:={};var pmS:="";var pmN:=false      # pm…: as árvores plantadas (mudas.gd). sl e cv…: os buracos (cava.gd). lar: a casa montada por peças. rm e rg: molde e tamanho, como vêm do servidor
+	var tor=null      # o farol que dá para entrar (farol.gd)
 	# quanto a pá baixou o chão neste ponto, contado do meio da ilha (os mesmos triângulos da malha)
 	func fundo(px:float,pz:float)->float:
 		if sl==null:return 0.0
@@ -55,7 +56,7 @@ static func molde(r)->int:
 	var g=mini(3,int(r.get("g",0)));if g>0 and ML.has(m) and ML[m].casa:m=100+m*4+g
 	return m if ML.has(m) else -1
 func poe(r)->Ilha:
-	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.co=[];I.sol=[];I.seg=[];I.deq=null;I.qd=[];I.gr=[];I.coc=null;I.cq=null;I.chg=[];I.cxs=[];I.ofi={};I.fgo={};I.pmS="";I.sl=null;I.sv+=1;I.cvN={};I.cvH={};I.cvS={};I.qb=[];I.mq=[];I.trs=null;I.lg={};I.cap={};I.capS="[]";I.bauL=null;I.mu={};I.mua={};I.mur=[];I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta();if I.m.pier:I.sol=Obras.postes(I.m.pier)
+	var I:Ilha=L[int(r.i)];var id=molde(r);if id!=I.id:I.id=id;I.co=[];I.sol=[];I.seg=[];I.deq=null;I.qd=[];I.gr=[];I.coc=null;I.cq=null;I.chg=[];I.cxs=[];I.ofi={};I.fgo={};I.pmS="";I.sl=null;I.sv+=1;I.cvN={};I.cvH={};I.cvS={};I.qb=[];I.mq=[];I.trs=null;I.lg={};I.tor=null;I.cap={};I.capS="[]";I.bauL=null;I.mu={};I.mua={};I.mur=[];I.m=ML.get(id);I.det=false;I.vivo=PackedByteArray();I.nos.clear();if I.m:I.vivo.resize(I.m.pl.size());I.vivo.fill(1);I.junta();if I.m.pier:I.sol=Obras.postes(I.m.pier)
 	I.rm=int(r.m);I.rg=int(r.get("g",0));if I.m==null:I.lar=null
 	Mudas.poe(I,r.get("pm"))
 	# lugar vazio vem sem o "e"
@@ -101,12 +102,18 @@ func chao_de(x:float,z:float,y:float,yc:=1e9)->float:return maxf(chao(x,z) if em
 # as casas: o piso, a escada ou o telhado em que se pisa em (x, z), para quem está na altura y1 e pisou por último em y0; -99 fora delas
 func piso(x:float,z:float,y0:float,y1:float)->float:
 	var m=-99.0
-	for I in viz:if I.lar and absf(x-I.x)<56 and absf(z-I.z)<56:m=maxf(m,I.lar.piso(x-I.x,z-I.z,y0+I.sink,y1+I.sink,I.altura(x,z))-I.sink)
+	for I in viz:
+		if I.lar and absf(x-I.x)<56 and absf(z-I.z)<56:m=maxf(m,I.lar.piso(x-I.x,z-I.z,y0+I.sink,y1+I.sink,I.altura(x,z))-I.sink)
+		if I.tor and absf(x-I.x)<56 and absf(z-I.z)<56:
+			var u=Farol.pra(I.tor,x-I.x,z-I.z);if absf(u.x)<11 and absf(u.y)<11:var h=Farol.piso(I.tor.T,u.x,u.y,y1+I.sink-I.tor.y,int(I.tor.deg));if h>Farol.NADA:m=maxf(m,I.tor.y+h-I.sink)
 	return m
 # o que está em cima da cabeça: piso de outro andar, escada ou telhado. 99: nada
 func forro(x:float,z:float,y0:float)->float:
 	var m=99.0
-	for I in viz:if I.lar and absf(x-I.x)<56 and absf(z-I.z)<56:m=minf(m,I.lar.teto(x-I.x,z-I.z,y0+I.sink,I.altura(x,z))-I.sink)
+	for I in viz:
+		if I.lar and absf(x-I.x)<56 and absf(z-I.z)<56:m=minf(m,I.lar.teto(x-I.x,z-I.z,y0+I.sink,I.altura(x,z))-I.sink)
+		if I.tor and absf(x-I.x)<56 and absf(z-I.z)<56:
+			var u=Farol.pra(I.tor,x-I.x,z-I.z);var h=Farol.teto(I.tor.T,u.x,u.y,y0+I.sink-I.tor.y);if h<99:m=minf(m,I.tor.y+h-.1-I.sink)
 	return m
 # a parte de baixo da madeira em cima deste ponto, para quem está embaixo. 99: não há nada
 func teto(x:float,z:float,y:float)->float:

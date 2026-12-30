@@ -401,6 +401,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 - **Não testado:** o botão "Desistir", o tempo acabar, a tela com o celular em pé, e nada disso em celular (o dono mandou publicar sem esperar o teste).
 - Não portado: a animação de queda na hora de morrer e a arma deitada nas costas.
 
+**Farol por dentro (30/12, chat B).** Antes o farol do app (nível 2 em diante) era um cilindro fechado. Agora dá para entrar pela porta, subir e descer a escada em caracol e sair lá em cima, como no navegador (`proj/farol.gd`; as peças vêm de `torre()` pelo `app_obra`). Visto só no computador, no farol de nível 3, na Leve e na Alta: subir, descer, parede por fora e beirada de cima. **Não visto:** celular (em pé e deitado), Ultra, faróis de nível 2, 4 e 5, de noite e outro jogador dentro do farol. Chove lá dentro, igual no navegador.
+
 ## 5b. Como publicar uma atualização
 
 ```
