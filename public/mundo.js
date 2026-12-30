@@ -126,7 +126,7 @@
     enxada: { n: 'Enxada', d: 'Ara a terra da sua ilha para plantar. Cada pedaço de terra arada recebe uma semente.', c: { madeira: 4, pedra: 3 }, p: 3, mao: 1 },
     pa: { n: 'Pá', d: 'Cava até 2 vezes em cada lugar. Sai pedra e, com sorte, minério, pérola ou um baú enterrado. Também tira muda de árvore, para plantar onde você cavou.', c: { madeira: 4, pedra: 4 }, p: 3, mao: 1 },
     vara: { n: 'Vara de pescar', d: 'Pesque na praia, no cais ou na jangada. Os maiores peixes estão no mar fundo.', c: { madeira: 4, corda: 1 }, p: 6 },
-    colete: { n: 'Colete de couro', d: 'Cada golpe que você leva tira um quinto a menos de vida.', c: { couro: 6, corda: 1 }, p: 10 },
+    colete: { n: 'Colete de couro', d: 'É a peça que mais protege. As cinco de couro dão 10% de defesa e fazem correr mais.', c: { couro: 6, corda: 1 }, p: 10 },
     capacete: { n: 'Capacete de couro', d: 'Protege a cabeça: cada golpe tira um pouco menos.', c: { couro: 4, fibra: 6 }, p: 6 },
     calca: { n: 'Calça de couro', d: 'Protege as pernas: cada golpe tira um pouco menos.', c: { couro: 5, corda: 1 }, p: 6 },
     luvas: { n: 'Luvas de couro', d: 'Ferramentas e armas gastam menos. Também protege um pouco.', c: { couro: 2, fibra: 4 }, p: 4 },
@@ -160,7 +160,7 @@
     machado2: { n: 'Machado de ferro', d: 'Derruba árvore na metade das batidas, bate mais forte e é o único que corta árvore de bordo.', c: { madeira: 6, barra: 5 }, p: 12, fo: 1 },
     espada: { n: 'Espada', d: 'Uma vez e meia o dano da lança.', c: { barra: 8, couro: 3 }, p: 25, fo: 1 },
     escudo: { n: 'Escudo', d: 'Cada golpe que você leva tira 13% a menos. Some com a armadura.', c: { tabua: 8, barra: 4 }, p: 15, fo: 1 },
-    armadura: { n: 'Peitoral de ferro', d: 'Cada golpe tira um terço a menos de vida. Fica no lugar do colete.', c: { barra: 10, couro: 5 }, p: 20, fo: 1 },
+    armadura: { n: 'Peitoral de ferro', d: 'É a peça que mais protege. As cinco de ferro dão 30% de defesa e +20 de vida.', c: { barra: 10, couro: 5 }, p: 20, fo: 1 },
     capacetef: { n: 'Capacete de ferro', d: 'Protege a cabeça mais que o de couro.', c: { barra: 5, couro: 2 }, p: 10, fo: 1 },
     luvasf: { n: 'Luvas de ferro', d: 'Ferramentas e armas gastam bem menos. Protege mais que as de couro.', c: { barra: 3, couro: 2 }, p: 7, fo: 1 },
     calcaf: { n: 'Calça de ferro', d: 'Placas na coxa, no joelho e na canela. Protege mais que a de couro.', c: { barra: 7, couro: 3 }, p: 12, fo: 1 },
@@ -168,20 +168,22 @@
     tranca: { n: 'Tranca do baú', d: 'Quem tenta arrombar o seu baú demora o dobro do tempo.', c: { barra: 6, barrao: 2 }, p: 15, fo: 1 },
     picareta3: { n: 'Picareta de ouro', d: 'A única que quebra obsidiana e diamante.', c: { barra: 6, barrao: 5 }, p: 25, fo: 1 },
     espada2: { n: 'Espada de obsidiana', d: 'Mais que o dobro do dano da lança.', c: { obsidiana: 12, barrao: 4, aco: 4 }, p: 45, fo: 1 },
-    armadura2: { n: 'Peitoral de obsidiana', d: 'Cada golpe tira metade da vida que tiraria.', c: { obsidiana: 10, barrao: 4, aco: 4 }, p: 40, fo: 1 },
-    capaceteo: { n: 'Capacete de obsidiana', d: 'O que mais protege a cabeça.', c: { obsidiana: 6, barrao: 2, aco: 2 }, p: 20, fo: 1 },
+    armadura2: { n: 'Peitoral de obsidiana', d: 'É a peça que mais protege. As cinco de obsidiana dão 45% de defesa e aguentam a lava por 5 segundos.', c: { obsidiana: 10, barrao: 4, aco: 4 }, p: 40, fo: 1 },
+    capaceteo: { n: 'Capacete de obsidiana', d: 'Protege a cabeça mais que o de ouro.', c: { obsidiana: 6, barrao: 2, aco: 2 }, p: 20, fo: 1 },
     luvaso: { n: 'Luvas de obsidiana', d: 'Uma em cada quatro vezes, a ferramenta ou a arma não gasta nada.', c: { obsidiana: 4, barrao: 1, aco: 1 }, p: 14, fo: 1 },
-    calcao: { n: 'Calça de obsidiana', d: 'A que mais protege as pernas.', c: { obsidiana: 8, barrao: 2, aco: 3 }, p: 24, fo: 1 },
+    calcao: { n: 'Calça de obsidiana', d: 'Protege as pernas mais que a de ouro.', c: { obsidiana: 8, barrao: 2, aco: 3 }, p: 24, fo: 1 },
     botaso: { n: 'Botas de obsidiana', d: 'A fome cai quase um quarto mais devagar.', c: { obsidiana: 5, barrao: 1, aco: 2 }, p: 14, fo: 1 } };
   /* armaduras de cobre, ouro, diamante e do Colosso (dono, 30/12): as mesmas cinco peças das de ferro, na ordem de ROUPA. s: a letra no fim do nome; mt: o metal (3 + mt é o número em feitos.rp); fo: de qual modelo é o corpo dela (1 ferro, 2 obsidiana; as cores são trocadas em jogo.js);
      c: o material de cada peça; u: quanto dura; bn: o que o conjunto inteiro faz (conjunto) */
+  // DEF_R: a defesa, em %, das cinco peças juntas em cada nível de feitos.rp (dono, 30/12: couro 10, cobre 20, ferro 30, ouro 40, diamante 50, Colosso 60; obsidiana 45, e o couro reforçado e o de corsário, 14 e 18). PARTE_D: quanto disso é de cada peça, na ordem de ROUPA
+  const DEF_R = [0, 10, 14, 18, 30, 45, 20, 40, 50, 60], PARTE_D = [.19, .08, .46, .19, .08];
   const METAIS = {
     cobre: { s: 'c', n: 'de cobre', mt: 3, fo: 1, nv: 1.5, u: [160, 160, 150, 160, 160], p: [8, 6, 16, 10, 6], c: { barcobre: [5, 3, 10, 7, 4], couro: [2, 2, 4, 3, 2] }, bn: 'coleta 10% mais rápido', ch: .10 },
     ouro: { s: 'u', n: 'de ouro', mt: 4, fo: 1, nv: 2.5, u: [290, 290, 270, 290, 290], p: [15, 10, 30, 18, 10], c: { barrao: [5, 3, 10, 7, 4], aco: [1, 1, 2, 2, 1], couro: [2, 2, 5, 3, 2] }, bn: 'ganha 10% mais experiência', ch: .02 },
     diamante: { s: 'd', n: 'de diamante', mt: 5, fo: 2, nv: 4, u: [420, 420, 400, 420, 420], p: [28, 20, 55, 34, 20], c: { brilhante: [4, 3, 8, 5, 3], aco: [4, 2, 8, 5, 3], barrao: [1, 1, 2, 1, 1] }, bn: '+30 de vida e 10% mais dano', ch: .005 },
     colosso: { s: 'k', n: 'do Colosso', mt: 6, fo: 2, nv: 5, u: [520, 520, 500, 520, 520], p: [40, 30, 80, 50, 30], c: { aco: [6, 4, 12, 8, 5], brilhante: [2, 1, 4, 3, 1], r_coracao: [1, 1, 2, 1, 1] }, bn: 'nenhum golpe empurra você', ch: .005 } };
   const PECA_M = ['capacete', 'luvas', 'peito', 'calca', 'botas'], pecasM = q => PECA_M.map(k => k + METAIS[q].s);
-  for (const q in METAIS) { const m = METAIS[q]; [['Capacete', 'Protege a cabeça.'], ['Luvas', 'Ferramentas e armas gastam menos.'], ['Peitoral', 'É a peça que mais protege.'], ['Calça', 'Protege as pernas.'], ['Botas', 'A fome cai mais devagar.']].forEach(([n, d], i) => { const c = {}; for (const k in m.c) c[k] = m.c[k][i]; OBRAS[PECA_M[i] + m.s] = { n: n + ' ' + m.n, d: `${d} Com as cinco peças: ${m.bn}.`, c, p: m.p[i], fo: 1 }; }); }
+  for (const q in METAIS) { const m = METAIS[q]; [['Capacete', 'Protege a cabeça.'], ['Luvas', 'Ferramentas e armas gastam menos.'], ['Peitoral', 'É a peça que mais protege.'], ['Calça', 'Protege as pernas.'], ['Botas', 'A fome cai mais devagar.']].forEach(([n, d], i) => { const c = {}; for (const k in m.c) c[k] = m.c[k][i]; OBRAS[PECA_M[i] + m.s] = { n: n + ' ' + m.n, d: `${d} Com as cinco peças: ${DEF_R[3 + m.mt]}% de defesa, ${m.bn}.`, c, p: m.p[i], fo: 1 }; }); }
   // o que cada um usa. fo: só perto de uma forja
   /* bônus sorteado no equipamento: no máximo um por item, criado ou achado. No item, bn = [tipo, nível]: 1 Boa, 2 Ótima, 3 Perfeita (BONUS_CH: a chance de nenhum e de cada nível). v: quanto vale em %; u: quanto dura a mais.
      Os das peças em uso vão para feitos.bn, por família (sinc, em servidor/eqbase.js). Tipos: d dano · a golpes mais rápidos · c vida ao acertar · p proteção · h vida máxima · r corrida · g coleta mais rápida · m um a mais na coleta · u dura mais */
@@ -197,7 +199,7 @@
   const nvPic = f => f.picareta3 ? 3 : f.picareta2 ? 2 : f.picareta ? 1 : 0, 
     // roupa vestida: f.rp tem um número por peça, na ordem de ROUPA (0 nada, 1 couro, 2 reforçado, 3 corsário, 4 ferro, 5 obsidiana, 6 cobre, 7 ouro, 8 diamante, 9 Colosso). FORMA_R: o modelo do peito (1 ferro, 2 obsidiana). ROUPAF: a família de cada lugar. PROT: quanto do dano ainda passa. LUVA: chance de a ferramenta não gastar. BOTA: quanto da fome ainda cai
     ROUPA = ['capacete', 'luvas', 'colete', 'calca', 'botas'], ROUPAF = ['cabeca', 'maos', 'corpo', 'pernas', 'pes'], roupa = (f, i) => f.rp ? +f.rp[i] || 0 : i !== 2 ? 0 : f.armadura2 ? 5 : f.armadura ? 4 : f.colete ? 1 : 0, FORMA_R = [0, 0, 0, 0, 1, 2, 1, 1, 2, 2],
-    PROT = [[1, .97, .95, .93, .93, .91, .95, .925, .91, .90], [1, .985, .975, .965, .965, .955, .975, .96, .955, .95], [1, .8, .74, .68, .66, .5, .73, .60, .49, .46], [1, .97, .95, .93, .93, .91, .95, .925, .91, .90], [1, .985, .975, .965, .965, .955, .975, .96, .955, .95]], LUVA = [0, .1, .15, .2, .2, .25, .15, .2, .28, .3], BOTA = [1, .93, .88, .82, .82, .77, .88, .8, .75, .73],
+    PROT = PARTE_D.map(p => DEF_R.map(v => Math.pow(1 - v / 100, p))), LUVA = [0, .1, .15, .2, .2, .25, .15, .2, .28, .3], BOTA = [1, .93, .88, .82, .82, .77, .88, .8, .75, .73],
     protege = f => Math.max(TETO_P, PROT.reduce((s, p, i) => s * p[roupa(f, i)], f.escudo ? .87 : 1) * (1 - bonusSoma(f, 'p') / 100));
   /* forja: o que ela faz, de quê e em quantos segundos cada uma. da: o que sai, quando não é o próprio nome. Trabalha uma de cada vez (servidor/forno.js) */
   // tempos do dono (30/12): cobre 1 min, ferro 5, ouro 15, diamante 35. Na fila esperam até FILA_F; prontas, até PRONTO_F

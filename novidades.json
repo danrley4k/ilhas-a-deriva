@@ -1,11 +1,7 @@
 {
-  "id": "2026-12-30-armaduras",
+  "id": "2026-12-30-defesa",
   "t": [
-    "Quatro armaduras novas: cobre, ouro, diamante e do Colosso. Vestir as cinco peças dá um bônus",
-    "Minérios novos: cobre e diamante. O minério agora depende da ilha: fácil tem cobre, média tem ferro, difícil tem ouro, muito difícil e cavernas têm diamante",
-    "A forja mostra a barra de tempo e a fila, com até 10 esperando",
-    "Tempo na forja: cobre 1 minuto, ferro 5, ouro 15 e diamante 35",
-    "As caixas das ilhas podem trazer uma peça de armadura. Quanto mais difícil a ilha, melhor a peça e mais rara",
-    "A armadura do Colosso leva o Coração do Colosso"
+    "A defesa das armaduras mudou. Com as cinco peças: couro 10%, cobre 20%, ferro 30%, ouro 40%, obsidiana 45%, diamante 50% e Colosso 60%",
+    "Os bichos e os piratas ficaram mais perigosos por causa disso: conserte e melhore a sua armadura"
   ]
 }
