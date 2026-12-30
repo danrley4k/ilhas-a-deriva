@@ -1,12 +1,12 @@
 {
- "n": 553,
- "nome": "0.36.0",
+ "n": 554,
+ "nome": "0.37.0",
  "base": 5,
- "arq": "pacotes/553.pck",
- "tam": 21258908,
- "sha": "4872a53be6333e60ea33ecfc6c96ad40729ab71bcec2880787e89616fb45ac9e",
- "ass": "RBkuwFgV28jVsTTp7I9dx4S3EGiN38vE9kJpsAot6gvkASeOOAE5guQzdMiIzSGqK4WlW/FrtFijx1s+edxwdecjZy7i/qDNQPsUWfY+bHWIJRLplVL+W5lVklW4EUry5Jhp2KBZRUU2NSLR71VNpWHshMn+QnI985Dy05GVcs2WyXmomcqNHzrUh3WjbTT0bim+7SQVxGEjUJ0Jj2lKtQGiuQ9sWGWA/UkIkuaFJucBTeF5K3yym7exvvqndFxbhtCVbzoSpiaaS1uAp5FX3PKw2dm6t+83ZmcQGaDUIoZdoXZvFHYtdwPcO6wRof4FdqEgYjWxp4qdo0AbGtoFcw==",
+ "arq": "pacotes/554.pck",
+ "tam": 21262716,
+ "sha": "5eb03ed008684bfdf726f8214b2cd847ade183ce5a7fb9f06e4c37659f326eaa",
+ "ass": "Q02X6wfPJaXvOg6yJUrO+EaLQ7BIeQEB699lmb8G1bB4RY/tErxT/IR28bieCXnAxHo3VfCsUY/BzgGgeek8lOUy1WBx9i1cNYrGbg+bdF4c8JL0S06SpvQJhA0B6agHzrBXISKV2YwT8gkeyFR/K0xV5QehRtRMH5OBoqEiMJWJJeAbMeC2HyurS3shckTT7VnGa/D8eDNSVMrR4JzR6ujJdcUoHuh8p9ydiss+jkwL6EWWF6PKnParYzQveU7++Dz33HrCyetXew6fNk8CcgOa57n9z/w/reKoj6n0QlIxtmJc7eK6WQ1j8yLvJetNc1yEpLY7DcLfXxmaD3hDLQ==",
  "p": 74,
  "livre": true,
- "txt": "As armas dos chefes agora aparecem na mão com o próprio desenho."
+ "txt": "A arma aprimorada agora brilha, com uma cor para cada nível."
 }
