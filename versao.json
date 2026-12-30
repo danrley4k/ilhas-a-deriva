@@ -1,12 +1,12 @@
 {
- "n": 569,
- "nome": "0.52.0",
+ "n": 570,
+ "nome": "0.53.0",
  "base": 5,
- "arq": "pacotes/569.pck",
- "tam": 25178892,
- "sha": "06d61e5696be52c99cca365b69ce1c59b9cbc07b62407f81747be801e34e8ad7",
- "ass": "vewjhwuiuCt/dEOuSeNChegIg0J62fqvcnwTO3D7kEZu/wK/bthDaXyfv8EsjGsPkSjwplV+YQ7roR/B86LbrqMKLYb9N1/vNXC0llSKfyvDv9H5XL4Tjsvl8dfUlzjkPLPcg5NjTEjimYGPO0WAdlMFAVATYSO7IhmvajuX7bntJVnyGzfXA3XfupexG37TjG1NcjmTlGA649sDkJpk/lHYcaKlkTzIpoui5gkRhXyzO9sNZKsuVvaw/XURlXl2+GDOjtA4VD5dIZggmn0DA/mMGq+UWsoxrBRiOEhuOhaiERpTqRpfY/jNZiV1aC1fbkCg8zs/L4Tlq+Xk3xDPGQ==",
+ "arq": "pacotes/570.pck",
+ "tam": 25181900,
+ "sha": "3fc1efa38680ea8e899fafbab34630237418f31c83fd13a1a1f865ffdd1d73e8",
+ "ass": "Zbj6Rrb5KEDvlcP6HyMlpHY7WM9Ab2U+lOjq96bKkvE5vSO1Yc8fU7QDp/fGHHIqW5tQy1Nlye8/PTnEsXLCBHAmQPVgXV2NkTPFJe77hcDkX1N8NKlFxw6NXw1eIoLyDP2x1wOvV5qGTZKahmqeBV9Dus6X8LD1GOpbZDUKyfHDycnxOF6cYeY09luG0qdy80tW5I/FLoqKiHpwE3rRIHywr9Ekdd8pZ8OaQW+WZcKHEcuQ19jbZYGsRTS+SVTLGPIGEwdMn3/uaYL4DU4dwqAEokKU3wfeMkawr/d2WBkZZAugiQ4ttSjvTHMviP6s5+qWNY6x17pesSMS3ABa+g==",
  "p": 74,
  "livre": true,
- "txt": "Seus animais agora têm fome, sede e vida: toque neles para ver"
+ "txt": "Balde de água: encha no tanque de chuva e jogue onde quiser"
 }
