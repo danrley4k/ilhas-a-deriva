@@ -37,7 +37,7 @@ func _process(dt:float)->void:
 	if tE<0:tE=0.0
 	elif th==null:tE+=dt;if tE>6 and jogo.minha>=0:liga()
 	if jogo.cr.ab and jogo.cr.v.get("a")=="mism" and Time.get_ticks_msec()-tMi>1000:tMi=Time.get_ticks_msec();if voo==0 and jogo.J.get("mi",[]).any(func(q):return not q is Array and q>=0):visto.erase("J");suja=true
-	if suja and voo==0 and(jogo.cr.ab or obra):suja=false;faz()
+	if suja and voo==0 and(jogo.cr.ab and jogo.cr.dono==null or obra):suja=false;faz()
 	if obra:
 		tO-=dt;if tO<=0 and voo==0:tO=.07;faz(["passo"])
 func chega(r:Dictionary)->void:

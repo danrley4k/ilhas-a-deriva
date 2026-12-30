@@ -6,7 +6,7 @@ Escrito em 30/12/2026, a pedido do dono: "Quero que o outro chat faça as outras
 
 | Chat | Parte |
 |---|---|
-| **A** (o que já vinha fazendo o porte) | **Gente (0.20):** amigos, grupo, perfil, ranking, morar junto, escolher uma pessoa com um toque |
+| **A** (o que já vinha fazendo o porte) | ~~**Gente:** amigos, grupo, perfil, ranking, morar junto, escolher uma pessoa com um toque~~ (publicado na 0.20.0, 30/12). Agora cuida dos erros que o dono achar nas partes de 0.1 a 0.20 |
 | **B** (o chat novo) | **Clima** e, depois, **O que sobrou** (listas abaixo) |
 
 Publicar uma atualização a cada pedaço pronto. Não precisa esperar a parte inteira.

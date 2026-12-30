@@ -2,6 +2,11 @@ class_name Oficio extends Control
 # as janelas de Criar: o livro, a bancada, a forja, o carpinteiro, a pedra, a cozinha, a bigorna e a Ajuda. O que aparece e o que cada botão faz vem das regras (regras.gd); aqui é o desenho e o dedo
 const AR=Color("ffe3ae");const TX=Color("fdf3e0");const CO=Color("f4744a");const OU=Color("ffcf6b");const ES=Color("2b1606");const VR=Color("ffb4a1")
 var jogo;var ab:=false;var v:={};var fx:=[];var rl:=[];var cx:=Rect2();var rol:=Rect2();var rY:=0.0;var rH:=0.0;var vel:=0.0;var ap=null;var dr=null;var pE:=Vector2.ZERO;var tV:=0;var qual:="";var alvo:=[Rect2(),Rect2()];var lis:=Control.new();var tC:=0.0;var esp:=0
+# dono: quem manda na janela no lugar das regras (turma.gd: amigos, perfil…)
+var dono=null
+func mostra(n:Dictionary,d)->void:
+	if ab and dono!=d:some()
+	dono=d;poe(n)
 func ui()->Interface:return jogo.ui
 func _init()->void:mouse_filter=Control.MOUSE_FILTER_IGNORE;visible=false;lis.mouse_filter=Control.MOUSE_FILTER_IGNORE;lis.clip_contents=true;add_child(lis);lis.draw.connect(func():for o in rl:if o.r.end.y-rY>-20 and o.r.position.y-rY<rol.size.y+20:pinta(lis,o,Vector2(0,-rY)))
 func abre(q:String)->void:
@@ -9,13 +14,19 @@ func abre(q:String)->void:
 	jogo.rg.faz(["abre",q]);esp=Time.get_ticks_msec()
 func fecha()->void:
 	if not ab:return
-	some();jogo.som("fechaJ");jogo.rg.faz(["fecha"])
+	var d=dono;some();jogo.som("fechaJ")
+	if d!=null:d.fechou()
+	else:jogo.rg.faz(["fecha"])
 # fecha sem a pessoa pedir (caiu, saiu do jogo): as regras também ficam sabendo
 func corta()->void:
 	if ab:some();jogo.rg.faz(["fecha"])
-func some()->void:ab=false;visible=false;dr=null;ap=null;v={};qual="";ui().pai.queue_redraw();ui().med.queue_redraw()
-func ac(a:Array)->void:jogo.rg.faz(a)
+func some()->void:dono=null;ab=false;visible=false;dr=null;ap=null;v={};qual="";ui().pai.queue_redraw();ui().med.queue_redraw()
+func ac(a:Array)->void:
+	if dono!=null:dono.ac(a)
+	else:jogo.rg.faz(a)
 func chega(n)->void:
+	if dono==null:poe(n)
+func poe(n)->void:
 	if n==null:
 		if ab:some()
 		return
@@ -37,7 +48,9 @@ func tex(L:Array,f:Font,t:String,z:float,p:Vector2,w:float,cor:Color,mx:=99,meio
 	return p.y+l.size()*z*el
 func monta()->void:
 	if not ab:return
-	var u=ui();fx=[];rl=[];rol=Rect2();rH=0;alvo=[Rect2(),Rect2()];var W=u.LW;var H=u.LH;var big=v.tela=="big";var w=minf(820.0 if big else 780.0,W-(12.0 if bai() else 20.0));var h=minf(660,H-(12.0 if bai() else 20.0));cx=Rect2((W-w)/2,(H-h)/2,w,h);var pd=14.0 if not bai() else 12.0
+	var u=ui();fx=[];rl=[];rol=Rect2();rH=0;alvo=[Rect2(),Rect2()];var W=u.LW;var H=u.LH;var big=v.tela=="big";if dono!=null and dono.tec>1:H=maxf(170,H-dono.tec)
+	var w=minf(float(v.get("w",820.0 if big else 780.0)),W-(12.0 if bai() else 20.0));var h=minf(660,H-(12.0 if bai() else 20.0));if dono!=null:h=minf(h,dono.alt(w-(28.0 if not bai() else 24.0))+(78.0 if not bai() else 65.0))
+	cx=Rect2((W-w)/2,(H-h)/2,w,h);var pd=14.0 if not bai() else 12.0
 	var x=cx.position.x+pd;var y=cx.position.y+pd;var L=w-pd*2;var hb=34.0 if bai() else 40.0;var dir=cx.end.x-pd
 	fx.append({"tp":"x","r":Rect2(dir-hb,y,hb,hb),"ac":["fecha"]});dir-=hb+8
 	if v.get("mv"):var t="Mudar" if pe() else "Mudar de lugar";var z=u.larg(u.fb,t,15)+44;fx.append({"tp":"bt","r":Rect2(dir-z,y,z,hb),"t":t,"z":15.0,"i":"mover","e":2,"ac":["mudar"]});dir-=z+8
@@ -68,6 +81,7 @@ func monta()->void:
 		"big":lista(q)
 		"aj":ajuda(q)
 		"sem":sementes(q)
+		"tu":dono.monta(self,q)
 	rY=clampf(rY,0,maxf(0,rH-rol.size.y));lis.position=rol.position*u.esc;lis.size=rol.size*u.esc;lis.visible=rol.size.y>4;queue_redraw();lis.queue_redraw()
 func livro(q:Rect2)->void:
 	var u=ui();var ab_=v.ab;var y=q.position.y;var x=q.position.x
@@ -257,6 +271,13 @@ func pinta(c:Control,o:Dictionary,d:Vector2)->void:
 		"x":u.caixa(c,r,Color(1,1,1,.22 if ape else .14),11);u.poe_ico(c,"fechar",Rect2(m-Vector2(9.5,9.5),Vector2(19,19)))
 		"cx":var a=dr!=null and o.has("al") and alvo[o.al].has_point(pE) and(o.al==0)==(dr.em=="i");u.caixa(c,r,o.c,o.ra,AR if a else Color(0,0,0,0),2)
 		"ic":u.poe_ico(c,o.i,r,o.get("o",1.0))
+		"ret":
+			c.draw_circle(m*u.esc,r.size.x/2*u.esc,Color("b9793f"),true,-1,true);var tr=u.retrato(o.fe,o.vi,o.s,r.size.x);if tr:
+				var P=PackedVector2Array();var UV=PackedVector2Array();for i in 40:var q=Vector2(cos(i*TAU/40),sin(i*TAU/40));P.append((m+q*(r.size.x/2-3))*u.esc);UV.append(Vector2(.5,.5)+q*.5)
+				c.draw_colored_polygon(P,Color.WHITE,UV,tr)
+		"am":
+			u.caixa(c,r,AR if o.on else Color(1,1,1,.2 if ape else .12),12);var X=r.position.x+12;if o.ol>=0:c.draw_circle(Vector2(X+4.5,m.y)*u.esc,4.5*u.esc,Color("5fd98a") if o.ol else Color("8d9ba0"),true,-1,true);X+=16
+			u.texto(c,u.fb,Vector2(X,m.y+5.2),o.t,14.5,ES if o.on else TX)
 		"leg":u.caixa(c,Rect2(r.position.x,m.y-9,18,18),Color(OU,.18),5,Color(OU,.55),1.5);u.texto(c,u.fr,Vector2(r.position.x+26,m.y+5),o.t,14,TX)
 		"seg":
 			if o.on:u.caixa(c,r,AR,10)

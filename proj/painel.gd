@@ -188,7 +188,7 @@ func ranque(g,seg:Callable,txt:Callable,L:float,b:bool)->void:
 	else:
 		if rk.on.is_empty():txt.call("Ninguém jogando agora. Chame os amigos!")
 		var ms={};for o in rk.on:ms[o[3]]=1
-		for o in rk.on:its.append({"k":"rk","p":0,"t":Rede.limpa(str(o[0])),"s":"nível %d"%int(Interface.nivel(float(o[1]))[0])+(", mar %d"%int(o[3]) if ms.size()>1 else ""),"g":false,"v":[["entrou agora" if float(o[2])<60 else "há "+jogou(float(o[2])),"",true]],"eu":str(o[0])==eu,"r":Rect2(0,Y,L,h)});Y+=h+5
+		for o in rk.on:its.append({"k":"rk","p":0,"t":Rede.limpa(str(o[0])),"s":"nível %d"%int(Interface.nivel(float(o[1]))[0])+(", mar %d"%int(o[3]) if ms.size()>1 else ""),"g":false,"v":[["entrou agora" if float(o[2])<60 else "há "+jogou(float(o[2])),"",true]],"eu":str(o[0])==eu,"r":Rect2(0,Y,L,h)});its[-1].merge({"f":func():abre("");ui.jogo.tu.pede_perfil(Rede.limpa(str(o[0])))} if ui.tl=="jogo" else {});Y+=h+5
 func copia()->void:
 	if modo=="exa":
 		var u="Exame completo (Godot)\n%s\nO que cada quadro ganha, em ms, sem cada parte (total / jogo / desenho):\n"%rodape;for r in res:u+="%s: %.2f / %.2f / %.2f\n"%[r.n,r.t,r.c,r.d]

@@ -1,10 +1,5 @@
 [
 {
-"n": "0.3.4",
-"d": "29/12",
-"t": "Medidor completo, com a lista das quedas. Distância de renderização para regular no menu."
-},
-{
 "n": "0.3.5",
 "d": "29/12",
 "t": "Nova qualidade Ultra para celular forte. Menos trabalho para a placa ao girar a câmera. O jogo avisa quando sai versão nova."
@@ -198,5 +193,10 @@
 "n": "0.19.0",
 "d": "30/12",
 "t": "Mapa pequeno e mapa grande do mar, o barco vai sozinho ate a ilha marcada, ilhas de evento, vigia do farol e as missoes"
+},
+{
+"n": "0.20.0",
+"d": "30/12",
+"t": "Amigos, grupo, perfil, ranking e morar junto. Toque em uma pessoa para escolher"
 }
 ]

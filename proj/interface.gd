@@ -10,7 +10,7 @@ const FIXO=["bolsa","auB","onJ","bInt"]
 var ign:=2.0;var tq:=PackedFloat32Array();var iq:=0;var nq:=0;var fA:=0;var fM:=0;var fP:=0;var tP:=0.0
 func _ready()->void:
 	D=JSON.parse_string(FileAccess.get_file_as_string("res://ui/ui.json"));fn=load("res://ui/nunito.woff2");ft=load("res://ui/deriva.woff2");fr=load("res://ui/nunito6.woff2");fb=fn;cg.ui=self;pn.ui=self;ch.ui=self;toque=DisplayServer.is_touchscreen_available()or OS.has_feature("mobile")or jogo.args.has("toque")
-	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(jogo.mp);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tq.resize(4000);pai.mouse_filter=Control.MOUSE_FILTER_IGNORE;med.mouse_filter=Control.MOUSE_FILTER_IGNORE;nomes.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(nomes);add_child(pai);add_child(jogo.mp);add_child(jogo.tu);add_child(jogo.ct);add_child(jogo.mo);add_child(jogo.cr);add_child(med);add_child(ch);mc.ui=self;mc.jogo=jogo;add_child(mc);nomes.draw.connect(_pinta_nomes);IC=JSON.parse_string(FileAccess.get_file_as_string("res://ui/icones.json"));add_child(pn);add_child(cg);pai.draw.connect(_pinta);med.draw.connect(_pinta_med);pai.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	get_viewport().size_changed.connect(mede);mede()
 func tela(m:String)->void:
 	tl=m;falas=[];ch.fecha();ded.clear();joy=Vector2.ZERO;aperta="";zera();if D:mede()
@@ -153,12 +153,13 @@ func _pinta()->void:
 		var vn=str(jogo.VER.get("nome",""));if vn!="":_sombreado(pai,fb,Vector2(16,LH-16),"Versão "+vn,12,Color("fff1d2",.75))
 		return
 	if jogo.vis!=null or jogo.mo.ab or jogo.cr.ab or jogo.mp.ab:return
-	_vida();_tempo();var n=maxi(jogo.rd.on,1);var t="%d jogando"%n;var o=E.onJ.r;var w=larg(fb,t,13)+34;var x0=E.vida.r.end.x+6;var x1=E.menuB.r.position.x-6;if w>x1-x0:t=str(n);w=larg(fb,t,13)+34
-	var b=Rect2(clampf(LW/2-w/2,x0,maxf(x0,x1-w)),o.position.y,w,22);caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
-	var ob_:bool=jogo.ct.on();for k in(["menuB","joy"] if ob_ else["menuB","misB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):
+	_vida();rT=_tempo();var n=maxi(jogo.rd.on,1);var t="%d jogando"%n;var o=E.onJ.r;var w=larg(fb,t,13)+34;var x0=E.vida.r.end.x+6;var x1=E.menuB.r.position.x-6;if w>x1-x0:t=str(n);w=larg(fb,t,13)+34
+	var b=Rect2(clampf(LW/2-w/2,x0,maxf(x0,x1-w)),o.position.y,w,22);rO=b;caixa(pai,b,Color("04202c",.45),11);pai.draw_circle((b.position+Vector2(13,11))*esc,4*esc,Color("6fe09b"));texto(pai,fb,b.position+Vector2(23,15.5),t,13,Color("fdf3e0"))
+	var ob_:bool=jogo.ct.on();for k in(["menuB","joy"] if ob_ else["menuB","misB","chatB","joy","bBate","bPula"]+([] if jogo.nada else["fazB"])+(["obA"] if em_casa() else[])):
 		if k=="bBate":pinta_bate()
 		else:_quad(k,.92 if aperta==k else 1.0)
 	if jogo.nova!="":var z=(E.menuB.r.position+Vector2(E.menuB.r.size.x-5,5))*esc;pai.draw_circle(z,6.5*esc,Color.WHITE);pai.draw_circle(z,5*esc,Color("f0693f"))
+	if not ob_ and jogo.tu.PED.size():num_bola(Vector2(E.chatB.r.end.x-3,E.chatB.r.position.y+3),str(jogo.tu.PED.size()))
 	if not ob_ and jogo.misN>0:num_bola(Vector2(E.misB.r.end.x-3,E.misB.r.position.y+3),str(jogo.misN))
 	if not ob_:pinta_ac();pinta_barra(pai)
 	pinta_ganhos();_pir()
@@ -258,6 +259,7 @@ static func nivel(x:float)->Array:
 	while n<200 and x>=base(n+1):n+=1
 	return [n,clampf((x-base(n))/maxf(1,base(n+1)-base(n)),0,1)]
 static func base(n:int)->float:return 50.0*(n-1)*(n-1)
+var rO:=Rect2();var rT:=Rect2(268,96,86,34)
 func _tempo()->Rect2:
 	var a=E.mapaB.r;var h=jogo.dia.relogio();var I=jogo.area;var lu=("Navio Mercante" if jogo.nm.a_bordo() else "Área segura" if jogo.nm.na_zona() else "Mar aberto") if I==null else "Sua ilha" if I.i==jogo.minha else "Ilha de "+Rede.limpa(str(I.d.n)) if I.d!=null and I.d.get("n") else NOMES.get(str(I.m.id),"Ilha deserta");var wh=larg(ft,h,16)+20;var wl=larg(fb,lu,12);var w=maxf(wh,wl)+22;var r=Rect2(clampf(a.get_center().x-w/2,0,LW-w-6),a.end.y+4,w,38);caixa(pai,r,Color("04202c",.45),11)
 	var x=r.get_center().x-wh/2;poe_ico(pai,"solz" if jogo.dia.d<.67 else "lua",Rect2(x,r.position.y+4,15,15));texto(pai,ft,Vector2(x+19,r.position.y+17),h,16,Color("ffe3ae"));texto(pai,fb,Vector2(r.get_center().x-wl/2,r.position.y+31),lu,12,Color("fdf3e0"));return r
@@ -361,7 +363,7 @@ func pinta_av()->void:
 	if RAR!=null:pinta_raro()
 	if avT<=0 or av=="":return
 	var L=quebra(fb,avP,13.5,minf(LW-60,380)) if avP!="" else [];var w=larg(ft,av,19);for l in L:w=maxf(w,larg(fb,l,13.5))
-	var o=clampf(avT/.35,0,1);var q=Rect2(LW/2-w/2-18,maxf(LH*.26,ret_med().end.y+8.0 if jogo.cfg.fps else 0.0) if fmt=="pe" and tl=="jogo" else LH*.17,w+36,34+L.size()*18.0);caixa(med,q,Color("04202c",.82*o),14,Color(1,1,1,.14*o));texto(med,ft,Vector2(LW/2-larg(ft,av,19)/2,q.position.y+23),av,19,Color(Color("ffe3ae"),o))
+	var o=clampf(avT/.35,0,1);var q=Rect2(LW/2-w/2-18,maxf(LH*.26,ret_med().end.y+8.0 if jogo.cfg.fps else 0.0) if fmt=="pe" and tl=="jogo" else maxf(LH*.17,jogo.tu.baixo()+8),w+36,34+L.size()*18.0);caixa(med,q,Color("04202c",.82*o),14,Color(1,1,1,.14*o));texto(med,ft,Vector2(LW/2-larg(ft,av,19)/2,q.position.y+23),av,19,Color(Color("ffe3ae"),o))
 	for i in L.size():texto(med,fb,Vector2(LW/2-larg(fb,L[i],13.5)/2,q.position.y+41+i*18),L[i],13.5,Color(Color("fdf3e0"),o))
 var cx:=StyleBoxFlat.new()
 func ret_med()->Rect2:
@@ -416,9 +418,10 @@ func _acha(p:Vector2)->String:
 		var q=jogo.ct.acha(p);if q!="":return "ct"+q
 		return "joy" if E.has("joy") and p.distance_to(E.joy.r.get_center())<E.joy.r.size.x/2+16 else ""
 	if tl=="jogo" and jogo.vis==null:
+		if rO.grow(4).has_point(p):return "onJ"
 		for i in 5:if ret_sl(i).grow(2).has_point(p):return "s%d"%i
 		if ret_moc().grow(3).has_point(p):return "moc"
-	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB","mapaB","misB","bInt","fazB","obA"]):
+	for k in(["jogar","pers"] if tl=="ini" else["bBate","bPula","menuB","mapaB","misB","chatB","bInt","fazB","obA"]):
 		if k=="bInt" and ac==null or k=="fazB" and jogo.nada or k=="obA" and not em_casa():continue
 		if not E.has(k) or k=="pers" and jogo.rd.conta=="":continue
 		var r=E[k].r
@@ -441,6 +444,7 @@ func _abaixa(id:int,q:Vector2)->void:
 		for i in ded:if ded[i].k=="cr":ded[id]={"p":p,"k":"nada","m":0.0};return
 		ded[id]={"p":p,"k":"cr","m":0.0};jogo.cr.desce(p);return
 	if jogo.mp.ab:ded[id]={"p":p,"k":"mp","m":0.0};jogo.mp.toca(p);return
+	var ht=jogo.tu.acha(p);if ht!=null:ded[id]={"p":p,"k":"tu","m":0.0,"h":ht};return
 	if ch.dentro(p):ded[id]={"p":p,"k":"ch","m":0.0};return
 	var k=_acha(p);ded[id]={"p":p,"k":k,"m":0.0};if k!="" and k!="joy":aperta=k;pai.queue_redraw()
 	if k=="joy":_joy(p)
@@ -453,6 +457,8 @@ func _abaixa(id:int,q:Vector2)->void:
 	elif k=="fazB":jogo.cr.abre("criar")
 	elif k=="mapaB":jogo.mp.abre()
 	elif k=="misB":jogo.cr.abre("mis")
+	elif k=="chatB":jogo.tu.abre()
+	elif k=="onJ":jogo.som("abreJ");pn.rkA=1;pn.abre("rank")
 	elif k=="obA":jogo.som("clique");jogo.rg.faz(["obra"])
 	elif k.begins_with("ct"):jogo.ct.toca(k.substr(2))
 	elif k.length()==2 and k[0]=="s" and tl=="jogo":jogo.co.usa_barra(int(k[1]))
@@ -465,6 +471,7 @@ func _solta(id:int)->void:
 	var d=ded[id];ded.erase(id);arr=false
 	if d.has("arq"):
 		if d.k==aperta:aperta="";pai.queue_redraw()
+		if d.k=="" and d.m<5 and d.arq>0 and jogo.tu.toque(d.p):return
 		if d.arq<=0:jogo.arq.larga()
 		elif d.k!="" or d.m<5:jogo.bate()
 		return
@@ -472,6 +479,9 @@ func _solta(id:int)->void:
 	if d.k=="mo":jogo.mo.sobe(d.p);return
 	if d.k=="cr":jogo.cr.sobe(d.p);return
 	if d.k.begins_with("ct"):jogo.ct.solta();aperta="";return
+	if d.k=="tu":
+		if d.m<14:jogo.tu.toca(d.h)
+		return
 	if d.k=="ch":
 		if d.m<8:ch.toca(d.p)
 		return
@@ -492,7 +502,8 @@ func _solta(id:int)->void:
 		if d.m<8:
 			if toque:jogo.ct.chao(d.p)
 			else:jogo.rg.faz(["ok"])
-	elif d.k=="" and tl=="jogo" and not toque and d.m<5:jogo.bate()
+	elif d.k=="" and tl=="jogo" and d.m<(16 if toque else 5):
+		if not jogo.tu.toque(d.p) and not toque:jogo.bate()
 func _move(id:int,q:Vector2)->void:
 	if not ded.has(id):return
 	var p=q/esc;var d=ded[id];var v=p-d.p;d.p=p;d.m+=absf(v.x)+absf(v.y)
@@ -550,6 +561,7 @@ func _input(e:InputEvent)->void:
 			elif e.physical_keycode>=KEY_1 and e.physical_keycode<=KEY_5:jogo.co.usa_barra(e.physical_keycode-KEY_1)
 			return
 		if jogo.cr.ab:
+			if jogo.tu.escreve() and e.physical_keycode!=KEY_ESCAPE:return
 			if e.physical_keycode in[KEY_ESCAPE,KEY_C,KEY_E]:
 				if jogo.cr.v.get("tela")=="aj" and e.physical_keycode==KEY_ESCAPE:jogo.cr.ac(["volta"])
 				else:jogo.cr.fecha()
@@ -570,6 +582,13 @@ func _input(e:InputEvent)->void:
 			else:jogo.bate()
 		elif e.physical_keycode==KEY_C and tl=="jogo":jogo.cr.abre("criar")
 		elif e.physical_keycode==KEY_M and tl=="jogo":jogo.mp.abre()
+		elif e.physical_keycode==KEY_TAB and tl=="jogo":jogo.tu.proxima();get_viewport().set_input_as_handled()
+		elif e.physical_keycode==KEY_G and tl=="jogo":
+			if jogo.tu.SEL:jogo.tu.add_sel()
+			else:jogo.tu.add_ilha()
+		elif e.physical_keycode==KEY_H and tl=="jogo":jogo.tu.chama_sel()
+		elif e.physical_keycode==KEY_X and tl=="jogo":jogo.tu.SEL=null
+		elif e.physical_keycode in[KEY_Y,KEY_N] and tl=="jogo" and jogo.tu.PED.size():jogo.tu.responde(jogo.tu.PED[0],e.physical_keycode==KEY_Y)
 		elif e.physical_keycode==KEY_J and tl=="jogo":jogo.cr.abre("mis")
 		elif e.physical_keycode==KEY_B and tl=="jogo":jogo.rg.faz(["obra"])
 		elif e.physical_keycode==KEY_E and tl=="jogo":jogo.co.usa();tAc=0
