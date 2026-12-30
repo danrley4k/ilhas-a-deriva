@@ -128,7 +128,7 @@ func passo(e:Dictionary)->bool:
 	jogo.fiz("%s entrou completa"%jogo.lugar(n.I));n.perto=e.p;n.mapa=e.m;n.vindo=false;bau(n);sombras(n.perto)
 	if n.I.pmS!="":jogo.md.monta(n.I)
 	for p in n.I.vivo.size():if not n.I.vivo[p]:mostra(n,p,false)
-	if n.I.lar or n.I.cap.size():jogo.cs.capim(n.I)
+	if n.I.lar or n.I.cap.size() or jogo.pas.tem(n.I):jogo.cs.capim(n.I)
 	if jogo.cs.ob_.ob.has(n.I.i):jogo.cs.ob_.fabrica(jogo.cs.ob_.ob[n.I.i])
 	if n.I.sl!=null:jogo.cav.refaz(n.I)
 	n.perto.visible=false;tq=0;pdV=true;return true

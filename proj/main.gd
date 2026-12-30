@@ -23,7 +23,7 @@ var ui:Interface;var args={}
 var livre:=Rect2(0,300,360,156);var sn:Sons;var pePasso:=0;var emNada:=false
 var cfg={"q":1,"s":-1,"nit":1,"nv0":0,"nv1":0,"nv2":0,"aa":true,"aaq":4,"re":true,"fps":true,"cmp":false,"dist":100,"ul":false,"nv3":0,"lim":false,"limU":true,"som":true,"sem":true,"dcava":false,"mig":0,"vE":70,"vB":70,"vA":70,"vU":70,"tam":"a"}
 var cel:=false;var junta:=false;var carr:=false;var pronto={};var solR:=DirectionalLight3D.new();var esp:=SubViewport.new();var camR:=Camera3D.new();var espN:=0;var sombra:=true
-var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var fr:=Feras.new();var pi:=Piratas.new();var efx:=Efeitos.new();var lt:=Luta.new();var arq:=Arco.new();var psc:=Pesca.new();var px:=Peixes.new();var cn:=Canhao.new();var nf:=Naufragio.new();var nm:=Mercante.new();var mp:=Mapa.new();var tu:=Turma.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rg:=Regras.new();var cr:=Oficio.new();var ct:=Construir.new();var cav:=Cava.new();var md:=Mudas.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
+var rd:=Rede.new();var il:=Ilhas.new();var gt:=Gente.new();var gd:=Gado.new();var fr:=Feras.new();var pi:=Piratas.new();var efx:=Efeitos.new();var lt:=Luta.new();var arq:=Arco.new();var psc:=Pesca.new();var px:=Peixes.new();var cn:=Canhao.new();var nf:=Naufragio.new();var nm:=Mercante.new();var mp:=Mapa.new();var tu:=Turma.new();var br:=Barcos.new();var co:=Coleta.new();var mo:=Mochila.new();var rg:=Regras.new();var cr:=Oficio.new();var ct:=Construir.new();var cav:=Cava.new();var md:=Mudas.new();var pas:=Pasto.new();var rj:=Vector4(0,0,0,0);var grupo:=[];var cs:=Casas.new();var yc:=0.0;var cL:=99.0;var naCasa=null;var dia:=Dia.new();var amb:Environment;var ambR:Environment      # yc: altura do último chão pisado. cL: até onde a câmera pode ir dentro de casa. naCasa: a ilha da casa em que a pessoa está
 # o que o servidor diz de mim: J (nível, mochila, construções), o corpo e o mar onde estou
 var J:={};var hp:=100.0;var fome:=100.0;var sede:=100.0;var minha:=-1;var marN:=0;var fila:=[];var marq=null;var area=null;var vis=null;var dor:=0.0;var tub:=[];var tTub:=0.0;var tD:=0.0;var hora:=-1.0
 func mi(n:MeshInstance3D,m:String)->void:
@@ -59,7 +59,7 @@ func _ready()->void:
 	add_child(mar);mi(ceu,"ceu");mi(muro,"muro");nuv.multimesh=load("res://g/nuvens.res");nuv.material_override=load("res://g/nuvem.tres");nuv.cast_shadow=0;add_child(nuv);nvs.jogo=self;add_child(nvs);agt.jogo=self;add_child(agt);pe_novo()
 	cl.jogo=self;add_child(cl);cvn.jogo=self;add_child(cvn);mau.jogo=self;add_child(mau);enf.jogo=self;add_child(enf);cl.forca=float(args.get("chuva",-1));cl.forca_mo=float(args.get("molhado",-1))
 	so.jogo=self;fa.jogo=self;arb.jogo=self;fur.jogo=self;au.jogo=self;add_child(au);sen.jogo=self;qd.jogo=self;dsb.jogo=self;add_child(dsb)
-	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);nm.jogo=self;mp.jogo=self;tu.jogo=self;cr.lis.add_child(tu.campo);add_child(nm);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);efx.jogo=self;add_child(efx);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
+	add_child(P);sn=Sons.new();add_child(sn);rd.jogo=self;il.jogo=self;gt.jogo=self;cs.jogo=self;gd.jogo=self;gd.of=cs.of;fr.jogo=self;fr.of=cs.of;pi.jogo=self;lt.jogo=self;arq.jogo=self;psc.jogo=self;px.jogo=self;cn.jogo=self;add_child(cn);nf.jogo=self;add_child(nf);pas.jogo=self;add_child(pas);nm.jogo=self;mp.jogo=self;tu.jogo=self;cr.lis.add_child(tu.campo);add_child(nm);add_child(arq);add_child(psc);add_child(px);br.jogo=self;br.of=cs.of;co.jogo=self;mo.jogo=self;rg.jogo=self;cr.jogo=self;ct.jogo=self;add_child(rg);ct.pronto();cav.jogo=self;add_child(cav);md.jogo=self;add_child(md);cav.pronto();add_child(ui_novo());add_child(rd);add_child(il);add_child(gt);add_child(cs);add_child(gd);add_child(fr);add_child(pi);add_child(lt);efx.jogo=self;add_child(efx);add_child(br);add_child(co);P.veste(rd.fem,Pessoa.vis_ok(rd.vis,rd.cor),rd.cor,cfg.q);cDz=10.5 if cel else 7.0;cD=cDz;luz(true);VER=JSON.parse_string(FileAccess.get_file_as_string("res://versao.json"));await vai("ini");if not args.has("entra") and not args.has("foto"):
 		deu_certo();if rd.parou and rd.retoma_g():espera_google()
 	if args.has("entra"):
 		if args.has("nome"):rd.nome=args.nome
@@ -476,7 +476,7 @@ func chega_mar(d:Dictionary)->void:
 	qd.larga()
 	var W:Mundo=mundos.get("jogo");var novo=W==null or estado!="jogo"
 	if W==null:W=Mundo.new();W.MH=mh();mundos.jogo=W
-	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();fur.zera();au.liga(false,"");fr.limpa();pi.limpa();lt.limpa();efx.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tut.limpa();tu.limpa();co.limpa();tub=[]
+	marN=int(d.id);minha=int(d.casa) if d.get("casa")!=null else -1;uT=fposmod(float(d.s)/1000.0,4000.0);br.limpa();gt.limpa();gd.limpa();pas.limpa();fur.zera();au.liga(false,"");fr.limpa();pi.limpa();lt.limpa();efx.limpa();arq.limpa();psc.limpa();px.limpa();cn.limpa();nf.limpa();nm.limpa();mp.limpa();tut.limpa();tu.limpa();co.limpa();tub=[]
 	cl.limpa();mau.limpa();enf.limpa();so.limpa()
 	if d.get("tm") is Dictionary:mau.chega(d.tm,true)
 	for b in d.get("bo",[]):co.poe_bolsa(b)
@@ -527,9 +527,10 @@ func recebe(t:String,d:Dictionary)->void:
 		"tp":if not qd.guarda(d):volta(d)
 		"mc":minha=int(d.i) if d.get("i")!=null else -1;br.eu_mudou()
 		"ilha":ilha(d.r)
+		"pst":pas.poe(M.L[int(d.i)],d.get("s"))
 		"det":
 			var I=M.L[int(d.i)];if I.m==null:return
-			I.det=true;I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];I.qb=d.qb if d.get("qb") is Array else [];co.oficinas(I,d);cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));cav.poe(I,d.get("cv"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
+			I.det=true;I.cq=d.get("cq");I.chg=d.get("cg") if d.get("cg") else [];I.qb=d.qb if d.get("qb") is Array else [];co.oficinas(I,d);cs.pecas(I,d.get("p"),d.get("dn"));cs.ob_.coisas(I,d.get("co"));cs.ob_.muro(I,d.get("mw"),d.get("mwa"));cav.poe(I,d.get("cv"));pas.poe(I,d.get("pst"));var h={};for e in d.h:h[int(e[0])]=float(e[1])
 			for p in I.vivo.size():il.planta(I,p,h.get(p,1.0)>0)
 			I.cxs=[];for c in d.get("c",[]):I.cxs.append({"x":float(c[0]),"z":float(c[1]),"ry":float(c[2]),"ab":bool(c[3]),"tr":c.size()>4,"i":I.cxs.size()})
 		"ch":ui.ch.chega(d)

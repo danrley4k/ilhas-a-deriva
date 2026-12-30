@@ -35,6 +35,7 @@ func recado(r)->String:
 	if r.get("afundou"):return "%s estava com o seu barco e ele afundou. Conserte na ponta do píer."%Rede.limpa(str(r.afundou))
 	if r.get("caiu"):return "Você ficou tempo demais fora do ar longe de casa e a mochila se perdeu."
 	if r.get("bi"):return "%s matou %s na sua ilha."%[q,str(r.bi)]
+	if r.get("fm"):return "Morreram de fome ou sede: %s."%", ".join(PackedStringArray(r.fm.map(func(e):return "%d %s%s"%[int(e[1]),Coleta.T.GADO[int(e[0])].n,"s" if int(e[1])>1 else ""])))
 	if r.get("ro"):return "%s roubou %s da sua ilha."%[q,str(r.ro)]
 	if r.get("g") is Dictionary and q!="":return q+(" arrombou o baú do seu barco e levou " if r.get("bo") else " levou ")+g.call(r.g)+"."
 	return ""
@@ -54,8 +55,22 @@ func pessoa_em(p:Vector2,folga:float):
 		var s=cam.unproject_position(c)/ui().esc;var alt=(cam.unproject_position(c-Vector3(0,.95,0))-cam.unproject_position(c+Vector3(0,.95,0))).length()/ui().esc;var q=Vector2((s.x-p.x)*1.3,s.y-p.y).length();if q<maxf(folga,alt*.7) and q+d<md:md=q+d;m=P
 	return m
 func toque(p:Vector2)->bool:
-	var P=pessoa_em(p,34.0 if ui().toque else 26.0);if P==null or P==SEL:return false
+	var P=pessoa_em(p,34.0 if ui().toque else 26.0)
+	if P==null:
+		var a=animal_em(p,34.0 if ui().toque else 24.0);if a==null or a==BIC:return false
+		SEL=null;BIC=a;kP="";jogo.som("clique");return true
+	if P==SEL:return false
 	escolhe(P);return true
+# o animal tocado: o painel mostra a vida, a fome e a sede dele (Pasto)
+var BIC=null
+func animal_em(p:Vector2,folga:float):
+	var cam:Camera3D=jogo.cam;var m=null;var md=1e9
+	for a in jogo.gd.l.values():
+		if a.es<0 or a.no==null or not a.no.visible or a.m>0:continue
+		var d=Vector2(a.x-jogo.pos.x,a.z-jogo.pos.z).length();if d>26:continue
+		var h:float=Gado.ALT[a.k]*a.te;var c:=Vector3(a.x,a.y+h*.6,a.z);if cam.is_position_behind(c):continue
+		var s=cam.unproject_position(c)/ui().esc;var alt=(cam.unproject_position(c-Vector3(0,h*.6+.15,0))-cam.unproject_position(c+Vector3(0,h*.6+.15,0))).length()/ui().esc;var q=(s-p).length();if q<maxf(folga,alt*.6) and q+d<md:md=q+d;m=a
+	return m
 func proxima()->void:
 	var l=jogo.gt.l.values().filter(func(P):return P.on and P.p and P.p.visible and P.n!="" and Vector2(P.x-jogo.pos.x,P.z-jogo.pos.z).length()<60);l.sort_custom(func(a,b):return Vector2(a.x-jogo.pos.x,a.z-jogo.pos.z).length()<Vector2(b.x-jogo.pos.x,b.z-jogo.pos.z).length());if l.size():escolhe(l[(l.find(SEL)+1)%l.size()])
 func alvo(d:float):return SEL if SEL!=null and SEL.on and SEL.p and not SEL.n in jogo.grupo and not SEL.ini and SEL.modo!=1 and Vector2(SEL.x-jogo.pos.x,SEL.z-jogo.pos.z).length()<d else null
@@ -79,6 +94,7 @@ func add_ilha()->void:
 	PEDI[n]=ag()+60000;jogo.rd.manda({"a":"+","i":jogo.area.i});kP=""
 # ───────── cada quadro
 func quadro(dt:float)->void:
+	if BIC!=null and(SEL!=null or jogo.gd.l.get(BIC.id)!=BIC or BIC.es<0 or Vector2(BIC.x-jogo.pos.x,BIC.z-jogo.pos.z).length()>30):BIC=null
 	if SEL!=null and(not SEL.on or not jogo.gt.l.has(SEL.id) or Vector2(SEL.x-jogo.pos.x,SEL.z-jogo.pos.z).length()>130):SEL=null
 	if grAb>0:grAb-=dt
 	if tCer>0:
@@ -93,7 +109,7 @@ func quadro(dt:float)->void:
 	PED=PED.filter(func(p):return p.ate==0 or p.ate>a);var on=ve();if visible!=on:visible=on;kP=""
 	if PED.size()!=nPed:nPed=PED.size();ui().pai.queue_redraw()
 	if not on:return
-	var u=ui();var k=str([u.LW,u.LH,u.fmt,u.mc.liga(),PED.map(func(p):return p.n),PEDI.keys(),CHAM.keys(),cer,grAb>0,li,dona_aqui(),[SEL.id,SEL.h,SEL.nv,SEL.n in jogo.grupo,eh_am(SEL.n),pode_add()] if SEL else 0,[roundi(jogo.hp),GR().values().map(func(g):return [g.n,g.m,GH.get(g.id,{}).get("h",0)]),jogo.marN] if GR().size() else 0]);if k!=kP:kP=k;queue_redraw()
+	var u=ui();var k=str([u.LW,u.LH,u.fmt,u.mc.liga(),PED.map(func(p):return p.n),PEDI.keys(),CHAM.keys(),cer,grAb>0,li,dona_aqui(),[BIC.id,BIC.es,BIC.lt,BIC.fi] if BIC else 0,[SEL.id,SEL.h,SEL.nv,SEL.n in jogo.grupo,eh_am(SEL.n),pode_add()] if SEL else 0,[roundi(jogo.hp),GR().values().map(func(g):return [g.n,g.m,GH.get(g.id,{}).get("h",0)]),jogo.marN] if GR().size() else 0]);if k!=kP:kP=k;queue_redraw()
 func ve()->bool:return jogo.estado=="jogo" and ui().tl=="jogo" and not jogo.carr and jogo.vis==null and not ui().janela() and jogo.tst==null
 func acha(p:Vector2):
 	if not visible:return null
@@ -110,17 +126,29 @@ func bt(r:Rect2,t:String,e:int,f)->void:
 	var u=ui();u.caixa(self,r,[Color(1,1,1,.07),Color("c93a20"),Color(1,1,1,.17),Color("f4744a")][e],9);var s=13.0;while u.larg(u.fb,t,s)>r.size.x-8 and s>8:s-=.5
 	u.texto(self,u.fb,Vector2(r.get_center().x-u.larg(u.fb,t,s)/2,r.get_center().y+s*.36),t,s,Color("2a0a02") if e==3 else Color(TX,.5 if e==0 else 1.0));if f!=null:hits.append({"r":r,"f":f})
 func barra(r:Rect2,k:float,c:Color)->void:var u=ui();u.caixa(self,r,Color("00161f",.7),r.size.y/2);if k>.02:u.caixa(self,Rect2(r.position,Vector2(maxf(r.size.y,r.size.x*clampf(k,0,1)),r.size.y)),c,r.size.y/2)
-func alt_alvo()->float:return 0.0 if SEL==null or not visible else rS.size.y
+func alt_alvo()->float:return 0.0 if SEL==null and BIC==null or not visible else rS.size.y
 var rS:=Rect2();var rP:=Rect2();var nPed:=0
 # até onde vão os quadros do meio da tela: os avisos aparecem embaixo deles
-func baixo()->float:return maxf(rS.end.y if SEL!=null and rS.size.y>0 and ui().fmt!="pe" else 0.0,rP.end.y if PED.size() and visible and ui().fmt=="pc" else 0.0) if visible else 0.0
+func baixo()->float:return maxf(rS.end.y if(SEL!=null or BIC!=null) and rS.size.y>0 and ui().fmt!="pe" else 0.0,rP.end.y if PED.size() and visible and ui().fmt=="pc" else 0.0) if visible else 0.0
 func _draw()->void:
 	hits=[];if not ve():return
 	var u=ui();if SEL!=null:_alvo(u)
+	elif BIC!=null:_animal(u)
 	else:rS=Rect2()
 	var y:float=u.rT.end.y+6;var n=dona_aqui();if n!="":var t="Pedido enviado" if PEDI.has(n) else "Adicionar "+n;var w=minf(u.larg(u.fb,t,13)+24,170);bt(Rect2(clampf(u.rT.get_center().x-w/2,0,u.LW-w-6),y,w,32),t,0 if PEDI.has(n) else 3,null if PEDI.has(n) else add_ilha);y+=38
 	if GR().size():_grupo(u,y)
 	if PED.size():_pedido(u)
+func _animal(u:Interface)->void:
+	var pe=u.fmt=="pe";var pc=u.fmt=="pc";var w=270.0 if pc else minf(236,u.LW-150) if pe else clampf(u.LW-400,190,236);var x=6.0 if pe else u.LW/2-w/2;var y=36.0 if pc else maxf(142,u.E.vida.r.end.y+6) if pe else 27.0
+	if pe and u.mc.liga():y+=132
+	var a=BIC;var G=Coleta.T.GADO[a.k];var E=Pasto.estado(a);var fr=Pasto.frase(E[0],E[1]);var L=u.quebra(u.fb,fr,12.5,w-20);var h=84.0+L.size()*15;var mal=E[0]<=0 or E[1]<=0
+	rS=Rect2(x,y,w,h);u.caixa(self,rS,Color("04202c",.86),12,Color("f0693f") if mal else Color("ffb44d") if E[0]<30 or E[1]<30 else Color("7fe07a"),2);hits.append({"r":rS,"f":null})
+	var nm:String=Coleta.maiusc(str(G.fi if a.fi and G.get("fi") else G.n));u.texto(self,u.fb,Vector2(x+10,y+20),nm,15.5,AR)
+	if a.lt>0 and not a.fi and G.get("da"):u.texto(self,u.fb,Vector2(x+17+u.larg(u.fb,nm,15.5),y+20),"%s: %d"%[G.da,a.lt],11.5,Color(TX,.8))
+	var r=Rect2(x+w-36,y+4,30,26);u.caixa(self,r,Color(1,1,1,.14),8);u.poe_ico(self,"fechar",Rect2(r.get_center()-Vector2(7,7),Vector2(14,14)));hits.append({"r":r,"f":func():BIC=null})
+	for i in 3:
+		var v:int=E[[2,0,1][i]];var Y=y+34+i*16;u.texto(self,u.fb,Vector2(x+10,Y+9),["Vida","Fome","Sede"][i],12,TX);barra(Rect2(x+48,Y+1,w-98,8),v/100.0,Color(["e5442f","f0993f","3aa3dd"][i]));u.texto(self,u.fb,Vector2(x+w-42,Y+9),"%d%%"%v,12,TX)
+	for i in L.size():u.texto(self,u.fb,Vector2(x+10,y+94+i*15),L[i],12.5,TX)
 func _alvo(u:Interface)->void:
 	var pe=u.fmt=="pe";var pc=u.fmt=="pc";var w=270.0 if pc else minf(236,u.LW-150) if pe else clampf(u.LW-400,190,236);var x=6.0 if pe else u.LW/2-w/2;var y=36.0 if pc else maxf(142,u.E.vida.r.end.y+6) if pe else 27.0;var g=SEL.n in jogo.grupo;var a=eh_am(SEL.n);var ch=CHAM.has(SEL.n);var ped=PEDI.has(SEL.n);var pd=pode_add()
 	if pe and u.mc.liga():y+=132

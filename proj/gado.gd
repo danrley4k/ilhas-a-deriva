@@ -3,6 +3,7 @@ class_name Gado extends Node3D
 var jogo;var of:Oficina;var po:=Poses.new();var l:={};var cai:=[];var lin:=[];var acum:=0.0;var vq:=0;var nvai:=0
 const TE=[1.2,1.12,1.12,1.12,1.62,1.14,.66];const ALT=[.5,.55,.85,.8,1.3,.45,.35];const VOZ=["cacareja","grunhe","bale","bale","muge","grasna","grasna"];const BOIA=[.3,.3,.5,.5,.8,.24,.18];const VIDA=[.95,1.05,1.35,1.25,1.80,.95,.70]
 class Bicho extends RefCounted:
+	var es:=-1      # fome, sede e vida em um número só (Pasto.estado). -1: não é de ninguém
 	var da:=0.0;var sx:=1e9;var sz:=0.0;var sg:=0.0;var sh:=0.0
 	var id:=0;var k:=0;var v:=0;var fi:=false;var x:=0.0;var y:=0.0;var z:=0.0;var yaw:=0.0;var vs:=0.0;var tx:=0.0;var tz:=0.0;var ty:=0.0;var tv:=0.0;var jp=0;var jan=0;var u:=0.0;var w:=0.0;var dn:=0;var mas:=0;var hp:=100.0;var la=null;var hb=null;var te:=1.0
 	var li:=-1;var nasc:=false;var no:MeshInstance3D=null;var so:MeshInstance3D=null;var det:=-1;var na:=false;var dor:=0.0;var dt:=0.0;var m:=0.0;var D:=0.0;var ve:=true;var gu:=0.0;var gw:=0.0;var sub:=0.0;var co:=false;var gm=null;var gn:=-1;var gc:=false;var sm=null;var br:=0.0;var rk:=0;var lt:=0;var seg:=0.0;var qt:=0.0;var par:=false      # gm, gn, gc: a malha em uso, a versão e se tem coleira. par: parado, nada muda de lugar
@@ -42,7 +43,7 @@ func chega(d:Dictionary)->void:
 		if a==null:a=Bicho.new();a.id=id;a.k=k;a.v=id%3;a.fi=cr!=null;a.x=float(v[2]);a.z=float(v[3]);a.y=jogo.M.chao_de(a.x,a.z,99.0);a.yaw=float(v[4]);l[id]=a
 		a.tx=float(v[2]);a.tz=float(v[3]);a.ty=float(v[4]);a.tv=float(v[5]);a.jp=int(v[6]) if v[6] else 0;var jan=int(v[7]) if v[7] else 0;if jan and a.jan!=jan:a.gu=float(v[8]);a.gw=float(v[9]);a.sub=0
 		a.jan=jan;a.u=float(v[8]) if v[8]!=null else 0.0;a.w=float(v[9]) if v[9]!=null else 0.0;a.lt=int(v[10]) if v[10] else 0;a.dn=int(v[11]) if v[11] else 0;a.mas=int(v[12]) if v[12] else 0
-		a.te=TE[k]*(1.0 if cr==null else .46+.42*float(cr));a.la=v[15] if v.size()>15 and v[15]!=null else 1 if k==3 else null;a.hb=v[16] if v.size()>16 else null
+		a.te=TE[k]*(1.0 if cr==null else .46+.42*float(cr));a.la=v[15] if v.size()>15 and v[15]!=null else 1 if k==3 else null;a.hb=v[16] if v.size()>16 else null;a.es=int(v[17]) if v.size()>17 and v[17]!=null else -1
 		var hp=float(v[13]) if v.size()>13 and v[13]!=null else 100.0;if hp<a.hp:a.dor=.22;voz(a,1.0)
 		a.hp=hp
 	for id in l.keys():if not vi.has(id) and l[id].m==0:tira(l[id])

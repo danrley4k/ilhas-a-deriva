@@ -455,6 +455,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Árvore que não volta e calor (30/12, chat B)**: na ilha de alguém, árvore cortada não nasce de novo (`voltaDe` e `NUNCA`, em `mundo.js`), a plantada sai do lugar 8 s depois de cair (`il.tocos`, em `servidor/mar.js`), e cada uma tem 25% de chance de deixar uma muda (`MUDA_C`). Pedra e arbusto de casa: 2 h. Ilhas do tesouro iguais. Calor: `calorEm` (`mundo.js` e `proj/clima.gd`, a mesma conta), só de dia e sem chuva, uns 8 min por dia do jogo; sede até 2,5 vezes (`sedeX`: menos na sombra, nada na água) e uso das coisas às vezes vale por dois (`GASTA_CAL`). A luz fica amarelada (`cal`, em `proj/dia.gd`). O servidor manda a sede; o app só mostra. Não visto em celular.
 
+**Animais com fome, sede e vida, e grama que acaba (30/12, chat B)**: regras e simulação em `servidor/pasto.js` (o começo do arquivo explica; números em `PASTO`, em `mundo.js`). Conta com o dono fora do jogo (`alcanca`, quando a ilha volta ao mar). Mensagem `pst` (e `pst` dentro do `det`): quadrados de 3 m com pouca grama e as poças. No app: `proj/pasto.gd` (mancha de terra, poças e as frases do painel), o mato some em `casas.gd` (`corta`), e o painel do animal tocado é desenhado em `turma.gd` (`BIC`, `_animal`). O 18º número da linha do animal (`gd`) leva fome, sede e vida juntos (`estadoG`; no app, `Pasto.estado`). O tanque de chuva é bebedouro e irrigador (`beb`). Visto no computador, não em celular.
+
 ## 5b. Como publicar uma atualização
 
 ```

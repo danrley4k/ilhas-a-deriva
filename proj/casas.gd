@@ -167,11 +167,12 @@ static func firme(k:float,dt:float)->float:return k*dt/(1.0+k*dt)
 var capF:=[]
 func capim(I,area=null)->void:
 	var n=jogo.il.nos.get(I.i);if n==null or n.perto==null:return
-	capF=capF.filter(func(e):return e[0]!=I);var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var S=I.sl!=null and I.sl.size()>0;var vazio=L==null and G.is_empty() and not S
+	capF=capF.filter(func(e):return e[0]!=I);var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var S=I.sl!=null and I.sl.size()>0;var ps:bool=jogo.pas.tem(I);var vazio=L==null and G.is_empty() and not S and not ps
 	var ra=Vector2(1e9,1e9);var rb=-ra
 	for g in G:ra=ra.min(Vector2(g));rb=rb.max(Vector2(g)+Vector2.ONE)
 	if L:ra=ra.min(Vector2(L.x0,L.z0));rb=rb.max(Vector2(L.x1,L.z1))
 	if S:for k in I.sl:var p=Vector2((k%321-160)*.5,(k/321-160)*.5);ra=ra.min(p);rb=rb.max(p)
+	if ps:for k in jogo.pas.D[I.i].c:var p=Vector2((k/81-40)*3.0,(k%81-40)*3.0);ra=ra.min(p);rb=rb.max(p+Vector2(3,3))
 	if area!=null:ra=area.position;rb=area.end
 	for k in n.perto.get_children():
 		if not(k is MultiMeshInstance3D and k.has_meta("lo")) or not k.get_meta("lo")[0] in["capim","flor","enf"]:continue
@@ -182,13 +183,13 @@ func capim(I,area=null)->void:
 func corta(t0:int)->void:
 	while capF.size() and Time.get_ticks_usec()-t0<orc:
 		var e=capF.pop_front();var I=e[0];var k=e[1];var vazio=e[2];if not is_instance_valid(k):continue
-		var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var S=I.sl!=null and I.sl.size()>0
+		var L:Lar=I.lar if I.lar and not I.lar.P.is_empty() else null;var G=I.cap;var S=I.sl!=null and I.sl.size()>0;var ps:bool=jogo.pas.tem(I)
 		var mm:MultiMesh=k.get_meta("mm0") if k.has_meta("mm0") else k.multimesh;var bf=mm.buffer;var w=bf.size()/maxi(1,mm.instance_count);var f=PackedFloat32Array();var c=0;var fora=0
 		for i in(0 if vazio else jogo.quantas(k.get_meta("lo"),mm.instance_count)):
 			var x=bf[i*w+3];var z=bf[i*w+11]
 			if L and x>L.x0-.2 and x<L.x1+.2 and z>L.z0-.2 and z<L.z1+.2 and L.P.has(Lar.ch(L.cel(x),L.cel(z),0)):fora+=1;continue
 			var cb=false;for g in G.get(Vector2i(floori(x),floori(z)),[]):if (x-g[0])*(x-g[0])+(z-g[1])*(z-g[1])<g[2]*g[2]:cb=true;break
-			if cb or S and Cava.fura(I,x,z):fora+=1;continue
+			if cb or S and Cava.fura(I,x,z) or ps and jogo.pas.sem(I,x,z):fora+=1;continue
 			f.append_array(bf.slice(i*w,i*w+w));c+=1
 		if fora==0:
 			if k.has_meta("mm0"):k.multimesh=mm;k.remove_meta("mm0")
