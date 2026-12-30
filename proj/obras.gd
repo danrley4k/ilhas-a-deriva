@@ -208,6 +208,11 @@ static func chave_f(c,p)->String:return "%d,%d,%d"%[c.I.i,roundi(p[0]*10),roundi
 func molha_fogo()->bool:
 	if jogo.cl.forca>=0:return jogo.cl.forca>.1
 	var t:float=jogo.rd.agora();var k:=t/480.0-floorf(t/480.0);return(k>.06 and k<.94 and Clima.chuva_em(t)>0) or jogo.mau.molha()
+# a fogueira deste fogo está sem madeira? (o servidor conta: fogo.js)
+func sem_lenha(I,p)->bool:
+	for e in jogo.co.ofis(I,"fogueira"):
+		if absf(e.x-I.x-p[0])<.8 and absf(e.z-I.z-p[2])<.8:var g=I.fgo.get(e.id);return g!=null and g.le==0
+	return false
 func fogos(dt:float)->void:
 	tApg-=dt;if tApg>0:return
 	tApg=.4;var chove:bool=jogo.estado=="jogo" and molha_fogo()
@@ -215,7 +220,7 @@ func fogos(dt:float)->void:
 		var l=c.f.get("fo",[])
 		for i in l.size():
 			var p=l[i];var k:=chave_f(c,p)
-			var v:bool=chove and not(c.I.lar and c.I.lar.tem_teto(c.I.lar.cel(p[0]),c.I.lar.cel(p[2])))
+			var mo:bool=chove and not(c.I.lar and c.I.lar.tem_teto(c.I.lar.cel(p[0]),c.I.lar.cel(p[2])));var v:bool=mo or sem_lenha(c.I,p)
 			if i<c.cha.size() and is_instance_valid(c.cha[i]):c.cha[i].visible=not v
 			if v==apg.has(k):continue
 			if v:apg[k]=true
@@ -224,7 +229,7 @@ func fogos(dt:float)->void:
 			if D<30 and jogo.estado=="jogo":
 				var q:=int(jogo.cfg.q);jogo.som("chia")
 				jogo.br.ag.solta(x,p[1]+.45-c.I.sink,z,Color("e6e6e3" if v else "ffb04a"),(9 if q else 5) if v else(12 if q else 6),{"e":.5,"f":.5,"vy":1.5,"g":.5,"s":.07,"c":2,"v":1.5,"a":.45} if v else{"e":.35,"f":.9,"vy":2.4,"g":-1.0,"s":.03,"v":1.0})
-			if v and c.I.i==jogo.minha and D<60 and(c.I.fgo.values().any(func(g):return g.n>0) or c.I.ofi.has("cz") and c.I.ofi.cz.l):
+			if mo and v and c.I.i==jogo.minha and D<60 and(c.I.fgo.values().any(func(g):return g.n>0) or c.I.ofi.has("cz") and c.I.ofi.cz.l):
 				jogo.ui.avisa("A chuva apagou a fogueira","Ela continua sozinha quando a chuva passar. Um telhado por cima protege.",4.2)
 func quadro(pos:Vector3,dt:float,t0:int)->void:
 	fogos(dt)

@@ -434,12 +434,12 @@ func acao()->Variant:
 		return {"q":9.0,"r":c[0],"i":c[1],"rep":o,"a":1.0 if o.t=="arbusto" else o.r*.85+.75,"p":lugar(o.x,o.z),"f":bate.bind(o)}
 	return m
 # ───────── as oficinas e as fogueiras: o que cada uma está fazendo. A de fábrica fica pelo nome (fn, cp, pd, cz); as que a pessoa pôs a mais, pelo número
-const OFI={"fn":["forja","Forja"],"cp":["carp","Usar"],"pd":["pedr","Usar"],"cz":["fogueira","Cozinhar"]};const FOGO=12;const ASSA=30.0
+const OFI={"fn":["forja","Forja"],"cp":["carp","Usar"],"pd":["pedr","Usar"],"cz":["fogueira","Cozinhar"]};const FOGO=12;const LENHA=20;const ASSA=30.0
 static func poe_fila(I,k,f)->void:
 	if f is Array and f.size()>3:var t=Time.get_ticks_msec();I.ofi[k]={"l":f[0],"p":f[1] if f[1] is Dictionary else {},"a":t+float(f[2])*1000,"z":t+float(f[3])*1000}
 	else:I.ofi.erase(k)
 static func poe_fogo(I,id:int,f)->void:
-	if f is Array and f.size()>2:I.fgo[id]={"n":int(f[0]),"p":int(f[1])}
+	if f is Array and f.size()>2:I.fgo[id]={"n":int(f[0]),"p":int(f[1]),"le":int(n1(f[4])) if f.size()>4 else -1}
 	else:I.fgo.erase(id)
 static func soma_(F)->int:
 	var s=0;if F:for k in F.p:s+=int(F.p[k])
@@ -501,6 +501,10 @@ func das_oficinas(I,p:Vector3,L:Array)->void:
 		var q=maxf(0,de.call(e)-1);if q>1.9 or absf(p.y-e.y)>1.8:continue
 		var g=I.fgo.get(e.id);var cru=0;for k in T.CRU:cru+=inv(k)
 		var m={"c":e.id} if e.id else {};var lu=lugar(e.x,e.z)
+		# a madeira da fogueira (servidor/fogo.js): apagada, é a primeira coisa a fazer; acesa, fica atrás de assar e pegar
+		if g and g.le>=0 and g.le<LENHA and not jogo.pas.balde and q<=1.6:
+			if inv("madeira")>0:L.append({"q":q+(.45 if g.le else -.3),"r":"Lenha %d/%d"%[g.le,LENHA],"i":"madeira","a":1.9,"p":lu,"f":func():pega(e.x,e.z);m.a="le";jogo.rd.manda(m);jogo.som("madeira")})
+			elif g.le==0:L.append({"q":q+50.3,"r":"Lenha","i":"madeira","fa":"Fogueira apagada","fb":"Traga madeira para acender."})
 		if g and g.p>0 and q<=1.4:L.append({"q":q,"r":"Pegar","i":"assada","a":1.9,"p":lu,"f":func():pega(e.x,e.z);m.a="ap";jogo.rd.manda(m);jogo.som("pega")})
 		elif cru>0 and(g==null or g.n<FOGO) and q<=1.4:L.append({"q":q,"r":"Assar","i":"carne" if inv("carne")>0 else "peixea","a":1.9,"p":lu,"f":com("assa",e.x,e.z,func():m.a="as";jogo.rd.manda(m);jogo.som("chia"),crua())})
 	# o cocho da própria ilha: comida e água para os animais

@@ -1036,7 +1036,7 @@ func pose(dt:float)->void:
 		if co.tn=="pega":P.mistura("pega",pega,1.0,false)
 		else:
 			P.gesto(co.tn,pega,vel);if co.tn!="chao":co.na_tarefa(P,dt)
-		if pega>=(.84 if co.tn=="enche" else 1.0) or vel>3 and co.tn!="pega":co.fim_tarefa(P)
+		if pega>=(.84 if co.tn=="enche" else 1.0) or vel>3 and not co.tn in["pega","chao"]:co.fim_tarefa(P)
 	var mv_=cn.pose(P,0)
 	so.pose(P,rd.eu)
 	arb.pose(P)

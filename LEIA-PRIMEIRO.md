@@ -467,6 +467,8 @@ Só trocar o navegador pelo aplicativo quando a parte 8 estiver aprovada por ele
 
 **Poças de verdade, menos chuva, 6 horas e balde (30/12, chat B)**: os discos de água saíram. Os animais bebem nas poças que o chão já desenhava com a chuva; `c.so.l` é o nível delas na ilha (`servidor/pasto.js`), vai no `pst` como `l`, e no aplicativo entra no chão por `g_tmp.w` (`poc`, em `proj/clima.gd`; `POCA` em `jogo.js`). Na Leve há uma versão de uma leitura de textura, só quando há poça. **Chuva:** a chance por pedaço de 8 minutos foi de 30% para 12% (`chove`, em `mundo.js`; `CHOVE`, em `clima.gd`: os dois têm que ser iguais). **Fome e sede:** 3 h até zerar e 3 h até morrer; acima de 6 animais, 5% mais rápido cada um (até 2 vezes); árvore plantada, 1 h molhada e 5 h até morrer. **Terra molhada com o balde:** `c.so.m`, desenhada pelas manchas (`main.manchas`). **Balde:** sozinho na mão, e derrama em `pasto.gd` (`_process`). **Erro consertado:** o `pst` ia duas vezes embrulhado e nunca chegava com o jogo aberto. Visto no computador na Leve e na Ultra; em celular, não.
 
+**Fogueira gasta madeira (30/12, chat B)**: `servidor/fogo.js` (o começo do arquivo explica). `c.lh` = madeira de cada fogueira; `M.LENHA` = 6 minutos cada, cabem 20, começa com 10, 5 por toque (ação `le`). Conta pelo relógio, também com todo mundo fora; na chuva sem teto apaga e não gasta. Sem madeira, o que assava e a panela (`forno.js`) param e voltam de onde estavam. O 5º número do `fg` é quantas madeiras restam; no aplicativo, `I.fgo[id].le` e `sem_lenha`, em `proj/obras.gd`. **Gesto de pegar:** sumia quando a pessoa estava correndo (passava de 3 m/s); agora só o corpo de cima se curva. Visto no computador; em celular, não.
+
 ## 5b. Como publicar uma atualização
 
 ```
