@@ -1,10 +1,11 @@
 {
-  "id": "2026-12-30-calor",
+  "id": "2026-12-30-animais",
   "t": [
-    "Na sua ilha, árvore cortada não volta mais sozinha: plante mudas",
-    "Cada árvore que cai tem 25% de chance de deixar uma muda",
-    "Na sua ilha, pedra e arbusto agora demoram 2 horas para voltar",
-    "Clima novo: onda de calor. A sede cai mais rápido e as coisas gastam mais",
-    "No calor, fique embaixo de um telhado ou entre na água"
+    "Cada animal seu agora tem vida, fome e sede. Toque nele para ver",
+    "Eles comem a grama, e o chão vai virando terra. Ela só volta com chuva ou perto de um tanque de chuva",
+    "Sem comer ou sem beber por 12 horas o animal morre, mesmo com você fora do jogo. Conta a partir de agora",
+    "O cocho leva 200 de comida e 200 de água, e a chuva enche a água",
+    "Os animais também bebem nas poças e no tanque de chuva. Agora cabem 4 tanques por ilha",
+    "Cada golpe que você leva gasta 1 de toda a roupa que você veste"
   ]
 }

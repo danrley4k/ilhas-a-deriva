@@ -33,7 +33,8 @@ module.exports = {
   qualEq(c, b) { const f = c.feitos; return b === 'espada' ? f.espada2 ? 'espada2' : 'espada' : b === 'especial' ? f.especial : b === 'machado' ? f.machado2 ? 'machado2' : 'machado' : b === 'picareta' ? ['', 'picareta', 'picareta2', 'picareta3'][M.nvPic(f)] : b; },
   gastaArma(j, w) { const a = M.armaDe(j.conta.feitos, w); if (a !== 'soco') this.gasta(j, this.qualEq(j.conta, a)); },
   // cada golpe gasta uma peça só, sorteada entre as que a pessoa está vestindo
-  gastaCorpo(j) { const l = (j.conta.eq || []).filter(e => e.on && M.EQUIP[e.k].v && e.u !== undefined); if (l.length) this.gasta(j, l[floor(random() * l.length)].k); },
+  // cada golpe que a pessoa leva gasta 1 de tudo o que ela veste, com o escudo (dono, 30/12)
+  gastaCorpo(j) { for (const e of (j.conta.eq || []).filter(e => e.on && M.EQUIP[e.k].v && e.u !== undefined)) this.gasta(j, e.k); },
   // morreu: cada equipamento que gasta (arma, ferramenta, roupa) é sorteado sozinho para cair. Devolve os que saíram, para irem para a mochila no chão. O que estava em uso dá lugar ao reserva
   caiEq(j) {
     const c = j.conta, cai = (c.eq || []).filter(e => e.u !== undefined && random() < CAI); if (!cai.length) return cai;
