@@ -282,7 +282,8 @@ func vai(m:String,txt:="")->void:
 		il.quadro(pos,0,true)
 	if ultra():luz(true);await nvs.liga(ceu.material_override,mar.material_override);agt.liga(mar.material_override)
 	else:nvs.desliga();agt.desliga()
-	estado=m;rg.zera();cr.corta();ct.fecha();an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
+	estado=m;if m!="jogo":sn.musica(false);perS=0.0
+	rg.zera();cr.corta();ct.fecha();an={};ui.nitidez();await fundo_novo();ajusta();lod(true);ui.cg.poe(.64);await quadros(1)
 	# olha para todos os lados, com todos os modelos à mostra: a placa prepara materiais, malhas e sombras agora. Um segundo boneco e a jangada passam por aqui também, por causa de quem ainda vai chegar
 	var o=ENT+Vector3(0,1.5,0) if ini else pos+Vector3(0,2.7,0);cam.set_perspective(80,.2,1800);var smd=sol.directional_shadow_max_distance;var ex=Pessoa.new();ex.veste(1-rd.fem,Pessoa.vis_ok(null,1),1,Q,true);add_child(ex);var jg=MeshInstance3D.new();jg.mesh=load("res://g/jang_0_1.res");jg.material_override=load("res://g/lambert_%d.tres"%Q);add_child(jg);var cx=casa_teste(Q);jg.add_child(cx);br.ag.aquece(true);fr.aquece(true);psc.aquece(true);cn.aquece(true);ct.aquece(o+Vector3(0,-.5,6));luz(true)
 	cl.aquece(true);enf.aquece(true)
@@ -835,7 +836,26 @@ func mares(dt:float)->void:
 	if v.distance_to(afA)>.004:afA=v;for m in aguas():m.set_shader_parameter("uAf",v)
 # tubarão chegando perto de quem está nadando: avisa e faz o som
 var tTubS:=0.0
+# música: piratas, fantasmas ou chefe por perto (ou a jangada pirata chegando) pedem a música, que ainda dura 9 s depois do perigo
+var tMu:=0.0;var perS:=0.0
+func musica_perigo(dt:float)->void:
+	perS=maxf(0.0,perS-dt);tMu-=dt;if tMu>0:return
+	tMu=.25
+	var p:=false
+	for L in[fr.l,pi.l]:
+		for e in L.values():
+			if e.cai or e.get("esc"):continue
+			var r:=62.0 if e.k in[3,9,10,11,13] else 26.0 if e.k==22 else 38.0 if e.k in[4,5,12] else 0.0
+			if r>0 and Vector2(e.x-pos.x,e.z-pos.z).length()<r:p=true;break
+		if p:break
+	if not p:
+		for N in pi.nav.values():if N.f==1 and Vector2(N.b.x-pos.x,N.b.z-pos.z).length()<130:p=true;break
+	if not p and cl.tp>.5 and mau.mar_bravo():p=true
+	if p:perS=9.0
+	if so.caido() or ui.pn.modo=="msg":perS=0.0
+	sn.musica(perS>0)
 func perigo(dt:float)->void:
+	musica_perigo(dt)
 	tTub-=dt;tTubS-=dt;if tTubS<=0 and nada:
 		for a in fr.tb.values():if Vector2(a.x-pos.x,a.z-pos.z).length()<24:tTubS=3.4;sn.em("tubarao",a.x,a.z,40);break
 	if not nada or tTub>0:return

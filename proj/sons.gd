@@ -65,10 +65,13 @@ func laco(k:String,v:float)->void:
 		l.t+=1;if l.t>14:l.a.stop();l.a.queue_free();LA.erase(k)
 	else:l.t=0
 func _process(dt:float)->void:
+	_musica(dt)
 	var w=1-exp(-dt*2.0)
 	for l in LA.values():
 		if absf(l.v-l.x)>.0005:l.v=lerpf(l.v,l.x,w);l.a.volume_db=linear_to_db(maxf(.0001,l.v))
-func cala()->void:for k in LA.keys():laco(k,0)
+func cala()->void:
+	muQ=false
+	for k in LA.keys():laco(k,0)
 # o: praia (0 a 1), aberto (no mar), vento, alto, chuva, abrigo, fogo, forja, fritura, casco (barco andando), vulcao, noite, mata (0 a 2), vivo (tem bicho cantando), vida (0 a 1)
 func ambiente(o:Dictionary,dt:float)->void:
 	var g=func(k):return float(o.get(k,0))
@@ -89,3 +92,18 @@ func ambiente(o:Dictionary,dt:float)->void:
 	if vd<.28 and vd>0:
 		tC-=dt;if tC<=0:tC=.75+vd*1.4;toca("coracao",.5+(.28-vd)*1.8)
 	else:tC=.2
+# ───────── a música de perigo (só ela: sem perigo não toca nenhuma). Os pedaços do navegador, já juntados numa volta só (ferramentas/musica.py)
+var mu:AudioStreamPlayer=null;var muQ:=false;var muV:=0.0
+func musica(q:bool)->void:
+	muQ=q
+	if not q or mu!=null and mu.playing:return
+	if mu==null:
+		var s:=AudioStreamOggVorbis.load_from_buffer(FileAccess.get_file_as_bytes("res://som/tensa.bin"));if s==null:return
+		s.loop=true;mu=AudioStreamPlayer.new();mu.stream=s;mu.bus="mus";add_child(mu)
+	muV=0.0;mu.volume_db=-80.0;mu.play()
+# entra em 1,2 s e sai em 4 s
+func _musica(dt:float)->void:
+	if mu==null or not mu.playing:return
+	muV=move_toward(muV,1.0 if muQ else 0.0,dt/(1.2 if muQ else 4.0))
+	if muV<=0.0:mu.stop()
+	else:mu.volume_db=linear_to_db(muV*.52)

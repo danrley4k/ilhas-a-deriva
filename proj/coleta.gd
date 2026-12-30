@@ -58,7 +58,7 @@ func eu(era)->void:
 		lido=a;MAO="";BAR=[null,null,null,null,null];NAB={};var d=JSON.parse_string(FileAccess.get_file_as_string(a)) if FileAccess.file_exists(a) else null
 		if d is Dictionary and d.get("bar") is Array and d.bar.size()==5:BAR=d.bar;MAO=str(d.get("mao",""));for k in d.get("nab",[]):NAB[k]=1
 	var n0=Interface.nivel(era)[0] if era!=null else 0;var n=Interface.nivel(float(jogo.J.get("xp",0)))[0]
-	if n0 and n>n0:jogo.som("nivel");jogo.ui.avisa("Nível %d!"%n,"Você ficou mais forte.",2.6)
+	if n0 and n>n0:jogo.som("nivel");jogo.ui.avisa("Nível %d!"%n,"Você ficou mais forte.",2.6);_festa()
 	arruma()
 func arruma()->void:
 	var e=na_mao_e();var i=e.id if e else 0;var t=jogo.uT
@@ -188,6 +188,11 @@ func veste(P:Pessoa)->void:
 	elif bo!=null:bo=null;P.larga_boca()
 	P.mao(n,bool(F().get("escudo",0)) and not jogo.nada and n!="arco");P.aljava(esp=="arco");if n=="arco":P.corda(jogo.golpe if gn=="arco" else -1.0,true)
 # ───────── bater
+# subiu de nível: o chafariz dourado do navegador (comecaFesta); a pose de comemorar ainda não veio
+func _festa()->void:
+	if jogo.estado!="jogo" or jogo.br.bordo or jogo.br.pil!=null or jogo.nada:return
+	var p:Vector3=jogo.pos;var q:=clampi(int(jogo.cfg.q),0,2);var ag=jogo.br.ag
+	ag.solta(p.x,p.y+1.9,p.z,Color("ffd84d"),[10,20,34][q],{"e":.35,"f":2.6,"vy":3.4,"g":-5.5,"s":.034,"v":1.0});ag.solta(p.x,p.y+.3,p.z,Color("ffe9a0"),[5,10,16][q],{"e":.7,"f":.5,"vy":2.2,"g":-.4,"s":.024,"v":1.3})
 var cd:=0.0;var alvo=null;var gn:="soco";var gT:=.48;var bateu:=true;var soou:=true;var comb:=0;var tG:=-9.0;var sg=null
 const GOL={"madeira":"lenha","bordo":"lenha","pedra":"pedra","ferro":"pedra","ouro":"pedra","obsidiana":"pedra","fibra":"fruta"}
 const SOMP={"madeira":"machada","bordo":"machada","pedra":"pedra","ferro":"ferro","ouro":"ouro","obsidiana":"obsidiana","fibra":"fibra"}
