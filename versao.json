@@ -1,12 +1,12 @@
 {
- "n": 529,
- "nome": "0.13.0",
+ "n": 530,
+ "nome": "0.14.0",
  "base": 5,
- "arq": "pacotes/529.pck",
- "tam": 14657504,
- "sha": "8e58916a8ecaa17eb574f87d417737cf538d4839f0defc83003b5f30afb1ba26",
- "ass": "vkOrJz+IxQiptpwHpV8gphjFbKnbAWeyNBSs7jtQTKYi+bVv+I4DfduvH1AQzBOLa7kSLWJJKSlGF5LW/I752FKNnGnNt6cisJsW63ZMMIiGRUHG9yvfNMnM0Z1cGuT9ukN9i3cFFxAHG+t9gePRqk55/kG0U3FUt+lsm3FZvdGcnEqafcUGJ62TL7LLeljnKT1CZC8ym+H2RMkGUmVv7bqehhLaoxNku22Aa1GRu33/AJT/cL9lTrVSNErpmqSK1gGcRQQNI51dqBcnRnuiKhQHYO1nSlacIlGsvRY/nywKnMAriqOSOarHND7G1eHh/bzxw0shN4BJHM/nH15XHA==",
+ "arq": "pacotes/530.pck",
+ "tam": 14671168,
+ "sha": "c15f0876dfb05b0ace92d6009049625933bf99512d66f2b238e4bdedf61d815a",
+ "ass": "d58xpeRftOg1Y5YbMgVULtToMfb+k3jJsGCDiTlmxbuIOkJMkO9zUG6HssJ2Vmh0G7eO3cbCLwkF7C2etG8CIR0wQmhC+kab2A8qcXqqQxOmRIRxKasxihRwsBV+sCsYbPy+ZgnG8XZOXku3fPnikCRyIJVB9IWRmr/diDjpmHJ2y8kC3IAnErNpHWxQ9JUVSphB9axOCltSm0dEoZA86KbaslpN1NJHsCY/QcIoPFSrkX93qcswszdDhlfL+BHgjQI2ipQ32hgIS08qnNB4nhGhzyR2J1sYeN+6nZd3TyaWoKczGMJ+wtp1AXTtYOvIhFeYzNeFYvuCSr+PQlDcQg==",
  "p": 74,
  "livre": true,
- "txt": "Agora dá para cavar com a pá: o chão afunda de verdade, com terra voando. Tire mudas das árvores com a pá, plante no buraco, regue e veja a árvore crescer na sua ilha. Em Construir, Remover, dá para tapar o buraco."
+ "txt": "Os animais: leve com a corda, tire leite, tosquie a ovelha, pegue ovos e trufas e colha tudo do cercado de uma vez. No barco, prenda o animal no mastro para levar embora."
 }
