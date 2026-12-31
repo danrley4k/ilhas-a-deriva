@@ -31,7 +31,7 @@ const Som = (() => {
     try { new OfflineAudioContext(1, 1, IDX[k].h || 32000).decodeAudioData(d.slice(0), fim, () => ac.decodeAudioData(d, fim, () => fim())); } catch (e) { ac.decodeAudioData(d, fim, () => fim()); }
   }
   // vozes e passos de bicho: vão para o volume dos animais, venham de onde vierem
-  const BICHO = new Set('cacareja grunhe bale muge grasna uivo rosna urra silva abocanha patas gaivota passarinho coruja tubarao'.split(' '));
+  const BICHO = new Set('cacareja grunhe bale muge grasna uivo rosna urra silva abocanha patas gaivota passarinho coruja tubarao aguia'.split(' '));
   // toca uma variação, nunca a mesma duas vezes seguidas. v: volume; at: atraso em segundos; t: velocidade (1 normal); d: quanto a velocidade varia
   function toca(k, o = {}) {
     const { v = 1, at = 0, t = 1, d = .05 } = o;
@@ -56,6 +56,8 @@ const Som = (() => {
     come(k) { toca(k === 'coco' ? 'come_coco' : 'come', { t: k === 'assada' ? .8 : 1 }); if (k === 'coco') SOM.bebe(); },
     dano(m) { toca(m ? 'dano_m' : 'dano_h'); }, morte(m) { toca(m ? 'morte_m' : 'morte_h'); },
     caixa() { SOM.abre(); }, estala() { SOM.madeira(.6); }, fechaJ() { if (!ac) return; const s = saida; saida = G.ui; toca('abreJ', { t: .84, v: .8, d: 0 }); saida = s; },
+    // o grito da águia: a gaivota bem mais grave, em dois tempos
+    aguia(k = 1) { toca('gaivota', { v: k, t: .62, d: .03 }); toca('gaivota', { v: k * .7, t: .54, d: .03, at: .32 }); },
     // cada animal da criação tem a sua voz: i muda o tom
     cacareja(k = 1, i = 0) { toca('cacareja', { v: k, t: .94 + (i % 5) * .03 }); }, grunhe(k = 1, i = 0) { toca('grunhe', { v: k, t: .92 + (i % 4) * .05 }); }, bale(k = 1, i = 0) { toca('bale', { v: k, t: .92 + (i % 4) * .05 }); }, muge(k = 1, i = 0) { toca('muge', { v: k, t: .92 + (i % 4) * .05 }); }, grasna(k = 1, i = 0) { toca('grasna', { v: k, t: .95 + (i % 5) * .03 }); },
     // a onda bate no casco. f: força; nau: 1 no navio (mais grave, e a madeira range)

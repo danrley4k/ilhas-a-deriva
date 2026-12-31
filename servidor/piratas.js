@@ -60,7 +60,7 @@ module.exports = {
     for (const p of il.ini) if (p.bordo) { const [u, w] = p.dk || (p.dk = [...CONVES[p.lug % CONVES.length]]); p.x = A.x + u * c + w * s; p.z = A.z + w * c - u * s; if (p.olha === undefined) p.yaw = A.yaw; p.y = -50; }
   },
   // a altura de um bicho ou pirata, para a flecha
-  altB(e) { return e.f.mol ? 0 : e.pir ? e.na ? e.na.hb : e.nvp ? e.nvp.K.a : e.bordo ? .75 : e.y : this.alt(e.x, e.z); },
+  altB(e) { return e.f.ave ? e.y : e.f.mol ? 0 : e.pir ? e.na ? e.na.hb : e.nvp ? e.nvp.K.a : e.bordo ? .75 : e.y : this.alt(e.x, e.z); },
 
   /* ── o mapa da ilha para eles: quadrados de 1 m, com a altura, o que não dá para atravessar e as paredes nas divisas ── */
   chaoP(il) {

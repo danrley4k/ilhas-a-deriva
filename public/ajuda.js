@@ -78,6 +78,7 @@ window.Ajuda = {
   obsidiana: [['obsid', 'São os cristais roxos do Vulcão Negro. Só a picareta de ouro quebra.']],
   enxofre: [['negra', 'Quebre as pedras pretas do Vulcão Negro com a picareta. Nem toda pedra dá enxofre: quebre várias.'], [null, 'Os vulcões do meio do mapa são os menos difíceis: têm 2 pontos amarelos.']],
   bordo: [['bordo', 'É a árvore de folha vermelha, na Ilha da Mata e na Ilha Gelada. Só o machado de ferro corta.'], ['muda', 'Com a pá, tire uma muda dela e plante na sua ilha.']],
+  pena: [['luta', 'A águia ronda a sua ilha de dia, atrás dos filhotes. Acerte com o arco, ou chegue por trás dela, agachado, quando ela pousar.']],
   couro: [['animal', 'Vem do porco, da cabra, da vaca e do coelho. Procure animais sem dono nas ilhas do tesouro.']],
   carne: [['animal', 'Vem dos animais. Asse na fogueira antes de comer: cura mais.']],
   la: [['corda', 'Leve uma ovelha para a sua ilha. Quando a lã crescer, chegue perto e tosquie.']]

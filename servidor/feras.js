@@ -96,6 +96,6 @@ module.exports = {
     const l = this.mol.ini, js = new Set([...p.q, ...this.naJangadaDe(p.j, 12)]); for (const e of [p.cab, ...p.br]) { const k = l.indexOf(e); if (k >= 0) { l.splice(k, 1); this.quemVe(NILHAS, { t: 'em', i: NILHAS, e: e.id }); } } this.polvos.splice(this.polvos.indexOf(p), 1); if (av) for (const o of js) if (o.mar === this) manda(o, { t: 'av', a: av[0], b: av[1] });
   },
   fotoPolvos(j, l) {
-    const e = this.mol.ini.filter(e => hypot(e.x - j.x, e.z - j.z) < 170); if (e.length) l.push(JSON.stringify([NILHAS, e.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), max(0, ceil(e.hp / e.f.hp * 100)), e.golpe >= 0 ? r2(e.golpe) : -1, round(e.vs * 10) / 10, ...(e.na ? [r2(e.na.hb), 0, e.na.k.id, r2(e.na.u), r2(e.na.w)] : e.nvp ? [-e.nvp.id, 1 + (e.at ? 16 : 0)] : e.tam > 1 ? [e.tam] : [])])]));
+    const e = this.mol.ini.filter(e => hypot(e.x - j.x, e.z - j.z) < 170); if (e.length) l.push(JSON.stringify([NILHAS, e.map(e => [e.id, e.f.k, r2(e.x), r2(e.z), r2(e.yaw), max(0, ceil(e.hp / e.f.hp * 100)), e.golpe >= 0 ? r2(e.golpe) : -1, round(e.vs * 10) / 10, ...(e.f.ave ? [r2(e.y), e.st, e.lev ? e.lev.id : 0] : e.na ? [r2(e.na.hb), 0, e.na.k.id, r2(e.na.u), r2(e.na.w)] : e.nvp ? [-e.nvp.id, 1 + (e.at ? 16 : 0)] : e.tam > 1 ? [e.tam] : [])])]));
   }
 };

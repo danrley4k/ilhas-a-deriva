@@ -125,7 +125,7 @@ module.exports = {
   },
   passoGado(dt, ag) {
     for (const a of [...this.gado]) {
-      const g = M.GADO[a.k]; a.vs = 0;
+      const g = M.GADO[a.k]; a.vs = 0; if (a.agu) { if (!this.mol.ini.some(e => e.lev === a)) a.agu = 0; continue; }      // na garra da águia (servidor/aguia.js)
       if (a.mas) {      // preso na vela
         const k = this.js.get(a.jan); if (!k || !k.jg || !k.d) continue; if (a.lug === undefined) this.arruma(a, k); const K = cascoJ(k), [lu, lw] = LUGARES[a.lug], q = min(1, dt * 3); if (K.nau) { this.andaNau(a, K, 0, lu * .8, K.c * .1 + lw * .8, dt, .05); a.yaw = k.d[10] + (a.yr || 0); [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue; } a.u += ((K.nau ? lu * .8 : lu * K.e) - a.u) * q; a.w += ((K.nau ? K.c * .1 + lw * .8 : lw * K.e) - a.w) * q; [a.x, a.z] = fora(k.jg, k.d[10], a.u, a.w); continue;
       }
@@ -216,7 +216,7 @@ module.exports = {
     }
     if (d.a === 'go') { const il = this.ils.find(il => il.conta && il.m && hypot(j.x - il.x, j.z - il.z) < il.m.r * 1.5); if (il && this.catado(j, il, 2.8)) this.mudou(j); return; }      // do chão
     if (d.a === 'gp' || d.a === 'gl') {
-      const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || hypot(a.x - j.x, a.z - j.z) > 5) return;
+      const a = this.gado.find(a => a.id === d.id); if (!a || a.jp || a.agu || hypot(a.x - j.x, a.z - j.z) > 5) return;
       if (d.a === 'gl') { const k = M.GADO[a.k].res, n = min(this.leiteDe(a), cabe(c, k)); if (a.dono !== c.dc.id || !this.leiteDe(a)) return; if (n <= 0) return nao('Mochila cheia'); a.p = n < this.leiteDe(a) ? a.p + n * TEMPO(a) : Date.now(); this.da(j, { [k]: n }); this.colheu(j, { [k]: n }); this.mudou(j); this.salvaGado(c); return; }
       if (!a.mas && !(c.inv.corda > 0)) return nao('Falta corda', 'Faça em Criar, com 8 fibras. Cada animal usa uma.'); if (meu && a.mas) return nao('Solte ou prenda o que você está levando'); if (meus.length >= PUXA) return nao(`Você já leva ${PUXA} animais`); if (!this.crescido(a)) return nao('Ainda é filhote', 'Espere crescer para levar.'); const roubo = a.dono && a.dono !== c.dc.id; if (roubo && (a.mas || !this.podeCacar(j, a))) return;
       if (a.mas) { const R = this.jangadaDe(j); if (!R || R.k.id !== a.jan) return; const k = this.js.get(a.jan); a.mas = null; a.lug = undefined; a.jp = j.id; if (k) this.salvaGado(k.conta); return; }
