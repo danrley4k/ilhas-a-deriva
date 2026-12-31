@@ -58,7 +58,7 @@ const Som = (() => {
     caixa() { SOM.abre(); }, estala() { SOM.madeira(.6); }, fechaJ() { if (!ac) return; const s = saida; saida = G.ui; toca('abreJ', { t: .84, v: .8, d: 0 }); saida = s; },
     // o grito da águia: a gaivota bem mais grave, em dois tempos
     // o cachorro: o rosnado mais agudo e curto; o gato: a gaivota, baixinho e mais grave
-    late(k = 1) { toca('rosna', { v: k * .7, t: 1.75, d: .06 }); toca('rosna', { v: k * .6, t: 1.95, d: .06, at: .28 }); }, mia(k = 1) { toca('gaivota', { v: k * .45, t: .78, d: .08 }); },
+    late(k = 1) { toca('rosna', { v: k * .7, t: 1.75, d: .06 }); toca('rosna', { v: k * .6, t: 1.95, d: .06, at: .28 }); }, guincha(k = 1) { toca('gaivota', { v: k * .35, t: 1.5, d: .1 }); toca('gaivota', { v: k * .3, t: 1.7, d: .1, at: .16 }); }, mia(k = 1) { toca('gaivota', { v: k * .45, t: .78, d: .08 }); },
     aguia(k = 1) { toca('gaivota', { v: k, t: .62, d: .03 }); toca('gaivota', { v: k * .7, t: .54, d: .03, at: .32 }); },
     // cada animal da criação tem a sua voz: i muda o tom
     cacareja(k = 1, i = 0) { toca('cacareja', { v: k, t: .94 + (i % 5) * .03 }); }, grunhe(k = 1, i = 0) { toca('grunhe', { v: k, t: .92 + (i % 4) * .05 }); }, bale(k = 1, i = 0) { toca('bale', { v: k, t: .92 + (i % 4) * .05 }); }, muge(k = 1, i = 0) { toca('muge', { v: k, t: .92 + (i % 4) * .05 }); }, grasna(k = 1, i = 0) { toca('grasna', { v: k, t: .95 + (i % 5) * .03 }); },

@@ -585,7 +585,7 @@ class Mar {
   pega(j, v, g) {
     const c = j.conta, o = v.o; let achou = false;                                       // o que alguém pôs ali não conta como saque
     for (const k in g) { const p = o.postos && o.postos[k] || 0; if (g[k] > p) { achou = true; if (v.caixa) this.mis(j, 'c', [k], g[k] - p); } if (p) o.postos[k] = max(0, p - g[k]); v.it[k] -= g[k]; c.inv[k] += g[k]; }
-    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .1); const fa = M.fartura(v.caixa.il.nv || 1); if (random() < .025 * fa) this.achaEq(j); this.achaPeca(j, v.caixa.il); this.raro(j, 'negra', fa); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
+    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .1); const fa = M.fartura(v.caixa.il.nv || 1) * (1 + this.petCom(c, 'tesouro')); if (random() < .025 * fa) this.achaEq(j); this.achaPeca(j, v.caixa.il); this.raro(j, 'negra', fa); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
     manda(j, { t: 'g', g, c: 1 }); this.mudou(j); const vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length) && !temSem(o);
     if (v.caixa) { if (vazia) { o.ab = true; this.quemVe(v.caixa.il.i, { t: 'c', i: v.caixa.il.i, c: v.caixa.c }); } } else if (vazia) this.tiraBolsa(o); else if (o.s) this.todos({ t: 'bo', b: this.desenho(o) });
     this.mostra(o);
