@@ -32,7 +32,7 @@ module.exports = {
   },
   // um dos bichos da ilha, longe de quem está nela, vira campeão
   poeCampeao(il) {
-    const js = [...this.js.values()], l = il.ini.filter(e => !e.camp && !e.f.chefe && !e.f.gen && !e.f.pir && !e.f.ave && !e.f.mol && e.tipo !== 'rei' && e.tipo !== 'alfa' && e.hp >= e.f.hp && !(e.brabo > 0) && !js.some(j => hypot(j.x - e.x, j.z - e.z) < 14)).sort((a, b) => b.f.hp - a.f.hp); if (!l.length) return false;
+    const js = [...this.js.values()], l = il.ini.filter(e => !e.camp && !e.f.chefe && !e.f.gen && !e.f.pir && !e.f.ave && !e.f.mol && !e.f.amg && e.tipo !== 'rei' && e.tipo !== 'alfa' && e.hp >= e.f.hp && !(e.brabo > 0) && !js.some(j => hypot(j.x - e.x, j.z - e.z) < 14)).sort((a, b) => b.f.hp - a.f.hp); if (!l.length) return false;
     const e = l[floor(random() * min(3, l.length))]; e.camp = 1; e.f = this.fDe(il, e.tipo, 1); e.hp = e.f.hp; e.esc = 0; return true;
   },
   // caiu um campeão: moedas para quem está perto, e mais chance de item raro para quem derrubou

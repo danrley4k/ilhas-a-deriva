@@ -27,7 +27,7 @@ module.exports = {
     for (let i = 0; i < CASAS; i++) {
       const il = this.ils[i], c = il.conta, j = c && c.j; if (!j || il.atq || j.mar !== this || ag - j.mexeu > 90e3) continue;
       if (c.xp < M.INICIANTE || !bauDe(c) || c.escudo > ag) continue; let n = 0; for (const k of M.ITENS) n += c.bau[k]; if (n < 10) continue;
-      if (!(c.pt >= 0)) c.pt = CADA || 240 + random() * 180; if ((c.pt -= 1) > 0) continue; c.pt = 0;
+      if (!(c.pt >= 0)) c.pt = CADA || 240 + random() * 180; if ((c.pt -= 1) > 0) { this.latePet(il, c); continue; } c.pt = 0;
       if (hypot(j.x - il.x, j.z - il.z) > il.m.r + 120) continue; if (!this.ataca(il)) c.pt = 45;
     }
   },
@@ -318,7 +318,7 @@ module.exports = {
 
   /* ── o fim ── */
   roubam(il, j) {
-    const A = il.atq, c = il.conta, g = {}; let n = 0; for (const k of M.ITENS) { const q = c.bau[k] >= 3 && !M.ehRaro(k) ? max(1, floor(c.bau[k] * LEVA)) : 0; if (q) { g[k] = q; c.bau[k] -= q; n += q; } }
+    const A = il.atq, c = il.conta, g = {}, gato = this.petCasa(c, 'guarda') > 0; let n = 0; for (const k of M.ITENS) { const q = c.bau[k] >= 3 && !M.ehRaro(k) && !(gato && M.ehComida(k)) ? max(1, floor(c.bau[k] * LEVA)) : 0; if (q) { g[k] = q; c.bau[k] -= q; n += q; } }
     A.f = 3; A.t = 0; A.ab = 0; const e = il.ini.filter(e => e.abre)[0] || il.ini[0]; if (n) { A.leva = g; c.lp = g; e.saco = true; } this.mudou(j); manda(j, { t: 'pl', g });
   },
   devolve(il) { const A = il.atq, c = il.conta; if (A && A.leva && c) for (const k in A.leva) c.bau[k] += A.leva[k]; if (A) A.leva = null; if (c) { delete c.lp; this.jogo.contas.suja(c); if (c.j) c.j.sujo = true; } },
@@ -328,7 +328,7 @@ module.exports = {
     if (e.saco && A.leva) { if (e.bordo) { this.devolve(il); if (c.j) manda(c.j, { t: 'av', a: 'Saque recuperado', b: 'Tudo voltou para o seu baú.' }); } else { this.soltaP(e.x, e.z, A.leva, c); A.leva = null; delete c.lp; if (c.j) manda(c.j, { t: 'av', a: 'O saco do roubo caiu', b: 'Pegue do chão e guarde no baú.' }); } }
     if (!il.ini.length) this.venceram(il);
   },
-  soltaP(x, z, itens, c) { const b = { id: this.prox++, x, z, itens: { ...vazio(), ...itens }, n: '', s: 1, de: c.id, ate: 0 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); },
+  soltaP(x, z, itens, c) { const b = { id: this.prox++, x, z, itens: { ...vazio(), ...itens }, n: '', s: 1, de: c.id, ate: 0, pi: 1 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); },
   venceram(il) {
     const A = il.atq, c = il.conta, j = c.j, praia = A.f === 2 || A.f === 3; this.devolve(il); A.f = A.afun ? 5 : 6; A.t = 0; c.pt = CADA || (2100 + random() * 900) * this.calma(c); c.def = (c.def || 0) + 1; this.fama(c, 1); this.xp(c, 40); const mo = this.premioB(A.B || 1); if (mo) c.moedas = (c.moedas | 0) + mo;
     for (const o of this.js.values()) if (o !== j && this.jogo.noGrupo(c, o.conta) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 60) { this.xp(o.conta, 25); if (mo) { o.conta.moedas = (o.conta.moedas | 0) + mo; this.mudou(o); } manda(o, { t: 'av', a: 'Vocês defenderam a ilha!', b: (mo ? `Você ganhou ${mo} moedas. ` : '') + 'A balsa dos piratas ficou na praia, para quem tomar primeiro.' }); }

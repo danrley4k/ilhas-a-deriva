@@ -49,7 +49,7 @@ module.exports = {
     if (j.arr.b) return this.concluiB(j);
     const { il, q } = j.arr, d = il.conta, c = j.conta, ag = Date.now(); j.arr = null; manda(j, { t: 'arr', ms: 0 }); if (!d || this.escudoPara(c, d, ag)) return; const bs = acerta(d); if (!bs[q]) return;
     let R = d.rou; if (fechado(d, q, ag) && !this.vinga(c, d) || R && !R.b.includes(q) && R.b.length >= BAUS_S) return;
-    if (!temNo(d, bs[q].i, q)) return manda(j, { t: 'av', a: 'Baú quase vazio', b: 'Não havia o que levar daqui.' }); const pote = parteDe(bs[q].i), peq = parteEq(eqsDe(d, q)), azar = !soma(pote) && !peq.length;
+    if (!temNo(d, bs[q].i, q)) return manda(j, { t: 'av', a: 'Baú quase vazio', b: 'Não havia o que levar daqui.' }); const pote = parteDe(bs[q].i); if (this.petCasa(d, 'guarda') > 0) for (const k in pote) if (M.ehComida(k)) delete pote[k]; const peq = parteEq(eqsDe(d, q)), azar = !soma(pote) && !peq.length;
     if (!R) R = d.rou = { b: [], q: [], a: {}, em: ag }; R.a = R.a || {}; delete R.r; if (!R.b.includes(q)) R.b.push(q); if (!R.q.includes(c.id)) R.q.push(c.id); R.em = ag; R.a[q] = pote; (R.e = R.e || {})[q] = peq; this.fechaBau(d, q, ag); this.xp(c, R.b.length === 1 ? 40 : 15);
     if (c.escudo > ag) { c.escudo = 0; const l = c.dc.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } else c.escudo = 0;
     for (const o of this.jogo.gente(d)) if (o.j) manda(o.j, { t: 'av', a: c.n + ' abriu um baú seu!', b: 'Está escolhendo o que levar. Corra para defender.', al: 1 });

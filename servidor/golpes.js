@@ -18,7 +18,7 @@ module.exports = {
   // agachado de verdade: em pé no chão e devagar
   furtivo(j) { return !!j.fur && j.modo === 0 && !(j.d && j.d[5] > M.FURTA.limite); },
   // quanto da visão de e vale para a pessoa j. Quem já foi visto, ou já bateu nele, não se esconde só de agachar
-  vulto(e, j) { return !this.furtivo(j) || e.brabo > 0 && e.alvo === j.id || e.per > 0 && e.pv === j.id ? 1 : M.veFur(e.yaw, j.x - e.x, j.z - e.z); },
+  vulto(e, j) { return !this.furtivo(j) || e.brabo > 0 && e.alvo === j.id || e.per > 0 && e.pv === j.id ? 1 : M.veFur(e.yaw, j.x - e.x, j.z - e.z) * (1 - this.petCom(j.conta, 'furtivo')); },
   // o golpe da espada nas costas de quem não esperava
   costas(j, e) { return !e.po && !e.esc && this.furtivo(j) && M.nasCostas(e.yaw, j.x - e.x, j.z - e.z) ? e.f.chefe ? M.FURTA.xc : M.FURTA.x : 1; },
   /* o aviso antes de avançar: quem vê alguém para, encara e rosna por T segundos ({ t: 'ez', k: 'avisa', T, j }). Quem recua nesse tempo escapa, e ele fica em paz por um instante; quem fica, ou chega mais perto, leva o ataque.

@@ -1,8 +1,11 @@
 {
- "id": "2026-12-30-forja",
+ "id": "2026-12-30-bichos",
  "t": [
-  "Forja bem mais rápida: cobre 20 segundos, ferro 1 minuto, ouro 3 e diamante 8",
-  "Placa de aço agora leva 40 segundos",
-  "Item épico leva 20 minutos, e lendário leva 2 horas"
+  "Cachorro e gato soltos nas ilhas do tesouro: pegue com a armadilha e leve para casa",
+  "Armadilha na bancada. A isca do cachorro é carne, e a do gato é peixe",
+  "Com 3 refeições ele confia em você e ganha um bônus sorteado",
+  "Com você, ele ataca junto. O cachorro busca coisas, e o gato esconde você",
+  "Em casa, o cachorro avisa dos piratas, e o gato protege a sua comida",
+  "Cada um sobe até o nível 5. Veja tudo em Menu, Seus bichos"
  ]
 }

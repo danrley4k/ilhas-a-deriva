@@ -13,12 +13,12 @@ module.exports = {
   avisaTombo(j, para) { const T = j.tom, o = { t: 'tb', id: j.id, s: T ? max(1, ceil((T.ate - Date.now()) / 1000)) : 0, l: T && T.por || undefined }; if (para) manda(para, o); else this.todos(o); },
   // no lugar de morrer. Devolve se a pessoa ficou no chão
   tomba(j, q, n) {
-    if (j.tom || j.modo !== 0 || q === 'lava' || !j.d) return false; const l = this.socorro(j); if (!l.length) return false; const c = j.conta, ag = Date.now(), f = j.ferido;
-    c.corpo.v = 1; j.ven = 0; j.tom = { ate: ag + TEMPO * 1000, q, n, f: f && ag - f.em < 8000 ? f.por : null, por: 0, lv: 0 }; j.ferido = null; if (j.pl) this.largaLeme(this.js.get(j.pl)); this.paraArrombar(j); j.ver = null; j.psc = null; for (const a of this.gado) if (a.jp === j.id) this.escapa(a);
+    if (j.tom || j.modo !== 0 || q === 'lava' || !j.d) return false; const l = this.socorro(j), cao = this.caoLevanta(j.conta, Date.now()); if (!l.length && !cao) return false; const c = j.conta, ag = Date.now(), f = j.ferido;
+    c.corpo.v = 1; j.ven = 0; j.tom = { ate: ag + TEMPO * 1000, q, n, f: f && ag - f.em < 8000 ? f.por : null, por: 0, lv: 0, cao: cao ? ag + 3500 : 0 }; j.ferido = null; if (j.pl) this.largaLeme(this.js.get(j.pl)); this.paraArrombar(j); j.ver = null; j.psc = null; for (const a of this.gado) if (a.jp === j.id) this.escapa(a);
     this.avisaTombo(j); this.mostraCorpo(j); this.vidaMudou(j); for (const o of l) manda(o, { t: 'av', al: 1, a: c.n + ' precisa de ajuda!', b: `Caiu no chão. Chegue perto e levante em até ${TEMPO} segundos.` }); return true;
   },
   passoTombo(j, ag) {
-    const T = j.tom; if (j.modo !== 0) return this.desiste(j); j.mexeu = ag;
+    const T = j.tom; if (j.modo !== 0) return this.desiste(j); j.mexeu = ag; if (T.cao) { if (ag >= T.cao) this.usaCao(j); return; }
     if (T.por) { const o = this.js.get(T.por); if (!o || o.tom || o.modo !== 0 || hypot(o.x - j.x, o.z - j.z) > PERTO + .6) { T.por = 0; T.ate += ag - T.lv; this.avisaTombo(j); if (o) manda(o, { t: 'av', a: 'Você se afastou', b: 'Fique perto até a pessoa levantar.' }); } else if (ag - T.lv >= LEVANTA * 1000) this.levanta(j, o); return; }
     if (ag > T.ate || !this.socorro(j).length) this.desiste(j);
   },

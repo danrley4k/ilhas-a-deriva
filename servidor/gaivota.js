@@ -13,7 +13,7 @@ module.exports = {
   // onde ela ataca: no barco (o dela ou de carona) que não corre, ou a pé na areia e no píer, a céu aberto. 0: não · 1: na beira do mar · 2: no barco
   alvoGv(j) {
     if (!j.d || j.tom || j.modo > 1 || j.pl || (j.imune || 0) > Date.now()) return 0; if (j.modo === 1 || j.car || this.jangadaDe(j)) { const k = j.car ? this.js.get(j.car) : j; return k && k.d && abs(k.d[11]) < 90 && abs(k.d[11]) > G.corre ? 0 : 2; }
-    const il = this.ils.find(o => o.m && !o.m.cava && hypot(j.x - o.x, j.z - o.z) < o.m.r * 1.5 + (o.m.pier ? 40 : 0)); if (!il) return 0; const x = j.x - il.x, z = j.z - il.z; if (M.naCava(j.x, j.z) >= 0 || this.naCobertaP(il, x, z)) return 0; return this.alt(j.x, j.z) < 1.5 ? 1 : 0;
+    const il = this.ils.find(o => o.m && !o.m.cava && hypot(j.x - o.x, j.z - o.z) < o.m.r * 1.5 + (o.m.pier ? 40 : 0)); if (!il || il.conta && this.petCasa(il.conta, 'guarda') > 0) return 0; const x = j.x - il.x, z = j.z - il.z; if (M.naCava(j.x, j.z) >= 0 || this.naCobertaP(il, x, z)) return 0; return this.alt(j.x, j.z) < 1.5 ? 1 : 0;
   },
   passoGaivotas(dt, ag) {
     for (const e of [...this.mol.ini]) if (e.gv) this.passoGaivota(e, dt, ag); this.gvK = (this.gvK || 0) + dt; if (this.gvK < 1) return; const q = this.gvK; this.gvK = 0; if (M.noite(ag) || M.chuvaEm(ag / 1000) > .5) return;
