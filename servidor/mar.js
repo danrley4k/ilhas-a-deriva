@@ -741,8 +741,9 @@ class Mar {
     }
   }
   posicoes() {
+    const comG = new Set(); for (const o of this.js.values()) if (o.car) comG.add(o.car);      // barcos com gente de carona: quem está perto do barco continua vendo, mesmo com o dono longe
     for (const j of this.js.values()) {
-      const l = []; for (const o of this.js.values()) { if (o === j || !o.d) continue; const via = j.ve.has(o.id); let d = hypot(o.x - j.x, o.z - j.z); if (j.car === o.id) d = 0; else if (o.pil && o.jg) d = min(d, hypot(o.jg[0] - j.x, o.jg[1] - j.z)); if (d < (via ? LONGE : PERTO + 40)) { if (!via) { j.ve.add(o.id); manda(j, this.quem(o)); } if (o.mudou || !via) l.push(o.txt); } else if (via) { j.ve.delete(o.id); manda(j, { t: 'x', id: o.id }); } }
+      const l = []; for (const o of this.js.values()) { if (o === j || !o.d) continue; const via = j.ve.has(o.id); let d = hypot(o.x - j.x, o.z - j.z); if (j.car === o.id) d = 0; else if (o.jg && (o.pil || comG.has(o.id))) d = min(d, hypot(o.jg[0] - j.x, o.jg[1] - j.z)); if (d < (via ? LONGE : PERTO + 40)) { if (!via) { j.ve.add(o.id); manda(j, this.quem(o)); } if (o.mudou || !via) l.push(o.txt); } else if (via) { j.ve.delete(o.id); manda(j, { t: 'x', id: o.id }); } }
       if (l.length) manda(j, '{"t":"s","l":[' + l.join(',') + ']}');
     }
     for (const j of this.js.values()) j.mudou = false;

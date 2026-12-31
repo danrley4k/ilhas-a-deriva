@@ -77,10 +77,10 @@ const servidor = http.createServer((req, res) => {
 
 /* ── posição: nada do que um jogador manda é repassado sem conferir ── */
 // p: [relógio, x, y, z, direção, velocidade, modo (0 a pé, 1 jangada, 2 nadando), golpes, jangada x, z, direção, velocidade (-99 = não tem)]
-const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
+const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 3], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
 // quantos metros por segundo dá para andar em cada modo, com folga para a internet oscilar. TESTE_VEL só serve para os robôs de teste
 const VEL = +process.env.TESTE_VEL || 1;
-const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], pt = il && il.m && M.porto(M.nvCais(mascara(j.conta))), porto = pt && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < pt[0] + 30 ? f.nau ? pt[1] : M.PORTO_J : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * (f.nau ? M.VELN(f.nau) * (f.ve ? M.ESPV : 1) * 1.12 : M.VELJ(f, 1)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35 * M.corrida(f)); };
+const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], pt = il && il.m && M.porto(M.nvCais(mascara(j.conta))), porto = pt && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < pt[0] + 30 ? f.nau ? pt[1] : M.PORTO_J : 1; if (modo === 3) return VEL * M.VOO.v * 1.3; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * (f.nau ? M.VELN(f.nau) * (f.ve ? M.ESPV : 1) * 1.12 : M.VELJ(f, 1)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35 * M.corrida(f)); };
 function posicao(j, d) {
   if (j.graca && d.e === j.ep) { j.graca = 0; j.imune = Math.max(j.imune || 0, Date.now() + 8000); }      // voltou de uma atualização: 8 segundos sem levar dano, contados de quando a tela dela abriu
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;
@@ -91,7 +91,7 @@ function posicao(j, d) {
   if (j.pl && (!car || car.id !== j.pl)) j.mar.soltaLeme(j); const junto = j.pil ? j.mar.donoNoBarco(j, p, car ? null : d.b) : false;      // junto: o dono em pé no próprio barco, que outra pessoa conduz
   const dist = Math.hypot(p[1] - j.x, p[3] - j.z), passa = (j.car || 0) !== (car ? car.id : 0);
   if (j.tom && !car && dist > 2) return;      // caído no chão, só o barco leva a pessoa
-  p[6] = Math.round(p[6]); if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
+  p[6] = Math.round(p[6]); if (p[6] === 3 && (!c.mont || M.naCava(p[1], p[3]) >= 0)) p[6] = 0; if (!tem) { p[11] = -99; if (p[6] === 1) p[6] = 2; }
   if (p[6] === 0 && !car && j.mar.naAgua(p[1], p[3]) && !j.mar.noConves(p[1], p[3])) p[6] = 2;      // ninguém anda em cima da água, só em cima de uma jangada
   const v = Math.max(ritmo(j, j.modo, j.x, j.z), ritmo(j, p[6], p[1], p[3])); j.folga = Math.min(Math.max(40, v * 6), j.folga + (ag - j.anda) / 1000 * v); j.anda = ag;
   const troca = ((j.modo === 1) !== (p[6] === 1) || passa) && ag - (j.troca || 0) > 1500, salto = troca ? 15 : 0; if (troca) j.troca = ag;       // subir na jangada e descer dela são um pulo só

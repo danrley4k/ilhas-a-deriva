@@ -29,8 +29,14 @@ function aguiaCR7(contas, dono) {
   const b = Object.entries(M.PET_B).map(([k, v]) => [k, v.p]); c.pets = c.pets || []; const p = { id: (c.petN = (c.petN | 0) + 1), k: 'aguia', q: 0, xp: 0, f: 100, hp: 1, b: M.sorteiaPeso(b, Math.random()), x: 2, z: 4, pr: Date.now() };
   c.pets.push(p); c.petU = p.id; c.agJa = 1; diz(c, 'Você ganhou uma águia de companhia! Ela já está com você. Veja em Seus bichos.'); if (D) { D.agCR = 1; diz(D, `A águia foi entregue para ${c.n} e já está com ele.`); }
 }
+// 31/12: a águia gigante de montar, para o dono testar na conta do CR7. c.mont fica na conta; tirar é só apagar (e trocar montCR7 por false)
+const montCR7 = true;
+function montaCR7(contas, dono) {
+  const c = contas.doNome('CR7'); if (!c || !!c.mont === montCR7) return; if (montCR7) c.mont = 1; else delete c.mont; const diz = (q, txt) => { if (!q) return; q.recados.push({ txt, em: Date.now() }); contas.suja(q); }; contas.suja(c);
+  if (montCR7) { diz(c, 'Você tem uma águia gigante de montar! Em lugar aberto, toque no botão Montar.'); if (dono !== c.id) diz(dono && contas.m.get(dono), `A águia de montar está na conta ${c.n}.`); }
+}
 function pedidos(contas, dono) {
-  live(contas); aguiaCR7(contas, dono);
+  live(contas); aguiaCR7(contas, dono); montaCR7(contas, dono);
   const c = dono && contas.m.get(dono); if (!c) return 0; let n = 0; c.ord = Array.isArray(c.ord) ? c.ord : [];
   for (const p of LISTA) { if (c.ord.includes(p.id)) continue; (c.antes = c.antes || {})[p.id] = JSON.parse(JSON.stringify({ barcos: c.barcos, bu: c.bu, jv: c.jv, inv: c.inv, troncos: c.troncos, amarrada: c.amarrada, eq: c.eq, be: c.be, feitos: { ...c.feitos } })); try { p.faz(c); c.ord.push(p.id); n++; } catch (e) { console.error('pedido', p.id, e.message); } }
   if (n) { c.poder = contas.poder(c); contas.suja(c); } return n;
