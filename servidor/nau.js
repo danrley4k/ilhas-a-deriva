@@ -23,8 +23,8 @@ function religaEmp(m) { for (const c of m.values()) if (c.emp && c.emp.so) { poe
 const cabeBj = (c, b) => { const cabem = M.BAUJ(poeF({}, b)), usa = M.ITENS.reduce((s, k) => s + Math.ceil((c.bj && c.bj[k] || 0) / M.PILHA), 0); return usa > cabem ? ['O baú não cabe no outro', `Deixe até ${cabem} quadrados ocupados nele.`] : null; };
 // o que um barco b vale para o resto do jogo
 function poeF(f, b) {
-  const n = b.q ? RESERVA : b.n, p = b.p || {}, q = canhoes(p); for (const k of ['nau', 'nc', 'nl', 'na', 'nh', 'pj', ...M.NIVEIS]) delete f[k]; if (b.pi && !b.q && n <= M.JAN_NV) f.pj = 1; M.NIVEIS.forEach((k, i) => { if (n >= i + 2) f[k] = 1; });
-  if (n >= 5) { f.nau = min(M.NAU_MAX, n); if (q) f.nc = q; if (p.luz) f.nl = 1; if (p.ari) f.na = 1; if (p.cha) f.nh = 1; } return f;
+  const n = b.q ? RESERVA : b.n, p = b.p || {}, q = canhoes(p); for (const k of ['nau', 'nc', 'nl', 'na', 'nh', 've', 'pj', ...M.NIVEIS]) delete f[k]; if (b.pi && !b.q && n <= M.JAN_NV) f.pj = 1; M.NIVEIS.forEach((k, i) => { if (n >= i + 2) f[k] = 1; });
+  if (n >= 5) { f.nau = min(M.NAU_MAX, n); if (q) f.nc = q; if (p.luz) f.nl = 1; if (p.ari) f.na = 1; if (p.cha) f.nh = 1; if (p.esp) f.ve = 1; } return f;
 }
 // deixa a conta no formato de hoje (as antigas tinham a jangada em c.feitos e o navio em c.nau) e copia para c.feitos
 function sincN(c) {
@@ -37,7 +37,7 @@ function sincN(c) {
   if (c.emp && !c._eb) return; const b = ativo(c), k = c.emp ? c.emp.k : b.k; if (!b.q && b.n < 5) b.n = max(b.n, doF(f), inteira ? 1 : 0); poeF(f, b); if (k >= 0 && k < 4) f.jk = k + 1; else delete f.jk;
 }
 // o navio em um número, para a tela dos outros
-const codigoN = f => f.nau ? f.nau | (f.nc || 0) << 5 | (f.nl ? 256 : 0) | (f.na ? 512 : 0) | (f.nh ? 1024 : 0) | (f.pj ? 2048 : 0) : 0;      // 2048: vela preta
+const codigoN = f => f.nau ? f.nau | (f.nc || 0) << 5 | (f.nl ? 256 : 0) | (f.na ? 512 : 0) | (f.nh ? 1024 : 0) | (f.pj ? 2048 : 0) | (f.ve ? 8192 : 0) : 0;      // 2048: vela preta; 8192: Vela Espectral (4096 é marca de jangada em codigoB)
 const CONSERTO_N = (n, meio) => { const c = n < 5 ? { madeira: 10, fibra: 8 } : { tabua: 12 + n * 2, barra: 4 + n }; if (meio) for (const k in c) c[k] = Math.ceil(c[k] / 2); return c; };
 const nvC = c => M.nvCais(mascara(c)), codigoB = b => !b || b.q || !(b.n > 0) ? 0 : b.n >= 5 ? codigoN(poeF({}, b)) : 4096 + (b.n > 3 ? 7 : b.n > 2 ? 3 : b.n > 1 ? 1 : 0) + (b.pi ? 8 : 0);
 

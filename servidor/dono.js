@@ -24,7 +24,7 @@ module.exports = {
         if (!M.ITENS.includes(d.k)) return; const n = inteiro(d.n, 1, 500), q = min(n, max(0, cabe(c, d.k))), bp = bauDe(c), b = bp ? min(n - q, require('./baus.js').cabeK(c, d.k)) : 0; c.inv[d.k] += q; c.bau[d.k] += b; if (!q && !b) return av('Não cabe', 'A mochila e o baú estão cheios.');
         this.mudou(j); return manda(j, { t: 'adk', k: d.k, q, b, f: n - q - b });
       }
-      case 'eq': { if (typeof d.k !== 'string' || !Object.hasOwn(M.EQUIP, d.k) || c.eq.length >= 60) return; const r = inteiro(d.r, 0, 2); if (M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos)) return av('Mochila cheia', 'Libere um lugar para o equipamento.'); const e = sorteia(novo(c, d.k, r)); this.ganhaEq(j, e); raros.eq(c, e, 'pegou no painel do dono'); return manda(j, { t: 'adk', e: d.k, r }); }
+      case 'eq': { if (typeof d.k !== 'string' || !Object.hasOwn(M.EQUIP, d.k) || c.eq.length >= 60) return; const F = M.FORNO[d.k], r = F && F.eq || inteiro(d.r, 0, 2); if (M.usados(c.inv, c.feitos) >= M.quadrados(c.feitos)) return av('Mochila cheia', 'Libere um lugar para o equipamento.'); const e = sorteia(novo(c, d.k, r)); this.ganhaEq(j, e); raros.eq(c, e, 'pegou no painel do dono'); return manda(j, { t: 'adk', e: d.k, r }); }
       case 'mo': c.moedas = min(1e6, (c.moedas | 0) + inteiro(d.n, 1, 1e4)); this.mudou(j); return manda(j, { t: 'adk', m: c.moedas });
       case 'sm': if (typeof d.k !== 'string' || !Object.hasOwn(M.PLANTA, d.k) && !Object.hasOwn(M.MUDA, d.k)) return; return this.daSemente(j, d.k, inteiro(d.n, 1, 99));
       case 'fl': c.fl = M.FLECHA.max; this.mudou(j); return av('Aljava cheia');

@@ -14,7 +14,7 @@ const LISTA = [
   // o traje azul de corsário inteiro (raro), já vestido (25/12). A roupa que estava no corpo vai para o baú
   { id: 'traje', faz(c) { E.migra(c); for (const k of M.ROUPA) { const f = M.EQUIP[k].f, v = c.eq.filter(e => e.on && M.EQUIP[e.k].f === f); for (const e of v) { e.on = 0; c.eq.splice(c.eq.indexOf(e), 1); c.be.push(e); } const e = E.novo(c, k, 2); c.eq.push(e); E.poe(c, e); } } },
   // a espada de fogo na mão e as outras sete armas especiais na mochila (25/12). O que não couber na mochila vai para o baú
-  { id: 'armas8', faz(c) { E.migra(c); for (const k of M.ESPK) { const e = E.novo(c, k, 2), cabe = M.usados(c.inv, c.feitos) < M.quadrados(c.feitos); (cabe ? c.eq : c.be).push(e); if (k === 'espfogo' && cabe) E.poe(c, e); E.sinc(c); } } },
+  { id: 'armas8', faz(c) { E.migra(c); for (const k of M.ESPK.filter(k => !M.ESPEC[k].forja)) { const e = E.novo(c, k, 2), cabe = M.usados(c.inv, c.feitos) < M.quadrados(c.feitos); (cabe ? c.eq : c.be).push(e); if (k === 'espfogo' && cabe) E.poe(c, e); E.sinc(c); } } },
   // o píer no nível máximo (25/12)
   { id: 'pier12', faz(c) { for (const k in M.NVC) c.feitos[k] = 1; } },
   // 200 balas de canhão e 200 pólvoras (25/12): no baú do barco que está em uso, de onde os canhões tiram; o que não couber vai para o baú de casa

@@ -5,7 +5,7 @@
    FORJA=vezes mais rápido, no ambiente, é para testar */
 const M = require('../public/mundo.js');
 const { hypot, min, max, ceil } = Math, RAPIDO = +process.env.FORJA || 1, OF = M.OFICINA, TODAS = Object.keys(OF);
-const { cabe } = require('./contas.js'), { fimFogo, faltaFogo } = require('./fogo.js');
+const { cabe } = require('./contas.js'), { novo, sorteia } = require('./eqbase.js'), raros = require('./raros.js'), { fimFogo, faltaFogo } = require('./fogo.js');
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
 const soma = o => Object.values(o).reduce((s, n) => s + n, 0), naFila = f => f.l.reduce((s, e) => s + e[1], 0), tempo = (o, k) => OF[o].R[k].T * 1000 / RAPIDO;
 // a fila de uma oficina: a primeira de cada tipo fica em c[o]; as outras (COISAS com of), em c.of[id]
@@ -38,12 +38,17 @@ module.exports = {
     if (d.a === 'fn') {
       const R = typeof d.k === 'string' && Object.hasOwn(T.R, d.k) && T.R[d.k]; if (!R) return; if (!junto) return nao(z[1][0].toUpperCase() + z[1].slice(1) + ' de ' + D.n, 'Só o dono, os amigos e o grupo dele usam.');
       const pr = soma(f.p), livre = T.pronto ? pr >= T.pronto ? 0 : T.fila - naFila(f) : T.fila - naFila(f) - pr; if (livre <= 0) return nao(z[2], T.pronto && pr < T.pronto ? `Na fila cabem ${T.fila}. Espere uma terminar.` : 'Pegue o que já está pronto ou espere terminar.');
-      const q = min(livre, max(1, min(T.fila, d.n | 0))); let n = 0; while (n < q && this.paga(c, R.c, !meu)) n++; if (!n) return nao('Falta material');
+      const q = R.eq ? 1 : min(livre, max(1, min(T.fila, d.n | 0))); let n = 0; while (n < q && this.paga(c, R.c, !meu)) n++; if (!n) return nao('Falta material');
       if (!f.l.length) f.t = ag; const u = f.l[f.l.length - 1]; if (u && u[0] === d.k) u[1] += n; else f.l.push([d.k, n]); this.mis(j, 'f', [R.da || d.k], n * (R.q || 1));
     } else {
       if (!soma(f.p)) return; if (!junto) { if (D.xp < M.INICIANTE) return nao('Ilha de iniciante', 'Ninguém leva nada daqui.'); if (this.escudoPara(c, D, ag)) return nao('Protegida pelo escudo'); if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Isso começa com ${M.INICIANTE} de experiência.`); }
-      const g = {}; for (const k in f.p) { const n = min(f.p[k], cabe(c, k)); if (n <= 0) continue; f.p[k] -= n; if (!f.p[k]) delete f.p[k]; c.inv[k] += n; g[k] = n; } if (!soma(g)) return nao('Mochila cheia');
-      if (!meu && !junto) { this.atacou(j, D); c.comSaque = true; this.relata(D, c, R => { for (const k in g) R.g[k] = (R.g[k] || 0) + g[k]; }); if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou ' + z[3], b: Object.entries(g).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g, fj: o === 'fn' ? 1 : o === 'cp' ? 2 : o === 'pd' ? 3 : 4, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
+      // épico e lendário: sai um equipamento, sempre com bônus. Cada um ocupa um lugar na mochila
+      const g = {}, eqs = []; for (const k in f.p) if (T.R[k] && T.R[k].eq) while (f.p[k] > 0 && M.usados(c.inv, c.feitos) < M.quadrados(c.feitos)) {
+        if (!--f.p[k]) delete f.p[k]; const e = sorteia(novo(c, k, T.R[k].eq), 1); this.ganhaEq(j, e); raros.eq(c, e, meu || junto ? 'fez na forja' : 'roubou da forja de ' + D.n); eqs.push(e); manda(j, { t: 'eqg', k, r: e.r, bn: e.bn, fj: 1 });
+        if (meu || junto) { this.xp(c, 150); const s = JSON.stringify({ t: 'av', a: `${c.n} fez um item ${e.r > 3 ? 'lendário' : 'épico'}!`, b: M.OBRAS[k].n + ', na forja.' }); for (const m of this.jogo.mares.values()) for (const o of m.js.values()) if (o !== j) manda(o, s); }
+      }
+      for (const k in f.p) { if (T.R[k] && T.R[k].eq) continue; const n = min(f.p[k], cabe(c, k)); if (n <= 0) continue; f.p[k] -= n; if (!f.p[k]) delete f.p[k]; c.inv[k] += n; g[k] = n; } if (!soma(g) && !eqs.length) return nao('Mochila cheia');
+      if (!meu && !junto) { const gg = { ...g }; for (const e of eqs) gg[e.k] = (gg[e.k] || 0) + 1; this.atacou(j, D); c.comSaque = true; this.relata(D, c, R => { for (const k in g) R.g[k] = (R.g[k] || 0) + g[k]; for (const e of eqs) (R.eq = R.eq || []).push([e.k, e.r | 0, 0]); }); if (D.j) manda(D.j, { t: 'av', a: c.n + ' roubou ' + z[3], b: Object.entries(gg).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(', ') + '.', al: 1 }); else { D.recados.push({ q: c.n, g: gg, fj: o === 'fn' ? 1 : o === 'cp' ? 2 : o === 'pd' ? 3 : 4, em: ag }); if (D.recados.length > 10) D.recados.shift(); } }
     }
     this.jogo.contas.suja(D); this.mudou(j); this.mandaForno(il, o, id);
   }

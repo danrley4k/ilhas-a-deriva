@@ -80,7 +80,7 @@ const servidor = http.createServer((req, res) => {
 const LIM = [[0, 1e13], [-M.MAR, M.MAR], [-20, 80], [-M.MAR, M.MAR], [-7, 7], [0, 20], [0, 2], [0, 1e9], [-M.MAR, M.MAR], [-M.MAR, M.MAR], [-7, 7], [-99, 30]];
 // quantos metros por segundo dá para andar em cada modo, com folga para a internet oscilar. TESTE_VEL só serve para os robôs de teste
 const VEL = +process.env.TESTE_VEL || 1;
-const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], pt = il && il.m && M.porto(M.nvCais(mascara(j.conta))), porto = pt && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < pt[0] + 30 ? f.nau ? pt[1] : M.PORTO_J : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * (f.nau ? M.VELN(f.nau) * 1.12 : M.VELJ(f, 1)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35 * M.corrida(f)); };
+const ritmo = (j, modo, x, z) => { const f = j.conta.feitos; const l = j.conta.lugar, il = f.cais4 && l && l.mar === j.mar && l.mar.ils[l.i], pt = il && il.m && M.porto(M.nvCais(mascara(j.conta))), porto = pt && Math.hypot(x - il.x, z - il.z - il.m.pier.z0) < pt[0] + 30 ? f.nau ? pt[1] : M.PORTO_J : 1; return VEL * (modo === 1 && j.mar.alt(x, z) < .5 ? porto * (f.nau ? M.VELN(f.nau) * (f.ve ? M.ESPV : 1) * 1.12 : M.VELJ(f, 1)) * 1.2 : modo === 2 ? M.ANDA.nadaR * 1.3 : M.ANDA.corre * 1.35 * M.corrida(f)); };
 function posicao(j, d) {
   if (j.graca && d.e === j.ep) { j.graca = 0; j.imune = Math.max(j.imune || 0, Date.now() + 8000); }      // voltou de uma atualização: 8 segundos sem levar dano, contados de quando a tela dela abriu
   if (d.e !== j.ep || !Array.isArray(d.p) || d.p.length !== 12) return;

@@ -1,8 +1,11 @@
 {
- "id": "2026-12-30-jangada-cor",
+ "id": "2026-12-30-epicos",
  "t": [
-  "Jangada roubada ou emprestada não muda mais de vela nem de tamanho quando você rema",
-  "Jangada solta continua com a mesma cara quando você sai de perto",
-  "Quando levam uma jangada do píer, a outra fica na vaga dela"
+  "Itens épicos e lendários na forja: épico leva 1 hora, lendário leva 6. Sempre com bônus",
+  "Lobo alfa e Rei Caranguejo soltam peças épicas",
+  "Almirante, Guardião e Colosso soltam peças lendárias, muito raras",
+  "Épicos: Tridente das Marés, Escudo Real, Botas do Alfa e Arco da Alcateia",
+  "Lendários: Lâmina Fantasma e Picareta do Guardião",
+  "Vela Espectral: no píer, em Peças do barco. O navio anda 15% mais rápido"
  ]
 }
