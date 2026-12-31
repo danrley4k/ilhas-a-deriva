@@ -1,11 +1,8 @@
 {
- "id": "2026-12-30-piratas10",
+ "id": "2026-12-30-forja",
  "t": [
-  "Piratas agora vão do bando 1 ao 10, conforme o seu nível e o seu equipamento",
-  "Cada ataque que você vence deixa o próximo mais forte. Se levarem o saque, ele enfraquece",
-  "Do bando 7 em diante o grito do capitão cura os outros, e no 8 vêm dois capitães",
-  "Vencer dá mais moedas: até 200 no bando 10",
-  "O navio pirata do mar também volta mais forte depois que você afunda um",
-  "Corrigido: ficar na porta ou no portão não protege mais dos piratas"
+  "Forja bem mais rápida: cobre 20 segundos, ferro 1 minuto, ouro 3 e diamante 8",
+  "Placa de aço agora leva 40 segundos",
+  "Item épico leva 20 minutos, e lendário leva 2 horas"
  ]
 }
