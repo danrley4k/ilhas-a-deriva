@@ -22,8 +22,15 @@ const LISTA = [
 ];
 // o LIVE em cima do nome de quem transmite o jogo (26/12), uma vez só. Depois, o dono põe e tira no painel dele
 function live(contas) { const c = contas.doNome('CaBriTo'); if (c && !c.liveJa) { c.live = c.liveJa = 1; contas.suja(c); } }
+/* a águia de companhia que o dono mandou para o CR7 (31/12), uma vez só: já adulta, de barriga cheia e com ele. Os dois recebem um recado ao entrar. Se o apelido não existir, o dono fica sabendo e tenta de novo na próxima partida do servidor */
+function aguiaCR7(contas, dono) {
+  const D = dono && contas.m.get(dono), diz = (c, txt) => { if (!c) return; c.recados.push({ txt, em: Date.now() }); contas.suja(c); }, c = contas.doNome('CR7'); if (D && D.agCR) return;
+  if (!c) { if (D && !D.agCn) { D.agCn = 1; diz(D, 'Não achei uma conta com o apelido CR7. A águia ainda não foi entregue: me diga o apelido certo.'); } return; } if (c.agJa) return;
+  const b = Object.entries(M.PET_B).map(([k, v]) => [k, v.p]); c.pets = c.pets || []; const p = { id: (c.petN = (c.petN | 0) + 1), k: 'aguia', q: 0, xp: 0, f: 100, hp: 1, b: M.sorteiaPeso(b, Math.random()), x: 2, z: 4, pr: Date.now() };
+  c.pets.push(p); c.petU = p.id; c.agJa = 1; diz(c, 'Você ganhou uma águia de companhia! Ela já está com você. Veja em Seus bichos.'); if (D) { D.agCR = 1; diz(D, `A águia foi entregue para ${c.n} e já está com ele.`); }
+}
 function pedidos(contas, dono) {
-  live(contas);
+  live(contas); aguiaCR7(contas, dono);
   const c = dono && contas.m.get(dono); if (!c) return 0; let n = 0; c.ord = Array.isArray(c.ord) ? c.ord : [];
   for (const p of LISTA) { if (c.ord.includes(p.id)) continue; (c.antes = c.antes || {})[p.id] = JSON.parse(JSON.stringify({ barcos: c.barcos, bu: c.bu, jv: c.jv, inv: c.inv, troncos: c.troncos, amarrada: c.amarrada, eq: c.eq, be: c.be, feitos: { ...c.feitos } })); try { p.faz(c); c.ord.push(p.id); n++; } catch (e) { console.error('pedido', p.id, e.message); } }
   if (n) { c.poder = contas.poder(c); contas.suja(c); } return n;

@@ -26,7 +26,7 @@ module.exports = {
     if (this.jogo.recente(180e3)) return;      // acabou de atualizar: 3 minutos de paz
     for (let i = 0; i < CASAS; i++) {
       const il = this.ils[i], c = il.conta, j = c && c.j; if (!j || il.atq || j.mar !== this || ag - j.mexeu > 90e3) continue;
-      if (c.xp < M.INICIANTE || !bauDe(c) || c.escudo > ag) continue; let n = 0; for (const k of M.ITENS) n += c.bau[k]; if (n < 10) continue;
+      if (c.xp < M.INICIANTE || !bauDe(c)) continue; let n = 0; for (const k of M.ITENS) n += c.bau[k]; if (n < 10) continue;
       if (!(c.pt >= 0)) c.pt = CADA || 240 + random() * 180; if ((c.pt -= 1 - this.petCasa(c, 'medo')) > 0) { this.latePet(il, c); continue; } c.pt = 0;
       if (hypot(j.x - il.x, j.z - il.z) > il.m.r + 120) continue; if (!this.ataca(il)) c.pt = 45;
     }

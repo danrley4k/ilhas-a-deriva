@@ -21,7 +21,7 @@ module.exports = {
       if (D.dc === c.dc) return; if (this.seguro(j.x, j.z)) return nao('Área segura', 'Perto do Navio Mercante ninguém rouba ninguém.');
       if (c.xp < M.INICIANTE) return nao('Você ainda é iniciante', `Junte ${M.INICIANTE} de experiência para poder saquear.`); if (D.xp < M.INICIANTE) return nao(D.n + ' é iniciante', 'Barcos de iniciantes são protegidos.');
       if (this.jogo.noGrupo(c, D)) return nao(D.n + ' é do seu grupo', 'Quem está no grupo não se saqueia.'); if (D.imu > ag) return nao(D.n + ' está protegido', `Foi derrotado há pouco. Falta ${this.tempo(D.imu - ag)}.`);
-      if (D.bjE > ag) return nao('Este baú já foi arrombado', `Protegido por mais ${this.tempo(D.bjE - ag)}.`); if (b.il && D.escudo > ag) return nao('Ilha com escudo', `Protegida por mais ${this.tempo(D.escudo - ag)}.`);
+      if (D.bjE > ag) return nao('Este baú já foi arrombado', `Protegido por mais ${this.tempo(D.bjE - ag)}.`); if (b.il && this.escudoPara(c, D, ag)) return nao('Ilha protegida agora');
       this.atacou(j, D); if (D.feitos.tranca) ms *= 2; if (D.j) manda(D.j, { t: 'av', a: c.n + ' está arrombando o baú do seu ' + (D.feitos.nau ? 'navio!' : 'barco!'), b: D.j.mar === this ? 'Corra para defender.' : 'Volte para o seu mar.', al: 1 });
     }
     j.arr = { b, ate: ag + ms }; manda(j, { t: 'arr', ms });
@@ -32,7 +32,7 @@ module.exports = {
       const q = 1 + min(3, floor(M.nivel(b.il.conta ? b.il.conta.xp : 0) / 5)), r = n => floor(random() * (n + 1)), g = this.da(j, { bala: 2 * q + r(q), polvora: 2 * q + r(q), metal: 1 + r(q), pano: 1 + r(q), fruta: 1 + r(2) }, true); b.A.pego = 1; const m = 15 * q + r(10 * q); c.moedas = (c.moedas | 0) + m; c.comSaque = true; this.xp(c, 25); this.mudou(j, true); return manda(j, { t: 'av', a: 'Baú dos piratas aberto', b: `Você achou ${m} moedas${g ? '' : ', mas a mochila está cheia'}.` });
     }
     if (D.imu > Date.now() || D.bjE > Date.now()) return; const parte = {}; let tem = false; for (const k of M.ITENS) { parte[k] = M.ehRaro(k) ? 0 : floor((D.bj[k] || 0) * M.PARTE); if (parte[k]) tem = true; } const g = tem ? this.da(j, parte, true) : null; if (!g) return nada();
-    for (const k in g) D.bj[k] -= g[k]; c.comSaque = true; if (c.escudo > Date.now()) { c.escudo = 0; const l = c.dc.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } D.bjE = Date.now() + ESPERA; this.xp(c, 30);
+    for (const k in g) D.bj[k] -= g[k]; c.comSaque = true; D.bjE = Date.now() + ESPERA; this.xp(c, 30);
     if (D.j) { manda(D.j, { t: 'av', a: c.n + ' saqueou o baú do seu barco', b: 'Você perdeu uma parte. Ele fica protegido por 1 hora.', al: 1 }); D.j.sujo = true; } else { D.recados.push({ q: c.n, g, bo: 1, em: Date.now() }); if (D.recados.length > 10) D.recados.shift(); }
     this.jogo.contas.suja(D); this.mudou(j, true); for (const o of this.js.values()) if (o.ver && o.ver.jan === D) this.janela(o);
   },

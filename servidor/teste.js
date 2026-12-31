@@ -25,7 +25,7 @@ const Jogo = {
   tiraTeste(t) { if (t.lugar) { const L = t.lugar; L.mar.salvaGado(t); L.mar.tiraCasa(L.i); } this.contas.apagaTeste(t); },
   doZero(j) {
     if (!this.podeTrocar(j)) return; const c = j.conta, D = c.doDono ? this.contas.m.get(c.doDono) : c; if (!D) return; const rl = this.saiGuardado(j), velho = this.contas.testeDe(D); if (velho) this.tiraTeste(velho);
-    if (!D.mora && D.esA === undefined) { D.esA = D.escudo || 0; D.escudo = Date.now() + ESCUDO; const l = D.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } this.contas.criaTeste(D); this.contas.grava(); rl();
+    if (!D.mora && D.esA === undefined) { D.esA = 0; D.escudo = Date.now() + ESCUDO; const l = D.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } this.contas.criaTeste(D); this.contas.grava(); rl();
   },
   voltaDoTeste(j) {
     const t = j.conta, D = t.doDono && this.contas.m.get(t.doDono); if (!D || !this.podeTrocar(j)) return; const rl = this.saiGuardado(j); this.tiraTeste(t); if (D.esA !== undefined) { if (!D.mora) D.escudo = D.esA; delete D.esA; const l = D.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } this.contas.suja(D); this.contas.grava(); rl();

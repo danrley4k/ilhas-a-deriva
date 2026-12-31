@@ -37,7 +37,7 @@ module.exports = {
     const uso = i === (D.bu | 0) && !D.emp, jv = uso ? D.jv : N.jv, q = { n: N.q ? 2 : Math.max(1, Math.min(4, N.n | 0)), e: {}, p: {}, k: N.k !== undefined ? N.k : corDe(D) }; if (N.pi) q.pi = 1; if (jv !== undefined) q.jv = jv; const nv = q.n, cor = q.k, dj = D.j; this.voltaObra(D, N.e); this.perdeBarco(D, i, 1);
     if (dj) { this.jogo.conta(dj); if (uso && dj.mar === this) { this.noLugar(dj, b.il, 1); if (dj.d) { this.poeTxt(dj); dj.mudou = true; } } manda(dj, { t: 'av', a: c.n + ' roubou a sua jangada', b: 'No píer dá para desconectar a jangada: fora da água ninguém rouba.', al: 1 }); }
     else { D.recados.push({ q: c.n, jr: nv, em: Date.now() }); if (D.recados.length > 10) D.recados.shift(); }
-    this.jogo.contas.suja(D); this.relata(D, c, R => { R.jn = (R.jn || 0) + 1; }); this.avisaIlha(b.il); if (c.escudo > Date.now()) { c.escudo = 0; const l = c.dc.lugar; if (l) l.mar.avisaIlha(l.mar.ils[l.i]); } this.xp(c, 30);
+    this.jogo.contas.suja(D); this.relata(D, c, R => { R.jn = (R.jn || 0) + 1; }); this.avisaIlha(b.il); this.xp(c, 30);
     const u = this.lugarB(c), salva = u && !this.salvaB(j, u, { barcos: [null, q] }); if (salva) this.zarpa(j, v[0], v[1], v[2]); else this.limpaSoltas(c), this.sobeSolta(j, nova(this.jogo, { mar: this.id, x: v[0], z: v[1], y: v[2], k: cor, de: c.id, b: q }));
     manda(j, { t: 'av', a: 'Você roubou a jangada de ' + D.n, b: salva ? 'Agora ela é sua e fica salva no seu píer.' : 'O seu píer não tem lugar livre: longe dela, qualquer um pode levar.' });
   },

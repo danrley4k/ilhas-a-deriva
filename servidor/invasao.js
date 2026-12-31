@@ -1,20 +1,21 @@
 'use strict';
-/* invadir a ilha de alguém (dono, 30/12): vale com o dono no jogo ou fora dele, a menos que a ilha esteja com escudo. Iniciante, amigo e grupo continuam protegidos (podeMurar, em muralha.js).
-   Quebrar: muralha, paredes da casa em qualquer andar, cercas e farol, com arma ou canhão (a muralha, com flecha também). No máximo QUEBRA (20%) da ilha a cada JANELA (8 horas): d.atk = { chave: { t: quando começou, n: quanto a ilha tinha, q: quanto caiu } }. A chave é '' para todo mundo, e 'v' + a conta para quem está se vingando.
+/* invadir a ilha de alguém (dono, 30/12): vale com o dono no jogo ou fora dele. O escudo saiu em 31/12: quem protege a ilha são os canhões de defesa (servidor/defesa.js). Iniciante, amigo e grupo continuam protegidos (podeMurar, em muralha.js).
+   Quebrar: muralha, paredes da casa em qualquer andar, cercas, farol e canhões de defesa, com arma ou canhão (a muralha, com flecha também). No máximo QUEBRA (20%) da ilha a cada JANELA (8 horas): d.atk = { chave: { t: quando começou, n: quanto a ilha tinha, q: quanto caiu } }. A chave é '' para todo mundo, e 'v' + a conta para quem está se vingando.
    Relatório: d.rel = [{ id, em (última coisa), fim, vg (foi vingança), q: [[conta, nome]…], g: { item: quanto levou }, eq: [[equipamento, raridade, aprimoramento]…], an: { 'uma vaca': n }, mt (os que morreram, igual), qb: { casa, muro, cerca, farol }, jn: jangadas, vd: [contas de quem já se vingou] }…], os 10 últimos.
-   Vingança: por VALE (24 horas) depois do roubo, quem mora na ilha pode apertar o botão. Aí a ilha de quem roubou fica marcada no mapa e aberta só para ele por ABERTA (2 horas), mesmo com escudo: d.vin = { conta: até quando }. Se ela estiver em outro mar, a neblina leva até lá.
+   Vingança: por VALE (24 horas) depois do roubo, quem mora na ilha pode apertar o botão. Aí a ilha de quem roubou fica marcada no mapa e aberta só para ele por ABERTA (2 horas), mesmo com os baús já arrombados: d.vin = { conta: até quando }. Se ela estiver em outro mar, a neblina leva até lá.
    rel, vin e atk são da ilha (ILHA, em morar.js). Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { hypot, max, min, ceil, abs, floor } = Math, r2 = v => Math.round(v * 100) / 100;
 const HORA = 3600e3, QUEBRA = .2, JANELA = 8 * HORA, VALE = 24 * HORA, ABERTA = 2 * HORA, MESMO = 30 * 60e3, CERCA = 180, PESO_F = 5;
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const cercas = d => (d.co || []).filter(o => M.ehCerca(o)), nivelF = d => { let n = 0; for (const k in M.NIV) if (M.NIV[k][0] === 'farol' && d.feitos[k]) n = max(n, M.NIV[k][1]); return n; };
-const conta_ = d => (d.casa || []).length + Object.keys(d.mu || {}).length + cercas(d).length + (nivelF(d) ? PESO_F : 0);
+const canh = d => (d.co || []).filter(o => o.k === 'canhaod'), conta_ = d => (d.casa || []).length + Object.keys(d.mu || {}).length + cercas(d).length + (nivelF(d) ? PESO_F : 0) + canh(d).length * M.DEFESA.peso;
 
 module.exports = {
   /* ── quem pode ── */
   // c está se vingando da ilha da conta T?
   vinga(c, T) { const v = c.dc.vin; return !!(v && T && v[T.dc.id] > Date.now()); },
-  escudoPara(c, T, ag = Date.now()) { return T.escudo > ag && !this.vinga(c, T); },
+  // o escudo das ilhas saiu do jogo em 31/12, trocado pelo canhão de defesa (defesa.js). Só sobra o que guarda a ilha do dono enquanto ele usa a conta de teste (teste.js)
+  escudoPara(c, T, ag = Date.now()) { return T.esA !== undefined && T.escudo > ag && !this.vinga(c, T); },
   ataqueDe(c, d, ag) { const k = this.vinga(c, d) ? 'v' + c.dc.id : '', l = d.atk = d.atk || {}; for (const q in l) if (ag - l[q].t > JANELA) delete l[q]; return l[k] || (l[k] = { t: ag, n: conta_(d), q: 0 }); },
   // j pode quebrar alguma coisa nesta ilha? Devolve ['título', 'texto'] com o motivo, ou null
   podeQuebrar(j, il) {
@@ -49,8 +50,8 @@ module.exports = {
     const A = this.jogo.contas.m.get(d.k), T = A && A.dc; if (!T || T === D) return nao('Não achamos mais essa pessoa'); if (R.vg) return nao('Isto já foi uma vingança', 'Uma não dá direito a outra.'); if (ag - R.em > VALE) return nao('Passou do tempo', 'A vingança vale por 24 horas depois do roubo.'); if ((R.vd || []).includes(d.k)) return nao('Você já usou esta vingança');
     if (T.xp < M.INICIANTE) return nao(T.n + ' é iniciante', 'Ilhas de iniciantes são protegidas.'); if (this.jogo.contas.saoAmigos(c, T) || this.jogo.noGrupo(c, T)) return nao('Vocês são amigos ou do mesmo grupo', 'Desfaça antes de se vingar.');
     (R.vd = R.vd || []).push(d.k); (D.vin = D.vin || {})[T.id] = ag + ABERTA; this.jogo.contas.suja(D); const L = T.lugar, fora = !L || L.mar !== (D.lugar && D.lugar.mar);
-    for (const o of this.jogo.gente(D)) if (o.j && o.j.mar) { manda(o.j, { t: 'av', a: `Vingança contra ${A.n}`, b: fora ? 'A ilha dele fica em outro mar: entre na neblina, que ela leva você até lá. Vale por 2 horas.' : 'A ilha dele está marcada no mapa e aberta para você por 2 horas.' }); o.j.mar.mandaVin(o.j); o.j.mar.mandaRel(o.j); }
-    for (const o of this.jogo.gente(T)) if (o.j) manda(o.j, { t: 'av', a: `${c.n} quer vingança!`, b: 'A sua ilha fica aberta para ele por 2 horas, mesmo com escudo.', al: 1 }); else { o.recados.push({ vin: c.n, em: ag }); if (o.recados.length > 10) o.recados.shift(); this.jogo.contas.suja(o); }
+    for (const o of this.jogo.gente(D)) if (o.j && o.j.mar) { manda(o.j, { t: 'av', a: `Vingança contra ${A.n}`, b: fora ? 'A ilha dele fica em outro mar: entre na neblina, que ela leva você até lá. Vale por 2 horas.' : 'A ilha dele está marcada no mapa por 2 horas, com todos os baús liberados para você.' }); o.j.mar.mandaVin(o.j); o.j.mar.mandaRel(o.j); }
+    for (const o of this.jogo.gente(T)) if (o.j) manda(o.j, { t: 'av', a: `${c.n} quer vingança!`, b: 'Por 2 horas ele pode abrir todos os seus baús, até os já arrombados.', al: 1 }); else { o.recados.push({ vin: c.n, em: ag }); if (o.recados.length > 10) o.recados.shift(); this.jogo.contas.suja(o); }
   },
   // a invasão terminou: a vingança de quem a fez acaba junto
   gastaVin(ids, T) { for (const id of ids) { const A = this.jogo.contas.m.get(id), D = A && A.dc; if (!D || !D.vin || !D.vin[T.id]) continue; delete D.vin[T.id]; if (!Object.keys(D.vin).length) delete D.vin; this.jogo.contas.suja(D); for (const o of this.jogo.gente(D)) if (o.j && o.j.mar) { o.j.mar.mandaVin(o.j); manda(o.j, { t: 'av', a: 'Vingança feita', b: `A ilha de ${T.n} não está mais aberta.` }); } } },
@@ -76,13 +77,13 @@ module.exports = {
     const c = j.conta, ag = Date.now(); if (!Number.isInteger(d.i) || d.i < 0 || d.i >= M.CASAS || j.modo !== 0 || j.tom) return; const il = this.ils[d.i], D = il.m && il.conta; if (!D || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700) return;
     const X = j.x - il.x, Z = j.z - il.z, al = 2.6 + M.alcA(c.feitos, d.w), h = j.d && Number.isFinite(j.d[2]) ? j.d[2] : null; let alvo = null;
     if (typeof d.k === 'string') { const p = il.pc.get(d.k); if (p && M.naBorda(p[0]) && M.ateBorda(X, Z, p[1], p[2], p[3]) < al && (h === null || abs(h - p[4]) < 2.6)) alvo = n => this.ferePeca(j, il, d.k, n); }
-    else if (Number.isInteger(d.c)) { const o = (D.co || []).find(o => o.id === d.c); if (o && M.ehCerca(o) && M.ateSeg(X, Z, M.pontas(o).flat()) < al) alvo = n => this.fereCerca(j, il, d.c, n); }
+    else if (Number.isInteger(d.c)) { const o = (D.co || []).find(o => o.id === d.c); if (o && o.k === 'canhaod' && hypot(o.x - X, o.z - Z) < 1.1 + al) alvo = n => this.fereCanhaoD(j, il, d.c, n); else if (o && M.ehCerca(o) && M.ateSeg(X, Z, M.pontas(o).flat()) < al) alvo = n => this.fereCerca(j, il, d.c, n); }
     else if (d.f) { const nv = nivelF(D), l = nv && M.lugarDe(D.mv, 'farol'); if (l && hypot(l[0] - X, l[1] - Z) < (nv > 1 ? M.FAROL[nv].B : 1.9) + al) alvo = n => this.fereFarol(j, il, n); }
     if (!alvo) return; j.golpe = ag; const e = this.podeQuebrar(j, il); if (e) return this.negaQuebra(j, e); this.gastaArma(j, d.w); alvo(M.danoDe(c.feitos, d.w)[0]);
   },
   // a bala de canhão caiu em (X, Z), contados do meio da ilha
   canhaoNaIlha(j, il, X, Z, a, dano) {
     const D = il.conta; if (!D || this.podeQuebrar(j, il)) return; const pode = () => !this.podeQuebrar(j, il); if (il.pc && il.pc.size) for (const [k, q] of [...il.pc]) if (M.naBorda(q[0]) && il.pc.has(k) && M.ateBorda(X, Z, q[1], q[2], q[3]) < a && pode()) this.ferePeca(j, il, k, dano);
-    for (const o of [...cercas(D)]) if (M.ateSeg(X, Z, M.pontas(o).flat()) < a && pode()) this.fereCerca(j, il, o.id, dano); const nv = nivelF(D), l = nv && M.lugarDe(D.mv, 'farol'); if (l && hypot(l[0] - X, l[1] - Z) < (nv > 1 ? M.FAROL[nv].B : 1.9) + a && pode()) this.fereFarol(j, il, dano * 2);
+    for (const o of [...cercas(D)]) if (M.ateSeg(X, Z, M.pontas(o).flat()) < a && pode()) this.fereCerca(j, il, o.id, dano); for (const o of canh(D)) if (hypot(o.x - X, o.z - Z) < a + 1.1 && pode()) this.fereCanhaoD(j, il, o.id, dano); const nv = nivelF(D), l = nv && M.lugarDe(D.mv, 'farol'); if (l && hypot(l[0] - X, l[1] - Z) < (nv > 1 ? M.FAROL[nv].B : 1.9) + a && pode()) this.fereFarol(j, il, dano * 2);
   }
 };

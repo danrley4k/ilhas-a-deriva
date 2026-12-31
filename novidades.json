@@ -1,11 +1,11 @@
 {
- "id": "2026-12-31-cavalo",
+ "id": "2026-12-31-canhao-defesa",
  "t": [
-  "No barco, o personagem fica firme no convés e não desliza mais com o balanço",
-  "Bichos novos: cavalo e burro na armadilha reforçada, macaco e jabuti na comum",
-  "Cavalo com você: anda mais rápido. Em casa: a horta rende mais",
-  "Burro com você: mochila maior. Em casa: forja e bancadas mais rápidas",
-  "Macaco com você: colhe mais. Em casa: junta frutas e cocos",
-  "Jabuti com você: golpe mais fraco em você. Em casa: plantas crescem antes"
+  "O escudo das ilhas acabou: agora quem protege a ilha é você",
+  "Canhão de defesa: em Criar, Ilha, Defesa. Ele atira sozinho no que está na frente dele",
+  "Encha o canhão com balas da forja. Cabem 60 e, sem bala, ele não atira",
+  "Escolha o alvo: todo estranho, com aviso antes, ou só quem atacar a ilha",
+  "Ele também atira nos piratas que atacam a ilha. O inimigo pode quebrar o canhão",
+  "Cada grupo só abre 3 baús da mesma ilha a cada 8 horas"
  ]
 }
