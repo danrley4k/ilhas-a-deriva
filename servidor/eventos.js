@@ -25,14 +25,14 @@ module.exports = {
   },
   mareEvento(il, dt) {
     const e = this.ev; if (!e || e.i !== il.i) return this.tiraEvento(il); const n = this.genteNa(il);
-    if (n > (il.gente || 0)) { this.reune(il, n); this.todos({ t: 'm', l: [[il.i, 1, round(il.t * 10) / 10, r2(il.sink), il.gente]] }); }
+    if (n !== il.nq) { il.nq = n; if (n) this.medeForca(il); } if (n > (il.gente || 0)) { this.reune(il, n); this.todos({ t: 'm', l: [[il.i, 1, round(il.t * 10) / 10, r2(il.sink), il.gente]] }); }
     il.t = Math.min(il.m.T, il.t + dt); il.sink = M.afunda(il.m, il.t); if (il.t >= il.m.T && (e.fim += dt) > 5) { this.tiraEvento(il); this.ev = null; const [a, b] = M.EV_ENTRE; this.evProx = Date.now() + a + random() * (b - a); this.avisaEvento(1); }
   },
-  tiraEvento(il) { this.gado = this.gado.filter(a => a.i !== il.i || a.jp || a.mas); il.m = null; il.est = 0; il.t = il.sink = 0; il.ini = []; il.cxs = []; il.volta.clear(); for (const j of this.js.values()) { j.assin.delete(il.i); if (j.ver && j.ver.il === il) j.ver = null; } this.avisaIlha(il); },
+  tiraEvento(il) { this.gado = this.gado.filter(a => a.i !== il.i || a.jp || a.mas); il.m = null; il.mais = il.cp = il.nq = 0; il.est = 0; il.t = il.sink = 0; il.ini = []; il.cxs = []; il.volta.clear(); for (const j of this.js.values()) { j.assin.delete(il.i); if (j.ver && j.ver.il === il) j.ver = null; } this.avisaIlha(il); },
 
   /* ── chefes ── */
   // cada pessoa a mais na ilha dá mais vida ao chefe
-  reforca(il) { for (const e of il.ini) if (e.f.chefe || e.tipo === 'rei') { const b = M.forca(e.tipo, il.nv), hp = round(b.hp * (1 + .6 * (max(1, il.gente) - 1))); e.hp = e.hp / e.f.hp * hp; e.f = { ...b, hp }; } },
+  reforca(il) { for (const e of il.ini) if (e.f.chefe || e.tipo === 'rei') { const b = this.fDe(il, e.tipo), hp = round(b.hp * (1 + .6 * (max(1, il.gente) - 1))); e.hp = e.hp / e.f.hp * hp; e.f = { ...b, hp }; } },
   pancada(il, e) { for (const j of [...this.js.values()]) if (j.modo === 0 && hypot(j.x - e.x, j.z - e.z) < e.f.al + .9 && !(j.d && j.d[2] - this.alt(j.x, j.z) > 1.1)) this.pega_(j, e); },      // pular na hora certa escapa
   feriuChefe(j, il, e) {
     (e.q = e.q || new Set()).add(j); if (!e.f.chama) return; const f = e.hp / e.f.hp, n = f < .34 ? 2 : f < .67 ? 1 : 0; if (n <= (e.cha || 0)) return; e.cha = n;

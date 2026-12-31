@@ -24,7 +24,7 @@ module.exports = {
     cv.m = M.MOLDES[M.CAVERNAS[floor(random() * M.CAVERNAS.length)]]; cv.pai = il.i; cv.df = 3; this.povoaCava(cv); cv.est = 1; cv.fora = cv.fim = 0; cv.t = il.t; cv.sink = M.afunda(cv.m, cv.t); this.avisaIlha(cv); return cv;
   },
   povoaCava(cv) {
-    const m = cv.m; cv.mz = undefined; this.poeSolo(cv); cv.hp = m.plantas.map(p => M.TIPOS[p.tipo].hp); cv.volta.clear(); cv.ini = []; cv.nv = M.NV_CAVA; cv.gente = 1; cv.alf = 0;
+    const m = cv.m; cv.mz = undefined; this.poeSolo(cv); cv.hp = m.plantas.map(p => M.TIPOS[p.tipo].hp); cv.volta.clear(); cv.ini = []; cv.nv = M.NV_CAVA; cv.mais = cv.cp = cv.nq = 0; cv.gente = 1; cv.alf = 0;
     cv.cxs = m.bau.map(([x, z, ry, s]) => { const S = m.sala[s], L = S.c ? TESOURO : m.loot, q = S.c ? 1 : 1 + 1.2 * S.d / m.fundo, loot = {}; for (const k in L) loot[k] = max(0, round(ri(...L[k]) * q)); return { x, z, ry, loot, ab: false, tr: S.c ? 1 : undefined }; }); this.enche(cv);
     m.sala.forEach((S, k) => { if (S.d) { const e = S.d / m.fundo, l = S.c ? CHEFE : GENTE[e < .34 ? 0 : e < .67 ? 1 : 2], n = S.c ? 3 : 1 + round(e * 2 + random() * .8); for (let q = 0; q < n; q++) this.poeNaSala(cv, S, S.c ? l[q] : l[floor(random() * l.length)]); } });
   },
@@ -35,7 +35,7 @@ module.exports = {
     for (let k = 0; k < n; k++) { const S = l[floor(random() * l.length)], e = S.d / cv.m.fundo, t = GENTE[e < .34 ? 0 : e < .67 ? 1 : 2]; this.poeNaSala(cv, S, t[floor(random() * t.length)]); } this.enche(cv); this.reforca(cv);
   },
   mareCava(cv, dt) {
-    const il = this.ils[cv.pai]; if (!il || !il.m || !il.m.boca) return this.fechaCava(cv); const n = this.genteCava(cv).length; if (n > (cv.gente || 1)) this.reuneCava(cv, n); cv.t = min(cv.m.T, max(cv.t, il.t)); cv.sink = M.afunda(cv.m, cv.t);
+    const il = this.ils[cv.pai]; if (!il || !il.m || !il.m.boca) return this.fechaCava(cv); const n = this.genteCava(cv).length; if (n !== cv.nq) { cv.nq = n; if (n) this.medeForca(cv); } if (n > (cv.gente || 1)) this.reuneCava(cv, n); cv.t = min(cv.m.T, max(cv.t, il.t)); cv.sink = M.afunda(cv.m, cv.t);
     if (il.est !== 1 || cv.t >= cv.m.T) { if ((cv.fim += dt) > 4) this.fechaCava(cv); } else cv.fim = 0;
   },
   fechaCava(cv) {
