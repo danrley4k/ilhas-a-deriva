@@ -155,7 +155,8 @@ module.exports = {
   },
   // o cachorro traz o que está no chão: graveto, pedrinha, raiz do mato e o que os piratas largaram. O que a própria pessoa jogou fora, não
   buscaPet(j, R, ag) {
-    const c = j.conta, cab = k => M.cabeMais(c.inv, k, M.quadrados(c.feitos), c.feitos) > 0; let m = R, f = null;
+    const c = j.conta, cab = k => (c.inv[k] || 0) < M.PILHA && M.cabeMais(c.inv, k, M.quadrados(c.feitos), c.feitos) > 0;      // para em um quadrado cheio, para não lotar a mochila
+     let m = R, f = null;
     for (const b of this.bolsas) { if (!b.s || b.cx || b.de === c.id && !b.pi) continue; const d = hypot(b.x - j.x, b.z - j.z); if (d < m && abs((b.h ?? this.alt(b.x, b.z)) - j.d[2]) < 1.6 && M.ITENS.some(k => b.itens[k] > 0 && cab(k))) { m = d; f = { b, x: b.x, z: b.z }; } }
     for (const il of this.ils) { if (!il.m || il.conta && il.conta !== c.dc || hypot(il.x - j.x, il.z - j.z) > il.m.r * 1.5) continue; il.m.plantas.forEach((p, n) => { const t = M.TIPOS[p.tipo]; if (!t.mao || il.hp[n] <= 0) return; const x = il.x + p.x, z = il.z + p.z, d = hypot(x - j.x, z - j.z); if (d < m && abs(M.altI(il, x, z) - il.sink - j.d[2]) < 1.8 && cab(t.item)) { m = d; f = { il, n, x, z, t, p }; } }); }
     if (!f) return; j.petP = ag; this.pertoDe(j, { t: 'pto', q: 'busca', id: j.id, x: r2(f.x), z: r2(f.z) });

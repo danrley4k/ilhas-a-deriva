@@ -60,7 +60,7 @@ module.exports = {
     for (let k = 0; k < n; k++) for (let v = 0; v < 40; v++) {
       const o = mar.length && v < 25 ? mar[k % mar.length] : null, a = random() * 2 * PI, r = o ? 60 + random() * 130 : 200 + random() * (M.NEBLINA - 260), x = r2((o ? o.x : 0) + sin(a) * r), z = r2((o ? o.z : 0) + cos(a) * r);
       if (hypot(x, z) > M.NEBLINA - 40 || !this.marAberto(x, z) || this.bolsas.some(b => b.tp && hypot(b.x - x, b.z - z) < 40)) continue;
-      const b = { id: this.prox++, x, z, h: .1, itens: { ...vazio(), metal: 2 + floor(random() * 3), tabua: 3 + floor(random() * 3), pano: 1 + floor(random() * 2), perola: random() < .35 ? 1 : 0, barra: random() < .25 ? 1 : 0 }, n: '', s: 1, ate: 0, tp: fim, cx: 1 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); break;
+      const b = { id: this.prox++, x, z, h: .1, itens: { ...vazio(), metal: 2 + floor(random() * 3), tabua: 3 + floor(random() * 3), pano: 1 + floor(random() * 2), perola: random() < .12 ? 1 : 0, barra: random() < .25 ? 1 : 0 }, n: '', s: 1, ate: 0, tp: fim, cx: 1 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); break;
     }
   },
   // o dono chama ou para uma, pelo /admin

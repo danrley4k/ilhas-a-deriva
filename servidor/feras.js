@@ -89,7 +89,7 @@ module.exports = {
   // levou um golpe. Sem tentáculos ou sem a cabeça, ele morre, e cada um que bateu nele ganha o prêmio inteiro
   feriuPolvo(j, e) {
     const p = e.po; p.q.add(j); p.br = p.br.filter(b => b.hp > 0); if (p.br.length && p.cab.hp > 0) return; const n = p.n;
-    for (const o of p.q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; const g = { perola: 2, carne: 2, ...(n > 6 ? { ouro: 1 } : {}), ...(n > 11 ? { obsidiana: 1 } : {}) }; this.da(o, g); this.colheu(o, g); this.derrubou(o, 'polvo'); this.xp(o.conta, 25); }
+    for (const o of p.q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; const g = { perola: 1, carne: 2, ...(n > 6 ? { ouro: 1 } : {}), ...(n > 11 ? { obsidiana: 1 } : {}) }; this.da(o, g); this.colheu(o, g); this.derrubou(o, 'polvo'); this.xp(o.conta, 25); }
     this.somePolvo(p, ['Polvo derrotado!', 'O prêmio foi para a mochila de quem bateu nele.']);
   },
   somePolvo(p, av) {

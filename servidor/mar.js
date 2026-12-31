@@ -57,7 +57,7 @@ class Mar {
   avisaIlha(il) { this.todos({ t: 'ilha', r: this.receita(il) }); }
   povoa(il) {
     il.mz = undefined; this.poeSolo(il); il.hp = il.m.plantas.map(p => M.TIPOS[p.tipo].hp); il.volta.clear(); il.m.plantas.forEach(p => { if (M.TIPOS[p.tipo].mato && random() < .75) { il.hp[p.idx] = 0; il.volta.set(p.idx, 900 + random() * 2700); } }); il.cxs = []; il.ini = []; il.nv = il.gente = il.alf = il.nvF = il.mais = il.cp = il.nq = 0;
-    for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = max(0, ri(...il.m.loot[q])); if (random() < .06) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = 1; } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
+    for (let k = 0; k < il.m.cx; k++) { const [x, z] = M.lugarCaixa(il.m, il.cxs, random), loot = {}; for (const q in il.m.loot) loot[q] = max(0, ri(...il.m.loot[q])); if (loot.perola) loot.perola = random() < .3 ? 1 : 0; if (random() < .06) { const q = ['cenoura', 'batata', 'milho'][ri(0, 2)]; loot[q] = 1; } il.cxs.push({ x, z, ry: random() * 6, loot, ab: false }); }
     il.m.ini.forEach((tipo, k) => { const c = M.BICHOS[tipo].chefe ? { x: il.m.chefe[0], z: il.m.chefe[1] } : il.cxs[k % il.cxs.length], a = random() * 6.28; let x = c.x + cos(a) * 3, z = c.z + sin(a) * 3; if (M.altM(il.m, x, z) < .6 || M.lavaM(il.m, x, z)) { x = c.x + 1; z = c.z + 1; } this.bicho(il, tipo, il.x + x, il.z + z); });
     this.povoaGado(il); this.povoaSelv(il); this.levaArms(il.i); this.fortalece(il, this.nvDe(il)); this.poeBichos(il, M.mistura(il.m, il.nv).length, M.mistura(il.m, il.nv));
   }
@@ -73,7 +73,7 @@ class Mar {
   }
   // o que as caixas rendem, pela dificuldade da ilha e por quantos estão nela. Caixa em que alguém já mexeu não muda
   enche(il) {
-    const n = il.nv, q = M.farturaC(n) * (1 + .25 * (min(4, max(1, il.gente || 1)) - 1)); for (const k of il.cxs) { if (k.ab || k.u && k.u !== JSON.stringify(k.loot)) continue; k.b = k.b || { ...k.loot }; for (const i in k.b) if (k.b[i]) k.loot[i] = Math.floor(k.b[i] * q + random() * .99); if (n > 4 && !k.p && random() < min(.35, .04 * (n - 4))) { k.p = 1; k.b.perola = (k.b.perola || 0) + 1; k.loot.perola = (k.loot.perola || 0) + 1; } k.u = JSON.stringify(k.loot); }
+    const n = il.nv, q = M.farturaC(n) * (1 + .25 * (min(4, max(1, il.gente || 1)) - 1)); for (const k of il.cxs) { if (k.ab || k.u && k.u !== JSON.stringify(k.loot)) continue; k.b = k.b || { ...k.loot }; for (const i in k.b) if (k.b[i]) k.loot[i] = i === 'perola' ? k.b[i] : Math.floor(k.b[i] * q + random() * .99); if (n > 4 && !k.p && random() < min(.1, .01 * (n - 4))) { k.p = 1; k.b.perola = (k.b.perola || 0) + 1; k.loot.perola = (k.loot.perola || 0) + 1; } k.u = JSON.stringify(k.loot); }
   }
   // chegou mais gente na ilha (g pessoas ao mesmo tempo, conta até 4): aparecem mais bichos, o chefe aguenta mais e as caixas rendem mais. Não volta atrás até a maré levar tudo
   reune(il, g) {
@@ -521,7 +521,7 @@ class Mar {
     const c = j.conta; e.hp -= dano; const dx = e.x - j.x, dz = e.z - j.z, q = hypot(dx, dz) || 1; { const g = 1 - (e.f.firme || 0); e.rec = .18 * g; e.kx = dx / q * 5 * g; e.kz = dz / q * 5 * g; } e.brabo = 9; e.alvo = j.id; e.esc = 0; if (!e.pir && !e.po && !e.f.ave) this.bando(il, e, j.id, e.f.roda ? 26 : 15); if (e.es) e.rec = 0; if (e.pir) { e.kx *= .6; e.kz *= .6; e.golpe = -1; if (e.hp > 0) this.chamaP(il, e, j.id); }
     if (e.hp <= 0) { const p = this.petU(c); if (p) this.xpPet(j, p, e.f.xp || 4); } if (e.hp <= 0) { c.mt = (c.mt || 0) + 1; if (e.tipo === 'rei' || e.tipo === 'capitao') c.ch = (c.ch || 0) + 1; }      // para o ranking
     if (e.hp <= 0 && e.pir) return this.caiPirata(j, il, e);
-    if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); if (e.f.chefe) return this.caiChefe(j, il, e); if (e.tipo !== 'polvo') { const g = M.SOLTA[e.tipo] || { fruta: 1 }; this.da(j, g); this.colheu(j, g); this.derrubou(j, e.tipo, il.m && il.m.T ? M.fartura(il.nv || 1) : 1); } this.xp(c, e.f.xp); if (e.camp) this.caiCampeao(j, il, e); if (e.tipo === 'alfa') this.caiAlfa(j, il, e); if (e.gv) this.caiGaivota(j, e); else if (e.f.ave) this.caiAguia(j, e); } else if (e.gv) this.feriuGaivota(j, e); else if (e.f.ave) this.feriuAguia(j, e); else if (e.f.chefe) this.feriuChefe(j, il, e);
+    if (e.hp <= 0) { il.ini.splice(il.ini.indexOf(e), 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id }); if (e.f.chefe) return this.caiChefe(j, il, e); if (e.tipo !== 'polvo') { const g = M.soltaDe(e.tipo); if (Object.keys(g).length) { this.da(j, g); this.colheu(j, g); } this.derrubou(j, e.tipo, il.m && il.m.T ? M.fartura(il.nv || 1) : 1); } this.xp(c, e.f.xp); if (e.camp) this.caiCampeao(j, il, e); if (e.tipo === 'alfa') this.caiAlfa(j, il, e); if (e.gv) this.caiGaivota(j, e); else if (e.f.ave) this.caiAguia(j, e); } else if (e.gv) this.feriuGaivota(j, e); else if (e.f.ave) this.feriuAguia(j, e); else if (e.f.chefe) this.feriuChefe(j, il, e);
     if (e.po) this.feriuPolvo(j, e);
   }
   // as regras da luta entre jogadores, iguais para golpe e flecha

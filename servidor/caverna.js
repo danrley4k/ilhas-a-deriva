@@ -7,7 +7,7 @@ const { hypot, random, floor, round, min, max, cos, sin, PI } = Math, r2 = v => 
 const manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); };
 const VT = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'], rumo = (a, b) => VT[(round(Math.atan2(b.x - a.x, -(b.z - a.z)) / (PI / 4)) + 8) % 8];
 // quem mora em cada parte: perto da entrada, no meio e no fundo
-const GENTE = [['gosma', 'morcego', 'esqueleto', 'gosma'], ['esqueleto', 'arqueiro', 'sapo', 'morcego'], ['esqueleto', 'arqueiro', 'sapo', 'bruxo', 'golem']], CHEFE = ['guardiao', 'golem', 'bruxo'], TESOURO = { ouro: [3, 6], obsidiana: [2, 4], perola: [2, 5], aco: [1, 3], barrao: [0, 2], r_po: [1, 2], r_meteoro: [-3, 1] };
+const GENTE = [['gosma', 'morcego', 'esqueleto', 'gosma'], ['esqueleto', 'arqueiro', 'sapo', 'morcego'], ['esqueleto', 'arqueiro', 'sapo', 'bruxo', 'golem']], CHEFE = ['guardiao', 'golem', 'bruxo'], TESOURO = { ouro: [3, 6], obsidiana: [2, 4], perola: [1, 2], aco: [1, 3], barrao: [0, 2], r_po: [1, 2], r_meteoro: [-3, 1] };
 const FECHA = .90;      // depois desta parte da maré ninguém mais desce
 
 module.exports = {
