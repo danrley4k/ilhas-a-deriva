@@ -30,6 +30,8 @@ const faltaFogo = (c, t, ms, id, ag) => { const f = fimFogo(c, t, ms, id); retur
 function acerta(c, ag, id = 0) { const f = fogoDe(c, id); let mudou = false; if (!f) return false; for (let fim; f.l.length && ag >= (fim = fimFogo(c, f.t, PASSO, id));) { const e = f.l[0], [sai, n] = M.CRU[e[0]]; f.t = fim; f.p[sai] = (f.p[sai] || 0) + n; if (--e[1] <= 0) f.l.shift(); mudou = true; } return mudou; }
 
 module.exports = {
+  // a fênix de casa: nos últimos s segundos, uma parte f da lenha que queimou volta
+  devolveLenha(c, s, f, ag) { for (const id in c.lh || {}) { const l = c.lh[id], a = aceso(c, +id, max(l.t, ag - s * 1000), ag) / 1000; if (a > 0 && resta(c, +id, ag) > 0) l.q += a * f; } },
   // [quantos crus, quantos prontos, qual está no fogo, segundos até ficar pronto, quantas madeiras restam]
   fotoFogo(c, id = 0, ag = Date.now()) { if (!id && !c.feitos.fogueira) return undefined; const f = fogoDe(c, id) || { l: [], t: ag, p: {} }; acerta(c, ag, id); const n = crusNo(f), p = soma(f.p); return [n, p, n ? f.l[0][0] : Object.keys(f.p).find(k => f.p[k] > 0) || 0, n ? Math.ceil(faltaFogo(c, f.t, PASSO, id, ag) / 1000) : 0, Math.ceil(resta(c, id, ag) / QUEIMA)]; },
   // as fogueiras a mais: [[id, foto], …]

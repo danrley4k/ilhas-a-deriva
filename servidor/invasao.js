@@ -29,7 +29,7 @@ module.exports = {
   /* ── relatório ── */
   relata(d, c, f) {
     d = d.dc || d; if (d === c.dc) return; const ag = Date.now(), L = d.rel = d.rel || []; let R = L[L.length - 1]; if (!R || R.fim || ag - R.em > MESMO) { R = { id: ag, em: ag, q: [], g: {}, an: {}, mt: {}, qb: {} }; L.push(R); if (L.length > 10) L.shift(); }
-    if (!R.q.some(q => q[0] === c.id)) R.q.push([c.id, c.n]); R.em = ag; if (this.vinga(c, d)) R.vg = 1; f(R); this.jogo.contas.suja(d);
+    if (!R.q.some(q => q[0] === c.id)) R.q.push([c.id, c.n]); R.em = ag; if (this.vinga(c, d)) R.vg = 1; else this.marcaLadrao(d, c); f(R); this.jogo.contas.suja(d);
   },
   fimRel(d) { const L = d.rel, R = L && L[L.length - 1]; if (R && !R.fim) { R.fim = 1; this.jogo.contas.suja(d); } },
   // o que vai para a tela: [[id, há quantos minutos, nomes, levou, animais, mortos, quebrou, vingança: [[conta, nome, estado]…], foi vingança?, equipamentos, jangadas]…]. Estado: 0 dá para se vingar, 1 já está valendo, 2 não dá mais

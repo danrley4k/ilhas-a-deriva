@@ -9,7 +9,7 @@ const tutor = require('./tutor.js'), eqb = require('./eqbase.js');
 const PERTO = 380, LONGE = 470, VISTA = 620;      // detalhes da ilha; quando esquece; até onde a neblina deixa ver
 const COSTA_T = 72, costa = (x, z) => M.LUGARES.some(l => hypot(x - l[0], z - l[1]) < COSTA_T);      // tubarão não caça nem passeia a menos disto do meio de uma ilha: perto da praia dá para nadar
 const NTUB = 108, TOCA = 60, FARO = 42, LONGE_T = 120, AVISO_T = 3;      // AVISO_T: segundos que o tubarão ronda de perto antes de atacar
-const VALOR = [...M.ITENS.filter(M.ehRaro), 'ovodourado', 'ovoaguia', 'ovogaivota', ...M.MOVI.map(k => 'm_' + k), 'brilhante', 'diamante', 'aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'barcobre', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'cobre', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'pena', 'corda', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'chocadeira', 'jaula', 'armadilhar', 'armadilha', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
+const VALOR = [...M.ITENS.filter(M.ehRaro), 'ovofenix', 'ovodourado', 'ovopapagaio', 'ovocoruja', 'ovopelicano', 'ovoaguia', 'ovogaivota', ...M.MOVI.map(k => 'm_' + k), 'brilhante', 'diamante', 'aco', 'barrao', 'tbordo', 'bala', 'polvora', 'barra', 'barcobre', 'bordo', 'obsidiana', 'ouro', 'perola', 'metal', 'ferro', 'cobre', 'enxofre', 'bloco', 'tabua', 'pano', 'couro', 'la', 'pena', 'corda', 'prego', 'bolo', 'torta', 'jantar', 'queijo', 'omelete', 'sopa', 'ovof', 'trufa', 'chocadeira', 'jaula', 'armadilhar', 'armadilha', 'ovo', 'leite', 'assada', 'dourado', 'atum', 'peixea', 'baiacu', 'robalo', 'sardinha', 'batata', 'cenoura', 'abobora', 'melancia', 'mandioca', 'milho', 'carne', 'coco', 'fruta', 'fibra', 'pedra', 'madeira'], RESSACA = (+process.env.RESSACA || 600) * 1e3;      // o que entra primeiro na mochila; de quanto em quanto tempo o mar leva o que está solto no chão
 const MARCA = (+process.env.MARCA || 600) * 1e3;      // quem derrota alguém fica este tempo de nome vermelho (c.rub), e quem foi derrotado, protegido dos outros jogadores (c.imu)
 const temSem = o => !!(o && o.sem && Object.keys(o.sem).length);      // tem semente ou muda neste monte do chão
 const falta = t => t > Date.now() ? Math.ceil((t - Date.now()) / 1000) : undefined;
@@ -239,7 +239,7 @@ class Mar {
         else { g.fibra = 2; g.fruta = 1; }
         if (fim) {
           const v = M.voltaDe(t, !!il.conta); il.volta.set(d.n, v); this.marcaCorte(il, d.n, v); if (p.o && v === M.NUNCA) il.tocos = ag + 8000;      // a plantada sai do lugar depois de cair
-          if (lenha && M.MUDA[p.tipo] && random() < M.MUDA_C) this.daSemente(j, p.tipo);
+          if (lenha && M.MUDA[p.tipo] && random() < M.MUDA_C) this.daSemente(j, p.tipo); if (lenha && !t.mao) this.achaNinho(j, il, p.tipo, ag);
           if (v === M.NUNCA && !c.avArv) { c.avArv = 1; nao('Esta árvore não volta sozinha', 'Plante mudas na sua ilha. Às vezes a árvore deixa uma quando cai.'); }
         }
         if (um && random() * 100 < um) for (const k in g) { g[k]++; break; } if (t.pic && c.feitos.picaretag && random() < .25) for (const k in g) { g[k] *= 2; break; }      // bônus da ferramenta: um a mais
@@ -587,7 +587,7 @@ class Mar {
   pega(j, v, g) {
     const c = j.conta, o = v.o; let achou = false;                                       // o que alguém pôs ali não conta como saque
     for (const k in g) { const p = o.postos && o.postos[k] || 0; if (g[k] > p) { achou = true; if (v.caixa) this.mis(j, 'c', [k], g[k] - p); } if (p) o.postos[k] = max(0, p - g[k]); v.it[k] -= g[k]; c.inv[k] += g[k]; }
-    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .1); const fa = M.fartura(v.caixa.il.nv || 1) * (1 + this.petCom(c, 'tesouro')); if (random() < .025 * fa) this.achaEq(j); this.achaPeca(j, v.caixa.il); this.raro(j, 'negra', fa); if (v.caixa.il.m.id === 'meteoro') this.raro(j, 'meteoro'); }
+    if (achou && (v.caixa || (!o.s && o.de !== c.id))) c.comSaque = true; if (achou && v.caixa && !o.visto) { o.visto = 1; this.xp(c, 6); this.mis(j, 'c', ['caixa']); this.achaSemente(j, M.SEM_CX, .1); const fa = M.fartura(v.caixa.il.nv || 1) * (1 + this.petCom(c, 'tesouro')); if (random() < .025 * fa) this.achaEq(j); this.achaPeca(j, v.caixa.il); this.raro(j, 'negra', fa); if (v.caixa.il.m.id === 'meteoro') { this.raro(j, 'meteoro'); this.ovoFenix(j); } }
     manda(j, { t: 'g', g, c: 1 }); this.mudou(j); const vazia = !M.ITENS.some(k => v.it[k] > 0) && !(o.eq && o.eq.length) && !temSem(o);
     if (v.caixa) { if (vazia) { o.ab = true; this.quemVe(v.caixa.il.i, { t: 'c', i: v.caixa.il.i, c: v.caixa.c }); } } else if (vazia) this.tiraBolsa(o); else if (o.s) this.todos({ t: 'bo', b: this.desenho(o) });
     this.mostra(o);
@@ -645,7 +645,7 @@ class Mar {
       for (const [n, f] of il.volta) { if (f > dt) { il.volta.set(n, f - dt); continue; } const p = il.m.plantas[n]; if (this.naVista(il.x + p.x, il.z + p.z, 3.5)) { il.volta.set(n, 3); continue; } if (il.conta && (M.ocupada(il.pc, il.conta.mv, mascara(il.conta), p, il.conta.co) || this.naEstrada(il.conta, p.x, p.z)) || il.solo && il.solo.perto(p.x, p.z, .6) || il.conta && il.conta.mu && M.trechoPerto(il.m, p.x, p.z, s => il.conta.mu[s])[1] < p.r + .5) { il.volta.set(n, 20); continue; } il.volta.delete(n); il.hp[n] = M.TIPOS[p.tipo].hp; this.marcaCorte(il, n, 0); this.quemVe(il.i, { t: 'n', i: il.i, n, h: il.hp[n], v: 1 }); }
       if (il.i >= CASAS) { if (il.i >= CAVAS) this.mareCava(il, dt); else if (il.i >= EVENTOS) this.mareEvento(il, dt); else this.mare(il, dt); if (!il.m) continue; if (il.ini.length) this.bichos(il, dt); } else if (il.atq) this.passoPiratas(il, dt, ag);
     }
-    this.passoDef(ag); this.passoPesca(ag); this.passoPeixes(dt, ag); if (ag > (this.burA || 0)) { this.burA = ag + 1000; this.passoBur(); this.passoTopos(); } if (ag > (this.porA || 0)) { this.porA = ag + 200; this.passoPortoes(ag); } if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.passoAguias(dt, ag); this.passoGaivotas(dt, ag); this.passoPets(dt, ag); this.tubaroes(dt); if (this.tiros.length) this.passoTiros(dt); if (this.polvos.length) this.passoPolvos(dt, ag); if (this.cors.length) this.passoCorsarios(dt);
+    this.passoDef(ag); this.passoAves(ag); this.passoPesca(ag); this.passoPeixes(dt, ag); if (ag > (this.burA || 0)) { this.burA = ag + 1000; this.passoBur(); this.passoTopos(); } if (ag > (this.porA || 0)) { this.porA = ag + 200; this.passoPortoes(ag); } if (this.voando.length) this.flechas(ag); if (this.gado.length) this.passoGado(dt, ag); this.passoAguias(dt, ag); this.passoGaivotas(dt, ag); this.passoPets(dt, ag); this.tubaroes(dt); if (this.tiros.length) this.passoTiros(dt); if (this.polvos.length) this.passoPolvos(dt, ag); if (this.cors.length) this.passoCorsarios(dt);
   }
   lento() {      // uma vez por segundo
     for (const j of this.js.values()) { const c = j.conta; c.tp = (c.tp || 0) + 1; if (c.tp % 30 === 0) this.jogo.contas.suja(c); this.novaMissao(j, Date.now()); tutor.passo(this, j); }
@@ -663,7 +663,7 @@ class Mar {
   vigia(ag) {
     const nomes = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
     for (const il of this.ils) {
-      const c = il.conta, j = c && c.j; if (!j || !j.mar) continue; const nv = M.nvFarol(mascara(c)); if (!nv) continue; if (il.vc !== c) { il.vc = c; il.vi = new Map(); }
+      const c = il.conta, j = c && c.j; if (!j || !j.mar) continue; const nf = M.nvFarol(mascara(c)), nv = max(nf, M.noite(ag) ? Math.round(this.petCasa(c, 'noite')) : 0); if (!nv) continue; if (il.vc !== c) { il.vc = c; il.vi = new Map(); }
       const R = M.FAROL[nv].vigia, aqui = j.mar === this, volte = aqui ? '' : ' Volte para o seu mar para defender.', l = [], b = [], o1 = {}, novo = k => { const u = il.vi.get(k); il.vi.set(k, ag); return !(ag - u < 90e3); };
       for (const o of this.js.values()) {
         if (o === j || this.jogo.noGrupo(c, o.conta) || this.jogo.contas.saoAmigos(c, o.conta)) continue; const x = o.x - il.x, z = o.z - il.z, d = hypot(x, z); if (d > R) continue; const v = M.nivel(o.conta.xp);
@@ -675,7 +675,7 @@ class Mar {
       if (!aqui) continue;
       if (nv > 2) { for (const s of this.tub) if (hypot(s.x - il.x, s.z - il.z) < R) b.push([9, Math.round(s.x), Math.round(s.z)]); for (let i = CASAS; i < NILHAS; i++) { const q = this.ils[i]; if (q.m && q.est !== 2 && hypot(q.x - il.x, q.z - il.z) < R + q.m.r) for (const e of q.ini) if (!e.esc) b.push([e.f.k, Math.round(e.x), Math.round(e.z)]); } }
       if (nv > 4) for (const m of this.jogo.mares.values()) if (m !== this && m.js.size) { let f = null; for (const o of m.js.values()) if (!f || o.conta.xp > f.xp) f = o.conta; (o1.m = o1.m || []).push([m.id, m.js.size, f.n, M.nivel(f.xp)]); }
-      manda(j, { t: 'vg', nv, l, b: b.length ? b : undefined, ...o1 });
+      manda(j, { t: 'vg', nv, cj: nv > nf ? 1 : undefined, l, b: b.length ? b : undefined, ...o1 });
     }
   }
   // alguém pisou: a maré começa e vai até cobrir a ilha (quatro vezes mais rápido se todos foram embora). Ela só é trocada com todo mundo a mais de LONGE_IL metros da praia, por 14 segundos seguidos
@@ -759,5 +759,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './pasto.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./desafio.js'), require('./caverna.js'), cad.Mar, require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./moveis.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./defesa.js'), require('./corsario.js'), require('./tempestade.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./pier.js'), require('./saque.js'), require('./muralha.js'), require('./invasao.js'), require('./estrada.js'), require('./curral.js'), require('./aguia.js'), require('./gaivota.js'), require('./bando.js'), require('./amigos.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./desafio.js'), require('./caverna.js'), cad.Mar, require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./moveis.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./defesa.js'), require('./aves.js'), require('./corsario.js'), require('./tempestade.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./pier.js'), require('./saque.js'), require('./muralha.js'), require('./invasao.js'), require('./estrada.js'), require('./curral.js'), require('./aguia.js'), require('./gaivota.js'), require('./bando.js'), require('./amigos.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };

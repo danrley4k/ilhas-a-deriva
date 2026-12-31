@@ -1,11 +1,11 @@
 {
- "id": "2026-12-31-canhao-defesa",
+ "id": "2026-12-31-aves",
  "t": [
-  "O escudo das ilhas acabou: agora quem protege a ilha é você",
-  "Canhão de defesa: em Criar, Ilha, Defesa. Ele atira sozinho no que está na frente dele",
-  "Encha o canhão com balas da forja. Cabem 60 e, sem bala, ele não atira",
-  "Escolha o alvo: todo estranho, com aviso antes, ou só quem atacar a ilha",
-  "Ele também atira nos piratas que atacam a ilha. O inimigo pode quebrar o canhão",
-  "Cada grupo só abre 3 baús da mesma ilha a cada 8 horas"
+  "Quatro aves novas nascem de ovo: papagaio, pelicano, coruja e fênix",
+  "Cortar árvore em ilha sem dono pode derrubar um ninho com ovo raro",
+  "Papagaio: em casa, marca no mapa quem roubou você. Com você, avisa quem chega perto",
+  "Pelicano: em casa, descarrega o barco sozinho. Com você, pesca",
+  "Coruja: em casa, vigia a ilha de noite. Com você, mostra monstros de mais longe",
+  "Fênix, só na Cratera do Meteoro: a lenha dura mais e ela salva equipamento na morte"
  ]
 }

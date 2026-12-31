@@ -12,7 +12,8 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, ruido, P, ico3, PI, ss, lerp }) =>
   const AGUIA = { raiz: [0, 0, 0], corpo: [0, .56, 0, 'raiz'], cab: [0, .74, .22, 'corpo'], cau: [0, .52, -.28, 'corpo'], bE: [.12, .66, .06, 'corpo'], aE: [.60, .70, .03, 'bE'], bD: [-.12, .66, .06, 'corpo'], aD: [-.60, .70, .03, 'bD'], pE: [.09, .42, .02, 'corpo'], pD: [-.09, .42, .02, 'corpo'] };
   const GOSMA = { raiz: [0, 0, 0], corpo: [0, 0, 0, 'raiz'] };
   const SAPO = { raiz: [0, 0, 0], corpo: [0, .20, 0, 'raiz'], pap: [0, .17, .28, 'corpo'], bE: [.25, .22, .24, 'corpo'], aE: [.38, .13, .34, 'bE'], bD: [-.25, .22, .24, 'corpo'], aD: [-.38, .13, .34, 'bD'], pE: [.24, .20, -.24, 'corpo'], cE: [.50, .25, -.02, 'pE'], pD: [-.24, .20, -.24, 'corpo'], cD: [-.50, .25, -.02, 'pD'] };
-  const OSSOS = { 15: GOSMA, 16: ASA, 17: DEPE, 18: DEPE, 19: SAPO, 20: DEPE, 21: PEDRA, 22: DEPE, 23: AGUIA, 24: AGUIA };
+  const OSSOS = { 15: GOSMA, 16: ASA, 17: DEPE, 18: DEPE, 19: SAPO, 20: DEPE, 21: PEDRA, 22: DEPE, 23: AGUIA, 24: AGUIA, 40: AGUIA, 41: AGUIA, 42: AGUIA, 43: AGUIA }, ehAve = k => k === 23 || k === 24 || k > 39;      // 40 em diante: as aves de companhia (public/aves.js)
+  let AVES = null;
 
   /* ── desenho ── */
   const OSSO = '#e9dfc4', OSSO2 = '#b9a986';
@@ -300,7 +301,7 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, ruido, P, ico3, PI, ss, lerp }) =>
     // bolhas
     for (let i = 0; i < Z(0, 7, 16); i++) { const a = hash(i, 4), u = .14 + .60 * hash(i, 9), p = forma(u, a, .995), r = .011 + .017 * hash(i, 2); esf(p, [r, r, r], [0, 1, 0], Z(2, 4, 7), Z(4, 6, 11), PI, { osso: 'corpo', tipo: 7, cor: '#dcffb4', g: .25 }); }
   }
-  function* faz(k, nv) { return yield* carneP(OSSOS[k], nv, F => k === 15 ? gosma(F, nv) : k === 16 ? morcego(F, nv) : k === 23 || k === 24 ? aguia(F, nv, k === 24) : k === 19 ? sapo(F, nv) : k === 20 ? bruxo(F, nv) : k === 21 ? golem(F, nv) : esqueleto(F, k, nv)); }
+  function* faz(k, nv) { return yield* carneP(OSSOS[k], nv, F => k === 15 ? gosma(F, nv) : k === 16 ? morcego(F, nv) : k > 39 ? (AVES = AVES || MODELO_AVES({ miG, ruido, PI, ss, lerp }))[k](F, nv) : k === 23 || k === 24 ? aguia(F, nv, k === 24) : k === 19 ? sapo(F, nv) : k === 20 ? bruxo(F, nv) : k === 21 ? golem(F, nv) : esqueleto(F, k, nv)); }
 
   /* ── movimento. e.golpe: 0 a .85, com a pancada (ou o tiro) no meio, em .5 ── */
   function pose(e, dt, d, t) {
@@ -308,8 +309,8 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, ruido, P, ico3, PI, ss, lerp }) =>
     if (k === 15) {      // pula: achata, estica e cai
       e.fp = ((e.fp || 0) + dt * (.55 + v * .55)) % 1; const f = e.fp, no = w > .1, s = no ? sin(f * 2 * PI) : .25 * sin(T * 2.4), y = no ? max(0, sin(f * 2 * PI)) * .30 : 0, q = 1 + .20 * s * (no ? 1 : .35) - .22 * h - .30 * k1 + .28 * k2; b.corpo.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); b.corpo.position.set(0, y + .25 * k2, .35 * k2 - .1 * k1); b.corpo.rotation.set(.35 * k2 - .2 * k1, 0, .05 * sin(T * 1.3)); return;
     }
-    if (k === 23 || k === 24) {      // águia. e.st: 0 voando (plana e bate às vezes), 1 mergulhando, 2 pousada, 3 subindo com esforço. fd: asa fechada; bt: força da batida; mg: mergulho
-      const st = e.st | 0, q = 1 - Math.exp(-dt * 6), fd = e.fd = lerp(e.fd ?? (st === 2 ? 1 : 0), st === 2 ? 1 : 0, 1 - Math.exp(-dt * 4)), mg = e.mg = lerp(e.mg ?? 0, st === 1 ? 1 : 0, q), bt = e.bt = lerp(e.bt ?? .3, st === 3 ? 1 : st === 0 ? (sin(T * .55) > .25 ? .75 : .06) : 0, 1 - Math.exp(-dt * 3)), gr = e.gr = lerp(e.gr ?? 0, st === 1 || st === 3 && e.lv ? 1 : 0, q); e.fb = (e.fb || 0) + dt * (st === 3 ? 13 : 9); const a = sin(e.fb) * bt, b2 = sin(e.fb - .9) * bt, ab = 1 - fd;
+    if (ehAve(k)) {      // águia. e.st: 0 voando (plana e bate às vezes), 1 mergulhando, 2 pousada, 3 subindo com esforço. fd: asa fechada; bt: força da batida; mg: mergulho
+      if (k > 39) b.raiz.position.y = -(AVES ? AVES.CHAO[k] : 0); const st = e.st | 0, q = 1 - Math.exp(-dt * 6), fd = e.fd = lerp(e.fd ?? (st === 2 ? 1 : 0), st === 2 ? 1 : 0, 1 - Math.exp(-dt * 4)), mg = e.mg = lerp(e.mg ?? 0, st === 1 ? 1 : 0, q), bt = e.bt = lerp(e.bt ?? .3, st === 3 ? 1 : st === 0 ? (sin(T * .55) > .25 ? .75 : .06) : 0, 1 - Math.exp(-dt * 3)), gr = e.gr = lerp(e.gr ?? 0, st === 1 || st === 3 && e.lv ? 1 : 0, q); e.fb = (e.fb || 0) + dt * (st === 3 ? 13 : 9); const a = sin(e.fb) * bt, b2 = sin(e.fb - .9) * bt, ab = 1 - fd;
       b.corpo.position.set(0, .56 - .07 * a * ab, 0); b.corpo.rotation.set((-.55 * bt * (st === 3 ? .5 : .2) + .10) * ab * (1 - mg) + (.75 - .5 * gr) * mg - .42 * fd - .3 * h, 0, .04 * sin(T * 1.3) * ab); b.cab.rotation.set(.30 * fd + .08 * sin(T * 1.7) * fd - .35 * mg, fd * (.75 * Math.tanh(3 * sin(T * .7)) + .15 * sin(T * 2.1)), 0); b.cau.rotation.set(-.10 * ab + .30 * fd + .12 * a, 0, .10 * sin(T * .9) * ab); const cs = lerp(1, .55, fd); b.cau.scale.set(lerp(1.15, cs, max(fd, mg * .6)), 1, 1);
       for (const s of LADO) { const l = s > 0 ? 'E' : 'D', B = b['b' + l], N = b['a' + l]; B.rotation.order = N.rotation.order = 'YXZ'; B.rotation.set(1.12 * fd - .15 * mg, s * (1.47 * fd + .62 * mg), s * ((.10 + .62 * a) * ab + .18 * mg * ab)); N.rotation.set(0, s * (.06 * fd + .55 * mg), s * ((-.04 + .55 * b2) * ab)); B.scale.set(lerp(1, .74, fd), 1, lerp(1, .60, fd)); N.scale.set(lerp(1, .66, fd), 1, lerp(1, .50, fd));      // fechada: a asa deita ao longo do corpo, com a parte de cima para fora e as penas da ponta juntas
         b['p' + l].rotation.set(lerp(1.15, 0, fd) * (1 - gr) - .85 * gr * ab + .42 * fd, 0, s * .12 * gr); } return;
@@ -337,7 +338,7 @@ window.MODELO_MONSTRO = ({ carneP, miG, hash, ruido, P, ico3, PI, ss, lerp }) =>
   function cai(e, t, y, gg) {
     const b = e.b, k = e.k, q = ss(0, .55, t), af = max(0, t - 1.6) * 1.1 * e.f.e; if (k === 15) { b.corpo.scale.set(1 + .7 * q, max(.05, 1 - .92 * q), 1 + .7 * q); b.corpo.position.set(0, 0, 0); gg.position.y = y - af * .4; return; }
     if (k === 16) { b.corpo.position.y = 1.45 - 1.36 * min(1, t * t * 5); b.corpo.rotation.set(1.2 * q, 0, t < .4 ? t * 9 : 3.4); for (const s of LADO) b[s > 0 ? 'bE' : 'bD'].rotation.set(0, 0, -s * .5 * q); gg.position.y = y - af; return; }
-    if (k === 23 || k === 24) {      // cai girando até o chão (e.ch) e fica de barriga para cima, com as asas abertas
+    if (ehAve(k)) {      // cai girando até o chão (e.ch) e fica de barriga para cima, com as asas abertas
       const ch = e.ch ?? y - 1, alt = max(0, y - ch), H = max(0, alt - 7 * t * t), no = alt > .3 ? min(1, Math.sqrt(alt / 7) / 1) : .05, p = ss(no * .5, no + .12, t); gg.position.y = ch + H + .42 * p - max(0, t - 2) * 1.1; gg.rotation.set(t < no ? .6 + t * 3.2 : lerp(gg.rotation.x, 0, .3), gg.rotation.y, t < no ? t * 6.5 : PI); b.corpo.position.set(0, .56, 0); b.corpo.rotation.set(0, 0, 0); for (const s of LADO) { const l = s > 0 ? 'E' : 'D', w = .5 * sin(t * 22 + s) * max(0, 1 - t); b['b' + l].rotation.set(0, s * .25, s * (.45 * (1 - p) - .12 + w)); b['a' + l].rotation.set(0, s * .2, s * (.35 * (1 - p) - .10 + w)); b['a' + l].scale.setScalar(1); b['b' + l].scale.setScalar(1); b['p' + l].rotation.set(.3, 0, 0); } b.cab.rotation.set(.3, .6 * p, 0); return;
     }
     if (k === 19) { gg.rotation.set(0, gg.rotation.y, PI * q); gg.position.y = y + (.46 * q + .5 * sin(PI * min(1, t / .55))) * e.f.e - af; b.pap.scale.setScalar(1 + .5 * q * max(0, 1 - t)); for (const l of ['E', 'D']) { const s = l === 'E' ? 1 : -1, u = .22 * sin(t * 26) * max(0, 1 - t); b['p' + l].rotation.set(.5 * q + u, -s * .3 * q, 0); b['c' + l].rotation.set(-.4 * q - u, 0, 0); b['b' + l].rotation.set(-.4 * q, 0, s * .5 * q + u); } return; }

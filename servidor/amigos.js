@@ -195,7 +195,7 @@ module.exports = {
   // de MEIO em MEIO segundos, com alguém da casa jogando: o jabuti adianta a horta e o burro, as oficinas (a hora em que a planta ou a peça começou volta um pouco)
   apressaPet(ag) {
     if (ag < (this.petAp || 0)) return; const s = MEIO * 1000; this.petAp = ag + s;
-    for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!c || !il.m || !this.jogo.gente(c).some(o => o.j)) continue; const h = this.petCasa(c, 'horta'), f = this.petCasa(c, 'forja'); let n = 0; if (h) for (const o of c.co || []) if (o.p && o.t > 0) { o.t -= s * h; n = 1; } if (n) { this.jogo.contas.suja(c); this.mandaCo(il); } if (f) this.apressaForno(il, s * f); }
+    for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!c || !il.m || !this.jogo.gente(c).some(o => o.j)) continue; const h = this.petCasa(c, 'horta'), f = this.petCasa(c, 'forja'); let n = 0; if (h) for (const o of c.co || []) if (o.p && o.t > 0) { o.t -= s * h; n = 1; } if (n) { this.jogo.contas.suja(c); this.mandaCo(il); } if (f) this.apressaForno(il, s * f); this.poupaLenha(il, MEIO, ag); }
   },
   // o urso recebe uma parte do golpe no lugar da pessoa. Devolve o que sobra para ela
   aguentaPet(j, d, q) { if (q === 'lava' || q === 'raio' || q === 'queda') return d; const ca = this.petCom(j.conta, 'casco'); if (ca) return max(1, Math.round(d * (1 - ca))); const f = this.petCom(j.conta, 'aguenta'); if (!f) return d; const n = Math.round(d * f), p = this.petU(j.conta); if (!n) return d; p.hp = (p.hp ?? 1) - n * .6 / M.petVida(p); p.fu = Date.now(); if (p.hp <= 0) this.desmaiaPet(j, p); return max(1, d - n); },
