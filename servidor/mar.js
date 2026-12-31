@@ -175,7 +175,7 @@ class Mar {
   fleGado(j, a, D) { this.fereGado(j, a, D, j.x, j.z); this.curaFle(j, D); }
   fleGente(j, v, D) { const t = v.conta.corpo.v; this.fere(v, D, 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); this.curaFle(j, min(D, t - v.conta.corpo.v)); }
   cura(j, pc, dano) { const c = j.conta, b = c.corpo; if (!pc || !(dano > 0) || !(b.v > 0) || b.v >= maxV(c)) return; b.v = min(maxV(c), b.v + dano * pc / 100); this.mostraCorpo(j); this.vidaMudou(j); }
-  fere(j, d, q, mais) { const ag = Date.now(), b = j.conta.corpo; if (j.imo || ag < (j.imune || 0) || j.tom || j.mar !== this) return; if (q !== 'lava') { d = max(1, Math.round(d * M.protege(j.conta.feitos))); this.gastaCorpo(j); } b.v -= d; const mo = b.v <= 0; manda(j, { t: 'd', d, q, h: max(0, Math.round(b.v)), ...mais }); if (mo) this.morre(j, q, mais && mais.n); else { this.mostraCorpo(j); this.vidaMudou(j); } }
+  fere(j, d, q, mais) { const ag = Date.now(), b = j.conta.corpo; if (j.imo || ag < (j.imune || 0) || j.tom || j.mar !== this) return; if (q !== 'lava') { d = this.aguentaPet(j, max(1, Math.round(d * M.protege(j.conta.feitos))), q); this.gastaCorpo(j); } b.v -= d; const mo = b.v <= 0; manda(j, { t: 'd', d, q, h: max(0, Math.round(b.v)), ...mais }); if (mo) this.morre(j, q, mais && mais.n); else { this.mostraCorpo(j); this.vidaMudou(j); } }
   mostraCorpo(j) { const b = j.conta.corpo; j.co = [b.v, b.f, b.s]; manda(j, { t: 'co', v: r2(b.v), f: r2(b.f), s: r2(b.s), n: j.ven > 0 ? 1 : undefined }); }
   // a vida em % para quem está vendo a pessoa e para o grupo
   vidaMudou(j) {
@@ -515,6 +515,7 @@ class Mar {
 
   fereBicho(j, il, e, dano) {
     if (e.f.amg) return this.assustaSelv(j, e); this.alvoPet(j, il, e);
+    if (!j.mPet) { const w = this.petCom(j.conta, 'dano'); if (w) dano = Math.round(dano * (1 + w)); }      // lobo de companhia
     if (e.nvp) return this.fereTrip(j, e, dano);      // tripulação do navio pirata (servidor/corsario.js)
     if (e.tipo === 'lobo') dano *= e.medo > 0 ? 1.35 : this.alfaVivo(il, e) ? .7 : 1; if (e.uv > 0) this.cortaUivo(il, e);      // lobo alfa (servidor/feras.js)
     if (e.esd) dano = this.defendeP(j, il, e, dano);      // pirata de escudo (servidor/bando.js)
