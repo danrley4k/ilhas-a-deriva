@@ -15,6 +15,8 @@ const POSTO = [[0, 2.05], [.85, -1.35], [-1.2, 1.35], [1.2, 1.35], [-1.35, -.75]
 /* QTOS navios por mar; NIVEL: de que nível em diante ele vai atrás de quem vê ao longe; VE e VE_N: até onde ele enxerga, de dia e de noite; CHEGA: tão perto que ele vai atrás de qualquer um; AVISO: de que distância a pessoa é avisada; RONDA: a velocidade da ronda; LONGE: a que distância das pessoas nasce um novo. SOSSEGO: depois de uma perseguição, quanto tempo ele não vai atrás da mesma pessoa só por ver de longe */
 const QTOS = 3, NIVEL = 10, VE = 260, VE_N = 160, CHEGA = 50, AVISO = 400, RONDA = 6.5, LONGE = 640, VOLTA = 360e3, SOSSEGO = 240e3;
 const TERRA = 22, RUMO = 24;      // a quantos metros de uma ilha eles desistem, e de quanto o navio passa longe dela
+// 31/12, o dono achou forte demais: o navio acompanha o nível de quem ele persegue (avista). A vida do casco e quanta gente vem
+const CASCO_V = n => 140 + n * 18, TRIP = n => min(6, 2 + floor(n / 6)) + 1;
 const VENTO = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
 
 // rumo que contorna um círculo de raio R em volta de [X, Z]
@@ -35,16 +37,16 @@ module.exports = {
   },
   // um navio novo, rondando
   montaCors(x, z, n) {
-    const p = { id: this.prox++, j: null, n, nv: n, x, z, yaw: random() * 2 * PI, v: RONDA, f: 7, t: 0, cc: 5, vc: 170 + n * 30, vm: 170 + n * 30, bat: 0, longe: 0, g: [], q: new Set(), n0: 0, raiva: new Map(), temA: 1, K, CV: POSTO, nc: NC, nt: n > 9 ? 2 : 1, wm: K.cab.w1 + .45, em: 0, lado: random() < .5 ? 1 : -1, nvp: 1, vis: new Map(), olho: 0, dm: 0, fora: 0 };
+    const p = { id: this.prox++, j: null, n, nv: n, x, z, yaw: random() * 2 * PI, v: RONDA, f: 7, t: 0, cc: 5, vc: CASCO_V(n), vm: CASCO_V(n), bat: 0, longe: 0, g: [], q: new Set(), n0: 0, raiva: new Map(), temA: 1, K, CV: POSTO, nc: NC, nt: n > 9 ? 2 : 1, wm: K.cab.w1 + .45, em: 0, lado: random() < .5 ? 1 : -1, nvp: 1, vis: new Map(), olho: 0, dm: 0, fora: 0 };
     p.il = { i: -p.id, ini: p.g, atq: p, conta: null }; this.tripula(p, n); this.cors.push(p); return p;
   },
   tripula(p, n) {
-    p.n0 = min(6, 3 + floor((n - 2) / 5)) + 1; for (let k = 0; k < p.n0; k++) {
+    p.n0 = TRIP(n); for (let k = 0; k < p.n0; k++) {
       const cap = !k, art = k === p.n0 - 1 ? 1 : 0, at = !cap && !art && (k === 1 || k === 3 && n > 9) ? 1 : 0, e = this.bicho(this.mol, cap ? 'capitao' : 'pirata', p.x, p.z);
       Object.assign(e, { nvp: p, pir: 1, bordo: true, lug: k, dk: [...POSTO[art ? 0 : (k + 1) % POSTO.length]], art, at, alvoT: null, mira: 0, y: 0, cd: 1 + random(), b0: M.BICHOS[e.tipo] }); this.forcaE(e, n); e.hp = e.f.hp; p.g.push(e);
     } this.poeTrip(p);
   },
-  forcaE(e, n) { const cap = e.tipo === 'capitao', q = e.f && e.f.nvC ? e.hp / e.f.hp : 1; e.f = { ...e.b0, nvC: n, hp: round(min(560, 55 + n * 9) * (cap ? 1.8 : e.at ? .75 : 1)), d: round(min(38, 4 + n * .9)) + (cap ? 3 : 0) }; e.hp = e.f.hp * q; },
+  forcaE(e, n) { const cap = e.tipo === 'capitao', q = e.f && e.f.nvC ? e.hp / e.f.hp : 1; e.f = { ...e.b0, nvC: n, hp: round(min(420, 45 + n * 6) * (cap ? 1.6 : e.at ? .75 : 1)), d: round(min(28, 3 + n * .65)) + (cap ? 2 : 0) }; e.hp = e.f.hp * q; },
   /* rondando (f 7): vai de um ponto a outro em volta das ilhas. Só persegue quem ele avista de longe, do nível NIVEL em diante, ou quem chega a CHEGA metros dele, de qualquer nível */
   rondaC(p, dt, ag) {
     if ((p.olho -= dt) <= 0) { p.olho = .5; this.procuraC(p, ag); if (p.f !== 7) return; }
@@ -71,9 +73,9 @@ module.exports = {
   tapaVista(p, [X, Z]) { const dx = X - p.x, dz = Z - p.z, l = dx * dx + dz * dz || 1; return this.ils.some(il => { if (!il.m) return false; const t = ((il.x - p.x) * dx + (il.z - p.z) * dz) / l; return t > 0 && t < 1 && hypot(p.x + dx * t - il.x, p.z + dz * t - il.z) < il.m.r * .75; }); },
   // começa a perseguir o barco de j. q: 0 viu de longe, 1 chegou perto, 2 atacou
   avista(p, j, q) {
-    const g = new Set([j, ...this.naJangadaDe(j, 6)]), n = Math.max(...[...g].map(o => M.nivel(o.conta.xp))) + 2 * (this.nivelBando([...g].map(o => o.conta)) - 1) + Math.max(...[...g].map(o => o.conta.fmc | 0)),      // mais forte conforme o equipamento de quem está no barco (bando.js) e a cada navio que essa pessoa já afundou (fmc)
-       D = hypot(j.jg[0] - p.x, j.jg[1] - p.z), r = p.vc / p.vm; Object.assign(p, { j, n, nv: n, nt: n > 9 ? 2 : 1, f: 1, t: 0, longe: 0, tA: 0, avA: 0, avE: 0, uJ: null, jx: undefined, w: null, lim: n < NIVEL ? 150 : 340, lado: random() < .5 ? 1 : -1, vm: 170 + n * 30 }); p.vc = p.vm * r; p.il.conta = j.conta; p.vis.clear(); p.cc = max(p.cc, 3);
-    if (D > 180 && p.g.length === p.n0 && min(6, 3 + floor((n - 2) / 5)) + 1 !== p.n0) { this.tiraTrip(p); this.tripula(p, n); } else for (const e of p.g) this.forcaE(e, n);
+    const g = new Set([j, ...this.naJangadaDe(j, 6)]), n = Math.max(...[...g].map(o => M.nivel(o.conta.xp))) + min(2, floor((this.nivelBando([...g].map(o => o.conta)) - 1) * .4)) + min(1, floor(Math.max(...[...g].map(o => o.conta.fmc | 0)) / 4)) + min(2, g.size - 1),      // o nível de quem está no barco, e no máximo 5 a mais: 2 pelo equipamento, 1 por já ter afundado navios seguidos e 2 por ter mais gente
+       D = hypot(j.jg[0] - p.x, j.jg[1] - p.z), r = p.vc / p.vm; Object.assign(p, { j, n, nv: n, nt: n > 9 ? 2 : 1, f: 1, t: 0, longe: 0, tA: 0, avA: 0, avE: 0, uJ: null, jx: undefined, w: null, lim: n < NIVEL ? 150 : 340, lado: random() < .5 ? 1 : -1, vm: CASCO_V(n) }); p.vc = p.vm * r; p.il.conta = j.conta; p.vis.clear(); p.cc = max(p.cc, 3);
+    if (D > 180 && p.g.length === p.n0 && TRIP(n) !== p.n0) { this.tiraTrip(p); this.tripula(p, n); } else for (const e of p.g) this.forcaE(e, n);
     const de = VENTO[(round(atan2(p.x - j.x, -(p.z - j.z)) / (PI / 4)) + 8) % 8]; for (const o of g) if (o.mar === this) manda(o, { t: 'av', a: ['O navio pirata avistou você!', 'Você chegou perto do navio pirata!', 'Você provocou os piratas!'][q], b: `Ele vem do ${de}, a ${round(D)} m. Fuja para uma ilha ou derrube a tripulação.`, al: 1 });
   },
   // alguém bateu neles durante a ronda: vão atrás do barco em que a pessoa está

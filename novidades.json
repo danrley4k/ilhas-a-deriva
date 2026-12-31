@@ -1,7 +1,8 @@
 {
- "id": "2026-12-31-armar",
+ "id": "2026-12-31-piratas",
  "t": [
-  "Toque na armadilha, na mochila: agora tem o botão Armar",
-  "Se faltar alguma coisa, ele diz: a isca, o bicho ou a distância"
+  "Os piratas ficaram mais fracos: menos vida e golpes mais leves",
+  "O navio pirata agora tem o nível de quem ele persegue, com pouca diferença",
+  "Os ataques à ilha seguem o seu nível e crescem mais devagar"
  ]
 }

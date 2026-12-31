@@ -5,7 +5,7 @@
    No ataque: A.gri (segundos em que o bando está em fúria), A.bb (bombas a caminho de uma parede: [{ t, k, d }]). Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
 const { hypot, sin, cos, atan2, min, max, floor, abs, random, round } = Math, r2 = v => Math.round(v * 100) / 100, manda = (j, o) => { if (j && j.ws && j.ws.readyState === 1) j.ws.send(JSON.stringify(o)); };
-const VIDA = [0, 1, 1.2, 1.42, 1.65, 1.9, 2.15, 2.4, 2.65, 2.9, 3.2], DANO = [0, 0, 2, 4, 7, 10, 14, 18, 22, 26, 30], MAIS = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4], ESC = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5], BOM = [0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 4], MOEDAS = [0, 0, 8, 18, 30, 45, 70, 95, 125, 160, 200], BMAX = 10, FAMA = 12, TESTE = +process.env.BANDO || 0;
+const VIDA = [0, 1, 1.08, 1.16, 1.25, 1.35, 1.45, 1.56, 1.68, 1.82, 2], DANO = [0, 0, 1, 2, 3, 5, 6, 8, 10, 12, 14], MAIS = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3], ESC = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5], BOM = [0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 4], MOEDAS = [0, 0, 8, 18, 30, 45, 70, 95, 125, 160, 200], BMAX = 10, FAMA = 12, TESTE = +process.env.BANDO || 0;
 
 module.exports = {
   // de 0 (sem nada) a 6 (o melhor de tudo): metade pela armadura, metade pela arma
@@ -15,7 +15,7 @@ module.exports = {
   bandoDe(il) {
     const c = il.conta, l = []; for (const o of this.js.values()) if ((o.conta.dc === c || this.jogo.noGrupo(c, o.conta)) && hypot(o.x - il.x, o.z - il.z) < il.m.r + 150) l.push(o.conta); if (!l.length && c.j) l.push(c);
     if (TESTE) return min(BMAX, TESTE); if (!l.length) return 1; const mu = Object.values(c.mu || {}), muro = mu.length ? mu.reduce((s, p) => s + p[0], 0) / M.MURO.N * .12 : 0;
-    const x = max(...l.map(c => this.forcaEq(c))) + min(.7, (l.length - 1) * .35) + muro + max(0, max(...l.map(c => M.nivel(c.xp))) - 6) * .18 + min(FAMA, c.fm | 0) * .28; return max(1, min(BMAX, 1 + floor(x * .9)));
+    const nv = max(...l.map(c => M.nivel(c.xp))), x = max(...l.map(c => this.forcaEq(c))) + min(.7, (l.length - 1) * .35) + muro + max(0, nv - 6) * .08 + min(FAMA, c.fm | 0) * .1; return max(1, min(BMAX, 1 + floor(nv / 3), 1 + floor(x * .75)));      // 31/12, o dono achou forte demais: o nível da pessoa é o teto
   },
   // a fama de quem defende: v 1 venceu, -2 levaram o saque. qual: 'fm' a ilha, 'fmc' o navio do mar aberto
   fama(c, v, qual = 'fm') { c[qual] = max(0, min(FAMA, (c[qual] | 0) + v)); if (!c[qual]) delete c[qual]; this.jogo.contas.suja(c); },
