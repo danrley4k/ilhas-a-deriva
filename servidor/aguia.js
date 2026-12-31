@@ -25,7 +25,7 @@ module.exports = {
     this.agK = (this.agK || 0) + dt; const q = this.agK, um = q >= 1; if (um) this.agK = 0;
     for (let i = 0; i < M.CASAS; i++) {
       const il = this.ils[i], c = il.conta; if (il.agu) { this.passoAguia(il, il.agu, dt, ag); continue; } if (!um || !c || !il.m || il.atq || c.xp < M.INICIANTE || M.noite(ag)) continue; const js = this.naIlhaDe(il); if (!js.length) continue;
-      if (!(c.agt >= 0)) c.agt = proxima(); const l = this.filhotesDe(il); c.agt -= q * (l.some(e => e[1].c !== 1) ? A.filhote : 1); if (c.agt > 0) continue; c.agt = 0; this.chegaAguia(il);
+      if (!(c.agt >= 0)) c.agt = proxima(); const l = this.filhotesDe(il); c.agt -= q * (l.some(e => e[1].c !== 1) ? A.filhote : 1); if (c.agt > 0) continue; c.agt = 0; if (this.petCasa(c, 'espanta')) { c.agt = proxima(); this.avisaCasa(il, 'Sua águia espantou outra águia', 'Os filhotes estão a salvo.'); continue; } this.chegaAguia(il);
     }
   },
   chegaAguia(il) {
@@ -107,5 +107,5 @@ module.exports = {
   feriuAguia(j, e) {
     const g = e.ag, il = g.il; this.esperta(il, e); if (e.lev) { this.soltaDaAguia(il, e); return this.fogeA(e); } if (g.fase === 'foge') return; if (g.n > 0 && e.hp > e.f.hp * .45 && g.fase !== 'mergulha' && g.fase !== 'sobe' && !g.rev && random() < .5 && this.noAberto(il, j)) { g.rev = 1; return this.boteA(e, j); } this.fogeA(e);
   },
-  caiAguia(j, e) { const il = e.ag.il; this.esperta(il, e); if (il.agu === e) this.tiraAguia(il, e); if (il.conta) { for (const o of this.jogo.gente(il.conta)) if (o.j && o.j !== j && o.j.mar === this) manda(o.j, { t: 'av', a: j.conta.n + ' derrubou a águia', b: 'A próxima vem mais esperta.' }); } manda(j, { t: 'av', a: 'Você derrubou a águia', b: 'A próxima vem mais esperta.' }); }
+  caiAguia(j, e) { this.sorteiaOvo(j, 'aguia'); const il = e.ag.il; this.esperta(il, e); if (il.agu === e) this.tiraAguia(il, e); if (il.conta) { for (const o of this.jogo.gente(il.conta)) if (o.j && o.j !== j && o.j.mar === this) manda(o.j, { t: 'av', a: j.conta.n + ' derrubou a águia', b: 'A próxima vem mais esperta.' }); } manda(j, { t: 'av', a: 'Você derrubou a águia', b: 'A próxima vem mais esperta.' }); }
 };

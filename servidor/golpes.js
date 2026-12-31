@@ -5,7 +5,7 @@
    nd: com que parte da velocidade ele nada. Sem nd, não entra na água.
    No bicho: e.es (o especial em andamento), e.ce (segundos até poder usar outro), e.per (segundos que ainda persegue quem sumiu de perto), e.tonto. Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
-const { hypot, atan2, sin, cos, min, max, abs, random, exp } = Math, r2 = v => Math.round(v * 100) / 100;
+const { hypot, atan2, sin, cos, min, max, abs, random, exp, PI: PI_ } = Math, r2 = v => Math.round(v * 100) / 100;
 const noTiro = (mar, j) => j.modo === 1 || !!j.cc || mar.noConves(j.x, j.z) || altura(mar, j) <= 2.4;
 const LONGE_M = 46;      // quantos metros da beira da ilha o bicho ainda nada atrás de alguém
 // acima do chão ou da água parada. Em um barco esse número sobe e desce com a onda, e o leme do navio grande fica a uns 4 m: para tiro, quem está em um barco não usa esta conta (noTiro)
@@ -15,6 +15,11 @@ module.exports = {
   // quem o bicho pode pegar: em pé, nadando ou na jangada, desde que ele alcance
   alvoDe(il, e, j) { if (il.m && il.m.cava && (hypot(j.x - e.x, j.z - e.z) > 45 || !M.veCava(il.m, e.x - il.x, e.z - il.z, j.x - il.x, j.z - il.z))) return false;      // na caverna, parede tapa a vista
     if (j.tom || this.seguro(j.x, j.z) || altura(this, j) > 2.6 || altura(this, j) < -1.5) return false; return j.modo === 0 && this.alt(j.x, j.z) > -.5 || !!e.f.nd && hypot(j.x - il.x, j.z - il.z) < il.m.r + LONGE_M; },
+  /* quem não nada, com a pessoa no mar. e.fg: para que lado ir; e.lon: segundos em que ainda corre para longe, depois de apanhar de lá. Falso quando a pessoa já está longe */
+  naBeira(il, e, dt) {
+    const j = this.js.get(e.brabo > 0 ? e.alvo : e.pv), d = j ? hypot(j.x - e.x, j.z - e.z) : 99; if (e.lon > 0) e.lon -= dt; if (d > (e.lon > 0 ? 48 : 30)) return false; const y = atan2(j.x - e.x, j.z - e.z); if (!(e.lon > 0)) { e.fg = y; return true; }
+    const livre = q => M.altI(il, e.x + sin(q) * 2.5, e.z + cos(q) * 2.5) - il.sink > .4; e.fg = [0, .6, -.6, 1.2, -1.2].map(q => y + PI_ + q).find(livre) ?? atan2(il.x - e.x, il.z - e.z); return true;
+  },
   // agachado de verdade: em pé no chão e devagar
   furtivo(j) { return !!j.fur && j.modo === 0 && !(j.d && j.d[5] > M.FURTA.limite); },
   // quanto da visão de e vale para a pessoa j. Quem já foi visto, ou já bateu nele, não se esconde só de agachar

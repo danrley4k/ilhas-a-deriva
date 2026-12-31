@@ -43,5 +43,5 @@ module.exports = {
   },
   // levou um golpe ou uma flecha: solta o que roubou, e quem acertou fica com a comida
   soltaGv(j, e) { const l = e.lev; if (!l) return; e.lev = null; this.da(j, { [l.k]: l.n }); manda(j, { t: 'av', a: 'Você pegou a comida de volta', b: '' }); },
-  feriuGaivota(j, e) { this.soltaGv(j, e); this.vaiGv(e); }, caiGaivota(j, e) { this.soltaGv(j, e); }
+  feriuGaivota(j, e) { this.soltaGv(j, e); this.vaiGv(e); }, caiGaivota(j, e) { this.soltaGv(j, e); this.sorteiaOvo(j, 'gaivota'); }
 };
