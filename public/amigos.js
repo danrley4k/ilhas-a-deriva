@@ -42,7 +42,7 @@ window.MODELO_AMIGO = ({ carneP, miG, hash, ruido, PI, ss, lerp }) => {
       nar: null, olho: [.0790, .6060, .6250, .0125], iris: '#5a2f16'
     },
     tigre: {
-      P: { h: 1.12, r: 1.46, x: .145, f: .370, t: -.520, k: 1.20 }, cab: [.840, .500], boca: [.835, .670], rb: [.800, -.700],
+      P: { h: 1.12, r: 1.62, x: .145, f: .370, t: -.520, k: 1.20 }, cab: [.840, .500], boca: [.835, .670], rb: [.800, -.700],
       L: [[.780, -.74, .004, .006], [.780, -.72, .070, .080], [.775, -.66, .128, .145], [.765, -.54, .162, .184], [.755, -.36, .162, .180], [.750, -.16, .162, .184], [.745, .04, .172, .202], [.750, .22, .178, .217], [.775, .36, .168, .207], [.820, .46, .152, .187], [.870, .54, .140, .167], [.905, .60, .110, .130], [.915, .65, .045, .055]],
       H: [[.880, .53, .098, .108], [.915, .59, .153, .147], [.930, .66, .169, .154, .05], [.925, .73, .158, .142, .12], [.908, .79, .125, .110, .25], [.893, .84, .098, .084, .35], [.885, .885, .083, .070, .4], [.882, .915, .060, .050, .4], [.882, .930, .029, .025, .3], [.882, .935, .001, .002]],
       Q: [[.838, .66, .060, .030], [.817, .72, .083, .038], [.813, .79, .077, .034], [.819, .86, .061, .028], [.825, .90, .040, .018], [.827, .915, .001, .001]],
@@ -50,6 +50,9 @@ window.MODELO_AMIGO = ({ carneP, miG, hash, ruido, PI, ss, lerp }) => {
       nar: [.8960, .926, .0260], olho: [.0920, .9620, .7960, .0190], iris: '#e2b43a'
     }
   };
+  // tigre: a cabeça fica quase na altura do lombo, e o focinho é curto. As medidas dele abaixo de H passam por aqui (tz, ty)
+  const ty = y => y - .075, tz = z => (z > .71 ? .71 + (z - .71) * .74 : z) - .05;
+  { const T = FORMA.tigre; for (const l of [T.H, T.Q]) for (const r of l) { r[0] = ty(r[0]); r[1] = tz(r[1]); } for (const o of [T.nar, T.cab, T.boca]) { o[0] = ty(o[0]); o[1] = tz(o[1]); } T.olho[1] = ty(T.olho[1]); T.olho[2] = tz(T.olho[2]) - .004; T.olho[3] = .0225; T.L.forEach((r, i) => { if (i > 8) { r[0] -= .012 * (i - 8) + .02; r[1] -= .004 * (i - 8); r[2] *= 1.04; } }); }
   // as cores de cada um: a primeira é a mais comum. c costas, l lado, b barriga, o escuro (orelha, focinho), m malha (listra ou mancha)
   const COR = {
     cachorro: [{ c: '#b9743a', l: '#cd8d50', b: '#ecd2a8', o: '#6b3f22', f: '#8a5529' }, { c: '#6f7278', l: '#8d9096', b: '#dfe0e0', o: '#3f4247', f: '#5a5d63' }, { c: '#242123', l: '#322e30', b: '#4a4446', o: '#151314', f: '#1d1a1b' }, { c: '#e0a62a', l: '#f2c14a', b: '#ffeab0', o: '#a8741a', f: '#c98f22' }, { c: '#efe6d6', l: '#f6efe2', b: '#fffaf0', o: '#6d4a34', m: '#7b5238', f: '#7b5238', ma: 1 }],
@@ -70,7 +73,7 @@ window.MODELO_AMIGO = ({ carneP, miG, hash, ruido, PI, ss, lerp }) => {
       const t = n[1] + (rui(x, y, z, 9) - .5) * .45; let c = miG(C.b, C.l, ss(-.80, -.30, t)); c = miG(c, C.c, ss(.05, .75, t)); if (tigre) c = miG(c, C.m, listra(x, y, z, n, 25, .28)); else if (C.ma) c = miG(c, C.m, mancha(x, y, z, 11)); else if (gato && C.m) c = miG(c, C.m, listra(x, y, z, n, 43, .30) * .85);
       if (javali) c = miG(c, '#8d735c', ss(.72, .9, rui(x, y, z, 23)) * .5); return c;
     };
-    tub(L, N(10, 16, 32), N(8, 12, 22), { tipo: 3, cor: pel, osso: (x, y, z) => z > zc - .14 ? ['corpo', 'cab', ss(zc - .12, zc + .10, z)] : ['corpo'], sb: (x, y) => .80 + .20 * ss(L[4][0] - .16, L[4][0], y), des: (x, y, z, u, c) => .07 * exp(-(((z - P.t) / .10) ** 2)) * abs(c) + .06 * exp(-(((z - P.f + .02) / .09) ** 2)) * abs(c) });
+    tub(L, tigre ? N(18, 24, 36) : N(10, 16, 32), N(8, 12, 22), { tipo: 3, cor: pel, osso: (x, y, z) => z > zc - .14 ? ['corpo', 'cab', ss(zc - .12, zc + .10, z)] : ['corpo'], sb: (x, y) => .80 + .20 * ss(L[4][0] - .16, L[4][0], y), des: (x, y, z, u, c) => .07 * exp(-(((z - P.t) / .10) ** 2)) * abs(c) + .06 * exp(-(((z - P.f + .02) / .09) ** 2)) * abs(c) });
     // cabeça
     const zf = H[H.length - 1][1], zo = V.olho[2], face = (x, y, z, u, a, n) => {
       const up = n[1], X = abs(x); let c = miG(C.b, C.l, ss(-.35, .15, up)); c = miG(c, C.c, ss(.25, .8, up) * ss(zf, zo - .02, z));
@@ -88,14 +91,14 @@ window.MODELO_AMIGO = ({ carneP, miG, hash, ruido, PI, ss, lerp }) => {
       // orelhas
       if (cachorro) folha([[s * .050, .806, .462, .030, .004], [s * .082, .822, .464, .040, .010], [s * .108, .794, .474, .041, .012], [s * .120, .742, .488, .031, .008], [s * .119, .706, .496, .006, 0]], [0, .1, 1], un([s, .35, 0]), N(4, 5, 10), N(2, 2, 6), { osso: 'cab', tipo: 3, cen: [s * .06, .74, .47], cor: C.ma ? C.m : C.f, dentro: '#c99077', sb: (x, y, z, u) => 1 - .14 * u });
       else if (gato) folha([[s * .056, .668, .352, .032, .006], [s * .062, .698, .350, .025, .012], [s * .066, .728, .349, .013, .006], [s * .068, .748, .349, .001, 0]], un([1, s * -.15, s * -.30]), un([s * .28, -.1, 1]), N(3, 4, 8), N(2, 2, 6), { osso: 'cab', tipo: 3, cen: [s * .06, .69, .50], cor: C.c, dentro: '#d79a8c' });
-      else if (tigre) folha([[s * .098, 1.052, .640, .046, .010], [s * .118, 1.092, .632, .054, .024], [s * .134, 1.124, .628, .040, .018], [s * .140, 1.140, .627, .006, 0]], un([1, s * -.55, s * -.25]), un([s * .30, 0, 1]), N(3, 4, 8), N(3, 4, 8), { osso: 'cab', tipo: 3, cen: [s * .11, 1.08, .85], cor: (x, y, z, u) => miG(C.m, '#f6efe4', exp(-(((u - .55) / .22) ** 2))), dentro: '#efdcc6' });
+      else if (tigre) folha([[s * .100, 1.045, .640, .046, .010], [s * .122, 1.082, .632, .056, .024], [s * .138, 1.112, .628, .044, .018], [s * .145, 1.130, .627, .010, 0]].map(r => [r[0], ty(r[1]), tz(r[2]), r[3], r[4]]), un([1, s * -.55, s * -.25]), un([s * .30, 0, 1]), N(3, 4, 8), N(3, 4, 8), { osso: 'cab', tipo: 3, cen: [s * .11, 1.00, .80], cor: (x, y, z, u) => miG(C.m, '#f6efe4', exp(-(((u - .55) / .22) ** 2))), dentro: '#efdcc6' });
       else if (lontra) esf([s * .072, .462, .418], [.018, .020, .011], [s * .5, .5, .7], N(3, 4, 6), N(5, 7, 12), PI, { osso: 'cab', tipo: 3, cor: C.o });
       else folha([[s * .085, .672, .500, .036, .006], [s * .112, .722, .486, .040, .016], [s * .128, .766, .474, .024, .010], [s * .134, .792, .468, .002, 0]], un([.55, 0, s * .8]), un([s * .8, 0, .6]), N(3, 4, 8), N(2, 2, 6), { osso: 'cab', tipo: 3, cen: [s * .12, .72, .70], cor: C.o, dentro: '#8a5f52' });
       // bigodes
       if (nv && (gato || lontra || tigre)) for (let i = 0; i < N(0, 2, 4); i++) { const m = tigre ? 1.9 : 1, y = V.nar[0] - .012 * m - i * .004 * m, z = zf - (gato ? .022 : .035) * m - i * .006 * m, x = s * (gato ? .026 : lontra ? .045 : .062); fio([[x, y, z, .0016 * m], [x + s * .045 * m, y + .004 - i * .005, z + .006, .0012 * m], [x + s * .088 * m, y - .006 - i * .012, z - .004, .0003]], 3, 3, { osso: 'cab', tipo: 5, cor: '#fbf7ee', ref: [0, 1, .2] }); }
       // presas do javali e do tigre
       if (javali) fio([[s * .040, .430, .770, .0125], [s * .070, .448, .800, .0115], [s * .084, .490, .812, .0085], [s * .078, .532, .806, .0008]], N(3, 5, 9), N(4, 6, 9), { osso: 'boca', tipo: 5, cor: '#f6ecd2', ref: [0, 0, 1] });
-      if (tigre) fio([[s * .044, .858, .872, .0125], [s * .046, .826, .880, .0090], [s * .045, .792, .876, .0006]], N(2, 3, 6), N(4, 5, 8), { osso: 'cab', tipo: 5, cor: '#fbf5e2', ref: [1, 0, 0] });
+      if (tigre) fio([[s * .044, .858, .872, .0125], [s * .046, .826, .880, .0090], [s * .045, .792, .876, .0006]].map(r => [r[0], ty(r[1]), tz(r[2]), r[3]]), N(2, 3, 6), N(4, 5, 8), { osso: 'cab', tipo: 5, cor: '#fbf5e2', ref: [1, 0, 0] });
       // pernas
       for (const [A, n0, z0] of [[F0, 'f', P.f], [T0, 't', P.t]]) {
         const n = n0 + (s > 0 ? 1 : 2), kb = (n0 === 't' ? .33 : .30) * P.h, rw = P.r, cl = lontra || javali ? C.o : C.b, at = tigre || gato && !C.ma;

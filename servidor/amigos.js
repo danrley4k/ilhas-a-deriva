@@ -18,7 +18,9 @@ module.exports = {
   petCom(c, q) { const p = this.petU(c); return p && M.PET[p.k].com[0] === q ? M.petV(p, 'com') : 0; },
   // o efeito de quem ficou em casa: o melhor entre os de quem mora na ilha de c
   petCasa(c, q) { let m = 0; for (const o of this.jogo.gente(c)) for (const p of o.pets || []) if (p.id !== o.petU && cheio(p) && M.PET[p.k].casa[0] === q) m = max(m, M.petV(p, 'casa')); return m; },
-  quemPet(c) { const p = this.petU(c); return { pt: p ? [M.PETK.indexOf(p.k), M.PET_NV(p.xp), p.q | 0] : undefined, cx: c.pcx ? [M.PETK.indexOf(c.pcx.k), c.pcx.q | 0] : undefined }; },
+  quemPet(c) { const p = this.petU(c); return { pt: p ? [M.PETK.indexOf(p.k), M.PET_NV(p.xp), p.q | 0] : undefined, cx: this.fotoCx(c.pcx) }; },
+  // a caixa, para a tela: [tipo, cor, segundos que ainda aguenta (0: não quebra), reforçada]
+  fotoCx(b) { return b ? [M.PETK.indexOf(b.k), b.q | 0, b.ate ? max(1, ceil((b.ate - Date.now()) / 1000)) : 0, b.r | 0] : undefined; },
   petBonus(c, b) { const p = this.petU(c); return !!p && p.b === b; },
   // quantos segundos antes o cachorro (ou um Vigia) avisa dos piratas
   avisoPet(c) { let v = 0; for (const o of this.jogo.gente(c)) for (const p of o.pets || []) if (cheio(p)) { const cao = p.id !== o.petU && M.PET[p.k].casa[0] === 'avisa'; v = max(v, cao ? M.petV(p, 'casa') * (p.b === 'vigia' ? 2 : 1) : p.b === 'vigia' ? 60 : 0); } return v; },
@@ -28,7 +30,7 @@ module.exports = {
   },
 
   /* ── soltos nas ilhas do tesouro ── */
-  povoaSelv(il) { if (il.i < CASAS || !il.m || il.m.ev || il.m.cava) return; for (const k of M.PETK) if (random() < (+process.env.SELV || M.PET[k].c)) { let p = this.pastoEm(il); if (p && M.PET[k].beira) for (let n = 0; n < 60; n++) { const q = this.pastoEm(il); if (q && M.altM(il.m, q[0] - il.x, q[1] - il.z) < 1.5) { p = q; break; } } if (p) this.bicho(il, k, p[0], p[1]).q = corS(); } },
+  povoaSelv(il) { if (il.i < CASAS || !il.m || il.m.ev || il.m.cava) return; for (const k of M.PETK) if (random() < (+process.env.SELV || M.PET[k].c) && (!M.PET[k].onde || M.PET[k].onde.includes(il.m.b) && (il.df | 0) >= (M.PET[k].df || 0))) { let p = this.pastoEm(il); if (p && M.PET[k].beira) for (let n = 0; n < 60; n++) { const q = this.pastoEm(il); if (q && M.altM(il.m, q[0] - il.x, q[1] - il.z) < 1.5) { p = q; break; } } if (p) this.bicho(il, k, p[0], p[1]).q = corS(); } },
   // o jeito de verem a pessoa: agachada e devagar conta como bem mais longe
   longePet(j, e) { const d = hypot(j.x - e.x, j.z - e.z); return this.furtivo(j) ? d * 2.6 : d; },
   passoSelv(il, e, dt, k) {
@@ -38,7 +40,7 @@ module.exports = {
     const br = M.PET[e.tipo].brabo; if (e.cd > 0) e.cd -= dt; if (e.raiva > 0 && (e.raiva -= dt) <= 0) e.cd = 5;
     if (br && j && !(e.foge > 0) && !(e.cd > 0) && !(e.raiva > 0) && d < f.ag * (A ? .7 : 1) && j.modo === 0) { e.raiva = 4.5; e.rj = j.id; this.pertoDe(j, { t: 'pto', q: 'bravo', e: e.id }); }
     if (e.raiva > 0) {      // o brabo investe em quem chegou perto; depois da pancada, corre
-      const a = this.js.get(e.rj); if (!a || a.tom || a.modo !== 0 || hypot(a.x - e.x, a.z - e.z) > 16) { e.raiva = 0; e.cd = 4; } else { const D = hypot(a.x - e.x, a.z - e.z); e.yaw += M.dif(e.yaw, atan2(a.x - e.x, a.z - e.z)) * min(1, dt * 7); e.vs = f.v; e.dx = e.x; e.dz = e.z; if (D < 1.5) { this.pertoDe(a, { t: 'pto', q: 'bote', e: e.id }); this.fere(a, br, e.tipo, { y: r2(atan2(a.x - e.x, a.z - e.z)), p: .5 }); e.raiva = 0; e.cd = 9; e.foge = 3.5; e.fg = e.yaw + PI + (random() - .5); } else if (!this.anda(il, e, sin(e.yaw) * f.v * dt, cos(e.yaw) * f.v * dt)) { e.raiva = 0; e.cd = 3; } return; }
+      const a = this.js.get(e.rj); if (!a || a.tom || a.modo !== 0 || hypot(a.x - e.x, a.z - e.z) > 16) { e.raiva = 0; e.cd = 4; } else { const D = hypot(a.x - e.x, a.z - e.z); e.yaw += M.dif(e.yaw, atan2(a.x - e.x, a.z - e.z)) * min(1, dt * 7); e.vs = f.v; e.dx = e.x; e.dz = e.z; if (D < 1.5) { this.pertoDe(a, { t: 'pto', q: 'bote', e: e.id }); this.fere(a, br, e.tipo, { y: r2(atan2(a.x - e.x, a.z - e.z)), p: .5 }); e.raiva = 0; e.cd = br > 20 ? 3.5 : 9; e.foge = br > 20 ? 1.4 : 3.5; e.fg = e.yaw + PI + (random() - .5); } else if (!this.anda(il, e, sin(e.yaw) * f.v * dt, cos(e.yaw) * f.v * dt)) { e.raiva = 0; e.cd = 3; } return; }
     }
     if (j && d < f.ag * (A ? .8 : 1) && !(br && !(e.foge > 0) && e.cd <= 0)) { if (!(e.foge > 0)) { e.fg = atan2(e.x - j.x, e.z - j.z) + (random() - .5) * .8; } e.foge = 1.6; }
     if (e.foge > 0) {      // corre para longe; na beira da água, dá a volta
@@ -46,7 +48,7 @@ module.exports = {
     } else if (A) {      // sentiu a comida: chega aos poucos, para no meio do caminho e cheira. Com alguém por perto, só espera
       const D = hypot(A.x - e.x, A.z - e.z), sx = A.x + sin(A.yaw) * 1.5, sz = A.z + cos(A.yaw) * 1.5; if (d < f.ag * 1.5) { e.yaw += M.dif(e.yaw, atan2(j.x - e.x, j.z - e.z)) * min(1, dt * 5); }
       else if ((e.chei = (e.chei || 0) - dt) > 0) e.yaw += M.dif(e.yaw, atan2(A.x - e.x, A.z - e.z)) * min(1, dt * 5);
-      else { const fr = hypot(sx - e.x, sz - e.z), na = e.pe === A.id; if (!na && fr < .5) { e.pe = A.id; e.chei = 1.2 + random() * 1.6; } else { tx = na ? A.x : sx; tz = na ? A.z : sz; v = na ? 1.1 : D > 9 ? 2.6 : 1.5; if (!na && !(e.pr > 0) && D < 12) { e.pr = 1; e.chei = 1.5 + random() * 2; } } if (na && D < .4) return this.pegouArm(il, e, A, k); }
+      else { const fr = hypot(sx - e.x, sz - e.z), na = e.pe === A.id; if (!na && fr < .5) { e.pe = A.id; e.chei = 1.2 + random() * 1.6; } else { tx = na ? A.x : sx; tz = na ? A.z : sz; v = na ? 1.1 : D > 9 ? 2.6 : 1.5; if (!na && !(e.pr > 0) && D < 12) { e.pr = 1; e.chei = 1.5 + random() * 2; } } if (na && D < .4) { if (M.PET[e.tipo].reforca && !A.r) { this.arms.splice(this.arms.indexOf(A), 1); this.mandaArm(); this.pertoDe({ x: e.x, z: e.z }, { t: 'pto', q: 'porta', x: r2(e.x), z: r2(e.z) }); const o = this.jogo.contas.m.get(A.de); if (o && o.j && o.j.mar === this) manda(o.j, { t: 'av', a: `${NomeP(e.tipo)} quebrou a armadilha`, b: 'Ela é fraca demais. Faça a armadilha reforçada.' }); e.pe = 0; e.cd = 0; return; } return this.pegouArm(il, e, A, k); } }
     } else { e.pr = e.pe = 0; if (hypot(e.dx - e.x, e.dz - e.z) > .8 && e.esp < 6) v = f.v * .22; if (e.esp <= 0) { e.esp = 5 + random() * 8; const b = random() * 6.28, r = random() * 11; e.dx = e.x + cos(b) * r; e.dz = e.z + sin(b) * r; } }
     if (v) { const q = hypot(tx - e.x, tz - e.z) || 1; e.yaw += M.dif(e.yaw, atan2(tx - e.x, tz - e.z)) * (1 - Math.exp(-dt * 9)); if (!this.anda(il, e, (tx - e.x) / q * min(v * dt, q), (tz - e.z) / q * min(v * dt, q))) { v = 0; e.esp = min(e.esp, .4); if (e.foge > 0) e.fg += 1.1; }
       if (!e.pe) il.m.plantas.forEach((n, i) => { if (il.hp[i] <= 0 || n.tipo === 'arbusto' || M.TIPOS[n.tipo].mao) return; const ax = e.x - il.x - n.x, az = e.z - il.z - n.z; if (abs(ax) > 3 || abs(az) > 3) return; const D = hypot(ax, az), m = n.r * .8 + f.r * .7; if (D < m && D > .01) { e.x = il.x + n.x + ax / D * m; e.z = il.z + n.z + az / D * m; } }); }
@@ -57,28 +59,45 @@ module.exports = {
 
   /* ── armadilha ── */
   donoArm(j, a) { if (a.de === j.conta.id) return true; const o = this.jogo.contas.m.get(a.de); return !!o && this.jogo.noGrupo(j.conta, o); },
-  mandaArm(j) { const l = this.arms.map(a => [a.id, a.i, r2(a.x), r2(a.z), r2(a.yaw), a.st, a.k, a.p ? a.p.k : 0, a.p ? a.p.q : 0, 0]), um = o => { l.forEach((e, i) => e[9] = this.donoArm(o, this.arms[i]) ? 1 : 0); manda(o, { t: 'arm', l }); }; if (j) um(j); else for (const o of this.js.values()) um(o); },
+  mandaArm(j) { const l = this.arms.map(a => [a.id, a.i, r2(a.x), r2(a.z), r2(a.yaw), a.st, a.k, a.p ? a.p.k : 0, a.p ? a.p.q : 0, 0, a.p && a.p.ate ? max(1, ceil((a.p.ate - Date.now()) / 1000)) : 0, a.r | 0]), um = o => { l.forEach((e, i) => e[9] = this.donoArm(o, this.arms[i]) ? 1 : 0); manda(o, { t: 'arm', l }); }; if (j) um(j); else for (const o of this.js.values()) um(o); },
   // o mar trocou a ilha: o que estava armado nela se perde
   levaArms(i) { const l = this.arms.filter(a => a.i === i); if (!l.length) return; this.arms = this.arms.filter(a => a.i !== i); this.mandaArm(); for (const id of new Set(l.map(a => a.de))) { const o = this.jogo.contas.m.get(id); if (o && o.j) manda(o.j, { t: 'av', a: 'O mar levou a sua armadilha', b: l.some(a => a.de === id && a.st) ? 'O bicho que estava nela escapou nadando.' : '' }); } },
   armaPet(j, tipo) {
-    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = this.terraDe(j.x, j.z); if (j.modo !== 0 || !il || il.i < CASAS || il.m.cava || il.m.ev) return nao('Aqui não dá', 'Arme em terra firme, em uma ilha do tesouro.');
-    if (!(c.inv.armadilha > 0)) return nao('Você não tem armadilha', 'Faça na bancada, em Criar.'); if (this.arms.filter(a => a.de === c.id).length >= S.arms) return nao(`Já tem ${S.arms} armadilhas armadas`, 'Pegue uma de volta primeiro.');
-    const ali = il.ini.filter(e => e.f.amg && (!tipo || e.tipo === tipo)).sort((a, b) => hypot(a.x - j.x, a.z - j.z) - hypot(b.x - j.x, b.z - j.z))[0]; if (!ali) return nao('Nenhum bicho para pegar aqui', 'Procure em outra ilha do tesouro.');
-    const P = M.PET[ali.tipo], k = P.isca.find(k => c.inv[k] > 0); if (!k) return nao('Falta a isca', `${NomeP(ali.tipo)} gosta de ${P.gosta}.`);
+    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }), il = this.terraDe(j.x, j.z); if (j.modo !== 0 || !il || il.i < CASAS || il.m.cava || il.m.ev) return nao('Aqui não dá', 'Arme em terra firme, em uma ilha sem dono.');
+    const temR = c.inv.armadilhar > 0; if (!(c.inv.armadilha > 0) && !temR) return nao('Você não tem armadilha', 'Faça na bancada, em Criar.'); if (this.arms.filter(a => a.de === c.id).length >= S.arms) return nao(`Já tem ${S.arms} armadilhas armadas`, 'Pegue uma de volta primeiro.');
+    const ali = il.ini.filter(e => e.f.amg && (!tipo || e.tipo === tipo)).sort((a, b) => hypot(a.x - j.x, a.z - j.z) - hypot(b.x - j.x, b.z - j.z))[0]; if (!ali) return nao('Nenhum bicho para pegar aqui', 'Procure em outra ilha de mata ou de praia.');
+    const P = M.PET[ali.tipo]; if (P.reforca && !temR) return nao('Esta armadilha é fraca demais', `Para ${nomeP(ali.tipo)}, faça a reforçada na bancada.`); const arm = P.reforca || !(c.inv.armadilha > 0) ? 'armadilhar' : 'armadilha', k = P.isca.find(k => c.inv[k] > 0); if (!k) return nao('Falta a isca', `${NomeP(ali.tipo)} gosta de ${P.gosta}.`);
     let x, z, ok = false; for (let n = 0; n < 9 && !ok; n++) { const q = j.yaw + (n + 1 >> 1) * .5 * (n & 1 ? 1 : -1); x = j.x + sin(q) * 1.7; z = j.z + cos(q) * 1.7; ok = M.altI(il, x, z) - il.sink > .55 && !M.lavaEm(il, x, z) && !il.m.obst.some(o => hypot(o.x + il.x - x, o.z + il.z - z) < o.r + .9) && !il.m.plantas.some((p, i) => il.hp[i] > 0 && !M.TIPOS[p.tipo].mao && hypot(p.x + il.x - x, p.z + il.z - z) < p.r + .8) && !this.arms.some(a => hypot(a.x - x, a.z - z) < 2); }
-    if (!ok) return nao('Não cabe aqui', 'Procure um lugar mais aberto.'); c.inv.armadilha--; c.inv[k]--; this.arms.push({ id: this.prox++, i: il.i, x, z, yaw: atan2(ali.x - x, ali.z - z), k, de: c.id, st: 0 }); this.mandaArm(); this.mudou(j);
+    if (!ok) return nao('Não cabe aqui', 'Procure um lugar mais aberto.'); c.inv[arm]--; c.inv[k]--; this.arms.push({ id: this.prox++, i: il.i, x, z, yaw: atan2(ali.x - x, ali.z - z), k, de: c.id, st: 0, r: arm === 'armadilhar' ? 1 : 0 }); this.mandaArm(); this.mudou(j);
     nao('Armadilha armada', 'Agora se afaste uns 15 metros, ou agache e espere. ' + (P.brabo ? 'Se chegar perto, ele ataca.' : `${Ele(ali.tipo)} é ${gen(ali.tipo, 'desconfiado')}.`));
   },
   pegouArm(il, e, a, k) {
-    a.st = 1; a.p = { k: e.tipo, q: e.q | 0 }; il.ini.splice(k, 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id, a: 1 }); this.mandaArm(); for (const o of this.js.values()) if (hypot(o.x - a.x, o.z - a.z) < 70) manda(o, { t: 'pto', q: 'porta', x: r2(a.x), z: r2(a.z) });
-    const c = this.jogo.contas.m.get(a.de); if (c && c.j && c.j.mar === this) manda(c.j, { t: 'av', a: `Pegou! ${NomeP(e.tipo)} caiu na armadilha`, b: 'Leve a caixa para a sua ilha antes que a maré suba.', al: 0 });
+    a.st = 1; a.p = { k: e.tipo, q: e.q | 0, r: a.r | 0, ate: M.PET[e.tipo].reforca ? Date.now() + S.caixa * 1000 : undefined }; il.ini.splice(k, 1); this.quemVe(il.i, { t: 'em', i: il.i, e: e.id, a: 1 }); this.mandaArm(); for (const o of this.js.values()) if (hypot(o.x - a.x, o.z - a.z) < 70) manda(o, { t: 'pto', q: 'porta', x: r2(a.x), z: r2(a.z) });
+    const c = this.jogo.contas.m.get(a.de); if (c && c.j && c.j.mar === this) manda(c.j, { t: 'av', a: `Pegou! ${NomeP(e.tipo)} caiu na armadilha`, b: M.PET[e.tipo].reforca ? 'A caixa vai quebrando: seja rápido, e dê carne para acalmar.' : 'Leve a caixa para a sua ilha antes que a maré suba.', al: 0 });
   },
   tiraArm(j, id) {
     const a = this.arms.find(a => a.id === id), c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (!a || j.modo !== 0 || hypot(a.x - j.x, a.z - j.z) > 3.6) return; if (!this.donoArm(j, a)) return nao('Esta armadilha é de outra pessoa');
     if (a.st) { if (c.pcx) return nao('Leve uma caixa por vez', 'Solte a que está com você na sua ilha.'); if (!this.cabePet(c)) return nao('Não cabe mais bicho na sua ilha', `O limite é ${S.cabe}. Solte um no painel dele.`); c.pcx = a.p; this.arms.splice(this.arms.indexOf(a), 1); this.mandaArm(); this.marcaPet(j); return nao('A caixa vai com você', `Leve até a sua ilha e solte lá. Se você cair, ${ele(c.pcx.k)} foge.`); }
-    this.arms.splice(this.arms.indexOf(a), 1); this.mandaArm(); this.da(j, { armadilha: 1, [a.k]: 1 }); this.mudou(j);
+    this.arms.splice(this.arms.indexOf(a), 1); this.mandaArm(); this.da(j, { [a.r ? 'armadilhar' : 'armadilha']: 1, [a.k]: 1 }); this.mudou(j);
   },
   cabePet(c) { return (c.pets || []).length + (c.pcx ? 1 : 0) < S.cabe; },
+  /* ── a caixa que quebra. acalmaPet: uma carne devolve um pouco do tempo. quebraCx: o bicho sai dela; perto de alguma ilha ele pula e foge, longe de todas ele ataca quem está no barco ── */
+  acalmaPet(j, id) {
+    const c = j.conta, a = id ? this.arms.find(a => a.id === id && a.st && hypot(a.x - j.x, a.z - j.z) < 4) : null, b = a ? a.p : c.pcx, ag = Date.now(); if (!b || !b.ate) return; const k = M.PET[b.k].isca.find(k => c.inv[k] > 0); if (!k) return manda(j, { t: 'av', a: 'Falta carne', b: '' });
+    if (ag < (b.ac || 0)) return manda(j, { t: 'av', a: 'Ainda está comendo', b: `Espere ${ceil((b.ac - ag) / 1000)} segundos.` }); b.ac = ag + S.acalma_t * 1000; b.ate = min(ag + S.caixa * 1000, b.ate + S.acalma * 1000); b.avi = 0; c.inv[k]--; this.mudou(j); if (a) this.mandaArm(); else this.marcaPet(j); manda(j, { t: 'av', a: NomeP(b.k) + ' se acalmou um pouco', b: '' });
+  },
+  passoCxs(ag) {
+    for (const a of [...this.arms]) if (a.p && a.p.ate) { const o = this.jogo.contas.m.get(a.de), j = o && o.j && o.j.mar === this ? o.j : null; if (ag >= a.p.ate) { this.arms.splice(this.arms.indexOf(a), 1); this.mandaArm(); const il = this.ils[a.i]; if (il.m && il.ini) { const e = this.bicho(il, a.p.k, a.x, a.z); e.q = a.p.q; e.cd = 0; } if (j) manda(j, { t: 'av', a: NomeP(a.p.k) + ' quebrou a caixa!', b: 'Ele está solto na ilha.', al: 1 }); } else if (j) this.avisaCx(j, a.p, ag); }
+    for (const j of this.js.values()) { const b = j.conta.pcx; if (!b || !b.ate) continue; if (ag >= b.ate) this.quebraCx(j, b); else this.avisaCx(j, b, ag); }
+  },
+  avisaCx(j, b, ag) { const s = (b.ate - ag) / 1000, n = s < 30 ? 2 : s < 90 ? 1 : 0; if (n > (b.avi | 0)) { b.avi = n; manda(j, { t: 'av', a: n > 1 ? 'A caixa está quase quebrando!' : NomeP(b.k) + ' está quebrando a caixa', b: 'Dê carne para acalmar.', al: 1 }); } },
+  quebraCx(j, b) {
+    const c = j.conta, bc = j.modo === 1 || !!this.jangadaDe(j), costa = this.ils.some(il => il.m && !il.m.cava && il.est !== 2 && hypot(il.x - j.x, il.z - j.z) < il.m.r + 45), ataca = !(bc && costa); c.pcx = null; this.marcaPet(j); this.soltaFuga(j, b.k, b.q, j.x - sin(j.yaw) * 2, j.z - cos(j.yaw) * 2, ataca ? 3 : 0);
+    manda(j, { t: 'av', a: NomeP(b.k) + ' quebrou a caixa!', b: ataca ? 'Ele vai atacar. Corra para longe!' : 'Ele pulou na água e nadou para a ilha.', al: 1 });
+  },
+  // solto e com raiva: morde n vezes quem estiver perto, e some
+  soltaFuga(j, k, q, x, z, n) { const o = { t: 'pto', q: 'fuga', id: j.id, k: M.PETK.indexOf(k), c: q | 0, x: r2(x), z: r2(z), n }; this.pertoDe(j, o); if (n) (this.fugas = this.fugas || []).push({ j, k, x, z, n, em: Date.now() + 1300 }); },
+  passoFugas(ag) { const L = this.fugas; if (!L || !L.length) return; for (const f of [...L]) { if (ag < f.em) continue; f.em = ag + 1500; const j = f.j; if (--f.n < 1) L.splice(L.indexOf(f), 1); if (j.mar === this && !j.tom && j.d && hypot(j.x - f.x, j.z - f.z) < 11) this.fere(j, 20, f.k, { y: r2(atan2(j.x - f.x, j.z - f.z)), p: .5 }); } },
   // caiu com a caixa: ele escapa
   perdePcx(c, j) { if (!c.pcx) return; const k = c.pcx.k; c.pcx = null; if (j) { this.marcaPet(j); manda(j, { t: 'av', a: 'A caixa abriu na queda', b: NomeP(k) + ' fugiu.' }); } },
 
@@ -86,28 +105,28 @@ module.exports = {
   // está pisando na ilha em que mora?
   emTerraMinha(j) { const l = j.conta.dc && j.conta.dc.lugar; if (!l || l.mar !== this || j.modo !== 0) return null; const il = this.ils[l.i]; return hypot(j.x - il.x, j.z - il.z) < il.m.r * 1.4 && this.alt(j.x, j.z) > .3 ? il : null; },
   soltaPcx(j) {
-    const c = j.conta, il = this.emTerraMinha(j); if (!c.pcx) return; if (!il) return manda(j, { t: 'av', a: 'Solte na sua ilha', b: 'Em terra firme.' }); const { k, q } = c.pcx; c.pcx = null; c.pets = c.pets || [];
-    const p = { id: (c.petN = (c.petN | 0) + 1), k, q, xp: 0, f: 40, rf: 0, rt: 0, x: r2(j.x - il.x), z: r2(j.z - il.z) }; c.pets.push(p); this.da(j, { armadilha: 1 }); this.mudou(j); this.marcaPet(j, il); this.xp(c, 20);
-    manda(j, { t: 'av', a: NomeP(k) + ' está na sua ilha', b: `Dê comida ${S.refs} vezes para ${ele(k)} confiar em você. A armadilha voltou para a mochila.` });
+    const c = j.conta, il = this.emTerraMinha(j); if (!c.pcx) return; if (!il) return manda(j, { t: 'av', a: 'Solte na sua ilha', b: 'Em terra firme.' }); const { k, q, r } = c.pcx, P = M.PET[k]; if (P.jaula && !(c.inv.jaula > 0)) return manda(j, { t: 'av', a: 'Precisa de uma jaula de ferro', b: `Sem ela ${nomeP(k)} foge. Faça na bancada: ${M.FEITIO.jaula.barra} barras e ${M.FEITIO.jaula.prego} pregos.` }); if (P.jaula) c.inv.jaula--; c.pcx = null; c.pets = c.pets || [];
+    const p = { id: (c.petN = (c.petN | 0) + 1), k, q, xp: 0, f: 40, rf: 0, rt: 0, x: r2(j.x - il.x), z: r2(j.z - il.z) }; if (P.jaula) { p.ja = 1; p.x = r2(j.x + sin(j.yaw) * 1.8 - il.x); p.z = r2(j.z + cos(j.yaw) * 1.8 - il.z); } c.pets.push(p); this.da(j, { [r ? 'armadilhar' : 'armadilha']: 1 }); this.mudou(j); this.marcaPet(j, il); this.xp(c, 20);
+    manda(j, { t: 'av', a: NomeP(k) + ' está na sua ilha', b: `Dê comida ${P.refs || S.refs} vezes para ${ele(k)} confiar em você. ${P.jaula ? 'Não deixe faltar, ou ele arromba a jaula.' : 'A armadilha voltou para a mochila.'}` });
   },
   // os que estão em casa, como todos veem: [id, dono (0: o da casa), tipo, nível, cor, x, z, estado (1 arisco, 2 desmaiado, 4 com fome)]
-  fotoPets(il) { const c = il.conta; if (!c) return; const l = []; this.jogo.gente(c).forEach((o, n) => { for (const p of o.pets || []) if (p.id !== o.petU) l.push([p.id, n, M.PETK.indexOf(p.k), M.PET_NV(p.xp), p.q | 0, r2(p.x || 0), r2(p.z || 0), (p.rf >= 0 ? 1 : 0) | (p.dm ? 2 : 0) | (p.f <= 0 ? 4 : 0)]); }); return l.length ? l : undefined; },
+  fotoPets(il) { const c = il.conta; if (!c) return; const l = []; this.jogo.gente(c).forEach((o, n) => { for (const p of o.pets || []) if (p.id !== o.petU) l.push([p.id, n, M.PETK.indexOf(p.k), M.PET_NV(p.xp), p.q | 0, r2(p.x || 0), r2(p.z || 0), (p.rf >= 0 ? 1 : 0) | (p.dm ? 2 : 0) | (p.f <= 0 ? 4 : 0) | (p.ja ? 8 : 0)]); }); return l.length ? l : undefined; },
   // mudou alguma coisa: a lista da pessoa, o que os outros veem dela e a ilha
   marcaPet(j, il) {
     const c = j.conta; if (this.petBonus(c, 'carregador')) c.feitos.amq = 1; else delete c.feitos.amq; j.sujo = true; this.jogo.contas.suja(c); this.mandaPets(j); for (const o of this.js.values()) if (o !== j && o.ve.has(j.id)) manda(o, this.quem(j)); const l = c.dc && c.dc.lugar; if (l && l.mar) l.mar.quemVe(l.i, { t: 'pth', i: l.i, l: l.mar.fotoPets(l.mar.ils[l.i]) || [] });
   },
-  mandaPets(j) { const c = j.conta, ag = Date.now(); manda(j, { t: 'pet', u: c.petU || 0, cx: c.pcx ? [M.PETK.indexOf(c.pcx.k), c.pcx.q | 0] : undefined, l: (c.pets || []).map(p => ({ id: p.id, k: p.k, q: p.q | 0, xp: p.xp | 0, f: Math.round(p.f), rf: p.rf, rt: p.rf > 0 ? max(0, ceil((p.rt + S.ref_t * 1000 - ag) / 1000)) : 0, b: p.b, hp: Math.round((p.hp ?? 1) * 100), dm: p.dm ? 1 : undefined, cu: p.cu ? max(1, ceil((p.cu - ag) / 1000)) : undefined, pr: this.rendePet(p, c, ag) || undefined })) }); },
+  mandaPets(j) { const c = j.conta, ag = Date.now(); manda(j, { t: 'pet', u: c.petU || 0, cx: this.fotoCx(c.pcx), l: (c.pets || []).map(p => ({ id: p.id, k: p.k, q: p.q | 0, xp: p.xp | 0, f: Math.round(p.f), rf: p.rf, rt: p.rf > 0 ? max(0, ceil((p.rt + (M.PET[p.k].ref_t || S.ref_t) * 1000 - ag) / 1000)) : 0, ja: p.ja, at: p.at > 0 ? max(1, ceil(S.forca - p.at)) : undefined, b: p.b, hp: Math.round((p.hp ?? 1) * 100), dm: p.dm ? 1 : undefined, cu: p.cu ? max(1, ceil((p.cu - ag) / 1000)) : undefined, pr: this.rendePet(p, c, ag) || undefined })) }); },
   acaoPet(j, d) {
-    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.tom) return; if (d.q === 'arma') return this.armaPet(j, typeof d.k === 'string' && Object.hasOwn(M.PET, d.k) ? d.k : null); if (d.q === 'tira') return this.tiraArm(j, d.id); if (d.q === 'solta') return this.soltaPcx(j); if (d.q === 'ver') return this.mandaPets(j);
+    const c = j.conta, nao = (a, b = '') => manda(j, { t: 'av', a, b }); if (j.tom) return; if (d.q === 'arma') return this.armaPet(j, typeof d.k === 'string' && Object.hasOwn(M.PET, d.k) ? d.k : null); if (d.q === 'tira') return this.tiraArm(j, d.id); if (d.q === 'solta') return this.soltaPcx(j); if (d.q === 'ver') return this.mandaPets(j); if (d.q === 'acalma') return this.acalmaPet(j, d.id);
     const p = (c.pets || []).find(p => p.id === d.id); if (!p) return; const il = this.emTerraMinha(j), com = c.petU === p.id, nm = NomeP(p.k), ag = Date.now();
     if (d.q === 'come') {
       if (!com && !il) return nao(nm + ' está em casa', 'Volte para a sua ilha para dar comida.'); if (p.dm) return nao(nm + gen(p.k, ' está desmaiado'), 'Precisa de remédio.'); const T = M.PET[p.k].come, k = typeof d.k === 'string' && T[d.k] && c.inv[d.k] > 0 ? d.k : Object.keys(T).filter(k => c.inv[k] > 0).sort((a, b) => T[a] - T[b])[0];
       if (!k) return nao('Falta a comida certa', `${nm} come ${M.PET[p.k].gosta}.`);
-      if (p.rf >= 0) { const fa = p.rt + S.ref_t * 1000 - ag; if (fa > 0) return nao(nm + gen(p.k, ' ainda está desconfiado'), `Espere ${ceil(fa / 1000)} segundos para a próxima refeição.`); c.inv[k]--; p.f = min(FARTO, p.f + T[k]); p.rf++; p.rt = ag; this.mudou(j); manda(j, { t: 'pto', q: 'come', p: p.id });
-        if (p.rf >= S.refs) { delete p.rf; delete p.rt; p.pr = ag; p.b = M.sorteiaPeso(Object.entries(M.PET_B).map(([k, b]) => [k, b.p]), random()); p.hp = 1; this.xp(c, 40); nao(nm + ' confia em você!', `Bônus sorteado: ${M.PET_B[p.b].n}, ${M.PET_B[p.b].d}.`); } else nao(nm + ' comeu', S.refs - p.rf > 1 ? `Faltam ${S.refs - p.rf} refeições para ${ele(p.k)} confiar.` : `Falta só 1 refeição para ${ele(p.k)} confiar.`); return this.marcaPet(j); }
+      if (p.rf >= 0) { const P_ = M.PET[p.k], fa = p.rt + (P_.ref_t || S.ref_t) * 1000 - ag; if (fa > 0) return nao(nm + gen(p.k, ' ainda está desconfiado'), `Espere ${ceil(fa / 1000)} segundos para a próxima refeição.`); c.inv[k]--; p.f = min(FARTO, p.f + T[k]); p.rf++; p.rt = ag; p.at = 0; this.mudou(j); manda(j, { t: 'pto', q: 'come', p: p.id });
+        const Rf = P_.refs || S.refs; if (p.rf >= Rf) { if (p.ja) { delete p.ja; delete p.at; this.da(j, { jaula: 1 }); } delete p.rf; delete p.rt; p.pr = ag; p.b = M.sorteiaPeso(Object.entries(M.PET_B).map(([k, b]) => [k, b.p]), random()); p.hp = 1; this.xp(c, 40); nao(nm + ' confia em você!', `Bônus sorteado: ${M.PET_B[p.b].n}, ${M.PET_B[p.b].d}.`); } else nao(nm + ' comeu', Rf - p.rf > 1 ? `Faltam ${Rf - p.rf} refeições para ${ele(p.k)} confiar.` : `Falta só 1 refeição para ${ele(p.k)} confiar.`); return this.marcaPet(j); }
       if (p.f > 92) return nao(nm + ' está de barriga cheia'); c.inv[k]--; p.f = min(FARTO, p.f + T[k]); p.hp = min(1, (p.hp ?? 1) + .2); this.xpPet(j, p, 5); this.mudou(j); manda(j, { t: 'pto', q: 'come', p: p.id }); return this.marcaPet(j);
     }
-    if (d.q === 'leva') { if (!il) return nao(nm + ' está em casa', 'Volte para a sua ilha para levar.'); if (p.rf >= 0) return nao(nm + ' ainda não confia em você', 'Termine as refeições primeiro.'); if (p.dm) return nao(nm + gen(p.k, ' está desmaiado')); if (c.petU) { const o = c.pets.find(o => o.id === c.petU); if (o) { o.x = r2(j.x - il.x); o.z = r2(j.z - il.z); o.pr = ag; } } p.ac = this.rendePet(p, c, ag); delete p.pr; c.petU = p.id; nao(nm + ' vai com você', ''); return this.marcaPet(j); }
+    if (d.q === 'leva') { if (!il) return nao(nm + ' está em casa', 'Volte para a sua ilha para levar.'); if (p.rf >= 0 || p.ja) return nao(nm + ' ainda não confia em você', 'Termine as refeições primeiro.'); if (p.dm) return nao(nm + gen(p.k, ' está desmaiado')); if (c.petU) { const o = c.pets.find(o => o.id === c.petU); if (o) { o.x = r2(j.x - il.x); o.z = r2(j.z - il.z); o.pr = ag; } } p.ac = this.rendePet(p, c, ag); delete p.pr; c.petU = p.id; nao(nm + ' vai com você', ''); return this.marcaPet(j); }
     if (d.q === 'casa') { if (!com) return; if (!il) return nao('Só na sua ilha', 'Volte até lá para deixar em casa.'); p.x = r2(j.x - il.x); p.z = r2(j.z - il.z); p.pr = ag; c.petU = 0; nao(nm + ' ficou em casa', ''); return this.marcaPet(j); }
     if (d.q === 'cura') {
       if (!p.dm || p.cu) return; if (!il) return nao('Volte para a sua ilha', `${nm} está lá.`); const px = ['sardinha', 'baiacu', 'robalo', 'peixea', 'atum', 'dourado'], n = px.reduce((s, k) => s + c.inv[k], 0); if (n < S.cura || c.inv.coco < S.cura) return nao('Falta remédio', `São ${S.cura} peixes e ${S.cura} cocos.`);
@@ -125,7 +144,7 @@ module.exports = {
   // a pessoa acertou alguém: é isso que o bicho vai morder. il: a ilha do bicho; v: outra pessoa
   alvoPet(j, il, e, v) { if (j && j.conta && j.conta.petU) j.petA = { il, e, v, em: Date.now() }; },
   passoPets(dt, ag) {
-    if (ag > (this.petK || 0)) { const q = this.petK ? min(5, (ag - this.petK + 1000) / 1000) : 1; this.petK = ag + 1000; for (const j of this.js.values()) if (j.conta.pets && j.conta.pets.length) this.segundoPet(j, q, ag); }
+    if (ag > (this.petK || 0)) { const q = this.petK ? min(5, (ag - this.petK + 1000) / 1000) : 1; this.petK = ag + 1000; for (const j of this.js.values()) if (j.conta.pets && j.conta.pets.length) this.segundoPet(j, q, ag); this.passoCxs(ag); } this.passoFugas(ag);
     for (const j of this.js.values()) {
       const c = j.conta; if (!c.petU || !j.d) continue; const p = this.petU(c); if (!p) continue;
       if (j.petB && ag >= j.petB.em) { const B = j.petB; j.petB = null; this.mordePet(j, p, B, ag); }
@@ -137,6 +156,7 @@ module.exports = {
   mordePet(j, p, B, ag) {
     const D = M.petG(p); if (B.v) { const v = B.v; if (this.js.get(v.id) !== v || v.tom) return; v.ferido = { por: j, em: ag }; return this.fere(v, Math.round(D * .5), 'jogador', { n: j.conta.n, y: r2(atan2(v.x - j.x, v.z - j.z)) }); }
     const { il, e } = B; if (!il.ini.includes(e) || hypot(e.x - j.x, e.z - j.z) > ALCANCE + 6) return; const { rec, kx, kz } = e, era = j.petA; this.fereBicho(j, il, e, D); if (il.ini.includes(e)) Object.assign(e, { rec, kx, kz }); j.petA = era;
+    if (M.PET[p.k].n5 === 'derruba' && M.PET_NV(p.xp) > 4 && ag > (j.petD || 0) && il.ini.includes(e) && !e.f.chefe && !e.f.ave && !e.f.mol && !e.nvp) { j.petD = ag + 8000; e.tonto = 1.6; e.golpe = -1; this.quemVe(il.i, { t: 'ez', e: e.id, k: 'tonto', T: 1.6, x: r2(e.x), z: r2(e.z) }); }
     // o bicho devolve: quanto mais forte ele é, mais o companheiro apanha
     if (il.ini.includes(e) && e.f.d && random() < .5) { p.hp = (p.hp ?? 1) - e.f.d * .35 / M.petVida(p); p.fu = ag; if (p.hp <= 0) this.desmaiaPet(j, p); }
   },
@@ -144,14 +164,19 @@ module.exports = {
   // uma vez por segundo: fome, vida, o que ele busca no chão e a cura
   segundoPet(j, q, ag) {
     const c = j.conta, u = c.petU; let muda = false;
-    for (const p of c.pets) {
-      if (p.cu && ag >= p.cu) { delete p.cu; delete p.dm; p.hp = 1; muda = true; manda(j, { t: 'av', a: NomeP(p.k) + ' se recuperou', b: '' }); } if (p.dm || p.rf >= 0) continue; const antes = p.f; p.f = max(0, p.f - 100 / (p.id === u ? F_COM : F_CASA) * q * (p.b === 'economico' ? .5 : 1)); if (antes > 0 && p.f <= 0) { muda = true; manda(j, { t: 'av', a: NomeP(p.k) + ' está com fome', b: `Sem comer, ${ele(p.k)} não ajuda.`, al: 1 }); } else if (antes > 20 && p.f <= 20 && p.id === u) manda(j, { t: 'av', a: NomeP(p.k) + ' quer comer', b: '' });
+    for (const p of [...c.pets]) {
+      if (p.cu && ag >= p.cu) { delete p.cu; delete p.dm; p.hp = 1; muda = true; manda(j, { t: 'av', a: NomeP(p.k) + ' se recuperou', b: '' }); } if (p.ja) { this.jaulaPet(j, p, q); continue; } if (p.dm || p.rf >= 0) continue; const antes = p.f; p.f = max(0, p.f - 100 / (p.id === u ? F_COM : F_CASA) * q * (p.b === 'economico' ? .5 : 1)); if (antes > 0 && p.f <= 0) { muda = true; manda(j, { t: 'av', a: NomeP(p.k) + ' está com fome', b: `Sem comer, ${ele(p.k)} não ajuda.`, al: 1 }); } else if (antes > 20 && p.f <= 20 && p.id === u) manda(j, { t: 'av', a: NomeP(p.k) + ' quer comer', b: '' });
       if (p.f > 0 && (p.hp ?? 1) < 1 && ag - (p.fu || 0) > 6000) p.hp = min(1, (p.hp ?? 1) + .02 * q);
     }
     if (muda) this.marcaPet(j); else if ((j.petV = (j.petV || 0) + 1) % 10 === 0) this.mandaPets(j); const p = this.petU(c); if (!p || !j.d || j.tom) return;
     if (p.b === 'curandeiro' && j.petV % 3 === 0 && c.corpo.v > 0 && c.corpo.v < M.vidaMax(c.feitos)) { c.corpo.v = min(M.vidaMax(c.feitos), c.corpo.v + 1 + .4 * M.PET_NV(p.xp)); this.mostraCorpo(j); this.vidaMudou(j); }
     const pe = this.petCom(c, 'perola'); if (pe && (j.modo === 1 || j.car || this.alt(j.x, j.z) < 1.6) && (c.petPe = (c.petPe || 0) + q) > 3600 / pe) { c.petPe = 0; this.da(j, { perola: 1 }); this.mudou(j); this.pertoDe(j, { t: 'pto', q: 'mergulha', id: j.id }); manda(j, { t: 'av', a: NomeP(p.k) + ' trouxe uma pérola', b: 'Ela mergulhou e achou no fundo.' }); }
     const R = this.petCom(c, 'pega'); if (R && j.modo === 0 && !j.petB && !j.fur && ag - (j.petP || 0) > 2200) this.buscaPet(j, R, ag);
+  },
+  // na jaula ele sente fome rápido. Com a barriga vazia, força a grade: S.forca segundos e ele escapa
+  jaulaPet(j, p, q) {
+    p.f = max(0, p.f - 100 / S.jaula * q); if (p.f > 0) { p.at = 0; return; } const c = j.conta, era = p.at || 0; p.at = era + q; const av = (a, b) => manda(j, { t: 'av', a, b, al: 1 }); if (!era || p.at > S.forca - 60 && era <= S.forca - 60) { this.marcaPet(j); return av(NomeP(p.k) + ' está forçando a jaula!', 'Está com fome. Leve carne antes que escape.'); }
+    if (p.at < S.forca) return; c.pets.splice(c.pets.indexOf(p), 1); const l = c.dc.lugar, il = l && l.mar.ils[l.i], x = il ? il.x + p.x : j.x, z = il ? il.z + p.z : j.z, perto = l && l.mar === this && hypot(j.x - x, j.z - z) < 14; if (perto) this.soltaFuga(j, p.k, p.q, x, z, 3); this.marcaPet(j); av(NomeP(p.k) + ' arrombou a jaula e fugiu', perto ? 'Corra para longe!' : 'A jaula se perdeu.');
   },
   // o cachorro traz o que está no chão: graveto, pedrinha, raiz do mato e o que os piratas largaram. O que a própria pessoa jogou fora, não
   buscaPet(j, R, ag) {

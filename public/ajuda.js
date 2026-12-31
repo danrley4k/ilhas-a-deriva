@@ -8,7 +8,9 @@ window.Ajuda = {
   pa: [['cava', 'Com a pá na mão, bata no chão. Sai pedra e, com sorte, minério, pérola ou um baú enterrado.'], ['cava2', 'Dá para cavar mais uma vez no mesmo lugar. Depois disso, mude de lugar.'], ['muda', 'Ao cortar uma árvore, às vezes cai uma muda. Plante no lugar que você cavou e jogue água com o balde do tanque de chuva: ela precisa de água, sol e solo bom. Na sua ilha, árvore cortada não volta sozinha.']],
   vara: [['pesca', 'Na beira da água, no cais ou na jangada, com a vara na mão, lance a linha.'], [null, 'Quando a boia afundar, puxe na hora. Se demorar, o peixe escapa.'], ['fogueira', 'Asse o peixe na fogueira: ele mata mais a fome e cura um pouco.']],
   cantil: [['chuva', 'Encha no coletor de chuva da sua ilha. Água do mar não serve.'], ['planta', 'Beba até 3 vezes. Para regar plantas, use o balde do tanque de chuva.']],
-  armadilha: [['armadilha', 'Procure um cachorro ou um gato nas ilhas do tesouro: ele é um ponto verde no mapa. Com carne ou peixe na mochila, arme perto dele e se afaste uns 15 metros, ou agache e espere.'], ['caixabicho', 'Quando a porta cair, leve a caixa para a sua ilha antes que a maré suba. Se você cair no caminho, ele foge.'], ['bichocasa', 'Solte na sua ilha e dê comida 3 vezes. Ele passa a confiar em você, ganha um bônus sorteado, e você escolhe se ele fica em casa ou anda com você.']],
+  armadilha: [['armadilha', 'Procure um cachorro ou um gato nas ilhas de mata e de praia sem dono: ele é um ponto verde no mapa. Com carne ou peixe na mochila, arme perto dele e se afaste uns 15 metros, ou agache e espere.'], ['caixabicho', 'Quando a porta cair, leve a caixa para a sua ilha antes que a maré suba. Se você cair no caminho, ele foge.'], ['bichocasa', 'Solte na sua ilha e dê comida 3 vezes. Ele passa a confiar em você, ganha um bônus sorteado, e você escolhe se ele fica em casa ou anda com você.']],
+  armadilhar: [['armadilha', 'O tigre é raro e só aparece nas ilhas de mata mais difíceis. Arme com carne e fique longe: ele ataca quem chega perto.'], ['caixatigre', 'Na caixa ele fica bravo: a barra mostra quanto ela aguenta. Dê carne para acalmar. Se quebrar, ele ataca você. Perto de uma ilha, ele pula do barco e foge.']],
+  jaula: [['jaula', 'Leve a jaula na mochila e solte o tigre dentro dela, na sua ilha. São 6 refeições de carne, com 3 minutos entre elas. Se a comida dele acabar, ele arromba a jaula em 5 minutos.']],
   corda: [['corda', 'Chegue perto de um animal sem dono e amarre. Ele vem atrás de você.'], ['cerca', 'Entre com ele na cerca e solte lá dentro. Agora ele é seu.'], ['jangada', 'Para trazer de outra ilha, a jangada precisa da vela (nível 2). Prenda a corda nela.']],
   mochila: [['mochila', 'A mochila passa de 20 para 30 lugares. Cada lugar leva até 20 itens iguais.']],
   machado2: [['bordo', 'É o único que corta o bordo, a árvore de folha vermelha.'], ['corta', 'Nas outras árvores, derruba na metade das batidas.']],
@@ -70,7 +72,7 @@ window.Ajuda = {
   pedra: [['quebra', 'Quebre pedras grandes com a picareta, ou junte as pequenas do chão.']],
   coco: [['corta', 'Cai quando você derruba uma palmeira.']],
   fruta: [['arbusto', 'Vem dos arbustos.']],
-  metal: [['caixa', 'Abra as caixas das ilhas do tesouro. Os piratas também deixam cair.']],
+  metal: [['caixa', 'Abra as caixas das ilhas sem dono. Os piratas também deixam cair.']],
   perola: [['caixa', 'Está nas caixas. As ilhas com mais pontos no mapa têm mais.'], ['cava', 'Com sorte, também sai do chão com a pá.']],
   ferro: [['minerio', 'Quebre as pedras com pontos cor de ferrugem, nas ilhas de dificuldade média. Precisa da picareta de ferro.']],
   cobre: [['cobre', 'Quebre as pedras com manchas verdes, nas ilhas fáceis. A picareta de pedra já quebra.']],
@@ -80,7 +82,7 @@ window.Ajuda = {
   enxofre: [['negra', 'Quebre as pedras pretas do Vulcão Negro com a picareta. Nem toda pedra dá enxofre: quebre várias.'], [null, 'Os vulcões do meio do mapa são os menos difíceis: têm 2 pontos amarelos.']],
   bordo: [['bordo', 'É a árvore de folha vermelha, na Ilha da Mata e na Ilha Gelada. Só o machado de ferro corta.'], ['muda', 'Às vezes cai uma muda quando você corta. Plante na sua ilha.']],
   pena: [['luta', 'A águia ronda a sua ilha de dia, atrás dos filhotes. Acerte com o arco, ou chegue por trás dela, agachado, quando ela pousar.']],
-  couro: [['animal', 'Vem do porco, da cabra, da vaca e do coelho. Procure animais sem dono nas ilhas do tesouro.']],
+  couro: [['animal', 'Vem do porco, da cabra, da vaca e do coelho. Procure animais nas ilhas sem dono.']],
   carne: [['animal', 'Vem dos animais. Asse na fogueira antes de comer: cura mais.']],
   la: [['corda', 'Leve uma ovelha para a sua ilha. Quando a lã crescer, chegue perto e tosquie.']]
 };
