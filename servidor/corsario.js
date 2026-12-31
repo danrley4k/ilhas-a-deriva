@@ -44,7 +44,7 @@ module.exports = {
       Object.assign(e, { nvp: p, pir: 1, bordo: true, lug: k, dk: [...POSTO[art ? 0 : (k + 1) % POSTO.length]], art, at, alvoT: null, mira: 0, y: 0, cd: 1 + random(), b0: M.BICHOS[e.tipo] }); this.forcaE(e, n); e.hp = e.f.hp; p.g.push(e);
     } this.poeTrip(p);
   },
-  forcaE(e, n) { const cap = e.tipo === 'capitao', q = e.f && e.f.nvC ? e.hp / e.f.hp : 1; e.f = { ...e.b0, nvC: n, hp: round(min(260, 55 + n * 9) * (cap ? 1.8 : e.at ? .75 : 1)), d: round(min(20, 4 + n * .9)) + (cap ? 3 : 0) }; e.hp = e.f.hp * q; },
+  forcaE(e, n) { const cap = e.tipo === 'capitao', q = e.f && e.f.nvC ? e.hp / e.f.hp : 1; e.f = { ...e.b0, nvC: n, hp: round(min(560, 55 + n * 9) * (cap ? 1.8 : e.at ? .75 : 1)), d: round(min(38, 4 + n * .9)) + (cap ? 3 : 0) }; e.hp = e.f.hp * q; },
   /* rondando (f 7): vai de um ponto a outro em volta das ilhas. Só persegue quem ele avista de longe, do nível NIVEL em diante, ou quem chega a CHEGA metros dele, de qualquer nível */
   rondaC(p, dt, ag) {
     if ((p.olho -= dt) <= 0) { p.olho = .5; this.procuraC(p, ag); if (p.f !== 7) return; }
@@ -71,7 +71,7 @@ module.exports = {
   tapaVista(p, [X, Z]) { const dx = X - p.x, dz = Z - p.z, l = dx * dx + dz * dz || 1; return this.ils.some(il => { if (!il.m) return false; const t = ((il.x - p.x) * dx + (il.z - p.z) * dz) / l; return t > 0 && t < 1 && hypot(p.x + dx * t - il.x, p.z + dz * t - il.z) < il.m.r * .75; }); },
   // começa a perseguir o barco de j. q: 0 viu de longe, 1 chegou perto, 2 atacou
   avista(p, j, q) {
-    const g = new Set([j, ...this.naJangadaDe(j, 6)]), n = Math.max(...[...g].map(o => M.nivel(o.conta.xp))) + 2 * (this.nivelBando([...g].map(o => o.conta)) - 1),      // mais forte conforme o equipamento de quem está no barco (bando.js)
+    const g = new Set([j, ...this.naJangadaDe(j, 6)]), n = Math.max(...[...g].map(o => M.nivel(o.conta.xp))) + 2 * (this.nivelBando([...g].map(o => o.conta)) - 1) + Math.max(...[...g].map(o => o.conta.fmc | 0)),      // mais forte conforme o equipamento de quem está no barco (bando.js) e a cada navio que essa pessoa já afundou (fmc)
        D = hypot(j.jg[0] - p.x, j.jg[1] - p.z), r = p.vc / p.vm; Object.assign(p, { j, n, nv: n, nt: n > 9 ? 2 : 1, f: 1, t: 0, longe: 0, tA: 0, avA: 0, avE: 0, uJ: null, jx: undefined, w: null, lim: n < NIVEL ? 150 : 340, lado: random() < .5 ? 1 : -1, vm: 170 + n * 30 }); p.vc = p.vm * r; p.il.conta = j.conta; p.vis.clear(); p.cc = max(p.cc, 3);
     if (D > 180 && p.g.length === p.n0 && min(6, 3 + floor((n - 2) / 5)) + 1 !== p.n0) { this.tiraTrip(p); this.tripula(p, n); } else for (const e of p.g) this.forcaE(e, n);
     const de = VENTO[(round(atan2(p.x - j.x, -(p.z - j.z)) / (PI / 4)) + 8) % 8]; for (const o of g) if (o.mar === this) manda(o, { t: 'av', a: ['O navio pirata avistou você!', 'Você chegou perto do navio pirata!', 'Você provocou os piratas!'][q], b: `Ele vem do ${de}, a ${round(D)} m. Fuja para uma ilha ou derrube a tripulação.`, al: 1 });
@@ -89,7 +89,7 @@ module.exports = {
       p.t += dt; if (p.f === 5) { if (p.t > 6) this.cors.splice(this.cors.indexOf(p), 1); continue; } if (p.f === 7) { this.rondaC(p, dt, ag); continue; } const j = p.j; let alvo = null;
       if (p.f === 1) {
         const J = j.mar === this && j.jg && (p.em || hypot(j.x - j.jg[0], j.z - j.jg[1]) < 70) ? j.jg : null, av = (a, b) => { for (const o of new Set([j, ...this.naJangadaDe(j, 6)])) if (o.mar === this) manda(o, { t: 'av', a, b }); };
-        if (!J) this.vaiEmbora(p); else if (!p.em && (this.seguro(J[0], J[1]) || this.ils.some(il => il.m && il.est !== 2 && hypot(J[0] - il.x, J[1] - il.z) < il.m.r + TERRA))) { this.vaiEmbora(p); av('Os piratas desistiram', 'Eles não chegam perto da terra.'); }
+        if (!J) { this.fama(j.conta, -2, 'fmc'); this.vaiEmbora(p); } else if (!p.em && (this.seguro(J[0], J[1]) || this.ils.some(il => il.m && il.est !== 2 && hypot(J[0] - il.x, J[1] - il.z) < il.m.r + TERRA))) { this.vaiEmbora(p); av('Os piratas desistiram', 'Eles não chegam perto da terra.'); }
         else { const D = hypot(J[0] - p.x, J[1] - p.z); p.longe = D > p.lim ? p.longe + dt : 0; if (!p.em && (p.longe > 6 || p.t > (p.lim < 200 ? 90 : 240) && !p.g.some(e => e.na))) { this.vaiEmbora(p); av('Você despistou o navio pirata', 'Ele voltou a rondar o mar.'); if (p.lim > 200) this.xp(j.conta, 10); } else alvo = J; }
       }
       let mira = p.yaw, vm = 11, ac = .7; if (alvo) {
@@ -149,7 +149,7 @@ module.exports = {
   },
   afunda(p) {
     if (p.f === 5) return; p.f = 5; p.t = 0; this.corRe = Date.now() + VOLTA; const n = p.n, itens = { ...vazio(), metal: 5 + (n >> 1), barra: 2 + floor(n / 5), tabua: 6, pano: 4, perola: 1 + (n > 10 ? 1 : 0), ouro: n > 7 ? 2 : 0 }, b = { id: this.prox++, x: r2(p.x), z: r2(p.z), h: .1, itens, n: '', s: 1, de: (p.j || [...p.q][0]).conta.id, ate: 0 }; this.poeNoChao(b); this.todos({ t: 'bo', b: this.desenho(b) }); const mo = 15 + n * 3;
-    for (const o of p.q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; o.conta.moedas = (o.conta.moedas | 0) + mo; this.xp(o.conta, 30); this.mudou(o); manda(o, { t: 'av', a: 'Navio pirata afundado!', b: `O saque ficou boiando no mar. Você ganhou ${mo} moedas.` }); }
+    for (const o of p.q) if (o.mar === this) { o.conta.ch = (o.conta.ch || 0) + 1; this.fama(o.conta, 1, 'fmc'); o.conta.moedas = (o.conta.moedas | 0) + mo; this.xp(o.conta, 30); this.mudou(o); manda(o, { t: 'av', a: 'Navio pirata afundado!', b: `O saque ficou boiando no mar. Você ganhou ${mo} moedas.` }); }
   },
   // o que vai para a tela, na mesma lista da balsa: [-id, x, z, yaw, fase, vivos, eram, 0, 0, 0, 0, código do navio]
   // uma vez por segundo, para o mapa de todo mundo: [número, x, z, 1 se está caçando alguém]

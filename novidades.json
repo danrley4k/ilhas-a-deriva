@@ -1,11 +1,11 @@
 {
- "id": "2026-12-30-desafio",
+ "id": "2026-12-30-piratas10",
  "t": [
-  "As ilhas do tesouro agora crescem com quem chega: nível, equipamento e tamanho do grupo",
-  "Ilha saqueada volta mais forte na próxima vez, até 3 vezes seguidas",
-  "Campeões: monstros maiores, com faíscas douradas. Dão moedas e mais chance de item raro",
-  "Quanto mais forte a ilha, mais rendem as caixas",
-  "Ilhas de evento e a caverna também crescem. Vá em grupo",
-  "Quem está começando continua com as ilhas de sempre"
+  "Piratas agora vão do bando 1 ao 10, conforme o seu nível e o seu equipamento",
+  "Cada ataque que você vence deixa o próximo mais forte. Se levarem o saque, ele enfraquece",
+  "Do bando 7 em diante o grito do capitão cura os outros, e no 8 vêm dois capitães",
+  "Vencer dá mais moedas: até 200 no bando 10",
+  "O navio pirata do mar também volta mais forte depois que você afunda um",
+  "Corrigido: ficar na porta ou no portão não protege mais dos piratas"
  ]
 }
