@@ -243,7 +243,7 @@ class Mar {
           if (v === M.NUNCA && !c.avArv) { c.avArv = 1; nao('Esta árvore não volta sozinha', 'Plante mudas na sua ilha. Às vezes a árvore deixa uma quando cai.'); }
         }
         if (um && random() * 100 < um) for (const k in g) { g[k]++; break; } if (t.pic && c.feitos.picaretag && random() < .25) for (const k in g) { g[k] *= 2; break; }      // bônus da ferramenta: um a mais
-        this.quemVe(il.i, { t: 'n', i: il.i, n: d.n, h: il.hp[d.n], y: r2(atan2(x - j.x, z - j.z)), q: j.id }); this.da(j, g); this.colheu(j, g); if (t.item === 'fibra' && !t.mao) this.achaSemente(j, M.SEM_ARB, .08); if (t.mato && random() < .5) this.daSemente(j, t.mato, 1); if (fim && t.pic && il.m.id === 'meteoro') this.raro(j, 'meteoro'); this.xp(c, 1); return;
+        this.quemVe(il.i, { t: 'n', i: il.i, n: d.n, h: il.hp[d.n], y: r2(atan2(x - j.x, z - j.z)), q: j.id }); this.maisPet(g, this.petCom(c, 'colhe')); this.da(j, g); this.colheu(j, g); if (t.item === 'fibra' && !t.mao) this.achaSemente(j, M.SEM_ARB, .08); if (t.mato && random() < .5) this.daSemente(j, t.mato, 1); if (fim && t.pic && il.m.id === 'meteoro') this.raro(j, 'meteoro'); this.xp(c, 1); return;
       }
       case 'e': {                                                   // bater em bicho
         if (!pe || ag - j.golpe < M.tempoA(c.feitos, d.w) * 700 || !inteiro(d.i, NILHAS + 1)) return; const il = this.ils[d.i] || this.mol, e = il.ini.find(e => e.id === d.e); if (!e || !perto(e.x, e.z, e.f.r + 4.4 + M.alcA(c.feitos, d.w)) || e.f.ave && e.y - (j.d ? j.d[2] : this.alt(e.x, e.z)) > 2.8) return; j.golpe = ag;

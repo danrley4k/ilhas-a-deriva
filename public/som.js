@@ -58,6 +58,7 @@ const Som = (() => {
     caixa() { SOM.abre(); }, estala() { SOM.madeira(.6); }, fechaJ() { if (!ac) return; const s = saida; saida = G.ui; toca('abreJ', { t: .84, v: .8, d: 0 }); saida = s; },
     // o grito da águia: a gaivota bem mais grave, em dois tempos
     // o cachorro: o rosnado mais agudo e curto; o gato: a gaivota, baixinho e mais grave
+    relincha(k = 1) { toca('gaivota', { v: k * .42, t: .62, d: .05 }); toca('bale', { v: k * .40, t: 1.32, d: .05, at: .10 }); }, zurra(k = 1) { toca('bale', { v: k * .55, t: .70, d: .04 }); toca('muge', { v: k * .45, t: 1.55, d: .05, at: .34 }); toca('bale', { v: k * .50, t: .66, d: .04, at: .62 }); }, macaqueia(k = 1) { for (let i = 0; i < 3; i++) toca('gaivota', { v: k * .30, t: 1.95 + i * .12, d: .06, at: i * .13 }); },
     late(k = 1) { toca('rosna', { v: k * .7, t: 1.75, d: .06 }); toca('rosna', { v: k * .6, t: 1.95, d: .06, at: .28 }); }, guincha(k = 1) { toca('gaivota', { v: k * .35, t: 1.5, d: .1 }); toca('gaivota', { v: k * .3, t: 1.7, d: .1, at: .16 }); }, mia(k = 1) { toca('gaivota', { v: k * .45, t: .78, d: .08 }); },
     aguia(k = 1) { toca('gaivota', { v: k, t: .62, d: .03 }); toca('gaivota', { v: k * .7, t: .54, d: .03, at: .32 }); },
     // cada animal da criação tem a sua voz: i muda o tom

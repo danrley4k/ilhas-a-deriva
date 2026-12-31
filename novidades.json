@@ -1,10 +1,11 @@
 {
- "id": "2026-12-31-lobo",
+ "id": "2026-12-31-cavalo",
  "t": [
-  "Lobo e urso agora podem ser seus: armadilha reforçada e jaula de ferro",
-  "Lobo: nas ilhas de mata e de gelo sem dono, só nas mais difíceis",
-  "Urso: só nas ilhas de gelo mais difíceis. Ele gosta de peixe e carne",
-  "Lobo com você: mais dano. Em casa: ninguém rouba os seus animais",
-  "Urso com você: recebe parte de cada golpe. Em casa: piratas levam menos"
+  "No barco, o personagem fica firme no convés e não desliza mais com o balanço",
+  "Bichos novos: cavalo e burro na armadilha reforçada, macaco e jabuti na comum",
+  "Cavalo com você: anda mais rápido. Em casa: a horta rende mais",
+  "Burro com você: mochila maior. Em casa: forja e bancadas mais rápidas",
+  "Macaco com você: colhe mais. Em casa: junta frutas e cocos",
+  "Jabuti com você: golpe mais fraco em você. Em casa: plantas crescem antes"
  ]
 }

@@ -23,6 +23,8 @@ module.exports = {
   // as filas das oficinas a mais: [[id, foto], …]
   fotoOf(c) { const l = todas(c).filter(e => e[1]).map(([o, id]) => [id, this.fotoForno(c, o, undefined, id)]).filter(e => e[1]); return l.length ? l : undefined; },
   mandaForno(il, o = 'fn', id = 0) { this.quemVe(il.i, { t: 'fn', i: il.i, o, c: id || undefined, f: this.fotoForno(il.conta, o, undefined, id) || 0 }); },
+  // o burro de casa: o que está sendo feito adianta ms milissegundos. A cozinha depende do fogo e fica de fora
+  apressaForno(il, ms) { const c = il.conta; for (const [o, id] of todas(c)) { const f = filaDe(c, o, id); if (o === 'cz' || !f || !f.l.length) continue; f.t -= ms; this.jogo.contas.suja(c); this.mandaForno(il, o, id); } },
   passoForno(il, ag) {
     const c = il.conta; if (!c) return; for (const [o, id] of todas(c)) { const f = filaDe(c, o, id); if (!f.l.length || !acerta(c, o, ag, id)) continue; this.jogo.contas.suja(c); this.mandaForno(il, o, id); if (!f.l.length && c.j) manda(c.j, { t: 'av', a: DIZ[o][0], b: 'Busque o que ficou pronto antes que alguém leve.' }); }
   },
