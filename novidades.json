@@ -1,11 +1,11 @@
 {
- "id": "2026-12-31-aves",
+ "id": "2026-12-31-canhoes50",
  "t": [
+  "Agora cabem 50 canhões de defesa por ilha, e não mais 8",
+  "Botão Todos: divide as balas da mochila e do baú entre os canhões",
   "Quatro aves novas nascem de ovo: papagaio, pelicano, coruja e fênix",
   "Cortar árvore em ilha sem dono pode derrubar um ninho com ovo raro",
-  "Papagaio: em casa, marca no mapa quem roubou você. Com você, avisa quem chega perto",
-  "Pelicano: em casa, descarrega o barco sozinho. Com você, pesca",
-  "Coruja: em casa, vigia a ilha de noite. Com você, mostra monstros de mais longe",
+  "Papagaio marca o ladrão, pelicano descarrega o barco, coruja vigia de noite",
   "Fênix, só na Cratera do Meteoro: a lenha dura mais e ela salva equipamento na morte"
  ]
 }

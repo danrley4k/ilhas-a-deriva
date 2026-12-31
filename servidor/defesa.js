@@ -71,6 +71,12 @@ module.exports = {
       const v = D.cabe - (o.b | 0); if (v <= 0) return nao('Este canhão está cheio', `Cabem ${D.cabe} balas.`); const n = min(v, c.inv.bala | 0), b = !n && casa ? min(v, D.leva, c.bau.bala | 0) : 0; if (!n && !b) return nao('Falta bala de canhão', 'Faça na forja, com barra de ferro e madeira.');
       if (n) c.inv.bala -= n; else this.paga(c, { bala: b }); o.b = (o.b | 0) + n + b; nao(`${n + b} ${n + b > 1 ? 'balas postas' : 'bala posta'}`, `O canhão está com ${o.b} de ${D.cabe}.` + (b ? ' Elas vieram do baú.' : '')); this.jogo.contas.suja(c); this.jogo.contas.suja(C); this.mudou(j, !!b); return this.mandaCo(il);
     }
+    // as balas da mochila e do baú, divididas por todos os canhões da ilha: sempre no que tem menos
+    if (d.q === 'todos') {
+      const l = doTipo(C), falta = l.reduce((s, q) => s + max(0, D.cabe - (q.b | 0)), 0); if (!falta) return nao('Todos os canhões estão cheios'); const m = c.inv.bala | 0, b = casa ? c.bau.bala | 0 : 0, n = min(falta, m + b); if (!n) return nao('Falta bala de canhão', 'Faça na forja, com barra de ferro e madeira.');
+      for (let i = 0; i < n; i++) { let q = l[0]; for (const e of l) if ((e.b | 0) < (q.b | 0)) q = e; q.b = (q.b | 0) + 1; } const dm = min(m, n); c.inv.bala -= dm; if (n > dm) this.paga(c, { bala: n - dm });
+      nao(`${n} ${n > 1 ? 'balas divididas' : 'bala posta'}`, `${l.length} canhões, com ${min(...l.map(q => q.b | 0))} balas ou mais em cada um.`); this.jogo.contas.suja(c); this.jogo.contas.suja(C); this.mudou(j, n > dm); return this.mandaCo(il);
+    }
     if (d.q === 'modo') { if (!casa) return nao('Só quem mora na ilha muda isto'); const m = this.soAtacante(C) ? 0 : 1; for (const q of doTipo(C)) if (m) q.m = 1; else delete q.m; nao(m ? 'Só em quem atacar' : 'Em todo estranho', m ? 'Os canhões da ilha esperam alguém atacar.' : 'Os canhões avisam e atiram em quem chegar perto. Amigos e grupo podem passar.'); this.jogo.contas.suja(C); return this.mandaCo(il); }
     if (d.q === 'cons') { if (!((o.v ?? 100) < 100)) return; for (const k in D.conserta) if ((c.inv[k] || 0) + (casa ? c.bau[k] || 0 : 0) < D.conserta[k]) return nao('Falta material', Object.entries(D.conserta).map(([k, n]) => n + ' ' + M.NOME_F[k][n > 1 ? 1 : 0]).join(' e ') + '.'); if (casa) this.paga(c, D.conserta); else for (const k in D.conserta) c.inv[k] -= D.conserta[k]; delete o.v; nao('Canhão consertado'); this.jogo.contas.suja(c); this.jogo.contas.suja(C); this.mudou(j, casa); return this.mandaCo(il); }
   }
