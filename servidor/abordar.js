@@ -1,6 +1,6 @@
 'use strict';
 /* arrombar o baú de um barco: o de outra pessoa (com ela jogando, onde o barco estiver, ou parado no píer da ilha dela) e o da jangada dos piratas. As regras são as do baú da ilha (arromba, em mar.js): seis segundos parado perto dele, leva M.PARTE, sem os raros, e nada disso com iniciante, grupo ou quem está protegido.
-   Pedido { a: 'xb' } e um destes: id (o jogador dono do barco em que se está) · i e p (barco parado na ilha i, do morador p) · i e pi (jangada dos piratas que atacam a ilha i).
+   Pedido { a: 'xb' } e um destes: id (o jogador dono do barco em que se está) · i, p e k (barco parado na ilha i, o k-ésimo do morador p) · i e pi (jangada dos piratas que atacam a ilha i).
    j.arr = { b: { K, onde() -> [x, z, rumo] ou nada se o barco se foi, dona (conta), A (o ataque dos piratas), il }, ate }. Depois de arrombado, o baú do barco fica ESPERA sem poder ser arrombado de novo (dona.bjE).
    Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js');
@@ -12,7 +12,7 @@ module.exports = {
   alvoBarco(j, d) {
     if (d.pi) { const il = Number.isInteger(d.i) && d.i >= 0 && d.i < M.CASAS && this.ils[d.i], A = il && il.atq; return A && !A.pego && A.f !== 5 ? { A, il, K: M.casco(M.JAN_NV), onde: () => il.atq === A && !A.pego && A.f !== 5 ? [A.x, A.z, A.yaw] : null } : null; }
     if (Number.isInteger(d.id)) { const k = this.js.get(d.id); if (!k || k === j || !temBau(k.conta.feitos)) return null; const K = M.cascoDe(k.conta.feitos), onde = () => { const q = this.jangadaDe(j); if (q && q.k === k) return [q.jg[0], q.jg[1], q.yaw]; return this.js.get(k.id) === k && k.jg && k.d && k.d[11] > -90 && Math.abs(k.d[11]) < 1 && this.ladoB(j, K, [k.jg[0], k.jg[1], k.d[10]]) ? [k.jg[0], k.jg[1], k.d[10]] : null; }; return onde() ? { dona: k.conta, K, onde } : null; }
-    const il = Number.isInteger(d.i) && d.i >= 0 && d.i < M.CASAS && this.ils[d.i]; if (!il || !il.conta || !il.m) return null; const acha = () => this.parados(il).find(b => b.p === d.p && b.bv), b = acha(); return b ? { dona: b.c, il, K: b.K, onde: () => { const q = acha(); return q && q.c === b.c ? [q.x, q.z, q.yaw] : null; } } : null;
+    const il = Number.isInteger(d.i) && d.i >= 0 && d.i < M.CASAS && this.ils[d.i]; if (!il || !il.conta || !il.m) return null; const acha = () => this.parados(il).find(b => b.p === d.p && b.bv && (d.k === undefined || b.i === d.k)), b = acha(); return b ? { dona: b.c, il, K: b.K, onde: () => { const q = acha(); return q && q.c === b.c ? [q.x, q.z, q.yaw] : null; } } : null;
   },
   noBauB(j, b) { const v = j.modo === 0 && b.onde(); if (!v) return false; const [u, w] = b.K.bau, s = sin(v[2]), c = cos(v[2]); return hypot(j.x - v[0] - u * c - w * s, j.z - v[1] - w * c + u * s) < PERTO || !b.A && this.ladoB(j, b.K, v); },
   // a pessoa está em cima do barco K, ou encostada nele? v: [x, z, rumo]
