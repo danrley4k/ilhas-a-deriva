@@ -1,11 +1,7 @@
 {
- "id": "2026-12-31-tigre",
+ "id": "2026-12-31-armar",
  "t": [
-  "Tigre, o primeiro bicho lendário: raro, nas ilhas de mata mais difíceis",
-  "Ele só cai na armadilha reforçada, com carne. De perto, ele ataca",
-  "A caixa dele vai quebrando no caminho: dê carne para acalmar, ou ele se solta e ataca",
-  "Em casa ele fica na jaula de ferro até confiar em você. Não deixe faltar carne",
-  "Com você, tem o golpe mais forte. Em casa, os piratas demoram mais para vir",
-  "Cada bicho aparece na ilha que combina: javali na mata, lontra na praia"
+  "Toque na armadilha, na mochila: agora tem o botão Armar",
+  "Se faltar alguma coisa, ele diz: a isca, o bicho ou a distância"
  ]
 }
