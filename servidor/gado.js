@@ -87,7 +87,7 @@ module.exports = {
     const r = o.rac || (o.rac = { c: 0, a: 0 }), K = M.COCHO;
     if (qual === 'rw') return nao('Agora é com o balde', 'Encha no tanque de chuva e traga até o cocho.');
     else { const k = Object.keys(M.RACAO).find(k => c.inv[k] > 0); if (!k) return nao('Nada para dar aos animais', 'Serve fibra, fruta, coco e tudo da horta.'); const n = min(c.inv[k], K.vez, Math.ceil((K.cabe - r.c) / M.RACAO[k])); if (n <= 0) return nao('O cocho está cheio de comida'); c.inv[k] -= n; r.c = min(K.cabe, r.c + n * M.RACAO[k]); }
-    this.mudou(j); if (o.j && o.j !== j) this.mudou(o.j); this.jogo.contas.suja(o); this.jogo.contas.suja(c);
+    this.mudou(j); this.mandaPasto(il); if (o.j && o.j !== j) this.mudou(o.j); this.jogo.contas.suja(o); this.jogo.contas.suja(c);
   },
   crescido(a) { return !a.n || Date.now() - a.n > M.CRESCE * 1000; },
   // dois adultos do mesmo tipo na mesma cerca, com comida e água no cocho: um filhote a cada CRIA segundos, enquanto houver lugar

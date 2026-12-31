@@ -11,8 +11,10 @@ const PASSO = 240, LIMITE = 3 * 864e5;      // de fora do jogo, a conta anda de 
 
 module.exports = {
   soloDe(c, ag = Date.now()) { const s = c.so || (c.so = { t: ag, g: {} }); if (!(s.t > 0)) s.t = ag; s.g = s.g || {}; if (s.p) { s.l = max(0, ...s.p); delete s.p; } if (!(s.l >= 0)) s.l = 0; s.m = s.m || []; return s; },
-  // o que vai para a página: c: [[quadrado, grama]…], l: o nível das poças, m: [[x, z, quanto está molhada]…]
-  fotoPasto(il) { const s = il.conta && il.conta.so; if (!s) return undefined; const ag = Date.now(); return { c: Object.entries(s.g).filter(([, v]) => v < .95).map(([k, v]) => [+k, round(v * 20) / 20]), l: round((s.l || 0) * 20) / 20, m: (s.m || []).map(([x, z, t]) => [x, z, round(max(0, 1 - (ag - t) * RAPIDO / 1000 / P.secaA) * 10) / 10]).filter(q => q[2] > 0) }; },
+  // o que vai para a página: c: [[quadrado, grama]…], l: o nível das poças, m: [[x, z, quanto está molhada]…], r: [comida, água] do cocho
+  fotoPasto(il) { const s = il.conta && il.conta.so; if (!s) return undefined; const ag = Date.now(); return { c: Object.entries(s.g).filter(([, v]) => v < .95).map(([k, v]) => [+k, round(v * 20) / 20]), l: round((s.l || 0) * 20) / 20, m: (s.m || []).map(([x, z, t]) => [x, z, round(max(0, 1 - (ag - t) * RAPIDO / 1000 / P.secaA) * 10) / 10]).filter(q => q[2] > 0), r: il.conta.feitos.cocho && il.conta.rac ? [floor(il.conta.rac.c), floor(il.conta.rac.a)] : undefined }; },
+  // todo mundo que vê a ilha recebe o pasto e o que tem no cocho, se mudou
+  mandaPasto(il) { this.soloDe(il.conta); const f = JSON.stringify(this.fotoPasto(il)); if (f !== il.paS) { il.paS = f; this.quemVe(il.i, { t: 'pst', i: il.i, s: JSON.parse(f) }); } },
   naCobertaP(il, x, z) { return !!(il.pc && il.pc.size && M.pisoDe(il.pc, x, z) !== null); },
   // o quadrado serve de pasto? Em terra firme e fora da casa
   temGrama(il, k) { const [x, z] = M.celPasto(k); return M.altM(il.m, x, z) > .8 && !this.naEstrada(il.conta, x, z) && !(il.pc && il.pc.size && M.pisoDe(il.pc, x, z) !== null); },
@@ -51,10 +53,10 @@ module.exports = {
   },
   // o balde cheio, jogado onde a pessoa está: perto do cocho enche o lado da água; senão molha a grama, a horta e as árvores em volta. Na ilha dela, de amigo ou do grupo; fora disso a água só cai no chão
   jogaBalde(j) {
-    if (!j.bal || j.modo !== 0) return; j.bal = 0; const c = j.conta, il = this.ils.find(o => o.conta && o.m && hypot(j.x - o.x, j.z - o.z) < o.m.r * 1.3), o = il && il.conta, meu = o && (o === c.dc || this.jogo.contas.saoAmigos(c, o) || this.jogo.noGrupo(c, o)); let co = 0;
+    if (!j.bal || j.modo !== 0) return; j.bal = 0; if (j.d) { this.poeTxt(j); j.mudou = true; } const c = j.conta, il = this.ils.find(o => o.conta && o.m && hypot(j.x - o.x, j.z - o.z) < o.m.r * 1.3), o = il && il.conta, meu = o && (o === c.dc || this.jogo.contas.saoAmigos(c, o) || this.jogo.noGrupo(c, o)); let co = 0;
     if (meu) {
       const yw = Number.isFinite(j.yaw) ? j.yaw : 0, x = j.x - il.x + sin(yw) * .9, z = j.z - il.z + cos(yw) * .9, l = o.feitos.cocho && M.lugarDe(o.mv, 'cocho'), s = this.soloDe(o), ag = Date.now();
-      if (l && hypot(l[0] - x, l[1] - z) < 4) { const r = o.rac || (o.rac = { c: 0, a: 0 }); r.a = min(M.COCHO.cabe, r.a + P.balde); co = 1; for (const q of this.jogo.gente(o)) if (q.j) this.mudou(q.j); this.mudou(j); }
+      if (l && hypot(l[0] - x, l[1] - z) < 4) { const r = o.rac || (o.rac = { c: 0, a: 0 }); r.a = min(M.COCHO.cabe, r.a + P.balde); co = 1; for (const q of this.jogo.gente(o)) if (q.j) this.mudou(q.j); this.mudou(j); this.mandaPasto(il); }
       else { s.m = s.m.filter(q => (ag - q[2]) * RAPIDO < P.secaA * 1000 && hypot(q[0] - x, q[1] - z) > 1.2); s.m.push([round(x * 10) / 10, round(z * 10) / 10, ag]); if (s.m.length > 40) s.m.shift(); for (const k in s.g) { const [X, Z] = M.celPasto(k); if (hypot(X - x, Z - z) < P.raio + 1) { s.g[k] += .5; if (s.g[k] >= .995) delete s.g[k]; } } let n = 0; for (const q of o.pm || []) if (hypot(q.x - x, q.z - z) < P.raio + 1.3 && !(q.c > ag)) { q.h = 1; q.sc = 0; n++; } if (n) this.avisaIlha(il); if (this.regaTerra(j, il)) this.mandaCo(il); il.paP = 0; }
       this.jogo.contas.suja(o);
     }
@@ -76,7 +78,7 @@ module.exports = {
       for (const a of this.pasta(il, l, dt, ag, true)) { const g = M.GADO[a.k], de = a.s <= 0 ? 'sede' : 'fome'; this.gado.splice(this.gado.indexOf(a), 1); const m = JSON.stringify({ t: 'gm', id: a.id }); for (const j of this.js.values()) if (hypot(j.x - a.x, j.z - a.z) < 125) manda(j, m); this.salvaGado(c); for (const o of quem) manda(o.j, { t: 'av', a: `${g.o === 'a' ? 'Uma' : 'Um'} ${g.n} morreu de ${de}`, b: 'Ponha comida e água no cocho, ou deixe mais espaço de grama.', al: 1 }); if (!quem.length) { c.recados.push({ fm: [[a.k, 1]], em: ag }); if (c.recados.length > 10) c.recados.shift(); } }
       this.jogo.contas.suja(c); if (r && (ceil(c.rac.c) !== r[0] || ceil(c.rac.a) !== r[1])) for (const o of quem) this.mudou(o.j);
       const fo = l.filter(a => a.f < 20).length, se = l.filter(a => a.s < 20).length; if ((fo || se) && ag > (il.avF || 0) && quem.length) { il.avF = ag + 900e3; for (const o of quem) manda(o.j, { t: 'av', a: 'Seus animais precisam de você', b: [fo && `${fo} com fome`, se && `${se} com sede`].filter(Boolean).join(' e ') + '. Olhe o cocho e a grama.', al: 1 }); }
-      const f = JSON.stringify(this.fotoPasto(il)); if (f !== il.paS) { il.paS = f; this.quemVe(il.i, { t: 'pst', i: il.i, s: JSON.parse(f) }); }
+      this.mandaPasto(il);
     }
   },
   // fome, sede e vida em um número só, de 5 em 5: vai no fim da linha do animal

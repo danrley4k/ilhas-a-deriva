@@ -1,7 +1,7 @@
 'use strict';
 /* invadir a ilha de alguém (dono, 30/12): vale com o dono no jogo ou fora dele, a menos que a ilha esteja com escudo. Iniciante, amigo e grupo continuam protegidos (podeMurar, em muralha.js).
    Quebrar: muralha, paredes da casa em qualquer andar, cercas e farol, com arma ou canhão (a muralha, com flecha também). No máximo QUEBRA (20%) da ilha a cada JANELA (8 horas): d.atk = { chave: { t: quando começou, n: quanto a ilha tinha, q: quanto caiu } }. A chave é '' para todo mundo, e 'v' + a conta para quem está se vingando.
-   Relatório: d.rel = [{ id, em (última coisa), fim, vg (foi vingança), q: [[conta, nome]…], g: { item: quanto levou }, eq: [[equipamento, raridade, aprimoramento]…], an: { 'uma vaca': n }, mt (os que morreram, igual), qb: { casa, muro, cerca, farol }, vd: [contas de quem já se vingou] }…], os 10 últimos.
+   Relatório: d.rel = [{ id, em (última coisa), fim, vg (foi vingança), q: [[conta, nome]…], g: { item: quanto levou }, eq: [[equipamento, raridade, aprimoramento]…], an: { 'uma vaca': n }, mt (os que morreram, igual), qb: { casa, muro, cerca, farol }, jn: jangadas, vd: [contas de quem já se vingou] }…], os 10 últimos.
    Vingança: por VALE (24 horas) depois do roubo, quem mora na ilha pode apertar o botão. Aí a ilha de quem roubou fica marcada no mapa e aberta só para ele por ABERTA (2 horas), mesmo com escudo: d.vin = { conta: até quando }. Se ela estiver em outro mar, a neblina leva até lá.
    rel, vin e atk são da ilha (ILHA, em morar.js). Estas funções entram na classe Mar. */
 const M = require('../public/mundo.js'), { hypot, max, min, ceil, abs, floor } = Math, r2 = v => Math.round(v * 100) / 100;
@@ -31,9 +31,9 @@ module.exports = {
     if (!R.q.some(q => q[0] === c.id)) R.q.push([c.id, c.n]); R.em = ag; if (this.vinga(c, d)) R.vg = 1; f(R); this.jogo.contas.suja(d);
   },
   fimRel(d) { const L = d.rel, R = L && L[L.length - 1]; if (R && !R.fim) { R.fim = 1; this.jogo.contas.suja(d); } },
-  // o que vai para a tela: [[id, há quantos minutos, nomes, levou, animais, mortos, quebrou, vingança: [[conta, nome, estado]…], foi vingança?, equipamentos]…]. Estado: 0 dá para se vingar, 1 já está valendo, 2 não dá mais
+  // o que vai para a tela: [[id, há quantos minutos, nomes, levou, animais, mortos, quebrou, vingança: [[conta, nome, estado]…], foi vingança?, equipamentos, jangadas]…]. Estado: 0 dá para se vingar, 1 já está valendo, 2 não dá mais
   fotoRel(c) {
-    const d = c.dc, ag = Date.now(); return [...(d.rel || [])].reverse().map(R => [R.id, floor((ag - R.em) / 60000), R.q.map(q => q[1]), R.g, R.an, R.mt || {}, R.qb, R.q.map(([id, n]) => { const A = this.jogo.contas.m.get(id), T = A && A.dc, vale = d.vin && T && d.vin[T.id] > ag; return [id, A ? A.n : n, vale ? 1 : R.vg || !T || T === d || ag - R.em > VALE || (R.vd || []).includes(id) || T.xp < M.INICIANTE || this.jogo.contas.saoAmigos(c, T) || this.jogo.noGrupo(c, T) ? 2 : 0]; }), R.vg ? 1 : 0, R.eq || []]);
+    const d = c.dc, ag = Date.now(); return [...(d.rel || [])].reverse().map(R => [R.id, floor((ag - R.em) / 60000), R.q.map(q => q[1]), R.g, R.an, R.mt || {}, R.qb, R.q.map(([id, n]) => { const A = this.jogo.contas.m.get(id), T = A && A.dc, vale = d.vin && T && d.vin[T.id] > ag; return [id, A ? A.n : n, vale ? 1 : R.vg || !T || T === d || ag - R.em > VALE || (R.vd || []).includes(id) || T.xp < M.INICIANTE || this.jogo.contas.saoAmigos(c, T) || this.jogo.noGrupo(c, T) ? 2 : 0]; }), R.vg ? 1 : 0, R.eq || [], R.jn || 0]);
   },
   mandaRel(j) { manda(j, { t: 'rel', l: this.fotoRel(j.conta) }); },
   // quem está marcado como inimigo: [[nome, ilha neste mar ou -1, minutos que faltam]…]

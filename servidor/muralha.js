@@ -80,6 +80,8 @@ module.exports = {
   /* ── portão e passagem ── */
   // quem passa: quem mora na ilha e o grupo (dono, 30/12: amigo fora do grupo também fica de fora)
   daCasaM(j, c) { return j.conta.dc === c || this.jogo.noGrupo(j.conta, c); },
+  // quem já estava do lado de dentro atravessa, e por 5 segundos ainda pode voltar pelo mesmo portão (a tela dela usa 4)
+  passaM(il, j, s) { if (this.daCasaM(j, il.conta)) return true; const ag = Date.now(), p = j.saiuM; if (this.dentroM(il, j, s)) { j.saiuM = [il.i, +s, ag]; return true; } return !!p && p[0] === il.i && p[1] === +s && ag - p[2] < 5000; },
   dentroM(il, j, s) { return M.dentroT(M.trecho(il.m, +s), j.x - il.x, j.z - il.z); },
   portaoAberto(il, s) { return !!il.mwA && il.mwA.has(+s); },
   passoPortoes(ag) {
@@ -90,7 +92,7 @@ module.exports = {
   },
   // andou de onde estava até (x, z) atravessando uma muralha de pé? y: a altura dos pés que a tela diz. De quem mora ali o portão está sempre livre
   barraMuro(j, x, z, y) {
-    for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!il.m || !c || !c.mu || hypot(x - il.x, z - il.z) > il.m.r * 1.3) continue; const q = M.cruzaMuro(il.m, c.mu, j.x - il.x, j.z - il.z, x - il.x, z - il.z, s => this.daCasaM(j, c) || this.dentroM(il, j, s)); if (q && y < this.alt(x, z) + M.altMuro(c.mu[q[0]][4]) - .4) return true; } return false;
+    for (let i = 0; i < CASAS; i++) { const il = this.ils[i], c = il.conta; if (!il.m || !c || !c.mu || hypot(x - il.x, z - il.z) > il.m.r * 1.3) continue; const q = M.cruzaMuro(il.m, c.mu, j.x - il.x, j.z - il.z, x - il.x, z - il.z, s => this.passaM(il, j, s)); if (q && y < this.alt(x, z) + M.altMuro(c.mu[q[0]][4]) - .4) return true; } return false;
   },
   // as linhas que os animais não atravessam. O portão deixa a passagem livre
   linhasMuro(il) { const c = il.conta, l = []; if (c && c.mu) for (const s in c.mu) { const [a, b, d, e] = M.trecho(il.m, +s); if (!c.mu[s][1]) { l.push([a, b, d, e]); continue; } const L = hypot(d - a, e - b), k = (L / 2 - M.MURO.vao(L)) / L; l.push([a, b, a + (d - a) * k, b + (e - b) * k], [d - (d - a) * k, e - (e - b) * k, d, e]); } return l; }

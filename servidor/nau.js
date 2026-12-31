@@ -13,9 +13,9 @@ const ativo = c => c._eb || c.barcos[c.bu | 0];
 /* barco emprestado: quem mora junto usa o barco parado de outro morador, mesmo com o dono fora do jogo. c.emp = { d (conta do dono), i (qual barco dele) }; c._eb é o barco em si, só na memória.
    Enquanto dura, ele é o barco em uso de quem pegou: vida em c.jv, baú em c.bj (o de quem pegou). O barco próprio espera na vaga. Na volta, a vida vai para o dono. Quem chama confere as regras (Mar.lemeParado, Mar.fimEmp) */
 const poeEb = (c, b) => Object.defineProperty(c, '_eb', { value: b, writable: true, configurable: true, enumerable: false }), vidaEm = (D, i) => i === (D.bu | 0) && !D.emp ? D : D.barcos[i], poeJv = (o, v) => { if (v === undefined) delete o.jv; else o.jv = v; }, inteiro_ = c => { c.troncos = M.TRONCOS; c.amarrada = true; for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); };
-function empresta(c, D, i) { const V = c.barcos[c.bu | 0], o = vidaEm(D, i); if (!V.q) { if (!M.temBarco(c)) { V.q = 1; delete V.jv; } else poeJv(V, c.jv); } poeJv(c, o.jv); delete o.jv; c.emp = { d: D.id, i }; poeEb(c, D.barcos[i]); inteiro_(c); }
+function empresta(c, D, i) { const V = c.barcos[c.bu | 0], o = vidaEm(D, i); if (!V.q) { if (!M.montado(c)) { V.q = 1; delete V.jv; } else poeJv(V, c.jv); } poeJv(c, o.jv); delete o.jv; c.emp = { d: D.id, i }; poeEb(c, D.barcos[i]); inteiro_(c); }
 // e.bj: o baú do barco próprio, guardado enquanto a pessoa usa uma jangada solta (servidor/solta.js)
-function devolve(c, D, quebrou) { const e = c.emp, b = c._eb; if (e.bj) c.bj = e.bj; if (b && D) { const o = vidaEm(D, e.i); if (quebrou) { b.q = 1; delete o.jv; if (o === D) sincN(D); } else poeJv(o, c.jv); } delete c.emp; poeEb(c, undefined); const V = c.barcos[c.bu | 0]; poeJv(c, V.jv); delete V.jv; inteiro_(c); }
+function devolve(c, D, quebrou) { const e = c.emp, b = c._eb; if (e.bj) c.bj = e.bj; if (b && D) { const o = vidaEm(D, e.i); if (quebrou) { b.q = 1; delete o.jv; if (o === D) sincN(D); } else poeJv(o, c.jv); } delete c.emp; poeEb(c, undefined); const V = c.barcos[c.bu | 0]; poeJv(c, V.jv); delete V.jv; const tem = V.n >= 1; inteiro_(c); if (!tem) { V.n = 0; c.troncos = 0; c.amarrada = false; for (const k of M.NIVEIS) delete c.feitos[k]; } }      // tem: o barco próprio pode ter sido roubado enquanto isso (pier.js)
 // depois de ler as contas do disco: refaz a ligação com o barco emprestado
 function religaEmp(m) { for (const c of m.values()) if (c.emp && c.emp.so) { poeEb(c, { n: c.emp.n || 1, e: {}, p: {} }); for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); } else if (c.emp) { const D = m.get(c.emp.d); if (D && D !== c && D.dc === c.dc && D.barcos[c.emp.i]) { poeEb(c, D.barcos[c.emp.i]); for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); } else devolve(c, null); } }
 const cabeBj = (c, b) => { const cabem = M.BAUJ(poeF({}, b)), usa = M.ITENS.reduce((s, k) => s + Math.ceil((c.bj && c.bj[k] || 0) / M.PILHA), 0); return usa > cabem ? ['O baú não cabe no outro', `Deixe até ${cabem} quadrados ocupados nele.`] : null; };
@@ -54,7 +54,7 @@ const Mar = {
   /* os barcos parados no píer, que ninguém está usando: o 2º de cada morador, e o 1º de quem está fora do jogo. { c (de quem), p, i, cod (codigoB), bv (tem baú: navio, ou jangada com casco. O baú é um só por pessoa, então nos dois barcos dela está a mesma coisa), cor, K, x, z, yaw } */
   parados(il) {
     const l = []; if (!il.conta || !il.m || !il.m.pier) return l; const nv = nvC(il.conta);
-    this.jogo.gente(il.conta).forEach((c, p) => (c.barcos || []).forEach((b, i) => { const u = i === (c.bu | 0) && !c.emp; if (u && (c.j || !M.temBarco(c)) || this.emUsoPor(c, i)) return; const cod = u ? codigoN(c.feitos) || 4096 + (c.feitos.vela ? 1 : 0) + (c.feitos.casco ? 2 : 0) + (c.feitos.leme ? 4 : 0) + (c.feitos.pj ? 8 : 0) : codigoB(b); if (!cod) return; const K = M.cascoCod(cod), v = M.vagaP(il.m, nv, p, i, K); l.push({ c, p, i, cod, bv: cod < 4096 || !!(cod & 2), cor: require('./contas.js').corDe(c), K, x: il.x + v[0], z: il.z + v[1], yaw: v[2] }); })); return l;
+    this.jogo.gente(il.conta).forEach((c, p) => (c.barcos || []).forEach((b, i) => { const u = i === (c.bu | 0) && !c.emp; if (b.ds || u && (c.j || !M.temBarco(c)) || this.emUsoPor(c, i)) return; const cod = u ? codigoN(c.feitos) || 4096 + (c.feitos.vela ? 1 : 0) + (c.feitos.casco ? 2 : 0) + (c.feitos.leme ? 4 : 0) + (c.feitos.pj ? 8 : 0) : codigoB(b); if (!cod) return; const K = M.cascoCod(cod), v = M.vagaP(il.m, nv, p, i, K); l.push({ c, p, i, cod, bv: cod < 4096 || !!(cod & 2), cor: require('./contas.js').corDe(c), K, x: il.x + v[0], z: il.z + v[1], yaw: v[2] }); })); return l;
   },
   // quem da casa está com o barco i de c emprestado agora. Quem saiu do jogo e não volta mais a tempo não conta
   emUsoPor(c, i) { return this.jogo.gente(c).find(o => o.emp && o.emp.d === c.id && o.emp.i === i && (o.j || o.volta && o.volta.ate > Date.now())); },
@@ -73,11 +73,12 @@ const Mar = {
     const muda = () => { sincN(c); this.jogo.contas.suja(c); this.mudou(j, true); if (j.d) { this.poeTxt(j); j.mudou = true; } };
     if (i && !B[1] && cais < M.PORTOS.barco2) return nao('O 2º barco pede o píer no nível ' + M.PORTOS.barco2);
     if ((d.a === 'ne' || d.a === 'np' || d.a === 'nr') && this.emUsoPor(c, i)) return nao(this.emUsoPor(c, i).n + ' está usando este barco', 'Espere ele voltar para o píer.');
+    if (d.a === 'bds') return this.desconecta(j, il, i, d.v === 1);      // tirar a jangada da água, ou pôr de volta (pier.js)
     if (d.a === 'ne') {      // entregar o que tem para o próximo nível
-      if (N.q) return nao('Conserte o barco antes'); if (uso && !M.temBarco(c)) return nao('Monte a jangada antes'); const pr = N.n + 1; if (pr > M.NAU_MAX) return nao('O barco já está no nível máximo'); const o = { c: M.custoBarco(pr, cais), r: M.NAUS[pr].r || {} }; let q = 0;
+      if (N.q) return nao('Conserte o barco antes'); if (uso && !M.montado(c)) return nao('Monte a jangada antes'); const pr = N.n + 1; if (pr > M.NAU_MAX) return nao('O barco já está no nível máximo'); const o = { c: M.custoBarco(pr, cais), r: M.NAUS[pr].r || {} }; let q = 0;
       for (const k in o.c) { const v = this.tiraN(c, k, o.c[k] - num(N.e[k])); if (v) { N.e[k] = num(N.e[k]) + v; q += v; } } for (const k in o.r) { const v = this.tiraRaro(c, k, o.r[k] - num(N.e['r_' + k])); if (v) { N.e['r_' + k] = num(N.e['r_' + k]) + v; q += v; } }
       const falta = Object.keys(o.c).some(k => num(N.e[k]) < o.c[k]) || Object.keys(o.r).some(k => num(N.e['r_' + k]) < o.r[k]); if (!q && falta) return nao('Você não tem nada do que falta', 'Vale o que está na mochila e no baú da sua ilha.'); B[i] = N;
-      if (!falta) { const livre = uso && !this.presoN(j, il); N.n = pr; N.e = {}; if (uso) { delete c.jv; if (pr < 5) { c.feitos[M.NIVEIS[pr - 2]] = 1; } } else delete N.jv; this.xp(c, pr < 5 ? 25 : 40 + pr * 10); muda(); if (livre) this.noLugar(j, il, 1); manda(j, { t: 'nn', n: pr, b: i }); return; } muda(); return;
+      if (!falta) { const livre = uso && !this.presoN(j, il); N.n = pr; N.e = {}; delete N.ds; if (uso) { delete c.jv; if (pr < 5) { c.feitos[M.NIVEIS[pr - 2]] = 1; } } else delete N.jv; this.xp(c, pr < 5 ? 25 : 40 + pr * 10); muda(); if (livre) this.noLugar(j, il, 1); manda(j, { t: 'nn', n: pr, b: i }); return; } muda(); return;
     }
     if (d.a === 'np') {      // construir uma peça
       const o = typeof d.k === 'string' && Object.hasOwn(M.PECAS_N, d.k) && M.PECAS_N[d.k]; if (!o || !(N.n >= 5) || N.p[d.k]) return; if (N.q) return nao('Conserte o barco antes'); if (N.n < o.nv) return nao('Precisa do barco no nível ' + o.nv); if (o.de && !N.p[o.de]) return nao('Faça antes: ' + M.PECAS_N[o.de].n);
@@ -88,19 +89,14 @@ const Mar = {
       if (!N.q) return; const p = uso && this.presoN(j, il); if (p) return nao(...p); if (!this.paga(c, CONSERTO_N(N.n, cais >= M.PORTOS.doca))) return nao('Falta material'); delete N.q; delete N.jv; if (uso) { delete c.jv; c.troncos = M.TRONCOS; c.amarrada = true; } muda(); if (uso) this.noLugar(j, il, 1); manda(j, { t: 'nn', q: 1, b: i }); return;
     }
     if (d.a === 'nd') {      // desmontar: metade do material volta para o baú. Se é o que está na água e ficou longe do píer, é abandonado, e não volta nada
-      if (!(N.n >= 1) || !B[i]) return; const g_ = this.jogo.gente(c), u = this.emUsoPor(c, i); if (u) return nao(u.n + ' está usando este barco', 'Espere ele voltar para o píer.'); let longe = false;
+      if (!(N.n >= 1) || !B[i]) return; const u = this.emUsoPor(c, i); if (u) return nao(u.n + ' está usando este barco', 'Espere ele voltar para o píer.'); let longe = false;
       if (uso) {
         const p = this.ocupadoB(j) || this.jangadaDe(j) && ['Desça para o píer antes']; if (p) return nao(...p); longe = M.temBarco(c) && (!j.jg || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > this.raioP(c)); if (longe && !d.l) return nao('Ele está longe do píer', 'Traga para cá, ou abandone na janela do barco.');
         if (!longe && Object.values(c.bj || {}).some(v => v > 0)) return nao('Esvazie o baú dele antes', 'O que está lá dentro não vai junto.');
       }
-      const inteiro = !uso || M.temBarco(c), g = longe ? {} : M.sobraB(N); if (!inteiro && !N.q && !N.pi) { g.madeira = max(0, (g.madeira || 0) - (M.TRONCOS >> 1)) + num(c.troncos); } for (const k in g) c.bau[k] = num(c.bau[k]) + g[k]; for (const k of Object.keys(N.e)) if (!k.startsWith('r_')) delete N.e[k]; this.voltaObra(c, N.e);
+      const inteiro = !uso || M.montado(c), g = longe ? {} : M.sobraB(N); if (!inteiro && !N.q && !N.pi) { g.madeira = max(0, (g.madeira || 0) - (M.TRONCOS >> 1)) + num(c.troncos); } for (const k in g) c.bau[k] = num(c.bau[k]) + g[k]; for (const k of Object.keys(N.e)) if (!k.startsWith('r_')) delete N.e[k]; this.voltaObra(c, N.e);
       if (uso) { this.largaLeme(j, 'O barco foi desmontado', ''); if (longe && j.jg) this.boiaBj(c, j.jg[0], j.jg[1]); }
-      for (const o of g_) if (o.emp && o.emp.d === c.id) { if (o.emp.i === i) { devolve(o, null); this.jogo.contas.suja(o); } else if (o.emp.i > i) o.emp.i--; }
-      B.splice(i, 1); if (!B.length) B.push({ n: 0, e: {}, p: {} }); if (!uso) { if ((c.bu | 0) > i) c.bu--; }
-      else {
-        c.bu = 0; delete c.jv; const V = B[0]; for (const k of M.NIVEIS) delete c.feitos[k]; if (V.n >= 1) { if (!V.q) poeJv(c, V.jv); delete V.jv; c.troncos = M.TRONCOS; c.amarrada = true; } else { c.troncos = 0; c.amarrada = false; j.jg = null; if (j.d) { j.d = [...j.d]; j.d[11] = -99; } }
-      }
-      muda(); this.jogo.conta(j); if (uso && B[0].n >= 1) this.noLugar(j, il, 1); manda(j, { t: 'nd', g, l: longe ? 1 : undefined }); return;
+      this.perdeBarco(c, i); muda(); this.jogo.conta(j); if (uso && B[0].n >= 1) this.noLugar(j, il, 1); manda(j, { t: 'nd', g, l: longe ? 1 : undefined }); return;
     }
     if (d.a === 'ub') {      // escolher qual usar
       if (uso) return; const p = N.n >= 1 && !N.q && this.presoN(j, il) || this.trocaB(c, i); if (p) return p[0] && nao(...p); this.noLugar(j, il); muda(); return;
@@ -110,7 +106,7 @@ const Mar = {
   trocaB(c, i) {
     const B = c.barcos, N = B[i]; if (i === (c.bu | 0) && !c.emp || !N || !(N.n >= 1)) return []; if (N.q) return ['Este barco está quebrado', 'Conserte antes de usar.']; const u = this.emUsoPor(c, i); if (u) return [u.n + ' está usando este barco']; const q = cabeBj(c, N); if (q) return q;
     if (c.emp) { this.fimE(c); if (i === (c.bu | 0)) return null; } const V = ativo(c); if (!(V.n >= 1)) return ['Monte a jangada antes'];
-    if (!V.q) { if (!M.temBarco(c)) { V.q = 1; delete V.jv; } else poeJv(V, c.jv); } poeJv(c, N.jv); delete N.jv; c.bu = i; inteiro_(c); return null;
+    if (!V.q) { if (!M.montado(c)) { V.q = 1; delete V.jv; } else poeJv(V, c.jv); } delete N.ds; poeJv(c, N.jv); delete N.jv; c.bu = i; inteiro_(c); return null;
   },
   // por que o barco em uso não pode ficar para trás agora: tem gente ou animal nele. Ou nada
   ocupadoB(j) { const nm = j.conta.feitos.nau ? 'navio' : 'jangada'; if (j.jg && [...this.js.values()].some(o => o.car === j.id)) return ['Tem gente ' + (nm === 'navio' ? 'no seu navio' : 'na sua jangada'), 'Espere descerem.']; if (this.gado.some(a => a.mas === j.conta.id || a.jan === j.id)) return ['Seus animais estão no outro barco', 'Leve eles para a ilha antes.']; return null; },
@@ -144,7 +140,7 @@ const Mar = {
     if (j.d) { this.poeTxt(j); j.mudou = true; } manda(j, { t: 'nn', n: M.JAN_NV, b: v.i, pi: 1 }); nao('A balsa dos piratas é sua!', uso && !v.novo ? 'Ela entrou no lugar da sua, que era mais fraca.' : ja ? 'Ela tem uma vaga guardada no seu píer.' : 'Ela está guardada no seu píer.' + (oc ? ' ' + oc[0] + '.' : ''));
   },
   // o navio que está na água afundou: ele espera conserto, e vai para a água o outro barco ou a jangada de reserva. Entra em naufraga (jangada.js)
-  quebraN(c) { if (c.emp && c.emp.so) return void this.fimE(c, true); if (c.emp) { const D = this.jogo.contas.m.get(c.emp.d); devolve(c, D, true); if (D) { this.jogo.contas.suja(D); D.recados && !D.j && D.recados.push({ afundou: c.n, em: Date.now() }); } return; } const o = c.barcos[1 - (c.bu | 0)]; ativo(c).q = 1; delete c.jv; if (o && o.n >= 1 && !o.q) { c.bu = 1 - (c.bu | 0); if (o.jv !== undefined) c.jv = o.jv; delete o.jv; } c.troncos = M.TRONCOS; c.amarrada = true; for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); },
+  quebraN(c) { if (c.emp && c.emp.so) return void this.fimE(c, true); if (c.emp) { const D = this.jogo.contas.m.get(c.emp.d); devolve(c, D, true); if (D) { this.jogo.contas.suja(D); D.recados && !D.j && D.recados.push({ afundou: c.n, em: Date.now() }); } return; } const o = c.barcos[1 - (c.bu | 0)]; ativo(c).q = 1; delete c.jv; if (o && o.n >= 1 && !o.q) { c.bu = 1 - (c.bu | 0); delete o.ds; if (o.jv !== undefined) c.jv = o.jv; delete o.jv; } c.troncos = M.TRONCOS; c.amarrada = true; for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); },
   // cais dos mestres: uma vez por segundo, o barco parado no píer ganha um pouco de vida
   cuidaBarcos() { for (const j of this.js.values()) { const c = j.conta; if (!(c.jv >= 0) || j.modo === 1 || !j.jg || c.tp % 4 || nvC(c) < M.PORTOS.mestre) continue; const l = c.lugar, il = l && l.mar === this && this.ils[l.i], mx = M.VIDAJ(c.feitos); if (!il || !il.m || hypot(j.jg[0] - il.x, j.jg[1] - il.z - il.m.pier.z0) > this.raioP(c)) continue; c.jv = min(mx, c.jv + Math.ceil(mx * .01)); if (c.jv >= mx) delete c.jv; manda(j, { t: 'jv', v: c.jv === undefined ? mx : c.jv, d: 0 }); } },
   /* tiro de canhão: a pessoa está em pé ao lado dele, no próprio navio ou no de quem é do grupo ou amigo. Gasta uma bala e uma pólvora da mochila dela ou do baú do navio. Cai no mar ou na terra (caiCanhao) */

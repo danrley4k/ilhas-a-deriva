@@ -58,7 +58,7 @@ module.exports = {
       if (j.bal || j.modo !== 0) return; const T = M.COISAS.tanque;
       for (const il of this.ils) { const o = il.conta && il.conta.co && hypot(j.x - il.x, j.z - il.z) < 70 && il.conta.co.find(o => o.k === 'tanque' && hypot(j.x - il.x - o.x, j.z - il.z - o.z) < 3.8); if (!o) continue;
         if (il.conta !== c.dc && !this.jogo.contas.saoAmigos(c, il.conta) && !this.jogo.noGrupo(c, il.conta)) return nao('Este tanque é de ' + il.conta.n); acertaTanques(il.conta, ag); if (o.g < T.gole) return nao('Tanque vazio', 'Ele enche quando chove.');
-        o.g = max(0, o.g - T.gole); j.bal = 1; manda(j, { t: 'bal', v: 1 }); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
+        o.g = max(0, o.g - T.gole); j.bal = 1; if (j.d) { this.poeTxt(j); j.mudou = true; } manda(j, { t: 'bal', v: 1 }); this.jogo.contas.suja(il.conta); return this.mandaCo(il); } return;
     }
     if (d.a === 'bj') return this.jogaBalde(j);
     if (d.a === 'rg') return nao('Agora é com o balde', 'Encha no tanque de chuva e jogue na planta.');      // o cantil só serve para beber (dono, 30/12). Quem ainda manda isto é a página antiga

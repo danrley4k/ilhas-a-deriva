@@ -32,7 +32,7 @@ const Mar = {
     } return null;
   },
   // em que lugar da conta a jangada fica salva: { i, falta: 1 é a que ainda não foi montada, ou que quebrou }. Nada: os lugares estão ocupados
-  lugarB(c) { const B = c.barcos, u = c.bu | 0; if (!c.emp && !M.temBarco(c) && !B[u].q) return { i: u, falta: 1 }; if (M.nvCais(mascara(c)) < M.PORTOS.barco2) return null; const i = B.findIndex((b, i) => i !== u && !(b.n >= 1)); return i >= 0 ? { i } : B.length < 2 ? { i: 1 } : null; },
+  lugarB(c) { const B = c.barcos, u = c.bu | 0; if (!c.emp && !M.montado(c) && !B[u].q) return { i: u, falta: 1 }; if (M.nvCais(mascara(c)) < M.PORTOS.barco2) return null; const i = B.findIndex((b, i) => i !== u && !(b.n >= 1)); return i >= 0 ? { i } : B.length < 2 ? { i: 1 } : null; },
   // a jangada (nova, ou a solta S) passa a ser a salva do lugar v, e já é a que está em uso. Devolve o motivo de não dar, ou nada
   salvaB(j, v, S) {
     const c = j.conta, B = c.barcos, s = S ? S.barcos[1] : { n: 1 }; if (v.falta) { B[v.i].n = max(B[v.i].n | 0, s.n); c.troncos = M.TRONCOS; c.amarrada = true; if (s.jv === undefined) delete c.jv; else c.jv = s.jv; require('./nau.js').sincN(c); return null; }
@@ -77,4 +77,4 @@ const Mar = {
 };
 // o mar fechou: as que estavam livres nele somem
 const fechaMar = (jogo, id) => { for (const S of [...reg(jogo).values()]) if (S.mar === id && !S.uso) reg(jogo).delete(S.id); };
-module.exports = { Mar, fimE, donoE, fechaMar, poeEb, CUSTO, LARGA };
+module.exports = { Mar, nova, fimE, donoE, fechaMar, poeEb, CUSTO, LARGA };

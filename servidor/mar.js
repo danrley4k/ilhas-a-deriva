@@ -114,7 +114,7 @@ class Mar {
     const K = M.cascoDe(k.conta.feitos), w = max(-K.c - .1, min(K.c + .1, c[2])), lm = K.meia(w) + .12, u = max(-lm, min(lm, c[1])), s = Math.sin(k.d[10]), q = Math.cos(k.d[10]); return { id: k.id, k, x: k.jg[0] + u * q + w * s, z: k.jg[1] - u * s + w * q, u: r2(u), w: r2(w), l: r2(max(-7, min(7, c[3]))) };
   }
   // o que os outros recebem de cada um
-  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | [0, 2048, 4096][M.FORMA_R[M.roupa(c.feitos, 2)]] | (j.lav === 2 && c.feitos.enxada ? 8192 : 0) | (j.lav === 3 && c.feitos.pa ? 16384 : 0) | (c.feitos.pj ? 32768 : 0) | (j.lav === 4 && c.feitos.especial ? M.ESPK.indexOf(c.feitos.especial) + 1 << 16 : 0) | (j.lav === 5 ? 1 << 24 : 0), j.cc || 0, codigoN(c.feitos), j.bh || undefined, c.feitos.rp || undefined, c.feitos.ml || undefined, j.pil && j.pb ? [...j.pb, j.pil.id] : undefined]); }
+  poeTxt(j) { const c = j.conta; j.txt = JSON.stringify([j.id, j.d, (c.feitos.vela ? 1 : 0) | (c.feitos.lanca ? 2 : 0) | (j.h ? 4 : 0) | (j.arc && c.feitos.arco ? 8 : 0) | (c.feitos.casco ? 16 : 0) | (c.feitos.leme ? 32 : 0) | (c.feitos.machado ? 64 : 0) | (c.feitos.colete ? 128 : 0) | (c.feitos.espada ? 256 : 0) | (c.feitos.espada2 ? 512 : 0) | (c.feitos.escudo ? 1024 : 0) | [0, 2048, 4096][M.FORMA_R[M.roupa(c.feitos, 2)]] | (j.lav === 2 && c.feitos.enxada ? 8192 : 0) | (j.lav === 3 && c.feitos.pa ? 16384 : 0) | (c.feitos.pj ? 32768 : 0) | (j.lav === 4 && c.feitos.especial ? M.ESPK.indexOf(c.feitos.especial) + 1 << 16 : 0) | (j.lav === 5 ? 1 << 24 : 0) | (j.bal ? 1 << 25 : 0), j.cc || 0, codigoN(c.feitos), j.bh || undefined, c.feitos.rp || undefined, c.feitos.ml || undefined, j.pil && j.pb ? [...j.pb, j.pil.id] : undefined]); }
   /* de carona com o jogo parado (aba escondida, celular bloqueado): a jangada continua levando a pessoa, e é o servidor que diz onde ela está */
   levaParado(j, ag) {
     if (ag - j.anda < 600 || ag - (j.tLev || 0) < 400) return; const r = this.carona(j, j.cc); if (!r) return; const d = [...j.d]; d[0] += ag - max(j.anda, j.tLev || 0); d[1] = r2(r.x); d[3] = r2(r.z); j.tLev = ag; j.d = d; j.x = r.x; j.z = r.z; j.mudou = true; this.poeTxt(j);
@@ -257,7 +257,7 @@ class Mar {
       case 'bp': return this.lemeParado(j, d.i === 1 ? 1 : 0, Number.isInteger(d.p) ? d.p : undefined);
       case 'lp': return this.pegaLeme(j, d.id);
       case 'ls': return this.soltaLeme(j);
-      case 'ub': case 'ne': case 'np': case 'nr': case 'nd': if (pe) this.acaoNau(j, d); return;      // o navio, no píer (servidor/nau.js)
+      case 'ub': case 'ne': case 'np': case 'nr': case 'nd': case 'bds': if (pe) this.acaoNau(j, d); return;      // o navio, no píer (servidor/nau.js)
       case 'ca': this.tiroCanhao(j, d); return;
       case 'ra': case 'rw': return this.racao(j, d.a);                // pôr comida ou água no cocho dos animais
       case 'fn': case 'fp': if (pe) this.acaoForno(j, d); return;      // pôr na forja e pegar o que ficou pronto
@@ -439,6 +439,7 @@ class Mar {
       case 'bk': { const b = c.corpo; if (!c.feitos.cantil || !((c.agua | 0) > 0) || b.s > 97) return this.mudou(j); c.agua--; b.s = min(100, b.s + 35); this.mostraCorpo(j); this.mudou(j); return; }
       case 'x': return this.arromba(j, d.i, d.b);
       case 'mw': case 'mwt': case 'mwx': case 'mwc': case 'mwb': return this.acaoMuro(j, d, casa);      // a muralha da ilha (muralha.js)
+      case 'xj': return this.soltaJ(j, d);                           // roubar a jangada parada no píer (pier.js)
       case 'xb': return this.arrombaB(j, d);                         // o baú de um barco (abordar.js)
       case '+': {                                                   // pedir amizade: pisando na ilha da pessoa, ou com ela visitando a minha
         if (!pe) return; const v = Number.isInteger(d.o) ? this.js.get(d.o) : null, o = v ? v.conta : inteiro(d.i, CASAS) ? this.ils[d.i].conta : null, cs = this.jogo.contas; if (!o || o === c) return;
@@ -750,5 +751,5 @@ class Mar {
   }
 }
 for (const f of ['./gado.js', './pasto.js', './piratas.js', './feras.js', './eventos.js']) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(require(f)));
-for (const m of [require('./caverna.js'), cad.Mar, require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./moveis.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./corsario.js'), require('./tempestade.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./saque.js'), require('./muralha.js'), require('./invasao.js'), require('./estrada.js'), require('./curral.js'), require('./aguia.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
+for (const m of [require('./caverna.js'), cad.Mar, require('./missoes.js').Mar, require('./navio.js'), require('./horta.js'), require('./moveis.js'), require('./arvores.js'), require('./pesca.js'), require('./peixes.js'), require('./cavar.js'), require('./equipo.js'), require('./especiais.js'), require('./fogo.js'), require('./forno.js'), require('./nau.js').Mar, require('./solta.js').Mar, require('./golpes.js'), require('./corsario.js'), require('./tempestade.js'), require('./jangada.js'), require('./leme.js'), require('./abordar.js'), require('./pier.js'), require('./saque.js'), require('./muralha.js'), require('./invasao.js'), require('./estrada.js'), require('./curral.js'), require('./aguia.js'), require('./baus.js').Mar, require('./tombo.js'), require('./dono.js')]) Object.defineProperties(Mar.prototype, Object.getOwnPropertyDescriptors(m));
 module.exports = { Mar, manda, VISTA };

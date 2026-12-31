@@ -14,7 +14,7 @@ module.exports = {
     if (Number.isInteger(d.id)) { const k = this.js.get(d.id), R = this.jangadaDe(j); if (!k || k === j || !R || R.k !== k || !temBau(k.conta.feitos)) return null; return { dona: k.conta, K: R.K, onde: () => { const q = this.jangadaDe(j); return q && q.k === k ? [q.jg[0], q.jg[1], q.yaw] : null; } }; }
     const il = Number.isInteger(d.i) && d.i >= 0 && d.i < M.CASAS && this.ils[d.i]; if (!il || !il.conta || !il.m) return null; const acha = () => this.parados(il).find(b => b.p === d.p && b.bv && (d.k === undefined || b.i === d.k)), b = acha(); return b ? { dona: b.c, il, K: b.K, onde: () => { const q = acha(); return q && q.c === b.c ? [q.x, q.z, q.yaw] : null; } } : null;
   },
-  noBauB(j, b) { const v = j.modo === 0 && b.onde(); if (!v) return false; const [u, w] = b.K.bau, s = sin(v[2]), c = cos(v[2]); return hypot(j.x - v[0] - u * c - w * s, j.z - v[1] - w * c + u * s) < PERTO; },
+  noBauB(j, b) { if (b.rj) return this.emCimaJ(j, b); const v = j.modo === 0 && b.onde(); if (!v) return false; const [u, w] = b.K.bau, s = sin(v[2]), c = cos(v[2]); return hypot(j.x - v[0] - u * c - w * s, j.z - v[1] - w * c + u * s) < PERTO; },
   arrombaB(j, d) {
     if (j.modo !== 0 || j.arr || j.tom) return; const b = this.alvoBarco(j, d); if (!b || !this.noBauB(j, b)) return; const c = j.conta, D = b.dona, ag = Date.now(), nao = (a, x = '') => manda(j, { t: 'av', a, b: x }); let ms = ABRE;
     if (D) {
@@ -27,7 +27,7 @@ module.exports = {
     j.arr = { b, ate: ag + ms }; manda(j, { t: 'arr', ms });
   },
   concluiB(j) {
-    const { b } = j.arr, c = j.conta, D = b.dona, nada = () => manda(j, { t: 'av', a: 'Baú quase vazio', b: 'Não havia o que levar daqui.' }); j.arr = null; manda(j, { t: 'arr', ms: 0 });
+    if (j.arr.b.rj) return this.levaJ(j); const { b } = j.arr, c = j.conta, D = b.dona, nada = () => manda(j, { t: 'av', a: 'Baú quase vazio', b: 'Não havia o que levar daqui.' }); j.arr = null; manda(j, { t: 'arr', ms: 0 });
     if (!D) {      // piratas: munição, metal e moedas, uma vez por jangada
       const q = 1 + min(3, floor(M.nivel(b.il.conta ? b.il.conta.xp : 0) / 5)), r = n => floor(random() * (n + 1)), g = this.da(j, { bala: 2 * q + r(q), polvora: 2 * q + r(q), metal: 1 + r(q), pano: 1 + r(q), fruta: 1 + r(2) }, true); b.A.pego = 1; const m = 15 * q + r(10 * q); c.moedas = (c.moedas | 0) + m; c.comSaque = true; this.xp(c, 25); this.mudou(j, true); return manda(j, { t: 'av', a: 'Baú dos piratas aberto', b: `Você achou ${m} moedas${g ? '' : ', mas a mochila está cheia'}.` });
     }
