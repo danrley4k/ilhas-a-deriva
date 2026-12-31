@@ -13,7 +13,9 @@ const ativo = c => c._eb || c.barcos[c.bu | 0];
 /* barco emprestado: quem mora junto usa o barco parado de outro morador, mesmo com o dono fora do jogo. c.emp = { d (conta do dono), i (qual barco dele) }; c._eb é o barco em si, só na memória.
    Enquanto dura, ele é o barco em uso de quem pegou: vida em c.jv, baú em c.bj (o de quem pegou). O barco próprio espera na vaga. Na volta, a vida vai para o dono. Quem chama confere as regras (Mar.lemeParado, Mar.fimEmp) */
 const poeEb = (c, b) => Object.defineProperty(c, '_eb', { value: b, writable: true, configurable: true, enumerable: false }), vidaEm = (D, i) => i === (D.bu | 0) && !D.emp ? D : D.barcos[i], poeJv = (o, v) => { if (v === undefined) delete o.jv; else o.jv = v; }, inteiro_ = c => { c.troncos = M.TRONCOS; c.amarrada = true; for (const k of M.NIVEIS) delete c.feitos[k]; sincN(c); };
-function empresta(c, D, i) { const V = c.barcos[c.bu | 0], o = vidaEm(D, i); if (!V.q) { if (!M.montado(c)) { V.q = 1; delete V.jv; } else poeJv(V, c.jv); } poeJv(c, o.jv); delete o.jv; c.emp = { d: D.id, i }; poeEb(c, D.barcos[i]); inteiro_(c); }
+function empresta(c, D, i) { const V = c.barcos[c.bu | 0], o = vidaEm(D, i); if (!V.q) { if (!M.montado(c)) { V.q = 1; delete V.jv; } else poeJv(V, c.jv); } poeJv(c, o.jv); delete o.jv; c.emp = { d: D.id, i, k: corB(D, D.barcos[i]) }; poeEb(c, D.barcos[i]); inteiro_(c); }
+// a cor da vela: a do barco (b.k, quando foi tomado de alguém), ou a do dono. O barco não muda de cor na mão de quem rema (dono, 30/12)
+function corB(D, b) { return b && b.k !== undefined ? b.k : D.so === 1 ? D.k : require('./contas.js').corDe(D); }
 // e.bj: o baú do barco próprio, guardado enquanto a pessoa usa uma jangada solta (servidor/solta.js)
 function devolve(c, D, quebrou) { const e = c.emp, b = c._eb; if (e.bj) c.bj = e.bj; if (b && D) { const o = vidaEm(D, e.i); if (quebrou) { b.q = 1; delete o.jv; if (o === D) sincN(D); } else poeJv(o, c.jv); } delete c.emp; poeEb(c, undefined); const V = c.barcos[c.bu | 0]; poeJv(c, V.jv); delete V.jv; const tem = V.n >= 1; inteiro_(c); if (!tem) { V.n = 0; c.troncos = 0; c.amarrada = false; for (const k of M.NIVEIS) delete c.feitos[k]; } }      // tem: o barco próprio pode ter sido roubado enquanto isso (pier.js)
 // depois de ler as contas do disco: refaz a ligação com o barco emprestado
@@ -32,7 +34,7 @@ function sincN(c) {
     if (N && N.n >= 5) { const b = { n: N.n, e: N.e || {}, p: N.p || {} }; if (N.q) b.q = 1; c.barcos = [b, j]; if (N.uso) { if (N.jv !== undefined) j.jv = N.jv; } else { c.bu = 1; if (N.jv !== undefined) b.jv = N.jv; } } else if (N) j.e = N.e || {};
     delete c.nau;
   }
-  if (c.emp && !c._eb) return; const b = ativo(c); if (!b.q && b.n < 5) b.n = max(b.n, doF(f), inteira ? 1 : 0); poeF(f, b);
+  if (c.emp && !c._eb) return; const b = ativo(c), k = c.emp ? c.emp.k : b.k; if (!b.q && b.n < 5) b.n = max(b.n, doF(f), inteira ? 1 : 0); poeF(f, b); if (k >= 0 && k < 4) f.jk = k + 1; else delete f.jk;
 }
 // o navio em um número, para a tela dos outros
 const codigoN = f => f.nau ? f.nau | (f.nc || 0) << 5 | (f.nl ? 256 : 0) | (f.na ? 512 : 0) | (f.nh ? 1024 : 0) | (f.pj ? 2048 : 0) : 0;      // 2048: vela preta
@@ -54,7 +56,7 @@ const Mar = {
   /* os barcos parados no píer, que ninguém está usando: o 2º de cada morador, e o 1º de quem está fora do jogo. { c (de quem), p, i, cod (codigoB), bv (tem baú: navio, ou jangada com casco. O baú é um só por pessoa, então nos dois barcos dela está a mesma coisa), cor, K, x, z, yaw } */
   parados(il) {
     const l = []; if (!il.conta || !il.m || !il.m.pier) return l; const nv = nvC(il.conta);
-    this.jogo.gente(il.conta).forEach((c, p) => (c.barcos || []).forEach((b, i) => { const u = i === (c.bu | 0) && !c.emp; if (b.ds || u && (c.j || !M.temBarco(c)) || this.emUsoPor(c, i)) return; const cod = u ? codigoN(c.feitos) || 4096 + (c.feitos.vela ? 1 : 0) + (c.feitos.casco ? 2 : 0) + (c.feitos.leme ? 4 : 0) + (c.feitos.pj ? 8 : 0) : codigoB(b); if (!cod) return; const K = M.cascoCod(cod), v = M.vagaP(il.m, nv, p, i, K); l.push({ c, p, i, cod, bv: cod < 4096 || !!(cod & 2), cor: require('./contas.js').corDe(c), K, x: il.x + v[0], z: il.z + v[1], yaw: v[2] }); })); return l;
+    this.jogo.gente(il.conta).forEach((c, p) => (c.barcos || []).forEach((b, i) => { const u = i === (c.bu | 0) && !c.emp; if (b.ds || u && (c.j || !M.temBarco(c)) || this.emUsoPor(c, i)) return; const cod = u ? codigoN(c.feitos) || 4096 + (c.feitos.vela ? 1 : 0) + (c.feitos.casco ? 2 : 0) + (c.feitos.leme ? 4 : 0) + (c.feitos.pj ? 8 : 0) : codigoB(b); if (!cod) return; const K = M.cascoCod(cod), v = M.vagaP(il.m, nv, p, i, K); l.push({ c, p, i, cod, bv: cod < 4096 || !!(cod & 2), cor: corB(c, b), K, x: il.x + v[0], z: il.z + v[1], yaw: v[2] }); })); return l;
   },
   // quem da casa está com o barco i de c emprestado agora. Quem saiu do jogo e não volta mais a tempo não conta
   emUsoPor(c, i) { return this.jogo.gente(c).find(o => o.emp && o.emp.d === c.id && o.emp.i === i && (o.j || o.volta && o.volta.ate > Date.now())); },

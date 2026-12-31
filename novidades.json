@@ -1,11 +1,8 @@
 {
- "id": "2026-12-30-bando",
+ "id": "2026-12-30-jangada-cor",
  "t": [
-  "Os piratas agora vêm conforme o seu equipamento: o bando vai do nível 1 ao 6",
-  "Escudo: bata pelas costas, na hora em que ele ataca, ou 4 vezes seguidas",
-  "Bombardeiro: saia do círculo vermelho. A bomba também derruba muralha",
-  "Do bando 4 em diante vem o capitão, e no 6 o capitão lendário. A vitória dá moedas",
-  "Agora é uma comida por segundo",
-  "De dia, gaivotas roubam comida de quem fica parado no barco ou na beira do mar"
+  "Jangada roubada ou emprestada não muda mais de vela nem de tamanho quando você rema",
+  "Jangada solta continua com a mesma cara quando você sai de perto",
+  "Quando levam uma jangada do píer, a outra fica na vaga dela"
  ]
 }
