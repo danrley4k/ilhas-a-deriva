@@ -18,6 +18,7 @@ Abra http://localhost:3000 em duas abas (uma delas anônima) para ver dois jogad
 - `public/mundo.js`: relevo, lugar de cada árvore, preços e números. É o mesmo arquivo no navegador e no servidor, por isso todos veem o mesmo mundo
 - `server.js`: entrega a página, recebe as conexões e confere as posições
 - `servidor/contas.js`: a ilha de cada jogador, gravada em disco (um arquivo por pessoa e uma cópia por dia)
+- `servidor/copia.js`: a cópia das ilhas para guardar fora do servidor (painel do dono, Mais, Baixar cópia). Para pôr de volta em um servidor novo: `implantar/instala.sh` e depois `implantar/restaura.js` (o passo a passo está no começo dele). O endereço do jogo vem do IP: em outro servidor ele muda, e a entrada com o Google precisa do endereço novo
 - `servidor/google.js`: confere a entrada com Google
 - `servidor/aplicativo.js` e `public/app.html`: a entrada com Google do aplicativo (APK, ramo `godot`), que passa pelo navegador do celular
 - `servidor/jogo.js`: sorteio dos mares por poder e experiência

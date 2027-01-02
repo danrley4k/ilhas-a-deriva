@@ -17,6 +17,7 @@ module.exports = {
       }
       case 'il': { const o = quem(d.id), l = o && o.dc.lugar, il = l && l.mar.ils[l.i]; if (!il || !il.m) return av('A ilha não está no mapa agora'); this.admVai(j, l.mar, [il.x, il.z + 2.5, PI]); return av('Ilha de ' + o.n); }
       case 'lv': { const o = quem(d.id); if (!o) return; if (o.live) delete o.live; else o.live = 1; J.contas.suja(o); const k = o.j; if (k && k.mar) { k.mar.marcou(k); } av(o.live ? 'LIVE no nome de ' + o.n : 'LIVE tirado de ' + o.n); return this.admLista(j); }
+      case 'cp': return manda(j, { t: 'adc', k: require('./copia.js').novo(J.dono) });      // bilhete para baixar a cópia das ilhas (servidor/copia.js)
       case 'casa': return J.voltaPraCasa(j);
       case 'ze': return J.doZero(j);
       case 'vo': return J.voltaDoTeste(j);

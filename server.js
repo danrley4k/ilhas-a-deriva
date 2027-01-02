@@ -58,6 +58,11 @@ const servidor = http.createServer((req, res) => {
   if (url === '/proximas') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(PROX); return; }
   if (url === '/atualizacoes') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(HIST); return; }
   if (url === '/quedas') { const pode = req.method === 'GET' && podeLer(req.headers['x-chave']); res.writeHead(pode ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(pode ? JSON.stringify({ medidas: aparelhos.lista(), quedas: aparelhos.q, teclado: aparelhos.tc, raio: aparelhos.rx }) : '{}'); return; }      // só com a chave de leitura
+  if (url === '/copia') {                               // a cópia das ilhas: só com o bilhete que o painel do dono acabou de pedir (servidor/copia.js)
+    const cp = require('./servidor/copia.js'); if (req.method !== 'GET' || !cp.usa(req.headers['x-copia'], porta.dono)) { res.writeHead(404, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end('{}'); return; }
+    let b; try { b = cp.pacote(contas, DADOS, versao); } catch (e) { console.error('cópia', e.message); res.writeHead(500, { 'cache-control': 'no-store' }).end(); return; }
+    res.writeHead(200, { 'content-type': 'application/gzip', 'content-length': b.length, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-ilhas': contas.m.size }).end(b); return;
+  }
   if (url === '/ranking') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(ranking(contas, jogo)); return; }
   if (url === '/nome') {                                // o apelido está livre?
     let n = ''; try { n = nomeLimpo(new URL(req.url, 'http://x').searchParams.get('n')); } catch (e) {} const vale = nomeVale(n), livre = vale && contas.livre(n);
